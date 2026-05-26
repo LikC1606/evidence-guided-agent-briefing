@@ -17,7 +17,7 @@ egab doctor
 egab self-test
 ```
 
-如果你只想快速检查仓库是否可用，先跑 `egab doctor`；如果要做合作者交付前的离线自检，跑 `egab self-test`。
+如果你只想快速检查仓库是否可用，先跑 `egab doctor`；如果要做合作者交付前的离线自检，跑 `egab self-test`。开发者也可以直接运行 `make check`。
 
 ## 3. Skill 定位
 
@@ -173,6 +173,14 @@ python egab.py init literature/task-bootstrap/demo-task \
 python egab.py validate --policy-ir <task_root>/policy_ir.json
 python egab.py safety
 python egab.py self-test
+```
+
+等价的开发者入口：
+
+```bash
+make doctor
+make self-test
+make check
 ```
 
 如果你想先确认本仓库在本机能完整跑通，不需要真实任务或私有数据，可以运行合成示例：

@@ -27,7 +27,7 @@ egab doctor
 egab self-test
 ```
 
-This is the expected setup for local development and collaborator handoff. `egab self-test` runs offline checks for the CLI, minimal example, and release-safety guardrails.
+This is the expected setup for local development and collaborator handoff. `egab self-test` runs offline checks for the CLI, minimal example, and release-safety guardrails. Developers can run `make check` for the same repository-level preflight plus the pytest suite.
 
 ## 3. Inputs
 
@@ -205,7 +205,7 @@ Post-run diagnostics are heuristic and **does not prove endpoint causality**. EG
 
 ## 8. Minimal Delivery Checklist
 
-Before sending results back, run `egab self-test` from the EGAB repo, then confirm task-specific artifacts:
+Before sending results back, run `make check` or at least `egab self-test` from the EGAB repo, then confirm task-specific artifacts:
 
 - `project_context.md` exists and matches the task.
 - `task_context.json` records metric, budget, allowed edits, forbidden edits, and success rule.

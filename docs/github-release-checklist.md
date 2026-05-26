@@ -20,6 +20,7 @@ python -m pip install -e .
 egab self-test
 make check
 pytest -q tests
+python scripts/check_doc_links.py
 python scripts/check_release_safety.py
 ```
 
@@ -27,6 +28,7 @@ The expected result is:
 
 - `egab self-test` reports `status: ok`;
 - `pytest -q tests` passes;
+- `scripts/check_doc_links.py` reports `Documentation link check passed`;
 - `scripts/check_release_safety.py` reports `Release safety check passed`.
 
 ## 3. Required CI Checks
@@ -34,7 +36,7 @@ The expected result is:
 - `.github/workflows/ci.yml` runs on push, pull request, and manual dispatch.
 - CI matrix covers Python 3.10 and 3.11.
 - CI installs the editable CLI with `python -m pip install -e .`.
-- CI runs `egab self-test`, `pytest -q tests`, and `scripts/check_release_safety.py`.
+- CI runs `egab self-test`, `pytest -q tests`, `scripts/check_doc_links.py`, and `scripts/check_release_safety.py`.
 - CI uses Node 24-compatible actions: `actions/checkout@v6` and `actions/setup-python@v6`.
 
 ## 4. Required Safety Boundaries

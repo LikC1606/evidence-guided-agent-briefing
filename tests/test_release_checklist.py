@@ -24,6 +24,7 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
         "GitHub API blob",
         "pytest -q tests",
         "scripts/check_release_safety.py",
+        "scripts/check_doc_links.py",
     ]
     for needle in required:
         assert needle in text

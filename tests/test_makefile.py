@@ -13,7 +13,7 @@ def test_makefile_exposes_standard_developer_targets() -> None:
     makefile = ROOT / "Makefile"
     assert makefile.is_file()
     text = makefile.read_text(encoding="utf-8")
-    for target in ["help", "doctor", "self-test", "test", "safety", "check", "clean"]:
+    for target in ["help", "doctor", "self-test", "test", "docs", "safety", "check", "clean"]:
         assert f"{target}:" in text
 
 
@@ -27,3 +27,9 @@ def test_make_doctor_runs_cli_health_check() -> None:
     )
     assert result.returncode == 0, result.stderr
     assert '"status": "ok"' in result.stdout or '"status":"ok"' in result.stdout
+
+
+def test_make_check_includes_documentation_link_check() -> None:
+    text = (ROOT / "Makefile").read_text(encoding="utf-8")
+    assert "scripts/check_doc_links.py" in text
+    assert "check: self-test test docs safety" in text

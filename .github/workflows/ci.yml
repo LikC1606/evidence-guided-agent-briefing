@@ -25,5 +25,7 @@ jobs:
         run: egab self-test
       - name: Run tests
         run: pytest -q tests
+      - name: Documentation link check
+        run: python scripts/check_doc_links.py
       - name: Release safety check
         run: python scripts/check_release_safety.py

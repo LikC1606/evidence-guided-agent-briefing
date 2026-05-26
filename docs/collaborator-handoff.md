@@ -24,9 +24,10 @@ Before using EGAB in a fresh environment, install the repo in editable mode so t
 cd /path/to/evidence-guided-agent-briefing
 python -m pip install -e .
 egab doctor
+egab self-test
 ```
 
-This is the expected setup for local development and collaborator handoff.
+This is the expected setup for local development and collaborator handoff. `egab self-test` runs offline checks for the CLI, minimal example, and release-safety guardrails.
 
 ## 3. Inputs
 
@@ -204,7 +205,7 @@ Post-run diagnostics are heuristic and **does not prove endpoint causality**. EG
 
 ## 8. Minimal Delivery Checklist
 
-Before sending results back:
+Before sending results back, run `egab self-test` from the EGAB repo, then confirm task-specific artifacts:
 
 - `project_context.md` exists and matches the task.
 - `task_context.json` records metric, budget, allowed edits, forbidden edits, and success rule.

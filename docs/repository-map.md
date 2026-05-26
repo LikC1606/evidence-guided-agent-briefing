@@ -12,6 +12,7 @@
 - `egab.py`: small CLI dispatcher for common EGAB commands.
 - `python -m pip install -e .`: editable install that exposes the `egab` console command.
 - `python egab.py init <task_root>`: create a new task scaffold and task-context file.
+- `python egab.py self-test`: offline smoke check for CLI, minimal example, and release-safety guardrails.
 - `scripts/run_default_briefing_pipeline.py`: default project-context -> retrieval -> memo pipeline.
 - `scripts/compile_reviewed_memo_to_brief.py`: reviewed memo -> `policy_ir.json` and `agent_brief.md`.
 - `scripts/verify_policy_ir_artifacts.py`: brief/policy consistency verifier.

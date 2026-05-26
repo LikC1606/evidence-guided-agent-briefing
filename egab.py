@@ -129,12 +129,59 @@ def init_task(argv: list[str]) -> int:
     return 0
 
 
+def run_check(name: str, command: list[str]) -> dict[str, Any]:
+    result = subprocess.run(
+        command,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    payload: dict[str, Any] = {
+        "name": name,
+        "command": command,
+        "returncode": result.returncode,
+        "status": "ok" if result.returncode == 0 else "failed",
+    }
+    if result.returncode != 0:
+        payload["stderr"] = result.stderr[-4000:]
+    return payload
+
+
+def self_test() -> int:
+    checks = [
+        run_check("doctor", [PYTHON, str(ROOT / "egab.py"), "doctor"]),
+        run_check(
+            "minimal_example_validate",
+            [
+                PYTHON,
+                str(ROOT / "egab.py"),
+                "validate",
+                "--policy-ir",
+                "examples/minimal/task/policy_ir.json",
+                "--route-summary",
+                "examples/minimal/expected/route_trajectory_summary.json",
+                "--valid-run-summary",
+                "examples/minimal/expected/valid_run_summary.json",
+                "--valid-run-csv",
+                "examples/minimal/expected/main_valid_runs.csv",
+                "--failure-diagnosis",
+                "examples/minimal/expected/failure_diagnosis.json",
+            ],
+        ),
+        run_check("release_safety", [PYTHON, str(ROOT / "scripts" / "check_release_safety.py")]),
+    ]
+    status = "ok" if all(check["status"] == "ok" for check in checks) else "failed"
+    print(json.dumps({"status": status, "checks": checks}, ensure_ascii=False, sort_keys=True))
+    return 0 if status == "ok" else 1
+
+
 def doctor() -> int:
     payload = {
         "status": "ok",
         "version": VERSION,
         "root": str(ROOT),
-        "commands": {"init": "egab.py init", **COMMANDS},
+        "commands": {"init": "egab.py init", "self-test": "egab.py self-test", **COMMANDS},
         "missing_scripts": [
             script for script in COMMANDS.values() if not (ROOT / script).is_file()
         ],
@@ -148,7 +195,7 @@ def doctor() -> int:
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="store_true", help="Print EGAB CLI version.")
-    parser.add_argument("command", nargs="?", choices=["doctor", "init", *COMMANDS])
+    parser.add_argument("command", nargs="?", choices=["doctor", "self-test", "init", *COMMANDS])
     parser.add_argument("args", nargs=argparse.REMAINDER)
     return parser.parse_args(argv)
 
@@ -162,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
         return doctor()
     if args.command == "init":
         return init_task(args.args)
+    if args.command == "self-test":
+        return self_test()
     if args.command in COMMANDS:
         return run_script(args.command, args.args)
     print("No command supplied. Run `egab.py --help`.", file=sys.stderr)

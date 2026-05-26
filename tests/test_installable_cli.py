@@ -44,3 +44,13 @@ def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
     assert doctor.returncode == 0, doctor.stderr
     payload = json.loads(doctor.stdout)
     assert payload["status"] == "ok"
+
+    self_test = subprocess.run(
+        [str(egab), "self-test"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    assert self_test.returncode == 0, self_test.stderr
+    payload = json.loads(self_test.stdout)
+    assert payload["status"] == "ok"

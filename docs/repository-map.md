@@ -39,4 +39,4 @@
 ## Tests and CI
 
 - `tests/`: pytest coverage for core contracts and documents.
-- `.github/workflows/ci.yml`: GitHub Actions test workflow.
+- `.github/workflows/ci.yml`: GitHub Actions matrix workflow for Python 3.10 and 3.11.

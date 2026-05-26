@@ -1,0 +1,14 @@
+# Changelog
+
+## Unreleased
+
+Initial GitHub-ready EGAB project snapshot.
+
+Included:
+
+- executable Codex skill instructions in `SKILL.md`;
+- collaborator handoff in `docs/collaborator-handoff.md`;
+- versioned schemas for policy IR, route trajectory, valid-run curation, and failure diagnosis;
+- post-run audit, valid-run curation, and failure diagnosis scripts;
+- pytest test suite and GitHub Actions CI;
+- GitHub issue templates, PR template, security policy, and contribution guide.

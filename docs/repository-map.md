@@ -1,0 +1,36 @@
+# Repository Map
+
+## Core skill
+
+- `SKILL.md`: executable Codex skill instructions.
+- `README.md`: method overview and usage guide.
+- `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
+
+## Executable utilities
+
+- `scripts/run_default_briefing_pipeline.py`: default project-context -> retrieval -> memo pipeline.
+- `scripts/compile_reviewed_memo_to_brief.py`: reviewed memo -> `policy_ir.json` and `agent_brief.md`.
+- `scripts/verify_policy_ir_artifacts.py`: brief/policy consistency verifier.
+- `scripts/analyze_route_trajectory.py`: post-run route trajectory analysis.
+- `scripts/curate_valid_runs.py`: matched-run curation for paper-facing claims.
+- `scripts/diagnose_egab_failures.py`: heuristic failure diagnosis.
+- `scripts/validate_egab_contracts.py`: versioned artifact contract validator.
+
+## Contracts
+
+- `schemas/policy_ir.schema.json`
+- `schemas/route_trajectory.schema.json`
+- `schemas/valid_run_curation.schema.json`
+- `schemas/failure_diagnosis.schema.json`
+
+## References
+
+- `references/egab-method-card.md`: concise method card.
+- `references/ablation-protocol.md`: ablation protocol.
+- `references/ablation-metrics.md`: endpoint/workflow metric guidance.
+- `references/formal-ablation-contract.md`: paper-facing validity boundaries.
+
+## Tests and CI
+
+- `tests/`: pytest coverage for core contracts and documents.
+- `.github/workflows/ci.yml`: GitHub Actions test workflow.

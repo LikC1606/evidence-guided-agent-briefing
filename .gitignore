@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+.venv-*/
+
+# Local task outputs
+literature/task-bootstrap/
+artifacts/
+handoffs/
+tmp/
+*.log
+
+# Secrets and local config
+.env
+*.env
+auth.json
+*.key
+*.pem
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/

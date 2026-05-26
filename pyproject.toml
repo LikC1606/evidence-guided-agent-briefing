@@ -1,0 +1,10 @@
+[project]
+name = "evidence-guided-agent-briefing"
+version = "0.1.0"
+description = "Evidence-to-policy briefing layer for autonomous research agents."
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

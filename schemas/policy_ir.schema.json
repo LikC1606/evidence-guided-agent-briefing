@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.policy_ir.schema.v1",
+  "title": "EGAB Policy IR v1",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "task",
+    "evidence_cards",
+    "route_clusters",
+    "review_actions",
+    "pivot_rules",
+    "avoid_list",
+    "claim_boundaries",
+    "abstention"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.policy_ir.v1"},
+    "task": {"type": "string", "minLength": 1},
+    "evidence_cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id"],
+        "properties": {
+          "evidence_id": {"type": "string", "minLength": 1},
+          "title": {"type": "string"},
+          "source": {"type": "string"},
+          "evidence_type": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "route_clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["supporting_evidence_ids"],
+        "properties": {
+          "family": {"type": "string"},
+          "route_family": {"type": "string"},
+          "label": {"type": "string"},
+          "score": {"type": "number"},
+          "supporting_evidence_ids": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "review_actions": {"type": "object"},
+    "pivot_rules": {"type": "array", "items": {"type": "string"}},
+    "avoid_list": {"type": "array", "items": {"type": "string"}},
+    "claim_boundaries": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "abstention": {
+      "type": "object",
+      "required": ["no_strong_route_available"],
+      "properties": {
+        "no_strong_route_available": {"type": "boolean"},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "generated_artifacts": {"type": "object"}
+  },
+  "additionalProperties": true
+}

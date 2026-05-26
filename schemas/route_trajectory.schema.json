@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.route_trajectory.schema.v1",
+  "title": "EGAB Route Trajectory Summary v1",
+  "type": "object",
+  "required": ["contract_version", "runs"],
+  "properties": {
+    "contract_version": {"const": "egab.route_trajectory.v1"},
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["run_dir", "arm", "rounds"],
+        "properties": {
+          "run_dir": {"type": "string", "minLength": 1},
+          "arm": {"type": "string", "minLength": 1},
+          "seed_base": {"type": ["string", "number", "integer"]},
+          "rounds": {"type": "integer", "minimum": 0},
+          "frontier_route_count": {"type": "integer", "minimum": 0},
+          "frontier_adoption_rate": {"type": ["number", "string"], "minimum": 0, "maximum": 1},
+          "invalid_proposal_rate": {"type": ["number", "string"], "minimum": 0, "maximum": 1},
+          "repeat_failure_rate": {"type": ["number", "string"], "minimum": 0, "maximum": 1},
+          "pivot_latency_mean": {"type": ["number", "string"]},
+          "route_entropy": {"type": ["number", "string"]},
+          "time_to_best_round": {"type": ["number", "integer", "string"]}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

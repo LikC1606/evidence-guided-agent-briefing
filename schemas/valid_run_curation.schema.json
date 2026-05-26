@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.valid_run_curation.schema.v1",
+  "title": "EGAB Valid Run Curation v1",
+  "type": "object",
+  "required": ["contract_version", "tables"],
+  "properties": {
+    "contract_version": {"const": "egab.valid_run_curation.v1"},
+    "tables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["claim_tier", "included_rows", "excluded_rows", "matched_seeds", "arms"],
+        "properties": {
+          "claim_tier": {"type": "string", "minLength": 1},
+          "included_rows": {"type": "integer", "minimum": 0},
+          "excluded_rows": {"type": "integer", "minimum": 0},
+          "matched_seeds": {"type": "array", "items": {"type": ["string", "integer", "number"]}},
+          "arms": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

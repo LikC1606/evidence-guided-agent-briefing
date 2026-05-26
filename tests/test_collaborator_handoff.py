@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+from pathlib import Path
+
+
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+HANDOFF = SKILL_ROOT / "docs" / "collaborator-handoff.md"
+README = SKILL_ROOT / "README.md"
+
+
+def test_collaborator_handoff_exists_and_names_core_artifacts() -> None:
+    text = HANDOFF.read_text(encoding="utf-8")
+
+    required_terms = [
+        "Evidence-Guided Agent Briefing",
+        "task_context.json",
+        "project_context.md",
+        "memo_for_review.md",
+        "reviewed_memo_v2.md",
+        "policy_ir.json",
+        "agent_brief.md",
+        "route_trajectory_summary.json",
+        "valid_run_summary.json",
+        "failure_diagnosis.json",
+    ]
+    for term in required_terms:
+        assert term in text
+
+
+def test_collaborator_handoff_includes_run_and_audit_commands() -> None:
+    text = HANDOFF.read_text(encoding="utf-8")
+
+    required_commands = [
+        "scripts/run_default_briefing_pipeline.py",
+        "scripts/update_literature_status.py",
+        "scripts/compile_reviewed_memo_to_brief.py",
+        "scripts/verify_policy_ir_artifacts.py",
+        "scripts/analyze_route_trajectory.py",
+        "scripts/curate_valid_runs.py",
+        "scripts/diagnose_egab_failures.py",
+        "scripts/validate_egab_contracts.py",
+    ]
+    for command in required_commands:
+        assert command in text
+
+
+def test_collaborator_handoff_states_claim_boundaries() -> None:
+    text = HANDOFF.read_text(encoding="utf-8")
+
+    boundary_terms = [
+        "proxy review",
+        "not independent human validation",
+        "matched seeds",
+        "equal budget",
+        "must not use current ablation endpoint results",
+        "does not prove endpoint causality",
+    ]
+    for term in boundary_terms:
+        assert term in text
+
+
+def test_readme_points_to_collaborator_handoff() -> None:
+    text = README.read_text(encoding="utf-8")
+
+    assert "docs/collaborator-handoff.md" in text

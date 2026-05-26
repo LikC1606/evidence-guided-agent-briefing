@@ -154,6 +154,9 @@
 
 ```bash
 python egab.py doctor
+python egab.py init literature/task-bootstrap/demo-task \
+  --objective "Improve a benchmark under a fixed budget." \
+  --decision "Choose evidence-grounded route priors."
 python egab.py validate --policy-ir <task_root>/policy_ir.json
 python egab.py safety
 ```

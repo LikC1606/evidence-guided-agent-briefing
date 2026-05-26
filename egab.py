@@ -8,6 +8,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 
 VERSION = "0.1.0"
@@ -34,12 +35,106 @@ def run_script(name: str, args: list[str]) -> int:
     return subprocess.run(command, cwd=ROOT).returncode
 
 
+def parse_init_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Initialize an EGAB task directory.")
+    parser.add_argument("task_root", type=Path)
+    parser.add_argument("--objective", required=True)
+    parser.add_argument("--decision", required=True)
+    parser.add_argument("--benchmark", default="")
+    parser.add_argument("--metric", default="")
+    parser.add_argument("--budget", default="")
+    parser.add_argument("--task-regime", default="")
+    parser.add_argument("--allowed-edit", action="append", default=[])
+    parser.add_argument("--forbidden-edit", action="append", default=[])
+    parser.add_argument("--success-rule", default="")
+    parser.add_argument("--overwrite", action="store_true")
+    return parser.parse_args(argv)
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def init_task(argv: list[str]) -> int:
+    args = parse_init_args(argv)
+    task_root = args.task_root.expanduser().resolve()
+    base_dir = task_root.parent
+    slug = task_root.name
+    if not slug or not all(char.islower() or char.isdigit() or char == "-" for char in slug):
+        print("task_root basename must use lowercase letters, digits, and hyphens only", file=sys.stderr)
+        return 2
+    bootstrap = subprocess.run(
+        ["bash", str(ROOT / "scripts" / "init_task_bootstrap.sh"), slug, str(base_dir)],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if bootstrap.returncode != 0:
+        if bootstrap.stdout:
+            print(bootstrap.stdout, end="")
+        if bootstrap.stderr:
+            print(bootstrap.stderr, end="", file=sys.stderr)
+        return bootstrap.returncode
+    task_context_path = task_root / "task_context.json"
+    if task_context_path.exists() and not args.overwrite:
+        context = read_json(task_context_path)
+    else:
+        context = {}
+    context.update(
+        {
+            "schema_version": 1,
+            "task_objective": args.objective,
+            "decision": args.decision,
+            "benchmark": args.benchmark,
+            "metric": args.metric,
+            "budget": args.budget,
+            "task_regime": args.task_regime,
+            "allowed_edits": args.allowed_edit,
+            "forbidden_edits": args.forbidden_edit,
+            "desired_brief_style": "compact executable route policy grounded in reviewed memo",
+            "success_rule": args.success_rule,
+        }
+    )
+    write_json(task_context_path, context)
+    project_context_path = task_root / "project_context.md"
+    if args.objective and project_context_path.is_file():
+        text = project_context_path.read_text(encoding="utf-8")
+        marker = "## Task objective\n\n"
+        replacement = f"## Task objective\n\n- {args.objective}\n"
+        if marker in text and "<what the downstream agent is trying to improve or decide>" in text:
+            text = text.replace(
+                "## Task objective\n\n- <what the downstream agent is trying to improve or decide>",
+                replacement.rstrip(),
+            )
+            project_context_path.write_text(text, encoding="utf-8")
+    payload = {
+        "status": "initialized",
+        "task_root": str(task_root),
+        "task_context": str(task_context_path),
+        "project_context": str(project_context_path),
+        "memo_for_review": str(task_root / "memo_for_review.md"),
+    }
+    print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+    return 0
+
+
 def doctor() -> int:
     payload = {
         "status": "ok",
         "version": VERSION,
         "root": str(ROOT),
-        "commands": COMMANDS,
+        "commands": {"init": "egab.py init", **COMMANDS},
         "missing_scripts": [
             script for script in COMMANDS.values() if not (ROOT / script).is_file()
         ],
@@ -53,7 +148,7 @@ def doctor() -> int:
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="store_true", help="Print EGAB CLI version.")
-    parser.add_argument("command", nargs="?", choices=["doctor", *COMMANDS])
+    parser.add_argument("command", nargs="?", choices=["doctor", "init", *COMMANDS])
     parser.add_argument("args", nargs=argparse.REMAINDER)
     return parser.parse_args(argv)
 
@@ -65,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "doctor":
         return doctor()
+    if args.command == "init":
+        return init_task(args.args)
     if args.command in COMMANDS:
         return run_script(args.command, args.args)
     print("No command supplied. Run `egab.py --help`.", file=sys.stderr)

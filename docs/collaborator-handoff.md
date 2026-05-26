@@ -27,6 +27,17 @@ Prepare these before starting:
 
 Do not include hidden labels, evaluator internals, stale endpoint results, or current ablation control/treatment outcomes in EGAB inputs.
 
+To create the initial task directory, run:
+
+```bash
+python egab.py init <task_root> \
+  --objective "<one-sentence research objective>" \
+  --decision "<decision the brief should support>" \
+  --benchmark "<benchmark/protocol>" \
+  --metric "<metric and direction>" \
+  --budget "<round/time/token/GPU budget>"
+```
+
 ## 3. Generate Brief
 
 Run the default pipeline:

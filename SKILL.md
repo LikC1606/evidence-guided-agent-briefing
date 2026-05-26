@@ -258,6 +258,8 @@ Project-context extraction must be task-generic. Do not hard-code AutoResearch, 
 
 Retrieval queries must be generated from the supplied task and extracted local context. Do not reuse a fixed nanoGPT, GQA, attention-efficiency, MoleculeNet, or other benchmark-specific query list unless the task/context explicitly matches that benchmark. A valid query plan should include task-specific method, protocol/metric, implementation, and technical-documentation queries whose terms visibly overlap the current task objective, metric, data regime, and allowed edit surface.
 
+Route-family scoring must follow the same rule. Use a domain route pack only when the task/context/local artifacts explicitly match that domain. Otherwise derive route-family labels, keywords, priorities, and risks from retained evidence plus task-context anchors. A non-LM or non-nanoGPT task must not inherit `attention_kv`, `batch_update_frequency`, `optimizer_schedule`, or other fixed LM route families unless those concepts are actually present in the current task evidence.
+
 For short fixed-budget train-from-scratch tasks, define the baseline as the current task default/reference configuration. If the memo or local context mentions baseline recovery, capacity recovery, or returning to default, the brief must interpret this as restoring the default anchor, not increasing `DEPTH`, width, parameter count, or model size beyond the default. Larger-capacity changes require prior same-budget local evidence that they are feasible and better.
 
 After project-context extraction, compile context into STORM-style retrieval artifacts before running retrieval:

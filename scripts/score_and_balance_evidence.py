@@ -133,6 +133,14 @@ ROUTE_FAMILIES: dict[str, dict[str, object]] = {
     },
 }
 
+STATIC_ROUTE_FAMILIES = {
+    family: {
+        key: list(value) if isinstance(value, list) else value
+        for key, value in spec.items()
+    }
+    for family, spec in ROUTE_FAMILIES.items()
+}
+
 DEFAULT_FAMILY_PRIORITY = {
     "local_constraints": 100,
     "attention_kv": 95,
@@ -141,6 +149,20 @@ DEFAULT_FAMILY_PRIORITY = {
     "optimizer_schedule": 64,
     "implementation_feasibility": 35,
 }
+
+STATIC_DEFAULT_FAMILY_PRIORITY = dict(DEFAULT_FAMILY_PRIORITY)
+SUPPORT_ROUTE_FAMILIES = {"local_constraints", "implementation_feasibility"}
+LM_ROUTE_FAMILY_TRIGGERS = [
+    "language model",
+    "large language model",
+    "llm",
+    "transformer",
+    "gpt",
+    "nanogpt",
+    "val_bpb",
+    " bpb",
+    "train.py",
+]
 
 TASK_CONTEXT_FILENAMES = ["task_context.json", "task_context.md"]
 
@@ -194,6 +216,8 @@ NOISE_KEYWORDS = [
     "reinforcement learning",
 ]
 
+STATIC_NOISE_KEYWORDS = list(NOISE_KEYWORDS)
+
 SCHOLARLY_SOURCES = {"arxiv", "openalex", "semantic_scholar", "crossref"}
 DOMAIN_ANCHORS = [
     "language model",
@@ -218,6 +242,57 @@ DOMAIN_ANCHORS = [
     "validation loss",
     "bpb",
 ]
+
+STATIC_DOMAIN_ANCHORS = list(DOMAIN_ANCHORS)
+TASK_TERM_STOPWORDS = {
+    "about",
+    "after",
+    "agent",
+    "against",
+    "and",
+    "are",
+    "auc",
+    "baseline",
+    "benchmark",
+    "budget",
+    "classification",
+    "classifier",
+    "contract",
+    "current",
+    "data",
+    "dataset",
+    "edit",
+    "edits",
+    "evaluation",
+    "evaluator",
+    "fixed",
+    "for",
+    "from",
+    "higher",
+    "improve",
+    "label",
+    "labels",
+    "local",
+    "lower",
+    "metric",
+    "model",
+    "molecular",
+    "molecule",
+    "prediction",
+    "property",
+    "protocol",
+    "roc",
+    "route",
+    "same",
+    "score",
+    "seed",
+    "split",
+    "task",
+    "test",
+    "training",
+    "under",
+    "with",
+}
 
 MIN_ROUTE_RELEVANCE_FOR_STRONG = 2
 
@@ -294,6 +369,142 @@ def evidence_type_for(entry: dict[str, Any]) -> str:
 
 def url_for(entry: dict[str, Any]) -> str:
     return str(entry.get("url") or entry.get("doi") or "").strip()
+
+
+def slugify(value: str) -> str:
+    tokens = re.findall(r"[a-zA-Z][a-zA-Z0-9]+", value.lower())
+    return "_".join(tokens[:6]) or "derived_route"
+
+
+def title_case_label(value: str) -> str:
+    words = [word for word in re.findall(r"[a-zA-Z][a-zA-Z0-9-]*", value) if word.lower() not in TASK_TERM_STOPWORDS]
+    return " ".join(word.capitalize() for word in words[:6]) or "Evidence-derived route"
+
+
+def tokens_for(value: str) -> list[str]:
+    return [token.lower() for token in re.findall(r"[a-zA-Z][a-zA-Z0-9_-]{2,}", value)]
+
+
+def distinctive_terms(text: str, task_terms: set[str], limit: int = 8) -> list[str]:
+    tokens = tokens_for(text)
+    terms: list[str] = []
+    seen: set[str] = set()
+    for token in tokens:
+        if token in TASK_TERM_STOPWORDS:
+            continue
+        if len(token) < 4:
+            continue
+        if token in seen:
+            continue
+        if token not in task_terms and len(terms) >= 2:
+            continue
+        seen.add(token)
+        terms.append(token)
+        if len(terms) >= limit:
+            break
+    return terms
+
+
+def phrases_from_title(title: str) -> list[str]:
+    cleaned = re.sub(r"[^A-Za-z0-9 ]+", " ", title).strip()
+    words = [word.lower() for word in cleaned.split() if word.lower() not in TASK_TERM_STOPWORDS]
+    phrases: list[str] = []
+    for width in [5, 4, 3, 2]:
+        for index in range(0, max(0, len(words) - width + 1)):
+            phrase = " ".join(words[index : index + width])
+            if len(phrase) >= 12 and phrase not in phrases:
+                phrases.append(phrase)
+            if len(phrases) >= 3:
+                return phrases
+    return phrases
+
+
+def uses_lm_domain_pack(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> bool:
+    text = " ".join([task, context_text(task_context), " ".join(text_for(entry) for entry in registry)]).lower()
+    return any(trigger in text for trigger in LM_ROUTE_FAMILY_TRIGGERS)
+
+
+def task_anchor_terms(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> list[str]:
+    local_text = " ".join(
+        text_for(entry)
+        for entry in registry
+        if source_for(entry) == "local_artifact" or evidence_type_for(entry) in {"benchmark_documentation", "local_artifact"}
+    )
+    text = " ".join([task, context_text(task_context), local_text]).lower()
+    terms = [
+        token
+        for token in tokens_for(text)
+        if token not in TASK_TERM_STOPWORDS and len(token) >= 4
+    ]
+    ordered: list[str] = []
+    counts: dict[str, int] = {}
+    for term in terms:
+        counts[term] = counts.get(term, 0) + 1
+    for term, _ in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
+        ordered.append(term)
+        if len(ordered) >= 32:
+            break
+    return ordered
+
+
+def build_dynamic_route_families(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> dict[str, dict[str, object]]:
+    if uses_lm_domain_pack(task, task_context, registry):
+        return {
+            family: {
+                key: list(value) if isinstance(value, list) else value
+                for key, value in spec.items()
+            }
+            for family, spec in STATIC_ROUTE_FAMILIES.items()
+        }
+    anchors = set(task_anchor_terms(task, task_context, registry))
+    families: dict[str, dict[str, object]] = {
+        "local_constraints": STATIC_ROUTE_FAMILIES["local_constraints"],
+        "implementation_feasibility": STATIC_ROUTE_FAMILIES["implementation_feasibility"],
+    }
+    for index, entry in enumerate(registry, 1):
+        evidence_type = evidence_type_for(entry)
+        if evidence_type in {"benchmark_documentation", "local_artifact"}:
+            continue
+        title = title_for(entry)
+        text = text_for(entry)
+        terms = distinctive_terms(text, anchors)
+        if len(terms) < 2:
+            continue
+        label_seed = " ".join(phrases_from_title(title)[:1] or terms[:4])
+        family = slugify(label_seed)
+        if family in families or family in SUPPORT_ROUTE_FAMILIES:
+            family = f"{family}_{index}"
+        keywords = sorted(set(phrases_from_title(title) + terms[:8]))
+        label = title_case_label(label_seed)
+        families[family] = {
+            "label": label,
+            "keywords": keywords,
+            "route_prior": f"Use {label} only if its retained evidence matches the task context, metric, budget, and allowed edit surface.",
+            "train_py_direction": f"Translate {label} evidence into one minimal change within the explicitly allowed local edit surface; preserve evaluator, split, labels, seeds, and budget.",
+            "risk": f"{label} is evidence-derived for this task, not a universal prior; start with a reversible feasibility test and pivot if benchmark feedback is weak.",
+        }
+    return families
+
+
+def configure_task_taxonomy(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> None:
+    global ROUTE_FAMILIES, DEFAULT_FAMILY_PRIORITY, DOMAIN_ANCHORS, NOISE_KEYWORDS
+    ROUTE_FAMILIES = build_dynamic_route_families(task, task_context, registry)
+    DEFAULT_FAMILY_PRIORITY = {
+        family: STATIC_DEFAULT_FAMILY_PRIORITY.get(family, max(45, 90 - index * 5))
+        for index, family in enumerate(ROUTE_FAMILIES)
+    }
+    anchors = task_anchor_terms(task, task_context, registry)
+    DOMAIN_ANCHORS = sorted(set(STATIC_DOMAIN_ANCHORS + anchors))
+    if uses_lm_domain_pack(task, task_context, registry):
+        NOISE_KEYWORDS = list(STATIC_NOISE_KEYWORDS)
+    else:
+        task_terms = set(anchors)
+        task_text = " ".join([task, context_text(task_context), " ".join(text_for(entry) for entry in registry)]).lower()
+        NOISE_KEYWORDS = [
+            keyword
+            for keyword in STATIC_NOISE_KEYWORDS
+            if keyword not in task_text and not set(tokens_for(keyword)).issubset(task_terms)
+        ]
 
 
 def family_hits(text: str) -> dict[str, int]:
@@ -1341,6 +1552,8 @@ def main() -> int:
     args = parser.parse_args()
 
     registry = load_registry(args.task_root)
+    task_context = load_task_context(args.task_root)
+    configure_task_taxonomy(args.task, task_context, registry)
     scored = [score_entry(entry, index) for index, entry in enumerate(registry, 1)]
     selected = select_balanced(scored, args.min_per_family, args.max_per_family, args.max_total)
     write_outputs(args.task_root, scored, selected, args.task, args.write_agent_brief)

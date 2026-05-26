@@ -19,6 +19,7 @@
 - `scripts/check_doc_links.py`: offline checker for broken relative Markdown links.
 - `scripts/check_repository_manifest.py`: release manifest checker for required files and entrypoints.
 - `scripts/run_default_briefing_pipeline.py`: default project-context -> retrieval -> memo pipeline.
+- `scripts/score_and_balance_evidence.py`: task-context-aware evidence scoring with dynamic route-family taxonomy and optional LM domain pack.
 - `scripts/compile_reviewed_memo_to_brief.py`: reviewed memo -> `policy_ir.json` and `agent_brief.md`.
 - `scripts/verify_policy_ir_artifacts.py`: brief/policy consistency verifier.
 - `scripts/analyze_route_trajectory.py`: post-run route trajectory analysis.

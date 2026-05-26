@@ -7,6 +7,8 @@ It is **not a prompt-only skill** and should not be described as merely “addin
 
 EGAB converts project context, external evidence, and review constraints into a verified route-policy artifact before downstream experimentation. The downstream agent remains free to optimize; EGAB supplies auditable search priors, risk controls, and pivot rules.
 
+Route policies are task-context aware. EGAB may use a domain pack when local context explicitly matches that domain, but non-matching tasks derive route families from retained task-local evidence and task-context anchors rather than from a fixed nanoGPT, GQA, optimizer, or MolecularNet route library.
+
 ## Inputs
 
 - Task objective, benchmark, metric direction, budget, and allowed edit surface.
@@ -55,6 +57,8 @@ EGAB is strongest when:
 - external evidence can inform route priority;
 - the downstream agent has freedom to choose routes;
 - artifacts must be inspected, verified, and defended in a paper.
+
+For cross-domain use, route-family names and priorities should be inspectable in `route_family_coverage.json` and `policy_ir.json`. If the route families look like a mismatched domain pack, treat that as retrieval or compilation failure rather than as valid guidance.
 
 ## Non-Use Cases
 

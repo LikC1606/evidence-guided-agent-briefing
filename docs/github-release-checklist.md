@@ -53,7 +53,7 @@ The expected result is:
 
 - `examples/minimal/` remains synthetic and contains no private data.
 - `schemas/` contains versioned artifact contracts for policy IR, route trajectory, valid-run curation, and failure diagnosis.
-- Tests cover CLI installability, `egab self-test`, `Makefile`, quickstart, CI workflow, minimal example, contract validation, and safety guardrails.
+- Tests cover CLI installability, `egab self-test`, `Makefile`, quickstart, CI workflow, minimal example, contract validation, dynamic route-family scoring, and safety guardrails.
 
 ## 6. Before Public Release
 

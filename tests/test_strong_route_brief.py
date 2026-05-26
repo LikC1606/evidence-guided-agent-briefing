@@ -906,3 +906,81 @@ def test_short_fixed_budget_batch_route_requires_memory_safe_probe_not_default_m
     primary_section = brief[brief.index("### Primary route") : brief.index("### Secondary routes")]
     if "Batch / update frequency" in primary_section:
         assert "Do not set or retain `DEVICE_BATCH_SIZE=128`" in primary_section
+
+
+def test_non_lm_task_uses_context_derived_route_families_without_lm_leakage() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        registry = [
+            {
+                "evidence_id": "E_LOCAL",
+                "source": "local_artifact",
+                "evidence_type": "local_artifact",
+                "title": "Molecule classification benchmark contract",
+                "abstract": "BACE molecular classification ROC AUC scaffold split training budget evaluator seed graph fingerprints.",
+            },
+            {
+                "evidence_id": "E_GNN",
+                "source": "arxiv",
+                "evidence_type": "scholarly",
+                "title": "Graph neural network message passing for molecular property prediction",
+                "abstract": "Molecular property prediction graph neural network message passing atom bond features scaffold split ROC AUC.",
+            },
+            {
+                "evidence_id": "E_FP",
+                "source": "github_project_page",
+                "evidence_type": "project_documentation",
+                "title": "Morgan fingerprint gradient boosting molecular classifier",
+                "abstract": "Molecule classification Morgan fingerprints gradient boosting random forest ROC AUC scaffold split implementation.",
+            },
+        ]
+        (root / "evidence_registry.json").write_text(
+            json.dumps(registry, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "benchmark": "BACE molecular classification",
+                    "metric": "ROC AUC, higher is better",
+                    "task_regime": "supervised molecular property prediction",
+                    "allowed_edits": ["model architecture", "molecular featurization", "training recipe"],
+                    "forbidden_edits": ["test labels", "split protocol", "evaluator"],
+                    "success_rule": "higher ROC AUC under the same split and budget",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                str(root),
+                "--task",
+                "Improve BACE molecular classification ROC AUC under a fixed budget.",
+                "--write-agent-brief",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+
+    assert "Graph neural network message passing" in brief
+    assert "Morgan fingerprint gradient boosting" in brief
+    assert "Attention / KV sharing" not in brief
+    assert "Batch / update frequency" not in brief
+    assert "Optimizer / schedule" not in brief
+    assert "train.py" not in brief
+    assert "graph_neural_network_message_passing" in coverage["selected_family_counts"]
+    assert "morgan_fingerprint_gradient_boosting" in coverage["selected_family_counts"]
+    families = {cluster["family"] for cluster in policy_ir["route_clusters"]}
+    assert "graph_neural_network_message_passing" in families
+    assert "morgan_fingerprint_gradient_boosting" in families
+    assert "attention_kv" not in families

@@ -16,7 +16,19 @@ Use EGAB as a pre-execution evidence-to-policy layer:
 
 GPT proxy review is **not independent human validation**. If no real human edits or scores the memo, report it as proxy review only.
 
-## 2. Inputs
+## 2. Install the CLI
+
+Before using EGAB in a fresh environment, install the repo in editable mode so the `egab` command is available:
+
+```bash
+cd /path/to/evidence-guided-agent-briefing
+python -m pip install -e .
+egab doctor
+```
+
+This is the expected setup for local development and collaborator handoff.
+
+## 3. Inputs
 
 Prepare these before starting:
 
@@ -38,7 +50,7 @@ python egab.py init <task_root> \
   --budget "<round/time/token/GPU budget>"
 ```
 
-## 3. Generate Brief
+## 4. Generate Brief
 
 Run the default pipeline:
 
@@ -87,7 +99,7 @@ Expected post-review artifacts:
 
 `agent_brief.md` is the only document the downstream research agent needs to read before free optimization. It should guide route priors and risk controls, not force a fixed candidate list.
 
-## 4. Mount Brief Into Downstream Agent
+## 5. Mount Brief Into Downstream Agent
 
 For treatment runs, mount or paste `agent_brief.md` before the downstream agent starts. Record:
 
@@ -103,7 +115,7 @@ For control runs, do not expose `agent_brief.md`, `policy_ir.json`, searched evi
 
 The treatment and control comparison must use matched seeds and equal budget. If seeds or budgets differ, mark the comparison exploratory.
 
-## 5. Post-Run Audit
+## 6. Post-Run Audit
 
 After runs finish, collect route/proposal logs and run summaries. Then run:
 
@@ -162,7 +174,7 @@ scripts/validate_egab_contracts.py \
   --failure-diagnosis <analysis_dir>/failure_diagnosis.json
 ```
 
-## 6. Reporting Rules
+## 7. Reporting Rules
 
 Main endpoint tables may report best@k, AUC-over-rounds, final score, time-to-best, cost, and wall time only for valid matched runs.
 
@@ -190,7 +202,7 @@ Unsupported claims:
 
 Post-run diagnostics are heuristic and **does not prove endpoint causality**. EGAB **must not use current ablation endpoint results** to regenerate or reorder the same treatment `agent_brief.md`.
 
-## 7. Minimal Delivery Checklist
+## 8. Minimal Delivery Checklist
 
 Before sending results back:
 

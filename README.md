@@ -6,7 +6,19 @@
 
 这个仓库用于沉淀 `evidence-guided-agent-briefing` 的设计与实现，不默认直接等同于某个运行中工作区里的安装副本。
 
-## 2. Skill 定位
+## 2. 安装与启动
+
+建议先以可编辑模式安装，确保 `egab` 命令可直接调用：
+
+```bash
+python -m pip install -e .
+egab --version
+egab doctor
+```
+
+如果你只想快速检查仓库是否可用，先跑 `egab doctor`。
+
+## 3. Skill 定位
 
 `evidence-guided-agent-briefing` 不是一个“帮用户快速总结单篇论文”的 skill。
 
@@ -18,7 +30,7 @@
 - 任务目标发生明显变化，旧文献框架已经不可靠。
 - baseline 或 method 选择缺少文献依据，后续实验容易盲试。
 
-## 3. 核心功能
+## 4. 核心功能
 
 这个 skill 的核心能力不是“搜索”本身，而是把文献搜索变成一个面向决策的闭环流程。
 
@@ -40,7 +52,7 @@
 - 再把人工或 GPT proxy 审阅后的 memo 编译成给下游 agent 用的 `agent_brief.md`，必要时再导出兼容的 `agent_context.md`。
 - 如果要接入 DeepScientist quest，可导出 `deepscientist/` handoff 和 compact artifact record。
 
-## 4. 设计边界
+## 5. 设计边界
 
 适用场景：
 
@@ -56,7 +68,7 @@
 - 主要问题是工程实现，不是文献不确定性
 - 任务的核心论文已经固定且被充分理解
 
-## 5. 典型工作流
+## 6. 典型工作流
 
 这个 skill 的理想流程是：
 
@@ -82,7 +94,7 @@
 - 内部分工：[references/internal-routing.md](./references/internal-routing.md)
 - 流程参考：[references/workflow.md](./references/workflow.md)
 
-## 6. 主要产物
+## 7. 主要产物
 
 这个 skill 预期会在任务目录下产生一组可持续复用的文献资产，而不是一次性聊天输出。
 
@@ -138,7 +150,7 @@
 - `mcp_sources/`：给 Paper-Search MCP、ArXiv MCP Server、Academic-MCP 等公共学术 MCP 做路由计划、结果捕获和下载 provenance。
 - `deepscientist/`：给 DeepScientist quest 消费的 handoff、artifact record、evidence ledger patch proposal 和 next action。
 
-## 7. 用法说明
+## 8. 用法说明
 
 如果你只是想理解设计，先读：
 
@@ -239,7 +251,7 @@ scripts/run_default_briefing_pipeline.py <task_root> \
 
 样例任务产物可以单独放在具体研究仓库中，这个仓库本身主要保存 skill 定义与设计资料。
 
-## 8. 借鉴的项目与思路
+## 9. 借鉴的项目与思路
 
 这个 skill 不是从零开始发明的，主要借鉴了四类来源。
 
@@ -421,7 +433,7 @@ DeepScientist 接入层负责把 evidence-guided-agent-briefing 的结果变成 
 - 解析层：用 MinerU / Docling 处理本地全文材料，生成 `source_docs/` 和 `parsed_docs/`。
 - 知识层：基于原文核验后的证据写 `paper_notes`、`literature_review_brief`、`agent_context`。
 
-## 9. 相比早期草稿的演进
+## 10. 相比早期草稿的演进
 
 这个目录里的草稿版 `SKILL.md` 已经体现了早期方向，但当前已安装版本又往前走了一步。
 
@@ -437,7 +449,7 @@ DeepScientist 接入层负责把 evidence-guided-agent-briefing 的结果变成 
 - 显式集成 MinerU 和 Docling 作为 retained paper 的本地全文解析层
 - 明确了 human-review-first、compile-to-agent-second 的桥接设计
 
-## 10. 当前价值
+## 11. 当前价值
 
 这个 skill 的价值主要在于：
 
@@ -446,7 +458,7 @@ DeepScientist 接入层负责把 evidence-guided-agent-briefing 的结果变成 
 - 让后续 baseline / experiment 阶段不必重新从零理解文献
 - 让文献工作从一次性对话输出变成可复用资产
 
-## 11. 后续可扩展方向
+## 12. 后续可扩展方向
 
 如果继续演进，这个 skill 还可以补三类能力：
 
@@ -455,7 +467,7 @@ DeepScientist 接入层负责把 evidence-guided-agent-briefing 的结果变成 
 - 在前端展示 `source_docs/`、`parsed_docs/` 和 `paper_notes/` 之间的 parser 证据链
 - 用多个真实任务评估 `agent_context.md` 对后续 baseline / experiment 的收益
 
-## 12. 仓库结构
+## 13. 仓库结构
 
 当前仓库建议按下面的方式理解：
 

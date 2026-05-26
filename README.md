@@ -619,3 +619,10 @@ scripts/aggregate_literature_ablation.py <ablation_parent_dir> \
 ```
 
 详细协议见 `references/ablation-protocol.md`；多任务指标设计见 `references/ablation-metrics.md`。
+
+## License and Citation
+
+This project is released under the Apache-2.0 license. See [LICENSE](./LICENSE).
+
+If you use EGAB in research, cite the repository metadata in [CITATION.cff](./CITATION.cff).
+

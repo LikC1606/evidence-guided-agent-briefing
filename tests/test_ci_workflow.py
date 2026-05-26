@@ -16,6 +16,10 @@ def test_ci_workflow_uses_python_matrix_and_self_test() -> None:
     assert "python-version:" in text
     assert '"3.10"' in text
     assert '"3.11"' in text
+    assert "actions/checkout@v6" in text
+    assert "actions/setup-python@v6" in text
+    assert "actions/checkout@v4" not in text
+    assert "actions/setup-python@v5" not in text
     assert "python -m pip install -e ." in text
     assert "egab self-test" in text
     assert "python scripts/check_release_safety.py" in text

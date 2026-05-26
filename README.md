@@ -150,6 +150,14 @@
 
 - [docs/collaborator-handoff.md](./docs/collaborator-handoff.md)
 
+常用命令也可以通过统一入口运行：
+
+```bash
+python egab.py doctor
+python egab.py validate --policy-ir <task_root>/policy_ir.json
+python egab.py safety
+```
+
 
 如果是新开 DeepScientist 项目，推荐直接用一键启动脚本：
 
@@ -625,4 +633,3 @@ scripts/aggregate_literature_ablation.py <ablation_parent_dir> \
 This project is released under the Apache-2.0 license. See [LICENSE](./LICENSE).
 
 If you use EGAB in research, cite the repository metadata in [CITATION.cff](./CITATION.cff).
-

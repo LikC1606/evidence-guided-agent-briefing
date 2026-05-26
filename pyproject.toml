@@ -5,6 +5,9 @@ description = "Evidence-to-policy briefing layer for autonomous research agents.
 readme = "README.md"
 requires-python = ">=3.10"
 
+[project.scripts]
+egab = "egab:main"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]

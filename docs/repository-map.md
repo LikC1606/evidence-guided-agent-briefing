@@ -8,6 +8,7 @@
 
 ## Executable utilities
 
+- `egab.py`: small CLI dispatcher for common EGAB commands.
 - `scripts/run_default_briefing_pipeline.py`: default project-context -> retrieval -> memo pipeline.
 - `scripts/compile_reviewed_memo_to_brief.py`: reviewed memo -> `policy_ir.json` and `agent_brief.md`.
 - `scripts/verify_policy_ir_artifacts.py`: brief/policy consistency verifier.

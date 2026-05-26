@@ -1,0 +1,61 @@
+{
+  "contract_version": "egab.experiment_protocol.v1",
+  "experiment_name": "structure_vs_prose_minimal",
+  "objective": "Test whether verified EGAB policy control is distinguishable from unverified prose context.",
+  "arms": [
+    {
+      "name": "NO_BRIEF",
+      "artifact_contract": "No EGAB memo, agent_brief.md, policy_ir.json, or evidence artifact is mounted."
+    },
+    {
+      "name": "FREE_TEXT_BRIEF",
+      "artifact_contract": "A prose evidence summary may be mounted, but no policy_ir.json or verifier-gated route policy is mounted."
+    },
+    {
+      "name": "VERIFIED_POLICY_BRIEF",
+      "artifact_contract": "agent_brief.md is mounted only after policy_ir.json passes verifier and schema validation."
+    }
+  ],
+  "matched_factors": {
+    "agent": "same downstream agent",
+    "model_backend": "same model and API backend",
+    "task": "same benchmark task and split",
+    "seed_set": [1],
+    "budget": "same candidate-round budget",
+    "evaluator": "same evaluator and metric parser",
+    "allowed_edit_surface": "same editable files"
+  },
+  "primary_process_metrics": [
+    "verifier_pass_rate",
+    "frontier_adoption_rate",
+    "invalid_proposal_rate",
+    "repeat_failure_rate",
+    "pivot_latency",
+    "route_entropy",
+    "time_to_best"
+  ],
+  "endpoint_metrics": [
+    "best_score",
+    "auc_over_rounds",
+    "best_at_10"
+  ],
+  "inclusion_criteria": [
+    "status == complete",
+    "matched seeds",
+    "equal budget",
+    "same evaluator",
+    "clean context contract"
+  ],
+  "exclusion_criteria": [
+    "partial or running runs",
+    "unmatched seeds",
+    "changed evaluator",
+    "contaminated context",
+    "post-hoc recompilation of treatment brief"
+  ],
+  "claim_boundaries": [
+    "This protocol tests structure-vs-prose process control before universal endpoint superiority.",
+    "Endpoint claims require matched seeds, equal budgets, and benchmark-specific uncertainty reporting.",
+    "Proxy review is not independent human validation."
+  ]
+}

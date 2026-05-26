@@ -28,6 +28,7 @@ def test_minimal_example_readme_exists() -> None:
     assert readme.is_file()
     text = readme.read_text(encoding="utf-8")
     assert "python ../../egab.py validate" in text
+    assert "--experiment-protocol expected/experiment_protocol.json" in text
     assert "python ../../egab.py routes" in text
     assert "python ../../egab.py curate" in text
     assert "python ../../egab.py diagnose" in text
@@ -48,6 +49,8 @@ def test_minimal_example_contracts_validate() -> None:
         "examples/minimal/expected/main_valid_runs.csv",
         "--failure-diagnosis",
         "examples/minimal/expected/failure_diagnosis.json",
+        "--experiment-protocol",
+        "examples/minimal/expected/experiment_protocol.json",
     )
 
     assert completed.returncode == 0, completed.stderr
@@ -124,5 +127,7 @@ def test_minimal_example_route_curate_and_diagnose_pipeline(tmp_path: Path) -> N
         str(curation_dir / "main_valid_runs.csv"),
         "--failure-diagnosis",
         str(failure_path),
+        "--experiment-protocol",
+        str(work / "expected" / "experiment_protocol.json"),
     )
     assert validate.returncode == 0, validate.stderr

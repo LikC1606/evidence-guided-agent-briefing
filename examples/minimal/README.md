@@ -10,7 +10,8 @@ python ../../egab.py validate \
   --route-summary expected/route_trajectory_summary.json \
   --valid-run-summary expected/valid_run_summary.json \
   --valid-run-csv expected/main_valid_runs.csv \
-  --failure-diagnosis expected/failure_diagnosis.json
+  --failure-diagnosis expected/failure_diagnosis.json \
+  --experiment-protocol expected/experiment_protocol.json
 ```
 
 ## Regenerate route audit

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.experiment_protocol.schema.v1",
+  "title": "EGAB Experiment Protocol v1",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "experiment_name",
+    "objective",
+    "arms",
+    "matched_factors",
+    "primary_process_metrics",
+    "endpoint_metrics",
+    "inclusion_criteria",
+    "exclusion_criteria",
+    "claim_boundaries"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.experiment_protocol.v1"},
+    "experiment_name": {"type": "string", "minLength": 1},
+    "objective": {"type": "string", "minLength": 1},
+    "arms": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["name", "artifact_contract"],
+        "properties": {
+          "name": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]},
+          "artifact_contract": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "matched_factors": {"type": "object"},
+    "primary_process_metrics": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "endpoint_metrics": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "inclusion_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "exclusion_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "claim_boundaries": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+  },
+  "additionalProperties": true
+}

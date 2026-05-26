@@ -138,6 +138,12 @@ The next experiment should isolate the effect of structure:
 2. `FREE_TEXT_BRIEF`: downstream agent receives an unverified prose summary with similar evidence content.
 3. `VERIFIED_POLICY_BRIEF`: downstream agent receives `agent_brief.md` backed by verified `policy_ir.json`.
 
+Use `references/structure-vs-prose-protocol-template.md` and validate the machine-readable protocol with:
+
+```bash
+scripts/validate_egab_contracts.py --experiment-protocol <task_root>/experiment_protocol.json
+```
+
 All arms should keep:
 
 - same downstream agent;

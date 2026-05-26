@@ -14,6 +14,7 @@ POLICY_IR_VERSION = "egab.policy_ir.v1"
 ROUTE_TRAJECTORY_VERSION = "egab.route_trajectory.v1"
 VALID_RUN_VERSION = "egab.valid_run_curation.v1"
 FAILURE_DIAGNOSIS_VERSION = "egab.failure_diagnosis.v1"
+EXPERIMENT_PROTOCOL_VERSION = "egab.experiment_protocol.v1"
 FAILURE_TYPES = {
     "retrieval_mismatch",
     "weak_route_compilation",
@@ -49,6 +50,19 @@ VALID_RUN_CSV_REQUIRED = {
     "max_runs",
     "context_contract_ok",
 }
+EXPERIMENT_PROTOCOL_REQUIRED = {
+    "contract_version",
+    "experiment_name",
+    "objective",
+    "arms",
+    "matched_factors",
+    "primary_process_metrics",
+    "endpoint_metrics",
+    "inclusion_criteria",
+    "exclusion_criteria",
+    "claim_boundaries",
+}
+EXPERIMENT_PROTOCOL_ARMS = {"NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
 
 
 def read_json(path: Path, errors: list[str]) -> Any:
@@ -223,6 +237,43 @@ def validate_failure_diagnosis(path: Path) -> tuple[str | None, list[str]]:
     return str(payload.get("contract_version") or ""), errors
 
 
+def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    payload = read_json(path, errors)
+    if not isinstance(payload, dict):
+        errors.append("experiment_protocol root must be object")
+        return None, errors
+    missing = sorted(EXPERIMENT_PROTOCOL_REQUIRED - set(payload))
+    if missing:
+        errors.append(f"experiment_protocol missing required fields: {', '.join(missing)}")
+    if payload.get("contract_version") != EXPERIMENT_PROTOCOL_VERSION:
+        errors.append(f"experiment_protocol contract_version must be {EXPERIMENT_PROTOCOL_VERSION}")
+    arms = payload.get("arms")
+    if not isinstance(arms, list):
+        errors.append("experiment_protocol.arms must be list")
+    else:
+        names = {str(row.get("name")) for row in arms if isinstance(row, dict)}
+        if names != EXPERIMENT_PROTOCOL_ARMS:
+            errors.append("experiment_protocol.arms must contain exactly NO_BRIEF, FREE_TEXT_BRIEF, VERIFIED_POLICY_BRIEF")
+        for index, arm in enumerate(arms):
+            if not isinstance(arm, dict):
+                errors.append(f"experiment_protocol.arms[{index}] must be object")
+                continue
+            if not isinstance(arm.get("artifact_contract"), str) or not arm.get("artifact_contract", "").strip():
+                errors.append(f"experiment_protocol.arms[{index}].artifact_contract must be non-empty string")
+    require_type(errors, "experiment_protocol.matched_factors", payload.get("matched_factors"), dict)
+    for field in ["primary_process_metrics", "endpoint_metrics", "inclusion_criteria", "exclusion_criteria", "claim_boundaries"]:
+        value = payload.get(field)
+        if require_type(errors, f"experiment_protocol.{field}", value, list) and not value:
+            errors.append(f"experiment_protocol.{field} must not be empty")
+    matched = payload.get("matched_factors")
+    if isinstance(matched, dict):
+        for field in ["agent", "model_backend", "task", "seed_set", "budget", "evaluator", "allowed_edit_surface"]:
+            if field not in matched:
+                errors.append(f"experiment_protocol.matched_factors missing {field}")
+    return str(payload.get("contract_version") or ""), errors
+
+
 def validate(args: argparse.Namespace) -> dict[str, Any]:
     errors: list[str] = []
     validated: dict[str, str] = {}
@@ -250,6 +301,11 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         errors.extend(artifact_errors)
         if version:
             validated["failure_diagnosis"] = version
+    if args.experiment_protocol:
+        version, artifact_errors = validate_experiment_protocol(args.experiment_protocol)
+        errors.extend(artifact_errors)
+        if version:
+            validated["experiment_protocol"] = version
     if not validated and not errors:
         errors.append("no artifacts supplied")
     return {"status": "ok" if not errors else "failed", "validated": validated, "errors": errors}
@@ -262,6 +318,7 @@ def main() -> int:
     parser.add_argument("--valid-run-summary", type=Path)
     parser.add_argument("--valid-run-csv", type=Path)
     parser.add_argument("--failure-diagnosis", type=Path)
+    parser.add_argument("--experiment-protocol", type=Path)
     args = parser.parse_args()
     result = validate(args)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))

@@ -27,6 +27,7 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
         "scripts/check_release_safety.py",
         "scripts/check_doc_links.py",
         "scripts/check_repository_manifest.py",
+        "experiment protocol",
     ]
     for needle in required:
         assert needle in text

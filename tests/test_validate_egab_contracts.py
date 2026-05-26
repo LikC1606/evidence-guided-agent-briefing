@@ -85,6 +85,7 @@ def test_contract_schema_files_exist() -> None:
     assert (SCHEMA_DIR / "route_trajectory.schema.json").is_file()
     assert (SCHEMA_DIR / "valid_run_curation.schema.json").is_file()
     assert (SCHEMA_DIR / "failure_diagnosis.schema.json").is_file()
+    assert (SCHEMA_DIR / "experiment_protocol.schema.json").is_file()
 
 
 def test_validate_egab_contracts_accepts_valid_bundle() -> None:
@@ -214,3 +215,83 @@ def test_validate_egab_contracts_accepts_failure_diagnosis() -> None:
         result = json.loads(completed.stdout)
         assert result["status"] == "ok"
         assert result["validated"]["failure_diagnosis"] == "egab.failure_diagnosis.v1"
+
+
+def write_valid_experiment_protocol(path: Path) -> None:
+    write_json(
+        path,
+        {
+            "contract_version": "egab.experiment_protocol.v1",
+            "experiment_name": "structure_vs_prose",
+            "objective": "Isolate whether verified policy control helps beyond free-text evidence context.",
+            "arms": [
+                {"name": "NO_BRIEF", "artifact_contract": "no EGAB artifact mounted"},
+                {"name": "FREE_TEXT_BRIEF", "artifact_contract": "unverified prose brief only"},
+                {"name": "VERIFIED_POLICY_BRIEF", "artifact_contract": "agent_brief.md backed by verified policy_ir.json"},
+            ],
+            "matched_factors": {
+                "agent": "same downstream agent",
+                "model_backend": "same model and API backend",
+                "task": "same benchmark task",
+                "seed_set": [1, 2, 3],
+                "budget": "same round/token/time budget",
+                "evaluator": "same evaluator",
+                "allowed_edit_surface": "same editable files"
+            },
+            "primary_process_metrics": [
+                "verifier_pass_rate",
+                "frontier_adoption_rate",
+                "invalid_proposal_rate",
+                "repeat_failure_rate",
+                "pivot_latency",
+                "route_entropy",
+                "time_to_best"
+            ],
+            "endpoint_metrics": ["best_score", "auc_over_rounds", "best_at_10", "best_at_20"],
+            "inclusion_criteria": ["complete runs", "matched seeds", "equal budget"],
+            "exclusion_criteria": ["partial runs", "unmatched seeds", "contaminated context"],
+            "claim_boundaries": [
+                "Primary claim is structure-vs-prose process control, not universal endpoint superiority."
+            ]
+        },
+    )
+
+
+def test_validate_egab_contracts_accepts_experiment_protocol() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_experiment_protocol(root / "experiment_protocol.json")
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-protocol", str(root / "experiment_protocol.json")],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+        assert result["validated"]["experiment_protocol"] == "egab.experiment_protocol.v1"
+
+
+def test_validate_egab_contracts_rejects_experiment_protocol_without_three_arms() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        path = root / "experiment_protocol.json"
+        write_valid_experiment_protocol(path)
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["arms"] = payload["arms"][:2]
+        write_json(path, payload)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("NO_BRIEF, FREE_TEXT_BRIEF, VERIFIED_POLICY_BRIEF" in error for error in result["errors"])

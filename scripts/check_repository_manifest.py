@@ -29,6 +29,9 @@ REQUIRED_PATHS = [
     "schemas/route_trajectory.schema.json",
     "schemas/valid_run_curation.schema.json",
     "schemas/failure_diagnosis.schema.json",
+    "schemas/experiment_protocol.schema.json",
+    "references/structure-vs-prose-protocol-template.md",
+    "examples/minimal/expected/experiment_protocol.json",
     "scripts/check_doc_links.py",
     "scripts/check_release_safety.py",
     "scripts/run_default_briefing_pipeline.py",
@@ -69,6 +72,12 @@ REQUIRED_TEXT = {
         "NO_BRIEF",
         "FREE_TEXT_BRIEF",
         "VERIFIED_POLICY_BRIEF",
+    ],
+    "references/structure-vs-prose-protocol-template.md": [
+        "NO_BRIEF",
+        "FREE_TEXT_BRIEF",
+        "VERIFIED_POLICY_BRIEF",
+        "validate_egab_contracts.py --experiment-protocol",
     ],
 }
 

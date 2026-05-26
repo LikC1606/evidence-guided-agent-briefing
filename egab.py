@@ -167,6 +167,8 @@ def self_test() -> int:
                 "examples/minimal/expected/main_valid_runs.csv",
                 "--failure-diagnosis",
                 "examples/minimal/expected/failure_diagnosis.json",
+                "--experiment-protocol",
+                "examples/minimal/expected/experiment_protocol.json",
             ],
         ),
         run_check("doc_links", [PYTHON, str(ROOT / "scripts" / "check_doc_links.py")]),

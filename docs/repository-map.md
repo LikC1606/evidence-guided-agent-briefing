@@ -34,6 +34,7 @@
 - `schemas/route_trajectory.schema.json`
 - `schemas/valid_run_curation.schema.json`
 - `schemas/failure_diagnosis.schema.json`
+- `schemas/experiment_protocol.schema.json`
 
 ## References
 
@@ -42,6 +43,7 @@
 - `references/ablation-protocol.md`: ablation protocol.
 - `references/ablation-metrics.md`: endpoint/workflow metric guidance.
 - `references/formal-ablation-contract.md`: paper-facing validity boundaries.
+- `references/structure-vs-prose-protocol-template.md`: three-arm no-brief/free-text/verified-policy experiment protocol.
 
 ## Tests and CI
 

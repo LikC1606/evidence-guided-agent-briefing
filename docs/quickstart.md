@@ -2,6 +2,17 @@
 
 This is the shortest safe path for a collaborator to use Evidence-Guided Agent Briefing on a new research-agent task.
 
+## 0. Optional Public Mirror Clone
+
+If GitHub public downloads are unstable, use the mirror helper only for public repositories:
+
+```bash
+scripts/public_clone_mirror.sh --dry-run https://github.com/openai/codex.git /tmp/codex
+scripts/public_clone_mirror.sh https://github.com/openai/codex.git /tmp/codex
+```
+
+Do not use mirrors for private repositories, authenticated URLs, tokens, or push/write operations. Private EGAB repository sync should use official GitHub or `gh api`.
+
 ## 1. Install and Check
 
 Run from the EGAB repository root:

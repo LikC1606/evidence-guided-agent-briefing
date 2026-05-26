@@ -15,6 +15,7 @@
 - `python egab.py init <task_root>`: create a new task scaffold and task-context file.
 - `python egab.py self-test`: offline smoke check for CLI, minimal example, and release-safety guardrails.
 - `Makefile`: standard developer entrypoints for `doctor`, `self-test`, `test`, `safety`, `check`, and `clean`.
+- `scripts/public_clone_mirror.sh`: safe helper for cloning public GitHub repositories through an optional mirror.
 - `scripts/run_default_briefing_pipeline.py`: default project-context -> retrieval -> memo pipeline.
 - `scripts/compile_reviewed_memo_to_brief.py`: reviewed memo -> `policy_ir.json` and `agent_brief.md`.
 - `scripts/verify_policy_ir_artifacts.py`: brief/policy consistency verifier.

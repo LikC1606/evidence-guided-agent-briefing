@@ -1,0 +1,3 @@
+run_dir,arm,seed_base,rounds,frontier_route_count,frontier_routes,frontier_adoption_rate,invalid_proposal_rate,repeat_failure_rate,pivot_latency_mean,route_entropy,route_family_count,time_to_best_round,keep_rate,crash_rate
+runs/control_seed1,CONTROL,1,2,0,,,0.0,0.0,,1.0,2,2,1.0,0.0
+runs/egab_seed1,EGAB,1,2,0,,,0.0,0.0,,-0.0,1,2,1.0,0.0

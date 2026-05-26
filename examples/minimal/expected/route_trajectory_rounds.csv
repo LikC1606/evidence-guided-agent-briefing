@@ -1,0 +1,5 @@
+run_dir,arm,seed_base,round,status,candidate_slug,route_family,frontier_aligned,repeated_route,repeated_failed_route,pivot_from_failed_route,score,best_score_so_far,context_use
+runs/control_seed1,CONTROL,1,1,keep,baseline_lr_tweak,optimization_schedule,,False,False,False,0.62,0.62,no EGAB brief
+runs/control_seed1,CONTROL,1,2,keep,batch_size_tweak,batch_update_frequency,,False,False,False,0.61,0.61,no EGAB brief
+runs/egab_seed1,EGAB,1,1,keep,warmup_schedule,optimization_schedule,,False,False,False,0.58,0.58,uses EGAB route policy E_SYN_1
+runs/egab_seed1,EGAB,1,2,keep,cosine_lr_schedule,optimization_schedule,,True,False,False,0.55,0.55,continues EGAB optimization_schedule route

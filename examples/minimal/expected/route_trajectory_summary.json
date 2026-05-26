@@ -1,0 +1,39 @@
+{
+  "contract_version": "egab.route_trajectory.v1",
+  "runs": [
+    {
+      "run_dir": "runs/control_seed1",
+      "arm": "CONTROL",
+      "seed_base": "1",
+      "rounds": 2,
+      "frontier_route_count": 0,
+      "frontier_routes": "",
+      "frontier_adoption_rate": "",
+      "invalid_proposal_rate": 0.0,
+      "repeat_failure_rate": 0.0,
+      "pivot_latency_mean": "",
+      "route_entropy": 1.0,
+      "route_family_count": 2,
+      "time_to_best_round": 2,
+      "keep_rate": 1.0,
+      "crash_rate": 0.0
+    },
+    {
+      "run_dir": "runs/egab_seed1",
+      "arm": "EGAB",
+      "seed_base": "1",
+      "rounds": 2,
+      "frontier_route_count": 0,
+      "frontier_routes": "",
+      "frontier_adoption_rate": "",
+      "invalid_proposal_rate": 0.0,
+      "repeat_failure_rate": 0.0,
+      "pivot_latency_mean": "",
+      "route_entropy": -0.0,
+      "route_family_count": 1,
+      "time_to_best_round": 2,
+      "keep_rate": 1.0,
+      "crash_rate": 0.0
+    }
+  ]
+}

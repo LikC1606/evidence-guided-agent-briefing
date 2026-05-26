@@ -5,6 +5,7 @@
 - `SKILL.md`: executable Codex skill instructions.
 - `README.md`: method overview and usage guide.
 - `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
+- `examples/minimal/`: synthetic runnable example for CLI, schema, audit, curation, and diagnosis checks.
 
 ## Executable utilities
 

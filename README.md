@@ -158,6 +158,20 @@ python egab.py validate --policy-ir <task_root>/policy_ir.json
 python egab.py safety
 ```
 
+如果你想先确认本仓库在本机能完整跑通，不需要真实任务或私有数据，可以运行合成示例：
+
+```bash
+cd examples/minimal
+python ../../egab.py validate \
+  --policy-ir task/policy_ir.json \
+  --route-summary expected/route_trajectory_summary.json \
+  --valid-run-summary expected/valid_run_summary.json \
+  --valid-run-csv expected/main_valid_runs.csv \
+  --failure-diagnosis expected/failure_diagnosis.json
+```
+
+详细说明见 [examples/minimal/README.md](./examples/minimal/README.md)。
+
 
 如果是新开 DeepScientist 项目，推荐直接用一键启动脚本：
 

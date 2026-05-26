@@ -24,3 +24,4 @@ def test_ci_workflow_uses_python_matrix_and_self_test() -> None:
     assert "egab self-test" in text
     assert "python scripts/check_release_safety.py" in text
     assert "python scripts/check_doc_links.py" in text
+    assert "python scripts/check_repository_manifest.py" in text

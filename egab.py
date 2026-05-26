@@ -169,6 +169,8 @@ def self_test() -> int:
                 "examples/minimal/expected/failure_diagnosis.json",
             ],
         ),
+        run_check("doc_links", [PYTHON, str(ROOT / "scripts" / "check_doc_links.py")]),
+        run_check("repository_manifest", [PYTHON, str(ROOT / "scripts" / "check_repository_manifest.py")]),
         run_check("release_safety", [PYTHON, str(ROOT / "scripts" / "check_release_safety.py")]),
     ]
     status = "ok" if all(check["status"] == "ok" for check in checks) else "failed"

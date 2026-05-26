@@ -27,5 +27,7 @@ jobs:
         run: pytest -q tests
       - name: Documentation link check
         run: python scripts/check_doc_links.py
+      - name: Repository manifest check
+        run: python scripts/check_repository_manifest.py
       - name: Release safety check
         run: python scripts/check_release_safety.py

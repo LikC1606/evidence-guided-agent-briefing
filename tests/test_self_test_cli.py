@@ -29,5 +29,7 @@ def test_self_test_runs_core_offline_checks() -> None:
     checks = {check["name"]: check for check in payload["checks"]}
     assert checks["doctor"]["status"] == "ok"
     assert checks["minimal_example_validate"]["status"] == "ok"
+    assert checks["doc_links"]["status"] == "ok"
+    assert checks["repository_manifest"]["status"] == "ok"
     assert checks["release_safety"]["status"] == "ok"
     assert all("command" in check for check in payload["checks"])

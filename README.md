@@ -161,6 +161,7 @@ egab self-test
 
 如果你要把 EGAB 交给合作者实际使用，优先读短版操作手册：
 
+- [docs/quickstart.md](./docs/quickstart.md)
 - [docs/collaborator-handoff.md](./docs/collaborator-handoff.md)
 
 常用命令也可以通过统一入口运行：

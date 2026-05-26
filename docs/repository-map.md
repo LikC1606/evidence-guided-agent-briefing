@@ -4,6 +4,7 @@
 
 - `SKILL.md`: executable Codex skill instructions.
 - `README.md`: method overview and usage guide.
+- `docs/quickstart.md`: one-page install-to-ablation collaborator workflow.
 - `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
 - `examples/minimal/`: synthetic runnable example for CLI, schema, audit, curation, and diagnosis checks.
 

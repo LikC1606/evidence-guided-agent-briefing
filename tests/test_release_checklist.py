@@ -13,6 +13,7 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
     required = [
         "docs/quickstart.md",
         "docs/collaborator-handoff.md",
+        "docs/contribution-upgrade.md",
         "python -m pip install -e .",
         "egab self-test",
         "make check",

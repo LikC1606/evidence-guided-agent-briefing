@@ -21,6 +21,7 @@ REQUIRED_PATHS = [
     ".github/workflows/ci.yml",
     "docs/quickstart.md",
     "docs/collaborator-handoff.md",
+    "docs/contribution-upgrade.md",
     "docs/github-release-checklist.md",
     "docs/repository-map.md",
     "examples/minimal/README.md",
@@ -61,6 +62,13 @@ REQUIRED_TEXT = {
     "README.md": [
         "docs/quickstart.md",
         "docs/collaborator-handoff.md",
+    ],
+    "docs/contribution-upgrade.md": [
+        "evidence-to-policy compiler",
+        "policy_ir.json",
+        "NO_BRIEF",
+        "FREE_TEXT_BRIEF",
+        "VERIFIED_POLICY_BRIEF",
     ],
 }
 

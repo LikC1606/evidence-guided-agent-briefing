@@ -4,6 +4,7 @@
 
 - `SKILL.md`: executable Codex skill instructions.
 - `README.md`: method overview and usage guide.
+- `docs/contribution-upgrade.md`: paper-facing contribution framing and next high-impact experiment.
 - `docs/quickstart.md`: one-page install-to-ablation collaborator workflow.
 - `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
 - `examples/minimal/`: synthetic runnable example for CLI, schema, audit, curation, and diagnosis checks.
@@ -37,6 +38,7 @@
 ## References
 
 - `references/egab-method-card.md`: concise method card.
+- `docs/contribution-upgrade.md`: contribution ladder, related-work positioning, and structure-vs-prose experiment plan.
 - `references/ablation-protocol.md`: ablation protocol.
 - `references/ablation-metrics.md`: endpoint/workflow metric guidance.
 - `references/formal-ablation-contract.md`: paper-facing validity boundaries.

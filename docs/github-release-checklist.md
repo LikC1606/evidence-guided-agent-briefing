@@ -7,6 +7,7 @@ Use this checklist before sharing the EGAB repository with collaborators or befo
 - `README.md` explains method scope, installation, and links to `docs/quickstart.md` and `docs/collaborator-handoff.md`.
 - `docs/quickstart.md` gives the one-page install-to-ablation workflow.
 - `docs/collaborator-handoff.md` states matched-seed, equal-budget, control/treatment, and proxy-review reporting rules.
+- `docs/contribution-upgrade.md` states the paper-facing contribution ladder and the structure-vs-prose experiment plan.
 - `docs/repository-map.md` reflects the current CLI, tests, examples, CI, and safety utilities.
 - `SKILL.md` contains the executable agent-facing instructions.
 - `LICENSE`, `CITATION.cff`, `SECURITY.md`, `CONTRIBUTING.md`, and `CHANGELOG.md` are present.

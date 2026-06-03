@@ -2,8 +2,9 @@
 
 | arm | seed | rounds | frontier adoption | invalid proposal | repeat failed route | pivot latency | route entropy | time to best |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| CONTROL | 1 | 2 |  | 0.000 | 0.000 |  | 1.000 | 2 |
-| EGAB | 1 | 2 |  | 0.000 | 0.000 |  | -0.000 | 2 |
+| NO_BRIEF | 1 | 2 | 0.000 | 0.000 | 0.000 |  | 1.000 | 2 |
+| FREE_TEXT_BRIEF | 1 | 2 | 0.500 | 0.000 | 0.000 |  | 1.000 | 2 |
+| VERIFIED_POLICY_BRIEF | 1 | 2 | 1.000 | 0.000 | 0.000 |  | -0.000 | 2 |
 
 ## Notes
 

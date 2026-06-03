@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.endpoint_metrics_by_arm.schema.v1",
+  "title": "EGAB Endpoint Metrics by Arm v1",
+  "type": "object",
+  "required": ["contract_version", "source_valid_run_csv", "score_direction", "horizons", "arms", "runs"],
+  "properties": {
+    "contract_version": {"const": "egab.endpoint_metrics_by_arm.v1"},
+    "source_valid_run_csv": {"type": "string", "minLength": 1},
+    "score_direction": {"enum": ["min", "max"]},
+    "horizons": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "metric_notes": {"type": "object"},
+    "arms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["arm", "n_runs", "seed_bases", "metrics"],
+        "properties": {
+          "arm": {"type": "string", "minLength": 1},
+          "n_runs": {"type": "integer", "minimum": 0},
+          "seed_bases": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "metrics": {"type": "object"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["arm", "seed_base", "run_dir", "rounds_observed", "metrics"],
+        "properties": {
+          "arm": {"type": "string"},
+          "seed_base": {"type": "string"},
+          "run_dir": {"type": "string"},
+          "rounds_observed": {"type": "integer", "minimum": 0},
+          "metrics": {"type": "object"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

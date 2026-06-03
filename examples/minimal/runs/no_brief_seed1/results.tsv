@@ -1,0 +1,3 @@
+round	status	candidate_slug	score	best_score_so_far
+1	keep	baseline_lr_tweak	0.64	0.64
+2	keep	batch_size_tweak	0.62	0.62

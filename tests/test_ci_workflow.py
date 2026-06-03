@@ -21,7 +21,9 @@ def test_ci_workflow_uses_python_matrix_and_self_test() -> None:
     assert "actions/checkout@v4" not in text
     assert "actions/setup-python@v5" not in text
     assert "python -m pip install -e ." in text
-    assert "egab self-test" in text
+    assert "python scripts/run_self_test_with_summary.py" in text
     assert "python scripts/check_release_safety.py" in text
     assert "python scripts/check_doc_links.py" in text
     assert "python scripts/check_repository_manifest.py" in text
+    assert "python scripts/check_wheel_build.py" in text
+    assert "python scripts/check_wheel_install.py" in text

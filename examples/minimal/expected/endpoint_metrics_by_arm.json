@@ -1,0 +1,153 @@
+{
+  "arms": [
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "metrics": {
+        "auc_at_1": {
+          "max": 0.61,
+          "mean": 0.61,
+          "min": 0.61,
+          "n": 1
+        },
+        "auc_at_2": {
+          "max": 0.6,
+          "mean": 0.6,
+          "min": 0.6,
+          "n": 1
+        },
+        "best_at_1": {
+          "max": 0.61,
+          "mean": 0.61,
+          "min": 0.61,
+          "n": 1
+        },
+        "best_at_2": {
+          "max": 0.59,
+          "mean": 0.59,
+          "min": 0.59,
+          "n": 1
+        }
+      },
+      "n_runs": 1,
+      "seed_bases": [
+        "1"
+      ]
+    },
+    {
+      "arm": "NO_BRIEF",
+      "metrics": {
+        "auc_at_1": {
+          "max": 0.64,
+          "mean": 0.64,
+          "min": 0.64,
+          "n": 1
+        },
+        "auc_at_2": {
+          "max": 0.63,
+          "mean": 0.63,
+          "min": 0.63,
+          "n": 1
+        },
+        "best_at_1": {
+          "max": 0.64,
+          "mean": 0.64,
+          "min": 0.64,
+          "n": 1
+        },
+        "best_at_2": {
+          "max": 0.62,
+          "mean": 0.62,
+          "min": 0.62,
+          "n": 1
+        }
+      },
+      "n_runs": 1,
+      "seed_bases": [
+        "1"
+      ]
+    },
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "metrics": {
+        "auc_at_1": {
+          "max": 0.58,
+          "mean": 0.58,
+          "min": 0.58,
+          "n": 1
+        },
+        "auc_at_2": {
+          "max": 0.565,
+          "mean": 0.565,
+          "min": 0.565,
+          "n": 1
+        },
+        "best_at_1": {
+          "max": 0.58,
+          "mean": 0.58,
+          "min": 0.58,
+          "n": 1
+        },
+        "best_at_2": {
+          "max": 0.55,
+          "mean": 0.55,
+          "min": 0.55,
+          "n": 1
+        }
+      },
+      "n_runs": 1,
+      "seed_bases": [
+        "1"
+      ]
+    }
+  ],
+  "contract_version": "egab.endpoint_metrics_by_arm.v1",
+  "horizons": [
+    1,
+    2
+  ],
+  "metric_notes": {
+    "auc_at_k": "Mean best-so-far endpoint value across observed rounds up to k; lower is better when score_direction=min.",
+    "best_at_k": "Best observed endpoint value up to round k for each valid run.",
+    "valid_runs_only": "Rows are read from a curated valid-run CSV, not from raw experiment directories."
+  },
+  "runs": [
+    {
+      "arm": "NO_BRIEF",
+      "metrics": {
+        "auc_at_1": 0.64,
+        "auc_at_2": 0.63,
+        "best_at_1": 0.64,
+        "best_at_2": 0.62
+      },
+      "rounds_observed": 2,
+      "run_dir": "examples/minimal/runs/no_brief_seed1",
+      "seed_base": "1"
+    },
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "metrics": {
+        "auc_at_1": 0.61,
+        "auc_at_2": 0.6,
+        "best_at_1": 0.61,
+        "best_at_2": 0.59
+      },
+      "rounds_observed": 2,
+      "run_dir": "examples/minimal/runs/free_text_seed1",
+      "seed_base": "1"
+    },
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "metrics": {
+        "auc_at_1": 0.58,
+        "auc_at_2": 0.565,
+        "best_at_1": 0.58,
+        "best_at_2": 0.55
+      },
+      "rounds_observed": 2,
+      "run_dir": "examples/minimal/runs/verified_policy_seed1",
+      "seed_base": "1"
+    }
+  ],
+  "score_direction": "min",
+  "source_valid_run_csv": "examples/minimal/expected/main_valid_runs.csv"
+}

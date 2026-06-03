@@ -12,6 +12,7 @@ from typing import Any
 FAILURE_TYPES = {
     "retrieval_mismatch",
     "weak_route_compilation",
+    "brief_not_actionable",
     "brief_ignored",
     "invalid_proposal",
     "endpoint_variance",
@@ -19,6 +20,49 @@ FAILURE_TYPES = {
     "valid_run_curation_risk",
 }
 FAILURE_DIAGNOSIS_VERSION = "egab.failure_diagnosis.v1"
+
+REPAIR_ACTIONS = {
+    "retrieval_mismatch": {
+        "action_type": "tighten_retrieval_queries",
+        "priority": 10,
+        "rationale": "Retrieved evidence appears off-task; rebuild query terms from task context and rejected-source reasons before generating a new brief.",
+    },
+    "weak_route_compilation": {
+        "action_type": "strengthen_policy_route_clusters",
+        "priority": 20,
+        "rationale": "Policy IR has no strong route clusters; require route families to include task fit, implementation surface, risk controls, and evidence IDs.",
+    },
+    "brief_not_actionable": {
+        "action_type": "increase_brief_actionability",
+        "priority": 25,
+        "rationale": "Pipeline gate reports a non-actionable route section; rewrite the agent brief with a concrete first implementation action, supporting evidence IDs, and pivot conditions.",
+    },
+    "brief_ignored": {
+        "action_type": "increase_brief_actionability",
+        "priority": 30,
+        "rationale": "Treatment proposals did not follow policy routes; make the next brief more executable with explicit route priority and pivot conditions.",
+    },
+    "invalid_proposal": {
+        "action_type": "add_constraint_and_pivot_rules",
+        "priority": 40,
+        "rationale": "Runs produced invalid or repeated failed proposals; add allowed-edit constraints, contraindications, and pivot rules to the policy.",
+    },
+    "endpoint_variance": {
+        "action_type": "prioritize_process_metrics",
+        "priority": 50,
+        "rationale": "Endpoint differences may be variance-dominated; use route metrics and replicated matched seeds before changing endpoint claims.",
+    },
+    "post_hoc_contamination": {
+        "action_type": "quarantine_leaky_feedback",
+        "priority": 60,
+        "rationale": "Local feedback references current ablation outcomes; quarantine it from treatment-brief compilation.",
+    },
+    "valid_run_curation_risk": {
+        "action_type": "tighten_valid_run_filter",
+        "priority": 70,
+        "rationale": "Excluded or invalid runs dominate the evidence surface; strengthen inclusion rules before reporting endpoint comparisons.",
+    },
+}
 
 OFFTASK_TERMS = {
     "quantum",
@@ -86,6 +130,114 @@ def diagnose_policy(policy_ir: Any, rejected_sources: Any, failures: list[dict[s
             "rejected sources indicate off-task or mismatched retrieval",
             "high",
         )
+
+
+def list_strings(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value]
+
+
+def diagnose_pipeline_gate(gate_payload: Any, failures: list[dict[str, Any]]) -> None:
+    if not isinstance(gate_payload, dict):
+        return
+    steps = gate_payload.get("steps")
+    if not isinstance(steps, list):
+        return
+    for step in steps:
+        if not isinstance(step, dict) or step.get("status") != "failed":
+            continue
+        step_name = str(step.get("name") or "")
+        step_payload = step.get("payload")
+        if not isinstance(step_payload, dict):
+            step_payload = {}
+        missing_checks = set(list_strings(step_payload.get("missing_checks")))
+        mandatory_missing = set(list_strings(step_payload.get("mandatory_missing_checks")))
+        failed_checks = missing_checks | mandatory_missing
+        if step_name == "brief_quality" and "first_route_item_present" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing first_route_item_present",
+                "high",
+            )
+        if step_name == "brief_quality" and "actionable_route_step" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing actionable_route_step",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_evidence_link" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_evidence_link",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_edit_surface_link" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_edit_surface_link",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_forbidden_surface_guard" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_forbidden_surface_guard",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_budget_guard" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_budget_guard",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_claim_boundary" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_claim_boundary",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_context_fit" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_context_fit",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_metric_guard" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_metric_guard",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_scope_guard" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_scope_guard",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_pivot_rule" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_pivot_rule",
+                "high",
+            )
+        if step_name == "brief_quality" and "route_risk_control" in failed_checks:
+            add_failure(
+                failures,
+                "brief_not_actionable",
+                "pipeline_gate brief_quality missing route_risk_control",
+                "high",
+            )
 
 
 def diagnose_routes(route_payload: Any, failures: list[dict[str, Any]]) -> None:
@@ -208,15 +360,46 @@ def deduplicate(failures: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return output
 
 
+def build_repair_actions(failures: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    actions_by_type: dict[str, dict[str, Any]] = {}
+    for failure in failures:
+        failure_type = str(failure.get("type", ""))
+        template = REPAIR_ACTIONS.get(failure_type)
+        if not template:
+            continue
+        action_type = template["action_type"]
+        action = actions_by_type.setdefault(
+            action_type,
+            {
+                "action_type": action_type,
+                "priority": template["priority"],
+                "rationale": template["rationale"],
+                "related_failure_types": [],
+                "severity": "medium",
+                "leakage_safe": True,
+                "uses_current_endpoint_outcomes": False,
+                "execution_boundary": "Apply only to future EGAB artifacts or pre-registered reruns; do not recompile treatment artifacts for completed runs.",
+            },
+        )
+        action["related_failure_types"].append(failure_type)
+        if failure.get("severity") == "high":
+            action["severity"] = "high"
+    for action in actions_by_type.values():
+        action["related_failure_types"] = sorted(set(action["related_failure_types"]))
+    return sorted(actions_by_type.values(), key=lambda item: (item["priority"], item["action_type"]))
+
+
 def diagnose(args: argparse.Namespace) -> dict[str, Any]:
     failures: list[dict[str, Any]] = []
     policy_ir = read_json(args.policy_ir)
     rejected_sources = read_json(args.rejected_sources)
+    pipeline_gate_report = read_json(args.pipeline_gate_report)
     route_summary = read_json(args.route_summary)
     valid_run_summary = read_json(args.valid_run_summary)
     local_feedback = read_json(args.local_feedback)
 
     diagnose_policy(policy_ir, rejected_sources, failures)
+    diagnose_pipeline_gate(pipeline_gate_report, failures)
     diagnose_routes(route_summary, failures)
     diagnose_valid_curation(valid_run_summary, failures)
     diagnose_local_feedback(local_feedback, failures)
@@ -227,6 +410,7 @@ def diagnose(args: argparse.Namespace) -> dict[str, Any]:
         "status": "diagnosed",
         "failure_count": len(failures),
         "failures": failures,
+        "repair_actions": build_repair_actions(failures),
         "diagnostic_boundary": "Heuristic post-run diagnosis. Use for failure analysis, not as proof of endpoint causality.",
     }
 
@@ -235,11 +419,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy-ir", type=Path)
     parser.add_argument("--rejected-sources", type=Path)
+    parser.add_argument("--pipeline-gate-report", type=Path)
     parser.add_argument("--route-summary", type=Path)
     parser.add_argument("--valid-run-summary", type=Path)
     parser.add_argument("--local-feedback", type=Path)
+    parser.add_argument("--output", type=Path, help="Optional path for writing the JSON diagnosis and repair actions.")
     args = parser.parse_args()
-    print(json.dumps(diagnose(args), ensure_ascii=False, sort_keys=True))
+    payload = diagnose(args)
+    if args.output:
+        output = args.output.expanduser().resolve()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        payload["output"] = str(output)
+    print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
     return 0
 
 

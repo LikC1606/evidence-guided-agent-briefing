@@ -15,7 +15,9 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
         "docs/collaborator-handoff.md",
         "docs/contribution-upgrade.md",
         "python -m pip install -e .",
+        "python -m pip wheel --no-build-isolation --no-deps",
         "egab self-test",
+        "diagnostic-arm pipeline/batch checks",
         "make check",
         "Python 3.10 and 3.11",
         "actions/checkout@v6",
@@ -25,12 +27,108 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
         "GitHub API blob",
         "pytest -q tests",
         "scripts/check_release_safety.py",
+        "scripts/check_wheel_build.py",
+        "scripts/check_wheel_install.py",
+        "scripts/plan_release_cleanup.py",
+        "scripts/plan_release_cleanup.py --format markdown",
+        "make cleanup-plan",
         "scripts/check_doc_links.py",
         "scripts/check_repository_manifest.py",
         "experiment protocol",
+        "process metrics",
+        "endpoint metrics",
+        "matched arm comparison",
+        "experiment report",
+        "experiment_report.schema.json",
+        "experiment_report.json",
+        "diagnostic fixtures",
+        "arm artifacts",
+        "proxy_review_not_human_validation",
+        "route_taxonomy.mode",
     ]
     for needle in required:
         assert needle in text
     forbidden = ["TODO", "TBD", "actions/checkout@v4", "actions/setup-python@v5"]
     for needle in forbidden:
         assert needle not in text
+
+
+def test_release_notes_record_current_acceptance_snapshot() -> None:
+    text = (ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+    required = [
+        "python scripts/check_wheel_build.py",
+        "python scripts/check_wheel_install.py",
+        "`214 passed`",
+        "missing_required_suffixes: []",
+        "`egab self-test` passed `12/12`",
+        "diagnostic-arm",
+    ]
+    for needle in required:
+        assert needle in text
+    forbidden = ["`194 passed`", "`egab self-test` passed `10/10`"]
+    for needle in forbidden:
+        assert needle not in text
+
+
+def test_staging_plan_uses_current_acceptance_snapshot() -> None:
+    text = (ROOT / "STAGING_PLAN.md").read_text(encoding="utf-8")
+    required = [
+        "python scripts/check_wheel_build.py",
+        "pytest: `214 passed`",
+        "wheel packaging: `status: ok`, `missing_required_suffixes: []`",
+        "self-test: `12/12`",
+    ]
+    for needle in required:
+        assert needle in text
+    forbidden = ["pytest: `194 passed`", "self-test: `10/10`"]
+    for needle in forbidden:
+        assert needle not in text
+
+
+def test_root_release_documents_do_not_report_stale_acceptance_counts() -> None:
+    release_docs = [
+        "CHANGE_SUMMARY.md",
+        "PR_DESCRIPTION.md",
+        "RELEASE_NOTES.md",
+        "STAGING_AUDIT.md",
+        "STAGING_PLAN.md",
+        "docs/change-scope-audit.md",
+    ]
+    stale_markers = [
+        "`194 passed`",
+        "`206 passed`",
+        "`209 passed`",
+        "`212 passed`",
+        "`213 passed`",
+        "`egab self-test` passed `10/10`",
+        "self-test: `10/10`",
+    ]
+    for rel_path in release_docs:
+        text = (ROOT / rel_path).read_text(encoding="utf-8")
+        for marker in stale_markers:
+            assert marker not in text, f"{rel_path} contains stale marker {marker!r}"
+
+
+def test_release_metadata_is_complete_for_distribution() -> None:
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    required_pyproject = [
+        'license = { text = "Apache-2.0" }',
+        'authors = [{ name = "EGAB Contributors" }]',
+        'keywords = [',
+        '"autonomous research agents"',
+        '"reproducibility"',
+        '"Topic" = "https://github.com/LikC1606/evidence-guided-agent-briefing"',
+        '"Source" = "https://github.com/LikC1606/evidence-guided-agent-briefing"',
+        '"Issues" = "https://github.com/LikC1606/evidence-guided-agent-briefing/issues"',
+        'classifiers = [',
+        '"License :: OSI Approved :: Apache Software License"',
+        '"Programming Language :: Python :: 3"',
+        '"Operating System :: OS Independent"',
+    ]
+    for needle in required_pyproject:
+        assert needle in pyproject
+    assert "## 0.1.0 - 2026-05-29" in changelog
+    assert "Initial GitHub-ready EGAB project snapshot." not in changelog
+    assert 'date-released: "2026-05-29"' in citation

@@ -19,6 +19,24 @@ def write_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def evidence_pool_control() -> dict:
+    return {
+        "source": "same_retained_evidence_registry",
+        "free_text_arm": "FREE_TEXT_BRIEF",
+        "verified_policy_arm": "VERIFIED_POLICY_BRIEF",
+        "require_matching_evidence_fingerprint": True,
+        "purpose": "Control for evidence volume/content so the primary contrast isolates verified policy structure.",
+    }
+
+
+def primary_comparison() -> dict:
+    return {
+        "control_arm": "FREE_TEXT_BRIEF",
+        "treatment_arm": "VERIFIED_POLICY_BRIEF",
+        "rationale": "Isolate verified policy structure beyond equivalent prose evidence context.",
+    }
+
+
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -36,6 +54,11 @@ def write_valid_bundle(root: Path) -> None:
             "evidence_cards": [{"evidence_id": "E1", "title": "route evidence"}],
             "route_clusters": [{"family": "attention_kv", "supporting_evidence_ids": ["E1"], "score": 0.9}],
             "review_actions": {},
+            "route_taxonomy": {
+                "mode": "lm_static_pack",
+                "lm_domain_pack_used": True,
+                "route_families": {"attention_kv": "Attention / KV sharing"},
+            },
             "pivot_rules": ["pivot after invalid route"],
             "avoid_list": ["do not change evaluator"],
             "claim_boundaries": ["Evidence supports route priority only, not endpoint superiority."],
@@ -74,6 +97,8 @@ def write_valid_bundle(root: Path) -> None:
                     "excluded_rows": 1,
                     "matched_seeds": ["1"],
                     "arms": ["CONTROL", "EGAB"],
+                    "preflight_report": "/tmp/preflight_report.json",
+                    "preflight_verified": True,
                 }
             },
         },
@@ -83,6 +108,10 @@ def write_valid_bundle(root: Path) -> None:
 def test_contract_schema_files_exist() -> None:
     assert (SCHEMA_DIR / "policy_ir.schema.json").is_file()
     assert (SCHEMA_DIR / "route_trajectory.schema.json").is_file()
+    assert (SCHEMA_DIR / "process_metrics_by_arm.schema.json").is_file()
+    assert (SCHEMA_DIR / "endpoint_metrics_by_arm.schema.json").is_file()
+    assert (SCHEMA_DIR / "matched_arm_comparison.schema.json").is_file()
+    assert (SCHEMA_DIR / "experiment_report.schema.json").is_file()
     assert (SCHEMA_DIR / "valid_run_curation.schema.json").is_file()
     assert (SCHEMA_DIR / "failure_diagnosis.schema.json").is_file()
     assert (SCHEMA_DIR / "experiment_protocol.schema.json").is_file()
@@ -117,6 +146,28 @@ def test_validate_egab_contracts_accepts_valid_bundle() -> None:
         assert result["validated"]["valid_run_curation"] == "egab.valid_run_curation.v1"
 
 
+def test_validate_egab_contracts_rejects_valid_run_summary_missing_preflight_fields() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        summary = json.loads((root / "valid_run_summary.json").read_text(encoding="utf-8"))
+        del summary["tables"]["main"]["preflight_report"]
+        del summary["tables"]["main"]["preflight_verified"]
+        write_json(root / "valid_run_summary.json", summary)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--valid-run-summary", str(root / "valid_run_summary.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("preflight" in error for error in result["errors"])
+
+
 def test_validate_egab_contracts_rejects_missing_required_field() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         root = Path(tmpdir)
@@ -136,6 +187,27 @@ def test_validate_egab_contracts_rejects_missing_required_field() -> None:
         assert completed.returncode == 1
         assert result["status"] == "failed"
         assert any("claim_boundaries" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_policy_ir_without_route_taxonomy() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        del policy["route_taxonomy"]
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("route_taxonomy" in error for error in result["errors"])
 
 
 def test_validate_egab_contracts_accepts_csv_valid_run_summary() -> None:
@@ -217,6 +289,386 @@ def test_validate_egab_contracts_accepts_failure_diagnosis() -> None:
         assert result["validated"]["failure_diagnosis"] == "egab.failure_diagnosis.v1"
 
 
+def test_validate_egab_contracts_accepts_process_metrics_by_arm() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "process_metrics_by_arm.json",
+            {
+                "contract_version": "egab.process_metrics_by_arm.v1",
+                "source_route_summary": "/tmp/route_trajectory_summary.json",
+                "arms": [
+                    {
+                        "arm": "VERIFIED_POLICY_BRIEF",
+                        "n_runs": 2,
+                        "seed_bases": ["11", "13"],
+                        "metrics": {
+                            "frontier_adoption_rate": {"n": 2, "mean": 0.9, "min": 0.8, "max": 1.0},
+                            "invalid_proposal_rate": {"n": 2, "mean": 0.05, "min": 0.0, "max": 0.1},
+                        },
+                    }
+                ],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--process-metrics-by-arm", str(root / "process_metrics_by_arm.json")],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+        assert result["validated"]["process_metrics_by_arm"] == "egab.process_metrics_by_arm.v1"
+
+
+def test_validate_egab_contracts_accepts_endpoint_metrics_by_arm() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "endpoint_metrics_by_arm.json",
+            {
+                "contract_version": "egab.endpoint_metrics_by_arm.v1",
+                "source_valid_run_csv": "/tmp/main_valid_runs.csv",
+                "score_direction": "min",
+                "horizons": [10, 20],
+                "arms": [
+                    {
+                        "arm": "VERIFIED_POLICY_BRIEF",
+                        "n_runs": 2,
+                        "seed_bases": ["11", "13"],
+                        "metrics": {
+                            "best_at_10": {"n": 2, "mean": 0.7, "min": 0.6, "max": 0.8},
+                            "auc_at_10": {"n": 2, "mean": 0.8, "min": 0.7, "max": 0.9},
+                        },
+                    }
+                ],
+                "runs": [
+                    {
+                        "arm": "VERIFIED_POLICY_BRIEF",
+                        "seed_base": "11",
+                        "run_dir": "/tmp/run",
+                        "rounds_observed": 10,
+                        "metrics": {"best_at_10": 0.6, "auc_at_10": 0.7},
+                    }
+                ],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--endpoint-metrics-by-arm", str(root / "endpoint_metrics_by_arm.json")],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+        assert result["validated"]["endpoint_metrics_by_arm"] == "egab.endpoint_metrics_by_arm.v1"
+
+
+def test_validate_egab_contracts_accepts_matched_arm_comparison() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "matched_arm_comparison.json",
+            {
+                "contract_version": "egab.matched_arm_comparison.v1",
+                "source": "/tmp/endpoint_metrics_by_arm.json",
+                "source_contract_version": "egab.endpoint_metrics_by_arm.v1",
+                "control_arm": "NO_BRIEF",
+                "treatment_arm": "VERIFIED_POLICY_BRIEF",
+                "bootstrap_samples": 100,
+                "bootstrap_seed": 0,
+                "comparisons": [
+                    {
+                        "metric": "best_at_10",
+                        "control_arm": "NO_BRIEF",
+                        "treatment_arm": "VERIFIED_POLICY_BRIEF",
+                        "improvement_direction": "lower_is_better",
+                        "matched_seed_count": 2,
+                        "mean_delta_treatment_minus_control": -0.1,
+                        "mean_improvement": 0.1,
+                        "bootstrap_ci95_improvement": [0.05, 0.15],
+                        "pairs": [],
+                    }
+                ],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--matched-arm-comparison", str(root / "matched_arm_comparison.json")],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+        assert result["validated"]["matched_arm_comparison"] == "egab.matched_arm_comparison.v1"
+
+
+def test_validate_egab_contracts_accepts_experiment_report() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "experiment_report.json",
+            {
+                "contract_version": "egab.experiment_report.v1",
+                "experiment_name": "demo",
+                "objective": "Test EGAB report packaging.",
+                "artifacts": {"protocol": "experiment_protocol.json"},
+                "primary_comparison": {
+                    "control_arm": "FREE_TEXT_BRIEF",
+                    "treatment_arm": "VERIFIED_POLICY_BRIEF",
+                    "rationale": "Isolate verified policy structure beyond equivalent prose evidence context.",
+                },
+                "evidence_pool_control": evidence_pool_control(),
+                "claim_boundaries": ["Endpoint claims require matched equal-budget runs."],
+                "claim_status": {"proxy_review_not_human_validation": True},
+                "endpoint_comparisons": [],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+        assert result["validated"]["experiment_report"] == "egab.experiment_report.v1"
+
+
+def test_validate_egab_contracts_accepts_experiment_report_with_diagnostics() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "experiment_report.json",
+            {
+                "contract_version": "egab.experiment_report.v1",
+                "experiment_name": "structure_vs_prose",
+                "objective": "test",
+                "artifacts": {"protocol": "experiment_protocol.json"},
+                "primary_comparison": primary_comparison(),
+                "evidence_pool_control": evidence_pool_control(),
+                "diagnostic_arms": [
+                    {
+                        "name": "SEARCH_ONLY",
+                        "artifact_contract": "retained evidence summaries only",
+                        "analysis_role": "diagnostic_only",
+                        "must_not_mount": ["agent_brief.md", "policy_ir.json", "reviewed_memo_v2.md"],
+                    }
+                ],
+                "diagnostic_comparisons": [
+                    {
+                        "control_arm": "SEARCH_ONLY",
+                        "treatment_arm": "VERIFIED_POLICY_BRIEF",
+                        "purpose": "Separate retrieval-only evidence from reviewed policy compilation.",
+                        "claim_scope": "mechanism diagnostic, not primary endpoint superiority",
+                    }
+                ],
+                "claim_boundaries": ["Proxy review is not independent human validation."],
+                "claim_status": {
+                    "proxy_review_not_human_validation": True,
+                    "diagnostic_endpoint_claim_allowed": False,
+                },
+                "endpoint_comparisons": [],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+
+
+def test_validate_egab_contracts_rejects_experiment_report_diagnostic_endpoint_claim() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "experiment_report.json",
+            {
+                "contract_version": "egab.experiment_report.v1",
+                "experiment_name": "structure_vs_prose",
+                "objective": "test",
+                "artifacts": {"protocol": "experiment_protocol.json"},
+                "primary_comparison": primary_comparison(),
+                "evidence_pool_control": evidence_pool_control(),
+                "diagnostic_arms": [
+                    {
+                        "name": "SEARCH_ONLY",
+                        "artifact_contract": "retained evidence summaries only",
+                        "analysis_role": "diagnostic_only",
+                        "must_not_mount": ["agent_brief.md", "policy_ir.json", "reviewed_memo_v2.md"],
+                    }
+                ],
+                "diagnostic_comparisons": [
+                    {
+                        "control_arm": "SEARCH_ONLY",
+                        "treatment_arm": "VERIFIED_POLICY_BRIEF",
+                        "purpose": "Separate retrieval-only evidence from reviewed policy compilation.",
+                        "claim_scope": "endpoint superiority",
+                    }
+                ],
+                "claim_boundaries": ["Proxy review is not independent human validation."],
+                "claim_status": {
+                    "proxy_review_not_human_validation": True,
+                    "diagnostic_endpoint_claim_allowed": True,
+                },
+                "endpoint_comparisons": [],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("diagnostic_endpoint_claim_allowed" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_experiment_report_without_claim_boundary() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "experiment_report.json",
+            {
+                "contract_version": "egab.experiment_report.v1",
+                "experiment_name": "demo",
+                "objective": "Test EGAB report packaging.",
+                "artifacts": {"protocol": "experiment_protocol.json"},
+                "claim_status": {"proxy_review_not_human_validation": True},
+                "endpoint_comparisons": [],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("claim_boundaries" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_experiment_report_without_primary_comparison() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "experiment_report.json",
+            {
+                "contract_version": "egab.experiment_report.v1",
+                "experiment_name": "demo",
+                "objective": "Test EGAB report packaging.",
+                "artifacts": {"protocol": "experiment_protocol.json"},
+                "claim_boundaries": ["Endpoint claims require matched equal-budget runs."],
+                "claim_status": {"proxy_review_not_human_validation": True},
+                "endpoint_comparisons": [],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("primary_comparison" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_experiment_report_proxy_review_marked_human() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "experiment_report.json",
+            {
+                "contract_version": "egab.experiment_report.v1",
+                "experiment_name": "demo",
+                "objective": "Test EGAB report packaging.",
+                "artifacts": {"protocol": "experiment_protocol.json"},
+                "claim_boundaries": ["Proxy review is not independent human validation."],
+                "claim_status": {"proxy_review_not_human_validation": False},
+                "endpoint_comparisons": [],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("proxy_review_not_human_validation" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_experiment_report_malformed_comparison_row() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_json(
+            root / "experiment_report.json",
+            {
+                "contract_version": "egab.experiment_report.v1",
+                "experiment_name": "demo",
+                "objective": "Test EGAB report packaging.",
+                "artifacts": {"protocol": "experiment_protocol.json"},
+                "claim_boundaries": ["Endpoint claims require matched equal-budget runs."],
+                "claim_status": {"proxy_review_not_human_validation": True},
+                "endpoint_comparisons": [
+                    {
+                        "metric": "best_at_50",
+                        "improvement_direction": "lower_is_better",
+                        "matched_seed_count": 3,
+                        "mean_delta_treatment_minus_control": -0.1,
+                        "bootstrap_ci95_improvement": [0.01, 0.2],
+                    }
+                ],
+            },
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("mean_improvement" in error for error in result["errors"])
+
+
 def write_valid_experiment_protocol(path: Path) -> None:
     write_json(
         path,
@@ -228,6 +680,19 @@ def write_valid_experiment_protocol(path: Path) -> None:
                 {"name": "NO_BRIEF", "artifact_contract": "no EGAB artifact mounted"},
                 {"name": "FREE_TEXT_BRIEF", "artifact_contract": "unverified prose brief only"},
                 {"name": "VERIFIED_POLICY_BRIEF", "artifact_contract": "agent_brief.md backed by verified policy_ir.json"},
+            ],
+            "primary_comparison": {
+                "control_arm": "FREE_TEXT_BRIEF",
+                "treatment_arm": "VERIFIED_POLICY_BRIEF",
+                "rationale": "Isolate verified policy structure beyond equivalent prose evidence context.",
+            },
+            "evidence_pool_control": evidence_pool_control(),
+            "secondary_comparisons": [
+                {
+                    "control_arm": "NO_BRIEF",
+                    "treatment_arm": "FREE_TEXT_BRIEF",
+                    "purpose": "Estimate the effect of adding unverified evidence context.",
+                }
             ],
             "matched_factors": {
                 "agent": "same downstream agent",
@@ -275,6 +740,77 @@ def test_validate_egab_contracts_accepts_experiment_protocol() -> None:
         assert result["validated"]["experiment_protocol"] == "egab.experiment_protocol.v1"
 
 
+def test_validate_egab_contracts_accepts_experiment_protocol_with_diagnostic_arms() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        path = root / "experiment_protocol.json"
+        write_valid_experiment_protocol(path)
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["diagnostic_arms"] = [
+            {
+                "name": "IRRELEVANT_BRIEF",
+                "artifact_contract": "plausible but task-irrelevant negative-control brief only",
+                "analysis_role": "diagnostic_only",
+                "must_not_mount": ["agent_brief.md", "policy_ir.json", "evidence_registry.json"],
+            },
+            {
+                "name": "SEARCH_ONLY",
+                "artifact_contract": "retained evidence summaries only; no memo review or policy compilation",
+                "analysis_role": "diagnostic_only",
+                "must_not_mount": ["agent_brief.md", "policy_ir.json", "reviewed_memo_v2.md"],
+            },
+        ]
+        payload["diagnostic_comparisons"] = [
+            {
+                "control_arm": "SEARCH_ONLY",
+                "treatment_arm": "VERIFIED_POLICY_BRIEF",
+                "purpose": "Separate retrieval-only evidence from reviewed policy compilation.",
+                "claim_scope": "mechanism diagnostic, not primary endpoint superiority",
+            }
+        ]
+        write_json(path, payload)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+
+
+def test_validate_egab_contracts_rejects_malformed_diagnostic_protocol_arm() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        path = root / "experiment_protocol.json"
+        write_valid_experiment_protocol(path)
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["diagnostic_arms"] = [
+            {
+                "name": "SEARCH_ONLY",
+                "artifact_contract": "search evidence plus leaked policy",
+                "analysis_role": "diagnostic_only",
+                "must_not_mount": ["reviewed_memo_v2.md"],
+            }
+        ]
+        write_json(path, payload)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("SEARCH_ONLY" in error and "policy_ir.json" in error for error in result["errors"])
+
+
 def test_validate_egab_contracts_rejects_experiment_protocol_without_three_arms() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         root = Path(tmpdir)
@@ -295,3 +831,47 @@ def test_validate_egab_contracts_rejects_experiment_protocol_without_three_arms(
         assert completed.returncode == 1
         assert result["status"] == "failed"
         assert any("NO_BRIEF, FREE_TEXT_BRIEF, VERIFIED_POLICY_BRIEF" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_experiment_protocol_without_free_text_primary_control() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        path = root / "experiment_protocol.json"
+        write_valid_experiment_protocol(path)
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["primary_comparison"]["control_arm"] = "NO_BRIEF"
+        write_json(path, payload)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("FREE_TEXT_BRIEF" in error and "primary_comparison" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_protocol_without_evidence_pool_control() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        path = root / "experiment_protocol.json"
+        write_valid_experiment_protocol(path)
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload.pop("evidence_pool_control")
+        write_json(path, payload)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("evidence_pool_control" in error for error in result["errors"])

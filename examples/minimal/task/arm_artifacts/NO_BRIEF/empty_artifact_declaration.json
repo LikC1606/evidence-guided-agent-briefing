@@ -1,0 +1,13 @@
+{
+  "arm": "NO_BRIEF",
+  "artifact_bundle_hash": "NO_ARTIFACTS",
+  "forbidden_artifacts": [
+    "memo_for_review.md",
+    "reviewed_memo_v2.md",
+    "agent_brief.md",
+    "policy_ir.json",
+    "evidence_registry.json"
+  ],
+  "mount_allowed": false,
+  "purpose": "Declare that no EGAB artifact may be exposed to the downstream agent."
+}

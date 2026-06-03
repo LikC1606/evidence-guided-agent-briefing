@@ -1,0 +1,64 @@
+# Paper Assets Catalog
+
+This catalog fixes the paper-facing figures and tables for the current EGAB draft. It is intentionally conservative: figures and tables should support the claim that EGAB can improve early search efficiency and process controllability under matched budgets, not that it universally improves final endpoint scores.
+
+## Claim Boundary
+
+- Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
+- Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest matched evidence; longer-horizon, cross-task, and component results are supporting or exploratory.
+- Supported claim: EGAB operationalizes human/literature insight as an auditable pre-run prior and can improve early search trajectory under matched budgets.
+- Unsupported claim: current evidence does not prove universal endpoint superiority or independent human validation.
+- Escalation path: strengthen claims with more matched seeds, independent human review of memos/briefs, and a completed component ablation across the same seeds.
+
+## Main-Text Figures
+
+| ID | Figure | Paper role | Source / build path | Status | Required caution |
+|---|---|---|---|---|---|
+| F1 | EGAB pipeline | Shows the method: evidence retrieval, reviewed memo, agent brief/policy, downstream agent, trace audit. | Create from method text in `docs/paper-draft.md`. | Needed | Do not imply EGAB is the downstream AI scientist. |
+| F2 | Main nanoGPT search trajectory | Shows best-so-far validation bpb across five rounds for `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF_ROUTEFIX_V3`. | `<local-workspace>/autoresearch/paper_experiments/egab_three_arm_pilot_20260530T034844Z/03_analysis/routefix_v3_six_seed_stats/figures/trajectory_mean_se.png` | Existing | Present as early-budget search efficiency, not final dominance. |
+| F3 | Paired delta with bootstrap CI | Shows paired uncertainty for V3 vs no-brief and free-text. | `<local-workspace>/autoresearch/paper_experiments/egab_three_arm_pilot_20260530T034844Z/03_analysis/routefix_v3_six_seed_stats/figures/paired_delta_bootstrap_ci.png` | Existing | State that some endpoint CIs cross zero. |
+| F4 | Per-seed heterogeneity | Shows seed-level wins/losses for the main three-arm experiment. | `<local-workspace>/autoresearch/paper_experiments/egab_three_arm_pilot_20260530T034844Z/03_analysis/routefix_v3_six_seed_stats/figures/per_seed_best_delta.png` | Optional main / appendix | Use to explain heterogeneity, not as a headline result. |
+
+## Main-Text Tables
+
+| ID | Table | Paper role | Source | Placement | Required caution |
+|---|---|---|---|---|---|
+| T1 | Related-work comparison | Establishes the missing controlled prior-ablation interface. | `docs/paper-ready-related-work.md` | Main related work | Keep short; avoid broad survey-style sprawl. |
+| T2 | Main three-arm nanoGPT summary | Headline matched experiment: means/medians for best@5, AUC-best@5, crash rate. | `docs/paper-draft.md` and routefix v3 summary artifact. | Main experiments | Use `val_bpb` lower-is-better labels. |
+| T3 | Main paired deltas | Reports paired deltas, bootstrap intervals, and wins. | `<local-workspace>/autoresearch/paper_experiments/egab_three_arm_pilot_20260530T034844Z/03_analysis/routefix_v3_six_seed_stats/bootstrap_paired_summary.csv` | Main experiments | Avoid strong significance language. |
+| T4 | DeepScientist AISB transfer summary | Reports B8 endpoint validation, B6 workflow validation, and B4 boundary validation. | Planned from `docs/experiment-redesign-protocol.md`. | Main experiments after runs complete | Label all scores as public-dev unless organizer hidden replay is available. |
+| T5 | Supporting evidence summary | Compresses 100-round nanoGPT, process-control, ProteinBinding, BinaryClassEval, and component ablation. | `docs/experiment-evidence-audit.md` | Appendix bridge | Label legacy, negative, and exploratory results explicitly. |
+| T6 | Valid-run curation protocol | Shows inclusion/exclusion rules and prevents contaminated-run concerns. | `docs/paper-draft.md` Section 4.3 | Appendix / methods | Keep as protocol, not result. |
+
+## Appendix Assets
+
+| ID | Asset | Use |
+|---|---|---|
+| A1 | 100-round nanoGPT table | Longer-horizon support; useful but not the sole main claim because of provenance differences. |
+| A2 | Process-control table | Supports mechanism via invalid proposals and route entropy. |
+| A3 | ProteinBinding table | Cross-task positive support; frame as task-specific. |
+| A4 | BinaryClassEval table | Negative/mixed evidence; strengthens claim discipline. |
+| A5 | Component ablation table | Exploratory evidence that task-relevant evidence matters; not decisive component attribution. |
+| A6 | Artifact manifest and valid-run audit | Reproducibility support for reviewer trust. |
+| A7 | DeepScientist AISB per-benchmark process table | Reports brief-read, evidence-use, evaluator-pass, submission-valid, and hidden-reference isolation for B4/B6/B8. |
+
+## Recommended Paper Figure Set
+
+For an eight-page paper, use three or four main figures:
+
+1. F1 pipeline figure in Method.
+2. F2 trajectory figure in Experiments.
+3. F3 paired delta CI figure in Experiments or Appendix if space is tight.
+4. Optional compact B4/B6/B8 transfer panel if all three DeepScientist benchmark runs complete.
+
+Keep F4 and appendix tables as backup for reviewer concerns about heterogeneity, failed tasks, and component attribution.
+
+## Caption Requirements
+
+- State the task, arms, seed count, budget, and metric direction in every experimental caption.
+- Say whether the result is matched, supporting, diagnostic, or exploratory.
+- For nanoGPT, use "validation bits-per-byte (`val_bpb`; lower is better)".
+- For ProteinBinding, use "per-interface Pearson; higher is better".
+- For BinaryClassEval, use "target subgroup net benefit; higher is better".
+- For DeepScientist AISB, label scores as "public-dev" unless organizer hidden replay was performed.
+- Do not use captions that imply universal improvement.

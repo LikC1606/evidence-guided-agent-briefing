@@ -5,6 +5,8 @@
 - `SKILL.md`: executable Codex skill instructions.
 - `README.md`: method overview and usage guide.
 - `docs/contribution-upgrade.md`: paper-facing contribution framing and next high-impact experiment.
+- `docs/venue-readiness-roadmap.md`: venue-facing claim, experiment, metric, and go/no-go roadmap.
+- `docs/structure-vs-prose-theoretical-analysis.md`: pre-run causal viability and claim-boundary analysis for the three-arm structure-vs-prose experiment.
 - `docs/quickstart.md`: one-page install-to-ablation collaborator workflow.
 - `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
 - `examples/minimal/`: synthetic runnable example for CLI, schema, audit, curation, and diagnosis checks.
@@ -15,23 +17,47 @@
 - `python -m pip install -e .`: editable install that exposes the `egab` console command.
 - `python egab.py init <task_root>`: create a new task scaffold and task-context file.
 - `python egab.py self-test`: offline smoke check for CLI, minimal example, and release-safety guardrails.
-- `Makefile`: standard developer entrypoints for `doctor`, `self-test`, `test`, `safety`, `check`, and `clean`.
+- `Makefile`: standard developer entrypoints for `doctor`, `self-test`, `test`, `safety`, `cleanliness`, `cleanup-plan`, `wheel-check`, `check`, `release-check`, and `clean`.
 - `scripts/public_clone_mirror.sh`: safe helper for cloning public GitHub repositories through an optional mirror.
+- `scripts/run_self_test_with_summary.py`: CI-friendly wrapper for `egab self-test` with a short human-readable summary line.
 - `scripts/check_doc_links.py`: offline checker for broken relative Markdown links.
 - `scripts/check_repository_manifest.py`: release manifest checker for required files and entrypoints.
+- `scripts/check_wheel_build.py`: release wheel builder that verifies packaged configs, schemas, minimal diagnostic fixtures, arm artifacts, references, and docs.
+- `scripts/check_wheel_install.py`: release wheel install smoke test that installs the built wheel into a clean venv and runs the installed `egab` CLI.
+- `scripts/check_release_safety.py`: release guardrail for obvious secrets and private workstation paths.
+- `scripts/check_release_cleanliness.py`: release review scanner for generated outputs, archives, large files, and sensitive filenames.
+- `scripts/plan_release_cleanup.py`: dry-run JSON/Markdown cleanup plan for release cleanliness findings.
 - `scripts/run_default_briefing_pipeline.py`: default project-context -> retrieval -> memo pipeline.
 - `scripts/score_and_balance_evidence.py`: task-context-aware evidence scoring with dynamic route-family taxonomy and optional LM domain pack.
 - `scripts/compile_reviewed_memo_to_brief.py`: reviewed memo -> `policy_ir.json` and `agent_brief.md`.
-- `scripts/verify_policy_ir_artifacts.py`: brief/policy consistency verifier.
+- `scripts/verify_policy_ir_artifacts.py`: brief/policy consistency verifier, including route-taxonomy mismatch checks for explicit non-LM tasks.
+- `scripts/run_pipeline_gate.py`: single-task pre-downstream gate for retrieval quality, compilation, policy verification, and brief quality.
+- `scripts/run_batch_pipeline_gate.py`: multi-task gate with repair-plan generation, priority labels, CSV/JSONL outputs, and repair-template coverage checks.
 - `scripts/analyze_route_trajectory.py`: post-run route trajectory analysis.
+- `scripts/aggregate_process_metrics.py`: arm-level aggregation for route/process metrics.
+- `scripts/aggregate_endpoint_metrics.py`: valid-run aggregation for best@k and AUC@k endpoint metrics.
+- `scripts/compare_matched_arms.py`: paired matched-seed deltas and bootstrap intervals between two arms.
+- `scripts/generate_experiment_report.py`: compact paper-facing report from protocol, diagnostics, curation, metrics, and comparison artifacts.
 - `scripts/curate_valid_runs.py`: matched-run curation for paper-facing claims.
 - `scripts/diagnose_egab_failures.py`: heuristic failure diagnosis.
 - `scripts/validate_egab_contracts.py`: versioned artifact contract validator.
+- `scripts/generate_experiment_protocol.py`: standard three-arm structure-vs-prose protocol generator with optional diagnostic-arm recording.
+- `scripts/generate_arm_artifacts.py`: isolated core-arm and optional diagnostic-arm mount artifact generator.
+
+## Config and repair guidance
+
+- `configs/repair_templates.json`: default missing-check repair guidance for batch gate outputs.
+- `configs/missing_check_registry.json`: recommended missing-check key registry for consistent repair labels.
+- `docs/repair-template-schema.md`: editable repair-template and missing-check registry schema notes.
 
 ## Contracts
 
 - `schemas/policy_ir.schema.json`
 - `schemas/route_trajectory.schema.json`
+- `schemas/process_metrics_by_arm.schema.json`
+- `schemas/endpoint_metrics_by_arm.schema.json`
+- `schemas/matched_arm_comparison.schema.json`
+- `schemas/experiment_report.schema.json`: validates `experiment_report.json`, including diagnostics, claim boundaries, and `proxy_review_not_human_validation`.
 - `schemas/valid_run_curation.schema.json`
 - `schemas/failure_diagnosis.schema.json`
 - `schemas/experiment_protocol.schema.json`
@@ -40,6 +66,7 @@
 
 - `references/egab-method-card.md`: concise method card.
 - `docs/contribution-upgrade.md`: contribution ladder, related-work positioning, and structure-vs-prose experiment plan.
+- `docs/structure-vs-prose-theoretical-analysis.md`: theoretical expectations, likely metrics, failure modes, and go/no-go conditions before running the structure-vs-prose experiment.
 - `references/ablation-protocol.md`: ablation protocol.
 - `references/ablation-metrics.md`: endpoint/workflow metric guidance.
 - `references/formal-ablation-contract.md`: paper-facing validity boundaries.

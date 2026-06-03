@@ -18,28 +18,43 @@ Run these from the repository root before sharing:
 
 ```bash
 python -m pip install -e .
-egab self-test
+python -m pip wheel --no-build-isolation --no-deps -w /tmp/egab-dist .
+python scripts/run_self_test_with_summary.py
 make check
+make release-check
+make cleanup-plan
 pytest -q tests
 python scripts/check_doc_links.py
 python scripts/check_repository_manifest.py
+python scripts/check_wheel_build.py
+python scripts/check_wheel_install.py
 python scripts/check_release_safety.py
+python scripts/check_release_cleanliness.py
+python scripts/plan_release_cleanup.py
+python scripts/plan_release_cleanup.py --format markdown
 ```
 
 The expected result is:
 
-- `egab self-test` reports `status: ok`;
+- `scripts/run_self_test_with_summary.py` reports `status: ok` and prints an `EGAB self-test summary` line, including diagnostic-arm pipeline/batch checks and the default repair-template coverage check;
+- `python -m pip wheel --no-build-isolation --no-deps` builds a wheel that includes `configs/`, `schemas/`, `examples/minimal/`, diagnostic fixtures, arm artifacts, `references/`, and `docs/`;
 - `pytest -q tests` passes;
 - `scripts/check_doc_links.py` reports `Documentation link check passed`;
 - `scripts/check_repository_manifest.py` reports `Repository manifest check passed`;
+- `scripts/check_wheel_build.py` reports `status: ok` and an empty `missing_required_suffixes` list;
+- `scripts/check_wheel_install.py` reports `status: ok` after installing the wheel into a clean virtual environment and running `egab --version`, `egab doctor`, and `egab self-test`;
 - `scripts/check_release_safety.py` reports `Release safety check passed`.
+- `scripts/check_release_cleanliness.py` reports either `status: ok` or manual-review `grouped_findings` plus per-file findings with `recommended_action` guidance.
+- `scripts/plan_release_cleanup.py` prints a dry-run cleanup plan with removable generated outputs and separate manual-review items; use `scripts/plan_release_cleanup.py --format markdown` for collaborator review. It does not delete files.
+- `make release-check` runs the normal development check plus wheel packaging, wheel install smoke checks, and release cleanliness review; it may fail on local ignored outputs until those files are removed or kept out of the release.
+- `make cleanup-plan` is the safe next step after a failed cleanliness review; copy commands only after manually checking the listed targets.
 
 ## 3. Required CI Checks
 
 - `.github/workflows/ci.yml` runs on push, pull request, and manual dispatch.
 - CI matrix covers Python 3.10 and 3.11.
 - CI installs the editable CLI with `python -m pip install -e .`.
-- CI runs `egab self-test`, `pytest -q tests`, `scripts/check_doc_links.py`, `scripts/check_repository_manifest.py`, and `scripts/check_release_safety.py`.
+- CI runs `scripts/run_self_test_with_summary.py`, `pytest -q tests`, `scripts/check_doc_links.py`, `scripts/check_repository_manifest.py`, `scripts/check_wheel_build.py`, `scripts/check_wheel_install.py`, and `scripts/check_release_safety.py`.
 - CI uses Node 24-compatible actions: `actions/checkout@v6` and `actions/setup-python@v6`.
 
 ## 4. Required Safety Boundaries
@@ -53,8 +68,11 @@ The expected result is:
 ## 5. Required Example and Contract Coverage
 
 - `examples/minimal/` remains synthetic and contains no private data.
-- `schemas/` contains versioned artifact contracts for policy IR, route trajectory, valid-run curation, failure diagnosis, and experiment protocol.
-- Tests cover CLI installability, `egab self-test`, `Makefile`, quickstart, CI workflow, minimal example, contract validation, dynamic route-family scoring, and safety guardrails.
+- `schemas/` contains versioned artifact contracts for policy IR, route trajectory, valid-run curation, failure diagnosis, experiment protocol, process metrics, endpoint metrics, matched arm comparison, and experiment report.
+- `policy_ir.json` examples and generated bundles include `route_taxonomy.mode`, `route_taxonomy.lm_domain_pack_used`, and `route_taxonomy.route_families`.
+- `schemas/experiment_report.schema.json` is present and `experiment_report.json` validation requires explicit claim boundaries plus `proxy_review_not_human_validation: true`.
+- The minimal example includes process metrics, endpoint metrics, matched arm comparison, diagnostic fixtures, arm artifacts, and experiment report outputs generated from synthetic data.
+- Tests cover CLI installability, `egab self-test`, diagnostic-arm pipeline/batch checks, `Makefile`, quickstart, CI workflow, minimal example, contract validation, dynamic route-family scoring, and safety guardrails.
 
 ## 6. Before Public Release
 

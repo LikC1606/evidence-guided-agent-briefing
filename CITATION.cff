@@ -4,7 +4,7 @@ title: "Evidence-Guided Agent Briefing"
 authors:
   - name: "EGAB Contributors"
 version: "0.1.0"
-date-released: "2026-05-26"
+date-released: "2026-05-29"
 repository-code: "https://github.com/LikC1606/evidence-guided-agent-briefing"
 license: "Apache-2.0"
 abstract: "Evidence-Guided Agent Briefing is an evidence-to-policy briefing layer for autonomous research agents, with versioned policy artifacts, collaborator handoff, post-run audit, valid-run curation, and failure-diagnosis contracts."

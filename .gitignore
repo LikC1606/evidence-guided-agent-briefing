@@ -6,6 +6,8 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+build/
+dist/
 .venv/
 .venv-*/
 
@@ -15,6 +17,9 @@ artifacts/
 handoffs/
 tmp/
 *.log
+task_plan.md
+findings.md
+progress.md
 
 # Secrets and local config
 .env

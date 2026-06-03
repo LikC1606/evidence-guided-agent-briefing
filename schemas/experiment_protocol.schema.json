@@ -8,6 +8,8 @@
     "experiment_name",
     "objective",
     "arms",
+    "primary_comparison",
+    "evidence_pool_control",
     "matched_factors",
     "primary_process_metrics",
     "endpoint_metrics",
@@ -28,6 +30,69 @@
         "properties": {
           "name": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]},
           "artifact_contract": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "diagnostic_arms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "artifact_contract", "analysis_role", "must_not_mount"],
+        "properties": {
+          "name": {"enum": ["IRRELEVANT_BRIEF", "SEARCH_ONLY"]},
+          "artifact_contract": {"type": "string", "minLength": 1},
+          "analysis_role": {"const": "diagnostic_only"},
+          "must_not_mount": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "primary_comparison": {
+      "type": "object",
+      "required": ["control_arm", "treatment_arm", "rationale"],
+      "properties": {
+        "control_arm": {"const": "FREE_TEXT_BRIEF"},
+        "treatment_arm": {"const": "VERIFIED_POLICY_BRIEF"},
+        "rationale": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "evidence_pool_control": {
+      "type": "object",
+      "required": ["source", "free_text_arm", "verified_policy_arm", "require_matching_evidence_fingerprint", "purpose"],
+      "properties": {
+        "source": {"const": "same_retained_evidence_registry"},
+        "free_text_arm": {"const": "FREE_TEXT_BRIEF"},
+        "verified_policy_arm": {"const": "VERIFIED_POLICY_BRIEF"},
+        "require_matching_evidence_fingerprint": {"const": true},
+        "purpose": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "secondary_comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["control_arm", "treatment_arm", "purpose"],
+        "properties": {
+          "control_arm": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]},
+          "treatment_arm": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]},
+          "purpose": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "diagnostic_comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["control_arm", "treatment_arm", "purpose", "claim_scope"],
+        "properties": {
+          "control_arm": {"enum": ["IRRELEVANT_BRIEF", "SEARCH_ONLY"]},
+          "treatment_arm": {"const": "VERIFIED_POLICY_BRIEF"},
+          "purpose": {"type": "string", "minLength": 1},
+          "claim_scope": {"const": "mechanism diagnostic, not primary endpoint superiority"}
         },
         "additionalProperties": true
       }

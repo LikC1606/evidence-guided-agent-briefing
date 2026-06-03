@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Build the EGAB wheel and verify release-critical data files are included."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_SUFFIXES = [
+    "configs/repair_templates.json",
+    "configs/missing_check_registry.json",
+    "schemas/experiment_report.schema.json",
+    "examples/minimal/expected/diagnostic/experiment_protocol.json",
+    "examples/minimal/expected/diagnostic/experiment_report.json",
+    "examples/minimal/task/arm_artifacts/artifact_hashes.csv",
+    "examples/minimal/task/arm_artifacts/IRRELEVANT_BRIEF/irrelevant_brief.md",
+    "examples/minimal/task/arm_artifacts/SEARCH_ONLY/search_only_brief.md",
+    "references/structure-vs-prose-protocol-template.md",
+    "docs/quickstart.md",
+    "scripts/check_wheel_install.py",
+]
+
+
+def build_wheel(dist_dir: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps", "-w", str(dist_dir), str(ROOT)],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+
+def inspect_wheel(wheel_path: Path) -> dict[str, object]:
+    with ZipFile(wheel_path) as wheel:
+        names = set(wheel.namelist())
+    missing = [suffix for suffix in REQUIRED_SUFFIXES if not any(name.endswith(suffix) for name in names)]
+    return {
+        "wheel": str(wheel_path),
+        "file_count": len(names),
+        "required_suffix_count": len(REQUIRED_SUFFIXES),
+        "missing_required_suffixes": missing,
+    }
+
+
+def check_wheel_build() -> dict[str, object]:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        dist_dir = Path(tmpdir) / "dist"
+        dist_dir.mkdir(parents=True, exist_ok=True)
+        build = build_wheel(dist_dir)
+        wheels = sorted(dist_dir.glob("*.whl"))
+        if build.returncode != 0 or len(wheels) != 1:
+            return {
+                "status": "failed",
+                "build_returncode": build.returncode,
+                "wheel_count": len(wheels),
+                "stdout": build.stdout[-4000:],
+                "stderr": build.stderr[-4000:],
+                "missing_required_suffixes": REQUIRED_SUFFIXES,
+            }
+        payload = inspect_wheel(wheels[0])
+        payload["status"] = "ok" if not payload["missing_required_suffixes"] else "failed"
+        payload["build_returncode"] = build.returncode
+        return payload
+
+
+def main() -> int:
+    payload = check_wheel_build()
+    print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+    return 0 if payload["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

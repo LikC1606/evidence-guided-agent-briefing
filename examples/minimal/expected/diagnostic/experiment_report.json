@@ -1,0 +1,219 @@
+{
+  "arms": [
+    "NO_BRIEF",
+    "FREE_TEXT_BRIEF",
+    "VERIFIED_POLICY_BRIEF"
+  ],
+  "artifacts": {
+    "endpoint_comparison": "examples/minimal/expected/endpoint_comparison/matched_arm_comparison.json",
+    "endpoint_metrics": "examples/minimal/expected/endpoint_metrics_by_arm.json",
+    "process_comparison": "examples/minimal/expected/process_comparison/matched_arm_comparison.json",
+    "process_metrics": "examples/minimal/expected/process_metrics_by_arm.json",
+    "protocol": "examples/minimal/expected/diagnostic/experiment_protocol.json",
+    "valid_run_summary": "examples/minimal/expected/valid_run_summary.json"
+  },
+  "claim_boundaries": [
+    "This protocol tests structure-vs-prose process control before universal endpoint superiority.",
+    "Endpoint claims require matched seeds, equal budgets, and benchmark-specific uncertainty reporting.",
+    "Proxy review is not independent human validation."
+  ],
+  "claim_status": {
+    "diagnostic_endpoint_claim_allowed": false,
+    "endpoint_claim_requires_matched_budget": true,
+    "matched_seed_count_min": 1,
+    "preflight_verified": true,
+    "process_matched_seed_count_min": 1,
+    "proxy_review_not_human_validation": true
+  },
+  "contract_version": "egab.experiment_report.v1",
+  "diagnostic_arms": [
+    {
+      "analysis_role": "diagnostic_only",
+      "artifact_contract": "Plausible but task-irrelevant negative-control brief only.",
+      "must_not_mount": [
+        "agent_brief.md",
+        "policy_ir.json",
+        "evidence_registry.json",
+        "reviewed_memo_v2.md"
+      ],
+      "name": "IRRELEVANT_BRIEF"
+    },
+    {
+      "analysis_role": "diagnostic_only",
+      "artifact_contract": "Retained evidence summaries only; no memo review, agent_brief.md, or policy_ir.json.",
+      "must_not_mount": [
+        "agent_brief.md",
+        "policy_ir.json",
+        "reviewed_memo_v2.md"
+      ],
+      "name": "SEARCH_ONLY"
+    }
+  ],
+  "diagnostic_comparisons": [
+    {
+      "claim_scope": "mechanism diagnostic, not primary endpoint superiority",
+      "control_arm": "IRRELEVANT_BRIEF",
+      "purpose": "Detect generic verbosity or placebo-brief effects.",
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "claim_scope": "mechanism diagnostic, not primary endpoint superiority",
+      "control_arm": "SEARCH_ONLY",
+      "purpose": "Separate retrieval-only evidence from reviewed policy compilation.",
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    }
+  ],
+  "endpoint_arms": [
+    "FREE_TEXT_BRIEF",
+    "NO_BRIEF",
+    "VERIFIED_POLICY_BRIEF"
+  ],
+  "endpoint_comparisons": [
+    {
+      "bootstrap_ci95_improvement": [
+        0.03,
+        0.03
+      ],
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.03,
+      "mean_improvement": 0.03,
+      "metric": "best_at_1"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.03,
+        0.03
+      ],
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.03,
+      "mean_improvement": 0.03,
+      "metric": "auc_at_1"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.04,
+        0.04
+      ],
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.04,
+      "mean_improvement": 0.04,
+      "metric": "best_at_2"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.035,
+        0.035
+      ],
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.035,
+      "mean_improvement": 0.035,
+      "metric": "auc_at_2"
+    }
+  ],
+  "evidence_pool_control": {
+    "free_text_arm": "FREE_TEXT_BRIEF",
+    "purpose": "Control for evidence volume/content so the primary contrast isolates verified policy structure.",
+    "require_matching_evidence_fingerprint": true,
+    "source": "same_retained_evidence_registry",
+    "verified_policy_arm": "VERIFIED_POLICY_BRIEF"
+  },
+  "experiment_name": "structure_vs_prose_minimal_diagnostic",
+  "matched_factors": {
+    "agent": "same downstream agent",
+    "allowed_edit_surface": "same editable files",
+    "budget": "2 rounds",
+    "evaluator": "same evaluator and metric parser",
+    "metric": "synthetic score, lower is better",
+    "model_backend": "same model and API backend",
+    "seed_set": [
+      1
+    ],
+    "task": "synthetic minimal benchmark"
+  },
+  "objective": "Show how diagnostic arms are recorded for mechanism-only reporting.",
+  "primary_comparison": {
+    "control_arm": "FREE_TEXT_BRIEF",
+    "rationale": "Isolate verified policy structure beyond equivalent prose evidence context.",
+    "treatment_arm": "VERIFIED_POLICY_BRIEF"
+  },
+  "process_arms": [
+    "FREE_TEXT_BRIEF",
+    "NO_BRIEF",
+    "VERIFIED_POLICY_BRIEF"
+  ],
+  "process_comparisons": [
+    {
+      "bootstrap_ci95_improvement": [
+        0.0,
+        0.0
+      ],
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": 0.0,
+      "mean_improvement": 0.0,
+      "metric": "invalid_proposal_rate"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.0,
+        0.0
+      ],
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": 0.0,
+      "mean_improvement": 0.0,
+      "metric": "repeat_failure_rate"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        -1.0,
+        -1.0
+      ],
+      "improvement_direction": "higher_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -1.0,
+      "mean_improvement": -1.0,
+      "metric": "route_entropy"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.0,
+        0.0
+      ],
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": 0.0,
+      "mean_improvement": 0.0,
+      "metric": "time_to_best_round"
+    }
+  ],
+  "secondary_comparisons": [
+    {
+      "control_arm": "NO_BRIEF",
+      "purpose": "Estimate the effect of adding unverified evidence context.",
+      "treatment_arm": "FREE_TEXT_BRIEF"
+    },
+    {
+      "control_arm": "NO_BRIEF",
+      "purpose": "Report the total EGAB intervention effect as a secondary comparison.",
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    }
+  ],
+  "valid_run_summary": {
+    "arms": [
+      "NO_BRIEF",
+      "FREE_TEXT_BRIEF",
+      "VERIFIED_POLICY_BRIEF"
+    ],
+    "excluded_rows": 0,
+    "included_rows": 3,
+    "matched_seeds": [
+      "1"
+    ],
+    "preflight_verified": true
+  }
+}

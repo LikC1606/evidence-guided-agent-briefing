@@ -9,6 +9,7 @@
     "evidence_cards",
     "route_clusters",
     "review_actions",
+    "route_taxonomy",
     "pivot_rules",
     "avoid_list",
     "claim_boundaries",
@@ -47,6 +48,20 @@
       }
     },
     "review_actions": {"type": "object"},
+    "route_taxonomy": {
+      "type": "object",
+      "required": ["mode", "lm_domain_pack_used", "route_families"],
+      "properties": {
+        "mode": {"enum": ["lm_static_pack", "dynamic_task_derived"]},
+        "lm_domain_pack_used": {"type": "boolean"},
+        "task_anchor_terms": {"type": "array", "items": {"type": "string"}},
+        "route_families": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        }
+      },
+      "additionalProperties": true
+    },
     "pivot_rules": {"type": "array", "items": {"type": "string"}},
     "avoid_list": {"type": "array", "items": {"type": "string"}},
     "claim_boundaries": {"type": "array", "items": {"type": "string"}, "minItems": 1},

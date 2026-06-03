@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.matched_arm_comparison.schema.v1",
+  "title": "EGAB Matched Arm Comparison v1",
+  "type": "object",
+  "required": ["contract_version", "source", "control_arm", "treatment_arm", "comparisons"],
+  "properties": {
+    "contract_version": {"const": "egab.matched_arm_comparison.v1"},
+    "source": {"type": "string", "minLength": 1},
+    "source_contract_version": {"type": "string"},
+    "control_arm": {"type": "string", "minLength": 1},
+    "treatment_arm": {"type": "string", "minLength": 1},
+    "bootstrap_samples": {"type": "integer", "minimum": 0},
+    "bootstrap_seed": {"type": "integer"},
+    "comparison_notes": {"type": "object"},
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "control_arm",
+          "treatment_arm",
+          "improvement_direction",
+          "matched_seed_count",
+          "mean_delta_treatment_minus_control",
+          "mean_improvement",
+          "bootstrap_ci95_improvement",
+          "pairs"
+        ],
+        "properties": {
+          "metric": {"type": "string", "minLength": 1},
+          "control_arm": {"type": "string"},
+          "treatment_arm": {"type": "string"},
+          "improvement_direction": {"enum": ["lower_is_better", "higher_is_better"]},
+          "matched_seed_count": {"type": "integer", "minimum": 0},
+          "bootstrap_ci95_improvement": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "pairs": {"type": "array"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

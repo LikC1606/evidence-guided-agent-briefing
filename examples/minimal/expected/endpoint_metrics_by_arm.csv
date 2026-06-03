@@ -1,0 +1,4 @@
+arm,n_runs,seed_bases,best_at_1_n,best_at_1_mean,best_at_1_min,best_at_1_max,auc_at_1_n,auc_at_1_mean,auc_at_1_min,auc_at_1_max,best_at_2_n,best_at_2_mean,best_at_2_min,best_at_2_max,auc_at_2_n,auc_at_2_mean,auc_at_2_min,auc_at_2_max
+FREE_TEXT_BRIEF,1,1,1,0.61,0.61,0.61,1,0.61,0.61,0.61,1,0.59,0.59,0.59,1,0.6,0.6,0.6
+NO_BRIEF,1,1,1,0.64,0.64,0.64,1,0.64,0.64,0.64,1,0.62,0.62,0.62,1,0.63,0.63,0.63
+VERIFIED_POLICY_BRIEF,1,1,1,0.58,0.58,0.58,1,0.58,0.58,0.58,1,0.55,0.55,0.55,1,0.565,0.565,0.565

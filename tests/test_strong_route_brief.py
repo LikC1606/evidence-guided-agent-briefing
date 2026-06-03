@@ -147,6 +147,71 @@ def test_score_and_balance_writes_policy_ir_contract() -> None:
         assert policy_ir["generated_artifacts"]["agent_brief"] == "agent_brief.md"
 
 
+def test_non_lm_task_records_dynamic_taxonomy_mode_without_lm_route_pack() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        registry = [
+            {
+                "evidence_id": "E_LOCAL",
+                "source": "local_artifact",
+                "evidence_type": "local_artifact",
+                "title": "Protein binding benchmark contract",
+                "abstract": "protein binding affinity regression metric spearman split scaffold evaluator budget featurizer.",
+            },
+            {
+                "evidence_id": "E_BIND",
+                "source": "arxiv",
+                "evidence_type": "scholarly",
+                "title": "Protein binding affinity prediction with sequence structure fusion",
+                "abstract": "Protein binding affinity regression sequence structure fusion featurizer scaffold split spearman metric.",
+            },
+        ]
+        (root / "evidence_registry.json").write_text(
+            json.dumps(registry, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": "Improve protein binding affinity regression.",
+                    "benchmark": "protein binding scaffold split",
+                    "metric": "Spearman correlation, higher is better",
+                    "task_regime": "non-LM supervised regression",
+                    "allowed_edits": ["featurizer", "model head", "optimizer"],
+                    "forbidden_edits": ["labels", "evaluator", "split", "budget"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                str(root),
+                "--task",
+                "Improve protein binding affinity regression under equal budget.",
+                "--write-agent-brief",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        assert coverage["taxonomy_mode"] == "dynamic_task_derived"
+        assert coverage["lm_domain_pack_used"] is False
+        assert not {"attention_kv", "batch_update_frequency", "optimizer_schedule"} & set(coverage["route_families"])
+        assert policy_ir["coverage"]["taxonomy_mode"] == "dynamic_task_derived"
+        assert policy_ir["route_taxonomy"]["mode"] == "dynamic_task_derived"
+        assert policy_ir["route_taxonomy"]["lm_domain_pack_used"] is False
+
+
 def test_no_strong_route_when_only_local_constraints_survive() -> None:
     brief, coverage = run_brief(
         [
@@ -984,3 +1049,226 @@ def test_non_lm_task_uses_context_derived_route_families_without_lm_leakage() ->
     assert "graph_neural_network_message_passing" in families
     assert "morgan_fingerprint_gradient_boosting" in families
     assert "attention_kv" not in families
+
+
+def test_non_lm_task_with_lm_noise_still_uses_context_derived_routes() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        registry = [
+            {
+                "evidence_id": "E_LOCAL",
+                "source": "local_artifact",
+                "evidence_type": "benchmark_documentation",
+                "title": "BACE benchmark contract with scaffold split and ROC-AUC",
+                "abstract": "MoleculeNet BACE beta-secretase inhibitors binary molecular classification. Use fixed scaffold split, fixed labels, ROC-AUC metric, no test leakage and no external labels.",
+            },
+            {
+                "evidence_id": "E_FP",
+                "source": "semantic_scholar",
+                "evidence_type": "scholarly",
+                "title": "Morgan fingerprints and random forest baseline for molecular property prediction",
+                "abstract": "Molecular property prediction on BACE and MoleculeNet often uses Morgan ECFP fingerprints with random forest, SVM, logistic regression or gradient boosted trees as strong baselines for small datasets.",
+            },
+            {
+                "evidence_id": "E_GNN",
+                "source": "arxiv",
+                "evidence_type": "scholarly",
+                "title": "Graph neural networks for MoleculeNet molecular property prediction",
+                "abstract": "Graph neural networks, message passing neural networks and graph convolution improve molecular property prediction on MoleculeNet tasks including BACE, but small labels require validation and regularization.",
+            },
+            {
+                "evidence_id": "E_BAD_LM",
+                "source": "arxiv",
+                "evidence_type": "scholarly",
+                "title": "FlashAttention for GPT text generation",
+                "abstract": "Transformer language model attention KV cache grouped query attention text generation benchmark unrelated to BACE molecular scaffold split ROC-AUC.",
+            },
+        ]
+        (root / "evidence_registry.json").write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "benchmark": "MoleculeNet BACE binary classification",
+                    "metric": "ROC-AUC, higher is better",
+                    "task_regime": "small molecular property prediction with limited labels",
+                    "allowed_edits": ["feature representation", "class imbalance handling", "classifier hyperparameters"],
+                    "forbidden_edits": ["label changes", "test leakage", "split changes", "external labels"],
+                    "success_rule": "higher ROC-AUC under the same split and budget",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                str(root),
+                "--task",
+                "Improve BACE molecular classification under fixed split and ROC-AUC metric.",
+                "--write-agent-brief",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        rejected = json.loads((root / "rejected_sources.json").read_text(encoding="utf-8"))
+
+    assert "Morgan fingerprints and random forest" in brief
+    assert "Graph neural networks" in brief
+    assert "Attention / KV sharing" not in brief
+    assert "Batch / update frequency" not in brief
+    assert "E_BAD_LM" not in brief
+    assert "morgan_fingerprints_random_forest" in coverage["selected_family_counts"]
+    assert "graph_neural_networks_moleculenet" in coverage["selected_family_counts"]
+    families = {cluster["family"] for cluster in policy_ir["route_clusters"]}
+    assert "morgan_fingerprints_random_forest" in families
+    assert "graph_neural_networks_moleculenet" in families
+    assert "attention_kv" not in families
+    assert any(item["evidence_id"] == "E_BAD_LM" for item in rejected)
+
+
+def test_generic_code_task_rejects_off_domain_molecular_source() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        registry = [
+            {
+                "evidence_id": "E_LOCAL",
+                "source": "local_artifact",
+                "evidence_type": "benchmark_documentation",
+                "title": "Local benchmark contract for Python array aggregation",
+                "abstract": "Python module computes grouped aggregation on arrays. Must preserve pytest correctness, input data generator, benchmark harness and timeout. Metric is median runtime lower is better.",
+            },
+            {
+                "evidence_id": "E_VEC",
+                "source": "official_documentation",
+                "evidence_type": "technical_documentation",
+                "title": "Vectorized NumPy aggregation for array processing",
+                "abstract": "NumPy vectorization, bincount, argsort, unique and reduceat can replace Python loops for grouped array aggregation while preserving numerical correctness.",
+            },
+            {
+                "evidence_id": "E_ALGO",
+                "source": "github_project_page",
+                "evidence_type": "implementation_feasibility",
+                "title": "Algorithmic complexity reduction for repeated grouping",
+                "abstract": "Implementation examples show precomputing group indices and avoiding repeated dictionary lookups can reduce runtime in Python data-processing functions under fixed correctness tests.",
+            },
+            {
+                "evidence_id": "E_BAD_MOL",
+                "source": "semantic_scholar",
+                "evidence_type": "scholarly",
+                "title": "MoleculeNet BACE graph neural network ROC-AUC",
+                "abstract": "Molecular graph neural networks for beta-secretase inhibitors BACE ROC-AUC unrelated to Python array aggregation runtime tests.",
+            },
+        ]
+        (root / "evidence_registry.json").write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "benchmark": "local pytest correctness plus median runtime",
+                    "metric": "runtime milliseconds, lower is better, with all tests passing",
+                    "task_regime": "code optimization with correctness constraint",
+                    "allowed_edits": ["single Python module implementation"],
+                    "forbidden_edits": ["tests", "benchmark harness", "input data generator"],
+                    "success_rule": "all tests pass and runtime improves over matched no-brief control",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                str(root),
+                "--task",
+                "Improve a Python data-processing function under fixed unit tests and runtime benchmark.",
+                "--write-agent-brief",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        rejected = json.loads((root / "rejected_sources.json").read_text(encoding="utf-8"))
+
+    assert "Vectorized NumPy aggregation" in brief
+    assert "Algorithmic complexity reduction" in brief
+    assert "MoleculeNet BACE graph neural network" not in brief
+    assert "moleculenet_bace_graph_neural_network" not in coverage["selected_family_counts"]
+    families = {cluster["family"] for cluster in policy_ir["route_clusters"]}
+    assert "moleculenet_bace_graph_neural_network" not in families
+    assert any(item["evidence_id"] == "E_BAD_MOL" for item in rejected)
+
+
+def test_relevant_route_survives_contrast_noise_without_title_anchor() -> None:
+    brief, coverage = run_brief(
+        [
+            {
+                "evidence_id": "E_LOCAL",
+                "source": "local_artifact",
+                "evidence_type": "local_artifact",
+                "title": "nanoGPT benchmark contract",
+                "abstract": "train.py validation bpb metric seed tokenizer evaluator budget attention schedule optimizer.",
+            },
+            {
+                "evidence_id": "E_STRONG",
+                "source": "arxiv",
+                "evidence_type": "scholarly",
+                "title": "Efficient sequence mechanisms",
+                "abstract": (
+                    "Transformer language model training attention head geometry grouped query attention "
+                    "kv sharing validation loss bpb. This route is unrelated to vision transformer image "
+                    "classification and should be judged for train-from-scratch language modeling."
+                ),
+            },
+        ]
+    )
+    assert "Efficient sequence mechanisms" in brief
+    assert "Attention / KV sharing" in brief
+    assert coverage["selected_family_counts"]["attention_kv"] >= 1
+
+
+def test_explicit_task_mismatch_still_rejected_despite_anchor_overlap() -> None:
+    brief, coverage = run_brief(
+        [
+            {
+                "evidence_id": "E_LOCAL",
+                "source": "local_artifact",
+                "evidence_type": "local_artifact",
+                "title": "nanoGPT benchmark contract",
+                "abstract": "train.py validation bpb metric seed tokenizer evaluator budget attention schedule optimizer.",
+            },
+            {
+                "evidence_id": "E_BAD",
+                "source": "arxiv",
+                "evidence_type": "scholarly",
+                "title": "Vision model attention cache",
+                "abstract": (
+                    "This result is unrelated to nanoGPT train.py validation bpb and is irrelevant to "
+                    "the language model training benchmark. It studies vision transformer image classification."
+                ),
+                "retention_score": 100,
+            },
+            {
+                "evidence_id": "E_SCHEDULE",
+                "source": "arxiv",
+                "evidence_type": "scholarly",
+                "title": "Learning rate warmdown for transformer language model training",
+                "abstract": "Transformer language model training learning rate warmdown optimizer schedule validation loss bpb.",
+            },
+        ]
+    )
+    assert "Vision model attention cache" not in brief
+    assert coverage["rejected_count"] >= 1

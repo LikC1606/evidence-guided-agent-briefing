@@ -1,0 +1,5 @@
+metric,control_arm,treatment_arm,improvement_direction,matched_seed_count,mean_delta_treatment_minus_control,mean_improvement,ci95_low,ci95_high
+best_at_1,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,lower_is_better,1,-0.03,0.03,0.03,0.03
+auc_at_1,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,lower_is_better,1,-0.03,0.03,0.03,0.03
+best_at_2,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,lower_is_better,1,-0.04,0.04,0.04,0.04
+auc_at_2,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,lower_is_better,1,-0.035,0.035,0.035,0.035

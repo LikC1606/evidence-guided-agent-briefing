@@ -1,0 +1,13 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "artifact_bundle_hash": "sha256:16120142e61c5284efdd338ac4f1cf31f17aa6b7225bd239dcad01da03e9ec66",
+  "evidence_content_rule": "Same retained evidence content as verified arm, with route-policy structure removed.",
+  "evidence_fingerprint": "daf034f8492fc0db571599db76f169a48670a024d1aea090c5cb5d558a1a1b8f",
+  "mount_files": [
+    "agent_brief.md",
+    "policy_ir.json"
+  ],
+  "policy_ir_mounted": true,
+  "verification_required": "policy_ir.json and agent_brief.md must pass EGAB verification before downstream execution.",
+  "verified_policy_mounted": true
+}

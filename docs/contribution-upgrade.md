@@ -2,6 +2,8 @@
 
 This document defines how to present EGAB as a stronger research contribution than a standalone Codex skill.
 
+For the venue-facing execution roadmap, see `docs/venue-readiness-roadmap.md`.
+
 ## Core Thesis
 
 EGAB should be framed as an **evidence-to-policy compiler for autonomous research agents**.
@@ -66,6 +68,7 @@ The route taxonomy should be chosen as follows:
 - use a domain route pack only when task context or local artifacts explicitly match that domain;
 - otherwise derive route-family labels, keywords, priorities, and risks from retained evidence plus task-context anchors;
 - treat mismatched route families as retrieval or compilation failure, not valid guidance.
+- record the decision in `policy_ir.json` as `route_taxonomy.mode` and `route_taxonomy.lm_domain_pack_used`, so verifiers can reject LM-specific route packs on explicit non-LM tasks.
 
 This distinguishes EGAB from a benchmark-specific prompt engineering trick.
 
@@ -171,6 +174,7 @@ Endpoint metrics:
 - best@10/20/50/100 when available.
 
 This experiment directly tests whether EGAB's value comes from structured policy control rather than simply adding more text.
+Use `docs/structure-vs-prose-theoretical-analysis.md` as the pre-run causal and claim-boundary analysis before launching this experiment.
 
 ## Minimal Acceptance Criteria
 

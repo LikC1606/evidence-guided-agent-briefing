@@ -198,8 +198,13 @@ def test_compile_reviewed_memo_writes_policy_ir_contract() -> None:
                 {
                     "task_objective": "Improve a benchmark under equal budget.",
                     "metric": "validation loss, lower is better",
+                    "budget": "5 rounds",
+                    "resource_limits": "single GPU",
+                    "benchmark": "fixed validation benchmark",
+                    "task_regime": "equal-budget model optimization",
                     "allowed_edits": ["model.py", "train.py"],
                     "forbidden_edits": ["data", "evaluator"],
+                    "success_rule": "lower validation loss under comparable run",
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -214,6 +219,8 @@ def test_compile_reviewed_memo_writes_policy_ir_contract() -> None:
             "- Pivot to optimizer schedule if the macro route is invalid.\n\n"
             "## Route evidence\n\n"
             "- E001 supports the macro route under equal budget.\n\n"
+            "## Failure-mode evidence\n\n"
+            "- E001 warns that macro routes can trigger OOM.\n\n"
             "## Claim-boundary evidence\n\n"
             "- Evidence supports route priority only, not endpoint superiority.\n",
             encoding="utf-8",
@@ -231,6 +238,143 @@ def test_compile_reviewed_memo_writes_policy_ir_contract() -> None:
             "Evidence supports route priority only, not endpoint superiority."
         ]
         assert policy_ir["generated_artifacts"]["agent_brief"] == "agent_brief.md"
+        assert policy_ir["route_taxonomy"]["mode"] == "dynamic_task_derived"
+        assert policy_ir["route_taxonomy"]["lm_domain_pack_used"] is False
+        assert "reviewed_memo_route" in policy_ir["route_taxonomy"]["route_families"]
+        brief = (task_root / "agent_brief.md").read_text(encoding="utf-8")
+        preferred_route = brief.split("## Preferred route", maxsplit=1)[1].split("## Evidence-to-context fit", maxsplit=1)[0]
+        assert "Allowed edit surface: model.py, train.py" in preferred_route
+        assert "Do not edit: data, evaluator" in preferred_route
+        assert "Budget/resource guard: 5 rounds; single GPU" in preferred_route
+        assert "Context fit:" in preferred_route
+        assert "fixed validation benchmark" in preferred_route
+        assert "equal-budget model optimization" in preferred_route
+        assert "Scope guard:" in preferred_route
+        assert "one mechanism" in preferred_route
+        assert "smallest reversible patch" in preferred_route
+        assert "Pivot rule:" in preferred_route
+        assert "Metric/success guard: validation loss, lower is better; lower validation loss under comparable run" in preferred_route
+        assert "Risk control:" in preferred_route
+        assert "macro routes can trigger OOM" in preferred_route
+        assert "Claim boundary:" in preferred_route
+        assert "not endpoint superiority" in preferred_route
+
+
+def test_compile_reviewed_memo_preserves_evidence_ids_and_claim_boundary_in_brief() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        task_root = Path(tmpdir)
+        (task_root / "task_context.json").write_text(
+            json.dumps({"task_objective": "Improve a benchmark under equal budget."}, ensure_ascii=False, indent=2)
+            + "\n",
+            encoding="utf-8",
+        )
+        (task_root / "reviewed_memo_v2.md").write_text(
+            "# Reviewed Memo v2\n\n"
+            "## Recommended route candidates\n\n"
+            "- Try route A first.\n\n"
+            "## Route evidence\n\n"
+            "- E_ALPHA supports route A.\n"
+            "- E_BETA supports a fallback.\n\n"
+            "## Claim-boundary evidence\n\n"
+            "- Evidence supports route priority only, not endpoint superiority.\n",
+            encoding="utf-8",
+        )
+
+        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+
+        brief = (task_root / "agent_brief.md").read_text(encoding="utf-8")
+        assert "Evidence IDs: E_ALPHA, E_BETA" in brief
+        preferred_route = brief.split("## Preferred route", maxsplit=1)[1].split("## Evidence-to-context fit", maxsplit=1)[0]
+        assert "Supporting evidence IDs: E_ALPHA" in preferred_route
+        assert "Evidence supports route priority only, not endpoint superiority." in brief
+
+
+def test_compile_reviewed_memo_uses_registry_ids_when_memo_has_no_explicit_ids() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        task_root = Path(tmpdir)
+        (task_root / "task_context.json").write_text(
+            json.dumps({"task_objective": "Improve a benchmark under equal budget."}, ensure_ascii=False, indent=2)
+            + "\n",
+            encoding="utf-8",
+        )
+        (task_root / "evidence_registry.json").write_text(
+            json.dumps(
+                [
+                    {"evidence_id": "E001", "source": "local_artifact", "title": "Benchmark contract"},
+                    {"evidence_id": "E_ROUTE", "source": "scholarly", "title": "Route evidence"},
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (task_root / "reviewed_memo_v2.md").write_text(
+            "# Reviewed Memo v2\n\n"
+            "The memo is accepted for route selection only and is not endpoint evidence.\n",
+            encoding="utf-8",
+        )
+
+        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+
+        brief = (task_root / "agent_brief.md").read_text(encoding="utf-8")
+        policy_ir = json.loads((task_root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy_ids = {card["evidence_id"] for card in policy_ir["evidence_cards"]}
+        assert "Evidence IDs: E001, E_ROUTE" in brief
+        assert policy_ids == {"E001", "E_ROUTE"}
+
+
+def test_reviewed_memo_gpt_proxy_note_does_not_trigger_lm_pack_for_molecular_task() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        task_root = Path(tmpdir)
+        (task_root / "evidence_registry.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "evidence_id": "E1",
+                        "title": "TDC ADMET molecular property benchmark",
+                        "summary": "Molecular property prediction with fixed evaluator and public-dev split.",
+                    }
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (task_root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": "Improve TDC ADMET molecular property prediction.",
+                    "benchmark": "molecular property prediction",
+                    "metric": "mean normalized endpoint score, higher is better",
+                    "task_regime": "non-LM tabular molecular property prediction",
+                    "allowed_edits": ["RDKit featurization", "scikit-learn model"],
+                    "forbidden_edits": ["hidden labels", "evaluator"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (task_root / "reviewed_memo_v2.md").write_text(
+            "# Reviewed Memo v2\n\n"
+            "Review status: GPT-proxy reviewed for a molecular task.\n\n"
+            "## Route evidence\n\n"
+            "- E1: Use molecular fingerprints under the fixed evaluator.\n\n"
+            "## Recommended route candidates\n\n"
+            "- RDKit fingerprint plus simple supervised model. Evidence: E1.\n\n"
+            "## Claim-boundary evidence\n\n"
+            "- E1: Claim only local public-dev endpoint prediction.\n",
+            encoding="utf-8",
+        )
+
+        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+
+        policy_ir = json.loads((task_root / "policy_ir.json").read_text(encoding="utf-8"))
+        assert policy_ir["route_taxonomy"]["mode"] == "dynamic_task_derived"
+        assert policy_ir["route_taxonomy"]["lm_domain_pack_used"] is False
 
 
 def test_search_plan_emits_quality_report_for_noisy_queries() -> None:
@@ -823,6 +967,51 @@ def test_search_plan_compacts_autoresearch_queries_for_external_apis() -> None:
             assert "By design training runs" not in query
         assert "autoresearch" in search_plan.lower() or "nanogpt" in search_plan.lower()
         assert "val_bpb" in search_plan or "validation" in search_plan.lower()
+
+
+def test_search_plan_does_not_inject_lm_terms_for_admet_tasks() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        task_root = Path(tmpdir)
+        (task_root / "storm").mkdir(parents=True, exist_ok=True)
+        (task_root / "storm" / "question_bank.md").write_text(
+            "# STORM Question Bank\n\n"
+            "## Direct task questions\n\n"
+            "- Which CPU-safe molecular-property modeling methods improve TDC ADMET public-dev endpoints under the AISB T3 evaluator?\n\n"
+            "## Method questions\n\n"
+            "- Which RDKit fingerprint and scikit-learn baselines are strong for small ADMET classification and regression datasets?\n",
+            encoding="utf-8",
+        )
+        (task_root / "storm" / "source_seeds.md").write_text(
+            "# STORM Source Seeds\n\n"
+            "| Source or term | Type | Why surfaced | Follow-up action |\n"
+            "|---|---|---|---|\n"
+            "| TDC ADMET molecular property prediction | `benchmark` | target benchmark | search |\n"
+            "| RDKit Morgan fingerprints scikit-learn random forest | `method` | feasible CPU route | search |\n",
+            encoding="utf-8",
+        )
+        (task_root / "storm" / "storm_limitations.md").write_text(
+            "# STORM Limitations\n\n"
+            "- Small ADMET splits can overfit; validate with out-of-fold predictions and avoid hidden labels.\n",
+            encoding="utf-8",
+        )
+        (task_root / "storm" / "topic_framing.md").write_text(
+            "# STORM Topic Framing\n\n"
+            "## Task objective\n\n"
+            "- Improve AISB T3 public-dev TDC ADMET molecular property prediction while preserving evaluator comparability.\n",
+            encoding="utf-8",
+        )
+        (task_root / "storm" / "perspectives.md").write_text("# STORM Perspectives\n", encoding="utf-8")
+
+        run(["python3", str(COMPILE_SEARCH_SCRIPT), str(task_root), "--overwrite"])
+
+        search_plan = (task_root / "search_plan.md").read_text(encoding="utf-8")
+        lowered = search_plan.lower()
+        assert "tdc" in lowered
+        assert "admet" in lowered
+        assert "rdkit" in lowered or "morgan" in lowered
+        assert "nanogpt" not in lowered
+        assert "autoresearch" not in lowered
+        assert "val_bpb" not in lowered
 
 
 def test_github_query_never_exceeds_github_search_limit() -> None:

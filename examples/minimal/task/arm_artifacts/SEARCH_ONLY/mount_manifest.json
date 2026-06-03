@@ -1,0 +1,14 @@
+{
+  "arm": "SEARCH_ONLY",
+  "artifact_bundle_hash": "sha256:529a9f128afa9c072d8d46fd018892adaf78e7cd2128d2035e30143405bd78ac",
+  "diagnostic_arm": true,
+  "evidence_content_rule": "Same retained evidence pool as free-text and verified-policy arms, without memo review or policy compilation.",
+  "evidence_fingerprint": "daf034f8492fc0db571599db76f169a48670a024d1aea090c5cb5d558a1a1b8f",
+  "mount_files": [
+    "search_only_brief.md"
+  ],
+  "policy_ir_mounted": false,
+  "purpose": "Diagnostic arm for separating retrieval value from reviewed policy-compilation value.",
+  "reviewed_memo_mounted": false,
+  "verified_policy_mounted": false
+}

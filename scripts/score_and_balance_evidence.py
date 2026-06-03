@@ -161,7 +161,6 @@ LM_ROUTE_FAMILY_TRIGGERS = [
     "nanogpt",
     "val_bpb",
     " bpb",
-    "train.py",
 ]
 
 TASK_CONTEXT_FILENAMES = ["task_context.json", "task_context.md"]
@@ -244,6 +243,26 @@ DOMAIN_ANCHORS = [
 ]
 
 STATIC_DOMAIN_ANCHORS = list(DOMAIN_ANCHORS)
+OFFTASK_ANCHOR_STOPWORDS = {
+    "attention",
+    "batch",
+    "embedding",
+    "equal",
+    "gpt",
+    "large language model",
+    "language model",
+    "learning rate",
+    "llm",
+    "local_artifact",
+    "optimizer",
+    "schedule",
+    "tokenizer",
+    "train",
+    "training",
+    "transformer",
+    "validation",
+    "validation loss",
+}
 TASK_TERM_STOPWORDS = {
     "about",
     "after",
@@ -420,17 +439,25 @@ def phrases_from_title(title: str) -> list[str]:
 
 
 def uses_lm_domain_pack(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> bool:
-    text = " ".join([task, context_text(task_context), " ".join(text_for(entry) for entry in registry)]).lower()
+    text = taxonomy_basis_text(task, task_context, registry)
     return any(trigger in text for trigger in LM_ROUTE_FAMILY_TRIGGERS)
 
 
-def task_anchor_terms(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> list[str]:
+def taxonomy_mode(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> str:
+    return "lm_static_pack" if uses_lm_domain_pack(task, task_context, registry) else "dynamic_task_derived"
+
+
+def taxonomy_basis_text(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> str:
     local_text = " ".join(
         text_for(entry)
         for entry in registry
         if source_for(entry) == "local_artifact" or evidence_type_for(entry) in {"benchmark_documentation", "local_artifact"}
     )
-    text = " ".join([task, context_text(task_context), local_text]).lower()
+    return " ".join([task, context_text(task_context), local_text]).lower()
+
+
+def task_anchor_terms(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> list[str]:
+    text = taxonomy_basis_text(task, task_context, registry)
     terms = [
         token
         for token in tokens_for(text)
@@ -445,6 +472,40 @@ def task_anchor_terms(task: str, task_context: dict[str, Any], registry: list[di
         if len(ordered) >= 32:
             break
     return ordered
+
+
+def title_anchor_count(title: str, anchors: set[str]) -> int:
+    title_terms = set(tokens_for(title))
+    return len(title_terms & anchors)
+
+
+def explicit_offtask_marker_for_anchors(text: str, anchors: list[str] | set[str]) -> bool:
+    lowered = text.lower()
+    markers = [
+        "unrelated to",
+        "irrelevant to",
+        "not related to",
+        "out of domain",
+        "off-task",
+        "off task",
+    ]
+    task_anchors = [
+        anchor
+        for anchor in anchors
+        if len(anchor) >= 3 and anchor not in OFFTASK_ANCHOR_STOPWORDS
+    ]
+    for marker in markers:
+        start = lowered.find(marker)
+        while start != -1:
+            window = lowered[start : start + 220]
+            if any(anchor in window for anchor in task_anchors):
+                return True
+            start = lowered.find(marker, start + len(marker))
+    return False
+
+
+def explicit_offtask_marker(text: str) -> bool:
+    return explicit_offtask_marker_for_anchors(text, DOMAIN_ANCHORS)
 
 
 def build_dynamic_route_families(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> dict[str, dict[str, object]]:
@@ -469,6 +530,11 @@ def build_dynamic_route_families(task: str, task_context: dict[str, Any], regist
         text = text_for(entry)
         terms = distinctive_terms(text, anchors)
         if len(terms) < 2:
+            continue
+        if explicit_offtask_marker_for_anchors(text, anchors):
+            continue
+        anchor_count = sum(1 for anchor in anchors if anchor in text)
+        if is_scholarly_source(source_for(entry)) and anchor_count < MIN_ROUTE_RELEVANCE_FOR_STRONG:
             continue
         label_seed = " ".join(phrases_from_title(title)[:1] or terms[:4])
         family = slugify(label_seed)
@@ -498,13 +564,16 @@ def configure_task_taxonomy(task: str, task_context: dict[str, Any], registry: l
     if uses_lm_domain_pack(task, task_context, registry):
         NOISE_KEYWORDS = list(STATIC_NOISE_KEYWORDS)
     else:
-        task_terms = set(anchors)
-        task_text = " ".join([task, context_text(task_context), " ".join(text_for(entry) for entry in registry)]).lower()
-        NOISE_KEYWORDS = [
-            keyword
-            for keyword in STATIC_NOISE_KEYWORDS
-            if keyword not in task_text and not set(tokens_for(keyword)).issubset(task_terms)
-        ]
+        NOISE_KEYWORDS = []
+
+
+def route_taxonomy_metadata(task: str, task_context: dict[str, Any], registry: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "mode": taxonomy_mode(task, task_context, registry),
+        "lm_domain_pack_used": uses_lm_domain_pack(task, task_context, registry),
+        "task_anchor_terms": task_anchor_terms(task, task_context, registry),
+        "route_families": {family: str(spec["label"]) for family, spec in ROUTE_FAMILIES.items()},
+    }
 
 
 def family_hits(text: str) -> dict[str, int]:
@@ -541,6 +610,8 @@ def score_entry(entry: dict[str, Any], index: int) -> dict[str, Any]:
     evidence_type = evidence_type_for(entry)
     domain_anchor = has_domain_anchor(text)
     anchor_count = task_anchor_count(text)
+    title_anchors = title_anchor_count(title_for(entry), set(DOMAIN_ANCHORS))
+    content_has_strong_task_overlap = anchor_count >= max(MIN_ROUTE_RELEVANCE_FOR_STRONG + 3, 5)
     score = float(entry.get("retention_score") or entry.get("retrieval_score") or 0.0)
     score += STRONG_SOURCE_BONUS.get(source, 0.0)
     score += min(4.0, sum(families.values()) * 0.8)
@@ -560,12 +631,17 @@ def score_entry(entry: dict[str, Any], index: int) -> dict[str, Any]:
         score -= 1.5
     if anchor_count < MIN_ROUTE_RELEVANCE_FOR_STRONG and evidence_type not in {"benchmark_documentation", "local_artifact"}:
         score -= 4.0
+    score += min(4.0, anchor_count * 0.6)
+    if explicit_offtask_marker(text):
+        score -= 8.0
 
     rejected = (
         score < 1.0
         or (noisy and score < 3.0)
         or (is_scholarly_source(source) and not domain_anchor)
         or (anchor_count < MIN_ROUTE_RELEVANCE_FOR_STRONG and evidence_type not in {"benchmark_documentation", "local_artifact", "official_documentation", "project_documentation"})
+        or explicit_offtask_marker(text)
+        or (is_scholarly_source(source) and title_anchors == 0 and noisy and not content_has_strong_task_overlap)
     )
     reason = ""
     if rejected:
@@ -576,6 +652,10 @@ def score_entry(entry: dict[str, Any], index: int) -> dict[str, Any]:
             reason += "; missing LM/training domain anchor"
         if anchor_count < MIN_ROUTE_RELEVANCE_FOR_STRONG and evidence_type not in {"benchmark_documentation", "local_artifact"}:
             reason += "; insufficient task-anchor overlap"
+        if explicit_offtask_marker(text):
+            reason += "; explicit off-task marker"
+        if is_scholarly_source(source) and title_anchors == 0 and noisy and not content_has_strong_task_overlap:
+            reason += "; title missing task-anchor overlap"
     return {
         "entry": entry,
         "evidence_id": entry_id(index, entry),
@@ -590,6 +670,7 @@ def score_entry(entry: dict[str, Any], index: int) -> dict[str, Any]:
         "noise_terms": noise_terms,
         "domain_anchor": domain_anchor,
         "task_anchor_count": anchor_count,
+        "title_anchor_count": title_anchors,
     }
 
 
@@ -1204,6 +1285,7 @@ def build_policy_ir(
         "rejected_evidence": rejected_evidence_cards(rejected),
         "route_clusters": policy_route_clusters(route_rows),
         "review_actions": review_constraints,
+        "route_taxonomy": coverage.get("route_taxonomy", {}),
         "coverage": coverage,
         "source_degradation": {
             "source_failure_count": source_failure_count,
@@ -1477,8 +1559,15 @@ def render_brief(
 
 def write_outputs(task_root: Path, scored: list[dict[str, Any]], selected: list[dict[str, Any]], task: str, write_agent_brief: bool) -> None:
     rejected = [item for item in scored if item["rejected"]]
+    task_context = load_task_context(task_root)
+    registry = load_registry(task_root)
+    taxonomy = route_taxonomy_metadata(task, task_context, registry)
     coverage = {
         "schema_version": 1,
+        "taxonomy_mode": taxonomy["mode"],
+        "lm_domain_pack_used": taxonomy["lm_domain_pack_used"],
+        "task_anchor_terms": taxonomy["task_anchor_terms"],
+        "route_taxonomy": taxonomy,
         "route_families": {family: spec["label"] for family, spec in ROUTE_FAMILIES.items()},
         "selected_family_counts": family_counts(selected),
         "accepted_count": len([item for item in scored if not item["rejected"]]),
@@ -1517,7 +1606,6 @@ def write_outputs(task_root: Path, scored: list[dict[str, Any]], selected: list[
     review_constraints = load_review_constraints(task_root)
     (task_root / "review_constraints_used.json").write_text(json.dumps(review_constraints, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     local_feedback = load_local_feedback(task_root)
-    task_context = load_task_context(task_root)
     if task_context:
         (task_root / "task_context_used.json").write_text(json.dumps(task_context, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     brief = render_brief(task, selected, coverage, review_constraints, local_feedback, task_context)

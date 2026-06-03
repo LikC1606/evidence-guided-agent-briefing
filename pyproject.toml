@@ -4,6 +4,31 @@ version = "0.1.0"
 description = "Evidence-to-policy briefing layer for autonomous research agents."
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "EGAB Contributors" }]
+keywords = [
+  "autonomous research agents",
+  "evidence-guided briefing",
+  "agent evaluation",
+  "reproducibility",
+  "ablation study",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+"Homepage" = "https://github.com/LikC1606/evidence-guided-agent-briefing"
+"Topic" = "https://github.com/LikC1606/evidence-guided-agent-briefing"
+"Source" = "https://github.com/LikC1606/evidence-guided-agent-briefing"
+"Issues" = "https://github.com/LikC1606/evidence-guided-agent-briefing/issues"
 
 [project.scripts]
 egab = "egab:main"
@@ -17,4 +42,56 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 py-modules = ["egab"]
+packages = ["scripts"]
+include-package-data = true
 
+[tool.setuptools.data-files]
+"configs" = ["configs/*.json"]
+"schemas" = ["schemas/*.json"]
+"examples/minimal" = ["examples/minimal/*.md", "examples/minimal/*.csv"]
+"examples/minimal/expected" = [
+  "examples/minimal/expected/*.csv",
+  "examples/minimal/expected/*.json",
+  "examples/minimal/expected/*.md",
+]
+"examples/minimal/expected/endpoint_comparison" = [
+  "examples/minimal/expected/endpoint_comparison/*.csv",
+  "examples/minimal/expected/endpoint_comparison/*.json",
+  "examples/minimal/expected/endpoint_comparison/*.md",
+]
+"examples/minimal/expected/process_comparison" = [
+  "examples/minimal/expected/process_comparison/*.csv",
+  "examples/minimal/expected/process_comparison/*.json",
+  "examples/minimal/expected/process_comparison/*.md",
+]
+"examples/minimal/expected/report" = [
+  "examples/minimal/expected/report/*.json",
+  "examples/minimal/expected/report/*.md",
+]
+"examples/minimal/expected/diagnostic" = [
+  "examples/minimal/expected/diagnostic/*.json",
+  "examples/minimal/expected/diagnostic/*.md",
+]
+"examples/minimal/task" = ["examples/minimal/task/*.md", "examples/minimal/task/*.json"]
+"examples/minimal/task/retrieval" = ["examples/minimal/task/retrieval/*.json", "examples/minimal/task/retrieval/*.jsonl"]
+"examples/minimal/task/retrieval/nonpaper_sources" = ["examples/minimal/task/retrieval/nonpaper_sources/*.json"]
+"examples/minimal/task/arm_artifacts" = ["examples/minimal/task/arm_artifacts/*.csv"]
+"examples/minimal/task/arm_artifacts/NO_BRIEF" = ["examples/minimal/task/arm_artifacts/NO_BRIEF/*.json"]
+"examples/minimal/task/arm_artifacts/FREE_TEXT_BRIEF" = [
+  "examples/minimal/task/arm_artifacts/FREE_TEXT_BRIEF/*.md",
+  "examples/minimal/task/arm_artifacts/FREE_TEXT_BRIEF/*.json",
+]
+"examples/minimal/task/arm_artifacts/VERIFIED_POLICY_BRIEF" = [
+  "examples/minimal/task/arm_artifacts/VERIFIED_POLICY_BRIEF/*.md",
+  "examples/minimal/task/arm_artifacts/VERIFIED_POLICY_BRIEF/*.json",
+]
+"examples/minimal/task/arm_artifacts/IRRELEVANT_BRIEF" = [
+  "examples/minimal/task/arm_artifacts/IRRELEVANT_BRIEF/*.md",
+  "examples/minimal/task/arm_artifacts/IRRELEVANT_BRIEF/*.json",
+]
+"examples/minimal/task/arm_artifacts/SEARCH_ONLY" = [
+  "examples/minimal/task/arm_artifacts/SEARCH_ONLY/*.md",
+  "examples/minimal/task/arm_artifacts/SEARCH_ONLY/*.json",
+]
+"references" = ["references/*.md"]
+"docs" = ["docs/*.md"]

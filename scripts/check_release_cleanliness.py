@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Report files that should be reviewed before publishing the repository."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+
+IGNORED_RELEASE_DIRS = {"artifacts", "handoffs", "tmp", "literature/task-bootstrap"}
+SENSITIVE_FILENAMES = {"auth.json", ".env"}
+ARCHIVE_SUFFIXES = (".tar", ".tar.gz", ".tgz", ".zip", ".gz")
+DEFAULT_MAX_FILE_BYTES = 5 * 1024 * 1024
+SKIP_DIRS = {".git", ".pytest_cache", "__pycache__", ".mypy_cache", ".ruff_cache", ".venv", "node_modules"}
+RECOMMENDED_ACTIONS = {
+    "ignored_release_path": "remove from release or keep untracked",
+    "sensitive_filename": "delete or move outside the repository before publishing",
+    "archive_file": "delete generated archive or document why it must be released",
+    "large_file": "move to external storage or justify in release notes",
+}
+
+
+def finding(path: str, reason: str) -> dict[str, str]:
+    return {
+        "path": path,
+        "reason": reason,
+        "recommended_action": RECOMMENDED_ACTIONS[reason],
+    }
+
+
+def finding_group(path: str) -> str:
+    return path.split("/", 1)[0]
+
+
+def grouped_findings(findings: list[dict[str, str]]) -> list[dict[str, Any]]:
+    counts: dict[tuple[str, str], int] = {}
+    for item in findings:
+        key = (finding_group(item["path"]), item["reason"])
+        counts[key] = counts.get(key, 0) + 1
+    return [
+        {
+            "group": group,
+            "reason": reason,
+            "count": count,
+            "recommended_action": RECOMMENDED_ACTIONS[reason],
+        }
+        for (group, reason), count in sorted(counts.items())
+    ]
+
+
+def is_under_ignored_release_dir(path: Path) -> bool:
+    parts = path.parts
+    if "literature" in parts:
+        index = parts.index("literature")
+        if len(parts) > index + 1 and parts[index + 1] == "task-bootstrap":
+            return True
+    return any(part in {"artifacts", "handoffs", "tmp"} for part in parts)
+
+
+def archive_file(path: Path) -> bool:
+    name = path.name.lower()
+    return any(name.endswith(suffix) for suffix in ARCHIVE_SUFFIXES)
+
+
+def iter_release_files(root: Path):
+    for path in root.rglob("*"):
+        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+            continue
+        if path.is_file():
+            yield path
+
+
+def scan_release_cleanliness(root: Path, max_file_bytes: int = DEFAULT_MAX_FILE_BYTES) -> dict[str, Any]:
+    root = root.expanduser().resolve()
+    findings: list[dict[str, str]] = []
+    for path in iter_release_files(root):
+        rel_path = path.relative_to(root).as_posix()
+        if is_under_ignored_release_dir(path.relative_to(root)):
+            findings.append(finding(rel_path, "ignored_release_path"))
+        if path.name in SENSITIVE_FILENAMES or path.suffix in {".env", ".key", ".pem"}:
+            findings.append(finding(rel_path, "sensitive_filename"))
+        if archive_file(path):
+            findings.append(finding(rel_path, "archive_file"))
+        if path.stat().st_size > max_file_bytes:
+            findings.append(finding(rel_path, "large_file"))
+    findings = sorted(findings, key=lambda item: (item["path"], item["reason"]))
+    return {
+        "status": "ok" if not findings else "needs_review",
+        "finding_count": len(findings),
+        "grouped_findings": grouped_findings(findings),
+        "findings": findings,
+    }
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--max-file-bytes", type=int, default=DEFAULT_MAX_FILE_BYTES)
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    payload = scan_release_cleanliness(args.root, args.max_file_bytes)
+    print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+    return 0 if payload["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

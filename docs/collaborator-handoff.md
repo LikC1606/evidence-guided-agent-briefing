@@ -27,7 +27,7 @@ egab doctor
 egab self-test
 ```
 
-This is the expected setup for local development and collaborator handoff. `egab self-test` runs offline checks for the CLI, minimal example, and release-safety guardrails. Developers can run `make check` for the same repository-level preflight plus the pytest suite.
+This is the expected setup for local development and collaborator handoff. `egab doctor` reports command availability, `installed_project_root`, `console_root_match`, default repair-template and missing-check-registry readability, template count, recommended-key count, registry schema findings, and template-validation warnings. If the repository has moved and the console command points to an old editable install, rerun `python -m pip install -e .` from the current repo root. `egab self-test` runs offline checks for the CLI, minimal example, diagnostic-arm pipeline/batch gates, default repair-template coverage, config-example output, and release-safety guardrails; its JSON includes a `summary` with total, passed, failed, and failed check names. `egab pipeline-gate --overwrite` compiles the brief, refreshes arm artifacts, writes `artifact_hashes.csv`, and verifies the artifact contract before downstream execution. Developers can run `make check` for the same repository-level preflight plus the pytest suite.
 
 ## 3. Inputs
 
@@ -122,8 +122,11 @@ After runs finish, collect route/proposal logs and run summaries. Then run:
 
 ```bash
 scripts/analyze_route_trajectory.py <run_dir_1> <run_dir_2> \
-  --output-dir <analysis_dir> \
-  --policy-ir <task_root>/policy_ir.json
+  --output-dir <analysis_dir>
+
+scripts/aggregate_process_metrics.py \
+  <analysis_dir>/route_trajectory_summary.json \
+  --output-dir <analysis_dir>/process_metrics
 ```
 
 Expected route audit artifacts:
@@ -132,8 +135,11 @@ Expected route audit artifacts:
 - `route_trajectory_summary.csv`
 - `route_trajectory_summary.md`
 - `route_trajectory_summary.json`
+- `process_metrics/process_metrics_by_arm.json`
+- `process_metrics/process_metrics_by_arm.csv`
+- `process_metrics/process_metrics_by_arm.md`
 
-Curate valid runs:
+Curate valid runs. Use `FREE_TEXT_BRIEF` versus `VERIFIED_POLICY_BRIEF` as the primary comparison; keep `NO_BRIEF` as a secondary baseline. Diagnostic arms such as `IRRELEVANT_BRIEF` and `SEARCH_ONLY` can be curated with the same artifact-contract checker, but they should remain mechanism-only diagnostics. When artifact-contract checking is required, copy `mounted_artifacts` and `expected_artifact_hash` from `arm_artifacts/artifact_hashes.csv` into `integrated_run_summary.csv`, then record each run's actual `mounted_artifact_hash`; contaminated or hash-mismatched runs are excluded before endpoint aggregation.
 
 ```bash
 scripts/curate_valid_runs.py \
@@ -141,9 +147,39 @@ scripts/curate_valid_runs.py \
   --output-dir <curation_dir> \
   --table-name main \
   --allowed-root <run_root_name> \
-  --arms CONTROL,EGAB \
+  --arms NO_BRIEF,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF \
   --claim-tier primary_matched \
-  --policy-required-arms EGAB
+  --policy-required-arms VERIFIED_POLICY_BRIEF \
+  --require-arm-artifact-contract
+
+scripts/aggregate_endpoint_metrics.py \
+  --valid-run-csv <curation_dir>/main_valid_runs.csv \
+  --output-dir <analysis_dir>/endpoint_metrics \
+  --horizons 10,20,50,100 \
+  --score-direction min
+
+scripts/compare_matched_arms.py \
+  <analysis_dir>/endpoint_metrics/endpoint_metrics_by_arm.json \
+  --control-arm FREE_TEXT_BRIEF \
+  --treatment-arm VERIFIED_POLICY_BRIEF \
+  --metrics best_at_10,auc_at_10,best_at_20,auc_at_20,best_at_50,auc_at_50,best_at_100,auc_at_100 \
+  --output-dir <analysis_dir>/endpoint_comparison
+
+scripts/compare_matched_arms.py \
+  <analysis_dir>/route_trajectory_summary.json \
+  --control-arm FREE_TEXT_BRIEF \
+  --treatment-arm VERIFIED_POLICY_BRIEF \
+  --metrics invalid_proposal_rate,repeat_failure_rate,route_entropy,time_to_best_round \
+  --output-dir <analysis_dir>/process_comparison
+
+scripts/generate_experiment_report.py \
+  --protocol <task_root>/experiment_protocol.json \
+  --valid-run-summary <curation_dir>/valid_run_summary.json \
+  --process-metrics <analysis_dir>/process_metrics/process_metrics_by_arm.json \
+  --endpoint-metrics <analysis_dir>/endpoint_metrics/endpoint_metrics_by_arm.json \
+  --endpoint-comparison <analysis_dir>/endpoint_comparison/matched_arm_comparison.json \
+  --process-comparison <analysis_dir>/process_comparison/matched_arm_comparison.json \
+  --output-dir <analysis_dir>/report
 ```
 
 Expected curation artifacts:
@@ -151,6 +187,17 @@ Expected curation artifacts:
 - `main_valid_runs.csv`
 - `excluded_runs_audit.csv`
 - `valid_run_summary.json`
+- `endpoint_metrics/endpoint_metrics_by_arm.json`
+- `endpoint_metrics/endpoint_metrics_by_arm.csv`
+- `endpoint_metrics/endpoint_metrics_by_arm.md`
+- `endpoint_comparison/matched_arm_comparison.json`
+- `endpoint_comparison/matched_arm_comparison.csv`
+- `endpoint_comparison/matched_arm_comparison.md`
+- `process_comparison/matched_arm_comparison.json`
+- `process_comparison/matched_arm_comparison.csv`
+- `process_comparison/matched_arm_comparison.md`
+- `report/experiment_report.json`
+- `report/experiment_report.md`
 
 Diagnose failures or instability:
 
@@ -170,6 +217,10 @@ Validate all versioned contracts:
 scripts/validate_egab_contracts.py \
   --policy-ir <task_root>/policy_ir.json \
   --route-summary <analysis_dir>/route_trajectory_summary.json \
+  --process-metrics-by-arm <analysis_dir>/process_metrics/process_metrics_by_arm.json \
+  --endpoint-metrics-by-arm <analysis_dir>/endpoint_metrics/endpoint_metrics_by_arm.json \
+  --matched-arm-comparison <analysis_dir>/endpoint_comparison/matched_arm_comparison.json \
+  --experiment-report <analysis_dir>/report/experiment_report.json \
   --valid-run-summary <curation_dir>/valid_run_summary.json \
   --valid-run-csv <curation_dir>/main_valid_runs.csv \
   --failure-diagnosis <analysis_dir>/failure_diagnosis.json
@@ -215,5 +266,9 @@ Before sending results back, run `make check` or at least `egab self-test` from 
 - `agent_brief.md` exists and is mounted only in treatment.
 - control/treatment use matched seeds and equal budget.
 - `route_trajectory_summary.json` exists for route-level analysis.
+- `process_metrics_by_arm.json` exists for arm-level process comparison.
+- `endpoint_metrics_by_arm.json` exists for best@k and AUC@k endpoint comparison.
+- `matched_arm_comparison.json` exists for paired treatment-control deltas on matched seeds.
+- `experiment_report.json` exists for paper-facing artifact and claim-boundary packaging.
 - `valid_run_summary.json` and `excluded_runs_audit.csv` exist before paper-facing claims.
 - `failure_diagnosis.json` is generated for failed, weak, or unstable comparisons.

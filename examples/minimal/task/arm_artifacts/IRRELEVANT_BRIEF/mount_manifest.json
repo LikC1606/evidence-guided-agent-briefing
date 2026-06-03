@@ -1,0 +1,13 @@
+{
+  "arm": "IRRELEVANT_BRIEF",
+  "artifact_bundle_hash": "sha256:1d3bb1dc7f8101048baf3e7c30a32867578329d0d4238c14129c1eaaf57a499b",
+  "diagnostic_arm": true,
+  "mount_files": [
+    "irrelevant_brief.md"
+  ],
+  "policy_ir_mounted": false,
+  "purpose": "Negative-control brief for testing whether gains come from task-relevant evidence rather than generic verbosity.",
+  "reviewed_memo_mounted": false,
+  "task_relevance": "intentionally_irrelevant",
+  "verified_policy_mounted": false
+}

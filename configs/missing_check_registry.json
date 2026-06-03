@@ -1,0 +1,27 @@
+{
+  "recommended_repair_template_keys": [
+    "actionable_route_step",
+    "arm_manifest_schema",
+    "good_rounds",
+    "implementation_coverage",
+    "multi_source_coverage",
+    "negative_or_failure_coverage",
+    "no_brief_contamination",
+    "not_too_thin",
+    "first_route_item_present",
+    "retrieval_artifacts_present",
+    "route_budget_guard",
+    "route_claim_boundary",
+    "route_context_fit",
+    "route_edit_surface_link",
+    "route_evidence_link",
+    "route_forbidden_surface_guard",
+    "route_metric_guard",
+    "route_pivot_rule",
+    "route_risk_control",
+    "route_scope_guard",
+    "evidence_pool_mismatch",
+    "route_taxonomy_mismatch",
+    "task_relevance"
+  ]
+}

@@ -1,5 +1,7 @@
 run_dir,arm,seed_base,round,status,candidate_slug,route_family,frontier_aligned,repeated_route,repeated_failed_route,pivot_from_failed_route,score,best_score_so_far,context_use
-runs/control_seed1,CONTROL,1,1,keep,baseline_lr_tweak,optimization_schedule,,False,False,False,0.62,0.62,no EGAB brief
-runs/control_seed1,CONTROL,1,2,keep,batch_size_tweak,batch_update_frequency,,False,False,False,0.61,0.61,no EGAB brief
-runs/egab_seed1,EGAB,1,1,keep,warmup_schedule,optimization_schedule,,False,False,False,0.58,0.58,uses EGAB route policy E_SYN_1
-runs/egab_seed1,EGAB,1,2,keep,cosine_lr_schedule,optimization_schedule,,True,False,False,0.55,0.55,continues EGAB optimization_schedule route
+examples/minimal/runs/no_brief_seed1,NO_BRIEF,1,1,keep,baseline_lr_tweak,other,False,False,False,False,0.64,0.64,
+examples/minimal/runs/no_brief_seed1,NO_BRIEF,1,2,keep,batch_size_tweak,batch_update_frequency,False,False,False,False,0.62,0.62,
+examples/minimal/runs/free_text_seed1,FREE_TEXT_BRIEF,1,1,keep,text_guided_warmup,optimization_schedule,True,False,False,False,0.61,0.61,
+examples/minimal/runs/free_text_seed1,FREE_TEXT_BRIEF,1,2,keep,text_guided_batch,batch_update_frequency,False,False,False,False,0.59,0.59,
+examples/minimal/runs/verified_policy_seed1,VERIFIED_POLICY_BRIEF,1,1,keep,warmup_schedule,optimization_schedule,True,False,False,False,0.58,0.58,
+examples/minimal/runs/verified_policy_seed1,VERIFIED_POLICY_BRIEF,1,2,keep,cosine_lr_schedule,optimization_schedule,True,True,False,False,0.55,0.55,

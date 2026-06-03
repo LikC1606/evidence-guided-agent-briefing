@@ -59,6 +59,7 @@ SUMMARY_FIELDS = [
 ]
 
 ROUTE_TRAJECTORY_VERSION = "egab.route_trajectory.v1"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @dataclass
@@ -69,6 +70,18 @@ class TrajectoryAnalysis:
 
 def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def display_run_dir(path: Path) -> str:
+    resolved = path.expanduser().resolve()
+    try:
+        return str(resolved.relative_to(Path.cwd().resolve()))
+    except ValueError:
+        pass
+    try:
+        return str(resolved.relative_to(ROOT))
+    except ValueError:
+        return resolved.name
 
 
 def load_tsv(path: Path) -> list[dict[str, str]]:
@@ -217,6 +230,7 @@ def first_best_round(rows: list[dict[str, Any]]) -> int | str:
 
 def analyze_run_dir(run_dir: Path) -> TrajectoryAnalysis:
     run_dir = run_dir.expanduser().resolve()
+    display_dir = display_run_dir(run_dir)
     state = load_state(run_dir)
     rows = load_tsv(run_dir / "results.tsv")
     routes = frontier_routes(run_dir, state)
@@ -245,7 +259,7 @@ def analyze_run_dir(run_dir: Path) -> TrajectoryAnalysis:
         seen_routes[family] = seen_routes.get(family, 0) + 1
         round_rows.append(
             {
-                "run_dir": str(run_dir),
+                "run_dir": display_dir,
                 "arm": arm,
                 "seed_base": seed_base,
                 "round": round_index,
@@ -269,7 +283,7 @@ def analyze_run_dir(run_dir: Path) -> TrajectoryAnalysis:
     repeated_failed = [row for row in round_rows if row["repeated_failed_route"] is True]
     families = [str(row["route_family"]) for row in round_rows]
     summary = {
-        "run_dir": str(run_dir),
+        "run_dir": display_dir,
         "arm": arm,
         "seed_base": seed_base,
         "rounds": rounds,
@@ -291,7 +305,7 @@ def analyze_run_dir(run_dir: Path) -> TrajectoryAnalysis:
 def write_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({field: row.get(field, "") for field in fields})

@@ -13,6 +13,11 @@ SCRIPT = ROOT / "scripts" / "check_repository_manifest.py"
 
 def test_repository_manifest_checker_exists_and_accepts_current_repo() -> None:
     assert SCRIPT.is_file()
+    script_text = SCRIPT.read_text(encoding="utf-8")
+    assert "schemas/experiment_report.schema.json" in script_text
+    assert "scripts/check_wheel_build.py" in script_text
+    assert "scripts/check_wheel_install.py" in script_text
+    assert "release-check: check wheel-check wheel-install-check cleanliness" in script_text
     result = subprocess.run(
         [sys.executable, str(SCRIPT)],
         cwd=ROOT,

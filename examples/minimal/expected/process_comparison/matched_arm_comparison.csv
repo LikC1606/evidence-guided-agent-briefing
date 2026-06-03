@@ -1,0 +1,5 @@
+metric,control_arm,treatment_arm,improvement_direction,matched_seed_count,mean_delta_treatment_minus_control,mean_improvement,ci95_low,ci95_high
+invalid_proposal_rate,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,lower_is_better,1,0,0,0,0
+repeat_failure_rate,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,lower_is_better,1,0,0,0,0
+route_entropy,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,higher_is_better,1,-1,-1,-1,-1
+time_to_best_round,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF,lower_is_better,1,0,0,0,0

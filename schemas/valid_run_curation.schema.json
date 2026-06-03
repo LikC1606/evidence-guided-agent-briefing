@@ -9,14 +9,17 @@
     "tables": {
       "type": "object",
       "additionalProperties": {
-        "type": "object",
-        "required": ["claim_tier", "included_rows", "excluded_rows", "matched_seeds", "arms"],
+      "type": "object",
+        "required": ["claim_tier", "included_rows", "excluded_rows", "matched_seeds", "arms", "preflight_report", "preflight_verified"],
         "properties": {
           "claim_tier": {"type": "string", "minLength": 1},
           "included_rows": {"type": "integer", "minimum": 0},
           "excluded_rows": {"type": "integer", "minimum": 0},
           "matched_seeds": {"type": "array", "items": {"type": ["string", "integer", "number"]}},
-          "arms": {"type": "array", "items": {"type": "string"}}
+          "arms": {"type": "array", "items": {"type": "string"}},
+          "preflight_report": {"type": "string"},
+          "preflight_verified": {"type": "boolean"},
+          "arm_artifact_contract_required": {"type": "boolean"}
         },
         "additionalProperties": true
       }

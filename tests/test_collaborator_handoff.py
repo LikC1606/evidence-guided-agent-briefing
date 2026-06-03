@@ -24,6 +24,7 @@ def test_collaborator_handoff_exists_and_names_core_artifacts() -> None:
         "route_trajectory_summary.json",
         "valid_run_summary.json",
         "failure_diagnosis.json",
+        "diagnostic-arm pipeline/batch gates",
     ]
     for term in required_terms:
         assert term in text
@@ -41,9 +42,20 @@ def test_collaborator_handoff_includes_run_and_audit_commands() -> None:
         "scripts/curate_valid_runs.py",
         "scripts/diagnose_egab_failures.py",
         "scripts/validate_egab_contracts.py",
+        "--arms NO_BRIEF,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF",
+        "--control-arm FREE_TEXT_BRIEF",
+        "--treatment-arm VERIFIED_POLICY_BRIEF",
     ]
     for command in required_commands:
         assert command in text
+
+    stale_two_arm_terms = [
+        "--arms CONTROL,EGAB",
+        "--control-arm CONTROL",
+        "--treatment-arm EGAB",
+    ]
+    for term in stale_two_arm_terms:
+        assert term not in text
 
 
 def test_collaborator_handoff_states_claim_boundaries() -> None:

@@ -15,6 +15,10 @@ ROUTE_TRAJECTORY_VERSION = "egab.route_trajectory.v1"
 VALID_RUN_VERSION = "egab.valid_run_curation.v1"
 FAILURE_DIAGNOSIS_VERSION = "egab.failure_diagnosis.v1"
 EXPERIMENT_PROTOCOL_VERSION = "egab.experiment_protocol.v1"
+PROCESS_METRICS_BY_ARM_VERSION = "egab.process_metrics_by_arm.v1"
+ENDPOINT_METRICS_BY_ARM_VERSION = "egab.endpoint_metrics_by_arm.v1"
+MATCHED_ARM_COMPARISON_VERSION = "egab.matched_arm_comparison.v1"
+EXPERIMENT_REPORT_VERSION = "egab.experiment_report.v1"
 FAILURE_TYPES = {
     "retrieval_mismatch",
     "weak_route_compilation",
@@ -32,6 +36,7 @@ POLICY_REQUIRED = {
     "evidence_cards",
     "route_clusters",
     "review_actions",
+    "route_taxonomy",
     "pivot_rules",
     "avoid_list",
     "claim_boundaries",
@@ -50,11 +55,17 @@ VALID_RUN_CSV_REQUIRED = {
     "max_runs",
     "context_contract_ok",
 }
+VALID_RUN_PREVIEW_REQUIRED = {
+    "preflight_report",
+    "preflight_verified",
+}
 EXPERIMENT_PROTOCOL_REQUIRED = {
     "contract_version",
     "experiment_name",
     "objective",
     "arms",
+    "primary_comparison",
+    "evidence_pool_control",
     "matched_factors",
     "primary_process_metrics",
     "endpoint_metrics",
@@ -63,6 +74,19 @@ EXPERIMENT_PROTOCOL_REQUIRED = {
     "claim_boundaries",
 }
 EXPERIMENT_PROTOCOL_ARMS = {"NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
+EXPERIMENT_PROTOCOL_DIAGNOSTIC_ARMS = {"IRRELEVANT_BRIEF", "SEARCH_ONLY"}
+DIAGNOSTIC_FORBIDDEN_MOUNTS = {
+    "IRRELEVANT_BRIEF": {"agent_brief.md", "policy_ir.json", "evidence_registry.json"},
+    "SEARCH_ONLY": {"agent_brief.md", "policy_ir.json", "reviewed_memo_v2.md"},
+}
+EXPERIMENT_REPORT_COMPARISON_REQUIRED = {
+    "metric",
+    "improvement_direction",
+    "matched_seed_count",
+    "mean_delta_treatment_minus_control",
+    "mean_improvement",
+    "bootstrap_ci95_improvement",
+}
 
 
 def read_json(path: Path, errors: list[str]) -> Any:
@@ -113,6 +137,7 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
     require_type(errors, "policy_ir.evidence_cards", payload.get("evidence_cards"), list)
     require_type(errors, "policy_ir.route_clusters", payload.get("route_clusters"), list)
     require_type(errors, "policy_ir.review_actions", payload.get("review_actions"), dict)
+    require_type(errors, "policy_ir.route_taxonomy", payload.get("route_taxonomy"), dict)
     require_type(errors, "policy_ir.pivot_rules", payload.get("pivot_rules"), list)
     require_type(errors, "policy_ir.avoid_list", payload.get("avoid_list"), list)
     require_type(errors, "policy_ir.claim_boundaries", payload.get("claim_boundaries"), list)
@@ -121,6 +146,15 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
         errors.append("policy_ir.claim_boundaries must not be empty")
     if isinstance(payload.get("abstention"), dict) and "no_strong_route_available" not in payload["abstention"]:
         errors.append("policy_ir.abstention missing no_strong_route_available")
+    taxonomy = payload.get("route_taxonomy")
+    if isinstance(taxonomy, dict):
+        mode = taxonomy.get("mode")
+        if mode not in {"lm_static_pack", "dynamic_task_derived"}:
+            errors.append("policy_ir.route_taxonomy.mode must be lm_static_pack or dynamic_task_derived")
+        if "lm_domain_pack_used" not in taxonomy or not isinstance(taxonomy.get("lm_domain_pack_used"), bool):
+            errors.append("policy_ir.route_taxonomy.lm_domain_pack_used must be bool")
+        if "route_families" not in taxonomy or not isinstance(taxonomy.get("route_families"), dict):
+            errors.append("policy_ir.route_taxonomy.route_families must be object")
     if isinstance(payload.get("evidence_cards"), list):
         for index, card in enumerate(payload["evidence_cards"]):
             if not isinstance(card, dict) or not card.get("evidence_id"):
@@ -180,6 +214,13 @@ def validate_valid_run_summary(path: Path) -> tuple[str | None, list[str]]:
         for field in ("claim_tier", "included_rows", "excluded_rows", "matched_seeds", "arms"):
             if field not in table:
                 errors.append(f"valid_run_curation.tables.{table_name} missing {field}")
+        for field in VALID_RUN_PREVIEW_REQUIRED:
+            if field not in table:
+                errors.append(f"valid_run_curation.tables.{table_name} missing {field}")
+        if "preflight_verified" in table and not isinstance(table.get("preflight_verified"), bool):
+            errors.append(f"valid_run_curation.tables.{table_name}.preflight_verified must be bool")
+        if "preflight_report" in table and not isinstance(table.get("preflight_report"), str):
+            errors.append(f"valid_run_curation.tables.{table_name}.preflight_report must be string")
     return str(payload.get("contract_version") or ""), errors
 
 
@@ -261,6 +302,86 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
                 continue
             if not isinstance(arm.get("artifact_contract"), str) or not arm.get("artifact_contract", "").strip():
                 errors.append(f"experiment_protocol.arms[{index}].artifact_contract must be non-empty string")
+    primary_comparison = payload.get("primary_comparison")
+    if not isinstance(primary_comparison, dict):
+        errors.append("experiment_protocol.primary_comparison must be object")
+    else:
+        if primary_comparison.get("control_arm") != "FREE_TEXT_BRIEF":
+            errors.append("experiment_protocol.primary_comparison.control_arm must be FREE_TEXT_BRIEF")
+        if primary_comparison.get("treatment_arm") != "VERIFIED_POLICY_BRIEF":
+            errors.append("experiment_protocol.primary_comparison.treatment_arm must be VERIFIED_POLICY_BRIEF")
+        rationale = primary_comparison.get("rationale")
+        if not isinstance(rationale, str) or not rationale.strip():
+            errors.append("experiment_protocol.primary_comparison.rationale must be non-empty string")
+    evidence_pool_control = payload.get("evidence_pool_control")
+    if not isinstance(evidence_pool_control, dict):
+        errors.append("experiment_protocol.evidence_pool_control must be object")
+    else:
+        if evidence_pool_control.get("source") != "same_retained_evidence_registry":
+            errors.append("experiment_protocol.evidence_pool_control.source must be same_retained_evidence_registry")
+        if evidence_pool_control.get("free_text_arm") != "FREE_TEXT_BRIEF":
+            errors.append("experiment_protocol.evidence_pool_control.free_text_arm must be FREE_TEXT_BRIEF")
+        if evidence_pool_control.get("verified_policy_arm") != "VERIFIED_POLICY_BRIEF":
+            errors.append("experiment_protocol.evidence_pool_control.verified_policy_arm must be VERIFIED_POLICY_BRIEF")
+        if evidence_pool_control.get("require_matching_evidence_fingerprint") is not True:
+            errors.append("experiment_protocol.evidence_pool_control.require_matching_evidence_fingerprint must be true")
+        purpose = evidence_pool_control.get("purpose")
+        if not isinstance(purpose, str) or not purpose.strip():
+            errors.append("experiment_protocol.evidence_pool_control.purpose must be non-empty string")
+    secondary_comparisons = payload.get("secondary_comparisons")
+    if secondary_comparisons is not None and not isinstance(secondary_comparisons, list):
+        errors.append("experiment_protocol.secondary_comparisons must be list")
+    diagnostic_arms = payload.get("diagnostic_arms")
+    diagnostic_names: set[str] = set()
+    if diagnostic_arms is not None:
+        if not isinstance(diagnostic_arms, list):
+            errors.append("experiment_protocol.diagnostic_arms must be list")
+        else:
+            for index, arm in enumerate(diagnostic_arms):
+                if not isinstance(arm, dict):
+                    errors.append(f"experiment_protocol.diagnostic_arms[{index}] must be object")
+                    continue
+                name = str(arm.get("name") or "")
+                diagnostic_names.add(name)
+                if name not in EXPERIMENT_PROTOCOL_DIAGNOSTIC_ARMS:
+                    errors.append(f"experiment_protocol.diagnostic_arms[{index}].name unknown")
+                if not isinstance(arm.get("artifact_contract"), str) or not arm.get("artifact_contract", "").strip():
+                    errors.append(f"experiment_protocol.diagnostic_arms[{index}].artifact_contract must be non-empty string")
+                if arm.get("analysis_role") != "diagnostic_only":
+                    errors.append(f"experiment_protocol.diagnostic_arms[{index}].analysis_role must be diagnostic_only")
+                must_not_mount = arm.get("must_not_mount")
+                if not isinstance(must_not_mount, list) or not all(isinstance(item, str) and item for item in must_not_mount):
+                    errors.append(f"experiment_protocol.diagnostic_arms[{index}].must_not_mount must be non-empty string list")
+                    must_not_mount_set: set[str] = set()
+                else:
+                    must_not_mount_set = set(must_not_mount)
+                missing_forbidden = sorted(DIAGNOSTIC_FORBIDDEN_MOUNTS.get(name, set()) - must_not_mount_set)
+                if missing_forbidden:
+                    errors.append(f"experiment_protocol.diagnostic_arms[{index}] {name} must forbid mounts: {', '.join(missing_forbidden)}")
+    diagnostic_comparisons = payload.get("diagnostic_comparisons")
+    if diagnostic_comparisons is not None:
+        if not isinstance(diagnostic_comparisons, list):
+            errors.append("experiment_protocol.diagnostic_comparisons must be list")
+        else:
+            for index, comparison in enumerate(diagnostic_comparisons):
+                if not isinstance(comparison, dict):
+                    errors.append(f"experiment_protocol.diagnostic_comparisons[{index}] must be object")
+                    continue
+                control_arm = comparison.get("control_arm")
+                if control_arm not in EXPERIMENT_PROTOCOL_DIAGNOSTIC_ARMS:
+                    errors.append(f"experiment_protocol.diagnostic_comparisons[{index}].control_arm must be diagnostic arm")
+                if diagnostic_names and control_arm not in diagnostic_names:
+                    errors.append(f"experiment_protocol.diagnostic_comparisons[{index}].control_arm missing from diagnostic_arms")
+                if comparison.get("treatment_arm") != "VERIFIED_POLICY_BRIEF":
+                    errors.append(f"experiment_protocol.diagnostic_comparisons[{index}].treatment_arm must be VERIFIED_POLICY_BRIEF")
+                purpose = comparison.get("purpose")
+                if not isinstance(purpose, str) or not purpose.strip():
+                    errors.append(f"experiment_protocol.diagnostic_comparisons[{index}].purpose must be non-empty string")
+                claim_scope = comparison.get("claim_scope")
+                if claim_scope != "mechanism diagnostic, not primary endpoint superiority":
+                    errors.append(
+                        f"experiment_protocol.diagnostic_comparisons[{index}].claim_scope must be mechanism diagnostic, not primary endpoint superiority"
+                    )
     require_type(errors, "experiment_protocol.matched_factors", payload.get("matched_factors"), dict)
     for field in ["primary_process_metrics", "endpoint_metrics", "inclusion_criteria", "exclusion_criteria", "claim_boundaries"]:
         value = payload.get(field)
@@ -271,6 +392,262 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
         for field in ["agent", "model_backend", "task", "seed_set", "budget", "evaluator", "allowed_edit_surface"]:
             if field not in matched:
                 errors.append(f"experiment_protocol.matched_factors missing {field}")
+    return str(payload.get("contract_version") or ""), errors
+
+
+def validate_process_metrics_by_arm(path: Path) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    payload = read_json(path, errors)
+    if not isinstance(payload, dict):
+        errors.append("process_metrics_by_arm root must be object")
+        return None, errors
+    if payload.get("contract_version") != PROCESS_METRICS_BY_ARM_VERSION:
+        errors.append(f"process_metrics_by_arm contract_version must be {PROCESS_METRICS_BY_ARM_VERSION}")
+    source = payload.get("source_route_summary")
+    if not isinstance(source, str) or not source.strip():
+        errors.append("process_metrics_by_arm.source_route_summary must be non-empty string")
+    arms = payload.get("arms")
+    if not isinstance(arms, list):
+        errors.append("process_metrics_by_arm.arms must be list")
+        return str(payload.get("contract_version") or ""), errors
+    for index, arm in enumerate(arms):
+        if not isinstance(arm, dict):
+            errors.append(f"process_metrics_by_arm.arms[{index}] must be object")
+            continue
+        if not isinstance(arm.get("arm"), str) or not arm.get("arm", "").strip():
+            errors.append(f"process_metrics_by_arm.arms[{index}].arm must be non-empty string")
+        if not isinstance(arm.get("n_runs"), int):
+            errors.append(f"process_metrics_by_arm.arms[{index}].n_runs must be integer")
+        if not isinstance(arm.get("seed_bases"), list):
+            errors.append(f"process_metrics_by_arm.arms[{index}].seed_bases must be list")
+        metrics = arm.get("metrics")
+        if not isinstance(metrics, dict):
+            errors.append(f"process_metrics_by_arm.arms[{index}].metrics must be object")
+            continue
+        for metric_name, summary in metrics.items():
+            if not isinstance(summary, dict):
+                errors.append(f"process_metrics_by_arm.arms[{index}].metrics.{metric_name} must be object")
+                continue
+            for field in ("n", "mean", "min", "max"):
+                if field not in summary:
+                    errors.append(f"process_metrics_by_arm.arms[{index}].metrics.{metric_name} missing {field}")
+            if "n" in summary and not isinstance(summary.get("n"), int):
+                errors.append(f"process_metrics_by_arm.arms[{index}].metrics.{metric_name}.n must be integer")
+    return str(payload.get("contract_version") or ""), errors
+
+
+def validate_endpoint_metrics_by_arm(path: Path) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    payload = read_json(path, errors)
+    if not isinstance(payload, dict):
+        errors.append("endpoint_metrics_by_arm root must be object")
+        return None, errors
+    if payload.get("contract_version") != ENDPOINT_METRICS_BY_ARM_VERSION:
+        errors.append(f"endpoint_metrics_by_arm contract_version must be {ENDPOINT_METRICS_BY_ARM_VERSION}")
+    if payload.get("score_direction") not in {"min", "max"}:
+        errors.append("endpoint_metrics_by_arm.score_direction must be min or max")
+    source = payload.get("source_valid_run_csv")
+    if not isinstance(source, str) or not source.strip():
+        errors.append("endpoint_metrics_by_arm.source_valid_run_csv must be non-empty string")
+    horizons = payload.get("horizons")
+    if not isinstance(horizons, list) or not horizons:
+        errors.append("endpoint_metrics_by_arm.horizons must be a non-empty list")
+    elif any(not isinstance(item, int) or item <= 0 for item in horizons):
+        errors.append("endpoint_metrics_by_arm.horizons must contain positive integers")
+    for list_name in ("arms", "runs"):
+        if not isinstance(payload.get(list_name), list):
+            errors.append(f"endpoint_metrics_by_arm.{list_name} must be list")
+    arms = payload.get("arms")
+    if isinstance(arms, list):
+        for index, arm in enumerate(arms):
+            if not isinstance(arm, dict):
+                errors.append(f"endpoint_metrics_by_arm.arms[{index}] must be object")
+                continue
+            if not isinstance(arm.get("arm"), str) or not arm.get("arm", "").strip():
+                errors.append(f"endpoint_metrics_by_arm.arms[{index}].arm must be non-empty string")
+            if not isinstance(arm.get("n_runs"), int):
+                errors.append(f"endpoint_metrics_by_arm.arms[{index}].n_runs must be integer")
+            if not isinstance(arm.get("seed_bases"), list):
+                errors.append(f"endpoint_metrics_by_arm.arms[{index}].seed_bases must be list")
+            metrics = arm.get("metrics")
+            if not isinstance(metrics, dict):
+                errors.append(f"endpoint_metrics_by_arm.arms[{index}].metrics must be object")
+                continue
+            for metric_name, summary in metrics.items():
+                if not isinstance(summary, dict):
+                    errors.append(f"endpoint_metrics_by_arm.arms[{index}].metrics.{metric_name} must be object")
+                    continue
+                for field in ("n", "mean", "min", "max"):
+                    if field not in summary:
+                        errors.append(f"endpoint_metrics_by_arm.arms[{index}].metrics.{metric_name} missing {field}")
+    return str(payload.get("contract_version") or ""), errors
+
+
+def validate_matched_arm_comparison(path: Path) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    payload = read_json(path, errors)
+    if not isinstance(payload, dict):
+        errors.append("matched_arm_comparison root must be object")
+        return None, errors
+    if payload.get("contract_version") != MATCHED_ARM_COMPARISON_VERSION:
+        errors.append(f"matched_arm_comparison contract_version must be {MATCHED_ARM_COMPARISON_VERSION}")
+    for field in ("source", "control_arm", "treatment_arm"):
+        if not isinstance(payload.get(field), str) or not payload.get(field, "").strip():
+            errors.append(f"matched_arm_comparison.{field} must be non-empty string")
+    comparisons = payload.get("comparisons")
+    if not isinstance(comparisons, list):
+        errors.append("matched_arm_comparison.comparisons must be list")
+        return str(payload.get("contract_version") or ""), errors
+    for index, row in enumerate(comparisons):
+        if not isinstance(row, dict):
+            errors.append(f"matched_arm_comparison.comparisons[{index}] must be object")
+            continue
+        for field in ("metric", "control_arm", "treatment_arm", "improvement_direction", "matched_seed_count", "bootstrap_ci95_improvement", "pairs"):
+            if field not in row:
+                errors.append(f"matched_arm_comparison.comparisons[{index}] missing {field}")
+        if row.get("improvement_direction") not in {"lower_is_better", "higher_is_better"}:
+            errors.append(f"matched_arm_comparison.comparisons[{index}].improvement_direction invalid")
+        if "matched_seed_count" in row and not isinstance(row.get("matched_seed_count"), int):
+            errors.append(f"matched_arm_comparison.comparisons[{index}].matched_seed_count must be integer")
+        ci = row.get("bootstrap_ci95_improvement")
+        if not isinstance(ci, list) or len(ci) != 2:
+            errors.append(f"matched_arm_comparison.comparisons[{index}].bootstrap_ci95_improvement must have two values")
+        if "pairs" in row and not isinstance(row.get("pairs"), list):
+            errors.append(f"matched_arm_comparison.comparisons[{index}].pairs must be list")
+    return str(payload.get("contract_version") or ""), errors
+
+
+def validate_experiment_report(path: Path) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    payload = read_json(path, errors)
+    if not isinstance(payload, dict):
+        errors.append("experiment_report root must be object")
+        return None, errors
+    if payload.get("contract_version") != EXPERIMENT_REPORT_VERSION:
+        errors.append(f"experiment_report contract_version must be {EXPERIMENT_REPORT_VERSION}")
+    for field in (
+        "experiment_name",
+        "objective",
+        "artifacts",
+        "primary_comparison",
+        "evidence_pool_control",
+        "claim_boundaries",
+        "claim_status",
+        "endpoint_comparisons",
+    ):
+        if field not in payload:
+            errors.append(f"experiment_report missing {field}")
+    if "artifacts" in payload and not isinstance(payload.get("artifacts"), dict):
+        errors.append("experiment_report.artifacts must be object")
+    primary_comparison = payload.get("primary_comparison")
+    if "primary_comparison" in payload and not isinstance(primary_comparison, dict):
+        errors.append("experiment_report.primary_comparison must be object")
+    elif isinstance(primary_comparison, dict):
+        if primary_comparison.get("control_arm") != "FREE_TEXT_BRIEF":
+            errors.append("experiment_report.primary_comparison.control_arm must be FREE_TEXT_BRIEF")
+        if primary_comparison.get("treatment_arm") != "VERIFIED_POLICY_BRIEF":
+            errors.append("experiment_report.primary_comparison.treatment_arm must be VERIFIED_POLICY_BRIEF")
+        rationale = primary_comparison.get("rationale")
+        if not isinstance(rationale, str) or not rationale.strip():
+            errors.append("experiment_report.primary_comparison.rationale must be non-empty string")
+    evidence_pool_control = payload.get("evidence_pool_control")
+    if "evidence_pool_control" in payload and not isinstance(evidence_pool_control, dict):
+        errors.append("experiment_report.evidence_pool_control must be object")
+    elif isinstance(evidence_pool_control, dict):
+        if evidence_pool_control.get("source") != "same_retained_evidence_registry":
+            errors.append("experiment_report.evidence_pool_control.source must be same_retained_evidence_registry")
+        if evidence_pool_control.get("free_text_arm") != "FREE_TEXT_BRIEF":
+            errors.append("experiment_report.evidence_pool_control.free_text_arm must be FREE_TEXT_BRIEF")
+        if evidence_pool_control.get("verified_policy_arm") != "VERIFIED_POLICY_BRIEF":
+            errors.append("experiment_report.evidence_pool_control.verified_policy_arm must be VERIFIED_POLICY_BRIEF")
+        if evidence_pool_control.get("require_matching_evidence_fingerprint") is not True:
+            errors.append("experiment_report.evidence_pool_control.require_matching_evidence_fingerprint must be true")
+        purpose = evidence_pool_control.get("purpose")
+        if not isinstance(purpose, str) or not purpose.strip():
+            errors.append("experiment_report.evidence_pool_control.purpose must be non-empty string")
+    if "claim_boundaries" in payload:
+        boundaries = payload.get("claim_boundaries")
+        if not isinstance(boundaries, list):
+            errors.append("experiment_report.claim_boundaries must be list")
+        elif not boundaries:
+            errors.append("experiment_report.claim_boundaries must not be empty")
+    if "claim_status" in payload and not isinstance(payload.get("claim_status"), dict):
+        errors.append("experiment_report.claim_status must be object")
+    elif isinstance(payload.get("claim_status"), dict):
+        claim_status = payload["claim_status"]
+        if claim_status.get("proxy_review_not_human_validation") is not True:
+            errors.append("experiment_report.claim_status.proxy_review_not_human_validation must be true")
+        if "diagnostic_endpoint_claim_allowed" in claim_status and claim_status.get("diagnostic_endpoint_claim_allowed") is not False:
+            errors.append("experiment_report.claim_status.diagnostic_endpoint_claim_allowed must be false")
+    diagnostic_arms = payload.get("diagnostic_arms")
+    diagnostic_names: set[str] = set()
+    if diagnostic_arms is not None:
+        if not isinstance(diagnostic_arms, list):
+            errors.append("experiment_report.diagnostic_arms must be list")
+        else:
+            for index, arm in enumerate(diagnostic_arms):
+                if not isinstance(arm, dict):
+                    errors.append(f"experiment_report.diagnostic_arms[{index}] must be object")
+                    continue
+                name = str(arm.get("name") or "")
+                diagnostic_names.add(name)
+                if name not in EXPERIMENT_PROTOCOL_DIAGNOSTIC_ARMS:
+                    errors.append(f"experiment_report.diagnostic_arms[{index}].name unknown")
+                if arm.get("analysis_role") != "diagnostic_only":
+                    errors.append(f"experiment_report.diagnostic_arms[{index}].analysis_role must be diagnostic_only")
+                must_not_mount = arm.get("must_not_mount")
+                if not isinstance(must_not_mount, list) or not all(isinstance(item, str) and item for item in must_not_mount):
+                    errors.append(f"experiment_report.diagnostic_arms[{index}].must_not_mount must be non-empty string list")
+                    must_not_mount_set: set[str] = set()
+                else:
+                    must_not_mount_set = set(must_not_mount)
+                missing_forbidden = sorted(DIAGNOSTIC_FORBIDDEN_MOUNTS.get(name, set()) - must_not_mount_set)
+                if missing_forbidden:
+                    errors.append(f"experiment_report.diagnostic_arms[{index}] {name} must forbid mounts: {', '.join(missing_forbidden)}")
+    diagnostic_comparisons = payload.get("diagnostic_comparisons")
+    if diagnostic_comparisons is not None:
+        if not isinstance(diagnostic_comparisons, list):
+            errors.append("experiment_report.diagnostic_comparisons must be list")
+        else:
+            for index, comparison in enumerate(diagnostic_comparisons):
+                if not isinstance(comparison, dict):
+                    errors.append(f"experiment_report.diagnostic_comparisons[{index}] must be object")
+                    continue
+                control_arm = comparison.get("control_arm")
+                if control_arm not in EXPERIMENT_PROTOCOL_DIAGNOSTIC_ARMS:
+                    errors.append(f"experiment_report.diagnostic_comparisons[{index}].control_arm must be diagnostic arm")
+                if diagnostic_names and control_arm not in diagnostic_names:
+                    errors.append(f"experiment_report.diagnostic_comparisons[{index}].control_arm missing from diagnostic_arms")
+                if comparison.get("treatment_arm") != "VERIFIED_POLICY_BRIEF":
+                    errors.append(f"experiment_report.diagnostic_comparisons[{index}].treatment_arm must be VERIFIED_POLICY_BRIEF")
+                purpose = comparison.get("purpose")
+                if not isinstance(purpose, str) or not purpose.strip():
+                    errors.append(f"experiment_report.diagnostic_comparisons[{index}].purpose must be non-empty string")
+                if comparison.get("claim_scope") != "mechanism diagnostic, not primary endpoint superiority":
+                    errors.append(
+                        f"experiment_report.diagnostic_comparisons[{index}].claim_scope must be mechanism diagnostic, not primary endpoint superiority"
+                    )
+    for list_name in ("endpoint_comparisons", "process_comparisons"):
+        if list_name not in payload:
+            continue
+        comparisons = payload.get(list_name)
+        if not isinstance(comparisons, list):
+            errors.append(f"experiment_report.{list_name} must be list")
+            continue
+        for index, row in enumerate(comparisons):
+            if not isinstance(row, dict):
+                errors.append(f"experiment_report.{list_name}[{index}] must be object")
+                continue
+            missing = sorted(EXPERIMENT_REPORT_COMPARISON_REQUIRED - set(row))
+            if missing:
+                errors.append(f"experiment_report.{list_name}[{index}] missing {', '.join(missing)}")
+            if row.get("improvement_direction") not in {"lower_is_better", "higher_is_better"}:
+                errors.append(f"experiment_report.{list_name}[{index}].improvement_direction invalid")
+            if "matched_seed_count" in row and not isinstance(row.get("matched_seed_count"), int):
+                errors.append(f"experiment_report.{list_name}[{index}].matched_seed_count must be integer")
+            ci = row.get("bootstrap_ci95_improvement")
+            if "bootstrap_ci95_improvement" in row and (not isinstance(ci, list) or len(ci) != 2):
+                errors.append(f"experiment_report.{list_name}[{index}].bootstrap_ci95_improvement must have two values")
     return str(payload.get("contract_version") or ""), errors
 
 
@@ -306,6 +683,26 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         errors.extend(artifact_errors)
         if version:
             validated["experiment_protocol"] = version
+    if args.process_metrics_by_arm:
+        version, artifact_errors = validate_process_metrics_by_arm(args.process_metrics_by_arm)
+        errors.extend(artifact_errors)
+        if version:
+            validated["process_metrics_by_arm"] = version
+    if args.endpoint_metrics_by_arm:
+        version, artifact_errors = validate_endpoint_metrics_by_arm(args.endpoint_metrics_by_arm)
+        errors.extend(artifact_errors)
+        if version:
+            validated["endpoint_metrics_by_arm"] = version
+    if args.matched_arm_comparison:
+        version, artifact_errors = validate_matched_arm_comparison(args.matched_arm_comparison)
+        errors.extend(artifact_errors)
+        if version:
+            validated["matched_arm_comparison"] = version
+    if args.experiment_report:
+        version, artifact_errors = validate_experiment_report(args.experiment_report)
+        errors.extend(artifact_errors)
+        if version:
+            validated["experiment_report"] = version
     if not validated and not errors:
         errors.append("no artifacts supplied")
     return {"status": "ok" if not errors else "failed", "validated": validated, "errors": errors}
@@ -319,6 +716,10 @@ def main() -> int:
     parser.add_argument("--valid-run-csv", type=Path)
     parser.add_argument("--failure-diagnosis", type=Path)
     parser.add_argument("--experiment-protocol", type=Path)
+    parser.add_argument("--process-metrics-by-arm", type=Path)
+    parser.add_argument("--endpoint-metrics-by-arm", type=Path)
+    parser.add_argument("--matched-arm-comparison", type=Path)
+    parser.add_argument("--experiment-report", type=Path)
     args = parser.parse_args()
     result = validate(args)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))

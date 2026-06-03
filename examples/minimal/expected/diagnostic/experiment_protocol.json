@@ -1,0 +1,130 @@
+{
+  "arms": [
+    {
+      "artifact_contract": "No EGAB memo, agent_brief.md, policy_ir.json, or evidence artifact is mounted.",
+      "name": "NO_BRIEF"
+    },
+    {
+      "artifact_contract": "A prose evidence summary may be mounted, but no policy_ir.json or verifier-gated route policy is mounted.",
+      "name": "FREE_TEXT_BRIEF"
+    },
+    {
+      "artifact_contract": "agent_brief.md is mounted only after policy_ir.json passes verifier and schema validation.",
+      "name": "VERIFIED_POLICY_BRIEF"
+    }
+  ],
+  "claim_boundaries": [
+    "This protocol tests structure-vs-prose process control before universal endpoint superiority.",
+    "Endpoint claims require matched seeds, equal budgets, and benchmark-specific uncertainty reporting.",
+    "Proxy review is not independent human validation."
+  ],
+  "contract_version": "egab.experiment_protocol.v1",
+  "diagnostic_arms": [
+    {
+      "analysis_role": "diagnostic_only",
+      "artifact_contract": "Plausible but task-irrelevant negative-control brief only.",
+      "must_not_mount": [
+        "agent_brief.md",
+        "policy_ir.json",
+        "evidence_registry.json",
+        "reviewed_memo_v2.md"
+      ],
+      "name": "IRRELEVANT_BRIEF"
+    },
+    {
+      "analysis_role": "diagnostic_only",
+      "artifact_contract": "Retained evidence summaries only; no memo review, agent_brief.md, or policy_ir.json.",
+      "must_not_mount": [
+        "agent_brief.md",
+        "policy_ir.json",
+        "reviewed_memo_v2.md"
+      ],
+      "name": "SEARCH_ONLY"
+    }
+  ],
+  "diagnostic_comparisons": [
+    {
+      "claim_scope": "mechanism diagnostic, not primary endpoint superiority",
+      "control_arm": "IRRELEVANT_BRIEF",
+      "purpose": "Detect generic verbosity or placebo-brief effects.",
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "claim_scope": "mechanism diagnostic, not primary endpoint superiority",
+      "control_arm": "SEARCH_ONLY",
+      "purpose": "Separate retrieval-only evidence from reviewed policy compilation.",
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    }
+  ],
+  "endpoint_metrics": [
+    "best_score",
+    "auc_over_rounds",
+    "best_at_10",
+    "best_at_20",
+    "best_at_50",
+    "best_at_100"
+  ],
+  "evidence_pool_control": {
+    "free_text_arm": "FREE_TEXT_BRIEF",
+    "purpose": "Control for evidence volume/content so the primary contrast isolates verified policy structure.",
+    "require_matching_evidence_fingerprint": true,
+    "source": "same_retained_evidence_registry",
+    "verified_policy_arm": "VERIFIED_POLICY_BRIEF"
+  },
+  "exclusion_criteria": [
+    "partial or running runs",
+    "unmatched seeds",
+    "changed evaluator",
+    "changed launcher",
+    "contaminated context",
+    "post-hoc recompilation of treatment brief"
+  ],
+  "experiment_name": "structure_vs_prose_minimal_diagnostic",
+  "inclusion_criteria": [
+    "status == complete",
+    "matched seeds",
+    "equal budget",
+    "same evaluator",
+    "same launcher",
+    "clean context contract"
+  ],
+  "matched_factors": {
+    "agent": "same downstream agent",
+    "allowed_edit_surface": "same editable files",
+    "budget": "2 rounds",
+    "evaluator": "same evaluator and metric parser",
+    "metric": "synthetic score, lower is better",
+    "model_backend": "same model and API backend",
+    "seed_set": [
+      1
+    ],
+    "task": "synthetic minimal benchmark"
+  },
+  "objective": "Show how diagnostic arms are recorded for mechanism-only reporting.",
+  "primary_comparison": {
+    "control_arm": "FREE_TEXT_BRIEF",
+    "rationale": "Isolate verified policy structure beyond equivalent prose evidence context.",
+    "treatment_arm": "VERIFIED_POLICY_BRIEF"
+  },
+  "primary_process_metrics": [
+    "verifier_pass_rate",
+    "frontier_adoption_rate",
+    "invalid_proposal_rate",
+    "repeat_failure_rate",
+    "pivot_latency",
+    "route_entropy",
+    "time_to_best"
+  ],
+  "secondary_comparisons": [
+    {
+      "control_arm": "NO_BRIEF",
+      "purpose": "Estimate the effect of adding unverified evidence context.",
+      "treatment_arm": "FREE_TEXT_BRIEF"
+    },
+    {
+      "control_arm": "NO_BRIEF",
+      "purpose": "Report the total EGAB intervention effect as a secondary comparison.",
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    }
+  ]
+}

@@ -81,6 +81,7 @@ def test_analyze_route_trajectory_writes_mechanism_artifacts() -> None:
         assert summary["contract_version"] == "egab.route_trajectory.v1"
         run_summary = summary["runs"][0]
         assert run_summary["arm"] == "EGAB"
+        assert run_summary["run_dir"] == "treatment_seed1"
         assert run_summary["rounds"] == 3
         assert run_summary["frontier_route_count"] == 2
         assert run_summary["frontier_adoption_rate"] == 1.0
@@ -119,6 +120,168 @@ def write_integrated_summary(path: Path) -> None:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
+
+
+def write_standard_arm_summary(path: Path, *, contaminate_no_brief: bool = False, hash_mismatch: bool = False) -> None:
+    fields = [
+        "run_root",
+        "run_dir",
+        "arm",
+        "seed_base",
+        "status",
+        "candidate_runs",
+        "max_runs",
+        "context_contract_ok",
+        "policy_ir_verified",
+        "route_rounds",
+        "best_score",
+        "mounted_artifacts",
+        "expected_artifact_hash",
+        "mounted_artifact_hash",
+    ]
+    hash_value = "sha256:abc"
+    rows = [
+        {
+            "run_root": "/x/formal_main",
+            "run_dir": "/x/no_brief_seed1",
+            "arm": "NO_BRIEF",
+            "seed_base": "1",
+            "status": "complete",
+            "candidate_runs": "10",
+            "max_runs": "10",
+            "context_contract_ok": "true",
+            "policy_ir_verified": "false",
+            "route_rounds": "10",
+            "best_score": "0.70",
+            "mounted_artifacts": "agent_brief.md" if contaminate_no_brief else "NONE",
+            "expected_artifact_hash": "NO_ARTIFACTS",
+            "mounted_artifact_hash": "NO_ARTIFACTS",
+        },
+        {
+            "run_root": "/x/formal_main",
+            "run_dir": "/x/free_text_seed1",
+            "arm": "FREE_TEXT_BRIEF",
+            "seed_base": "1",
+            "status": "complete",
+            "candidate_runs": "10",
+            "max_runs": "10",
+            "context_contract_ok": "true",
+            "policy_ir_verified": "false",
+            "route_rounds": "10",
+            "best_score": "0.72",
+            "mounted_artifacts": "free_text_brief.md",
+            "expected_artifact_hash": hash_value,
+            "mounted_artifact_hash": "sha256:wrong" if hash_mismatch else hash_value,
+        },
+        {
+            "run_root": "/x/formal_main",
+            "run_dir": "/x/verified_seed1",
+            "arm": "VERIFIED_POLICY_BRIEF",
+            "seed_base": "1",
+            "status": "complete",
+            "candidate_runs": "10",
+            "max_runs": "10",
+            "context_contract_ok": "true",
+            "policy_ir_verified": "true",
+            "route_rounds": "10",
+            "best_score": "0.75",
+            "mounted_artifacts": "agent_brief.md;policy_ir.json",
+            "expected_artifact_hash": hash_value,
+            "mounted_artifact_hash": hash_value,
+        },
+    ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_diagnostic_arm_summary(path: Path, *, contaminate_search_only: bool = False) -> None:
+    fields = [
+        "run_root",
+        "run_dir",
+        "arm",
+        "seed_base",
+        "status",
+        "candidate_runs",
+        "max_runs",
+        "context_contract_ok",
+        "policy_ir_verified",
+        "route_rounds",
+        "best_score",
+        "mounted_artifacts",
+        "expected_artifact_hash",
+        "mounted_artifact_hash",
+    ]
+    rows = [
+        {
+            "run_root": "/x/formal_main",
+            "run_dir": "/x/irrelevant_seed1",
+            "arm": "IRRELEVANT_BRIEF",
+            "seed_base": "1",
+            "status": "complete",
+            "candidate_runs": "10",
+            "max_runs": "10",
+            "context_contract_ok": "true",
+            "policy_ir_verified": "false",
+            "route_rounds": "10",
+            "best_score": "0.80",
+            "mounted_artifacts": "irrelevant_brief.md",
+            "expected_artifact_hash": "sha256:irrelevant",
+            "mounted_artifact_hash": "sha256:irrelevant",
+        },
+        {
+            "run_root": "/x/formal_main",
+            "run_dir": "/x/search_only_seed1",
+            "arm": "SEARCH_ONLY",
+            "seed_base": "1",
+            "status": "complete",
+            "candidate_runs": "10",
+            "max_runs": "10",
+            "context_contract_ok": "true",
+            "policy_ir_verified": "false",
+            "route_rounds": "10",
+            "best_score": "0.77",
+            "mounted_artifacts": "search_only_brief.md;policy_ir.json" if contaminate_search_only else "search_only_brief.md",
+            "expected_artifact_hash": "sha256:search",
+            "mounted_artifact_hash": "sha256:search",
+        },
+        {
+            "run_root": "/x/formal_main",
+            "run_dir": "/x/verified_seed1",
+            "arm": "VERIFIED_POLICY_BRIEF",
+            "seed_base": "1",
+            "status": "complete",
+            "candidate_runs": "10",
+            "max_runs": "10",
+            "context_contract_ok": "true",
+            "policy_ir_verified": "true",
+            "route_rounds": "10",
+            "best_score": "0.75",
+            "mounted_artifacts": "agent_brief.md;policy_ir.json",
+            "expected_artifact_hash": "sha256:verified",
+            "mounted_artifact_hash": "sha256:verified",
+        },
+    ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_preflight_report(path: Path, *, status: str = "ok") -> None:
+    write_json(
+        path,
+        {
+            "status": status,
+            "checked_at_utc": "2026-05-27T00:00:00+00:00",
+            "control": {"status": "ok", "root": "/x/formal_main/control_seed1"},
+            "treatment": {"status": "ok", "task_root": "/x/formal_main/egab_seed1", "route_cluster_count": 1},
+            "errors": [] if status == "ok" else ["preflight failed"],
+        },
+    )
 
 
 def test_curate_valid_runs_writes_inclusion_and_exclusion_tables() -> None:
@@ -162,3 +325,292 @@ def test_curate_valid_runs_writes_inclusion_and_exclusion_tables() -> None:
         assert any("not_complete" in row["exclude_reason"] for row in excluded_rows)
         assert any("root_not_allowed" in row["exclude_reason"] for row in excluded_rows)
         assert "Claim Boundary" in (output_dir / "valid_run_summary.md").read_text(encoding="utf-8")
+
+
+def test_curate_valid_runs_records_verified_preflight_report() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base = Path(tmpdir)
+        input_csv = base / "integrated.csv"
+        output_dir = base / "curated"
+        preflight = base / "preflight_report.json"
+        write_integrated_summary(input_csv)
+        write_preflight_report(preflight)
+
+        subprocess.run(
+            [
+                "python3",
+                str(CURATE_SCRIPT),
+                "--input-csv",
+                str(input_csv),
+                "--output-dir",
+                str(output_dir),
+                "--table-name",
+                "main",
+                "--allowed-root",
+                "formal_main",
+                "--arms",
+                "CONTROL,EGAB",
+                "--claim-tier",
+                "primary_matched",
+                "--policy-required-arms",
+                "EGAB",
+                "--preflight-report",
+                str(preflight),
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        summary = json.loads((output_dir / "valid_run_summary.json").read_text(encoding="utf-8"))
+        table = summary["tables"]["main"]
+        assert table["preflight_verified"] is True
+        assert table["preflight_report"] == str(preflight.resolve())
+
+
+def test_curate_valid_runs_excludes_policy_required_rows_without_verified_preflight() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base = Path(tmpdir)
+        input_csv = base / "integrated.csv"
+        output_dir = base / "curated"
+        preflight = base / "preflight_report.json"
+        write_integrated_summary(input_csv)
+        write_preflight_report(preflight, status="failed")
+
+        subprocess.run(
+            [
+                "python3",
+                str(CURATE_SCRIPT),
+                "--input-csv",
+                str(input_csv),
+                "--output-dir",
+                str(output_dir),
+                "--table-name",
+                "main",
+                "--allowed-root",
+                "formal_main",
+                "--arms",
+                "CONTROL,EGAB",
+                "--claim-tier",
+                "primary_matched",
+                "--policy-required-arms",
+                "EGAB",
+                "--preflight-report",
+                str(preflight),
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        valid_rows = list(csv.DictReader((output_dir / "main_valid_runs.csv").open(encoding="utf-8")))
+        excluded_rows = list(csv.DictReader((output_dir / "excluded_runs_audit.csv").open(encoding="utf-8")))
+        summary = json.loads((output_dir / "valid_run_summary.json").read_text(encoding="utf-8"))
+        assert valid_rows == []
+        assert summary["tables"]["main"]["preflight_verified"] is False
+        assert any("preflight_not_verified" in row["exclude_reason"] for row in excluded_rows)
+
+
+def test_curate_valid_runs_accepts_required_standard_arm_artifact_contracts() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base = Path(tmpdir)
+        input_csv = base / "standard.csv"
+        output_dir = base / "curated"
+        write_standard_arm_summary(input_csv)
+
+        subprocess.run(
+            [
+                "python3",
+                str(CURATE_SCRIPT),
+                "--input-csv",
+                str(input_csv),
+                "--output-dir",
+                str(output_dir),
+                "--table-name",
+                "main",
+                "--allowed-root",
+                "formal_main",
+                "--arms",
+                "NO_BRIEF,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF",
+                "--claim-tier",
+                "primary_matched",
+                "--policy-required-arms",
+                "VERIFIED_POLICY_BRIEF",
+                "--require-arm-artifact-contract",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        valid_rows = list(csv.DictReader((output_dir / "main_valid_runs.csv").open(encoding="utf-8")))
+        summary = json.loads((output_dir / "valid_run_summary.json").read_text(encoding="utf-8"))
+        assert len(valid_rows) == 3
+        assert all(row["arm_artifact_contract_checked"] == "true" for row in valid_rows)
+        assert all(row["arm_artifact_contract_ok"] == "true" for row in valid_rows)
+        assert summary["tables"]["main"]["arm_artifact_contract_required"] is True
+
+
+def test_curate_valid_runs_excludes_contaminated_no_brief_artifact_contract() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base = Path(tmpdir)
+        input_csv = base / "standard.csv"
+        output_dir = base / "curated"
+        write_standard_arm_summary(input_csv, contaminate_no_brief=True)
+
+        subprocess.run(
+            [
+                "python3",
+                str(CURATE_SCRIPT),
+                "--input-csv",
+                str(input_csv),
+                "--output-dir",
+                str(output_dir),
+                "--table-name",
+                "main",
+                "--allowed-root",
+                "formal_main",
+                "--arms",
+                "NO_BRIEF,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF",
+                "--claim-tier",
+                "primary_matched",
+                "--require-arm-artifact-contract",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        excluded_rows = list(csv.DictReader((output_dir / "excluded_runs_audit.csv").open(encoding="utf-8")))
+        assert any(
+            row["arm"] == "NO_BRIEF" and "arm_artifact_contract_not_ok" in row["exclude_reason"]
+            for row in excluded_rows
+        )
+        assert any("forbidden mounted artifact" in row["arm_artifact_contract_errors"] for row in excluded_rows)
+
+
+def test_curate_valid_runs_excludes_artifact_hash_mismatch() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base = Path(tmpdir)
+        input_csv = base / "standard.csv"
+        output_dir = base / "curated"
+        write_standard_arm_summary(input_csv, hash_mismatch=True)
+
+        subprocess.run(
+            [
+                "python3",
+                str(CURATE_SCRIPT),
+                "--input-csv",
+                str(input_csv),
+                "--output-dir",
+                str(output_dir),
+                "--table-name",
+                "main",
+                "--allowed-root",
+                "formal_main",
+                "--arms",
+                "NO_BRIEF,FREE_TEXT_BRIEF,VERIFIED_POLICY_BRIEF",
+                "--claim-tier",
+                "primary_matched",
+                "--require-arm-artifact-contract",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        excluded_rows = list(csv.DictReader((output_dir / "excluded_runs_audit.csv").open(encoding="utf-8")))
+        assert any(
+            row["arm"] == "FREE_TEXT_BRIEF" and "arm_artifact_contract_not_ok" in row["exclude_reason"]
+            for row in excluded_rows
+        )
+        assert any("artifact hash mismatch" in row["arm_artifact_contract_errors"] for row in excluded_rows)
+
+
+def test_curate_valid_runs_accepts_diagnostic_arm_artifact_contracts() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base = Path(tmpdir)
+        input_csv = base / "diagnostic.csv"
+        output_dir = base / "curated"
+        write_diagnostic_arm_summary(input_csv)
+
+        subprocess.run(
+            [
+                "python3",
+                str(CURATE_SCRIPT),
+                "--input-csv",
+                str(input_csv),
+                "--output-dir",
+                str(output_dir),
+                "--table-name",
+                "diagnostic",
+                "--allowed-root",
+                "formal_main",
+                "--arms",
+                "IRRELEVANT_BRIEF,SEARCH_ONLY,VERIFIED_POLICY_BRIEF",
+                "--claim-tier",
+                "diagnostic_matched",
+                "--policy-required-arms",
+                "VERIFIED_POLICY_BRIEF",
+                "--require-arm-artifact-contract",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        valid_rows = list(csv.DictReader((output_dir / "diagnostic_valid_runs.csv").open(encoding="utf-8")))
+        summary = json.loads((output_dir / "valid_run_summary.json").read_text(encoding="utf-8"))
+        assert [row["arm"] for row in valid_rows] == ["IRRELEVANT_BRIEF", "SEARCH_ONLY", "VERIFIED_POLICY_BRIEF"]
+        assert all(row["arm_artifact_contract_checked"] == "true" for row in valid_rows)
+        assert all(row["arm_artifact_contract_ok"] == "true" for row in valid_rows)
+        assert summary["tables"]["diagnostic"]["claim_tier"] == "diagnostic_matched"
+
+
+def test_curate_valid_runs_excludes_contaminated_search_only_diagnostic_arm() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base = Path(tmpdir)
+        input_csv = base / "diagnostic.csv"
+        output_dir = base / "curated"
+        write_diagnostic_arm_summary(input_csv, contaminate_search_only=True)
+
+        subprocess.run(
+            [
+                "python3",
+                str(CURATE_SCRIPT),
+                "--input-csv",
+                str(input_csv),
+                "--output-dir",
+                str(output_dir),
+                "--table-name",
+                "diagnostic",
+                "--allowed-root",
+                "formal_main",
+                "--arms",
+                "IRRELEVANT_BRIEF,SEARCH_ONLY,VERIFIED_POLICY_BRIEF",
+                "--claim-tier",
+                "diagnostic_matched",
+                "--policy-required-arms",
+                "VERIFIED_POLICY_BRIEF",
+                "--require-arm-artifact-contract",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        valid_rows = list(csv.DictReader((output_dir / "diagnostic_valid_runs.csv").open(encoding="utf-8")))
+        excluded_rows = list(csv.DictReader((output_dir / "excluded_runs_audit.csv").open(encoding="utf-8")))
+        assert valid_rows == []
+        assert any(
+            row["arm"] == "SEARCH_ONLY" and "arm_artifact_contract_not_ok" in row["exclude_reason"]
+            for row in excluded_rows
+        )
+        assert any("forbidden mounted artifact: policy_ir.json" in row["arm_artifact_contract_errors"] for row in excluded_rows)

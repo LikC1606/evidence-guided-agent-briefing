@@ -1,0 +1,100 @@
+{
+  "bootstrap_samples": 1000,
+  "bootstrap_seed": 0,
+  "comparison_notes": {
+    "delta": "delta = treatment - control.",
+    "improvement": "Improvement is sign-normalized so positive values favor treatment.",
+    "paired_design": "Only seeds present in both control and treatment arms contribute to each metric."
+  },
+  "comparisons": [
+    {
+      "bootstrap_ci95_improvement": [
+        0.0,
+        0.0
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": 0.0,
+      "mean_improvement": 0.0,
+      "metric": "invalid_proposal_rate",
+      "pairs": [
+        {
+          "control": 0.0,
+          "delta_treatment_minus_control": 0.0,
+          "seed_base": "1",
+          "treatment": 0.0
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.0,
+        0.0
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": 0.0,
+      "mean_improvement": 0.0,
+      "metric": "repeat_failure_rate",
+      "pairs": [
+        {
+          "control": 0.0,
+          "delta_treatment_minus_control": 0.0,
+          "seed_base": "1",
+          "treatment": 0.0
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        -1.0,
+        -1.0
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "higher_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -1.0,
+      "mean_improvement": -1.0,
+      "metric": "route_entropy",
+      "pairs": [
+        {
+          "control": 1.0,
+          "delta_treatment_minus_control": -1.0,
+          "seed_base": "1",
+          "treatment": -0.0
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.0,
+        0.0
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": 0.0,
+      "mean_improvement": 0.0,
+      "metric": "time_to_best_round",
+      "pairs": [
+        {
+          "control": 2.0,
+          "delta_treatment_minus_control": 0.0,
+          "seed_base": "1",
+          "treatment": 2.0
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    }
+  ],
+  "contract_version": "egab.matched_arm_comparison.v1",
+  "control_arm": "FREE_TEXT_BRIEF",
+  "source": "examples/minimal/expected/route_trajectory_summary.json",
+  "source_contract_version": "egab.route_trajectory.v1",
+  "treatment_arm": "VERIFIED_POLICY_BRIEF"
+}

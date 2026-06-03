@@ -3,26 +3,38 @@
   "tables": {
     "main": {
       "claim_tier": "primary_matched",
-      "included_rows": 2,
+      "included_rows": 3,
       "excluded_rows": 0,
       "matched_seeds": [
         "1"
       ],
       "arms": [
-        "CONTROL",
-        "EGAB"
+        "NO_BRIEF",
+        "FREE_TEXT_BRIEF",
+        "VERIFIED_POLICY_BRIEF"
       ],
+      "preflight_report": "",
+      "preflight_verified": true,
       "arm_summary": {
-        "CONTROL": {
+        "FREE_TEXT_BRIEF": {
           "n": 1,
-          "best_score_mean": 0.61,
+          "best_score_mean": 0.59,
           "best_val_bpb_mean": null,
           "route_invalid_proposal_rate_mean": 0.0,
           "route_repeat_failure_rate_mean": 0.0,
           "route_entropy_mean": 1.0,
           "route_time_to_best_round_mean": 2.0
         },
-        "EGAB": {
+        "NO_BRIEF": {
+          "n": 1,
+          "best_score_mean": 0.62,
+          "best_val_bpb_mean": null,
+          "route_invalid_proposal_rate_mean": 0.0,
+          "route_repeat_failure_rate_mean": 0.0,
+          "route_entropy_mean": 1.0,
+          "route_time_to_best_round_mean": 2.0
+        },
+        "VERIFIED_POLICY_BRIEF": {
           "n": 1,
           "best_score_mean": 0.55,
           "best_val_bpb_mean": null,

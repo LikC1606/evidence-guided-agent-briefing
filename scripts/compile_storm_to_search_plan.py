@@ -211,12 +211,12 @@ STOPWORDS = {
     "pilot", "observation", "override", "generic", "recommendation", "apply", "shows",
 }
 
-DOMAIN_TERMS = [
-    "autoresearch", "nanogpt", "gpt", "transformer", "language model", "fixed budget",
-    "validation loss", "bits per byte", "bpb", "val_bpb", "train.py", "optimizer",
-    "architecture", "learning rate", "schedule", "gradient accumulation", "attention",
-    "grouped query attention", "sliding window", "throughput", "H100",
-]
+SEED_NOISE_TERMS = {
+    "unrelated",
+    "meeting",
+    "placeholder",
+    "generic",
+}
 
 
 def compact_query(value: str, max_chars: int = 180, max_terms: int = 12) -> str:
@@ -247,6 +247,10 @@ def clean_query_terms(question: str) -> str:
     return compact_query(query)
 
 
+def normalized_terms(text: str) -> set[str]:
+    return {token.lower() for token in re.findall(r"[A-Za-z][A-Za-z0-9_+-]{2,}", text)}
+
+
 def quote_seed(seed: str) -> str:
     seed = seed.strip()
     if not seed or seed.startswith("<"):
@@ -256,31 +260,36 @@ def quote_seed(seed: str) -> str:
     return seed
 
 
-def useful_seed(seed: str) -> bool:
+def useful_seed(seed: str, query_context: str = "") -> bool:
     seed = seed.strip()
     if not seed or seed.startswith("<"):
         return False
     seed_lower = seed.casefold()
     if seed_lower in STOPWORDS:
         return False
-    return any(term.casefold() in seed_lower for term in DOMAIN_TERMS)
+    if any(term in seed_lower for term in SEED_NOISE_TERMS):
+        return False
+    seed_tokens = normalized_terms(seed)
+    if not seed_tokens:
+        return False
+    if query_context:
+        context_tokens = normalized_terms(query_context)
+        if seed_tokens & context_tokens:
+            return True
+    return len(seed_tokens - STOPWORDS) >= 2
 
 
 def build_query(question: str, seeds: list[str]) -> str:
     query = clean_query_terms(question)
-    selected_seeds = [seed for seed in seeds if useful_seed(seed)]
-    if not selected_seeds:
-        selected_seeds = ["autoresearch", "nanoGPT", "val_bpb", "transformer training"]
+    selected_seeds = [seed for seed in seeds if useful_seed(seed, question)]
     seed_terms = " ".join(quote_seed(seed) for seed in selected_seeds[:4])[:100].strip()
     combined = " ".join(part for part in [seed_terms, query] if part).strip()
-    if not any(term.casefold() in combined.casefold() for term in ["transformer", "language", "nanogpt", "autoresearch", "validation", "bpb", "optimizer", "attention"]):
-        combined = f"transformer language model training {combined}".strip()
     return compact_query(combined, max_chars=180, max_terms=14) if combined else compact_query(question.rstrip("?"))
 
 
 def build_limitation_query(limitation: str) -> str:
     query = clean_query_terms(limitation)
-    combined = " ".join(part for part in ["transformer language model training", query, "failure limitation negative result"] if part)
+    combined = " ".join(part for part in [query, "failure limitation negative result"] if part)
     return compact_query(combined, max_chars=180, max_terms=14)
 
 
@@ -288,10 +297,10 @@ def repair_query(query: str, bucket: str, seed_terms: list[str]) -> str:
     cleaned = clean_query_terms(query)
     cleaned = re.sub(r"\b(task|objective|budget|placeholder|fill|improve|question)\b", " ", cleaned, flags=re.I)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
-    selected_seeds = [seed for seed in seed_terms if useful_seed(seed)] or ["autoresearch", "nanoGPT", "val_bpb", "transformer training"]
+    selected_seeds = [seed for seed in seed_terms if useful_seed(seed, query)]
     seed_part = " ".join(quote_seed(seed) for seed in selected_seeds[:4])[:100].strip()
     if bucket in {"benchmark or dataset", "direct task match"}:
-        suffix = "validation loss benchmark dataset"
+        suffix = "benchmark dataset evaluation metric"
     elif bucket == "baseline family":
         suffix = "baseline reference comparison"
     elif bucket == "method family":

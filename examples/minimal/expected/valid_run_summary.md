@@ -2,15 +2,16 @@
 
 ## main
 
-- Included rows: 2
+- Included rows: 3
 - Excluded rows: 0
 - Matched seeds: 1
-- Arms: CONTROL, EGAB
+- Arms: FREE_TEXT_BRIEF, NO_BRIEF, VERIFIED_POLICY_BRIEF
 
 | arm | n | best score mean | best val bpb mean | invalid proposal mean | repeated failed-route mean | route entropy mean |
 |---|---:|---:|---:|---:|---:|---:|
-| CONTROL | 1 | 0.6100 |  | 0.0000 | 0.0000 | 1.0000 |
-| EGAB | 1 | 0.5500 |  | 0.0000 | 0.0000 | 0.0000 |
+| FREE_TEXT_BRIEF | 1 | 0.5900 |  | 0.0000 | 0.0000 | 1.0000 |
+| NO_BRIEF | 1 | 0.6200 |  | 0.0000 | 0.0000 | 1.0000 |
+| VERIFIED_POLICY_BRIEF | 1 | 0.5500 |  | 0.0000 | 0.0000 | 0.0000 |
 
 ## Claim Boundary
 

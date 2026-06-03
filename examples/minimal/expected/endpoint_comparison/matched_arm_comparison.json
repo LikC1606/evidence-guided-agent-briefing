@@ -1,0 +1,100 @@
+{
+  "bootstrap_samples": 1000,
+  "bootstrap_seed": 0,
+  "comparison_notes": {
+    "delta": "delta = treatment - control.",
+    "improvement": "Improvement is sign-normalized so positive values favor treatment.",
+    "paired_design": "Only seeds present in both control and treatment arms contribute to each metric."
+  },
+  "comparisons": [
+    {
+      "bootstrap_ci95_improvement": [
+        0.03,
+        0.03
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.03,
+      "mean_improvement": 0.03,
+      "metric": "best_at_1",
+      "pairs": [
+        {
+          "control": 0.61,
+          "delta_treatment_minus_control": -0.03,
+          "seed_base": "1",
+          "treatment": 0.58
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.03,
+        0.03
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.03,
+      "mean_improvement": 0.03,
+      "metric": "auc_at_1",
+      "pairs": [
+        {
+          "control": 0.61,
+          "delta_treatment_minus_control": -0.03,
+          "seed_base": "1",
+          "treatment": 0.58
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.04,
+        0.04
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.04,
+      "mean_improvement": 0.04,
+      "metric": "best_at_2",
+      "pairs": [
+        {
+          "control": 0.59,
+          "delta_treatment_minus_control": -0.04,
+          "seed_base": "1",
+          "treatment": 0.55
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "bootstrap_ci95_improvement": [
+        0.035,
+        0.035
+      ],
+      "control_arm": "FREE_TEXT_BRIEF",
+      "improvement_direction": "lower_is_better",
+      "matched_seed_count": 1,
+      "mean_delta_treatment_minus_control": -0.035,
+      "mean_improvement": 0.035,
+      "metric": "auc_at_2",
+      "pairs": [
+        {
+          "control": 0.6,
+          "delta_treatment_minus_control": -0.035,
+          "seed_base": "1",
+          "treatment": 0.565
+        }
+      ],
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    }
+  ],
+  "contract_version": "egab.matched_arm_comparison.v1",
+  "control_arm": "FREE_TEXT_BRIEF",
+  "source": "examples/minimal/expected/endpoint_metrics_by_arm.json",
+  "source_contract_version": "egab.endpoint_metrics_by_arm.v1",
+  "treatment_arm": "VERIFIED_POLICY_BRIEF"
+}

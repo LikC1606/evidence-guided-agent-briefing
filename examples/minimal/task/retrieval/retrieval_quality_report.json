@@ -1,0 +1,29 @@
+{
+  "rounds": [
+    {
+      "bucket": "method family",
+      "candidate_count": 1,
+      "round_index": 1,
+      "status": "good"
+    },
+    {
+      "bucket": "implementation repos",
+      "candidate_count": 1,
+      "round_index": 2,
+      "status": "good"
+    },
+    {
+      "bucket": "contradiction or negative evidence",
+      "candidate_count": 1,
+      "round_index": 3,
+      "status": "good"
+    }
+  ],
+  "summary": {
+    "errors": [],
+    "good_rounds": 3,
+    "repair_rounds": 0,
+    "round_count": 3,
+    "thin_rounds": 0
+  }
+}

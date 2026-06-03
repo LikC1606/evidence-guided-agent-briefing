@@ -1,33 +1,96 @@
 {
+  "abstention": {
+    "no_strong_route_available": false,
+    "reason": ""
+  },
+  "avoid_list": [
+    "Do not change evaluator, data, seeds, metric parser, or budget unless explicitly allowed.",
+    "Do not treat reviewed memo evidence as endpoint proof.",
+    "Do not follow routes whose assumptions conflict with task_context.json."
+  ],
+  "claim_boundaries": [
+    "Synthetic evidence supports engineering validation only, not endpoint superiority."
+  ],
   "contract_version": "egab.policy_ir.v1",
-  "task": "Synthetic optimizer task for EGAB example.",
   "evidence_cards": [
     {
       "evidence_id": "E_SYN_1",
-      "title": "Synthetic route evidence for optimization schedule",
-      "source": "example",
-      "evidence_type": "synthetic"
+      "evidence_type": "reviewed_route_evidence",
+      "source": "reviewed_memo",
+      "summary": "E_SYN_1 supports the synthetic route under the example engineering contract."
     }
   ],
-  "route_clusters": [
-    {
-      "family": "optimization_schedule",
-      "score": 0.8,
-      "supporting_evidence_ids": ["E_SYN_1"]
-    }
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md",
+    "policy_ir": "policy_ir.json"
+  },
+  "known_failure_modes": [
+    "E_SYN_1 indicates that the route should pivot after one crash or no improvement."
+  ],
+  "pivot_rules": [
+    "Start with the first reviewed route only if its assumptions match the task context and resource limits.",
+    "If the preferred route is invalid, crashes, or loses under equal-budget validation, pivot to the next reviewed route candidate.",
+    "If no reviewed route candidate is available, repair the memo or run explicitly exploratory execution."
   ],
   "review_actions": {
-    "review_type": "proxy review",
-    "actions": ["promote optimization schedule as first route"]
+    "review_surface": "reviewed_memo_v2",
+    "reviewed_memo": "reviewed_memo_v2.md",
+    "task_context": ""
   },
-  "pivot_rules": ["pivot after one crash or no improvement"],
-  "avoid_list": ["do not change evaluator or hidden labels"],
-  "claim_boundaries": ["Synthetic evidence supports engineering validation only, not endpoint superiority."],
-  "abstention": {
-    "no_strong_route_available": false,
-    "reason": "synthetic example route available"
+  "route_clusters": [
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 1",
+      "rank": 1,
+      "route": "Start with the synthetic optimization-schedule route.",
+      "score": 100.0,
+      "supporting_evidence_ids": [
+        "E_SYN_1"
+      ]
+    }
+  ],
+  "route_taxonomy": {
+    "lm_domain_pack_used": false,
+    "mode": "dynamic_task_derived",
+    "route_families": {
+      "reviewed_memo_route": "Reviewed memo route"
+    },
+    "task_anchor_terms": [
+      "evidence",
+      "synthetic",
+      "e_syn_1",
+      "engineering",
+      "memo",
+      "reviewed",
+      "supports",
+      "after",
+      "candidates",
+      "claim-boundary",
+      "contract",
+      "crash",
+      "endpoint",
+      "example",
+      "failure-mode",
+      "follow",
+      "improvement",
+      "indicates",
+      "json",
+      "objective",
+      "only",
+      "optimization-schedule",
+      "pivot",
+      "recommended",
+      "should",
+      "specified",
+      "start",
+      "superiority",
+      "task_context",
+      "that",
+      "validation"
+    ]
   },
-  "generated_artifacts": {
-    "agent_brief": "agent_brief.md"
-  }
+  "source": "reviewed_memo",
+  "task": "Not specified in task_context.json; follow the reviewed memo objective.",
+  "task_context": {}
 }

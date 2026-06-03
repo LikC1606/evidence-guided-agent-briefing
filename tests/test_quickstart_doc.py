@@ -71,28 +71,40 @@ def test_readme_links_to_quickstart() -> None:
     assert "docs/quickstart.md" in readme
 
 
-def test_readme_covers_paper_experiment_command_chain() -> None:
+def test_readme_points_to_paper_experiment_docs() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    required = [
+        "NO_BRIEF",
+        "FREE_TEXT_BRIEF",
+        "VERIFIED_POLICY_BRIEF",
+        "docs/project-initiation-report.md",
+        "docs/evidence-to-policy-compiler.md",
+        "docs/cli-reference.md",
+        "docs/experiments/t3-gpt55-strict/README.md",
+        "make release-check",
+    ]
+    for needle in required:
+        assert needle in readme
+
+
+def test_cli_reference_covers_paper_experiment_command_chain() -> None:
+    cli_reference = (ROOT / "docs" / "cli-reference.md").read_text(encoding="utf-8")
     required = [
         "egab protocol",
         "egab arm-artifacts",
-        "egab pipeline-gate <task_root> --overwrite --diagnostic-arms IRRELEVANT_BRIEF,SEARCH_ONLY",
-        "egab batch-gate <tasks_root>",
+        "python egab.py pipeline-gate <task_root> --overwrite --diagnostic-arms IRRELEVANT_BRIEF,SEARCH_ONLY",
+        "python egab.py batch-gate <tasks_root>",
         "egab process-metrics",
         "egab endpoint-metrics",
         "egab compare",
         "egab report",
-        "NO_BRIEF",
-        "FREE_TEXT_BRIEF",
-        "VERIFIED_POLICY_BRIEF",
         "experiment_report.json",
-        "make release-check",
         "python scripts/check_wheel_build.py",
         "python scripts/check_wheel_install.py",
         "missing_required_suffixes",
     ]
     for needle in required:
-        assert needle in readme
+        assert needle in cli_reference
 
 
 def test_repository_map_links_to_quickstart() -> None:

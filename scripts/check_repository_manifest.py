@@ -143,9 +143,14 @@ REQUIRED_TEXT = {
     ],
     "README.md": [
         "docs/quickstart.md",
+        "docs/cli-reference.md",
+        "docs/project-initiation-report.md",
+        "docs/evidence-to-policy-compiler.md",
+        "docs/experiments/t3-gpt55-strict/README.md",
         "docs/collaborator-handoff.md",
-        "egab patch-mlagentbench --repo-root /path/to/MLAgentBench",
-        "egab mlagentbench-trace-audit --matrix artifacts/mlagentbench-launch/benchmark_launch_plan.json",
+        "NO_BRIEF",
+        "FREE_TEXT_BRIEF",
+        "VERIFIED_POLICY_BRIEF",
     ],
     "docs/cli-reference.md": [
         "python egab.py patch-mlagentbench --repo-root /path/to/MLAgentBench",

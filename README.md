@@ -87,6 +87,7 @@ Current T3 strict matched-ablation summary: `docs/experiments/t3-gpt55-strict/RE
 - Ablation workflow: `docs/ablation-workflow.md`
 - Experiment evidence audit: `docs/experiment-evidence-audit.md`
 - Pilot archive: `docs/experiments/three-arm-pilot-20260530.md`
+- Cleanup inventory: `docs/local-artifact-inventory-20260603.md`
 - Venue-readiness roadmap: `docs/venue-readiness-roadmap.md`
 
 ## Development Checks

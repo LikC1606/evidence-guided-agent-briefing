@@ -86,6 +86,7 @@ Current T3 strict matched-ablation summary: `docs/experiments/t3-gpt55-strict/RE
 - Policy IR semantics: `docs/policy-ir-semantics.md`
 - Ablation workflow: `docs/ablation-workflow.md`
 - Experiment evidence audit: `docs/experiment-evidence-audit.md`
+- Pilot archive: `docs/experiments/three-arm-pilot-20260530.md`
 - Venue-readiness roadmap: `docs/venue-readiness-roadmap.md`
 
 ## Development Checks

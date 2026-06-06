@@ -9,6 +9,7 @@
 - `docs/structure-vs-prose-theoretical-analysis.md`: pre-run causal viability and claim-boundary analysis for the three-arm structure-vs-prose experiment.
 - `docs/no-gpu-paper-completion-plan.md`: GPU-ready paper package checklist for claim, protocol, artifacts, analysis, and reviewer defense.
 - `docs/no-gpu-substantive-progress-package.md`: advisor-facing no-GPU progress packet with concrete outputs, next proxy-smoke work, and claim boundaries.
+- `docs/brief-policy-quality-rubric.md`: no-GPU rubric for judging EGAB brief and policy artifact quality before endpoint runs.
 - `docs/deepscientist-asset-status-and-smoke-plan.md`: local DeepScientist direct/proxy/unavailable asset status and smoke-run fill plan.
 - `docs/gpu-run-budget-sheet.md`: pre-run GPU/API budget tiers, task-family launch priority, run-unit fields, and stop rules.
 - `docs/failure-result-writing-templates.md`: conservative writing templates for mixed, censored, proxy-only, unavailable, or contaminated outcomes.
@@ -73,6 +74,7 @@
 ## Templates
 
 - `templates/deepscientist_task_skeletons/`: no-GPU task-family artifact skeletons for Agent Failure Attribution, LLM Inference Acceleration, AI Text Detection, and the AISB/NLPCC T3 process proxy.
+- `templates/brief_policy_quality_review/`: CSV template for brief/policy quality reviews.
 
 ## References
 

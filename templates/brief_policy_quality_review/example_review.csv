@@ -1,0 +1,5 @@
+task_family,asset_label,proxy_track,arm,criterion,score,reviewer_type,evidence_note
+Agent Failure Attribution,public-main proxy,T1,FREE_TEXT_BRIEF,evidence_grounding,1,proxy_review,Uses task-visible proxy framing but needs task-specific evidence IDs.
+Agent Failure Attribution,public-main proxy,T1,FREE_TEXT_BRIEF,metric_awareness,1,proxy_review,Names reasoning/engineering proxy but must lock metric direction before execution.
+Agent Failure Attribution,public-main proxy,T1,VERIFIED_POLICY_BRIEF,policy_auditability,2,proxy_review,Policy fields expose route and constraint structure for audit.
+AISB/NLPCC Scientific Discovery proxy,process proxy,T3,VERIFIED_POLICY_BRIEF,contamination_risk,2,proxy_review,Process proxy must not be renamed as a paper task family.

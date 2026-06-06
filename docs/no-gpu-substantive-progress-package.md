@@ -24,7 +24,7 @@ EGAB has moved from an informal prior idea to a controlled, artifact-isolated wa
 |---|---|---|
 | T1 proxy smoke | Setup/evaluator/artifact smoke table | Partial public-main proxy for Agent Failure Attribution only. |
 | T3 process smoke | Artifact isolation and process-readiness table | Process proxy only; not a DeepScientist paper task. |
-| Brief/policy quality review | Rubric scores for free-text and verified-policy artifacts | Artifact quality and auditability, not endpoint improvement. |
+| Brief/policy quality rubric | Rubric scores for free-text and verified-policy artifacts | Prior quality and auditability only; no endpoint claim. |
 
 ## Group-Meeting Boundary
 

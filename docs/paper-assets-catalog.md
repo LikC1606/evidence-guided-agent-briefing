@@ -57,6 +57,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | A9 | GPU run budget sheet | Pre-run execution plan for minimal/preferred/fallback GPU packages; use [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) as planning support, not result evidence. |
 | A10 | Failure-result writing templates | Appendix guardrail for mixed or weak results; use [failure-result-writing-templates.md](failure-result-writing-templates.md) to keep wording conservative. |
 | A11 | T1/T3 proxy smoke protocol | No-GPU proxy-smoke protocol for current local runnable surfaces; use [t1-t3-proxy-smoke-protocol.md](t1-t3-proxy-smoke-protocol.md) for claim boundaries and stop rules. |
+| A12 | Brief/policy quality rubric | No-GPU artifact-quality scoring surface; use [brief-policy-quality-rubric.md](brief-policy-quality-rubric.md) to support prior auditability claims. |
 
 ## Recommended Paper Figure Set
 

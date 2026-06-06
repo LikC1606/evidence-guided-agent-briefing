@@ -2,6 +2,8 @@
 
 This document replaces the scattered experiment plan with a single paper-facing protocol. Existing runs may be reused only if they satisfy this protocol's validity rules; otherwise they are supporting or diagnostic evidence.
 
+The paper-facing target-lock, warm-start summary, paired-delta, mechanism, and valid-run curation table shapes are maintained in [warm-start-table-templates.md](warm-start-table-templates.md).
+
 ## 1. Research Question
 
 EGAB studies whether a human/literature-derived insight prior, compiled into an agent-readable briefing artifact before execution, improves autonomous research-agent search under fixed budgets.

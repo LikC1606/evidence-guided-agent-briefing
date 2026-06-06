@@ -18,6 +18,8 @@ DeepScientist 论文主线不再写成 `B4/B6/B8`。论文叙事中使用三个�
 
 DeepScientist direct/proxy/unavailable 状态和 caption 文案以 [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) 为准。
 
+Warm-start target、主结果表、机制表和 valid-run curation 表以 [warm-start-table-templates.md](warm-start-table-templates.md) 为准。
+
 ## 实验协议
 
 本周不使用旧实验结果判断任务好坏。所有主结果按新的 warm-start 协议重跑。

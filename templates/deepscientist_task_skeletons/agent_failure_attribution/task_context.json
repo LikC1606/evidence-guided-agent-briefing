@@ -1,0 +1,21 @@
+{
+  "allowed_edits": [],
+  "asset_label": "public-main-proxy",
+  "benchmark": "T1 public-main reasoning/engineering proxy until direct package is installed",
+  "budget_rounds": "fill_before_execution",
+  "direct_asset_status": "not_installed",
+  "forbidden_edits": [
+    "evaluator",
+    "hidden references",
+    "same-comparison baseline trajectory"
+  ],
+  "metric": "attribution quality or proxy task-native score",
+  "metric_direction": "fill_before_execution",
+  "paper_claim_scope": "partial public-main proxy until direct Agent Failure Attribution asset is installed",
+  "proxy_track": "T1",
+  "schema_version": 1,
+  "success_rule": "reach frozen NO_BRIEF baseline@K target under matched budget",
+  "target_rule": "baseline@K",
+  "task_family": "Agent Failure Attribution",
+  "task_slug": "agent_failure_attribution"
+}

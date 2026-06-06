@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 import tempfile
 
@@ -16,7 +17,7 @@ CLI = ROOT / "egab.py"
 
 def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["python3", str(CLI), *args],
+        [sys.executable, str(CLI), *args],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -87,11 +88,13 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["safety"] == "scripts/check_release_safety.py"
     assert payload["commands"]["process-metrics"] == "scripts/aggregate_process_metrics.py"
     assert payload["commands"]["endpoint-metrics"] == "scripts/aggregate_endpoint_metrics.py"
+    assert payload["commands"]["target-metrics"] == "scripts/aggregate_target_metrics.py"
     assert payload["commands"]["compare"] == "scripts/compare_matched_arms.py"
     assert payload["commands"]["report"] == "scripts/generate_experiment_report.py"
     assert payload["commands"]["diagnose"] == "scripts/diagnose_egab_failures.py"
     assert payload["commands"]["protocol"] == "scripts/generate_experiment_protocol.py"
     assert payload["commands"]["arm-artifacts"] == "scripts/generate_arm_artifacts.py"
+    assert payload["commands"]["artifact-contract"] == "scripts/check_artifact_contract.py"
     assert payload["commands"]["benchmarks"] == "scripts/plan_research_agent_benchmarks.py"
     assert payload["commands"]["benchmark-matrix"] == "scripts/generate_benchmark_run_matrix.py"
     assert payload["commands"]["benchmark-mounts"] == "scripts/prepare_benchmark_arm_mounts.py"
@@ -104,11 +107,11 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["pipeline-gate"] == "scripts/run_pipeline_gate.py"
     assert payload["commands"]["batch-gate"] == "scripts/run_batch_pipeline_gate.py"
     assert payload["config"]["repair_templates"]["status"] == "ok"
-    assert payload["config"]["repair_templates"]["path"].endswith("configs/repair_templates.json")
+    assert payload["config"]["repair_templates"]["path"].replace("\\", "/").endswith("configs/repair_templates.json")
     assert payload["config"]["repair_templates"]["template_count"] == 23
     assert payload["config"]["repair_templates"]["warnings"] == []
     assert payload["config"]["missing_check_registry"]["status"] == "ok"
-    assert payload["config"]["missing_check_registry"]["path"].endswith("configs/missing_check_registry.json")
+    assert payload["config"]["missing_check_registry"]["path"].replace("\\", "/").endswith("configs/missing_check_registry.json")
     assert payload["config"]["missing_check_registry"]["recommended_key_count"] == 23
     assert payload["environment"]["module_path"].endswith("egab.py")
     assert payload["environment"]["console_command"] in {"available", "not_on_path"}

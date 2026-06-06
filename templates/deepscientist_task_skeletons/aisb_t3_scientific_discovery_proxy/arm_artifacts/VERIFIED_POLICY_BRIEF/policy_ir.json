@@ -1,0 +1,16 @@
+{
+  "abstention": {
+    "no_strong_route_available": true,
+    "reason": "Template placeholder for T3 process proxy."
+  },
+  "claim_boundaries": [
+    "T3 is process proxy evidence only."
+  ],
+  "contract_version": "egab.policy_ir.v1",
+  "evidence_cards": [],
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md"
+  },
+  "route_clusters": [],
+  "task": "AISB/NLPCC Scientific Discovery proxy placeholder"
+}

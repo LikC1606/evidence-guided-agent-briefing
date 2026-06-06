@@ -8,9 +8,11 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 - Isolation guardrail: [artifact-isolation-contract.md](artifact-isolation-contract.md) is the source of truth for arm mounts, read-order expectations, pre-run checks, post-run audits, and exclusion rules.
 - Task-identity guardrail: [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) is the source of truth for DeepScientist direct/proxy/unavailable labels and proxy caption wording.
 - Table guardrail: [warm-start-table-templates.md](warm-start-table-templates.md) is the source of truth for target-lock, warm-start summary, mechanism, paired-delta, and valid-run curation table shapes.
+- Target-lock guardrail: [target-lock-pre-registration.md](target-lock-pre-registration.md) is the source of truth for frozen threshold, metric direction, target rule, and censoring behavior.
 - Artifact-bundle guardrail: [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) is the source of truth for pre-run task bundles, required files, manifest fields, and GPU handoff criteria.
 - Analysis guardrail: [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) is the source of truth for mock analysis inputs, existing CLI chain, and dry-run success criteria.
 - Reviewer-defense guardrail: [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) is the source of truth for reviewer objections, go/no-go rules, matched GPU launch order, and post-run table filling.
+- Claim ledger: [paper-claim-ledger.md](paper-claim-ledger.md) is the source of truth for supported, planned, proxy-only, and unsupported claims.
 - Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
 - Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest matched evidence; longer-horizon, cross-task, and component results are supporting or exploratory.
 - Supported claim: EGAB operationalizes human/literature insight as an auditable pre-run prior and can improve early search trajectory under matched budgets.

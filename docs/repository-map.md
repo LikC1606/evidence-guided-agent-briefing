@@ -36,6 +36,7 @@
 - `scripts/analyze_route_trajectory.py`: post-run route trajectory analysis.
 - `scripts/aggregate_process_metrics.py`: arm-level aggregation for route/process metrics.
 - `scripts/aggregate_endpoint_metrics.py`: valid-run aggregation for best@k and AUC@k endpoint metrics.
+- `scripts/aggregate_target_metrics.py`: valid-run aggregation for frozen-target reach, `rounds_to_target`, `cost_to_target`, and `time_to_valid_submission`.
 - `scripts/compare_matched_arms.py`: paired matched-seed deltas and bootstrap intervals between two arms.
 - `scripts/generate_experiment_report.py`: compact paper-facing report from protocol, diagnostics, curation, metrics, and comparison artifacts.
 - `scripts/curate_valid_runs.py`: matched-run curation for paper-facing claims.
@@ -43,6 +44,7 @@
 - `scripts/validate_egab_contracts.py`: versioned artifact contract validator.
 - `scripts/generate_experiment_protocol.py`: standard three-arm structure-vs-prose protocol generator with optional diagnostic-arm recording.
 - `scripts/generate_arm_artifacts.py`: isolated core-arm and optional diagnostic-arm mount artifact generator.
+- `scripts/check_artifact_contract.py`: pre-run arm exposure checker for no-brief, free-text, verified-policy, search-only, and irrelevant-brief artifacts.
 
 ## Config and repair guidance
 
@@ -61,6 +63,10 @@
 - `schemas/valid_run_curation.schema.json`
 - `schemas/failure_diagnosis.schema.json`
 - `schemas/experiment_protocol.schema.json`
+
+## Templates
+
+- `templates/deepscientist_task_skeletons/`: no-GPU task-family artifact skeletons for Agent Failure Attribution, LLM Inference Acceleration, AI Text Detection, and the AISB/NLPCC T3 process proxy.
 
 ## References
 

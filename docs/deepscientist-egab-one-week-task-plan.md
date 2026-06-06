@@ -1,4 +1,4 @@
-# EGAB + DeepScientist 一周任务计划表
+# EGAB + DeepScientist GPU-Ready 工作包计划
 
 ## 目标
 
@@ -16,6 +16,8 @@ DeepScientist 论文主线不再写成 `B4/B6/B8`。论文叙事中使用三个�
 
 如果暂时没有 GPU，本周按 [no-gpu-paper-completion-plan.md](no-gpu-paper-completion-plan.md) 推进论文、artifact、protocol、table skeleton 和 reviewer defense，等 GPU 可用后再执行本计划中的 matched runs。
 
+本文件保留原来的“一周”粒度作为人工执行估算，但 paper-facing 语义应理解为 **GPU-ready work packages**，不是已经或必须按七个自然日执行的时间线。
+
 DeepScientist direct/proxy/unavailable 状态和 caption 文案以 [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) 为准。
 
 Warm-start target、主结果表、机制表和 valid-run curation 表以 [warm-start-table-templates.md](warm-start-table-templates.md) 为准。
@@ -25,6 +27,8 @@ GPU-ready task context、evidence registry、brief、policy IR、arm artifacts �
 No-GPU mock analysis、curation、endpoint metrics 和 matched comparison 接口以 [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) 为准。
 
 Reviewer defense、direct/proxy go/no-go、GPU launch order 和 post-run table filling 以 [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) 为准。
+
+Frozen target 预注册以 [target-lock-pre-registration.md](target-lock-pre-registration.md) 为准；paper claim 能否写进正文以 [paper-claim-ledger.md](paper-claim-ledger.md) 为准。
 
 ## 实验协议
 
@@ -54,19 +58,17 @@ Reviewer defense、direct/proxy go/no-go、GPU launch order 和 post-run table f
 | P1 | Trace / artifact audit | 支撑 EGAB 不是普通 prompt | brief-read、policy-read、valid-submission、contamination |
 | P2 | 论文实验章节更新 | 把实验、指标和 claim 对齐 | Method、Experiments、Claim Boundary 自洽 |
 
-## 一周日程
+## GPU-Ready 工作包队列
 
-按 2026-06-07 起算。
-
-| 日期 | 上午 | 下午 | 晚上 | 当日交付物 |
+| 工作包 | 第一阶段 | 第二阶段 | 第三阶段 | 交付物 |
 |---|---|---|---|---|
-| 2026-06-07 Day 1 | 清点 DeepScientist 真实任务族资产：Agent Failure Attribution、LLM Inference Acceleration、AI Text Detection | 建立 direct/proxy 映射表；把 `B4/B6/B8` 降级为内部 catalog/asset IDs | 冻结 warm-start target 定义：baseline@K、rounds-to-target、AUC-over-budget | 真实任务名映射表；warm-start protocol |
-| 2026-06-08 Day 2 | 跑 Agent Failure Attribution 的 `NO_BRIEF` calibration | 跑 `FREE_TEXT_BRIEF` 和 `VERIFIED_POLICY_BRIEF` repeat 1-3；检查 read order 与 artifact isolation | 计算 rounds-to-baseline@K、time-to-target 和 invalid-output rate | attribution warm-start 初表 |
-| 2026-06-09 Day 3 | 跑 LLM Inference Acceleration 的 `NO_BRIEF` calibration | 跑 `FREE_TEXT_BRIEF` 和 `VERIFIED_POLICY_BRIEF` repeat 1-3；记录 throughput、latency、valid proposal | 汇总 cost-to-target 和 AUC-over-budget | acceleration warm-start 初表 |
-| 2026-06-10 Day 4 | 跑 AI Text Detection 的 `NO_BRIEF` calibration | 跑 `FREE_TEXT_BRIEF` 和 `VERIFIED_POLICY_BRIEF` repeat 1-3；记录 detector validity、AUROC/latency | 汇总 rounds-to-target、valid submission、route adoption | detection warm-start 初表 |
-| 2026-06-11 Day 5 | 选择一个最便宜的任务跑 `SEARCH_ONLY` / `IRRELEVANT_BRIEF` | 对比 no/search/free-text/verified/irrelevant | 写 decomposition interpretation | decomposition 表和污染检查表 |
-| 2026-06-12 Day 6 | 接一个外部补强 benchmark：MLGym 或 MLAgentBench | 跑 smoke + 1 个小规模三臂 warm-start | 确认是否进入主文或 appendix | external benchmark 可行性表 |
-| 2026-06-13 Day 7 | 统一整理 endpoint、warm-start、process、valid-run curation | 更新 `paper-draft.md` 的 Experiments / Results / Limitations | 列出下周补 repeats 和 hidden/direct 资产缺口 | paper-facing experiment narrative |
+| WP1 | 清点 DeepScientist 真实任务族资产：Agent Failure Attribution、LLM Inference Acceleration、AI Text Detection | 建立 direct/proxy 映射表；把 `B4/B6/B8` 降级为内部 catalog/asset IDs | 冻结 warm-start target 定义：baseline@K、rounds-to-target、AUC-over-budget | 真实任务名映射表；warm-start protocol |
+| WP2 | 跑 Agent Failure Attribution 的 `NO_BRIEF` calibration | 跑 `FREE_TEXT_BRIEF` 和 `VERIFIED_POLICY_BRIEF` repeat 1-3；检查 read order 与 artifact isolation | 计算 rounds-to-baseline@K、time-to-target 和 invalid-output rate | attribution warm-start 初表 |
+| WP3 | 跑 LLM Inference Acceleration 的 `NO_BRIEF` calibration | 跑 `FREE_TEXT_BRIEF` 和 `VERIFIED_POLICY_BRIEF` repeat 1-3；记录 throughput、latency、valid proposal | 汇总 cost-to-target 和 AUC-over-budget | acceleration warm-start 初表 |
+| WP4 | 跑 AI Text Detection 的 `NO_BRIEF` calibration | 跑 `FREE_TEXT_BRIEF` 和 `VERIFIED_POLICY_BRIEF` repeat 1-3；记录 detector validity、AUROC/latency | 汇总 rounds-to-target、valid submission、route adoption | detection warm-start 初表 |
+| WP5 | 选择一个最便宜的任务跑 `SEARCH_ONLY` / `IRRELEVANT_BRIEF` | 对比 no/search/free-text/verified/irrelevant | 写 decomposition interpretation | decomposition 表和污染检查表 |
+| WP6 | 接一个外部补强 benchmark：MLGym 或 MLAgentBench | 跑 smoke + 1 个小规模三臂 warm-start | 确认是否进入主文或 appendix | external benchmark 可行性表 |
+| WP7 | 统一整理 endpoint、warm-start、process、valid-run curation | 更新 `paper-draft.md` 的 Experiments / Results / Limitations | 列出后续补 repeats 和 hidden/direct 资产缺口 | paper-facing experiment narrative |
 
 ## 每天固定检查项
 

@@ -29,6 +29,13 @@ python egab.py endpoint-metrics \
   --horizons 1,3,5 \
   --score-direction max
 
+python egab.py target-metrics \
+  --valid-run-csv <analysis_dir>/main_valid_runs.csv \
+  --output-dir <analysis_dir>/target_metrics \
+  --target-threshold <frozen_threshold> \
+  --score-direction max \
+  --target-rule baseline@K
+
 python egab.py compare \
   <analysis_dir>/endpoint_metrics/endpoint_metrics_by_arm.json \
   --control-arm NO_BRIEF \
@@ -119,7 +126,7 @@ For full curation, include these columns in `integrated_run_summary.csv`:
 
 ## Warm-Start Derived Metrics
 
-The existing endpoint tool reports `best@K` and `AUC@K`. The paper also needs warm-start target metrics:
+The existing endpoint tool reports `best@K` and `AUC@K`. The `target-metrics` tool reports warm-start target metrics:
 
 | Metric | Dry-run computation |
 |---|---|
@@ -129,7 +136,7 @@ The existing endpoint tool reports `best@K` and `AUC@K`. The paper also needs wa
 | `AUC_over_budget` | Existing `auc_at_K` or task-specific best-so-far area. |
 | `valid_run_rate` | Included runs divided by all attempted runs after curation. |
 
-Until a dedicated script exists for `rounds_to_target`, compute it in the paper table from `results.tsv` using the frozen target in [warm-start-table-templates.md](warm-start-table-templates.md).
+Use [target-lock-pre-registration.md](target-lock-pre-registration.md) to freeze the threshold before treatment aggregation.
 
 ## Expected Outputs
 
@@ -138,6 +145,7 @@ Until a dedicated script exists for `rounds_to_target`, compute it in the paper 
 | `valid_run_summary.json` | `egab curate` | Valid-run curation and exclusion accounting. |
 | `main_valid_runs.csv` | `egab curate` | Input to endpoint metrics. |
 | `endpoint_metrics_by_arm.json` | `egab endpoint-metrics` | best@K and AUC@K summaries. |
+| `target_metrics_by_arm.json` | `egab target-metrics` | target reach, `rounds_to_target`, `cost_to_target`, and `time_to_valid_submission`. |
 | `matched_arm_comparison.json` | `egab compare` | Paired deltas and matched-seed counts. |
 | `process_metrics_by_arm.json` | `egab process-metrics` | Mechanism/process claims. |
 | `experiment_report.json` | `egab report` | Integrated paper-facing evidence package. |
@@ -147,8 +155,10 @@ Until a dedicated script exists for `rounds_to_target`, compute it in the paper 
 A no-GPU analysis dry run passes if:
 
 - endpoint metrics can read `main_valid_runs.csv`;
+- target metrics can read `main_valid_runs.csv` and the frozen threshold;
 - each run has a readable `results.tsv`;
 - `endpoint_metrics_by_arm.json` has contract version `egab.endpoint_metrics_by_arm.v1`;
+- `target_metrics_by_arm.json` has contract version `egab.target_metrics_by_arm.v1`;
 - `compare` produces matched pairs only for shared `seed_base` values;
 - metric direction is explicitly set to `min` or `max`;
 - excluded rows remain documented instead of being deleted;
@@ -174,6 +184,13 @@ python egab.py endpoint-metrics \
   --horizons 1,2 \
   --score-direction min
 
+python egab.py target-metrics \
+  --valid-run-csv examples/minimal/expected/main_valid_runs.csv \
+  --output-dir tmp/no_gpu_analysis_dry_run/target_metrics \
+  --target-threshold 0.60 \
+  --score-direction min \
+  --target-rule baseline@2-smoke
+
 python egab.py compare \
   tmp/no_gpu_analysis_dry_run/endpoint_metrics/endpoint_metrics_by_arm.json \
   --control-arm NO_BRIEF \
@@ -192,6 +209,7 @@ Observed status:
 |---|---|
 | Existing minimal artifact validation | passed; validated policy IR, route trajectory, valid-run curation, valid-run CSV, and failure diagnosis contracts |
 | Endpoint metrics regeneration | passed; wrote endpoint metrics JSON/CSV/Markdown to ignored `tmp/` |
+| Target metrics regeneration | passed; wrote `egab.target_metrics_by_arm.v1` JSON/CSV/Markdown to ignored `tmp/`; smoke threshold only, not paper evidence |
 | Matched comparison generation | passed; wrote matched comparison JSON/CSV/Markdown to ignored `tmp/` |
 | Generated analysis validation | passed; validated `egab.endpoint_metrics_by_arm.v1` and `egab.matched_arm_comparison.v1` |
 

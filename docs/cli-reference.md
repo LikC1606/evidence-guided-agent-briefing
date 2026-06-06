@@ -39,8 +39,10 @@ python egab.py protocol <task_root> --benchmark "<benchmark/protocol>" --seeds 1
 python egab.py protocol <task_root> --benchmark "<benchmark/protocol>" --seeds 1,2,3 --budget "100 rounds" --diagnostic-arms IRRELEVANT_BRIEF,SEARCH_ONLY
 python egab.py arm-artifacts <task_root> --overwrite
 python egab.py arm-artifacts <task_root> --overwrite --diagnostic-arms IRRELEVANT_BRIEF,SEARCH_ONLY
+python egab.py artifact-contract <task_root>
 python egab.py process-metrics <route_summary.json> --output-dir <analysis_dir>/process_metrics
 python egab.py endpoint-metrics <valid_runs.csv> --output-dir <analysis_dir>/endpoint_metrics
+python egab.py target-metrics --valid-run-csv <valid_runs.csv> --output-dir <analysis_dir>/target_metrics --target-threshold <threshold> --score-direction <min|max>
 python egab.py compare <metrics_by_arm.json> --control-arm NO_BRIEF --treatment-arm VERIFIED_POLICY_BRIEF --output-dir <analysis_dir>/comparison
 python egab.py diagnose --route-summary <route_trajectory_summary.json> --policy-ir <task_root>/policy_ir.json --output <analysis_dir>/repair_plan.json
 python egab.py report --protocol <task_root>/experiment_protocol.json --valid-run-summary <valid_run_summary.json> --process-metrics <process_metrics_by_arm.json> --endpoint-metrics <endpoint_metrics_by_arm.json> --endpoint-comparison <matched_arm_comparison.json> --output-dir <analysis_dir>/report
@@ -71,11 +73,12 @@ Use three arms: `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`.
 2. Run `egab pipeline-gate --overwrite` to compile the brief, refresh arm artifacts, verify manifests, and score brief quality.
 3. If only isolated inputs need refreshing, run `egab arm-artifacts`.
 4. For stronger diagnostics, pass the same `--diagnostic-arms IRRELEVANT_BRIEF,SEARCH_ONLY` value to `egab protocol`, `egab pipeline-gate`, and `egab batch-gate`.
-5. Use `arm_artifacts/artifact_hashes.csv` to copy `expected_artifact_hash` values into downstream run summaries.
-6. Run `egab process-metrics` and `egab endpoint-metrics` separately.
-7. Run `egab compare` for matched-seed comparison.
-8. Run `egab diagnose ... --output repair_plan.json` when the verified-policy arm underperforms or route behavior looks weak; use its leak-safe `repair_actions` only for future artifacts or pre-registered reruns.
-9. Run `egab report` to generate `experiment_report.json` and `experiment_report.md`, including any protocol-recorded diagnostic arms and diagnostic comparisons.
+5. Run `egab artifact-contract <task_root>` before downstream execution to catch arm exposure errors.
+6. Use `arm_artifacts/artifact_hashes.csv` to copy `expected_artifact_hash` values into downstream run summaries.
+7. Run `egab process-metrics`, `egab endpoint-metrics`, and `egab target-metrics` separately after valid-run curation.
+8. Run `egab compare` for matched-seed comparison.
+9. Run `egab diagnose ... --output repair_plan.json` when the verified-policy arm underperforms or route behavior looks weak; use its leak-safe `repair_actions` only for future artifacts or pre-registered reruns.
+10. Run `egab report` to generate `experiment_report.json` and `experiment_report.md`, including any protocol-recorded diagnostic arms and diagnostic comparisons.
 
 Full collaborator path: `docs/quickstart.md`.
 

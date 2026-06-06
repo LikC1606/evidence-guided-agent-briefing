@@ -1,0 +1,20 @@
+{
+  "agent_brief": "agent_brief.md",
+  "arm_artifacts": "arm_artifacts/",
+  "artifact_bundle_hash": "fill_after_generation",
+  "artifact_hashes": "arm_artifacts/artifact_hashes.csv",
+  "asset_label": "unavailable_without_direct_asset",
+  "claim_scope": "no direct result until package or justified proxy exists",
+  "direct_asset_status": "not_installed",
+  "evidence_fingerprint": "fill_after_generation",
+  "evidence_registry": "evidence_registry.json",
+  "hidden_reference_access": false,
+  "policy_ir": "policy_ir.json",
+  "pre_run_only": true,
+  "proxy_track": "",
+  "status": "template",
+  "task_context": "task_context.json",
+  "task_family": "LLM Inference Acceleration",
+  "task_slug": "llm_inference_acceleration",
+  "uses_same_comparison_baseline_trajectory": false
+}

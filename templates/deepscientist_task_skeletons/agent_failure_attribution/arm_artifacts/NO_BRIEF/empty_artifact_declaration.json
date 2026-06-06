@@ -1,0 +1,11 @@
+{
+  "arm": "NO_BRIEF",
+  "egab_artifact_exposure": "none",
+  "forbidden": [
+    "agent_brief.md",
+    "policy_ir.json",
+    "evidence_registry.json",
+    "memo_for_review.md",
+    "reviewed_memo_v2.md"
+  ]
+}

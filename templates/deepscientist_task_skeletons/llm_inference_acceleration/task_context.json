@@ -1,0 +1,21 @@
+{
+  "allowed_edits": [],
+  "asset_label": "unavailable_without_direct_asset",
+  "benchmark": "fill_after_direct_or_explicit_proxy_asset_is_installed",
+  "budget_rounds": "fill_before_execution",
+  "direct_asset_status": "not_installed",
+  "forbidden_edits": [
+    "evaluator",
+    "hidden references",
+    "same-comparison baseline trajectory"
+  ],
+  "metric": "throughput, latency-performance, or task-native acceleration score",
+  "metric_direction": "fill_before_execution",
+  "paper_claim_scope": "no direct result until package or justified proxy exists",
+  "proxy_track": "",
+  "schema_version": 1,
+  "success_rule": "reach frozen NO_BRIEF baseline@K target under matched budget",
+  "target_rule": "baseline@K",
+  "task_family": "LLM Inference Acceleration",
+  "task_slug": "llm_inference_acceleration"
+}

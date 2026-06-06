@@ -1,0 +1,16 @@
+{
+  "abstention": {
+    "no_strong_route_available": true,
+    "reason": "Template placeholder; generate task-specific policy before execution."
+  },
+  "claim_boundaries": [
+    "Template does not support endpoint claims."
+  ],
+  "contract_version": "egab.policy_ir.v1",
+  "evidence_cards": [],
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md"
+  },
+  "route_clusters": [],
+  "task": "Agent Failure Attribution placeholder"
+}

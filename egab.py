@@ -40,12 +40,14 @@ COMMANDS = {
     "routes": "scripts/analyze_route_trajectory.py",
     "process-metrics": "scripts/aggregate_process_metrics.py",
     "endpoint-metrics": "scripts/aggregate_endpoint_metrics.py",
+    "target-metrics": "scripts/aggregate_target_metrics.py",
     "compare": "scripts/compare_matched_arms.py",
     "report": "scripts/generate_experiment_report.py",
     "curate": "scripts/curate_valid_runs.py",
     "diagnose": "scripts/diagnose_egab_failures.py",
     "protocol": "scripts/generate_experiment_protocol.py",
     "arm-artifacts": "scripts/generate_arm_artifacts.py",
+    "artifact-contract": "scripts/check_artifact_contract.py",
     "datasets": "scripts/plan_dataset_suite.py",
     "benchmarks": "scripts/plan_research_agent_benchmarks.py",
     "benchmark-matrix": "scripts/generate_benchmark_run_matrix.py",
@@ -167,6 +169,93 @@ def parse_init_args(argv: list[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+BOOTSTRAP_DIRS = [
+    "source_docs",
+    "parsed_docs",
+    "paper_notes",
+    "evidence_cards",
+    "human_figures/candidates",
+    "human_figures/final",
+    "multi_hop",
+    "zotero_library",
+    "mcp_sources",
+    "deepscientist",
+    "frontend",
+    "storm",
+]
+
+BOOTSTRAP_FILES = {
+    "project_context.md": """# Project Context
+
+This file must be reviewed before retrieval.
+
+## Task objective
+
+- <what the downstream agent is trying to improve or decide>
+
+## Benchmark and metric
+
+- Benchmark/protocol:
+- Metric and direction:
+
+## Budget and resources
+
+- Time/token/GPU/API budget:
+
+## Allowed and forbidden edits
+
+- Allowed:
+- Forbidden:
+""",
+    "memo_for_review.md": """# Memo For Review
+
+This is the canonical human-editable review surface.
+
+## Task objective
+
+<one sentence>
+
+## Decision to support
+
+<one sentence>
+
+## Recommended route
+
+- Baseline recommendation: <summary>
+- Method direction: <summary>
+- Avoid for now: <summary>
+""",
+    "storm/topic_framing.md": """# STORM Topic Framing
+
+## Task objective
+
+<one sentence>
+""",
+    "evidence_cards/README.md": """# Evidence Cards
+
+Create one normalized card per retained paper.
+""",
+    "paper_notes/TEMPLATE.md": """# <paper title>
+
+- Citation: <citation or URL>
+- Role: `baseline|comparison|inspiration|negative-evidence|low-priority`
+""",
+}
+
+
+def write_text_if_missing(path: Path, content: str) -> None:
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+
+def bootstrap_task_python(task_root: Path) -> None:
+    for directory in BOOTSTRAP_DIRS:
+        (task_root / directory).mkdir(parents=True, exist_ok=True)
+    for relative_path, content in BOOTSTRAP_FILES.items():
+        write_text_if_missing(task_root / relative_path, content)
+
+
 def read_json(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {}
@@ -189,19 +278,23 @@ def init_task(argv: list[str]) -> int:
     if not slug or not all(char.islower() or char.isdigit() or char == "-" for char in slug):
         print("task_root basename must use lowercase letters, digits, and hyphens only", file=sys.stderr)
         return 2
-    bootstrap = subprocess.run(
-        ["bash", str(ROOT / "scripts" / "init_task_bootstrap.sh"), slug, str(base_dir)],
-        cwd=ROOT,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    if bootstrap.returncode != 0:
-        if bootstrap.stdout:
-            print(bootstrap.stdout, end="")
-        if bootstrap.stderr:
-            print(bootstrap.stderr, end="", file=sys.stderr)
-        return bootstrap.returncode
+    bash_path = shutil.which("bash")
+    if bash_path:
+        bootstrap = subprocess.run(
+            [bash_path, str(ROOT / "scripts" / "init_task_bootstrap.sh"), slug, str(base_dir)],
+            cwd=ROOT,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        if bootstrap.returncode != 0:
+            if bootstrap.stdout:
+                print(bootstrap.stdout, end="")
+            if bootstrap.stderr:
+                print(bootstrap.stderr, end="", file=sys.stderr)
+            return bootstrap.returncode
+    else:
+        bootstrap_task_python(task_root)
     task_context_path = task_root / "task_context.json"
     if task_context_path.exists() and not args.overwrite:
         context = read_json(task_context_path)

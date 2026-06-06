@@ -1,4 +1,4 @@
-# 无 GPU 阶段论文完善计划
+# 无 GPU 阶段论文完善工作包
 
 ## 目标
 
@@ -8,6 +8,8 @@
 - DeepScientist 三个真实任务族的 direct/proxy/unavailable 边界写清楚；
 - 所有 EGAB artifacts、run manifest、valid-run curation 和分析脚本接口准备好；
 - GPU 一到即可批量跑 matched warm-start 实验，不再临时改设计。
+
+本文件现在是 **工作包/checklist**，不是实际消耗七个自然日的日程。人工团队可以按一周推进，agent 协助时可以压缩完成；完成状态应按交付物判断，而不是按日期判断。
 
 本计划不使用旧实验结果判断新任务好坏，也不把 proxy track 冒充 direct DeepScientist result。
 
@@ -25,9 +27,11 @@
 | Artifact isolation contract | [artifact-isolation-contract.md](artifact-isolation-contract.md) | arm mount matrix、pre-run checks、post-run audit、exclusion rules 固定 |
 | DeepScientist task mapping | [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) | direct/proxy/unavailable、proxy caption、table-label rules 固定 |
 | Warm-start table templates | [warm-start-table-templates.md](warm-start-table-templates.md) | target lock、main table、mechanism table、paired delta、valid-run curation 固定 |
+| Target-lock pre-registration | [target-lock-pre-registration.md](target-lock-pre-registration.md) | frozen target、metric direction、censoring rule 和 `target-metrics` 命令固定 |
 | GPU-ready artifact manifests | [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) | task context、evidence、brief、policy、arm artifacts、hashes、handoff criteria 固定 |
 | No-GPU analysis dry run | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) | mock 输入、curation、endpoint metrics、matched comparison、report 输出接口固定 |
 | Reviewer defense and GPU handoff | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) | 审稿质疑矩阵、direct/proxy go/no-go、matched run 顺序和表格填充顺序固定 |
+| Paper claim ledger | [paper-claim-ledger.md](paper-claim-ledger.md) | supported、planned、proxy-only、unsupported claim 边界固定 |
 
 ## 论文主张边界
 
@@ -51,21 +55,19 @@
 - `VERIFIED_POLICY_BRIEF` 一定优于 `FREE_TEXT_BRIEF`；
 - 没有 independent review 时声称 independent human validation。
 
-## 一周无 GPU 日程
+## 无 GPU 工作包队列
 
-按 2026-06-07 起算。
-
-| 日期 | 重点 | 具体任务 | 当日交付物 |
+| 工作包 | 重点 | 具体任务 | 交付物 |
 |---|---|---|---|
-| 2026-06-07 Day 1 | 论文故事线锁定 | 重写 abstract/introduction/contribution 的 claim 边界；统一 warm-start 叙事 | [paper-story-lock.md](paper-story-lock.md)；3-4 条 contribution；unsupported claims 清单 |
-| 2026-06-08 Day 2 | Method 完善 | 固定 EGAB 输入输出、artifact contract、三臂暴露规则、contamination 防线 | [artifact-isolation-contract.md](artifact-isolation-contract.md)；Method 小节草稿；artifact isolation 表 |
-| 2026-06-09 Day 3 | DeepScientist 任务映射 | 逐项确认 Agent Failure Attribution、LLM Inference Acceleration、AI Text Detection 的 direct/proxy 状态 | [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md)；proxy caption 文案 |
-| 2026-06-10 Day 4 | 实验协议和表格模板 | 固定 `NO_BRIEF` calibration、baseline@K、三臂 matched comparison 和 valid-run curation | [warm-start-table-templates.md](warm-start-table-templates.md)；experiment setup 小节；main result table skeleton |
-| 2026-06-11 Day 5 | EGAB artifact 预生成 | 为每个任务准备 task context、evidence cards、agent brief、policy IR 或 placeholder checklist | [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md)；每个任务一套 GPU-ready artifact manifest |
-| 2026-06-12 Day 6 | 分析脚本接口和 no-GPU dry run | 用 mock run manifest 测试指标计算、caption、plot/table 输出接口 | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md)；`rounds_to_target` / `AUC_over_budget` 计算接口说明 |
-| 2026-06-13 Day 7 | 审稿防守和 GPU handoff | 写 limitations、threats to validity、reviewer Q&A、GPU 执行清单 | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md)；GPU run checklist |
+| WP1 | 论文故事线锁定 | 重写 abstract/introduction/contribution 的 claim 边界；统一 warm-start 叙事 | [paper-story-lock.md](paper-story-lock.md)；3-4 条 contribution；unsupported claims 清单 |
+| WP2 | Method 完善 | 固定 EGAB 输入输出、artifact contract、三臂暴露规则、contamination 防线 | [artifact-isolation-contract.md](artifact-isolation-contract.md)；Method 小节草稿；artifact isolation 表 |
+| WP3 | DeepScientist 任务映射 | 逐项确认 Agent Failure Attribution、LLM Inference Acceleration、AI Text Detection 的 direct/proxy 状态 | [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md)；proxy caption 文案 |
+| WP4 | 实验协议和表格模板 | 固定 `NO_BRIEF` calibration、baseline@K、三臂 matched comparison 和 valid-run curation | [warm-start-table-templates.md](warm-start-table-templates.md)；experiment setup 小节；main result table skeleton |
+| WP5 | EGAB artifact 预生成 | 为每个任务准备 task context、evidence cards、agent brief、policy IR 或 placeholder checklist | [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md)；每个任务一套 GPU-ready artifact manifest |
+| WP6 | 分析脚本接口和 no-GPU dry run | 用 mock run manifest 测试指标计算、caption、plot/table 输出接口 | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md)；`rounds_to_target` / `AUC_over_budget` 计算接口说明 |
+| WP7 | 审稿防守和 GPU handoff | 写 limitations、threats to validity、reviewer Q&A、GPU 执行清单 | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md)；GPU run checklist |
 
-## Day 1：论文故事线
+## WP1：论文故事线
 
 需要把论文压成一个稳定问题：
 
@@ -80,7 +82,7 @@
 | Evaluation | 比较 fixed downstream agent 在相同任务和预算下达到 cold-start target 的速度 |
 | Claim | 证明 warm-start efficiency 和 auditability，而不是证明 universal final-score dominance |
 
-## Day 2：Method 和 Artifact Contract
+## WP2：Method 和 Artifact Contract
 
 无 GPU 时最重要的是把 artifact contract 写硬：
 
@@ -94,7 +96,7 @@
 
 Method 里必须说明：EGAB treatment 不能读取 `NO_BRIEF` 的运行轨迹，否则就不是 warm start，而是 post-run feedback。
 
-## Day 3：DeepScientist Task Mapping
+## WP3：DeepScientist Task Mapping
 
 论文正文使用真实任务族名称：
 
@@ -106,7 +108,7 @@ Method 里必须说明：EGAB treatment 不能读取 `NO_BRIEF` 的运行轨迹�
 
 `B4`、`B6`、`B8`、`T1`、`T3` 只能写成 internal asset ID、catalog ID 或 public-main proxy。论文表头不能用这些名字代替 DeepScientist 任务族。
 
-## Day 4：实验协议和结果表模板
+## WP4：实验协议和结果表模板
 
 先写好 GPU 后要填的主表。
 
@@ -132,7 +134,7 @@ Method 里必须说明：EGAB treatment 不能读取 `NO_BRIEF` 的运行轨迹�
 |---|---|---|---:|---|---|---|---|
 | | | | | | | | |
 
-## Day 5：EGAB Artifact 预生成
+## WP5：EGAB Artifact 预生成
 
 每个任务都准备一套 GPU-ready artifact bundle：
 
@@ -146,7 +148,7 @@ Method 里必须说明：EGAB treatment 不能读取 `NO_BRIEF` 的运行轨迹�
 
 无 GPU 阶段可以完成 retrieval、review、brief/policy 编译和 artifact hash。GPU 阶段只负责执行。
 
-## Day 6：分析接口和 Dry Run
+## WP6：分析接口和 Dry Run
 
 即使没有真实分数，也要先定义分析输入输出。
 
@@ -168,7 +170,7 @@ Method 里必须说明：EGAB treatment 不能读取 `NO_BRIEF` 的运行轨迹�
 
 无 GPU dry run 使用 mock `score_by_round`，验证表格、caption 和 metric direction 不会出错。
 
-## Day 7：Reviewer Defense 和 GPU Handoff
+## WP7：Reviewer Defense 和 GPU Handoff
 
 提前写好审稿人可能问的问题。
 

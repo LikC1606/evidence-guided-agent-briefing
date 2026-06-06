@@ -30,6 +30,8 @@ Use one local task root per task family or proxy:
 
 Generated outputs should stay in local run roots or ignored `artifacts/` directories. Commit only paper-facing specs, templates, and summaries.
 
+Committed no-GPU skeleton templates are available in `templates/deepscientist_task_skeletons/`. Copy them into a local run root before replacing placeholders with task-specific evidence.
+
 ## Task Bundle Plan
 
 | Task family or proxy | Slug | Asset label | Proxy track | Artifact readiness | Next no-GPU action |
@@ -101,6 +103,7 @@ python egab.py arm-artifacts <task_root> --overwrite --diagnostic-arms IRRELEVAN
 Before GPU execution, verify:
 
 ```bash
+python egab.py artifact-contract <task_root>
 python egab.py verify <task_root>
 python egab.py brief-quality <task_root>
 ```
@@ -120,6 +123,7 @@ A task is GPU-ready only if:
 
 - task identity matches [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md);
 - arm exposure matches [artifact-isolation-contract.md](artifact-isolation-contract.md);
+- `egab artifact-contract <task_root>` passes;
 - result tables can be filled using [warm-start-table-templates.md](warm-start-table-templates.md);
 - `artifact_hashes.csv` exists;
 - `policy_ir.json` validates for `VERIFIED_POLICY_BRIEF`;

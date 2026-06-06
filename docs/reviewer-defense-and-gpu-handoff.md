@@ -1,6 +1,6 @@
 # Reviewer Defense and GPU Handoff
 
-This document is the Day 7 no-GPU deliverable. It turns likely reviewer objections into explicit design checks, and it gives the GPU operator a launch-and-analysis checklist that does not require redesigning the paper once compute is available.
+This document is the reviewer-defense and GPU-handoff work-package deliverable. It turns likely reviewer objections into explicit design checks, and it gives the GPU operator a launch-and-analysis checklist that does not require redesigning the paper once compute is available.
 
 ## Purpose
 
@@ -44,8 +44,10 @@ Before the paper makes a primary matched claim, the following items should exist
 | Artifact bundle manifest and hashes | [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) |
 | Target-lock and table structure | [warm-start-table-templates.md](warm-start-table-templates.md) |
 | Analysis interface | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) |
+| Frozen target pre-registration | [target-lock-pre-registration.md](target-lock-pre-registration.md) |
+| Claim status discipline | [paper-claim-ledger.md](paper-claim-ledger.md) |
 | Per-run inclusion and exclusion decisions | Valid-run curation table from `egab curate` or equivalent |
-| Endpoint and paired comparison outputs | `egab endpoint-metrics` and `egab compare` outputs |
+| Endpoint, target, and paired comparison outputs | `egab endpoint-metrics`, `egab target-metrics`, and `egab compare` outputs |
 | Mechanism/process outputs when traces exist | `egab process-metrics` outputs |
 
 ## GPU Handoff Preconditions
@@ -57,6 +59,7 @@ Do not launch a primary matched run until these checks pass:
 | Task asset identity | Task package is direct, or the proxy label is explicit before execution. | Do not fill direct-result rows. |
 | Fresh workspace | Each task/arm/repeat starts from a clean workspace or immutable baseline snapshot. | Recreate workspace or mark diagnostic. |
 | Artifact hashes | Mounted artifacts match `artifact_hashes.csv`. | Regenerate artifacts before execution. |
+| Artifact exposure contract | `egab artifact-contract <task_root>` passes. | Fix arm artifacts before execution. |
 | Evidence equality | `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF` share the same evidence fingerprint. | Regenerate one or both arms from the same retained evidence pool. |
 | No-brief isolation | `NO_BRIEF` has no memo, evidence registry, brief, policy, or EGAB mount path. | Exclude or rerun. |
 | Policy verification | `policy_ir.json` validates for `VERIFIED_POLICY_BRIEF`. | Fix artifact; do not run treatment. |
@@ -157,10 +160,10 @@ The following paragraph is safe to reuse in the paper or appendix:
 
 ## Completion Criteria
 
-Day 7 is complete when:
+This work package is complete when:
 
 - this reviewer-defense matrix is linked from the paper draft and asset catalog;
-- the no-GPU plan's Day 7 deliverable points to this document;
+- the no-GPU plan's reviewer-defense deliverable points to this document;
 - the GPU launch checklist names direct/proxy/unavailable behavior for all three DeepScientist task families;
 - no new endpoint claims are introduced without runs;
 - documentation links and whitespace checks pass.

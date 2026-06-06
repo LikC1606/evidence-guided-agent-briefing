@@ -1,0 +1,21 @@
+{
+  "allowed_edits": [],
+  "asset_label": "process_proxy_only",
+  "benchmark": "AISB/NLPCC public-main T3 Scientific Discovery proxy",
+  "budget_rounds": "fill_before_execution",
+  "direct_asset_status": "not_a_deepscientist_paper_task_family",
+  "forbidden_edits": [
+    "evaluator",
+    "hidden references",
+    "same-comparison baseline trajectory"
+  ],
+  "metric": "public-main package evaluator score or process metric",
+  "metric_direction": "fill_before_execution",
+  "paper_claim_scope": "process and artifact-isolation proxy only",
+  "proxy_track": "T3",
+  "schema_version": 1,
+  "success_rule": "process/auditability support only; do not rename as DeepScientist paper task",
+  "target_rule": "diagnostic_or_baseline@K",
+  "task_family": "AISB/NLPCC Scientific Discovery proxy",
+  "task_slug": "aisb_t3_scientific_discovery_proxy"
+}

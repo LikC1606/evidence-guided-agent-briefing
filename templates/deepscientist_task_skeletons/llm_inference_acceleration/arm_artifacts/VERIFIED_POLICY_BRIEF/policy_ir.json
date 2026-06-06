@@ -1,0 +1,16 @@
+{
+  "abstention": {
+    "no_strong_route_available": true,
+    "reason": "Direct LLM Inference Acceleration asset is not installed."
+  },
+  "claim_boundaries": [
+    "No direct endpoint claim is allowed from this placeholder."
+  ],
+  "contract_version": "egab.policy_ir.v1",
+  "evidence_cards": [],
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md"
+  },
+  "route_clusters": [],
+  "task": "LLM Inference Acceleration placeholder"
+}

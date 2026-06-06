@@ -155,7 +155,7 @@ This contract is central to the causal interpretation. If the free-text and stru
 ## 4. Evaluation Plan
 
 The evaluation treats prior quality as the manipulated variable. The downstream agent, benchmark task, budget, seed, and scoring metric should be held fixed wherever possible. The paper uses a two-level evaluation design. DeepScientist AISB-style tasks provide the external validation surface, while internal controlled tasks provide higher-replication mechanism evidence.
-The target-lock rules, warm-start summary table, mechanism table, paired-delta table, and valid-run curation template are maintained in [warm-start-table-templates.md](warm-start-table-templates.md). The no-GPU analysis interface and mock dry-run path are maintained in [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md); dry-run outputs are interface checks, not experimental results.
+The target-lock rules, warm-start summary table, mechanism table, paired-delta table, and valid-run curation template are maintained in [warm-start-table-templates.md](warm-start-table-templates.md). The concrete target pre-registration checklist is maintained in [target-lock-pre-registration.md](target-lock-pre-registration.md). The no-GPU analysis interface and mock dry-run path are maintained in [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md); dry-run outputs are interface checks, not experimental results.
 
 | Arm | Interpretation |
 |---|---|
@@ -336,6 +336,8 @@ The six-seed three-arm experiment is credible as a main pilot, but it remains sm
 ## 8. Claim Boundaries
 
 EGAB can support claims about workflow auditability, prior construction, and process-level changes in autonomous research search. With matched replicated experiments, it may support task-specific claims about search efficiency or endpoint trends. DeepScientist task-family results should be reported by task rather than averaged into a single headline score. EGAB should not claim universal scientific-discovery improvement, independent human validation without actual independent reviewers, official hidden-leaderboard superiority from public-dev scores, or causal endpoint superiority from unmatched runs.
+
+The paper claim ledger is maintained in [paper-claim-ledger.md](paper-claim-ledger.md). Claims marked planned, proxy-only, or unsupported in that ledger should not be upgraded in the paper without the required evidence.
 
 Paper-safe claim:
 

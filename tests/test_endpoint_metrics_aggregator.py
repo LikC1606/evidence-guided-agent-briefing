@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -80,7 +81,7 @@ def test_aggregate_endpoint_metrics_writes_best_and_auc_by_arm(tmp_path: Path) -
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             "--valid-run-csv",
             str(valid_runs),
@@ -118,7 +119,7 @@ def test_cli_endpoint_metrics_dispatches_aggregator(tmp_path: Path) -> None:
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "endpoint-metrics",
             "--valid-run-csv",
@@ -184,7 +185,7 @@ def test_aggregate_endpoint_metrics_resolves_relative_run_dirs_from_csv_parent(t
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             "--valid-run-csv",
             str(valid_runs),
@@ -253,7 +254,7 @@ def test_aggregate_endpoint_metrics_resolves_relative_run_dirs_from_csv_grandpar
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             "--valid-run-csv",
             str(valid_runs),

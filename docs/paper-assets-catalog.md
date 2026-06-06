@@ -8,6 +8,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 - Isolation guardrail: [artifact-isolation-contract.md](artifact-isolation-contract.md) is the source of truth for arm mounts, read-order expectations, pre-run checks, post-run audits, and exclusion rules.
 - Task-identity guardrail: [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) is the source of truth for DeepScientist direct/proxy/unavailable labels and proxy caption wording.
 - Table guardrail: [warm-start-table-templates.md](warm-start-table-templates.md) is the source of truth for target-lock, warm-start summary, mechanism, paired-delta, and valid-run curation table shapes.
+- Artifact-bundle guardrail: [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) is the source of truth for pre-run task bundles, required files, manifest fields, and GPU handoff criteria.
 - Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
 - Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest matched evidence; longer-horizon, cross-task, and component results are supporting or exploratory.
 - Supported claim: EGAB operationalizes human/literature insight as an auditable pre-run prior and can improve early search trajectory under matched budgets.
@@ -43,7 +44,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | A3 | ProteinBinding table | Cross-task positive support; frame as task-specific. |
 | A4 | BinaryClassEval table | Negative/mixed evidence; strengthens claim discipline. |
 | A5 | Component ablation table | Exploratory evidence that task-relevant evidence matters; not decisive component attribution. |
-| A6 | Artifact manifest and valid-run audit | Reproducibility support for reviewer trust. |
+| A6 | Artifact manifest and valid-run audit | Reproducibility support for reviewer trust; use [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) for bundle fields. |
 | A7 | DeepScientist task-family process table | Reports brief-read, evidence-use, evaluator-pass, submission-valid, and hidden-reference isolation for Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection. |
 
 ## Recommended Paper Figure Set

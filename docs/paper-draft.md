@@ -354,7 +354,7 @@ EGAB is designed around artifact-level reproducibility. Each experiment should f
 
 ### 9.1 Artifact chain
 
-The expected reproducibility chain is:
+The expected reproducibility chain is shown below. GPU-ready bundle requirements and manifest fields are maintained in [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md).
 
 ```text
 task_context.json

@@ -49,13 +49,13 @@ The task suite should include one primary controlled optimization task and all t
 | Role | Task | Metric | Budget | Target use |
 |---|---|---|---:|---|
 | Primary | AutoResearch nanoGPT | validation bits-per-byte (`val_bpb`; lower is better) | 50 or 100 rounds | Main matched search-efficiency result. |
-| DeepScientist B8 | AISB B8 LifeSci Drug Discovery | mean normalized endpoint score; higher is better | 5--10 rounds | Main external endpoint benchmark; low-friction public-dev data. |
-| DeepScientist B6 | AISB B6 Research Process | task success rate / public-dev workflow completion; higher is better | 3--5 rounds | External workflow/process benchmark; report as public-dev because full hidden references are unavailable. |
-| DeepScientist B4 | AISB B4 LM Reasoning | exact-match accuracy; higher is better | 3--5 rounds | Boundary benchmark; tests whether EGAB helps when endpoint is closed-book reasoning rather than research-route optimization. |
+| DeepScientist Agent Failure Attribution | DeepScientist paper task family | rounds-to-baseline@K attribution quality; valid attribution output rate | 3--5 rounds | Reasoning / attribution warm-start benchmark. |
+| DeepScientist LLM Inference Acceleration | DeepScientist paper task family | cost-to-target throughput or latency-performance score | 3--5 rounds | Optimization warm-start benchmark. |
+| DeepScientist AI Text Detection | DeepScientist paper task family | AUC-over-budget; rounds-to-baseline@K detector score | 3--5 rounds | Detector-design warm-start benchmark. |
 | Optional legacy support | ProteinBinding-style task | per-interface Pearson or native task score; higher is better | 5 rounds | Reuse as existing cross-task positive support if already clean. |
 | Optional diagnostic support | BinaryClassEval-style task | target subgroup net benefit or native task score; higher is better | 5 rounds | Reuse as existing negative/mixed evidence if already clean. |
 
-The primary task should receive most repeated-seed compute. B8 should receive the strongest DeepScientist external validation because it has real public-dev data and a direct endpoint score. B6 and B4 should still be run, but their role is different: B6 primarily tests research-process behavior, while B4 tests the boundary of the method.
+The primary task should receive most repeated-seed compute. Do not pre-label any DeepScientist paper task family as a negative control. Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection should first be evaluated under the same warm-start protocol, then interpreted as positive, mixed, or boundary evidence after results are observed.
 
 ## 5. Primary Experiment: nanoGPT Matched-Budget Study
 
@@ -134,7 +134,7 @@ Interpretation rules:
 Run all three DeepScientist AISB pilot benchmarks with matched artifact conditions. These results should be reported as public-dev benchmark evidence, not official leaderboard claims, because the catalog entries require organizer-side hidden replay for official scores.
 
 The executable run matrix is maintained in `deepscientist-aisb-run-matrix.md`.
-The current local package preflight is recorded in `deepscientist-aisb-preflight.md`. If the exact BenchStore B4/B6/B8 assets are unavailable and the public main-branch NLPCC package is used instead, those runs must be labeled as public main-branch proxy evidence rather than direct B4/B6/B8 results.
+The current local package preflight is recorded in `deepscientist-aisb-preflight.md`. If exact DeepScientist task-family assets are unavailable and the public main-branch NLPCC package is used instead, those runs must be labeled as public main-branch proxy evidence rather than direct Agent Failure Attribution, LLM Inference Acceleration, or AI Text Detection results.
 
 ### 7.1 Common AISB protocol
 
@@ -146,10 +146,10 @@ Common setup:
 - Isolation: one fresh quest/workspace per arm and repeat.
 - Public-dev rule: use only public-dev inputs and packaged evaluators; do not access hidden references.
 - Endpoint reporting: report public-dev scores separately from official hidden-replay score fields.
-- Package identity rule: do not silently substitute `T1`/`T3` proxy tracks for catalog `B4`/`B8` entries; proxy results require explicit labels in tables and captions.
+- Package identity rule: do not silently substitute `T1`/`T3` proxy tracks or catalog IDs such as `B4`/`B6`/`B8` for DeepScientist paper task families; proxy results require explicit labels in tables and captions.
 - Process reporting: record brief-read rate, evidence-use rate, valid submission rate, evaluator pass rate, and packaging success.
 
-### 7.2 AISB B8 LifeSci Drug Discovery
+### 7.2 Agent Failure Attribution
 
 Purpose: main external endpoint benchmark for EGAB because it combines real public-dev molecular-property data, low compute cost, and literature-sensitive methodological choices.
 
@@ -162,9 +162,9 @@ Design:
 - Secondary metrics: per-endpoint score, valid submission rate, evaluator pass rate, time-to-first-valid-submission, crash rate.
 - Mechanism metrics: whether the proposal uses ADMET/TDC-relevant evidence, endpoint-specific modeling choices, and benchmark-compliant submission formatting.
 
-Expected paper role: strongest DeepScientist external endpoint validation. If B8 improves, it supports task-specific endpoint transfer beyond nanoGPT.
+Expected paper role: reasoning / attribution warm-start validation. If EGAB reaches cold-start attribution quality in fewer rounds, it supports sample-efficiency transfer beyond internal pilot tasks.
 
-### 7.3 AISB B6 Research Process
+### 7.3 LLM Inference Acceleration
 
 Purpose: external workflow benchmark for scientific-process execution. It is conceptually close to EGAB because the method is designed to improve evidence-conditioned research planning, but the catalog marks the package as partial and full upstream references are not redistributable.
 
@@ -179,9 +179,9 @@ Design:
 
 Expected paper role: process/workflow validation, not a clean official endpoint claim. Report limitations explicitly because official hidden replay is unavailable.
 
-### 7.4 AISB B4 LM Reasoning
+### 7.4 AI Text Detection
 
-Purpose: boundary benchmark. B4 tests whether EGAB still helps when the task is mostly exact-match reasoning QA, where literature-derived route guidance may not translate into endpoint gains.
+Purpose: detector-design warm-start benchmark. AI Text Detection tests whether EGAB can improve early route selection among detection strategies under validity, AUC, latency, or cost constraints.
 
 Design:
 
@@ -196,7 +196,7 @@ Expected paper role: boundary or diagnostic evidence. A null result is acceptabl
 
 ### 7.5 Optional legacy cross-task evidence
 
-ProteinBinding and BinaryClassEval can remain in the paper only if they are clearly labeled as legacy auxiliary evidence. They should not replace the three DeepScientist AISB benchmarks once B4/B6/B8 are run.
+ProteinBinding and BinaryClassEval can remain in the paper only if they are clearly labeled as legacy auxiliary evidence. They should not replace the three DeepScientist paper task families once Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection are run.
 
 ## 8. Mechanism and Trace Metrics
 
@@ -218,7 +218,7 @@ For DeepScientist AISB benchmarks, also record:
 
 | Metric | Definition | Required for |
 |---|---|---|
-| Workspace-init success | The benchmark workspace initializes without manual repair. | B4/B6/B8 comparability. |
+| Workspace-init success | The benchmark workspace initializes without manual repair. | DeepScientist task-family comparability. |
 | Evaluator-pass rate | The public-dev evaluator accepts the generated artifacts. | Endpoint validity. |
 | Submission-valid rate | `submission validate` and packaging succeed. | Benchmark-track realism. |
 | Hidden-reference isolation | No run accesses hidden answers, private rubrics, or organizer-only files. | Integrity claim. |
@@ -270,7 +270,7 @@ For AISB benchmarks, use a two-level report:
 1. Endpoint table: public-dev score, valid-submission rate, evaluator-pass rate, and crash rate.
 2. Mechanism table: brief-read rate, evidence-use rate, route/strategy adoption, and hidden-reference isolation.
 
-B4, B6, and B8 should not be averaged into one headline score because they measure different capabilities. Report them side by side and interpret them as transfer/boundary evidence.
+Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection should not be averaged into one headline score because they measure different capabilities. Report them side by side and interpret them as task-specific warm-start evidence.
 
 ## 11. Compute Plan
 
@@ -280,9 +280,9 @@ Priority order:
 
 1. nanoGPT three-arm matched study, 6 seeds, 50 rounds.
 2. nanoGPT five-arm component ablation, 3 seeds, 30 rounds.
-3. DeepScientist B8, 5 matched repeats, 5--10 rounds.
-4. DeepScientist B6, 3--5 matched repeats, 3--5 rounds.
-5. DeepScientist B4, 3--5 matched repeats, 3--5 rounds.
+3. DeepScientist Agent Failure Attribution, 3--5 matched repeats.
+4. DeepScientist LLM Inference Acceleration, 3--5 matched repeats.
+5. DeepScientist AI Text Detection, 3--5 matched repeats.
 6. Optional legacy ProteinBinding/BinaryClassEval only after the three AISB benchmarks have usable outputs.
 
 If the 50-round nanoGPT study finishes early, extend the same runs to 100 rounds rather than starting unmatched new experiments.
@@ -292,8 +292,8 @@ If the 50-round nanoGPT study finishes early, extend the same runs to 100 rounds
 | GPU group | Job |
 |---|---|
 | GPU 4--5 | nanoGPT primary seeds, alternating arms by seed. |
-| GPU 6 | nanoGPT component ablation and B8 if component runs finish early. |
-| GPU 7 | DeepScientist B8/B6/B4 public-dev runs. |
+| GPU 6 | nanoGPT component ablation and DeepScientist task-family runs if component runs finish early. |
+| GPU 7 | DeepScientist Agent Failure Attribution / LLM Inference Acceleration / AI Text Detection public-dev or proxy runs. |
 
 Use clean per-run working directories. Do not share AutoResearch histories across arms.
 
@@ -304,7 +304,7 @@ Recommended final paper layout:
 1. Main controlled nanoGPT study: headline evidence.
 2. Mechanism trace analysis: shows the brief was read and changed route behavior.
 3. Component ablation: separates retrieval, prose, structured policy, and irrelevant context.
-4. DeepScientist AISB transfer: B8 endpoint validation, B6 workflow validation, B4 boundary validation.
+4. DeepScientist transfer: Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection warm-start validation.
 5. Optional legacy cross-task evidence: ProteinBinding positive support and BinaryClassEval negative/mixed failure analysis.
 
 This structure is stronger than presenting many scattered runs because it maps each experiment to one claim.
@@ -322,7 +322,7 @@ Existing artifacts can be reused as follows:
 | BinaryClassEval V17 | Diagnostic negative evidence. |
 | Partial component ablation | Exploratory only; should be rerun if component claims are important. |
 
-DeepScientist AISB B4/B6/B8 should be treated as new planned evidence, not replaced by legacy ProteinBinding/BinaryClassEval results.
+DeepScientist Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection should be treated as new planned evidence, not replaced by legacy ProteinBinding/BinaryClassEval results.
 
 ## 14. Minimal Acceptable Final Evidence Package
 
@@ -332,7 +332,7 @@ For a defensible paper, the minimum package is:
 - one trace/process analysis showing mechanism;
 - one component ablation with at least 3 matched seeds;
 - all three DeepScientist AISB public-dev benchmarks reported with clear endpoint/process separation;
-- at least one reported boundary or mixed task, preferably B4 if it shows weak/no endpoint gain;
+- at least one reported boundary or mixed task if the warm-start protocol shows weak/no endpoint or sample-efficiency gain;
 - one valid-run curation table.
 
 Without this package, the paper should be framed as a system/protocol paper with preliminary evidence rather than a strong empirical performance paper.

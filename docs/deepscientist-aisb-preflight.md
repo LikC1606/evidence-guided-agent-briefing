@@ -1,6 +1,8 @@
-# DeepScientist AISB Preflight
+# DeepScientist Task-Family Preflight
 
-This note records the runnable benchmark state for the EGAB/RCTS DeepScientist AISB validation plan.
+This note records the runnable benchmark state for the EGAB/RCTS DeepScientist validation plan.
+
+Paper-facing task names are **Agent Failure Attribution**, **LLM Inference Acceleration**, and **AI Text Detection**. Labels such as `B4`, `B6`, `B8`, `T1`, and `T3` are local catalog, BenchStore, or AISB/NLPCC track identifiers; they must not be used as the main DeepScientist paper-task names.
 
 ## 1. Local package inspected
 
@@ -12,9 +14,9 @@ This note records the runnable benchmark state for the EGAB/RCTS DeepScientist A
 | DeepScientist catalog source | `<local-workspace>/DeepScientist-latest/AISB/catalog` |
 | Run root | `<local-workspace>/egab_runs/deepscientist_aisb_egab_20260601` |
 
-The downloaded public repository contains `scripts/agent_tools.py`, but this script currently accepts only `T1`, `T2`, and `T3` tracks. Direct `B4`, `B6`, and `B8` commands from the DeepScientist catalog are not runnable from this main-branch package.
+The downloaded public repository contains `scripts/agent_tools.py`, but this script currently accepts only `T1`, `T2`, and `T3` tracks. Direct catalog-ID commands such as `B4`, `B6`, and `B8` are not runnable from this main-branch package.
 
-## 2. Direct B4/B6/B8 check
+## 2. Direct catalog-ID check
 
 Command pattern tested:
 
@@ -44,11 +46,12 @@ The GitHub release API returned `release_count = 0` for `ResearAI/NLPCC-2026-Tas
 
 The public repository still provides runnable local checks for the NLPCC tracks that overlap the target AISB pilots.
 
-| EGAB target | Runnable public package | Preflight status | Public-dev starter score | Interpretation |
+| Paper-facing task family or proxy | Runnable public package | Preflight status | Public-dev starter score | Interpretation |
 |---|---|---:|---:|---|
-| B8 LifeSci Drug Discovery | `T3 Scientific Discovery` | init/evaluate/validate passed | `0.6385` | Best current executable proxy for B8 because it uses the same five ADMET public-dev endpoints. |
-| B4 LM Reasoning | `T1 AI/CS Reasoning & Engineering` | init/evaluate/validate passed | `0.0000` | Partial proxy only; T1 includes HLE/FeatureBench-style reasoning/engineering rather than the catalog B4 package. |
-| B6 Research Process | none in main branch | not runnable as endpoint | not available | Use only as process/workflow validation unless the B6 BenchStore package or private ScienceAgentBench root is available. |
+| Agent Failure Attribution | `T1 AI/CS Reasoning & Engineering` | init/evaluate/validate passed | `0.0000` | Partial reasoning/engineering proxy only; it is not the original DeepScientist Agent Failure Attribution task. |
+| LLM Inference Acceleration | none in main branch | not runnable as endpoint | not available | Requires the corresponding DeepScientist task package or an explicitly labeled proxy. |
+| AI Text Detection | none in main branch | not runnable as endpoint | not available | Requires the corresponding DeepScientist task package or an explicitly labeled proxy. |
+| AISB/NLPCC scientific-discovery proxy | `T3 Scientific Discovery` | init/evaluate/validate passed | `0.6385` | Runnable public proxy evidence only; useful for artifact isolation and warm-start mechanics, but not a DeepScientist paper-task result. |
 
 T3 endpoint details from the starter submission:
 
@@ -92,10 +95,10 @@ The logs are stored under:
 
 Use this decision rule before starting large runs:
 
-1. If the real BenchStore assets can be installed, run the exact B4/B6/B8 matrix from `deepscientist-aisb-run-matrix.md`.
-2. If only the current main-branch public package is available, run `T3` as the B8 executable endpoint validation and `T1` as a B4-adjacent boundary check, but label them as public main-branch proxies rather than direct B4/B8 results.
-3. Do not report B6 endpoint scores from the current package. B6 can only support workflow/process claims unless the B6 package or private ScienceAgentBench root is obtained.
+1. If the real DeepScientist task assets can be installed, run Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection directly.
+2. If only the current main-branch public package is available, run `T1` or `T3` only as explicitly labeled public-main proxies.
+3. Do not report any catalog ID or public proxy as a direct DeepScientist paper-task result.
 
-This preserves the paper-facing claim boundary: AISB public-dev and proxy scores can support transfer and workflow evidence, but they are not official hidden-replay leaderboard scores.
+This preserves the paper-facing claim boundary: public-dev and proxy scores can support transfer, workflow, and auditability evidence, but they are not official DeepScientist paper-task or hidden-replay scores.
 
 The first T3 public-main proxy smoke run is recorded in `docs/t3-proxy-pilot-status.md`.

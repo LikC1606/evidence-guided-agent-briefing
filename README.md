@@ -1,8 +1,8 @@
 # Evidence-Guided Agent Briefing
 
-Evidence-Guided Agent Briefing（EGAB）is a pre-execution briefing layer for autonomous research agents.
+Evidence-Guided Agent Briefing（EGAB）is a pre-execution layer for studying and compiling explicit priors for autonomous research agents.
 
-It converts task context, retrieved evidence, and reviewed researcher insight into auditable agent-facing artifacts:
+EGAB converts task context, researcher insight, literature-derived priors, retrieved evidence, and reviewed decisions into auditable agent-facing artifacts:
 
 - `agent_brief.md`: concise execution guidance for the downstream agent.
 - `policy_ir.json`: machine-checkable route policy with evidence IDs, risks, pivot rules, and claim boundaries.
@@ -10,13 +10,15 @@ It converts task context, retrieved evidence, and reviewed researcher insight in
 
 ## Why It Exists
 
-AI-scientist systems can propose ideas, edit code, run experiments, and iterate. But they often start from weakly structured task descriptions.
+Recent AI-scientist systems can propose hypotheses, edit code, execute experiments, analyze feedback, and iterate. Although their implementations differ, they share the structure of budget-constrained sequential search over research actions: an initial state is selected, scientific knowledge and observed results are incorporated, and subsequent actions are chosen under limited compute, time, or API budgets.
 
-EGAB studies a narrower question:
+This makes the initial state of the search scientifically important. Existing systems often use literature, memory, feedback, or human goals inside a larger agent loop, but they rarely isolate a researcher- or literature-derived insight as a controlled pre-run prior.
+
+EGAB therefore studies a narrower question:
 
 > Can human/literature insight be injected as an explicit, auditable prior before autonomous research search begins?
 
-EGAB is not just a literature-search tool. It is an evidence-to-policy compiler for testing whether better initial research priors improve route choice, auditability, and budgeted search behavior.
+EGAB is not a literature-search tool or another full AI scientist. It is an evidence-to-policy compiler for testing whether a better starting prior improves route choice, auditability, and early-budget search behavior. The motivation is analogous to warm-start Bayesian optimization: when evaluations are expensive, prior information can improve sample efficiency.
 
 ## Quick Start
 
@@ -32,7 +34,7 @@ For the full collaborator workflow, see `docs/quickstart.md`.
 ## Core Workflow
 
 ```text
-task context + retrieved evidence + reviewed memo
+task context + researcher insight + literature prior + retrieved evidence + reviewed memo
         ↓
 agent_brief.md + policy_ir.json
         ↓

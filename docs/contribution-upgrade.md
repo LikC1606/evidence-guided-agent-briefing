@@ -6,9 +6,11 @@ For the venue-facing execution roadmap, see `docs/venue-readiness-roadmap.md`.
 
 ## Core Thesis
 
-EGAB should be framed as an **evidence-to-policy compiler for autonomous research agents**.
+EGAB should be framed as an **insight-prior and evidence-to-policy compiler for autonomous research agents**.
 
-The contribution is not that the downstream agent receives more text. The contribution is that EGAB converts project context, external evidence, and review actions into a verified policy artifact that can initialize, audit, and constrain free-route downstream research.
+The paper thesis is that autonomous research agents should not be evaluated only by the quality of their internal search loop. Their starting prior is also an experimental variable. EGAB operationalizes researcher insight and systematic literature priors as an auditable pre-run intervention, then compiles that intervention into a verified policy artifact for downstream search.
+
+The contribution is therefore not that the downstream agent receives more text. The contribution is the isolation, compilation, and evaluation of a human/literature-derived prior while holding the downstream agent, task, budget, and evaluator fixed.
 
 ## What EGAB Is Not
 
@@ -20,18 +22,30 @@ The contribution is not that the downstream agent receives more text. The contri
 
 ## Stronger Contribution Units
 
-### 1. Evidence-to-Policy Compilation
+### 1. Controlled Insight-Prior Interface
 
-EGAB maps heterogeneous inputs into a compact route policy:
+EGAB isolates a missing pre-run channel in AI-scientist systems. The channel can contain:
+
+- researcher insight about promising or risky routes;
+- systematic literature priors about which mechanisms are likely to matter;
+- prior failures and task-boundary judgments;
+- a reviewed starting point before autonomous downstream optimization begins.
+
+This turns human/literature insight from an informal prompt-writing practice into a controlled variable. The corresponding research question is whether such a prior improves early search directionality, reduces wasted attempts, or changes route-adoption behavior under limited budgets.
+
+### 2. Evidence-to-Policy Compilation
+
+EGAB maps heterogeneous inputs into a compact route policy. In paper terms, this is the methodological bridge between unstructured evidence synthesis and measurable downstream agent behavior:
 
 - local project context and benchmark constraints;
+- researcher and literature insight priors;
 - scholarly, documentation, GitHub, and local-artifact evidence;
 - human or proxy review actions;
 - route-family priorities, avoid lists, pivot rules, and claim boundaries.
 
 The policy is represented by `policy_ir.json`, not only by `agent_brief.md`.
 
-### 2. Machine-Checkable Policy IR
+### 3. Machine-Checkable Policy IR
 
 `policy_ir.json` is the primary audit object. It records:
 
@@ -45,9 +59,9 @@ The policy is represented by `policy_ir.json`, not only by `agent_brief.md`.
 - claim boundaries;
 - generated artifact pointers.
 
-This makes the intervention inspectable and testable instead of being hidden inside a free-form prompt.
+This makes the intervention inspectable and testable rather than hidden inside a free-form prompt.
 
-### 3. Verified Brief Generation
+### 4. Verified Brief Generation
 
 `agent_brief.md` is compiled from the reviewed decision surface and should remain consistent with `policy_ir.json`.
 
@@ -59,7 +73,7 @@ The verifier should catch:
 - missing or inconsistent generated artifact references;
 - strong-route claims when evidence is insufficient.
 
-### 4. Task-Adaptive Route Taxonomy
+### 5. Task-Adaptive Route Taxonomy
 
 EGAB must not hard-code one benchmark's route families into all tasks.
 
@@ -72,7 +86,7 @@ The route taxonomy should be chosen as follows:
 
 This distinguishes EGAB from a benchmark-specific prompt engineering trick.
 
-### 5. Review Boundary
+### 6. Review Boundary
 
 The reviewed memo is a quality-control surface before downstream execution.
 
@@ -86,7 +100,7 @@ The review boundary can support:
 
 When review is done by another model, call it **proxy review**. Do not call it independent human validation.
 
-### 6. Mechanism-Level Post-Run Audit
+### 7. Mechanism-Level Post-Run Audit
 
 Endpoint score is not the only evaluation surface.
 
@@ -111,16 +125,17 @@ This supports a process-control contribution even when endpoint improvements are
 | Autonomous scientist agents | run end-to-end research loops | EGAB is a pre-execution control layer that can attach to such agents |
 | ML-agent benchmarks | evaluate agent task performance | EGAB evaluates and audits how evidence-guided policy changes route behavior |
 | Prompt/context baselines | give the agent more prose context | EGAB provides verified policy IR, claim boundaries, and route auditability |
+| Warm-start / prior-aware optimization | improve sample efficiency with prior information | EGAB transfers the "better starting prior" question from formal BO/HPO to textual autonomous research-agent trajectories |
 
 ## Paper-Facing Claim Ladder
 
 ### Conservative Claim
 
-EGAB produces auditable evidence-to-policy artifacts for autonomous research agents and enables route-mechanism analysis under matched budgets.
+EGAB produces auditable insight-prior and evidence-to-policy artifacts for autonomous research agents and enables route-mechanism analysis under matched budgets.
 
 ### Medium Claim
 
-EGAB improves workflow quality, route discipline, and search-efficiency analysis relative to no-brief or free-text brief baselines.
+EGAB improves route discipline, auditability, and early search-efficiency indicators relative to no-brief or free-text brief baselines.
 
 ### Strong Claim
 

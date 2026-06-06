@@ -8,7 +8,7 @@ This records the first executable AISB T3 public-main proxy setup for EGAB/RCTS.
 |---|---|
 | Date | 2026-06-01 |
 | Benchmark package | `<local-workspace>/egab-external-benchmarks/NLPCC-2026-Task9-AISB-main` |
-| Proxy task | `T3 Scientific Discovery` as public-main proxy for B8 LifeSci Drug Discovery |
+| Proxy task | `T3 Scientific Discovery` as AISB/NLPCC public-main scientific-discovery proxy |
 | EGAB task root | `<local-workspace>/egab_runs/deepscientist_aisb_egab_20260601/t3-proxy-egab-task` |
 | Pilot run root | `<local-workspace>/egab_runs/deepscientist_aisb_egab_20260601/t3_proxy_pilot_seed1` |
 | Arms | `NO_BRIEF`, `FREE_TEXT_BRIEF`, `VERIFIED_POLICY_BRIEF` |

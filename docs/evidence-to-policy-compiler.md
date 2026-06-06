@@ -4,13 +4,16 @@
 
 Research agents often receive literature context as free text. Free text can be useful, but it is difficult to audit, hard to compare across ablation arms, and easy to over-interpret as endpoint evidence.
 
-EGAB reframes evidence-guided briefing as a compiler problem: convert task-grounded evidence into a structured policy that can be verified, isolated by arm, and measured through downstream agent behavior.
+EGAB reframes evidence-guided briefing as a compiler problem. The input is not only retrieved evidence, but also a researcher- or literature-derived hypothesis about which routes are promising, risky, or invalid. The output is a structured policy that can be verified, isolated by arm, and measured through downstream agent behavior.
+
+This formulation separates prior construction from downstream execution. It allows the same autonomous research agent to be evaluated under different starting-prior conditions while holding the task, budget, seeds, and evaluator fixed.
 
 ## Problem Definition
 
 Given:
 
 - task context `T`
+- researcher/literature insight prior `H`
 - retrieved evidence pool `E`
 - reviewed memo `M`
 - downstream budget and benchmark contract `B`
@@ -27,6 +30,8 @@ such that:
 - `A` exposes the policy in concise execution language.
 - `I` prevents control/treatment artifact contamination.
 - downstream process and endpoint metrics can be compared under matched seeds and equal budgets.
+
+The central intervention is `H`: a pre-run prior supplied by a researcher, a systematic literature synthesis, or both. EGAB does not assume that `H` is correct. It makes `H` explicit, reviewable, and testable as a factor that may change the trajectory of budgeted autonomous search.
 
 ## Compiler Inputs
 
@@ -112,13 +117,14 @@ EGAB uses isolated arm artifacts:
 ## Compilation Stages
 
 1. **Context grounding**: read task context, benchmark contract, and project constraints.
-2. **Evidence normalization**: map retained evidence into stable evidence IDs and task-linked summaries.
-3. **Route extraction**: extract candidate research routes from reviewed memo sections.
-4. **Evidence attachment**: link each route to supporting evidence IDs and known failure modes.
-5. **Policy construction**: emit route clusters, pivot rules, avoid list, claim boundaries, and abstention.
-6. **Brief rendering**: render a compact agent-facing execution brief from the policy.
-7. **Verification**: check schema, evidence references, route taxonomy, claim boundary, and artifact manifest invariants.
-8. **Arm isolation**: emit arm-specific mount artifacts and deterministic artifact hashes.
+2. **Insight-prior grounding**: record researcher hypotheses, literature-derived route priors, prior failures, and task-boundary judgments as reviewable pre-run inputs.
+3. **Evidence normalization**: map retained evidence into stable evidence IDs and task-linked summaries.
+4. **Route extraction**: extract candidate research routes from reviewed memo sections.
+5. **Evidence attachment**: link each route to supporting evidence IDs and known failure modes.
+6. **Policy construction**: emit route clusters, pivot rules, avoid list, claim boundaries, and abstention.
+7. **Brief rendering**: render a compact agent-facing execution brief from the policy.
+8. **Verification**: check schema, evidence references, route taxonomy, claim boundary, and artifact manifest invariants.
+9. **Arm isolation**: emit arm-specific mount artifacts and deterministic artifact hashes.
 
 ## Invariants
 
@@ -210,6 +216,6 @@ Secondary endpoint metrics:
 
 ## Paper-Facing Contribution Statement
 
-EGAB contributes an Evidence-to-Policy Compiler that turns reviewed evidence into verified execution policy for research agents. The compiler enables controlled ablations between no brief, free-text brief, and verified-policy brief conditions, while providing artifact isolation and valid-run curation to prevent contaminated endpoint comparisons.
+EGAB contributes an Evidence-to-Policy Compiler that turns reviewed insight and evidence into verified execution policy for research agents. The compiler enables controlled ablations between no brief, free-text brief, and verified-policy brief conditions, while providing artifact isolation and valid-run curation to prevent contaminated endpoint comparisons.
 
-This contribution should be evaluated primarily through behavior and auditability metrics, with endpoint metrics reported as downstream consequences.
+More precisely, EGAB operationalizes human/literature insight as an auditable starting prior for autonomous research search. The primary evidence should therefore include route adoption, invalid-proposal reduction, pivot behavior, artifact isolation, and claim-boundary compliance. Endpoint metrics should be reported as downstream consequences under matched experimental conditions.

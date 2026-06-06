@@ -1,24 +1,35 @@
 # 研智先导：面向科研智能体的证据先验注入系统
 
-## 1. 项目定位
+## 1. 研究定位
 
 本项目面向 AI Scientist、DeepScientist、AutoResearch 等自主科研智能体，研究如何在实验开始前，将研究者 insight、任务背景和文献证据转化为 agent 可读、可验证、可消融的研究先验。
 
-项目核心不是“让 agent 搜更多论文”，而是构建一个 **证据到策略的先验注入层**，帮助科研智能体在有限预算下更稳定地选择早期研究路线。
+与单纯增加检索材料或扩展 prompt 不同，本项目关注一个更具体的问题：人类研究者的洞见与文献先验能否作为受控的 pre-run prior，改变自主科研智能体在有限预算下的早期搜索轨迹。
 
-## 2. 项目简介
+## 2. 研究背景与问题定义
 
-现有科研智能体已经能够自动提出假设、修改代码、运行实验并根据结果迭代。但在真实科研任务中，智能体常常从弱结构化任务描述开始搜索，早期路线容易受随机性、无关信息或局部失败影响。
+近年来，科研智能体已能够自动提出假设、修改代码、运行实验，并根据结果进行迭代。尽管不同系统的实现形式不同，它们在操作层面具有共同结构：系统先从一个初始任务描述、初始假设或初始计划出发，再在优化过程中利用科学知识、执行反馈和已有实验结果更新下一步行动。
 
-人类研究者通常不会从空白状态开始实验，而会先形成研究判断：哪些方向值得优先尝试，哪些路线风险较高，哪些指标不能被误解，哪些已有结果不能作为 endpoint 证据。
+这一过程不必严格等同于贝叶斯优化，但可以被理解为一种预算受限的顺序搜索。对于此类过程，初始状态会显著影响早期探索效率。贝叶斯优化和 warm-start 优化中的相关研究也表明，当评估成本较高时，较好的初始先验通常有助于减少无效试验并提高样本效率。
 
-本项目提出 Evidence-Guided Agent Briefing（EGAB）：将任务上下文、检索证据和人工或代理审阅结果编译为 `agent_brief.md` 和 `policy_ir.json`，再以隔离的实验 arm 提供给下游科研智能体。
+然而，现有 AI Scientist 相关工作通常将任务描述、文献、记忆、反馈或人类目标嵌入完整智能体系统中，很少把“研究者 insight / 文献先验”本身作为一个独立、可审计、可消融的 pre-run 变量进行研究。
 
-## 3. 研究目的
+人类研究者通常不会从空白状态开始实验，而会先形成研究判断：哪些方向值得优先尝试，哪些路线风险较高，哪些指标不能被误解，哪些已有结果不能作为 endpoint 证据。本项目提出 Evidence-Guided Agent Briefing（EGAB），将这类 insight 与文献证据编译为 `agent_brief.md` 和 `policy_ir.json`，并通过隔离实验 arm 提供给下游科研智能体。
 
-本项目希望回答一个核心问题：
+## 2.1 相关工作定位
 
-> 在自主科研系统中，显式、可审计的人类/文献 insight 先验，能否提升智能体的搜索方向性、实验可控性和结果可复现性？
+| 方向 | 代表系统 | 已有能力 | 未充分解决的问题 | EGAB 的切入 |
+|---|---|---|---|---|
+| 自主科研智能体 | AI Scientist、DeepScientist、AutoResearch | 自动提出假设、运行实验、分析结果并迭代 | 人类 insight 和文献先验通常嵌入系统内部，未作为受控变量单独评测 | 研究 pre-run insight prior 是否改变下游搜索行为 |
+| 文献综述 / RAG | STORM、AutoSurvey、OpenScholar、PaperQA | 检索、引用、综述和问答 | 主要输出人类可读材料，不直接形成可验证的 agent 路线策略 | 将文献先验转化为 route policy 和 agent brief |
+| 执行反馈优化 | AlphaEvolve、DeepEvolve、代码优化 agent | 根据运行结果持续改进方案 | 关注优化过程中的反馈利用，较少研究优化开始前的先验质量 | 在执行前提供可审计的 warm-start prior |
+| 贝叶斯优化与 warm-start | prior-aware BO、meta-learned HPO | 证明先验和历史经验可提升样本效率 | 通常处理形式化参数空间，不处理文本化科研 insight、证据链和 agent artifact | 将“好起点”问题迁移到自主科研智能体流程 |
+
+## 3. 研究问题与目标
+
+本项目围绕以下核心研究问题展开：
+
+> RQ：在自主科研系统中，显式、可审计的人类/文献 insight 先验，能否提升智能体的搜索方向性、实验可控性和结果可复现性？
 
 围绕该问题，项目目标包括：
 
@@ -27,7 +38,7 @@
 - 建立 no-brief、free-text brief、verified-policy brief 的 matched-arm 消融协议。
 - 同时评估 endpoint 分数和过程指标，避免只用单一最终分数过度推断。
 
-## 4. 研究内容
+## 4. 方法概述
 
 ### 4.1 证据获取与任务理解
 
@@ -61,6 +72,8 @@
 ```text
 任务背景 / benchmark / 约束
         ↓
+研究者 insight + 文献路线先验
+        ↓
 学术文献 + GitHub + 官方文档 + 非论文资料检索
         ↓
 证据池与证据质量检查
@@ -78,25 +91,25 @@ endpoint metrics + process metrics + claim boundary
 
 该路线强调两点：第一，先验只负责初始化和约束搜索，不直接等同于答案；第二，所有 endpoint 结论必须来自 matched seeds、equal budget 和相同 evaluator。
 
-## 6. 创新点与项目特色
+## 6. 贡献与创新点
 
-### 6.1 从“文献检索”提升为“研究先验注入”
+### 6.1 受控的 Insight-Prior 注入
 
-传统检索系统主要回答“找到哪些资料”。本项目关注“如何把资料和研究者 insight 转成科研智能体能执行、能审计、能消融的搜索先验”。
+传统检索系统主要回答“找到哪些资料”。本项目进一步研究如何把研究者洞见和文献先验转化为科研智能体可执行、可审计、可消融的搜索先验，并将其作为实验变量与冷启动、检索-only 和自由文本 brief 条件进行比较。
 
 ### 6.2 Evidence-to-Policy Compiler
 
-项目把 memo-to-brief 过程形式化为编译问题。`policy_ir.json` 让路线、证据、风险和 claim boundary 具有机器可检查结构，减少普通 prompt 难以审计的问题。
+项目把 memo-to-brief 过程形式化为编译问题。`policy_ir.json` 让路线、证据、风险和 claim boundary 具有机器可检查结构，使先验注入不再隐藏在自由文本 prompt 中，而是成为可验证的中间表示。
 
 ### 6.3 面向科研智能体的实验协议
 
-项目不只生成文档，还提供 matched-arm 实验协议、artifact hash、valid-run curation、process metric 和 endpoint metric 分离评估。
+项目不只生成文档，还提供 matched-arm 实验协议、artifact hash、valid-run curation、process metric 和 endpoint metric 分离评估。该设计用于区分“更多文本”与“结构化先验”两类因素的影响。
 
 ### 6.4 支持人类参与但不依赖人力密集流程
 
 系统保留人工修改 memo 的接口。当没有独立人类 reviewer 时，可以使用 proxy reviewer，但在论文和汇报中明确区分 proxy review 与 human validation。
 
-## 7. 已有基础
+## 7. 工程与实验基础
 
 ### 7.1 工程基础
 
@@ -201,6 +214,6 @@ endpoint metrics + process metrics + claim boundary
 | 下游 agent 忽略 brief | 记录 read-order、brief read rate 和 route adoption |
 | 控制组污染 | 使用 arm isolation、artifact hash 和 valid-run curation |
 
-## 13. 汇报用一句话总结
+## 13. 论文式一句话总结
 
-本项目研究如何把人类研究 insight 和文献证据转化为科研智能体可执行、可审计、可消融的搜索先验，使自主科研系统不再从空白状态随机探索，而是在明确证据边界下更有方向地进行实验优化。
+本项目研究如何将人类研究 insight 与文献证据转化为科研智能体可执行、可审计、可消融的 pre-run prior，并评估该先验是否能在有限预算下改善自主科研系统的早期搜索方向性与过程可控性。

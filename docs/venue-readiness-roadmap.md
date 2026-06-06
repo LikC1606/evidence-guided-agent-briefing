@@ -4,21 +4,26 @@ This document turns the current advisor-style review into an executable roadmap 
 
 ## 1. Core Positioning
 
-EGAB should be positioned as an **evidence-to-policy compiler for autonomous research agents**.
+EGAB should be positioned as an **insight-prior and evidence-to-policy compiler for autonomous research agents**.
 
-The central claim is not that EGAB retrieves more papers or writes a better prompt. The central claim is:
+The paper should start from the following research gap: AI-scientist systems increasingly automate research loops, but their initial research prior is rarely isolated as an experimental factor. Existing systems may use literature, memory, feedback, or human goals, yet these signals are usually embedded inside a full agent architecture.
 
-> EGAB converts task context, retrieved evidence, and review actions into a machine-checkable route policy that can initialize, constrain, and audit downstream research-agent search.
+The central claim is therefore not that EGAB retrieves more papers or writes a better prompt. The central claim is:
 
-This positioning separates EGAB from survey-generation systems, paper summarizers, and ordinary long-context prompting.
+> EGAB converts task context, researcher insight, literature priors, retrieved evidence, and review actions into a machine-checkable route policy that can initialize, constrain, and audit downstream research-agent search.
+
+This positioning separates EGAB from survey-generation systems, paper summarizers, ordinary long-context prompting, and full AI-scientist systems. EGAB is not the autonomous scientist itself; it studies the missing pre-run channel that gives such a scientist a controlled starting prior.
 
 ## 2. Contribution Boundary
 
-The paper should emphasize three contributions:
+The paper should emphasize four contributions:
 
-1. **Evidence-to-policy compilation**: heterogeneous evidence and review actions are converted into `policy_ir.json`.
-2. **Verified agent briefing**: `agent_brief.md` is compiled from the reviewed memo and checked against the policy IR.
-3. **Mechanism-level route audit**: downstream behavior is evaluated through route adoption, invalid proposals, repeated failures, pivot latency, time-to-best, and endpoint metrics.
+1. **Controlled insight-prior interface**: researcher insight and systematic literature priors are isolated as a pre-run variable for autonomous research agents.
+2. **Evidence-to-policy compilation**: heterogeneous insight, evidence, and review actions are compiled into `policy_ir.json`.
+3. **Verified agent briefing**: `agent_brief.md` is derived from the reviewed memo and checked for consistency with the policy IR.
+4. **Mechanism-level route audit**: downstream behavior is evaluated through route adoption, invalid proposals, repeated failures, pivot latency, time-to-best, and endpoint metrics.
+
+The Bayesian-optimization analogy should be used as motivation rather than as an algorithmic claim. The defensible statement is: when sequential evaluations are expensive, a better starting prior can improve early sample efficiency; EGAB tests whether an analogous effect appears in textual autonomous research-agent trajectories.
 
 The paper should de-emphasize tool integration details such as MinerU, Docling, MCP servers, STORM, Beaver, or GeAR. These can appear as optional retrieval infrastructure, not as the main contribution.
 
@@ -79,6 +84,7 @@ Expected reviewer concerns and required responses:
 |---|---|
 | "This is just prompt engineering." | show verified `policy_ir.json`, schema checks, and policy/brief consistency verification |
 | "More text explains the gain." | include `FREE_TEXT_BRIEF` with comparable evidence content |
+| "This is just another AI Scientist." | state that EGAB fixes the downstream agent and studies the pre-run prior interface rather than replacing the full research loop |
 | "Endpoint gains are stochastic." | report matched seeds, AUC-over-rounds, time-to-best, and process metrics |
 | "Human-in-the-loop is overstated." | call model review `proxy review`; reserve human claim for real human edits/scores |
 | "Route taxonomy is benchmark-specific." | show dynamic route-family scoring or a second task family |

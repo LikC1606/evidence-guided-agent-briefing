@@ -26,7 +26,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | T1 | Related-work comparison | Establishes the missing controlled prior-ablation interface. | `docs/paper-ready-related-work.md` | Main related work | Keep short; avoid broad survey-style sprawl. |
 | T2 | Main three-arm nanoGPT summary | Headline matched experiment: means/medians for best@5, AUC-best@5, crash rate. | `docs/paper-draft.md` and routefix v3 summary artifact. | Main experiments | Use `val_bpb` lower-is-better labels. |
 | T3 | Main paired deltas | Reports paired deltas, bootstrap intervals, and wins. | `<local-workspace>/autoresearch/paper_experiments/egab_three_arm_pilot_20260530T034844Z/03_analysis/routefix_v3_six_seed_stats/bootstrap_paired_summary.csv` | Main experiments | Avoid strong significance language. |
-| T4 | DeepScientist AISB transfer summary | Reports B8 endpoint validation, B6 workflow validation, and B4 boundary validation. | Planned from `docs/experiment-redesign-protocol.md`. | Main experiments after runs complete | Label all scores as public-dev unless organizer hidden replay is available. |
+| T4 | DeepScientist task-family transfer summary | Reports Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection warm-start validation. | Planned from `docs/deepscientist-aisb-run-matrix.md`. | Main experiments after runs complete | Label all proxy scores as public-dev/proxy unless organizer hidden replay is available. |
 | T5 | Supporting evidence summary | Compresses 100-round nanoGPT, process-control, ProteinBinding, BinaryClassEval, and component ablation. | `docs/experiment-evidence-audit.md` | Appendix bridge | Label legacy, negative, and exploratory results explicitly. |
 | T6 | Valid-run curation protocol | Shows inclusion/exclusion rules and prevents contaminated-run concerns. | `docs/paper-draft.md` Section 4.3 | Appendix / methods | Keep as protocol, not result. |
 
@@ -40,7 +40,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | A4 | BinaryClassEval table | Negative/mixed evidence; strengthens claim discipline. |
 | A5 | Component ablation table | Exploratory evidence that task-relevant evidence matters; not decisive component attribution. |
 | A6 | Artifact manifest and valid-run audit | Reproducibility support for reviewer trust. |
-| A7 | DeepScientist AISB per-benchmark process table | Reports brief-read, evidence-use, evaluator-pass, submission-valid, and hidden-reference isolation for B4/B6/B8. |
+| A7 | DeepScientist task-family process table | Reports brief-read, evidence-use, evaluator-pass, submission-valid, and hidden-reference isolation for Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection. |
 
 ## Recommended Paper Figure Set
 
@@ -49,7 +49,7 @@ For an eight-page paper, use three or four main figures:
 1. F1 pipeline figure in Method.
 2. F2 trajectory figure in Experiments.
 3. F3 paired delta CI figure in Experiments or Appendix if space is tight.
-4. Optional compact B4/B6/B8 transfer panel if all three DeepScientist benchmark runs complete.
+4. Optional compact DeepScientist task-family transfer panel if all three paper-facing task-family runs complete.
 
 Keep F4 and appendix tables as backup for reviewer concerns about heterogeneity, failed tasks, and component attribution.
 

@@ -27,6 +27,8 @@ This ledger separates claims that are supported, planned, proxy-only, or unsuppo
 | Proxy/model-assisted memo review is independent human validation. | unsupported | Independent human reviewer edits or scores would be required. | Call it proxy review or model-assisted review unless independent humans are involved. |
 | Artifact contract reduces prompt-length, retrieval-only, and leakage confounds. | supported as design | `artifact-contract`, curation rules, diagnostic arms. | The protocol separates no-brief, free-text, verified-policy, search-only, and irrelevant-brief exposure. |
 | Censored and failed runs are retained for audit. | supported as protocol | Valid-run curation and target metrics outputs. | Excluded and censored runs are listed with explicit reasons instead of being deleted. |
+| GPU run count, launch order, and stop rules are predeclared before treatment aggregation. | supported as protocol | GPU run budget sheet and run manifests. | Run blocks and stop rules are fixed before treatment results are interpreted. |
+| Mixed or failed outcomes are interpreted with predeclared writing rules. | supported as protocol | Failure-result writing templates and claim ledger status. | Weak, mixed, proxy-only, unavailable, or contaminated results are reported as boundaries rather than hidden positives. |
 
 ## Required Evidence Before Upgrading Planned Claims
 

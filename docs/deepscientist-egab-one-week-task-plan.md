@@ -30,6 +30,8 @@ Reviewer defense、direct/proxy go/no-go、GPU launch order 和 post-run table f
 
 Frozen target 预注册以 [target-lock-pre-registration.md](target-lock-pre-registration.md) 为准；paper claim 能否写进正文以 [paper-claim-ledger.md](paper-claim-ledger.md) 为准。
 
+GPU 运行规模、优先级、stop rules 以 [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) 为准；坏结果、mixed endpoint、proxy-only、contamination 等写法以 [failure-result-writing-templates.md](failure-result-writing-templates.md) 为准。
+
 ## 实验协议
 
 本周不使用旧实验结果判断任务好坏。所有主结果按新的 warm-start 协议重跑。
@@ -111,3 +113,5 @@ Frozen target 预注册以 [target-lock-pre-registration.md](target-lock-pre-reg
 | 算力不足 | 保留 3 arms x 3 repeats；诊断臂只跑一个便宜任务 |
 | endpoint 无提升 | 保留结果，改成 sample-efficiency / process-control / auditability claim |
 | verified-policy 不如 free-text | 不硬 claim endpoint superiority，分析 route availability、policy brittleness 和适用范围 |
+
+具体降级时先查 [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) 的 minimal/preferred/fallback 运行块，再用 [failure-result-writing-templates.md](failure-result-writing-templates.md) 选择对应论文写法。

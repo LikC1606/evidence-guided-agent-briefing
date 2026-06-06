@@ -108,6 +108,8 @@ python egab.py verify <task_root>
 python egab.py brief-quality <task_root>
 ```
 
+After these checks pass, fill the launch block in [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) before scaling beyond smoke runs.
+
 ## Per-Task No-GPU Status
 
 | Task root | Status | Allowed next step |
@@ -135,3 +137,5 @@ A task is GPU-ready only if:
 ## Reviewer Boundary
 
 Prepared artifacts do not prove endpoint improvement. They prove that the experiment is ready to run under controlled artifact exposure. Endpoint, warm-start, and process claims require valid matched runs and the curation rules in [warm-start-table-templates.md](warm-start-table-templates.md).
+
+If a prepared task later produces weak, mixed, proxy-only, unavailable, or contaminated results, use [failure-result-writing-templates.md](failure-result-writing-templates.md) before drafting the paper paragraph.

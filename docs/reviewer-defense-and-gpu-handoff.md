@@ -16,6 +16,11 @@ This document protects that claim by fixing:
 
 It does not add experimental results.
 
+Two companion guardrails complete the handoff:
+
+- [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) fixes minimal/preferred/fallback run blocks, launch priority, and stop rules.
+- [failure-result-writing-templates.md](failure-result-writing-templates.md) fixes conservative paper wording for mixed, weak, censored, proxy-only, unavailable, or contaminated outcomes.
+
 ## Reviewer Defense Matrix
 
 | Reviewer concern | Design response | Required evidence or table | Paper wording rule |
@@ -46,6 +51,8 @@ Before the paper makes a primary matched claim, the following items should exist
 | Analysis interface | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) |
 | Frozen target pre-registration | [target-lock-pre-registration.md](target-lock-pre-registration.md) |
 | Claim status discipline | [paper-claim-ledger.md](paper-claim-ledger.md) |
+| GPU run budget and stop rules | [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) |
+| Mixed/failure result wording | [failure-result-writing-templates.md](failure-result-writing-templates.md) |
 | Per-run inclusion and exclusion decisions | Valid-run curation table from `egab curate` or equivalent |
 | Endpoint, target, and paired comparison outputs | `egab endpoint-metrics`, `egab target-metrics`, and `egab compare` outputs |
 | Mechanism/process outputs when traces exist | `egab process-metrics` outputs |
@@ -80,13 +87,15 @@ Do not launch a primary matched run until these checks pass:
 Use the same repeat IDs across arms. A conservative execution order is:
 
 1. Install or confirm task package identity.
-2. Generate or verify task artifact bundle.
-3. Run `NO_BRIEF` calibration repeats.
-4. Freeze `baseline@K`, metric direction, target threshold, budget, and endpoint table columns.
-5. Run `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF` on the same repeats.
-6. If compute allows, run `SEARCH_ONLY` and `IRRELEVANT_BRIEF` diagnostics.
-7. Curate all attempted runs before endpoint aggregation.
-8. Compute endpoint metrics, paired deltas, process metrics, and report package.
+2. Fill the launch block in [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) after smoke cost/time is known.
+3. Generate or verify task artifact bundle.
+4. Run `NO_BRIEF` calibration repeats.
+5. Freeze `baseline@K`, metric direction, target threshold, budget, and endpoint table columns.
+6. Run `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF` on the same repeats.
+7. If compute allows, run `SEARCH_ONLY` and `IRRELEVANT_BRIEF` diagnostics.
+8. Curate all attempted runs before endpoint aggregation.
+9. Compute endpoint metrics, paired deltas, process metrics, and report package.
+10. Use [failure-result-writing-templates.md](failure-result-writing-templates.md) before drafting weak or mixed result paragraphs.
 
 Do not choose the target after inspecting treatment results.
 
@@ -164,6 +173,7 @@ This work package is complete when:
 
 - this reviewer-defense matrix is linked from the paper draft and asset catalog;
 - the no-GPU plan's reviewer-defense deliverable points to this document;
+- the GPU run budget sheet and failure-result templates are linked from the no-GPU plan, asset catalog, and handoff;
 - the GPU launch checklist names direct/proxy/unavailable behavior for all three DeepScientist task families;
 - no new endpoint claims are introduced without runs;
 - documentation links and whitespace checks pass.

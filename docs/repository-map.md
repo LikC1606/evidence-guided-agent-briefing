@@ -7,6 +7,10 @@
 - `docs/contribution-upgrade.md`: paper-facing contribution framing and next high-impact experiment.
 - `docs/venue-readiness-roadmap.md`: venue-facing claim, experiment, metric, and go/no-go roadmap.
 - `docs/structure-vs-prose-theoretical-analysis.md`: pre-run causal viability and claim-boundary analysis for the three-arm structure-vs-prose experiment.
+- `docs/no-gpu-paper-completion-plan.md`: GPU-ready paper package checklist for claim, protocol, artifacts, analysis, and reviewer defense.
+- `docs/gpu-run-budget-sheet.md`: pre-run GPU/API budget tiers, task-family launch priority, run-unit fields, and stop rules.
+- `docs/failure-result-writing-templates.md`: conservative writing templates for mixed, censored, proxy-only, unavailable, or contaminated outcomes.
+- `docs/reviewer-defense-and-gpu-handoff.md`: reviewer objection matrix and GPU launch/analysis handoff.
 - `docs/quickstart.md`: one-page install-to-ablation collaborator workflow.
 - `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
 - `examples/minimal/`: synthetic runnable example for CLI, schema, audit, curation, and diagnosis checks.

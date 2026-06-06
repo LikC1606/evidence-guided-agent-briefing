@@ -32,6 +32,8 @@
 | No-GPU analysis dry run | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) | mock 输入、curation、endpoint metrics、matched comparison、report 输出接口固定 |
 | Reviewer defense and GPU handoff | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) | 审稿质疑矩阵、direct/proxy go/no-go、matched run 顺序和表格填充顺序固定 |
 | Paper claim ledger | [paper-claim-ledger.md](paper-claim-ledger.md) | supported、planned、proxy-only、unsupported claim 边界固定 |
+| GPU run budget sheet | [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) | minimal/preferred/fallback 运行预算、任务优先级、stop rules 和待填预算表固定 |
+| Failure-result writing templates | [failure-result-writing-templates.md](failure-result-writing-templates.md) | verified-policy 输给 free-text、target 未达成、proxy-only、contamination 等坏结果写法预先固定 |
 
 ## 论文主张边界
 
@@ -66,6 +68,17 @@
 | WP5 | EGAB artifact 预生成 | 为每个任务准备 task context、evidence cards、agent brief、policy IR 或 placeholder checklist | [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md)；每个任务一套 GPU-ready artifact manifest |
 | WP6 | 分析脚本接口和 no-GPU dry run | 用 mock run manifest 测试指标计算、caption、plot/table 输出接口 | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md)；`rounds_to_target` / `AUC_over_budget` 计算接口说明 |
 | WP7 | 审稿防守和 GPU handoff | 写 limitations、threats to validity、reviewer Q&A、GPU 执行清单 | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md)；GPU run checklist |
+
+## 高价值无 GPU 补强 TODO
+
+这些 TODO 不产生实验结论，但能显著降低 GPU 上机后的临场决策和审稿风险。
+
+| TODO | 文件 | 为什么有价值 | 完成标准 |
+|---|---|---|---|
+| GPU 运行预算表 | [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) | 明确 minimal / preferred / fallback 运行规模，避免看见早期结果后再挑 repeats 或任务 | 三个真实任务族都有 run block、优先级、stop rules 和待填预算列 |
+| 失败结果写作模板 | [failure-result-writing-templates.md](failure-result-writing-templates.md) | 预先规定坏结果也怎么写，避免被审稿人认为事后改口径 | mixed endpoint、target censored、proxy-only、artifact contamination、search-only 胜出等情形都有 safe wording |
+| Claim ledger 对照 | [paper-claim-ledger.md](paper-claim-ledger.md) | 每个结果句都能落到 supported / planned / proxy-only / unsupported | GPU 前不升级 planned claim |
+| Reviewer handoff 对照 | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) | 将预算、坏结果和 valid-run curation 连起来 | GPU operator 不需要现场决定 claim scope |
 
 ## WP1：论文故事线
 

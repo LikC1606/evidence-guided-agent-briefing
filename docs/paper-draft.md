@@ -155,7 +155,7 @@ This contract is central to the causal interpretation. If the free-text and stru
 ## 4. Evaluation Plan
 
 The evaluation treats prior quality as the manipulated variable. The downstream agent, benchmark task, budget, seed, and scoring metric should be held fixed wherever possible. The paper uses a two-level evaluation design. DeepScientist AISB-style tasks provide the external validation surface, while internal controlled tasks provide higher-replication mechanism evidence.
-The target-lock rules, warm-start summary table, mechanism table, paired-delta table, and valid-run curation template are maintained in [warm-start-table-templates.md](warm-start-table-templates.md).
+The target-lock rules, warm-start summary table, mechanism table, paired-delta table, and valid-run curation template are maintained in [warm-start-table-templates.md](warm-start-table-templates.md). The no-GPU analysis interface and mock dry-run path are maintained in [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md); dry-run outputs are interface checks, not experimental results.
 
 | Arm | Interpretation |
 |---|---|

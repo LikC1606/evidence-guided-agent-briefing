@@ -22,6 +22,8 @@ Warm-start target、主结果表、机制表和 valid-run curation 表以 [warm-
 
 GPU-ready task context、evidence registry、brief、policy IR、arm artifacts 和 artifact bundle manifest 以 [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) 为准。
 
+No-GPU mock analysis、curation、endpoint metrics 和 matched comparison 接口以 [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) 为准。
+
 ## 实验协议
 
 本周不使用旧实验结果判断任务好坏。所有主结果按新的 warm-start 协议重跑。

@@ -9,6 +9,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 - Task-identity guardrail: [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) is the source of truth for DeepScientist direct/proxy/unavailable labels and proxy caption wording.
 - Table guardrail: [warm-start-table-templates.md](warm-start-table-templates.md) is the source of truth for target-lock, warm-start summary, mechanism, paired-delta, and valid-run curation table shapes.
 - Artifact-bundle guardrail: [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) is the source of truth for pre-run task bundles, required files, manifest fields, and GPU handoff criteria.
+- Analysis guardrail: [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) is the source of truth for mock analysis inputs, existing CLI chain, and dry-run success criteria.
 - Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
 - Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest matched evidence; longer-horizon, cross-task, and component results are supporting or exploratory.
 - Supported claim: EGAB operationalizes human/literature insight as an auditable pre-run prior and can improve early search trajectory under matched budgets.

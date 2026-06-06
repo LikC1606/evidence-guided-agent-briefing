@@ -85,6 +85,8 @@ The current local asset status and smoke-fill rules are maintained in [deepscien
 | AI Text Detection | unavailable_without_direct_asset | | core after asset exists | 0 until asset | n/a | n/a | n/a | fill after asset install | no | blocked on direct/proxy asset |
 | AISB/NLPCC Scientific Discovery proxy | process proxy | `T3` | smoke/process only | 1-3 | fill after smoke | fill after smoke | fill after smoke | `<local-workspace>/egab_runs/deepscientist_egab_warmstart/aisb_t3_scientific_discovery_proxy/` | n/a | optional process smoke |
 
+For the current no-GPU proxy smoke path, use [t1-t3-proxy-smoke-protocol.md](t1-t3-proxy-smoke-protocol.md) before filling any proxy rows as complete.
+
 ## Paper Boundary
 
 This budget sheet can be cited as execution planning and pre-registration support. It cannot be cited as evidence that EGAB improves any task. Results become paper evidence only after matched execution, valid-run curation, and claim-ledger review.

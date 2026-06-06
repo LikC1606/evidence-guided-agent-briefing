@@ -44,6 +44,8 @@ Run these checks before any matched run block:
 
 Smoke runs should not inspect treatment outcomes to choose the target. Their purpose is setup, evaluator, artifact exposure, and rough cost/time estimation.
 
+The concrete proxy-smoke protocol for `T1` and `T3` is maintained in [t1-t3-proxy-smoke-protocol.md](t1-t3-proxy-smoke-protocol.md).
+
 ## Smoke Budget Fill Table
 
 Use this table while filling [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md).

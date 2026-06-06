@@ -305,6 +305,8 @@ The main reviewer risk is that EGAB could be dismissed as prompt engineering. Th
 
 The second reviewer risk is that human-in-the-loop is overstated. The current paper should avoid claiming independent human validation unless real independent human edits or scores are added. When GPT revises the memo, the paper should call it proxy review or model-assisted review. This does not invalidate the method; it simply narrows the claim to an auditable review bridge rather than a validated human-expert process.
 
+The full reviewer-defense matrix and GPU launch handoff are maintained in [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md). That document is a protocol guardrail rather than an experimental result.
+
 ## 7. Limitations
 
 ### 7.1 Endpoint gains are heterogeneous

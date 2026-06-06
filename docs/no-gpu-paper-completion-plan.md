@@ -20,13 +20,14 @@
 | DeepScientist task identity lock | `docs/deepscientist-aisb-preflight.md` / `docs/deepscientist-aisb-run-matrix.md` | 三个真实任务族均有 direct/proxy/unavailable 标签 |
 | No-GPU artifact package | 每个任务的 task context / evidence / brief / policy | `NO_BRIEF`、`FREE_TEXT_BRIEF`、`VERIFIED_POLICY_BRIEF` 的 artifact 暴露边界可审计 |
 | Paper table skeletons | `docs/paper-assets-catalog.md` 和论文草稿 | 所有结果表有列名、指标方向、caption 规则，等待填数 |
-| Reviewer defense memo | 本文件或论文 limitations | 能回答 prompt length、retrieval-only、proxy substitution、contamination、mixed endpoint 等质疑 |
+| Reviewer defense memo | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) | 能回答 prompt length、retrieval-only、proxy substitution、contamination、mixed endpoint 等质疑，并给出 GPU handoff 清单 |
 | Paper story lock | [paper-story-lock.md](paper-story-lock.md) | 1 页故事线、3-4 条 contribution、supported/unsupported claims 固定 |
 | Artifact isolation contract | [artifact-isolation-contract.md](artifact-isolation-contract.md) | arm mount matrix、pre-run checks、post-run audit、exclusion rules 固定 |
 | DeepScientist task mapping | [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) | direct/proxy/unavailable、proxy caption、table-label rules 固定 |
 | Warm-start table templates | [warm-start-table-templates.md](warm-start-table-templates.md) | target lock、main table、mechanism table、paired delta、valid-run curation 固定 |
 | GPU-ready artifact manifests | [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) | task context、evidence、brief、policy、arm artifacts、hashes、handoff criteria 固定 |
 | No-GPU analysis dry run | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) | mock 输入、curation、endpoint metrics、matched comparison、report 输出接口固定 |
+| Reviewer defense and GPU handoff | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) | 审稿质疑矩阵、direct/proxy go/no-go、matched run 顺序和表格填充顺序固定 |
 
 ## 论文主张边界
 
@@ -62,7 +63,7 @@
 | 2026-06-10 Day 4 | 实验协议和表格模板 | 固定 `NO_BRIEF` calibration、baseline@K、三臂 matched comparison 和 valid-run curation | [warm-start-table-templates.md](warm-start-table-templates.md)；experiment setup 小节；main result table skeleton |
 | 2026-06-11 Day 5 | EGAB artifact 预生成 | 为每个任务准备 task context、evidence cards、agent brief、policy IR 或 placeholder checklist | [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md)；每个任务一套 GPU-ready artifact manifest |
 | 2026-06-12 Day 6 | 分析脚本接口和 no-GPU dry run | 用 mock run manifest 测试指标计算、caption、plot/table 输出接口 | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md)；`rounds_to_target` / `AUC_over_budget` 计算接口说明 |
-| 2026-06-13 Day 7 | 审稿防守和 GPU handoff | 写 limitations、threats to validity、reviewer Q&A、GPU 执行清单 | reviewer defense memo；GPU run checklist |
+| 2026-06-13 Day 7 | 审稿防守和 GPU handoff | 写 limitations、threats to validity、reviewer Q&A、GPU 执行清单 | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md)；GPU run checklist |
 
 ## Day 1：论文故事线
 

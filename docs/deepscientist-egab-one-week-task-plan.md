@@ -24,6 +24,8 @@ GPU-ready task context、evidence registry、brief、policy IR、arm artifacts �
 
 No-GPU mock analysis、curation、endpoint metrics 和 matched comparison 接口以 [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) 为准。
 
+Reviewer defense、direct/proxy go/no-go、GPU launch order 和 post-run table filling 以 [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) 为准。
+
 ## 实验协议
 
 本周不使用旧实验结果判断任务好坏。所有主结果按新的 warm-start 协议重跑。

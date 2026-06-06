@@ -5,6 +5,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 ## Claim Boundary
 
 - Writing guardrail: [paper-story-lock.md](paper-story-lock.md) is the source of truth for the paper thesis, contribution boundary, unsupported claims, and DeepScientist direct/proxy wording.
+- Isolation guardrail: [artifact-isolation-contract.md](artifact-isolation-contract.md) is the source of truth for arm mounts, read-order expectations, pre-run checks, post-run audits, and exclusion rules.
 - Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
 - Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest matched evidence; longer-horizon, cross-task, and component results are supporting or exploratory.
 - Supported claim: EGAB operationalizes human/literature insight as an auditable pre-run prior and can improve early search trajectory under matched budgets.

@@ -140,6 +140,7 @@ The verifier checks that required fields exist, evidence IDs are referenced corr
 ### 3.6 Ablation artifact contract
 
 EGAB's evaluation relies on arm-specific artifact isolation. Each arm must expose only the artifacts allowed by its contract.
+The executable contract is maintained in [artifact-isolation-contract.md](artifact-isolation-contract.md) and is treated as the source of truth for mount rules, read-order expectations, pre-run checks, post-run audits, and exclusion rules.
 
 | Arm | Mounted artifacts | Purpose | Required invariant |
 |---|---|---|---|

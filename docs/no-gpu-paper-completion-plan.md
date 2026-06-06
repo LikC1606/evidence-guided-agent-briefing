@@ -21,7 +21,8 @@
 | No-GPU artifact package | 每个任务的 task context / evidence / brief / policy | `NO_BRIEF`、`FREE_TEXT_BRIEF`、`VERIFIED_POLICY_BRIEF` 的 artifact 暴露边界可审计 |
 | Paper table skeletons | `docs/paper-assets-catalog.md` 和论文草稿 | 所有结果表有列名、指标方向、caption 规则，等待填数 |
 | Reviewer defense memo | 本文件或论文 limitations | 能回答 prompt length、retrieval-only、proxy substitution、contamination、mixed endpoint 等质疑 |
-| Paper story lock | `docs/paper-story-lock.md` | 1 页故事线、3-4 条 contribution、supported/unsupported claims 固定 |
+| Paper story lock | [paper-story-lock.md](paper-story-lock.md) | 1 页故事线、3-4 条 contribution、supported/unsupported claims 固定 |
+| Artifact isolation contract | [artifact-isolation-contract.md](artifact-isolation-contract.md) | arm mount matrix、pre-run checks、post-run audit、exclusion rules 固定 |
 
 ## 论文主张边界
 
@@ -51,8 +52,8 @@
 
 | 日期 | 重点 | 具体任务 | 当日交付物 |
 |---|---|---|---|
-| 2026-06-07 Day 1 | 论文故事线锁定 | 重写 abstract/introduction/contribution 的 claim 边界；统一 warm-start 叙事 | `docs/paper-story-lock.md`；3-4 条 contribution；unsupported claims 清单 |
-| 2026-06-08 Day 2 | Method 完善 | 固定 EGAB 输入输出、artifact contract、三臂暴露规则、contamination 防线 | Method 小节草稿；artifact isolation 表 |
+| 2026-06-07 Day 1 | 论文故事线锁定 | 重写 abstract/introduction/contribution 的 claim 边界；统一 warm-start 叙事 | [paper-story-lock.md](paper-story-lock.md)；3-4 条 contribution；unsupported claims 清单 |
+| 2026-06-08 Day 2 | Method 完善 | 固定 EGAB 输入输出、artifact contract、三臂暴露规则、contamination 防线 | [artifact-isolation-contract.md](artifact-isolation-contract.md)；Method 小节草稿；artifact isolation 表 |
 | 2026-06-09 Day 3 | DeepScientist 任务映射 | 逐项确认 Agent Failure Attribution、LLM Inference Acceleration、AI Text Detection 的 direct/proxy 状态 | task-family mapping 表；proxy caption 文案 |
 | 2026-06-10 Day 4 | 实验协议和表格模板 | 固定 `NO_BRIEF` calibration、baseline@K、三臂 matched comparison 和 valid-run curation | experiment setup 小节；main result table skeleton |
 | 2026-06-11 Day 5 | EGAB artifact 预生成 | 为每个任务准备 task context、evidence cards、agent brief、policy IR 或 placeholder checklist | 每个任务一套 GPU-ready artifact manifest |

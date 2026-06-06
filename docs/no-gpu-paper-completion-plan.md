@@ -32,6 +32,7 @@
 | No-GPU analysis dry run | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) | mock 输入、curation、endpoint metrics、matched comparison、report 输出接口固定 |
 | Reviewer defense and GPU handoff | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) | 审稿质疑矩阵、direct/proxy go/no-go、matched run 顺序和表格填充顺序固定 |
 | Paper claim ledger | [paper-claim-ledger.md](paper-claim-ledger.md) | supported、planned、proxy-only、unsupported claim 边界固定 |
+| No-GPU substantive progress package | [no-gpu-substantive-progress-package.md](no-gpu-substantive-progress-package.md) | 组会可展示的 tangible progress、proxy smoke、quality rubric 和 blocker 表固定 |
 | DeepScientist asset smoke plan | [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md) | 当前 local direct/proxy/unavailable 状态、smoke 顺序、预算填表动作固定 |
 | GPU run budget sheet | [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) | minimal/preferred/fallback 运行预算、任务优先级、stop rules 和待填预算表固定 |
 | Failure-result writing templates | [failure-result-writing-templates.md](failure-result-writing-templates.md) | verified-policy 输给 free-text、target 未达成、proxy-only、contamination 等坏结果写法预先固定 |

@@ -8,6 +8,7 @@
 - `docs/venue-readiness-roadmap.md`: venue-facing claim, experiment, metric, and go/no-go roadmap.
 - `docs/structure-vs-prose-theoretical-analysis.md`: pre-run causal viability and claim-boundary analysis for the three-arm structure-vs-prose experiment.
 - `docs/no-gpu-paper-completion-plan.md`: GPU-ready paper package checklist for claim, protocol, artifacts, analysis, and reviewer defense.
+- `docs/no-gpu-substantive-progress-package.md`: advisor-facing no-GPU progress packet with concrete outputs, next proxy-smoke work, and claim boundaries.
 - `docs/deepscientist-asset-status-and-smoke-plan.md`: local DeepScientist direct/proxy/unavailable asset status and smoke-run fill plan.
 - `docs/gpu-run-budget-sheet.md`: pre-run GPU/API budget tiers, task-family launch priority, run-unit fields, and stop rules.
 - `docs/failure-result-writing-templates.md`: conservative writing templates for mixed, censored, proxy-only, unavailable, or contaminated outcomes.

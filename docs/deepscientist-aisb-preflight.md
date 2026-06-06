@@ -4,6 +4,8 @@ This note records the runnable benchmark state for the EGAB/RCTS DeepScientist v
 
 Paper-facing task names are **Agent Failure Attribution**, **LLM Inference Acceleration**, and **AI Text Detection**. Labels such as `B4`, `B6`, `B8`, `T1`, and `T3` are local catalog, BenchStore, or AISB/NLPCC track identifiers; they must not be used as the main DeepScientist paper-task names.
 
+The paper-facing direct/proxy/unavailable mapping is locked in [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md).
+
 ## 1. Local package inspected
 
 | Field | Value |

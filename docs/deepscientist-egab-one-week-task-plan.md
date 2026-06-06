@@ -16,6 +16,8 @@ DeepScientist 论文主线不再写成 `B4/B6/B8`。论文叙事中使用三个�
 
 如果暂时没有 GPU，本周按 [no-gpu-paper-completion-plan.md](no-gpu-paper-completion-plan.md) 推进论文、artifact、protocol、table skeleton 和 reviewer defense，等 GPU 可用后再执行本计划中的 matched runs。
 
+DeepScientist direct/proxy/unavailable 状态和 caption 文案以 [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md) 为准。
+
 ## 实验协议
 
 本周不使用旧实验结果判断任务好坏。所有主结果按新的 warm-start 协议重跑。

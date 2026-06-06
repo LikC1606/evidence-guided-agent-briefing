@@ -199,6 +199,7 @@ The final experiment design uses DeepScientist as the external validation anchor
 ### 5.1 DeepScientist AISB external validation
 
 The main external evaluation contains the three DeepScientist paper task families. The core comparison uses the same three arms in each task family: `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`. The downstream DeepScientist-style system, task package or explicitly labeled proxy package, evaluator, model/backend, budget, and workspace initialization protocol are held fixed within each matched repeat.
+The direct/proxy/unavailable task-family mapping is locked in [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md); paper tables should separate `task_family`, `asset_label`, and `proxy_track`.
 
 | Benchmark | Paper role | Primary metric | Repeats | Expected interpretation |
 |---|---|---|---:|---|

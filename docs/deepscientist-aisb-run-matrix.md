@@ -10,6 +10,8 @@ Paper-facing task names are:
 
 Local labels such as `B4`, `B6`, `B8`, `T1`, and `T3` are catalog, BenchStore, or AISB/NLPCC track identifiers. They are allowed in run manifests as `asset_id` or `proxy_track`, but they must not be used as the main benchmark names in paper tables.
 
+The current direct/proxy/unavailable mapping and caption wording are maintained in [deepscientist-task-family-mapping.md](deepscientist-task-family-mapping.md).
+
 ## 1. Scope
 
 | Task family | Paper role | Primary warm-start metric | Repeats | Arms | Primary use |

@@ -70,3 +70,5 @@ Do not use a table whose first column is `B4`, `B6`, `B8`, `T1`, or `T3` when th
 ## Link To Existing Evidence
 
 The detailed preflight is in [deepscientist-aisb-preflight.md](deepscientist-aisb-preflight.md). The executable run matrix is in [deepscientist-aisb-run-matrix.md](deepscientist-aisb-run-matrix.md).
+
+The current local asset status and smoke-fill order are in [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md).

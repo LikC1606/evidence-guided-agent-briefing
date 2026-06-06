@@ -13,6 +13,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 - Analysis guardrail: [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) is the source of truth for mock analysis inputs, existing CLI chain, and dry-run success criteria.
 - Reviewer-defense guardrail: [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) is the source of truth for reviewer objections, go/no-go rules, matched GPU launch order, and post-run table filling.
 - Claim ledger: [paper-claim-ledger.md](paper-claim-ledger.md) is the source of truth for supported, planned, proxy-only, and unsupported claims.
+- Asset-smoke guardrail: [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md) is the source of truth for current local direct/proxy/unavailable task status and smoke-fill actions.
 - GPU budget guardrail: [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) is the source of truth for minimal/preferred/fallback run blocks, launch priority, and stop rules.
 - Failure-writing guardrail: [failure-result-writing-templates.md](failure-result-writing-templates.md) is the source of truth for conservative wording when results are weak, mixed, censored, proxy-only, contaminated, or unavailable.
 - Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
@@ -52,8 +53,9 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | A5 | Component ablation table | Exploratory evidence that task-relevant evidence matters; not decisive component attribution. |
 | A6 | Artifact manifest and valid-run audit | Reproducibility support for reviewer trust; use [gpu-ready-artifact-manifests.md](gpu-ready-artifact-manifests.md) for bundle fields. |
 | A7 | DeepScientist task-family process table | Reports brief-read, evidence-use, evaluator-pass, submission-valid, and hidden-reference isolation for Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection. |
-| A8 | GPU run budget sheet | Pre-run execution plan for minimal/preferred/fallback GPU packages; use [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) as planning support, not result evidence. |
-| A9 | Failure-result writing templates | Appendix guardrail for mixed or weak results; use [failure-result-writing-templates.md](failure-result-writing-templates.md) to keep wording conservative. |
+| A8 | DeepScientist asset status and smoke plan | Current local direct/proxy/unavailable task status and pre-run smoke checklist; use [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md) as planning support, not result evidence. |
+| A9 | GPU run budget sheet | Pre-run execution plan for minimal/preferred/fallback GPU packages; use [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) as planning support, not result evidence. |
+| A10 | Failure-result writing templates | Appendix guardrail for mixed or weak results; use [failure-result-writing-templates.md](failure-result-writing-templates.md) to keep wording conservative. |
 
 ## Recommended Paper Figure Set
 

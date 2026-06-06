@@ -50,6 +50,8 @@ Before launching a task family, fill one row per task:
 | P0 | AI Text Detection | Direct or explicitly justified detector-design proxy required. | 3 arms x 3 repeats after smoke | 3 arms x 5 repeats | AUROC/AUC, rounds-to-target, valid detector submission | Dataset split mismatch, invalid detector, metric direction ambiguity. | Freeze public-dev/proxy/hidden-replay wording before reporting. |
 | P1 | AISB/NLPCC Scientific Discovery proxy | Process proxy only; not a DeepScientist paper task family. | 3 arms x 1-3 repeats for smoke/process checks | Add diagnostics only if cheap | artifact isolation, brief-read, policy-read, route adoption | Proxy substitution confusion. | Use for mechanism checks, never as a renamed task-family row. |
 
+The current local asset status and smoke-fill rules are maintained in [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md).
+
 ## Launch Order
 
 1. Confirm direct/proxy/unavailable status for all three paper-facing task families.
@@ -78,10 +80,10 @@ Before launching a task family, fill one row per task:
 
 | Task family | Asset label | Proxy track | Arms | Repeats | Max rounds | Est. GPU h/run | Est. API cost/run | Run root | Target frozen? | Launch status |
 |---|---|---|---|---:|---:|---:|---:|---|---|---|
-| Agent Failure Attribution | direct/proxy/unavailable | | core + optional diagnostics | 3-5 | | | | | no | planned |
-| LLM Inference Acceleration | direct/proxy/unavailable | | core | 3-5 | | | | | no | planned |
-| AI Text Detection | direct/proxy/unavailable | | core | 3-5 | | | | | no | planned |
-| AISB/NLPCC Scientific Discovery proxy | process proxy | `T3` | smoke/process only | 1-3 | | | | | n/a | optional |
+| Agent Failure Attribution | public-main proxy until direct package exists | `T1` | core + optional diagnostics | 3-5 | fill after smoke | fill after smoke | fill after smoke | `<local-workspace>/egab_runs/deepscientist_egab_warmstart/agent_failure_attribution/` | no | proxy smoke eligible; direct blocked |
+| LLM Inference Acceleration | unavailable_without_direct_asset | | core after asset exists | 0 until asset | n/a | n/a | n/a | fill after asset install | no | blocked on direct/proxy asset |
+| AI Text Detection | unavailable_without_direct_asset | | core after asset exists | 0 until asset | n/a | n/a | n/a | fill after asset install | no | blocked on direct/proxy asset |
+| AISB/NLPCC Scientific Discovery proxy | process proxy | `T3` | smoke/process only | 1-3 | fill after smoke | fill after smoke | fill after smoke | `<local-workspace>/egab_runs/deepscientist_egab_warmstart/aisb_t3_scientific_discovery_proxy/` | n/a | optional process smoke |
 
 ## Paper Boundary
 

@@ -30,6 +30,8 @@ Reviewer defense、direct/proxy go/no-go、GPU launch order 和 post-run table f
 
 Frozen target 预注册以 [target-lock-pre-registration.md](target-lock-pre-registration.md) 为准；paper claim 能否写进正文以 [paper-claim-ledger.md](paper-claim-ledger.md) 为准。
 
+当前本地资产状态和 smoke-run 填表动作以 [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md) 为准。
+
 GPU 运行规模、优先级、stop rules 以 [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) 为准；坏结果、mixed endpoint、proxy-only、contamination 等写法以 [failure-result-writing-templates.md](failure-result-writing-templates.md) 为准。
 
 ## 实验协议

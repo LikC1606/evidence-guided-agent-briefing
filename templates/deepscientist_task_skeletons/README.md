@@ -21,3 +21,4 @@ Paper-facing task-family names must remain:
 
 `T1`, `T3`, `B4`, `B6`, and `B8` may appear only as proxy, asset, or catalog labels.
 
+Current local asset status and smoke-fill rules are maintained in `docs/deepscientist-asset-status-and-smoke-plan.md`.

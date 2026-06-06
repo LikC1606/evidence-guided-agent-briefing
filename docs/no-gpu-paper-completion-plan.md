@@ -32,6 +32,7 @@
 | No-GPU analysis dry run | [no-gpu-analysis-dry-run.md](no-gpu-analysis-dry-run.md) | mock 输入、curation、endpoint metrics、matched comparison、report 输出接口固定 |
 | Reviewer defense and GPU handoff | [reviewer-defense-and-gpu-handoff.md](reviewer-defense-and-gpu-handoff.md) | 审稿质疑矩阵、direct/proxy go/no-go、matched run 顺序和表格填充顺序固定 |
 | Paper claim ledger | [paper-claim-ledger.md](paper-claim-ledger.md) | supported、planned、proxy-only、unsupported claim 边界固定 |
+| DeepScientist asset smoke plan | [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md) | 当前 local direct/proxy/unavailable 状态、smoke 顺序、预算填表动作固定 |
 | GPU run budget sheet | [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) | minimal/preferred/fallback 运行预算、任务优先级、stop rules 和待填预算表固定 |
 | Failure-result writing templates | [failure-result-writing-templates.md](failure-result-writing-templates.md) | verified-policy 输给 free-text、target 未达成、proxy-only、contamination 等坏结果写法预先固定 |
 
@@ -75,6 +76,7 @@
 
 | TODO | 文件 | 为什么有价值 | 完成标准 |
 |---|---|---|---|
+| DeepScientist 资产状态和 smoke 计划 | [deepscientist-asset-status-and-smoke-plan.md](deepscientist-asset-status-and-smoke-plan.md) | 先确认哪些任务能 direct 跑、哪些只能 proxy、哪些必须留空，避免临时改名 | 三个真实任务族和 T3 proxy 都有 local status、smoke surface、launch status |
 | GPU 运行预算表 | [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) | 明确 minimal / preferred / fallback 运行规模，避免看见早期结果后再挑 repeats 或任务 | 三个真实任务族都有 run block、优先级、stop rules 和待填预算列 |
 | 失败结果写作模板 | [failure-result-writing-templates.md](failure-result-writing-templates.md) | 预先规定坏结果也怎么写，避免被审稿人认为事后改口径 | mixed endpoint、target censored、proxy-only、artifact contamination、search-only 胜出等情形都有 safe wording |
 | Claim ledger 对照 | [paper-claim-ledger.md](paper-claim-ledger.md) | 每个结果句都能落到 supported / planned / proxy-only / unsupported | GPU 前不升级 planned claim |

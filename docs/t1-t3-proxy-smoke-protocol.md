@@ -44,6 +44,8 @@ tmp/no_gpu_proxy_smoke/
 | `T3` | `FREE_TEXT_BRIEF` | pending | pending | pending | pending | process proxy |
 | `T3` | `VERIFIED_POLICY_BRIEF` | pending | pending | pending | pending | process proxy |
 
+Rows in this table are readiness and compliance evidence until an actual downstream proxy run writes evaluator outputs and valid-run curation.
+
 ## Stop Rules
 
 - Stop if any `NO_BRIEF` arm can see EGAB artifacts.

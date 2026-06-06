@@ -29,3 +29,16 @@ EGAB has moved from an informal prior idea to a controlled, artifact-isolated wa
 ## Group-Meeting Boundary
 
 The current package supports a stronger experimental design, not a new GPU endpoint claim. Direct DeepScientist results still require the corresponding Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection assets.
+
+## Verification Evidence
+
+| Check | Status | Scope |
+|---|---|---|
+| Documentation links | passed | All committed Markdown links. |
+| Repository manifest | passed | Required repo entrypoints and docs. |
+| Release safety | passed | Secret/path safety scanner. |
+| Related pytest subset | passed | Doc links, repository manifest, release safety tests. |
+| T1 proxy skeleton artifact contract | passed | `agent_failure_attribution` skeleton exposure boundary. |
+| T3 process proxy skeleton artifact contract | passed | `aisb_t3_scientific_discovery_proxy` skeleton exposure boundary. |
+
+These checks are no-GPU readiness evidence. They are not endpoint results.

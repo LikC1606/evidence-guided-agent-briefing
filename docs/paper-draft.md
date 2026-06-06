@@ -45,7 +45,7 @@ This paper makes four contributions.
 1. We identify pre-run insight priors as an under-studied experimental variable in AI-scientist search.
 2. We propose EGAB, an evidence-to-policy compiler that transforms reviewed human/literature insight into auditable briefing artifacts.
 3. We define an artifact-isolated ablation protocol that distinguishes no prior, retrieval-only context, prose briefing, structured policy briefing, and irrelevant context.
-4. We provide mechanism and endpoint evidence that verified briefing can improve early search efficiency and auditability on selected tasks, while documenting negative and heterogeneous cases.
+4. We define a warm-start evaluation package with mechanism metrics, endpoint metrics, valid-run curation, and direct/proxy claim boundaries; empirical endpoint claims are reported only where matched evidence supports them.
 
 Our claim is deliberately bounded. EGAB is not a full AI scientist and does not assert universal endpoint improvement. It contributes a way to study, audit, and compare the priors that initialize autonomous scientific search.
 

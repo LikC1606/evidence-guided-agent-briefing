@@ -37,14 +37,16 @@ tmp/no_gpu_proxy_smoke/
 
 | Proxy | Arm | Artifact contract | Setup smoke | Evaluator smoke | Valid submission | Claim scope |
 |---|---|---|---|---|---|---|
-| `T1` | `NO_BRIEF` | pending | pending | pending | pending | public-main proxy |
-| `T1` | `FREE_TEXT_BRIEF` | pending | pending | pending | pending | public-main proxy |
-| `T1` | `VERIFIED_POLICY_BRIEF` | pending | pending | pending | pending | public-main proxy |
-| `T3` | `NO_BRIEF` | pending | pending | pending | pending | process proxy |
-| `T3` | `FREE_TEXT_BRIEF` | pending | pending | pending | pending | process proxy |
-| `T3` | `VERIFIED_POLICY_BRIEF` | pending | pending | pending | pending | process proxy |
+| `T1` | `NO_BRIEF` | passed on skeleton | pending | pending | pending | public-main proxy |
+| `T1` | `FREE_TEXT_BRIEF` | passed on skeleton | pending | pending | pending | public-main proxy |
+| `T1` | `VERIFIED_POLICY_BRIEF` | passed on skeleton | pending | pending | pending | public-main proxy |
+| `T3` | `NO_BRIEF` | passed on skeleton | pending | pending | pending | process proxy |
+| `T3` | `FREE_TEXT_BRIEF` | passed on skeleton | pending | pending | pending | process proxy |
+| `T3` | `VERIFIED_POLICY_BRIEF` | passed on skeleton | pending | pending | pending | process proxy |
 
 Rows in this table are readiness and compliance evidence until an actual downstream proxy run writes evaluator outputs and valid-run curation.
+
+Current readiness interpretation is recorded in [no-gpu-proxy-readiness-report.md](no-gpu-proxy-readiness-report.md).
 
 ## Stop Rules
 

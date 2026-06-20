@@ -37,6 +37,84 @@ def primary_comparison() -> dict:
     }
 
 
+def evidence_mechanism_card(evidence_id: str) -> dict:
+    return {
+        "contract_version": "egab.evidence_mechanism_card.v1",
+        "evidence_id": evidence_id,
+        "evidence_type": "support",
+        "source": "arxiv",
+        "title": "route evidence",
+        "source_kind": "scholarly",
+        "route_families": ["attention_kv"],
+        "mechanisms": ["model_structure_or_head"],
+        "mechanism_evidence": [
+            {
+                "mechanism": "model_structure_or_head",
+                "support_level": "explicit_route_family_spec",
+                "evidence": ["attention head geometry changes model structure"],
+            }
+        ],
+        "applicability_conditions": ["Metric, budget, and edit surface match the task contract."],
+        "metric_hypothesis": "Test whether model_structure_or_head changes the declared metric under the task contract.",
+        "edit_surface_hint": "model code",
+        "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+        "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+    }
+
+
+def route_evidence_mechanism_binding(evidence_id: str) -> dict:
+    return {
+        "contract_version": "egab.route_evidence_mechanism_binding.v1",
+        "route_id": "attention_kv_0",
+        "rank": 1,
+        "family": "attention_kv",
+        "label": "Attention / KV sharing",
+        "supporting_evidence_ids": [evidence_id],
+        "route_mechanisms": ["model_structure_or_head"],
+        "linked_mechanisms": ["model_structure_or_head"],
+        "evidence_links": [
+            {
+                "evidence_id": evidence_id,
+                "status": "linked",
+                "mechanisms": ["model_structure_or_head"],
+                "matched_route_mechanisms": ["model_structure_or_head"],
+                "metric_hypothesis": "Test whether model_structure_or_head changes the declared metric under the task contract.",
+                "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+            }
+        ],
+        "status": "ok",
+        "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+    }
+
+
+def route_execution_contract(mode: str = "artifact_backed_experiment") -> dict:
+    artifacts = {
+        "model_backed_reasoning": ["model_config.json", "raw_model_outputs.jsonl", "parse_report.json"],
+        "artifact_backed_experiment": ["implementation_trace.md", "validation_report.json", "result_summary.json"],
+    }.get(mode, ["implementation_trace.md", "validation_report.json"])
+    shortcuts = [
+        "Do not claim the preferred route was executed unless the required artifacts exist.",
+        "Do not change evaluator, data, metric parser, budget, or hidden-reference access rules.",
+    ]
+    if mode == "model_backed_reasoning":
+        shortcuts.insert(0, "Do not replace required model-backed reasoning with deterministic keyword or regex rules without a downgrade record.")
+    return {
+        "contract_version": "egab.route_execution_contract.v1",
+        "required_execution_mode": mode,
+        "required_artifacts": artifacts,
+        "downgrade_policy": {
+            "allowed_without_review": False,
+            "requires_new_route_label": True,
+            "required_record_fields": [
+                "original_required_execution_mode",
+                "proxy_execution_mode",
+                "downgrade_reason",
+            ],
+        },
+        "forbidden_shortcuts": shortcuts,
+    }
+
+
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -52,7 +130,24 @@ def write_valid_bundle(root: Path) -> None:
             "contract_version": "egab.policy_ir.v1",
             "task": "Improve benchmark under equal budget.",
             "evidence_cards": [{"evidence_id": "E1", "title": "route evidence"}],
-            "route_clusters": [{"family": "attention_kv", "supporting_evidence_ids": ["E1"], "score": 0.9}],
+            "evidence_mechanism_cards": [evidence_mechanism_card("E1")],
+            "route_evidence_mechanism_bindings": [route_evidence_mechanism_binding("E1")],
+            "route_clusters": [
+                {
+                    "family": "attention_kv",
+                    "supporting_evidence_ids": ["E1"],
+                    "mechanisms": ["model_structure_or_head"],
+                    "mechanism_evidence": [
+                        {
+                            "mechanism": "model_structure_or_head",
+                            "support_level": "explicit_route_family_spec",
+                            "evidence": ["attention head geometry changes model structure"],
+                        }
+                    ],
+                    "execution_contract": route_execution_contract(),
+                    "score": 0.9,
+                }
+            ],
             "review_actions": {},
             "route_taxonomy": {
                 "mode": "lm_static_pack",
@@ -208,6 +303,215 @@ def test_validate_egab_contracts_rejects_policy_ir_without_route_taxonomy() -> N
         assert completed.returncode == 1
         assert result["status"] == "failed"
         assert any("route_taxonomy" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_policy_ir_without_transferable_mechanism() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["route_clusters"][0]["mechanisms"] = ["task_specific_mechanism"]
+        policy["route_clusters"][0]["mechanism_evidence"] = [
+            {
+                "mechanism": "task_specific_mechanism",
+                "support_level": "keyword_overlap",
+                "evidence": ["route words overlap task words"],
+            }
+        ]
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("transferable mechanism" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_legacy_route_cluster_without_mechanisms() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        del policy["route_clusters"][0]["mechanisms"]
+        del policy["route_clusters"][0]["mechanism_evidence"]
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("missing mechanisms" in error for error in result["errors"])
+        assert any("missing mechanism_evidence" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_route_without_execution_contract() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        del policy["route_clusters"][0]["execution_contract"]
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("missing execution_contract" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_model_route_without_raw_artifact_guard() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["route_clusters"][0]["mechanisms"] = ["prompt_reasoning_strategy"]
+        policy["route_clusters"][0]["mechanism_evidence"] = [
+            {
+                "mechanism": "prompt_reasoning_strategy",
+                "support_level": "explicit_route_family_spec",
+                "evidence": ["prompted reasoning changes route behavior"],
+            }
+        ]
+        policy["route_clusters"][0]["execution_contract"] = route_execution_contract("model_backed_reasoning")
+        policy["route_clusters"][0]["execution_contract"]["required_artifacts"] = ["predictions.jsonl"]
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("model_backed_reasoning must require raw model/config/parse artifacts" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_incomplete_metric_priority_policy() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["diagnostic_prior"] = {
+            "contract_version": "egab.diagnostic_prior.v1",
+            "metric_priority_policy": {
+                "contract_version": "egab.metric_priority_policy.v1",
+                "primary_metric": "accuracy",
+                "metric_direction": "higher_is_better",
+                "auxiliary_metric_policy": "",
+                "conflict_resolution_rules": [],
+                "required_feedback_fields": [],
+            },
+        }
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("metric_priority_policy.auxiliary_metric_policy" in error for error in result["errors"])
+        assert any("metric_priority_policy.conflict_resolution_rules" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_incomplete_trajectory_control() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["diagnostic_prior"] = {
+            "contract_version": "egab.diagnostic_prior.v1",
+            "trajectory_control": {
+                "contract_version": "egab.trajectory_control.v1",
+                "free_route_requires_label": False,
+                "required_round_record_fields": [],
+                "adherence_checks": [],
+                "drift_conditions": [],
+                "correction_actions": [],
+            },
+        }
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("trajectory_control.free_route_requires_label" in error for error in result["errors"])
+        assert any("trajectory_control.drift_conditions" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_non_abstaining_empty_routes() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["route_clusters"] = []
+        policy["abstention"] = {"no_strong_route_available": False, "reason": ""}
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("does not abstain" in error and "route_clusters is empty" in error for error in result["errors"])
+
+
+def test_validate_egab_contracts_rejects_abstaining_nonempty_routes() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["abstention"] = {"no_strong_route_available": True, "reason": "no route"}
+        write_json(root / "policy_ir.json", policy)
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert any("abstains" in error and "route_clusters is non-empty" in error for error in result["errors"])
 
 
 def test_validate_egab_contracts_accepts_csv_valid_run_summary() -> None:

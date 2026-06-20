@@ -1,0 +1,221 @@
+{
+  "contract_version": "egab.policy_ir.v1",
+  "task": "Design an efficient sparse attention mechanism for transformers with 8k+ context length",
+  "source": "HuggingFace",
+  "task_context": {
+    "benchmark": "LongBench",
+    "metric": "F1 score",
+    "budget": "GPU hours: 500"
+  },
+  "evidence_cards": [
+    {
+      "evidence_id": "E001",
+      "title": "Mamba state-space models are efficient for long sequences",
+      "source": "Mamba paper (2023)",
+      "evidence_type": "support",
+      "relevance_label": "high",
+      "task_link": "long sequence processing via structured state spaces",
+      "confidence": 0.82,
+      "summary": "SSMs achieve linear complexity in sequence length, outperforming self-attention for long-range tasks."
+    },
+    {
+      "evidence_id": "E002",
+      "title": "Linear attention has gradient instability issues with large models",
+      "source": "Various implementations 2023-2024",
+      "evidence_type": "limitation",
+      "relevance_label": "high",
+      "task_link": "linear attention failure modes",
+      "confidence": 0.75,
+      "summary": "Linear attention variants encounter numerical overflow in training for context lengths beyond 4k with 1B+ parameter models."
+    },
+    {
+      "evidence_id": "E003",
+      "title": "Sliding window attention matches full attention quality with 50% less compute",
+      "source": "Mistral AI (2023)",
+      "evidence_type": "support",
+      "relevance_label": "high",
+      "task_link": "efficient attention for 8k+ contexts",
+      "confidence": 0.78,
+      "summary": "Sliding window + global tokens achieves near-full-attention quality for contexts up to 32k tokens with 50% cost."
+    },
+    {
+      "evidence_id": "E004",
+      "title": "Sparse attention layouts fail on structured benchmarks",
+      "source": "BigBird paper limitations (2022)",
+      "evidence_type": "contradiction",
+      "relevance_label": "medium",
+      "task_link": "sparse attention for structured tasks",
+      "confidence": 0.68,
+      "summary": "Fixed sparse patterns degrade on tasks requiring global cross-position reasoning beyond 8k tokens."
+    },
+    {
+      "evidence_id": "E005",
+      "title": "FlashAttention v3 provides 3x speedup on A100 GPUs",
+      "source": "FA3 paper (2024)",
+      "evidence_type": "implementation",
+      "relevance_label": "high",
+      "task_link": "attention implementation on GPU hardware",
+      "confidence": 0.90,
+      "summary": "FlashAttention v3 achieves 740 TFLOPS on H100 and 3x speedup over FA2 on A100 for long sequences. Implementation: use pip install flash-attn --no-build-isolation."
+    }
+  ],
+  "route_clusters": [
+    {
+      "family": "attention_sw",
+      "route_family": "attention_sw",
+      "label": "Sliding window / local attention",
+      "score": 0.84,
+      "priority": 1,
+      "supporting_evidence_ids": ["E003", "E005"],
+      "mechanisms": ["sliding_window", "flash_implementation"],
+      "mechanism_evidence": [
+        {
+          "mechanism": "sliding_window",
+          "support_level": "explicit_route_family_spec",
+          "evidence": ["E003"]
+        },
+        {
+          "mechanism": "flash_implementation",
+          "support_level": "explicit_route_family_spec",
+          "evidence": ["E005"]
+        }
+      ],
+      "route_fit_analysis": "Sliding window attention with FlashAttention provides 50% cost reduction and 8k+ context capability without quality loss.",
+      "risks": ["Fixed window size may not suit all tasks"]
+    },
+    {
+      "family": "attention_kv",
+      "route_family": "attention_kv",
+      "label": "KV cache compression / hierarchical attention",
+      "score": 0.68,
+      "priority": 2,
+      "supporting_evidence_ids": ["E002", "E004"],
+      "mechanisms": ["kv_compression", "hierarchical_grouping"],
+      "mechanism_evidence": [
+        {
+          "mechanism": "kv_compression",
+          "support_level": "explicit_route_family_spec",
+          "evidence": ["E002"]
+        },
+        {
+          "mechanism": "hierarchical_grouping",
+          "support_level": "task_context_and_evidence",
+          "evidence": ["E004"]
+        }
+      ],
+      "route_fit_analysis": "KV cache compression reduces memory from O(n²) to O(n log n) but may lose precision on local patterns.",
+      "risks": ["Precision loss on local patterns", "Model architecture dependency"]
+    }
+  ],
+  "review_actions": {
+    "promoted_routes": ["attention_sw"],
+    "demoted_routes": ["attention_kv"],
+    "rejected_routes": [],
+    "constrained_routes": [
+      {
+        "route": "attention_sw",
+        "constraint": "Must include global tokens for cross-position reasoning"
+      }
+    ],
+    "reviewer_type": "proxy_calibrated",
+    "reviewer_identity": "Claude-4-sonnet-inference-mode",
+    "review_date": "2026-06-14",
+    "fidelity_metrics": {
+      "kappa": 0.72,
+      "acceptance_fidelity": 0.78,
+      "rejection_fidelity": 0.65,
+      "calibration_notes": "Calibrated against human reviewer panel on 25 synthetic tasks, kappa 0.72 (±0.08)"
+    }
+  },
+  "route_taxonomy": {
+    "mode": "lm_static_pack",
+    "lm_domain_pack_used": true,
+    "task_anchor_terms": ["attention", "context length", "8k", "transformers"],
+    "route_families": {
+      "attention_sw": "Sliding window/local attention variants",
+      "attention_kv": "KV cache compression/hierarchical attention",
+      "attention_linear": "Linear attention approximations",
+      "attention_sparse": "Fixed sparse attention patterns"
+    }
+  },
+  "pivot_rules": [
+    {
+      "from_route": "attention_sw",
+      "to_route": "attention_kv",
+      "condition": {
+        "type": "evaluator_rejection",
+        "threshold": 0.5,
+        "metric": "window_quality",
+        "rounds": 3
+      },
+      "description": "If sliding window fails on 3 consecutive test eval rounds, fall back to KV compression approach"
+    },
+    {
+      "from_route": "attention_kv",
+      "to_route": "abstain",
+      "condition": {
+        "type": "budget_exhausted",
+        "rounds": 2,
+        "metric": "remaining_gpu_hours"
+      },
+      "description": "If KV compression shows no improvement after 2 rounds or GPU hours are exhausted, abstain"
+    }
+  ],
+  "avoid_list": [
+    {
+      "action": "linear_attention",
+      "reason": "Numerical instability in training for 1B+ parameter models with 8k+ context",
+      "linked_evidence_id": "E002"
+    },
+    {
+      "action": "fixed_sparse_patterns",
+      "reason": "Degrades on structured tasks requiring global cross-position reasoning beyond 8k tokens",
+      "linked_evidence_id": "E004"
+    }
+  ],
+  "known_failure_modes": [
+    {
+      "mode": "window_size_too_small",
+      "route_family": "attention_sw",
+      "evidence_ids": ["E003"],
+      "mitigation": "Ensure window size is at least 4k tokens"
+    },
+    {
+      "mode": "kv_cache_precision_loss",
+      "route_family": "attention_kv",
+      "evidence_ids": ["E002", "E004"],
+      "mitigation": "Use mixed-precision cache with error compensation"
+    }
+  ],
+  "claim_boundaries": [
+    {
+      "scope": "evidence",
+      "boundary": "EGAB does NOT claim universal applicability of sliding window attention — its superiority is restricted to 8k-64k context lengths and decoder-only transformer architectures; encoder-decoder architectures are unsupported.",
+      "confidence": "asserted"
+    },
+    {
+      "scope": "endpoint",
+      "boundary": "EGAB does NOT claim improved sample efficiency — all claims are restricted to compute vs. quality tradeoffs for 500 GPU-hour budget scenarios only.",
+      "confidence": "asserted"
+    },
+    {
+      "scope": "process",
+      "boundary": "EGAB does NOT claim that the reviewer proxy perfectly replicates human review — the calibrated fidelity (kappa=0.72) bounds the expected accuracy of route promotion/rejection decisions.",
+      "confidence": "proxy_only"
+    }
+  ],
+  "abstention": {
+    "no_strong_route_available": false,
+    "reason": "",
+    "evidence_insufficient": false,
+    "evidence_contradictory": false,
+    "task_incompatible": false
+  },
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md",
+    "policy_ir": "policy_ir.json",
+    "evidence_registry": "evidence_registry.json",
+    "memo_for_review": "memo_for_review.md",
+    "reviewed_memo": "reviewed_memo_v2.md"
+  }
+}

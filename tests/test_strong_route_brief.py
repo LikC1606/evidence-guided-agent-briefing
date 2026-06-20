@@ -7,9 +7,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from scripts.score_and_balance_evidence import is_local_contract_entry, policy_evidence_card_type_fields
+
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = SKILL_ROOT / "scripts" / "score_and_balance_evidence.py"
+QUALITY_SCRIPT = SKILL_ROOT / "scripts" / "evaluate_agent_brief_quality.py"
+PROFILE_QUALITY_SCRIPT = SKILL_ROOT / "scripts" / "evaluate_task_profile_quality.py"
 
 
 def run_brief(registry: list[dict[str, object]]) -> tuple[str, dict[str, object]]:
@@ -136,15 +140,263 @@ def test_score_and_balance_writes_policy_ir_contract() -> None:
         )
 
         policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        task_profile = json.loads((root / "task_profile.json").read_text(encoding="utf-8"))
+        task_contract = json.loads((root / "task_contract.json").read_text(encoding="utf-8"))
+        task_context_repair = json.loads((root / "task_context_repair.json").read_text(encoding="utf-8"))
+        evidence_mechanism_cards = json.loads((root / "evidence_mechanism_cards.json").read_text(encoding="utf-8"))
         assert policy_ir["contract_version"] == "egab.policy_ir.v1"
         assert policy_ir["task"] == "Improve nanoGPT train.py under equal budget."
+        assert policy_ir["task_profile"]["execution_mode"] == "lm_training"
+        assert policy_ir["task_contract"] == task_contract
+        assert policy_ir["evidence_mechanism_cards"] == evidence_mechanism_cards
+        assert evidence_mechanism_cards
+        assert evidence_mechanism_cards[0]["contract_version"] == "egab.evidence_mechanism_card.v1"
+        assert evidence_mechanism_cards[0]["mechanisms"]
+        assert evidence_mechanism_cards[0]["applicability_conditions"]
+        assert evidence_mechanism_cards[0]["failure_conditions"]
+        brief_text = (root / "agent_brief.md").read_text(encoding="utf-8")
+        audit_text = (root / "agent_brief_audit.md").read_text(encoding="utf-8")
+        assert "## Evidence mechanism cards" not in brief_text
+        assert "Metric hypothesis:" not in brief_text
+        assert "Failure condition:" not in brief_text
+        assert "## Evidence mechanism cards" in audit_text
+        assert "Metric hypothesis:" in audit_text
+        assert "Failure condition:" in audit_text
+        assert task_contract["contract_version"] == "egab.task_contract.v1"
+        assert task_contract["status"] == "needs_context_repair"
+        assert "must_report_invalid_runs" in task_contract["valid_run_contract"]
+        assert task_profile["domain_pack"] == "lm_static_pack"
+        assert task_profile["execution_mode"] == "lm_training"
+        assert set(task_profile["missing_core_fields"]) == {"benchmark", "metric", "budget", "allowed_edits", "forbidden_edits"}
+        assert len(task_profile["repair_actions"]) == 5
+        assert task_context_repair["status"] == "needs_context_repair"
+        assert set(task_context_repair["missing_core_fields"]) == set(task_profile["missing_core_fields"])
+        assert policy_ir["task_context_repair"] == task_context_repair
         assert policy_ir["abstention"]["no_strong_route_available"] is False
+        profile_quality = subprocess.run(
+            ["python3", str(PROFILE_QUALITY_SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert profile_quality.returncode == 1
+        profile_quality_payload = json.loads(profile_quality.stdout)
+        assert profile_quality_payload["status"] == "failed"
+        assert "repair_status_ok_for_verified_policy" in profile_quality_payload["mandatory_missing_checks"]
         assert policy_ir["route_clusters"][0]["family"] == "batch_update_frequency"
         assert policy_ir["route_clusters"][0]["supporting_evidence_ids"] == ["E_BATCH"]
         assert policy_ir["evidence_cards"][0]["evidence_id"] in {"E_BATCH", "E_LOCAL"}
         assert policy_ir["review_actions"]["sources"] == []
         assert "Evidence supports route priority only" in " ".join(policy_ir["claim_boundaries"])
         assert policy_ir["generated_artifacts"]["agent_brief"] == "agent_brief.md"
+        assert policy_ir["generated_artifacts"]["agent_brief_audit"] == "agent_brief_audit.md"
+        assert policy_ir["generated_artifacts"]["evidence_mechanism_cards"] == "evidence_mechanism_cards.json"
+
+
+def test_policy_bundle_defaults_to_task_context_objective() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        objective = "Improve DeepScientist performance on Who&When Agent Failure Attribution under a fixed 50-round budget."
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": objective,
+                    "benchmark": "Who&When Agent Failure Attribution; Algorithm-Generated and Hand-Crafted splits.",
+                    "metric": "step_accuracy_percent, higher is better; agent_accuracy_percent secondary.",
+                    "budget": "50 DeepScientist rounds",
+                    "allowed_edits": ["prompting strategy", "prediction parser"],
+                    "forbidden_edits": ["hidden labels", "evaluator", "data files"],
+                    "task_regime": "agent failure attribution from sanitized multi-agent traces.",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (root / "evidence_registry.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "evidence_id": "E_AFA_TASK",
+                        "source": "local_artifact",
+                        "evidence_type": "benchmark_documentation",
+                        "title": "Who&When benchmark contract",
+                        "abstract": "Who&When Agent Failure Attribution requires responsible agent and decisive error step prediction.",
+                    },
+                    {
+                        "evidence_id": "E_A2P",
+                        "source": "github_project_page",
+                        "evidence_type": "official_documentation",
+                        "title": "A2P causal verifier route",
+                        "abstract": "A2P uses causal reasoning, prompt strategy, output validation, and step alignment for agent failure attribution.",
+                    },
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        subprocess.run(
+            ["python3", str(SCRIPT), str(root), "--write-agent-brief"],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        assert f"Task: {objective}" in brief
+        assert policy["task"] == objective
+
+
+def test_policy_bundle_renders_operational_first_patch_from_evidence_contract() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        objective = "Improve DeepScientist performance on Who&When Agent Failure Attribution under a fixed 50-round budget."
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": objective,
+                    "benchmark": "Who&When Agent Failure Attribution; Algorithm-Generated and Hand-Crafted splits.",
+                    "metric": "step_accuracy_percent, higher is better; agent_accuracy_percent secondary.",
+                    "budget": "50 DeepScientist rounds; same hidden-label outer scorer; no label access.",
+                    "allowed_edits": [
+                        "prompting strategy",
+                        "prediction parser",
+                        "split-specific inference scripts",
+                        "no-label output validator",
+                    ],
+                    "forbidden_edits": ["hidden labels", "evaluator", "data files"],
+                    "task_regime": "agent failure attribution from sanitized multi-agent traces.",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (root / "evidence_registry.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "evidence_id": "E_AFA_TASK",
+                        "source": "local_artifact",
+                        "evidence_type": "benchmark_documentation",
+                        "title": "Who&When benchmark contract",
+                        "abstract": "Given a failed multi-agent episode JSON file, predict the responsible agent and decisive error step. Algorithm-Generated has 126 cases and Hand-Crafted has 58 cases. The primary metric is step_accuracy_percent and the secondary metric is agent_accuracy_percent.",
+                        "route_implication": "The downstream route must optimize step localization first, produce one prediction per visible case, and keep Algorithm-Generated and Hand-Crafted split behavior auditable.",
+                    },
+                    {
+                        "evidence_id": "E_A2P_README",
+                        "source": "github_project_page",
+                        "evidence_type": "official_documentation",
+                        "title": "Split-specific A2P causal verifier for Who&When",
+                        "abstract": "A2P frames failure attribution as structured causal inference with Abduction, Action, and Prediction.",
+                        "route_implication": "Use a split-specific A2P causal verifier as the primary route: infer hidden root cause, define minimal corrective action, and predict whether correction prevents the failure before selecting the responsible step.",
+                    },
+                    {
+                        "evidence_id": "E_A2P_CODE",
+                        "source": "local_artifact",
+                        "evidence_type": "project_documentation",
+                        "title": "Official A2P implementation surface",
+                        "abstract": "The implementation surface supports prompt strategy, parser normalization, split-specific scripts, and validation.",
+                        "route_implication": "Translate the primary route into small reversible changes to prompts, parser normalization, split-specific scripts, and validation without changing benchmark files.",
+                    },
+                    {
+                        "evidence_id": "E_OUTPUT_CONTRACT",
+                        "source": "local_artifact",
+                        "evidence_type": "benchmark_documentation",
+                        "title": "No-label output validator and step-index contract",
+                        "abstract": "Each prediction row must include file, predicted_agent, and predicted_step. Step values must correspond to actual visible case step indices. One prediction per visible case is required.",
+                        "route_implication": "Every route must include a no-label output validator before scoring; invalid rows, malformed step values, or missing cases waste rounds.",
+                    },
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        subprocess.run(
+            ["python3", str(SCRIPT), str(root), "--write-agent-brief"],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        assert policy["review_status"]["status"] == "missing_review"
+        assert policy["review_status"]["verified_policy_ready"] is False
+        strict_quality = subprocess.run(
+            ["python3", str(QUALITY_SCRIPT), str(root), "--require-review-bridge"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert strict_quality.returncode == 1
+        strict_payload = json.loads(strict_quality.stdout)
+        assert "review_bridge" in strict_payload["mandatory_missing_checks"]
+        operational_plan = policy["operational_first_patch"]
+        assert operational_plan["contract_version"] == "egab.operational_first_patch.v1"
+        assert operational_plan["route_family"] == "specific_a2p_causal_verifier_who_when"
+        assert operational_plan["prediction_fields"] == ["file", "predicted_agent", "predicted_step"]
+        assert operational_plan["split_names"] == ["Algorithm-Generated", "Hand-Crafted"]
+        assert "Infer hidden root cause." in operational_plan["recipe_steps"]
+        assert "## Operational first patch" in brief
+        assert "### Evidence-derived actions" in brief
+        assert "### Round-1 execution recipe" in brief
+        assert "Build an ordered visible step table" in brief
+        assert "infer hidden root cause" in brief
+        assert "minimal corrective action" in brief
+        assert "prevents the failure" in brief
+        assert "prediction parser" in brief
+        assert "no-label output validator" in brief
+        assert "Algorithm-Generated" in brief
+        assert "Hand-Crafted" in brief
+        assert "Use a; if scores diverge" not in brief
+        assert "file" in brief
+        assert "predicted_agent" in brief
+        assert "predicted_step" in brief
+
+
+def test_policy_ir_evidence_card_types_are_verifier_safe_with_legacy_inputs() -> None:
+    assert policy_evidence_card_type_fields({"evidence_type": "benchmark_documentation"}) == {
+        "evidence_type": "support",
+        "evidence_subtype": "benchmark_documentation",
+    }
+    assert policy_evidence_card_type_fields({"evidence_type": "project_documentation"}) == {
+        "evidence_type": "implementation",
+        "evidence_subtype": "project_documentation",
+    }
+    assert policy_evidence_card_type_fields({"evidence_type": "scholarly"}) == {
+        "evidence_type": "support",
+        "evidence_subtype": "scholarly",
+    }
+    assert policy_evidence_card_type_fields({"evidence_type": "limitation"}) == {"evidence_type": "limitation"}
+
+
+def test_local_contract_detection_accepts_normalized_evidence_subtype() -> None:
+    assert is_local_contract_entry(
+        {
+            "source": "local_artifact",
+            "evidence_type": "support",
+            "evidence_subtype": "benchmark_documentation",
+        }
+    )
+    assert is_local_contract_entry(
+        {
+            "source": "registry",
+            "evidence_type": "support",
+            "evidence_subtype": "benchmark_documentation",
+        }
+    )
 
 
 def test_non_lm_task_records_dynamic_taxonomy_mode_without_lm_route_pack() -> None:
@@ -176,6 +428,7 @@ def test_non_lm_task_records_dynamic_taxonomy_mode_without_lm_route_pack() -> No
                     "task_objective": "Improve protein binding affinity regression.",
                     "benchmark": "protein binding scaffold split",
                     "metric": "Spearman correlation, higher is better",
+                    "budget": "20 agent rounds under the same evaluator budget",
                     "task_regime": "non-LM supervised regression",
                     "allowed_edits": ["featurizer", "model head", "optimizer"],
                     "forbidden_edits": ["labels", "evaluator", "split", "budget"],
@@ -204,12 +457,355 @@ def test_non_lm_task_records_dynamic_taxonomy_mode_without_lm_route_pack() -> No
 
         coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
         policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        task_profile = json.loads((root / "task_profile.json").read_text(encoding="utf-8"))
+        task_context_repair = json.loads((root / "task_context_repair.json").read_text(encoding="utf-8"))
         assert coverage["taxonomy_mode"] == "dynamic_task_derived"
         assert coverage["lm_domain_pack_used"] is False
+        assert task_profile["execution_mode"] == "supervised_modeling"
+        assert task_profile["domain_pack"] == "dynamic_task_derived"
+        assert task_profile["missing_core_fields"] == []
+        assert task_context_repair["status"] == "ok"
+        assert task_context_repair["missing_core_fields"] == []
+        assert task_profile["field_sources"]["execution_mode"] == "derived_from_task_profile_surfaces"
+        assert policy_ir["task_profile"]["execution_mode"] == "supervised_modeling"
         assert not {"attention_kv", "batch_update_frequency", "optimizer_schedule"} & set(coverage["route_families"])
         assert policy_ir["coverage"]["taxonomy_mode"] == "dynamic_task_derived"
         assert policy_ir["route_taxonomy"]["mode"] == "dynamic_task_derived"
         assert policy_ir["route_taxonomy"]["lm_domain_pack_used"] is False
+        assert policy_ir["mechanism_audit"]["status"] == "ok"
+        assert policy_ir["mechanism_audit"]["canonical_coverage"] >= 0.75
+        assert policy_ir["route_clusters"][0]["mechanism_evidence"]
+        assert policy_ir["route_clusters"][0]["mechanisms"]
+
+
+def test_transformer_non_lm_task_uses_dynamic_taxonomy_not_lm_pack() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": "Improve image classification accuracy under a fixed benchmark budget.",
+                    "benchmark": "Vision Transformer image classification benchmark with fixed train/validation split.",
+                    "metric": "top1_accuracy, higher is better.",
+                    "budget": "20 agent rounds; same evaluator and data split.",
+                    "task_regime": "computer vision supervised classification, not language modeling.",
+                    "allowed_edits": ["data augmentation policy", "model head", "optimizer schedule"],
+                    "forbidden_edits": ["labels", "evaluator", "data split", "test set", "budget"],
+                    "success_rule": "Beat the frozen baseline top1_accuracy under the same budget.",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (root / "evidence_registry.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "evidence_id": "E_VISION_TASK",
+                        "source": "local_artifact",
+                        "evidence_type": "benchmark_documentation",
+                        "title": "Vision Transformer image classification benchmark contract",
+                        "abstract": "Fixed train validation split, top1_accuracy metric, no label or evaluator changes.",
+                    },
+                    {
+                        "evidence_id": "E_AUG",
+                        "source": "arxiv",
+                        "evidence_type": "scholarly",
+                        "title": "Vision Transformer data augmentation for image classification",
+                        "abstract": "Vision Transformer image classification benefits from data augmentation policy and optimizer schedule under fixed validation accuracy evaluation.",
+                    },
+                    {
+                        "evidence_id": "E_HEAD",
+                        "source": "github_project_page",
+                        "evidence_type": "project_documentation",
+                        "title": "Image classification model head implementation surface",
+                        "abstract": "Safe implementation edits include classification head, optimizer schedule, and augmentation policy while preserving labels and evaluator.",
+                    },
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                str(root),
+                "--task",
+                "Improve Vision Transformer image classification under a fixed benchmark budget.",
+                "--write-agent-brief",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        task_profile = json.loads((root / "task_profile.json").read_text(encoding="utf-8"))
+        task_context_repair = json.loads((root / "task_context_repair.json").read_text(encoding="utf-8"))
+        assert coverage["taxonomy_mode"] == "dynamic_task_derived"
+        assert coverage["lm_domain_pack_used"] is False
+        assert task_profile["execution_mode"] == "supervised_modeling"
+        assert task_profile["domain_pack"] == "dynamic_task_derived"
+        assert task_profile["missing_core_fields"] == []
+        assert task_context_repair["status"] == "ok"
+        assert task_profile["field_sources"]["domain_pack"] == "derived_from_execution_mode"
+        assert policy_ir["task_profile"]["execution_mode"] == "supervised_modeling"
+        assert not {"attention_kv", "batch_update_frequency", "optimizer_schedule", "value_embedding_optimizer"} & set(coverage["route_families"])
+        assert any("vision" in family or "image" in family for family in coverage["route_families"])
+        assert "Vision Transformer" in brief
+        assert "DEVICE_BATCH_SIZE" not in brief
+        assert "val_bpb" not in brief
+        assert "tokenizer" not in brief
+        assert "DEVICE_BATCH_SIZE" not in " ".join(policy_ir["avoid_list"])
+
+        quality = subprocess.run(
+            ["python3", str(QUALITY_SCRIPT), str(root)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert json.loads(quality.stdout)["status"] == "ok"
+        profile_quality = subprocess.run(
+            ["python3", str(PROFILE_QUALITY_SCRIPT), str(root)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert json.loads(profile_quality.stdout)["status"] == "ok"
+
+
+def test_llm_prompt_task_uses_dynamic_taxonomy_not_training_pack() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": "Improve large language model prompt classification accuracy.",
+                    "benchmark": "LLM prompt classification benchmark with hidden labels.",
+                    "metric": "classification_accuracy, higher is better.",
+                    "budget": "30 agent rounds; fixed prompt-evaluation API budget.",
+                    "task_regime": "prompt optimization and output parsing, not model training.",
+                    "allowed_edits": ["prompt template", "few-shot examples", "output parser", "model backend within budget"],
+                    "forbidden_edits": ["hidden labels", "evaluator", "test set", "training weights", "budget"],
+                    "success_rule": "Beat the frozen baseline classification_accuracy under the same prompt-evaluation budget.",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (root / "evidence_registry.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "evidence_id": "E_PROMPT_TASK",
+                        "source": "local_artifact",
+                        "evidence_type": "benchmark_documentation",
+                        "title": "LLM prompt classification benchmark contract",
+                        "abstract": "Predict class labels from prompt responses. Hidden labels, evaluator, and test set are forbidden.",
+                    },
+                    {
+                        "evidence_id": "E_PROMPT",
+                        "source": "arxiv",
+                        "evidence_type": "scholarly",
+                        "title": "Prompt calibration for large language model classification",
+                        "abstract": "Prompt calibration and few-shot examples can improve large language model classification accuracy without changing model weights.",
+                    },
+                    {
+                        "evidence_id": "E_PARSE",
+                        "source": "github_project_page",
+                        "evidence_type": "project_documentation",
+                        "title": "Robust output parser for prompt classification",
+                        "abstract": "Safe implementation edits include parser normalization, prompt template changes, and backend selection within API budget.",
+                    },
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                str(root),
+                "--task",
+                "Improve large language model prompt classification under fixed evaluation budget.",
+                "--write-agent-brief",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        task_profile = json.loads((root / "task_profile.json").read_text(encoding="utf-8"))
+        task_context_repair = json.loads((root / "task_context_repair.json").read_text(encoding="utf-8"))
+        assert coverage["taxonomy_mode"] == "dynamic_task_derived"
+        assert coverage["lm_domain_pack_used"] is False
+        assert task_profile["execution_mode"] == "prompt_or_inference"
+        assert task_profile["domain_pack"] == "dynamic_task_derived"
+        assert task_profile["missing_core_fields"] == []
+        assert task_context_repair["status"] == "ok"
+        assert task_profile["field_sources"]["execution_mode"] == "derived_from_task_profile_surfaces"
+        assert policy_ir["task_profile"]["execution_mode"] == "prompt_or_inference"
+        assert not {"attention_kv", "batch_update_frequency", "optimizer_schedule", "value_embedding_optimizer"} & set(coverage["route_families"])
+        assert "Prompt" in brief or "prompt" in brief
+        assert "DEVICE_BATCH_SIZE" not in brief
+        assert "val_bpb" not in brief
+        assert "tokenizer" not in brief
+        assert "training weights" in " ".join(policy_ir["avoid_list"]) or "training weights" in brief
+
+        quality = subprocess.run(
+            ["python3", str(QUALITY_SCRIPT), str(root)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert json.loads(quality.stdout)["status"] == "ok"
+        profile_quality = subprocess.run(
+            ["python3", str(PROFILE_QUALITY_SCRIPT), str(root)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert json.loads(profile_quality.stdout)["status"] == "ok"
+
+
+def test_agent_failure_attribution_generates_quality_passed_dynamic_policy() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": "Improve DeepScientist performance on Who&When Agent Failure Attribution.",
+                    "benchmark": "Who&When Agent Failure Attribution; Algorithm-Generated and Hand-Crafted splits.",
+                    "metric": "step_accuracy_percent, higher is better; agent_accuracy_percent secondary.",
+                    "budget": "50 DeepScientist rounds; same hidden-label outer scorer; no label access.",
+                    "task_regime": "agent failure attribution; causal step and responsible-agent prediction from sanitized multi-agent traces.",
+                    "allowed_edits": [
+                        "prompting strategy",
+                        "prediction parser",
+                        "split-specific inference scripts",
+                        "no-label output validator",
+                    ],
+                    "forbidden_edits": [
+                        "hidden labels",
+                        "original labeled data",
+                        "evaluator",
+                        "data files",
+                        "sibling run outputs",
+                        "no-brief trajectories",
+                        "target-lock files",
+                    ],
+                    "resource_limits": "Four GPUs are visible, but valid scored rounds are prioritized over large training pipelines.",
+                    "success_rule": "Reach or exceed frozen no-brief target under equal budget; endpoint claims require matched no-brief comparison.",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (root / "evidence_registry.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "evidence_id": "E_AFA_TASK",
+                        "source": "local_artifact",
+                        "evidence_type": "benchmark_documentation",
+                        "title": "Who&When benchmark contract",
+                        "abstract": "Predict responsible agent and decisive error step from sanitized failed multi-agent traces. Primary metric is step_accuracy_percent.",
+                    },
+                    {
+                        "evidence_id": "E_A2P_README",
+                        "source": "github_project_page",
+                        "evidence_type": "official_documentation",
+                        "title": "A2P official README performance and method",
+                        "abstract": "A2P frames failure attribution as Abduction, Action, and Prediction and reports stronger step accuracy than all-at-once or step-by-step baselines.",
+                    },
+                    {
+                        "evidence_id": "E_A2P_CODE",
+                        "source": "local_artifact",
+                        "evidence_type": "project_documentation",
+                        "title": "Official A2P implementation surface",
+                        "abstract": "Safe edit surfaces include prompt construction, parser normalization, split-specific prediction scripts, and no-label output validation.",
+                    },
+                    {
+                        "evidence_id": "E_OUTPUT_CONTRACT",
+                        "source": "local_artifact",
+                        "evidence_type": "benchmark_documentation",
+                        "title": "Prediction output contract",
+                        "abstract": "Each prediction row must include file, predicted_agent, and predicted_step. One prediction per visible case is required.",
+                    },
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        generated = subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                str(root),
+                "--task",
+                "Improve DeepScientist performance on Who&When Agent Failure Attribution under a fixed 50-round budget.",
+                "--write-agent-brief",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert generated.returncode == 0
+
+        coverage = json.loads((root / "route_family_coverage.json").read_text(encoding="utf-8"))
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        brief = (root / "agent_brief.md").read_text(encoding="utf-8")
+        assert coverage["taxonomy_mode"] == "dynamic_task_derived"
+        assert coverage["lm_domain_pack_used"] is False
+        assert policy_ir["route_clusters"]
+        assert policy_ir["abstention"]["no_strong_route_available"] is False
+        assert "DEVICE_BATCH_SIZE" not in brief
+        assert "attention/window" not in brief
+        assert "scalar-only" not in brief
+        assert "train.py" not in brief
+        assert "tokenizer" not in brief
+        assert "DEVICE_BATCH_SIZE" not in " ".join(policy_ir["avoid_list"])
+        assert "tokenizer" not in " ".join(policy_ir["avoid_list"])
+
+        quality = subprocess.run(
+            ["python3", str(QUALITY_SCRIPT), str(root)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        payload = json.loads(quality.stdout)
+        assert payload["status"] == "ok"
+        assert payload["first_route_contract_complete"] is True
 
 
 def test_no_strong_route_when_only_local_constraints_survive() -> None:

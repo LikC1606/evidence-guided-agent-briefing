@@ -1,13 +1,21 @@
 {
   "arm": "VERIFIED_POLICY_BRIEF",
-  "artifact_bundle_hash": "sha256:16120142e61c5284efdd338ac4f1cf31f17aa6b7225bd239dcad01da03e9ec66",
+  "artifact_bundle_hash": "sha256:39b3b90375164d3ff9479f5429b63005f3398ecc9cdce9278dbf80cd5cc04b9e",
   "evidence_content_rule": "Same retained evidence content as verified arm, with route-policy structure removed.",
-  "evidence_fingerprint": "daf034f8492fc0db571599db76f169a48670a024d1aea090c5cb5d558a1a1b8f",
+  "evidence_fingerprint": "9b0959f2f2fef6766b2f7a5c267dc652b9663910b17b6d53a8d244da0bdab918",
   "mount_files": [
     "agent_brief.md",
     "policy_ir.json"
   ],
   "policy_ir_mounted": true,
+  "selected_agent_brief_candidate": {
+    "future_only_repair_spec_audit": {},
+    "path": "",
+    "present": false,
+    "selected_candidate_id": "",
+    "status": "not_supplied",
+    "task_contract_present": false
+  },
   "verification_required": "policy_ir.json and agent_brief.md must pass EGAB verification before downstream execution.",
   "verified_policy_mounted": true
 }

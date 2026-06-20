@@ -1,7 +1,7 @@
 [
   {
     "evidence_id": "E_SYN_1",
-    "evidence_type": "synthetic",
+    "evidence_type": "support",
     "source": "example",
     "title": "Synthetic route evidence for optimization schedule"
   }

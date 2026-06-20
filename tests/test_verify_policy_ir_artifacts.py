@@ -15,6 +15,91 @@ QUALITY_SCRIPT = SKILL_ROOT / "scripts" / "evaluate_agent_brief_quality.py"
 CLI = SKILL_ROOT / "egab.py"
 
 
+def evidence_mechanism_card(evidence_id: str) -> dict:
+    return {
+        "contract_version": "egab.evidence_mechanism_card.v1",
+        "evidence_id": evidence_id,
+        "evidence_type": "support",
+        "source": "arxiv",
+        "title": "Attention route evidence",
+        "source_kind": "scholarly",
+        "route_families": ["attention_kv"],
+        "mechanisms": ["model_structure_or_head"],
+        "mechanism_evidence": [
+            {
+                "mechanism": "model_structure_or_head",
+                "support_level": "explicit_route_family_spec",
+                "evidence": ["attention head geometry changes model structure"],
+            }
+        ],
+        "applicability_conditions": ["Metric, budget, and edit surface match the task contract."],
+        "metric_hypothesis": "Test whether model_structure_or_head changes the declared metric under the task contract.",
+        "edit_surface_hint": "model code",
+        "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+        "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+    }
+
+
+def route_evidence_mechanism_binding(evidence_id: str) -> dict:
+    return {
+        "contract_version": "egab.route_evidence_mechanism_binding.v1",
+        "route_id": "attention_kv_0",
+        "rank": 1,
+        "family": "attention_kv",
+        "label": "Attention / KV sharing",
+        "supporting_evidence_ids": [evidence_id],
+        "route_mechanisms": ["model_structure_or_head"],
+        "linked_mechanisms": ["model_structure_or_head"],
+        "evidence_links": [
+            {
+                "evidence_id": evidence_id,
+                "status": "linked",
+                "mechanisms": ["model_structure_or_head"],
+                "matched_route_mechanisms": ["model_structure_or_head"],
+                "metric_hypothesis": "Test whether model_structure_or_head changes the declared metric under the task contract.",
+                "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+            }
+        ],
+        "status": "ok",
+        "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+    }
+
+
+def route_binding_section(evidence_id: str = "E_ATTENTION") -> str:
+    return (
+        "## Route-evidence mechanism bindings\n\n"
+        "- attention_kv_0: rank=1, Attention / KV sharing; status=ok; "
+        f"supporting_evidence_ids={evidence_id}; route_mechanisms=model_structure_or_head; linked_mechanisms=model_structure_or_head.\n"
+        f"  - {evidence_id}: status=linked; matched_mechanisms=model_structure_or_head. "
+        "First failure condition: Pivot if equal-budget feedback is invalid, neutral, or negative.\n\n"
+        "## Execution contract\n\n"
+        "- Required execution mode: `artifact_backed_experiment`.\n"
+        "- Required artifacts: implementation_trace.md, validation_report.json, result_summary.json.\n"
+        "- Downgrade rule: do not substitute a weaker proxy as the same route; new route label required=True; allowed_without_review=False.\n"
+        "- Forbidden shortcut: Do not claim the route was executed unless the required artifacts exist.\n\n"
+    )
+
+
+def route_execution_contract() -> dict:
+    return {
+        "contract_version": "egab.route_execution_contract.v1",
+        "required_execution_mode": "artifact_backed_experiment",
+        "required_artifacts": ["implementation_trace.md", "validation_report.json", "result_summary.json"],
+        "downgrade_policy": {
+            "allowed_without_review": False,
+            "requires_new_route_label": True,
+            "required_record_fields": [
+                "original_required_execution_mode",
+                "proxy_execution_mode",
+                "downgrade_reason",
+            ],
+        },
+        "forbidden_shortcuts": [
+            "Do not claim the route was executed unless the required artifacts exist."
+        ],
+    }
+
+
 def write_valid_bundle(root: Path) -> None:
     (root / "agent_brief.md").write_text(
         "# Agent Brief\n\n"
@@ -23,7 +108,8 @@ def write_valid_bundle(root: Path) -> None:
         "### Primary route\n\n"
         "1. **Attention / KV sharing** (`attention_kv`, score=91.0)\n"
         "   - Evidence IDs: E_ATTENTION\n"
-        "   - Scope guard: Use the smallest reversible patch that tests one mechanism; do not combine unrelated mechanisms.\n",
+        "   - Scope guard: Use the smallest reversible patch that tests one mechanism; do not combine unrelated mechanisms.\n"
+        + route_binding_section(),
         encoding="utf-8",
     )
     (root / "evidence_registry.json").write_text(
@@ -48,13 +134,24 @@ def write_valid_bundle(root: Path) -> None:
                 "contract_version": "egab.policy_ir.v1",
                 "task": "Improve a benchmark.",
                 "evidence_cards": [{"evidence_id": "E_ATTENTION"}],
+                "evidence_mechanism_cards": [evidence_mechanism_card("E_ATTENTION")],
+                "route_evidence_mechanism_bindings": [route_evidence_mechanism_binding("E_ATTENTION")],
                 "route_clusters": [
                     {
                         "rank": 1,
                         "family": "attention_kv",
                         "label": "Attention / KV sharing",
+                        "mechanisms": ["model_structure_or_head"],
+                        "mechanism_evidence": [
+                            {
+                                "mechanism": "model_structure_or_head",
+                                "support_level": "explicit_route_family_spec",
+                                "evidence": ["attention head geometry changes model structure"],
+                            }
+                        ],
                         "score": 91.0,
                         "supporting_evidence_ids": ["E_ATTENTION"],
+                        "execution_contract": route_execution_contract(),
                     }
                 ],
                 "review_actions": {},
@@ -129,6 +226,7 @@ def write_no_brief_declaration(root: Path) -> Path:
                     "memo_for_review.md",
                     "reviewed_memo_v2.md",
                     "agent_brief.md",
+                    "agent_brief_audit.md",
                     "policy_ir.json",
                     "evidence_registry.json",
                 ],
@@ -164,6 +262,151 @@ def test_verify_policy_ir_artifacts_accepts_valid_bundle() -> None:
         assert result["route_taxonomy"]["lm_domain_pack_used"] is True
         assert result["route_taxonomy"]["explicit_non_lm_task"] is False
         assert result["route_taxonomy"]["route_families"] == ["attention_kv"]
+        assert result["route_mechanism_status"] == "ok"
+        assert result["route_mechanisms"]["transferable_route_count"] == 1
+
+
+def test_verify_policy_ir_artifacts_accepts_matching_task_context_file() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        (root / "task_context.json").write_text(
+            json.dumps(
+                {
+                    "task_objective": "Improve a benchmark.",
+                    "benchmark": "Improve benchmark under equal budget.",
+                    "budget": "equal budget",
+                    "allowed_edits": ["model code"],
+                    "forbidden_edits": ["evaluator", "data", "seeds"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), str(root)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert result["status"] == "ok"
+        assert result["task_artifact_consistency_status"] == "ok"
+        assert result["task_artifact_consistency"]["reference_sources"] == ["task_context.json"]
+
+
+def test_verify_policy_ir_artifacts_rejects_task_execution_contract_drift() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["task_execution_contract"] = {
+            "contract_version": "egab.task_execution_contract.v1",
+            "status": "ok",
+            "indexing_contracts": [
+                {
+                    "scope": "visible_step_index",
+                    "basis": "0-based",
+                    "must_preserve_exact_basis": True,
+                    "evidence": "Visible history uses 0-based step indices.",
+                }
+            ],
+            "field_preservation_contracts": [
+                {
+                    "scope": "history_message",
+                    "required_fields": ["role", "name"],
+                    "must_preserve": True,
+                    "evidence": "Preserve role and name.",
+                }
+            ],
+            "output_contracts": [],
+            "valid_value_contracts": [],
+            "forbidden_drift": [],
+        }
+        (root / "policy_ir.json").write_text(json.dumps(policy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (root / "agent_brief.md").write_text(
+            "Machine-readable route policy: `policy_ir.json`.\n\n"
+            "## Task Execution Contract Appendix\n\n"
+            "- Use 1-based visible step index.\n"
+            "- Preserve role only.\n\n"
+            + route_binding_section(),
+            encoding="utf-8",
+        )
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["task_execution_contract_status"] == "failed"
+        assert any("0-based" in error and "1-based" in error for error in result["errors"])
+        assert any("name" in error for error in result["errors"])
+
+
+def test_verify_policy_ir_artifacts_rejects_stale_binary_policy_in_who_when_benchmark() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy["task"] = "Improve binary classification net_benefit with isotonic calibration."
+        policy["task_context"] = {
+            "benchmark": "binary classification",
+            "metric": "net_benefit",
+            "budget": "1 hour",
+            "allowed_edits": ["train.py"],
+        }
+        policy["route_taxonomy"]["task_anchor_terms"] = [
+            "binary classification",
+            "isotonic",
+            "platt",
+            "net_benefit",
+        ]
+        (root / "policy_ir.json").write_text(json.dumps(policy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (root / "agent_brief.md").write_text(
+            "# Agent Brief\n\n"
+            "Machine-readable route policy: `policy_ir.json`.\n\n"
+            "## Task context\n\n"
+            "- `benchmark`: binary classification\n"
+            "- `metric`: net_benefit\n\n"
+            "## Strong route plan\n\n"
+            "Start with isotonic calibration, then fall back to Platt scaling.\n\n"
+            "Evidence IDs: E_ATTENTION\n\n"
+            + route_binding_section(),
+            encoding="utf-8",
+        )
+        who_when_context = (
+            "# Who&When Agent Failure Attribution Benchmark\n\n"
+            "Predict the responsible agent and decisive error step for each sanitized case.\n"
+            "Splits: Algorithm-Generated and Hand-Crafted.\n"
+            "Primary score: step_accuracy_percent. Secondary score: agent_accuracy_percent.\n"
+            "Official A2P baseline context is available.\n"
+        )
+        (root / "BENCHMARK.md").write_text(who_when_context, encoding="utf-8")
+        (root / "EGAB_AGENT_BRIEF.md").write_text(who_when_context, encoding="utf-8")
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        result = json.loads(completed.stdout)
+        assert completed.returncode == 1
+        assert result["status"] == "failed"
+        assert result["task_artifact_consistency_status"] == "failed"
+        assert "agent_failure_attribution" in result["task_artifact_consistency"]["reference_task_families"]
+        assert "binary_classification_calibration" in result["task_artifact_consistency"]["policy_task_families"]
+        assert any("reference metric" in error for error in result["errors"])
 
 
 def test_verify_policy_ir_artifacts_rejects_contaminated_no_brief_arm() -> None:
@@ -429,6 +672,35 @@ def test_verify_policy_ir_artifacts_rejects_missing_evidence_reference() -> None
         assert any("E_MISSING" in error for error in result["errors"])
 
 
+def test_verify_policy_ir_artifacts_rejects_route_without_transferable_mechanism() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        payload = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        payload["route_clusters"][0]["mechanisms"] = ["task_specific_mechanism"]
+        payload["route_clusters"][0]["mechanism_evidence"] = [
+            {
+                "mechanism": "task_specific_mechanism",
+                "support_level": "keyword_overlap",
+                "evidence": ["route words overlap task words"],
+            }
+        ]
+        (root / "policy_ir.json").write_text(json.dumps(payload), encoding="utf-8")
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        assert completed.returncode == 1
+        result = json.loads(completed.stdout)
+        assert result["status"] == "failed"
+        assert result["route_mechanism_status"] == "failed"
+        assert any("transferable mechanism" in error for error in result["errors"])
+
+
 def test_verify_policy_ir_artifacts_rejects_full_brief_without_policy_reference() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         root = Path(tmpdir)
@@ -594,7 +866,8 @@ def test_evaluate_agent_brief_quality_scores_executable_verified_brief() -> None
             "  - Claim boundary: Evidence supports route priority only, not endpoint superiority.\n\n"
             "## Evidence-to-context fit\n\n"
             "- Evidence IDs: E_ATTENTION\n\n"
-            "## Known failure modes and risk controls\n\n"
+            + route_binding_section()
+            + "## Known failure modes and risk controls\n\n"
             "- Use a small reversible patch and pivot if invalid.\n\n"
             "## Claim restrictions\n\n"
             "- Evidence supports route priority only, not endpoint superiority.\n\n"
@@ -668,7 +941,8 @@ def test_evaluate_agent_brief_quality_rejects_non_actionable_route_text() -> Non
             "- Consider attention/KV sharing as background context.\n\n"
             "## Evidence-to-context fit\n\n"
             "- Evidence IDs: E_ATTENTION\n\n"
-            "## Known failure modes and risk controls\n\n"
+            + route_binding_section()
+            + "## Known failure modes and risk controls\n\n"
             "- Use a small reversible patch and pivot if invalid.\n\n"
             "## Claim restrictions\n\n"
             "- Evidence supports route priority only, not endpoint superiority.\n\n"
@@ -745,7 +1019,8 @@ def test_evaluate_agent_brief_quality_requires_action_on_first_route_item() -> N
             "- Start with a later fallback route only if the first route is invalid.\n\n"
             "## Evidence-to-context fit\n\n"
             "- Evidence IDs: E_ATTENTION\n\n"
-            "## Known failure modes and risk controls\n\n"
+            + route_binding_section()
+            + "## Known failure modes and risk controls\n\n"
             "- Use a small reversible patch and pivot if invalid.\n\n"
             "## Claim restrictions\n\n"
             "- Evidence supports route priority only, not endpoint superiority.\n\n"
@@ -784,8 +1059,54 @@ def test_evaluate_agent_brief_quality_requires_explicit_first_route_item() -> No
             "Claim boundary: Evidence supports route priority only, not endpoint superiority.\n\n"
             "## Evidence-to-context fit\n\n"
             "- Evidence IDs: E_ATTENTION\n\n"
-            "## Known failure modes and risk controls\n\n"
+            + route_binding_section()
+            + "## Known failure modes and risk controls\n\n"
             "- Use a small reversible patch and pivot if invalid.\n\n"
+            "## Claim restrictions\n\n"
+            "- Evidence supports route priority only, not endpoint superiority.\n\n"
+            "## Round policy\n\n"
+            "- If the route fails, diagnose and pivot under the same budget.\n",
+            encoding="utf-8",
+        )
+
+        completed = subprocess.run(
+            ["python3", str(QUALITY_SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        assert completed.returncode == 1
+        result = json.loads(completed.stdout)
+        assert result["status"] == "failed"
+        assert "first_route_item_present" in result["missing_checks"]
+        assert "first_route_item_present" in result["mandatory_missing_checks"]
+
+
+def test_evaluate_agent_brief_quality_requires_route_binding_summary() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        (root / "agent_brief.md").write_text(
+            "# Agent Brief\n\n"
+            "Machine-readable route policy: `policy_ir.json`.\n\n"
+            "## Task objective\n\n"
+            "- Improve a benchmark under equal budget.\n\n"
+            "## Preferred route\n\n"
+            "- Start with an attention/KV-sharing route.\n"
+            "  - Supporting evidence IDs: E_ATTENTION\n"
+            "  - Pivot rule: pivot if invalid\n"
+            "  - Scope guard: Use the smallest reversible patch that tests one mechanism; do not combine unrelated mechanisms.\n"
+            "  - Claim boundary: Evidence supports route priority only, not endpoint superiority.\n\n"
+                "## Evidence-to-context fit\n\n"
+                "- Evidence IDs: E_ATTENTION\n\n"
+                "## Execution contract\n\n"
+                "- Required execution mode: `artifact_backed_experiment`.\n"
+                "- Required artifacts: implementation_trace.md, validation_report.json, result_summary.json.\n"
+                "- Downgrade rule: do not substitute a weaker proxy as the same route; new route label required=True; allowed_without_review=False.\n"
+                "- Forbidden shortcut: Do not claim the route was executed unless the required artifacts exist.\n\n"
+                "## Known failure modes and risk controls\n\n"
+                "- Use a small reversible patch and pivot if invalid.\n\n"
             "## Claim restrictions\n\n"
             "- Evidence supports route priority only, not endpoint superiority.\n\n"
             "## Round policy\n\n"
@@ -823,6 +1144,11 @@ def test_evaluate_agent_brief_quality_requires_route_section_evidence_link() -> 
             "- Start with an attention/KV-sharing route.\n\n"
             "## Evidence-to-context fit\n\n"
             "- Evidence IDs: E_ATTENTION\n\n"
+            "## Execution contract\n\n"
+            "- Required execution mode: `artifact_backed_experiment`.\n"
+            "- Required artifacts: implementation_trace.md, validation_report.json, result_summary.json.\n"
+            "- Downgrade rule: do not substitute a weaker proxy as the same route; new route label required=True; allowed_without_review=False.\n"
+            "- Forbidden shortcut: Do not claim the route was executed unless the required artifacts exist.\n\n"
             "## Known failure modes and risk controls\n\n"
             "- Use a small reversible patch and pivot if invalid.\n\n"
             "## Claim restrictions\n\n"
@@ -1961,7 +2287,8 @@ def test_cli_brief_quality_forwards_to_quality_script() -> None:
             "  - Claim boundary: Evidence supports route priority only, not endpoint superiority.\n\n"
             "## Evidence-to-context fit\n\n"
             "- Evidence IDs: E_ATTENTION\n\n"
-            "## Known failure modes and risk controls\n\n"
+            + route_binding_section()
+            + "## Known failure modes and risk controls\n\n"
             "- Use a small reversible patch and pivot if invalid.\n\n"
             "## Claim restrictions\n\n"
             "- Evidence supports route priority only, not endpoint superiority.\n\n"
@@ -1984,13 +2311,12 @@ def test_cli_brief_quality_forwards_to_quality_script() -> None:
         assert result["brief_evidence_ids"] == ["E_ATTENTION"]
 
 
-def test_evaluate_agent_brief_quality_does_not_treat_egab_as_evidence_id() -> None:
+def test_evaluate_agent_brief_quality_requires_route_binding_summary() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         root = Path(tmpdir)
         write_valid_bundle(root)
         (root / "agent_brief.md").write_text(
             "# Agent Brief\n\n"
-            "EGAB compiled this brief.\n\n"
             "Machine-readable route policy: `policy_ir.json`.\n\n"
             "## Task objective\n\n"
             "- Improve a benchmark under equal budget.\n\n"
@@ -2018,6 +2344,94 @@ def test_evaluate_agent_brief_quality_does_not_treat_egab_as_evidence_id() -> No
             text=True,
         )
 
+        assert completed.returncode == 1
+        result = json.loads(completed.stdout)
+        assert result["status"] == "failed"
+        assert "route_evidence_mechanism_binding_summary" in result["missing_checks"]
+        assert "route_evidence_mechanism_binding_summary" in result["mandatory_missing_checks"]
+
+
+def test_evaluate_agent_brief_quality_does_not_treat_egab_as_evidence_id() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        (root / "agent_brief.md").write_text(
+            "# Agent Brief\n\n"
+            "EGAB compiled this brief.\n\n"
+            "Machine-readable route policy: `policy_ir.json`.\n\n"
+            "## Task objective\n\n"
+            "- Improve a benchmark under equal budget.\n\n"
+            "## Preferred route\n\n"
+            "- Start with an attention/KV-sharing route.\n"
+            "  - Supporting evidence IDs: E_ATTENTION\n"
+            "  - Pivot rule: pivot if invalid\n"
+            "  - Scope guard: Use the smallest reversible patch that tests one mechanism; do not combine unrelated mechanisms.\n"
+            "  - Claim boundary: Evidence supports route priority only, not endpoint superiority.\n\n"
+            "## Evidence-to-context fit\n\n"
+            "- Evidence IDs: E_ATTENTION\n\n"
+            + route_binding_section()
+            + "## Known failure modes and risk controls\n\n"
+            "- Use a small reversible patch and pivot if invalid.\n\n"
+            "## Claim restrictions\n\n"
+            "- Evidence supports route priority only, not endpoint superiority.\n\n"
+            "## Round policy\n\n"
+            "- If the route fails, diagnose and pivot under the same budget.\n",
+            encoding="utf-8",
+        )
+
+        completed = subprocess.run(
+            ["python3", str(QUALITY_SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
         assert completed.returncode == 0, completed.stderr
         result = json.loads(completed.stdout)
         assert result["brief_evidence_ids"] == ["E_ATTENTION"]
+
+
+def test_evaluate_agent_brief_quality_does_not_require_binding_without_policy_bindings() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        policy_ir = json.loads((root / "policy_ir.json").read_text(encoding="utf-8"))
+        policy_ir["route_evidence_mechanism_bindings"] = []
+        (root / "policy_ir.json").write_text(json.dumps(policy_ir), encoding="utf-8")
+        (root / "agent_brief.md").write_text(
+            "# Agent Brief\n\n"
+            "Machine-readable route policy: `policy_ir.json`.\n\n"
+            "## Task objective\n\n"
+            "- Improve a benchmark under equal budget.\n\n"
+            "## Preferred route\n\n"
+            "- Start with an attention/KV-sharing route.\n"
+            "  - Supporting evidence IDs: E_ATTENTION\n"
+            "  - Pivot rule: pivot if invalid\n"
+            "  - Scope guard: Use the smallest reversible patch that tests one mechanism; do not combine unrelated mechanisms.\n"
+            "  - Claim boundary: Evidence supports route priority only, not endpoint superiority.\n\n"
+            "## Evidence-to-context fit\n\n"
+            "- Evidence IDs: E_ATTENTION\n\n"
+            "## Execution contract\n\n"
+            "- Required execution mode: `artifact_backed_experiment`.\n"
+            "- Required artifacts: implementation_trace.md, validation_report.json, result_summary.json.\n"
+            "- Downgrade rule: do not substitute a weaker proxy as the same route; new route label required=True; allowed_without_review=False.\n"
+            "- Forbidden shortcut: Do not claim the route was executed unless the required artifacts exist.\n\n"
+            "## Known failure modes and risk controls\n\n"
+            "- Use a small reversible patch and pivot if invalid.\n\n"
+            "## Claim restrictions\n\n"
+            "- Evidence supports route priority only, not endpoint superiority.\n\n"
+            "## Round policy\n\n"
+            "- If the route fails, diagnose and pivot under the same budget.\n",
+            encoding="utf-8",
+        )
+
+        completed = subprocess.run(
+            ["python3", str(QUALITY_SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        assert completed.returncode == 0, completed.stderr
+        result = json.loads(completed.stdout)
+        assert result["checks"]["route_evidence_mechanism_binding_summary"] is True

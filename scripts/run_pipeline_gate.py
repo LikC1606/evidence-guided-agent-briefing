@@ -167,6 +167,21 @@ def brief_quality_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+def profile_quality_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    for step in payload.get("steps", []):
+        if not isinstance(step, dict) or step.get("name") != "profile_quality":
+            continue
+        step_payload = step.get("payload")
+        return step_payload if isinstance(step_payload, dict) else {}
+    return {}
+
+
+def profile_binding_quality_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    profile_payload = profile_quality_payload(payload)
+    binding_quality = profile_payload.get("route_evidence_mechanism_binding_quality")
+    return binding_quality if isinstance(binding_quality, dict) else {}
+
+
 def brief_first_route_contract_payload(payload: dict[str, Any]) -> dict[str, Any]:
     step_payload = brief_quality_payload(payload)
     contract = step_payload.get("first_route_contract")
@@ -284,6 +299,50 @@ def render_markdown(payload: dict[str, Any]) -> str:
                 f"- Mandatory missing checks: `{render_list(first_route_contract.get('mandatory_missing_checks'))}`",
             ]
         )
+    profile_payload = profile_quality_payload(payload)
+    if profile_payload:
+        summary = profile_payload.get("profile_summary")
+        summary = summary if isinstance(summary, dict) else {}
+        lines.extend(
+            [
+                "",
+                "## Task Profile Audit",
+                "",
+                f"- Status: `{profile_payload.get('status', 'unknown')}`",
+                f"- Score: `{profile_payload.get('score', 'unknown')}`",
+                f"- Execution mode: `{summary.get('execution_mode', 'unknown')}`",
+                f"- Domain pack: `{summary.get('domain_pack', 'unknown')}`",
+                f"- Repair status: `{profile_payload.get('repair_status', 'unknown')}`",
+                f"- Missing checks: `{render_list(profile_payload.get('missing_checks'))}`",
+                f"- Mandatory missing checks: `{render_list(profile_payload.get('mandatory_missing_checks'))}`",
+            ]
+        )
+    binding_quality = profile_binding_quality_payload(payload)
+    if binding_quality:
+        routes = binding_quality.get("routes")
+        routes = routes if isinstance(routes, list) else []
+        weak_routes = [
+            row for row in routes
+            if isinstance(row, dict) and str(row.get("status") or "") != "ok"
+        ]
+        weak_text = ", ".join(
+            f"{row.get('route_id', 'unknown')}:{row.get('status', 'unknown')}"
+            for row in weak_routes[:5]
+        ) or "<none>"
+        lines.extend(
+            [
+                "",
+                "## Route-Evidence Binding Quality",
+                "",
+                f"- Status: `{binding_quality.get('status', 'unknown')}`",
+                f"- Score: `{binding_quality.get('score', 'unknown')}`",
+                f"- Routes: `{binding_quality.get('route_count', 'unknown')}`",
+                f"- OK routes: `{binding_quality.get('ok_route_count', 'unknown')}`",
+                f"- Weak routes: `{binding_quality.get('weak_route_count', 'unknown')}`",
+                f"- Failed routes: `{binding_quality.get('failed_route_count', 'unknown')}`",
+                f"- Non-ok route summary: `{weak_text}`",
+            ]
+        )
     diagnostic_arms = verify_diagnostic_arm_payload(payload)
     requested_diagnostic_arms = payload.get("diagnostic_arms")
     if diagnostic_arms or requested_diagnostic_arms:
@@ -321,6 +380,17 @@ def write_markdown_report(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(render_markdown(payload), encoding="utf-8")
 
 
+def policy_has_task_profile_gate(task_root: Path) -> bool:
+    policy_path = task_root / "policy_ir.json"
+    if not (task_root / "task_profile.json").is_file() or not (task_root / "task_context_repair.json").is_file() or not policy_path.is_file():
+        return False
+    try:
+        policy_ir = json.loads(policy_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return isinstance(policy_ir, dict) and isinstance(policy_ir.get("task_profile"), dict) and isinstance(policy_ir.get("task_context_repair"), dict)
+
+
 def run_pipeline(task_root: Path, overwrite: bool, output: Path | None, diagnostic_arms: list[str] | None = None) -> dict[str, Any]:
     task_root = task_root.expanduser().resolve()
     diagnostic_arms = diagnostic_arms or []
@@ -334,7 +404,10 @@ def run_pipeline(task_root: Path, overwrite: bool, output: Path | None, diagnost
     if retrieval["status"] == "ok":
         compile_step = run_compile_step(task_root, overwrite)
         steps.append(compile_step)
-    if steps[-1]["status"] == "ok" and steps[-1]["name"] == "compile_reviewed_memo":
+    if steps[-1]["status"] == "ok" and policy_has_task_profile_gate(task_root):
+        profile = run_json_step("profile_quality", [sys.executable, str(ROOT / "scripts" / "evaluate_task_profile_quality.py"), str(task_root)])
+        steps.append(profile)
+    if steps[-1]["status"] == "ok" and steps[-1]["name"] in {"compile_reviewed_memo", "profile_quality"}:
         arm_artifacts = run_arm_artifacts_step(task_root, overwrite, diagnostic_arms)
         steps.append(arm_artifacts)
     if steps[-1]["status"] == "ok" and steps[-1]["name"] == "arm_artifacts":
@@ -344,13 +417,14 @@ def run_pipeline(task_root: Path, overwrite: bool, output: Path | None, diagnost
         brief = run_json_step("brief_quality", [sys.executable, str(ROOT / "scripts" / "evaluate_agent_brief_quality.py"), str(task_root)])
         steps.append(brief)
 
-    passed = all(step["status"] == "ok" for step in steps) and [step["name"] for step in steps] == [
+    expected_steps = [
         "retrieval_quality",
         "compile_reviewed_memo",
-        "arm_artifacts",
-        "verify_policy_ir",
-        "brief_quality",
     ]
+    if any(step["name"] == "profile_quality" for step in steps):
+        expected_steps.append("profile_quality")
+    expected_steps.extend(["arm_artifacts", "verify_policy_ir", "brief_quality"])
+    passed = all(step["status"] == "ok" for step in steps) and [step["name"] for step in steps] == expected_steps
     report_path = output.expanduser().resolve() if output else task_root / "pipeline_gate_report.json"
     report_md_path = markdown_path_for(report_path)
     payload = {

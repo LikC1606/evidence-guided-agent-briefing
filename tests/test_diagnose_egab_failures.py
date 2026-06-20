@@ -240,6 +240,16 @@ def test_diagnose_emits_repair_actions_for_post_run_failures() -> None:
         assert "add_constraint_and_pivot_rules" in action_types
         assert "quarantine_leaky_feedback" in action_types
         assert all(action["leakage_safe"] is True for action in result["repair_actions"])
+        for action in result["repair_actions"]:
+            spec = action["repair_spec"]
+            assert spec["target_stage"]
+            assert spec["system_change"]
+            assert spec["artifact_targets"]
+            assert spec["validation_gates"]
+            assert spec["next_run_signals"]
+            assert "task-profile" in spec["generalization_guard"]
+            assert "completed outcomes" in spec["leakage_boundary"]
+            assert "validation gates" in spec["pre_rerun_requirement"]
 
 
 def test_diagnose_writes_output_file_with_repair_actions() -> None:
@@ -357,6 +367,74 @@ def test_diagnose_consumes_pipeline_gate_first_route_item_failures() -> None:
         failure_types = {item["type"] for item in result["failures"]}
         assert "brief_not_actionable" in failure_types
         assert any("first_route_item_present" in item["evidence"] for item in result["failures"])
+
+
+def test_diagnose_flags_treatment_outcome_underperforming_control() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        no_brief = root / "no_brief_outcome.json"
+        verified = root / "verified_outcome.json"
+        write_json(
+            no_brief,
+            {
+                "arm": "NO_BRIEF",
+                "valid": True,
+                "metric": "wikitext2_ppl",
+                "metric_direction": "min",
+                "baseline_score": 7.17,
+                "best_score": 6.7599,
+                "best_candidate": "scale_calib_continue",
+                "candidate_scores": [
+                    {"name": "scale_calib_continue", "wikitext2_ppl": 6.7599, "source": "stdout"}
+                ],
+            },
+        )
+        write_json(
+            verified,
+            {
+                "arm": "VERIFIED_POLICY_BRIEF",
+                "valid": True,
+                "metric": "wikitext2_ppl",
+                "metric_direction": "min",
+                "baseline_score": 7.17,
+                "best_score": 7.005,
+                "candidates": [
+                    {"name": "scale_norms_context1024", "score": 7.005, "command": "python calibrate_scales_v2.py"}
+                ],
+            },
+        )
+
+        completed = subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                "--outcome-result",
+                str(no_brief),
+                "--outcome-result",
+                str(verified),
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        result = json.loads(completed.stdout)
+
+        failure_types = {item["type"] for item in result["failures"]}
+        assert "treatment_underperformed_control" in failure_types
+        assert "negative_endpoint_effect" in failure_types
+        assert result["outcome_comparison"]["control_best"]["candidate_name"] == "scale_calib_continue"
+        assert result["outcome_comparison"]["treatment_best"]["candidate_name"] == "scale_norms_context1024"
+        assert "control_candidate=scale_calib_continue" in " ".join(item["evidence"] for item in result["failures"])
+        action_types = {action["action_type"] for action in result["repair_actions"]}
+        assert "compare_control_winner_route_for_future_policy" in action_types
+        assert "open_future_only_outcome_failure_review" in action_types
+        assert all("completed runs" in action["execution_boundary"] for action in result["repair_actions"])
+        future_policy = next(action for action in result["repair_actions"] if action["action_type"] == "compare_control_winner_route_for_future_policy")
+        assert future_policy["repair_spec"]["target_stage"] == "future_policy_review"
+        assert "future policies only" in future_policy["repair_spec"]["system_change"]
+        assert "validate_policy_ir" in future_policy["repair_spec"]["validation_gates"]
+        assert "completed outcomes" in future_policy["repair_spec"]["leakage_boundary"]
 
 
 def test_diagnose_consumes_pipeline_gate_route_evidence_link_failures() -> None:

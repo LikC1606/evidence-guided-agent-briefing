@@ -2,7 +2,7 @@
   "arm": "FREE_TEXT_BRIEF",
   "artifact_bundle_hash": "sha256:0ba0cebeb1fca220fc4994ff272ce35e5dc746ff7805f13b247baa878cb7d336",
   "evidence_content_rule": "Same retained evidence content as verified arm, with route-policy structure removed.",
-  "evidence_fingerprint": "daf034f8492fc0db571599db76f169a48670a024d1aea090c5cb5d558a1a1b8f",
+  "evidence_fingerprint": "9b0959f2f2fef6766b2f7a5c267dc652b9663910b17b6d53a8d244da0bdab918",
   "mount_files": [
     "free_text_brief.md"
   ],

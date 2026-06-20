@@ -1,33 +1,148 @@
 {
-  "contract_version": "egab.policy_ir.v1",
-  "task": "Synthetic optimizer task for EGAB example.",
-  "evidence_cards": [
-    {
-      "evidence_id": "E_SYN_1",
-      "title": "Synthetic route evidence for optimization schedule",
-      "source": "example",
-      "evidence_type": "synthetic"
-    }
-  ],
-  "route_clusters": [
-    {
-      "family": "optimization_schedule",
-      "score": 0.8,
-      "supporting_evidence_ids": ["E_SYN_1"]
-    }
-  ],
-  "review_actions": {
-    "review_type": "proxy review",
-    "actions": ["promote optimization schedule as first route"]
-  },
-  "pivot_rules": ["pivot after one crash or no improvement"],
-  "avoid_list": ["do not change evaluator or hidden labels"],
-  "claim_boundaries": ["Synthetic evidence supports engineering validation only, not endpoint superiority."],
   "abstention": {
     "no_strong_route_available": false,
     "reason": "synthetic example route available"
   },
+  "avoid_list": [
+    "do not change evaluator or hidden labels"
+  ],
+  "claim_boundaries": [
+    "Synthetic evidence supports engineering validation only, not endpoint superiority."
+  ],
+  "contract_version": "egab.policy_ir.v1",
+  "evidence_cards": [
+    {
+      "evidence_id": "E_SYN_1",
+      "evidence_type": "support",
+      "source": "example",
+      "title": "Synthetic route evidence for optimization schedule"
+    }
+  ],
+  "evidence_mechanism_cards": [
+    {
+      "applicability_conditions": [
+        "Metric, budget, and edit surface must match the example task contract."
+      ],
+      "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+      "contract_version": "egab.evidence_mechanism_card.v1",
+      "edit_surface_hint": "the explicitly allowed local edit surface",
+      "evidence_id": "E_SYN_1",
+      "evidence_type": "support",
+      "failure_conditions": [
+        "Pivot if equal-budget feedback is invalid, neutral, or negative for this mechanism."
+      ],
+      "mechanism_evidence": [
+        {
+          "evidence": [
+            "synthetic route evidence targets optimization schedule changes"
+          ],
+          "mechanism": "optimizer_or_schedule",
+          "support_level": "explicit_route_family_spec"
+        }
+      ],
+      "mechanisms": [
+        "optimizer_or_schedule"
+      ],
+      "metric_hypothesis": "Test whether optimizer_or_schedule changes the declared metric under the task contract.",
+      "route_families": [
+        "optimization_schedule"
+      ],
+      "source": "example",
+      "source_kind": "example",
+      "title": "Synthetic route evidence for optimization schedule"
+    }
+  ],
   "generated_artifacts": {
-    "agent_brief": "agent_brief.md"
-  }
+    "agent_brief": "agent_brief.md",
+    "evidence_mechanism_cards": "evidence_mechanism_cards.json",
+    "route_evidence_mechanism_bindings": "route_evidence_mechanism_bindings.json"
+  },
+  "pivot_rules": [
+    "pivot after one crash or no improvement"
+  ],
+  "review_actions": {
+    "actions": [
+      "promote optimization schedule as first route"
+    ],
+    "review_type": "proxy review"
+  },
+  "route_clusters": [
+    {
+      "family": "optimization_schedule",
+      "mechanism_evidence": [
+        {
+          "evidence": [
+            "synthetic route evidence targets optimization schedule changes"
+          ],
+          "mechanism": "optimizer_or_schedule",
+          "support_level": "explicit_route_family_spec"
+        }
+      ],
+      "mechanisms": [
+        "optimizer_or_schedule"
+      ],
+      "score": 0.8,
+      "supporting_evidence_ids": [
+        "E_SYN_1"
+      ],
+      "execution_contract": {
+        "contract_version": "egab.route_execution_contract.v1",
+        "downgrade_policy": {
+          "allowed_without_review": false,
+          "required_record_fields": [
+            "original_required_execution_mode",
+            "proxy_execution_mode",
+            "downgrade_reason"
+          ],
+          "requires_new_route_label": true
+        },
+        "forbidden_shortcuts": [
+          "Do not claim the route was executed unless the required artifacts exist."
+        ],
+        "required_artifacts": [
+          "implementation_trace.md",
+          "validation_report.json",
+          "result_summary.json"
+        ],
+        "required_execution_mode": "artifact_backed_experiment"
+      }
+    }
+  ],
+  "route_evidence_mechanism_bindings": [
+    {
+      "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+      "contract_version": "egab.route_evidence_mechanism_binding.v1",
+      "evidence_links": [
+        {
+          "evidence_id": "E_SYN_1",
+          "failure_conditions": [
+            "Pivot if equal-budget feedback is invalid, neutral, or negative for this mechanism."
+          ],
+          "matched_route_mechanisms": [
+            "optimizer_or_schedule"
+          ],
+          "mechanisms": [
+            "optimizer_or_schedule"
+          ],
+          "metric_hypothesis": "Test whether optimizer_or_schedule changes the declared metric under the task contract.",
+          "status": "linked"
+        }
+      ],
+      "family": "optimization_schedule",
+      "label": "optimization_schedule",
+      "linked_mechanisms": [
+        "optimizer_or_schedule"
+      ],
+      "rank": 1,
+      "route_id": "optimization_schedule_0",
+      "route_mechanisms": [
+        "optimizer_or_schedule"
+      ],
+      "status": "ok",
+      "supporting_evidence_ids": [
+        "E_SYN_1"
+      ]
+    }
+  ],
+  "task": "Synthetic optimizer task for EGAB example."
 }

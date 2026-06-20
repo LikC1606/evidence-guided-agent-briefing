@@ -34,15 +34,25 @@ Before treatment aggregation, record:
 
 ## Target Metrics Command
 
-After valid-run curation, compute warm-start target metrics with:
+After `NO_BRIEF` calibration curation, freeze the target with:
+
+```bash
+python egab.py target-lock \
+  --valid-run-csv <analysis_dir>/main_valid_runs.csv \
+  --output-dir <analysis_dir>/target_lock \
+  --control-arm NO_BRIEF \
+  --score-direction <min|max> \
+  --k-rounds <K> \
+  --summary-stat median
+```
+
+Then compute warm-start target metrics with the frozen `target_threshold` and `target_rule` recorded in `target_lock.json`:
 
 ```bash
 python egab.py target-metrics \
   --valid-run-csv <analysis_dir>/main_valid_runs.csv \
   --output-dir <analysis_dir>/target_metrics \
-  --target-threshold <frozen_threshold> \
-  --score-direction <min|max> \
-  --target-rule <baseline@K-or-benchmark-threshold>
+  --target-lock <analysis_dir>/target_lock/target_lock.json
 ```
 
 Expected outputs:
@@ -60,6 +70,7 @@ If a run does not reach the target within the observed budget:
 - set `reached_target = false`;
 - set `censored = true`;
 - leave `rounds_to_target` and `cost_to_target` blank for mean target-reach aggregation;
+- paired `rounds_to_target` comparison may conservatively impute censored rows as `rounds_observed + 1` so matched seeds are not silently dropped;
 - keep the run in the per-repeat table and valid-run curation table.
 
 Do not delete censored runs.
@@ -73,4 +84,3 @@ Safe wording:
 Unsafe wording:
 
 > EGAB was tuned to the best target threshold after seeing treatment results.
-

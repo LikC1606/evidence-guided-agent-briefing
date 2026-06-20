@@ -44,6 +44,7 @@
 - `scripts/analyze_route_trajectory.py`: post-run route trajectory analysis.
 - `scripts/aggregate_process_metrics.py`: arm-level aggregation for route/process metrics.
 - `scripts/aggregate_endpoint_metrics.py`: valid-run aggregation for best@k and AUC@k endpoint metrics.
+- `scripts/build_target_lock.py`: freezes a baseline-derived target from control-arm calibration before treatment aggregation.
 - `scripts/aggregate_target_metrics.py`: valid-run aggregation for frozen-target reach, `rounds_to_target`, `cost_to_target`, and `time_to_valid_submission`.
 - `scripts/compare_matched_arms.py`: paired matched-seed deltas and bootstrap intervals between two arms.
 - `scripts/generate_experiment_report.py`: compact paper-facing report from protocol, diagnostics, curation, metrics, and comparison artifacts.

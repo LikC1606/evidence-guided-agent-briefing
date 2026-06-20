@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +18,9 @@ PRIVATE_PATH_PATTERNS = [
 ]
 IGNORED_DIRS = {".git", ".pytest_cache", "__pycache__", ".venv", "build", "dist", "node_modules"}
 IGNORED_FILES = {".gitignore"}
+IGNORED_PATH_PREFIXES = {
+    "artifacts/deepscientist_benchmarks/",
+}
 IGNORED_EXAMPLE_FILES = {
     "scripts/check_release_safety.py",
     "scripts/check_release_cleanliness.py",
@@ -27,9 +31,49 @@ IGNORED_EXAMPLE_FILES = {
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".pdf", ".zip", ".gz", ".tar", ".pyc"}
 
 
+def git_ignored_paths(root: Path) -> set[str]:
+    try:
+        result = subprocess.run(
+            ["git", "status", "--ignored", "--porcelain", "-z", "--untracked-files=all"],
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=False,
+            check=False,
+        )
+    except OSError:
+        return set()
+    if result.returncode != 0:
+        return set()
+    ignored: set[str] = set()
+    entries = result.stdout.split(b"\0")
+    for entry in entries:
+        if not entry:
+            continue
+        if not entry.startswith(b"!! "):
+            continue
+        ignored.add(entry[3:].decode("utf-8", errors="replace").rstrip("/"))
+    return ignored
+
+
+def is_git_ignored(rel_path: str, ignored_paths: set[str]) -> bool:
+    if rel_path in ignored_paths:
+        return True
+    return any(rel_path.startswith(prefix + "/") for prefix in ignored_paths)
+
+
 def iter_files(root: Path):
+    ignored_paths = git_ignored_paths(root)
     for path in root.rglob("*"):
         if any(part in IGNORED_DIRS for part in path.parts):
+            continue
+        try:
+            rel_path = path.relative_to(root).as_posix()
+        except ValueError:
+            rel_path = str(path)
+        if is_git_ignored(rel_path, ignored_paths):
+            continue
+        if any(rel_path.startswith(prefix) for prefix in IGNORED_PATH_PREFIXES):
             continue
         if any(part.endswith(".egg-info") for part in path.parts):
             continue

@@ -1,0 +1,35 @@
+[
+  {
+    "applicability_conditions": [
+      "Apply only after verifying task, metric, budget, and allowed edit surface."
+    ],
+    "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+    "contract_version": "egab.evidence_mechanism_card.v1",
+    "edit_surface_hint": "the explicitly allowed local edit surface",
+    "evidence_id": "E_SYN_1",
+    "evidence_type": "support",
+    "failure_conditions": [
+      "Only task-specific reviewed-memo overlap was found; require stronger evidence or manual review before route promotion.",
+      "Pivot if equal-budget benchmark feedback is invalid, neutral, or negative for this mechanism."
+    ],
+    "mechanism_evidence": [
+      {
+        "evidence": [
+          "No transferable mechanism terms were explicit in the reviewed route and task context."
+        ],
+        "mechanism": "task_specific_mechanism",
+        "support_level": "needs_review"
+      }
+    ],
+    "mechanisms": [
+      "task_specific_mechanism"
+    ],
+    "metric_hypothesis": "Test whether task_specific_mechanism changes the declared benchmark metric under the reviewed task contract.",
+    "route_families": [
+      "reviewed_memo_route"
+    ],
+    "source": "reviewed_memo",
+    "source_kind": "reviewed_memo",
+    "title": "E_SYN_1"
+  }
+]

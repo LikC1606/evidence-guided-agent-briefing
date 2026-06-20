@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from scripts.run_deepscientist_outcome_run import (
+    MAX_QUEST_ID_LENGTH,
+    apply_cuda_runtime_env,
+    apply_runner_binary_env,
+    cuda_device_validation_error,
+    default_quest_id,
+    runner_env_key,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "egab.py"
+
+
+def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(CLI), *args],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+
+def write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def evidence_mechanism_card(evidence_id: str) -> dict[str, object]:
+    return {
+        "contract_version": "egab.evidence_mechanism_card.v1",
+        "evidence_id": evidence_id,
+        "evidence_type": "support",
+        "source": "test_fixture",
+        "title": "Algorithmic route evidence",
+        "source_kind": "test_fixture",
+        "route_families": ["algorithmic_route"],
+        "mechanisms": ["algorithm_or_heuristic"],
+        "mechanism_evidence": [
+            {
+                "mechanism": "algorithm_or_heuristic",
+                "support_level": "explicit_route_family_spec",
+                "evidence": ["algorithmic route changes benchmark behavior"],
+            }
+        ],
+        "applicability_conditions": ["Metric, budget, and edit surface match the task contract."],
+        "metric_hypothesis": "Test whether algorithm_or_heuristic changes the declared metric under the task contract.",
+        "edit_surface_hint": "model.py",
+        "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+        "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+    }
+
+
+def route_evidence_mechanism_binding(evidence_id: str) -> dict[str, object]:
+    return {
+        "contract_version": "egab.route_evidence_mechanism_binding.v1",
+        "route_id": "algorithmic_route_0",
+        "rank": 1,
+        "family": "algorithmic_route",
+        "label": "Algorithmic route",
+        "supporting_evidence_ids": [evidence_id],
+        "route_mechanisms": ["algorithm_or_heuristic"],
+        "linked_mechanisms": ["algorithm_or_heuristic"],
+        "evidence_links": [
+            {
+                "evidence_id": evidence_id,
+                "status": "linked",
+                "mechanisms": ["algorithm_or_heuristic"],
+                "matched_route_mechanisms": ["algorithm_or_heuristic"],
+                "metric_hypothesis": "Test whether algorithm_or_heuristic changes the declared metric under the task contract.",
+                "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+            }
+        ],
+        "status": "ok",
+        "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+    }
+
+
+def route_execution_contract() -> dict[str, object]:
+    return {
+        "contract_version": "egab.route_execution_contract.v1",
+        "required_execution_mode": "artifact_backed_experiment",
+        "required_artifacts": ["implementation_trace.md", "validation_report.json", "result_summary.json"],
+        "downgrade_policy": {
+            "allowed_without_review": False,
+            "requires_new_route_label": True,
+            "required_record_fields": [
+                "original_required_execution_mode",
+                "proxy_execution_mode",
+                "downgrade_reason",
+            ],
+        },
+        "forbidden_shortcuts": [
+            "Do not claim the preferred route was executed unless the required artifacts exist.",
+            "Do not change evaluator, data, metric parser, budget, or hidden-reference access rules.",
+        ],
+    }
+
+
+def valid_policy_ir() -> dict[str, object]:
+    return {
+        "contract_version": "egab.policy_ir.v1",
+        "task": "Improve the synthetic benchmark.",
+        "evidence_cards": [{"evidence_id": "E_ROUTE"}],
+        "evidence_mechanism_cards": [evidence_mechanism_card("E_ROUTE")],
+        "route_evidence_mechanism_bindings": [route_evidence_mechanism_binding("E_ROUTE")],
+        "route_clusters": [
+            {
+                "family": "algorithmic_route",
+                "supporting_evidence_ids": ["E_ROUTE"],
+                "mechanisms": ["algorithm_or_heuristic"],
+                "mechanism_evidence": [
+                    {
+                        "mechanism": "algorithm_or_heuristic",
+                        "support_level": "explicit_route_family_spec",
+                        "evidence": ["algorithmic route changes benchmark behavior"],
+                    }
+                ],
+                "execution_contract": route_execution_contract(),
+            }
+        ],
+        "review_actions": {},
+        "route_taxonomy": {
+            "mode": "dynamic_task_derived",
+            "lm_domain_pack_used": False,
+            "route_families": {"algorithmic_route": "Algorithmic route"},
+        },
+        "pivot_rules": ["pivot after invalid route"],
+        "avoid_list": ["do not change evaluator"],
+        "claim_boundaries": ["Evidence supports route priority only, not endpoint superiority."],
+        "abstention": {"no_strong_route_available": False, "reason": ""},
+        "generated_artifacts": {"agent_brief": "agent_brief.md", "evidence_mechanism_cards": "evidence_mechanism_cards.json"},
+    }
+
+
+def make_task(task_root: Path) -> None:
+    task_root.mkdir(parents=True)
+    write_json(
+        task_root / "task_context.json",
+        {
+            "task": "Synthetic benchmark",
+            "task_objective": "Improve the synthetic benchmark.",
+            "metric": "score",
+            "metric_direction": "max",
+            "budget": "50 rounds",
+            "allowed_edits": ["model.py"],
+            "forbidden_edits": ["evaluator.py"],
+            "success_rule": "Maximize score under equal budget.",
+        },
+    )
+    (task_root / "model.py").write_text("score = 0\n", encoding="utf-8")
+    (task_root / "README.md").write_text("Synthetic task.\n", encoding="utf-8")
+
+
+def test_default_quest_id_is_short_stable_and_arm_specific() -> None:
+    run_id = (
+        "execution-mode-lm-training-domain-pack-lm-static-pack-metric-direction-lower__"
+        "outcome-001__deepscientist-aisb-v0-0-1-t3__"
+        "efficientqat-low-bit-llm-quantization-aware-training__no_brief__seed2"
+    )
+
+    quest_id = default_quest_id(run_id, "NO_BRIEF", 2)
+
+    assert len(quest_id) <= MAX_QUEST_ID_LENGTH
+    assert quest_id == default_quest_id(run_id, "NO_BRIEF", 2)
+    assert "no-brief" in quest_id
+    assert quest_id != default_quest_id(run_id.replace("no_brief", "free_text_brief"), "FREE_TEXT_BRIEF", 2)
+
+
+def test_apply_runner_binary_env_sets_deepscientist_override(tmp_path: Path) -> None:
+    binary = tmp_path / "codex"
+    binary.write_text("#!/usr/bin/env bash\n", encoding="utf-8")
+    binary.chmod(0o755)
+    env = {"PATH": "/usr/bin"}
+
+    selected = apply_runner_binary_env(env, runner="codex", runner_binary=binary)
+
+    assert selected == str(binary.resolve())
+    assert runner_env_key("codex") == "DS_CODEX_BINARY"
+    assert env["DS_CODEX_BINARY"] == str(binary.resolve())
+    assert env["PATH"].startswith(str(tmp_path.resolve()))
+
+
+def test_apply_runner_binary_env_preserves_symlink_parent_on_path(tmp_path: Path) -> None:
+    bin_dir = tmp_path / "bin"
+    real_dir = tmp_path / "lib" / "codex" / "bin"
+    bin_dir.mkdir(parents=True)
+    real_dir.mkdir(parents=True)
+    real_binary = real_dir / "codex.js"
+    real_binary.write_text("#!/usr/bin/env node\n", encoding="utf-8")
+    real_binary.chmod(0o755)
+    symlink = bin_dir / "codex"
+    symlink.symlink_to(real_binary)
+    env = {"PATH": "/usr/bin"}
+
+    selected = apply_runner_binary_env(env, runner="codex", runner_binary=symlink)
+
+    assert selected == str(symlink.absolute())
+    assert env["DS_CODEX_BINARY"] == str(symlink.absolute())
+    assert env["PATH"].split(":")[0] == str(bin_dir.absolute())
+
+
+def test_apply_cuda_runtime_env_sets_local_cache_and_preload(tmp_path: Path, monkeypatch) -> None:
+    driver_dir = tmp_path / "driver"
+    driver_dir.mkdir()
+    libcuda = driver_dir / "libcuda.so.1"
+    libcuda.write_text("", encoding="utf-8")
+    workspace = tmp_path / "run"
+    env = {"LD_PRELOAD": "/existing.so", "LD_LIBRARY_PATH": "/usr/lib"}
+    monkeypatch.setenv("EGAB_CUDA_PRELOAD_LIBRARY", str(libcuda))
+
+    summary = apply_cuda_runtime_env(env, workspace=workspace)
+
+    assert env["TRITON_CACHE_DIR"] == str(workspace / ".triton_cache")
+    assert (workspace / ".triton_cache").is_dir()
+    assert env["LD_PRELOAD"].split()[0] == str(libcuda.resolve())
+    assert env["LD_PRELOAD"].split()[1] == "/existing.so"
+    assert env["LD_LIBRARY_PATH"].split(":")[0] == str(driver_dir.resolve())
+    assert summary["triton_cache_dir"] == str(workspace / ".triton_cache")
+    assert summary["cuda_preload_library"] == str(libcuda.resolve())
+
+
+def test_cuda_device_validation_rejects_invisible_numeric_device() -> None:
+    assert cuda_device_validation_error("1", 2) == ""
+    assert "assigned CUDA device 2 is not visible" in cuda_device_validation_error("2", 2)
+    assert cuda_device_validation_error("cuda:0", 2) == ""
+    assert cuda_device_validation_error("0", None) == ""
+
+
+def test_deepscientist_outcome_run_dry_run_prepares_verified_inputs(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    make_task(task_root)
+    (task_root / "README.md").write_text(
+        "Synthetic task using /missing/model/checkpoint; paper at https://example.com/abs/123.\n",
+        encoding="utf-8",
+    )
+    (task_root / "output").mkdir()
+    (task_root / "output" / "old.log").write_text("historical score: 1\n", encoding="utf-8")
+    (workspace / "agent_brief.md").write_text("# Agent brief\n", encoding="utf-8")
+    write_json(workspace / "policy_ir.json", valid_policy_ir())
+    write_json(
+        workspace / "egab_mount_audit.json",
+        {
+            "contract_version": "egab.outcome_arm_artifacts.v1",
+            "selected_agent_brief_candidate": {
+                "present": True,
+                "status": "ok",
+                "selected_candidate_id": "balanced_execution_packet",
+                "future_only_repair_spec_audit": {
+                    "action_count": 1,
+                    "spec_count": 1,
+                    "required_fields_present": True,
+                    "missing_fields": [],
+                    "validation_gates": ["validate_policy_ir"],
+                },
+            },
+        },
+    )
+
+    completed = run_cli(
+        "outcome-deepscientist-run",
+        "--task-root",
+        str(task_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        "VERIFIED_POLICY_BRIEF",
+        "--seed",
+        "1",
+        "--device",
+        "0",
+        "--run-id",
+        "run_verified",
+        "--dry-run",
+        "--overwrite",
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    payload = json.loads(completed.stdout)
+    assert payload["status"] == "ok"
+    input_root = Path(payload["input_root"])
+    assert (input_root / "benchmark" / "model.py").is_file()
+    assert not (input_root / "benchmark" / "agent_brief.md").exists()
+    assert (input_root / "egab_input" / "agent_brief.md").is_file()
+    assert (input_root / "egab_input" / "policy_ir.json").is_file()
+    assert not (input_root / "egab_input" / "egab_mount_audit.json").exists()
+    probe = json.loads((input_root / "pre_run_readiness.json").read_text(encoding="utf-8"))
+    assert probe["contract_version"] == "egab.deepscientist_pre_run_readiness.v1"
+    assert probe["status"] in {"ok", "warn"}
+    assert probe["pre_existing_outputs"]["file_count_sampled"] == 1
+    assert probe["missing_absolute_path_references"][0]["path"] == "/missing/model/checkpoint"
+    assert all(row["path"] != "/example.com/abs/123" for row in probe["missing_absolute_path_references"])
+    message = (input_root / "deepscientist_message.md").read_text(encoding="utf-8")
+    assert "read `egab_input/agent_brief.md`" in message
+    assert "Pre-run readiness probe: `pre_run_readiness.json`" in message
+    assert "Missing absolute path reference count: 1" in message
+    assert "resolve required baseline assets and model/data paths inside this quest" in message
+    assert "Do not treat historical logs" in message
+    assert "declared primary metric" in message
+    contract = json.loads((input_root / "egab_run_contract.json").read_text(encoding="utf-8"))
+    assert contract["arm"] == "VERIFIED_POLICY_BRIEF"
+    assert contract["mounted_artifacts"] == ["agent_brief.md", "policy_ir.json"]
+    assert contract["mount_audit"]["selected_agent_brief_candidate"]["selected_candidate_id"] == "balanced_execution_packet"
+    assert contract["mount_audit"]["selected_agent_brief_candidate"]["future_only_repair_spec_audit"]["validation_gates"] == [
+        "validate_policy_ir"
+    ]
+    assert contract["pre_run_readiness"]["pre_existing_outputs"]["file_count_sampled"] == 1
+
+
+def test_deepscientist_outcome_run_dry_run_rejects_free_text_with_policy_file(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    make_task(task_root)
+    (workspace / "free_text_brief.md").write_text("# Free\n", encoding="utf-8")
+    (workspace / "policy_ir.json").write_text("{}\n", encoding="utf-8")
+
+    completed = run_cli(
+        "outcome-deepscientist-run",
+        "--task-root",
+        str(task_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        "FREE_TEXT_BRIEF",
+        "--seed",
+        "1",
+        "--device",
+        "0",
+        "--run-id",
+        "run_free",
+        "--dry-run",
+        "--overwrite",
+    )
+
+    assert completed.returncode == 1
+    payload = json.loads(completed.stdout)
+    assert payload["status"] == "failed"
+    assert any("not allowed for FREE_TEXT_BRIEF: policy_ir.json" in error for error in payload["errors"])
+
+
+def test_deepscientist_outcome_run_dry_run_rejects_no_brief_with_diagnostic_brief(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    make_task(task_root)
+    (workspace / "search_only_brief.md").write_text("# Search only\n", encoding="utf-8")
+
+    completed = run_cli(
+        "outcome-deepscientist-run",
+        "--task-root",
+        str(task_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        "NO_BRIEF",
+        "--seed",
+        "1",
+        "--device",
+        "0",
+        "--run-id",
+        "run_no",
+        "--dry-run",
+        "--overwrite",
+    )
+
+    assert completed.returncode == 1
+    payload = json.loads(completed.stdout)
+    assert payload["status"] == "failed"
+    assert any("not allowed for NO_BRIEF: search_only_brief.md" in error for error in payload["errors"])
+
+
+def test_deepscientist_outcome_run_dry_run_rejects_no_brief_with_mount_audit_sidecar(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    make_task(task_root)
+    write_json(workspace / "egab_mount_audit.json", {"selected_agent_brief_candidate": {"present": True}})
+
+    completed = run_cli(
+        "outcome-deepscientist-run",
+        "--task-root",
+        str(task_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        "NO_BRIEF",
+        "--seed",
+        "1",
+        "--device",
+        "0",
+        "--run-id",
+        "run_no",
+        "--dry-run",
+        "--overwrite",
+    )
+
+    assert completed.returncode == 1
+    payload = json.loads(completed.stdout)
+    assert payload["status"] == "failed"
+    assert any("not allowed for NO_BRIEF: egab_mount_audit.json" in error for error in payload["errors"])
+
+
+def test_deepscientist_outcome_run_dry_run_rejects_invalid_verified_policy(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    make_task(task_root)
+    (workspace / "agent_brief.md").write_text("# Agent brief\n", encoding="utf-8")
+    write_json(workspace / "policy_ir.json", {"contract_version": "egab.policy_ir.v1"})
+
+    completed = run_cli(
+        "outcome-deepscientist-run",
+        "--task-root",
+        str(task_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        "VERIFIED_POLICY_BRIEF",
+        "--seed",
+        "1",
+        "--device",
+        "0",
+        "--run-id",
+        "run_verified",
+        "--dry-run",
+        "--overwrite",
+    )
+
+    assert completed.returncode == 1
+    payload = json.loads(completed.stdout)
+    assert payload["status"] == "failed"
+    assert any("workspace policy_ir.json contract error" in error for error in payload["errors"])
+
+
+def test_deepscientist_outcome_run_dry_run_rejects_failed_mount_audit(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    make_task(task_root)
+    (workspace / "agent_brief.md").write_text("# Agent brief\n", encoding="utf-8")
+    write_json(workspace / "policy_ir.json", valid_policy_ir())
+    write_json(
+        workspace / "egab_mount_audit.json",
+        {
+            "contract_version": "egab.outcome_arm_artifacts.v1",
+            "selected_agent_brief_candidate": {
+                "present": True,
+                "status": "failed",
+                "errors": ["selected candidate future repair specs missing fields: artifact_targets"],
+                "future_only_repair_spec_audit": {
+                    "action_count": 1,
+                    "spec_count": 1,
+                    "required_fields_present": False,
+                    "missing_fields": ["artifact_targets"],
+                    "validation_gates": ["validate_policy_ir"],
+                },
+            },
+        },
+    )
+
+    completed = run_cli(
+        "outcome-deepscientist-run",
+        "--task-root",
+        str(task_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        "VERIFIED_POLICY_BRIEF",
+        "--seed",
+        "1",
+        "--device",
+        "0",
+        "--run-id",
+        "run_verified",
+        "--dry-run",
+        "--overwrite",
+    )
+
+    assert completed.returncode == 1
+    payload = json.loads(completed.stdout)
+    assert payload["status"] == "failed"
+    assert any("selected_agent_brief_candidate audit failed" in error for error in payload["errors"])

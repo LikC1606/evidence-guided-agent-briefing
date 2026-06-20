@@ -291,9 +291,12 @@ def write_outputs(
     threshold: float,
     score_direction: str,
     target_rule: str,
+    target_lock: dict[str, Any] | None = None,
 ) -> dict[str, Path]:
     rows = read_csv(valid_run_csv)
     payload = aggregate(rows, threshold, score_direction, target_rule, valid_run_csv)
+    if target_lock:
+        payload["target_lock"] = target_lock
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = {
         "json": output_dir / "target_metrics_by_arm.json",
@@ -319,20 +322,77 @@ def write_outputs(
     return paths
 
 
+def load_target_lock(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("target_lock must be a JSON object")
+    if payload.get("contract_version") != "egab.target_lock.v1":
+        raise ValueError("target_lock contract_version must be egab.target_lock.v1")
+    if payload.get("status") != "ok":
+        raise ValueError("target_lock status must be ok")
+    threshold = parse_float(payload.get("target_threshold"))
+    if threshold is None:
+        raise ValueError("target_lock target_threshold must be numeric")
+    direction = str(payload.get("score_direction") or "")
+    if direction not in {"min", "max"}:
+        raise ValueError("target_lock score_direction must be min or max")
+    return payload
+
+
+def resolve_target_inputs(args: argparse.Namespace) -> tuple[float, str, str, dict[str, Any] | None]:
+    target_lock = None
+    threshold = args.target_threshold
+    score_direction = args.score_direction or "min"
+    target_rule = args.target_rule
+    if args.target_lock:
+        target_lock_path = args.target_lock.expanduser().resolve()
+        target_lock_payload = load_target_lock(target_lock_path)
+        lock_threshold = float(target_lock_payload["target_threshold"])
+        lock_direction = str(target_lock_payload["score_direction"])
+        lock_rule = str(target_lock_payload.get("target_rule") or "frozen_target")
+        if threshold is not None and abs(float(threshold) - lock_threshold) > 1e-12:
+            raise ValueError("explicit --target-threshold conflicts with target_lock")
+        if args.score_direction is not None and args.score_direction != lock_direction:
+            raise ValueError("explicit --score-direction conflicts with target_lock")
+        if target_rule and target_rule != lock_rule:
+            raise ValueError("explicit --target-rule conflicts with target_lock")
+        threshold = lock_threshold
+        score_direction = lock_direction
+        target_rule = lock_rule
+        target_lock = {
+            "path": display_path(target_lock_path),
+            "target_threshold": lock_threshold,
+            "score_direction": lock_direction,
+            "target_rule": lock_rule,
+            "k_rounds": target_lock_payload.get("k_rounds"),
+            "control_arm": target_lock_payload.get("control_arm"),
+            "included_control_run_count": target_lock_payload.get("included_control_run_count"),
+        }
+    if threshold is None:
+        raise ValueError("provide --target-threshold or --target-lock")
+    return float(threshold), score_direction, target_rule or "frozen_target", target_lock
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--valid-run-csv", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--target-threshold", type=float, required=True)
-    parser.add_argument("--score-direction", choices=["min", "max"], default="min")
-    parser.add_argument("--target-rule", default="frozen_target")
+    parser.add_argument("--target-threshold", type=float)
+    parser.add_argument("--target-lock", type=Path)
+    parser.add_argument("--score-direction", choices=["min", "max"])
+    parser.add_argument("--target-rule", default="")
     args = parser.parse_args()
+    try:
+        threshold, score_direction, target_rule, target_lock = resolve_target_inputs(args)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     paths = write_outputs(
         args.valid_run_csv.expanduser().resolve(),
         args.output_dir.expanduser().resolve(),
-        args.target_threshold,
-        args.score_direction,
-        args.target_rule,
+        threshold,
+        score_direction,
+        target_rule,
+        target_lock,
     )
     print(json.dumps({key: str(path) for key, path in paths.items()}, ensure_ascii=False, indent=2, sort_keys=True))
     return 0

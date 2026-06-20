@@ -178,3 +178,72 @@ def test_cli_benchmark_launch_supports_mlagentbench_preset(tmp_path: Path) -> No
     verified_command = next(run for run in plan["runs"] if run["arm"] == "VERIFIED_POLICY_BRIEF")["command"]
     assert "--egab-mount-dir" not in no_brief_command
     assert "--egab-mount-dir" in verified_command
+
+
+def test_cli_benchmark_launch_assigns_devices_and_parallel_shell(tmp_path: Path) -> None:
+    matrix_dir = tmp_path / "matrix"
+    launch_dir = tmp_path / "launch"
+
+    matrix_result = subprocess.run(
+        [
+            "python3",
+            str(CLI),
+            "benchmark-matrix",
+            "--benchmark",
+            "DeepScientist",
+            "--task",
+            "agent_failure_attribution",
+            "--seed",
+            "11",
+            "--seed",
+            "13",
+            "--budget",
+            "50 rounds",
+            "--output-dir",
+            str(matrix_dir),
+            "--overwrite",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    assert matrix_result.returncode == 0, matrix_result.stderr
+
+    completed = subprocess.run(
+        [
+            "python3",
+            str(CLI),
+            "benchmark-launch",
+            "--matrix",
+            str(matrix_dir / "benchmark_run_matrix.json"),
+            "--command-template",
+            "python run.py --device {device} --workspace {workspace_sh} --arm {arm_sh}",
+            "--devices",
+            "0,1",
+            "--max-parallel",
+            "2",
+            "--output-dir",
+            str(launch_dir),
+            "--overwrite",
+        ],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    plan = json.loads((launch_dir / "benchmark_launch_plan.json").read_text(encoding="utf-8"))
+    assert plan["device_pool"] == ["0", "1"]
+    assert plan["max_parallel"] == 2
+    assert plan["launch_mode"] == "parallel"
+    assert [run["assigned_device"] for run in plan["runs"]] == ["0", "1", "0", "1", "0", "1"]
+    assert "--device 0" in plan["runs"][0]["command"]
+    assert "--device 1" in plan["runs"][1]["command"]
+
+    shell_text = (launch_dir / "benchmark_launch_plan.sh").read_text(encoding="utf-8")
+    assert "Queueing" in shell_text
+    assert "wait -n" in shell_text
+    assert "export CUDA_VISIBLE_DEVICES=0" in shell_text
+    assert "export CUDA_VISIBLE_DEVICES=1" in shell_text

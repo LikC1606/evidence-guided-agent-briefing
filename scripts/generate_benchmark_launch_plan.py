@@ -22,6 +22,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--repo-root", type=Path)
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--device", default="0")
+    parser.add_argument("--devices", help="Comma-separated GPU/device ids for round-robin run assignment.")
+    parser.add_argument("--max-parallel", type=int, help="Maximum concurrent runs in the generated shell script.")
     parser.add_argument("--agent-type", default="ResearchAgent")
     parser.add_argument("--agent-max-steps", default="50")
     parser.add_argument("--llm-name", default="gpt-4-0125-preview")
@@ -42,6 +44,7 @@ def load_matrix(path: Path) -> dict[str, Any]:
 def format_command(template: str, run: dict[str, Any]) -> str:
     egab_mount_dir = run.get("egab_mount_dir", "")
     egab_mount_arg = f"--egab-mount-dir {shlex.quote(egab_mount_dir)}" if egab_mount_dir else ""
+    device = str(run.get("assigned_device") or run.get("device") or "")
     return template.format(
         benchmark=run["benchmark"],
         benchmark_sh=shlex.quote(run["benchmark"]),
@@ -56,6 +59,8 @@ def format_command(template: str, run: dict[str, Any]) -> str:
         budget_sh=shlex.quote(run["budget"]),
         model_backend=run["model_backend"],
         model_backend_sh=shlex.quote(run["model_backend"]),
+        device=device,
+        device_sh=shlex.quote(device),
         agent=run.get("agent", ""),
         agent_sh=shlex.quote(run.get("agent", "")),
         egab_mount_dir=egab_mount_dir,
@@ -76,7 +81,7 @@ def build_mlagentbench_template(args: argparse.Namespace) -> tuple[str, dict[str
         "python -u -m MLAgentBench.runner "
         f"--python {shlex.quote(args.python)} "
         "--task {task_sh} "
-        f"--device {shlex.quote(str(args.device))} "
+        "--device {device_sh} "
         "--log-dir {workspace_sh}/mlagentbench_logs "
         "--work-dir {workspace_sh}/mlagentbench_workspace "
         f"--agent-type {shlex.quote(args.agent_type)} "
@@ -98,13 +103,41 @@ def resolve_command_template(args: argparse.Namespace) -> tuple[str, dict[str, A
     raise ValueError("provide --command-template or use --preset mlagentbench with --repo-root")
 
 
-def build_plan(matrix: dict[str, Any], command_template: str, metadata: dict[str, Any]) -> dict[str, Any]:
+def parse_devices(args: argparse.Namespace) -> list[str]:
+    raw = args.devices if args.devices is not None else args.device
+    devices = [item.strip() for item in str(raw).split(",") if item.strip()]
+    if not devices:
+        raise ValueError("at least one device must be supplied")
+    return devices
+
+
+def resolve_parallelism(args: argparse.Namespace, devices: list[str]) -> int:
+    if args.max_parallel is None:
+        return max(1, len(devices))
+    if args.max_parallel < 1:
+        raise ValueError("--max-parallel must be >= 1")
+    return args.max_parallel
+
+
+def build_plan(
+    matrix: dict[str, Any],
+    command_template: str,
+    metadata: dict[str, Any],
+    devices: list[str],
+    max_parallel: int,
+) -> dict[str, Any]:
     runs = []
-    for run in matrix["runs"]:
-        command = format_command(command_template, run)
+    for index, run in enumerate(matrix["runs"]):
+        assigned_device = devices[index % len(devices)]
+        scheduled_run = {
+            **run,
+            "assigned_device": assigned_device,
+            "device_assignment_index": index % len(devices),
+        }
+        command = format_command(command_template, scheduled_run)
         runs.append(
             {
-                **run,
+                **scheduled_run,
                 "command": command,
             }
         )
@@ -116,6 +149,9 @@ def build_plan(matrix: dict[str, Any], command_template: str, metadata: dict[str
         "task": matrix["matched_factors"]["task"],
         "seed_set": matrix["matched_factors"]["seed_set"],
         "budget": matrix["matched_factors"]["budget"],
+        "device_pool": devices,
+        "max_parallel": max_parallel,
+        "launch_mode": "parallel" if max_parallel > 1 else "serial",
         "command_template": command_template,
         "run_count": len(runs),
         "runs": runs,
@@ -131,13 +167,53 @@ def write_shell(path: Path, plan: dict[str, Any]) -> None:
         f"# benchmark: {plan['benchmark']}",
         f"# task: {plan['task']}",
         f"# budget: {plan['budget']}",
+        f"# devices: {', '.join(str(device) for device in plan['device_pool'])}",
+        f"# max_parallel: {plan['max_parallel']}",
         "",
     ]
-    for run in plan["runs"]:
+    if int(plan["max_parallel"]) <= 1:
+        for run in plan["runs"]:
+            lines.extend(
+                [
+                    f'echo "Running {run["run_id"]} on device {run["assigned_device"]}"',
+                    "(",
+                    "  set -euo pipefail",
+                    f'  export CUDA_VISIBLE_DEVICES={shlex.quote(str(run["assigned_device"]))}',
+                    f"  {run['command']}",
+                    ")",
+                    "",
+                ]
+            )
+    else:
         lines.extend(
             [
-                f'echo "Running {run["run_id"]}"',
-                run["command"],
+                "status=0",
+                "",
+            ]
+        )
+        for run in plan["runs"]:
+            lines.extend(
+                [
+                    f'echo "Queueing {run["run_id"]} on device {run["assigned_device"]}"',
+                    "(",
+                    "  set -euo pipefail",
+                    f'  export CUDA_VISIBLE_DEVICES={shlex.quote(str(run["assigned_device"]))}',
+                    f"  {run['command']}",
+                    ") &",
+                    f"while (( $(jobs -rp | wc -l) >= {int(plan['max_parallel'])} )); do",
+                    "  if ! wait -n; then",
+                    "    status=1",
+                    "  fi",
+                    "done",
+                    "",
+                ]
+            )
+        lines.extend(
+            [
+                "if ! wait; then",
+                "  status=1",
+                "fi",
+                "exit \"$status\"",
                 "",
             ]
         )
@@ -153,12 +229,14 @@ def write_markdown(path: Path, plan: dict[str, Any]) -> None:
         f"- Task: {plan['task']}",
         f"- Seeds: {', '.join(str(seed) for seed in plan['seed_set'])}",
         f"- Budget: {plan['budget']}",
+        f"- Devices: {', '.join(str(device) for device in plan['device_pool'])}",
+        f"- Max parallel: {plan['max_parallel']}",
         "",
-        "| run_id | arm | seed | command |",
-        "|---|---|---:|---|",
+        "| run_id | arm | seed | device | command |",
+        "|---|---|---:|---|---|",
     ]
     for run in plan["runs"]:
-        lines.append(f"| {run['run_id']} | {run['arm']} | {run['seed']} | `{run['command']}` |")
+        lines.append(f"| {run['run_id']} | {run['arm']} | {run['seed']} | {run['assigned_device']} | `{run['command']}` |")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -173,7 +251,9 @@ def main() -> int:
     matrix["matrix_path"] = str(matrix_path)
     try:
         command_template, metadata = resolve_command_template(args)
-        plan = build_plan(matrix, command_template, metadata)
+        devices = parse_devices(args)
+        max_parallel = resolve_parallelism(args, devices)
+        plan = build_plan(matrix, command_template, metadata, devices, max_parallel)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
     json_path = output_dir / "benchmark_launch_plan.json"

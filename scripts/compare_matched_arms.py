@@ -22,6 +22,9 @@ LOWER_IS_BETTER_HINTS = [
     "crash",
     "repeat",
     "latency",
+    "rounds_to",
+    "round_to",
+    "cost_to",
     "time_to",
     "auc_at_",
     "best_at_",
@@ -43,6 +46,10 @@ def parse_float(value: object) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def truthy(value: object) -> bool:
+    return str(value).strip().lower() in {"1", "true", "yes", "y"}
 
 
 def fmt(value: object) -> str:
@@ -80,11 +87,22 @@ def metric_direction(metric: str, score_direction: str | None) -> str:
     return "higher_is_better"
 
 
-def metric_value(row: dict[str, Any], metric: str) -> float | None:
+def raw_metric_value(row: dict[str, Any], metric: str) -> float | None:
     metrics = row.get("metrics")
     if isinstance(metrics, dict):
         return parse_float(metrics.get(metric))
     return parse_float(row.get(metric))
+
+
+def metric_value(row: dict[str, Any], metric: str) -> tuple[float | None, str]:
+    value = raw_metric_value(row, metric)
+    if value is not None:
+        return value, "observed"
+    if metric == "rounds_to_target" and truthy(row.get("censored")):
+        rounds_observed = parse_float(row.get("rounds_observed"))
+        if rounds_observed is not None and rounds_observed > 0:
+            return rounds_observed + 1, "censored_imputed_rounds_observed_plus_one"
+    return None, "missing"
 
 
 def run_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -125,24 +143,28 @@ def paired_values(
     treatment_arm: str,
     metric: str,
 ) -> list[dict[str, Any]]:
-    by_seed: dict[str, dict[str, float]] = {}
+    by_seed: dict[str, dict[str, dict[str, Any]]] = {}
     for row in rows:
         seed = str(row.get("seed_base", ""))
         arm = str(row.get("arm", ""))
-        value = metric_value(row, metric)
+        value, value_status = metric_value(row, metric)
         if not seed or arm not in {control_arm, treatment_arm} or value is None:
             continue
-        by_seed.setdefault(seed, {})[arm] = value
+        by_seed.setdefault(seed, {})[arm] = {"value": value, "value_status": value_status}
     pairs: list[dict[str, Any]] = []
     for seed in sorted(by_seed):
         values = by_seed[seed]
         if control_arm in values and treatment_arm in values:
-            delta = values[treatment_arm] - values[control_arm]
+            control = values[control_arm]
+            treatment = values[treatment_arm]
+            delta = float(treatment["value"]) - float(control["value"])
             pairs.append(
                 {
                     "seed_base": seed,
-                    "control": values[control_arm],
-                    "treatment": values[treatment_arm],
+                    "control": control["value"],
+                    "treatment": treatment["value"],
+                    "control_value_status": control["value_status"],
+                    "treatment_value_status": treatment["value_status"],
                     "delta_treatment_minus_control": round(delta, 6),
                 }
             )
@@ -191,6 +213,11 @@ def compare_metric(
         "mean_delta_treatment_minus_control": mean_delta,
         "mean_improvement": mean_improvement,
         "bootstrap_ci95_improvement": [ci_low, ci_high],
+        "imputed_pair_count": sum(
+            1
+            for pair in pairs
+            if pair.get("control_value_status") != "observed" or pair.get("treatment_value_status") != "observed"
+        ),
         "pairs": pairs,
     }
 
@@ -207,7 +234,7 @@ def compare(
 ) -> dict[str, Any]:
     rows = rows_for_payload(payload)
     score_direction = payload.get("score_direction") if isinstance(payload.get("score_direction"), str) else None
-    return {
+    result = {
         "contract_version": CONTRACT_VERSION,
         "source": display_path(input_path),
         "source_contract_version": payload.get("contract_version", ""),
@@ -219,6 +246,7 @@ def compare(
             "paired_design": "Only seeds present in both control and treatment arms contribute to each metric.",
             "delta": "delta = treatment - control.",
             "improvement": "Improvement is sign-normalized so positive values favor treatment.",
+            "censoring": "`rounds_to_target` censored rows are conservatively imputed as rounds_observed + 1 when rounds_observed is available.",
         },
         "comparisons": [
             compare_metric(
@@ -233,6 +261,10 @@ def compare(
             for metric in metrics
         ],
     }
+    source_valid_run_csv = payload.get("source_valid_run_csv")
+    if isinstance(source_valid_run_csv, str) and source_valid_run_csv.strip():
+        result["source_valid_run_csv"] = source_valid_run_csv.strip()
+    return result
 
 
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:

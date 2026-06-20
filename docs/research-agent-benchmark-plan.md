@@ -55,7 +55,7 @@ egab benchmarks --output-dir artifacts/research-agent-benchmarks
 egab benchmark-matrix --benchmark MLAgentBench --task "<task>" --seed 11 --seed 13 --budget "100 rounds" --output-dir artifacts/mlagentbench-matrix --overwrite
 egab benchmark-mounts --matrix artifacts/mlagentbench-matrix/benchmark_run_matrix.json --task-root <task_root> --output-dir artifacts/mlagentbench-mounts --overwrite
 egab patch-mlagentbench --repo-root /path/to/MLAgentBench
-egab benchmark-launch --matrix artifacts/mlagentbench-mounts/benchmark_run_matrix_with_mounts.json --preset mlagentbench --repo-root /path/to/MLAgentBench --output-dir artifacts/mlagentbench-launch --overwrite
+egab benchmark-launch --matrix artifacts/mlagentbench-mounts/benchmark_run_matrix_with_mounts.json --preset mlagentbench --repo-root /path/to/MLAgentBench --devices 0,1,2,3 --max-parallel 4 --output-dir artifacts/mlagentbench-launch --overwrite
 egab mlagentbench-trace-audit --matrix artifacts/mlagentbench-launch/benchmark_launch_plan.json --output-dir artifacts/mlagentbench-trace-audit --overwrite
 ```
 

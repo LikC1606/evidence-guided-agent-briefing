@@ -11,6 +11,13 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+try:
+    from scripts.validate_egab_contracts import validate_policy_ir
+    from scripts.verify_policy_ir_artifacts import verify_task_root
+except ModuleNotFoundError:
+    from validate_egab_contracts import validate_policy_ir
+    from verify_policy_ir_artifacts import verify_task_root
+
 
 CORE_ARMS = ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
 DIAGNOSTIC_ARMS = ["IRRELEVANT_BRIEF", "SEARCH_ONLY"]
@@ -195,9 +202,71 @@ def ensure_empty_or_overwrite(path: Path, overwrite: bool) -> None:
     path.mkdir(parents=True, exist_ok=True)
 
 
+def validate_verified_policy_source(task_root: Path) -> None:
+    brief_path = task_root / "agent_brief.md"
+    if not brief_path.is_file():
+        raise FileNotFoundError(f"required verified-policy artifact is missing: {brief_path}")
+    policy_path = task_root / "policy_ir.json"
+    if not policy_path.is_file():
+        raise FileNotFoundError(f"required verified-policy artifact is missing: {policy_path}")
+    _, errors = validate_policy_ir(policy_path)
+    if errors:
+        raise ValueError("policy_ir.json contract failed before arm artifact generation: " + "; ".join(errors))
+    verification = verify_task_root(task_root, include_arm_artifacts=False)
+    if verification.get("status") != "ok":
+        details = "; ".join(str(error) for error in verification.get("errors", []))
+        raise ValueError("verified-policy artifacts failed before arm artifact generation: " + details)
+
+
+def selected_brief_candidate_audit(task_root: Path) -> dict[str, Any]:
+    path = task_root / "selected_agent_brief_candidate.json"
+    payload = load_json(path)
+    if not isinstance(payload, dict):
+        return {
+            "present": False,
+            "path": "",
+            "status": "not_supplied",
+            "selected_candidate_id": "",
+            "task_contract_present": False,
+            "future_only_repair_spec_audit": {},
+        }
+    task_contract = payload.get("task_contract") if isinstance(payload.get("task_contract"), dict) else {}
+    repair_audit = payload.get("future_only_repair_spec_audit") if isinstance(payload.get("future_only_repair_spec_audit"), dict) else {}
+    errors: list[str] = []
+    if task_contract.get("required_for_candidate_selection") is True and task_contract.get("structured_task_contract_present") is not True:
+        errors.append("selected candidate task_contract is not structured")
+    action_count = int(repair_audit.get("action_count") or 0)
+    spec_count = int(repair_audit.get("spec_count") or 0)
+    if action_count > 0:
+        if spec_count < action_count:
+            errors.append("selected candidate future repair actions lack repair_spec coverage")
+        if repair_audit.get("required_fields_present") is not True:
+            missing = repair_audit.get("missing_fields")
+            if isinstance(missing, list) and missing:
+                errors.append("selected candidate future repair specs missing fields: " + ", ".join(str(item) for item in missing[:5]))
+            else:
+                errors.append("selected candidate future repair specs missing required fields")
+        gates = repair_audit.get("validation_gates")
+        if not isinstance(gates, list) or not gates:
+            errors.append("selected candidate future repair specs lack validation gates")
+    return {
+        "present": True,
+        "path": str(path.resolve()),
+        "status": "ok" if not errors else "failed",
+        "selected_candidate_id": str(payload.get("selected_candidate_id") or ""),
+        "task_contract_present": task_contract.get("structured_task_contract_present") is True,
+        "future_only_repair_spec_audit": repair_audit,
+        "errors": errors,
+    }
+
+
 def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, diagnostic_arms: list[str]) -> dict[str, Any]:
     task_root = task_root.expanduser().resolve()
     output_dir = output_dir.expanduser().resolve()
+    validate_verified_policy_source(task_root)
+    selected_candidate_audit = selected_brief_candidate_audit(task_root)
+    if selected_candidate_audit["status"] == "failed":
+        raise ValueError("selected_agent_brief_candidate.json failed before arm artifact generation: " + "; ".join(selected_candidate_audit["errors"]))
     ensure_empty_or_overwrite(output_dir, overwrite)
     cards = evidence_cards(task_root)
     fingerprint = evidence_fingerprint(cards)
@@ -215,6 +284,7 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
                 "memo_for_review.md",
                 "reviewed_memo_v2.md",
                 "agent_brief.md",
+                "agent_brief_audit.md",
                 "policy_ir.json",
                 "evidence_registry.json",
             ],
@@ -244,8 +314,6 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
     verified_mount_files = ["agent_brief.md", "policy_ir.json"]
     for name in verified_mount_files:
         source = task_root / name
-        if not source.is_file():
-            raise FileNotFoundError(f"required verified-policy artifact is missing: {source}")
         shutil.copy2(source, verified_dir / name)
     verified_hash = artifact_bundle_hash(verified_dir, verified_mount_files)
     write_json(
@@ -257,6 +325,7 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
             "policy_ir_mounted": True,
             "verified_policy_mounted": True,
             "verification_required": "policy_ir.json and agent_brief.md must pass EGAB verification before downstream execution.",
+            "selected_agent_brief_candidate": selected_candidate_audit,
             "evidence_content_rule": evidence_content_rule,
             "evidence_fingerprint": fingerprint,
         },

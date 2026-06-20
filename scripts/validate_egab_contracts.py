@@ -11,6 +11,11 @@ from typing import Any
 
 
 POLICY_IR_VERSION = "egab.policy_ir.v1"
+EVIDENCE_MECHANISM_CARD_VERSION = "egab.evidence_mechanism_card.v1"
+ROUTE_EVIDENCE_MECHANISM_BINDING_VERSION = "egab.route_evidence_mechanism_binding.v1"
+ROUTE_EXECUTION_CONTRACT_VERSION = "egab.route_execution_contract.v1"
+METRIC_PRIORITY_POLICY_VERSION = "egab.metric_priority_policy.v1"
+TRAJECTORY_CONTROL_VERSION = "egab.trajectory_control.v1"
 ROUTE_TRAJECTORY_VERSION = "egab.route_trajectory.v1"
 VALID_RUN_VERSION = "egab.valid_run_curation.v1"
 FAILURE_DIAGNOSIS_VERSION = "egab.failure_diagnosis.v1"
@@ -29,11 +34,21 @@ FAILURE_TYPES = {
     "valid_run_curation_risk",
 }
 FAILURE_SEVERITIES = {"low", "medium", "high"}
+EXECUTION_MODES = {
+    "artifact_backed_experiment",
+    "external_solver_or_algorithm",
+    "model_backed_reasoning",
+    "programmatic_validation",
+    "retrieval_or_data_build",
+    "training_or_finetuning",
+}
 
 POLICY_REQUIRED = {
     "contract_version",
     "task",
     "evidence_cards",
+    "evidence_mechanism_cards",
+    "route_evidence_mechanism_bindings",
     "route_clusters",
     "review_actions",
     "route_taxonomy",
@@ -123,6 +138,215 @@ def require_type(errors: list[str], path: str, value: Any, expected_type: type |
     return True
 
 
+def normalize_strings(value: Any) -> list[str]:
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    if isinstance(value, str) and value.strip():
+        return [value.strip()]
+    return []
+
+
+def route_cluster_has_transferable_mechanism(cluster: dict[str, Any]) -> bool:
+    mechanisms = [item for item in normalize_strings(cluster.get("mechanisms")) if item != "task_specific_mechanism"]
+    if not mechanisms:
+        return False
+    evidence_rows = cluster.get("mechanism_evidence")
+    if not isinstance(evidence_rows, list) or not evidence_rows:
+        return False
+    for row in evidence_rows:
+        if not isinstance(row, dict):
+            continue
+        mechanism = str(row.get("mechanism") or "").strip()
+        if mechanism == "task_specific_mechanism":
+            continue
+        if mechanism and mechanism not in mechanisms:
+            continue
+        evidence = row.get("evidence")
+        if row.get("support_level") in {"explicit_route_family_spec", "reviewed_memo_and_task_context"}:
+            return True
+        if isinstance(evidence, list) and bool(evidence):
+            return True
+    return False
+
+
+def validate_evidence_mechanism_cards(payload: dict[str, Any], errors: list[str]) -> None:
+    cards = payload.get("evidence_mechanism_cards")
+    require_type(errors, "policy_ir.evidence_mechanism_cards", cards, list)
+    if not isinstance(cards, list):
+        return
+    selected_ids = {
+        str(card.get("evidence_id") or "").strip()
+        for card in payload.get("evidence_cards", [])
+        if isinstance(card, dict) and str(card.get("evidence_id") or "").strip()
+    } if isinstance(payload.get("evidence_cards"), list) else set()
+    mechanism_ids: set[str] = set()
+    for index, card in enumerate(cards):
+        if not isinstance(card, dict):
+            errors.append(f"policy_ir.evidence_mechanism_cards[{index}] must be object")
+            continue
+        evidence_id = str(card.get("evidence_id") or "").strip()
+        if not evidence_id:
+            errors.append(f"policy_ir.evidence_mechanism_cards[{index}] missing evidence_id")
+        else:
+            mechanism_ids.add(evidence_id)
+        if card.get("contract_version") != EVIDENCE_MECHANISM_CARD_VERSION:
+            errors.append(f"policy_ir.evidence_mechanism_cards[{index}] contract_version must be {EVIDENCE_MECHANISM_CARD_VERSION}")
+        if not normalize_strings(card.get("mechanisms")):
+            errors.append(f"policy_ir.evidence_mechanism_cards[{index}] missing mechanisms")
+        mechanism_evidence = card.get("mechanism_evidence")
+        if not isinstance(mechanism_evidence, list) or not mechanism_evidence:
+            errors.append(f"policy_ir.evidence_mechanism_cards[{index}] missing mechanism_evidence")
+        if not normalize_strings(card.get("applicability_conditions")):
+            errors.append(f"policy_ir.evidence_mechanism_cards[{index}] missing applicability_conditions")
+        for field in ["metric_hypothesis", "edit_surface_hint", "claim_boundary"]:
+            if not str(card.get(field) or "").strip():
+                errors.append(f"policy_ir.evidence_mechanism_cards[{index}] missing {field}")
+        if not normalize_strings(card.get("failure_conditions")):
+            errors.append(f"policy_ir.evidence_mechanism_cards[{index}] missing failure_conditions")
+    missing = sorted(selected_ids - mechanism_ids)
+    if missing:
+        errors.append(f"policy_ir evidence_cards missing evidence_mechanism_cards: {', '.join(missing)}")
+
+
+def validate_route_evidence_mechanism_bindings(payload: dict[str, Any], errors: list[str]) -> None:
+    bindings = payload.get("route_evidence_mechanism_bindings")
+    require_type(errors, "policy_ir.route_evidence_mechanism_bindings", bindings, list)
+    if not isinstance(bindings, list):
+        return
+    route_clusters = payload.get("route_clusters") if isinstance(payload.get("route_clusters"), list) else []
+    by_route_id = {str(binding.get("route_id") or ""): binding for binding in bindings if isinstance(binding, dict)}
+    by_family = {str(binding.get("family") or ""): binding for binding in bindings if isinstance(binding, dict)}
+    for index, binding in enumerate(bindings):
+        if not isinstance(binding, dict):
+            errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}] must be object")
+            continue
+        if binding.get("contract_version") != ROUTE_EVIDENCE_MECHANISM_BINDING_VERSION:
+            errors.append(
+                f"policy_ir.route_evidence_mechanism_bindings[{index}] contract_version must be {ROUTE_EVIDENCE_MECHANISM_BINDING_VERSION}"
+            )
+        if binding.get("status") != "ok":
+            errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}] status must be ok")
+        if not normalize_strings(binding.get("linked_mechanisms")):
+            errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}] missing linked_mechanisms")
+        links = binding.get("evidence_links")
+        if not isinstance(links, list) or not links:
+            errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}] missing evidence_links")
+            continue
+        for link_index, link in enumerate(links):
+            if not isinstance(link, dict):
+                errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] must be object")
+                continue
+            if link.get("status") != "linked":
+                errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] status must be linked")
+            if not str(link.get("evidence_id") or "").strip():
+                errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] missing evidence_id")
+            if not normalize_strings(link.get("mechanisms")):
+                errors.append(f"policy_ir.route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] missing mechanisms")
+    for route_index, cluster in enumerate(route_clusters):
+        if not isinstance(cluster, dict):
+            continue
+        route_id = str(cluster.get("route_id") or f"{cluster.get('family', 'unknown')}_{route_index}")
+        family = str(cluster.get("family") or "")
+        binding = by_route_id.get(route_id) or by_family.get(family)
+        if not binding:
+            errors.append(f"policy_ir.route_clusters[{route_index}] missing route_evidence_mechanism_binding")
+            continue
+        evidence_ids = set(normalize_strings(cluster.get("supporting_evidence_ids")))
+        bound_ids = set(normalize_strings(binding.get("supporting_evidence_ids")))
+        if evidence_ids - bound_ids:
+            errors.append(f"policy_ir.route_clusters[{route_index}] binding missing evidence ids: {', '.join(sorted(evidence_ids - bound_ids))}")
+
+
+def validate_route_execution_contract(cluster: dict[str, Any], index: int, errors: list[str]) -> None:
+    contract = cluster.get("execution_contract")
+    if not isinstance(contract, dict):
+        errors.append(f"policy_ir.route_clusters[{index}] missing execution_contract")
+        return
+    if contract.get("contract_version") != ROUTE_EXECUTION_CONTRACT_VERSION:
+        errors.append(
+            f"policy_ir.route_clusters[{index}].execution_contract.contract_version must be {ROUTE_EXECUTION_CONTRACT_VERSION}"
+        )
+    mode = str(contract.get("required_execution_mode") or "").strip()
+    if mode not in EXECUTION_MODES:
+        errors.append(
+            f"policy_ir.route_clusters[{index}].execution_contract.required_execution_mode must be one of {', '.join(sorted(EXECUTION_MODES))}"
+        )
+    artifacts = contract.get("required_artifacts")
+    if not isinstance(artifacts, list) or not normalize_strings(artifacts):
+        errors.append(f"policy_ir.route_clusters[{index}].execution_contract.required_artifacts must be a non-empty list")
+    downgrade = contract.get("downgrade_policy")
+    if not isinstance(downgrade, dict):
+        errors.append(f"policy_ir.route_clusters[{index}].execution_contract.downgrade_policy must be object")
+    else:
+        if downgrade.get("allowed_without_review") is not False:
+            errors.append(
+                f"policy_ir.route_clusters[{index}].execution_contract.downgrade_policy.allowed_without_review must be false"
+            )
+        if downgrade.get("requires_new_route_label") is not True:
+            errors.append(
+                f"policy_ir.route_clusters[{index}].execution_contract.downgrade_policy.requires_new_route_label must be true"
+            )
+        fields = downgrade.get("required_record_fields")
+        if not isinstance(fields, list) or len(normalize_strings(fields)) < 3:
+            errors.append(
+                f"policy_ir.route_clusters[{index}].execution_contract.downgrade_policy.required_record_fields must list audit fields"
+            )
+    if not normalize_strings(contract.get("forbidden_shortcuts")):
+        errors.append(f"policy_ir.route_clusters[{index}].execution_contract.forbidden_shortcuts must be non-empty")
+    if mode == "model_backed_reasoning":
+        shortcut_text = " ".join(normalize_strings(contract.get("forbidden_shortcuts"))).lower()
+        artifact_text = " ".join(normalize_strings(artifacts)).lower() if isinstance(artifacts, list) else ""
+        if not any(term in artifact_text for term in ["raw_model", "model_config", "parse_report"]):
+            errors.append(
+                f"policy_ir.route_clusters[{index}].execution_contract model_backed_reasoning must require raw model/config/parse artifacts"
+            )
+        if not any(term in shortcut_text for term in ["heuristic", "keyword", "regex", "deterministic"]):
+            errors.append(
+                f"policy_ir.route_clusters[{index}].execution_contract model_backed_reasoning must forbid silent heuristic downgrade"
+            )
+
+
+def validate_metric_priority_policy(payload: dict[str, Any], errors: list[str]) -> None:
+    diagnostic = payload.get("diagnostic_prior")
+    if not isinstance(diagnostic, dict) or "metric_priority_policy" not in diagnostic:
+        return
+    policy = diagnostic.get("metric_priority_policy")
+    if not isinstance(policy, dict):
+        errors.append("policy_ir.diagnostic_prior.metric_priority_policy must be object")
+        return
+    if policy.get("contract_version") != METRIC_PRIORITY_POLICY_VERSION:
+        errors.append(
+            f"policy_ir.diagnostic_prior.metric_priority_policy.contract_version must be {METRIC_PRIORITY_POLICY_VERSION}"
+        )
+    for field in ("primary_metric", "metric_direction", "auxiliary_metric_policy"):
+        if not isinstance(policy.get(field), str) or not policy.get(field, "").strip():
+            errors.append(f"policy_ir.diagnostic_prior.metric_priority_policy.{field} must be non-empty string")
+    for field in ("conflict_resolution_rules", "required_feedback_fields", "linked_failure_mode_ids"):
+        values = policy.get(field)
+        if not isinstance(values, list) or not normalize_strings(values):
+            errors.append(f"policy_ir.diagnostic_prior.metric_priority_policy.{field} must be non-empty list")
+
+
+def validate_trajectory_control(payload: dict[str, Any], errors: list[str]) -> None:
+    diagnostic = payload.get("diagnostic_prior")
+    if not isinstance(diagnostic, dict) or "trajectory_control" not in diagnostic:
+        return
+    policy = diagnostic.get("trajectory_control")
+    if not isinstance(policy, dict):
+        errors.append("policy_ir.diagnostic_prior.trajectory_control must be object")
+        return
+    if policy.get("contract_version") != TRAJECTORY_CONTROL_VERSION:
+        errors.append(
+            f"policy_ir.diagnostic_prior.trajectory_control.contract_version must be {TRAJECTORY_CONTROL_VERSION}"
+        )
+    if policy.get("free_route_requires_label") is not True:
+        errors.append("policy_ir.diagnostic_prior.trajectory_control.free_route_requires_label must be true")
+    for field in ("required_round_record_fields", "adherence_checks", "drift_conditions", "correction_actions", "linked_failure_mode_ids"):
+        values = policy.get(field)
+        if not isinstance(values, list) or not normalize_strings(values):
+            errors.append(f"policy_ir.diagnostic_prior.trajectory_control.{field} must be non-empty list")
+
+
 def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
     errors: list[str] = []
     payload = read_json(path, errors)
@@ -135,6 +359,8 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
     if payload.get("contract_version") != POLICY_IR_VERSION:
         errors.append(f"policy_ir contract_version must be {POLICY_IR_VERSION}")
     require_type(errors, "policy_ir.evidence_cards", payload.get("evidence_cards"), list)
+    validate_evidence_mechanism_cards(payload, errors)
+    validate_route_evidence_mechanism_bindings(payload, errors)
     require_type(errors, "policy_ir.route_clusters", payload.get("route_clusters"), list)
     require_type(errors, "policy_ir.review_actions", payload.get("review_actions"), dict)
     require_type(errors, "policy_ir.route_taxonomy", payload.get("route_taxonomy"), dict)
@@ -142,10 +368,19 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
     require_type(errors, "policy_ir.avoid_list", payload.get("avoid_list"), list)
     require_type(errors, "policy_ir.claim_boundaries", payload.get("claim_boundaries"), list)
     require_type(errors, "policy_ir.abstention", payload.get("abstention"), dict)
+    validate_metric_priority_policy(payload, errors)
+    validate_trajectory_control(payload, errors)
     if isinstance(payload.get("claim_boundaries"), list) and not payload["claim_boundaries"]:
         errors.append("policy_ir.claim_boundaries must not be empty")
     if isinstance(payload.get("abstention"), dict) and "no_strong_route_available" not in payload["abstention"]:
         errors.append("policy_ir.abstention missing no_strong_route_available")
+    route_clusters = payload.get("route_clusters") if isinstance(payload.get("route_clusters"), list) else []
+    abstention = payload.get("abstention") if isinstance(payload.get("abstention"), dict) else {}
+    no_strong_route = bool(abstention.get("no_strong_route_available"))
+    if no_strong_route and route_clusters:
+        errors.append("policy_ir abstains but route_clusters is non-empty")
+    if not no_strong_route and isinstance(payload.get("route_clusters"), list) and not route_clusters:
+        errors.append("policy_ir does not abstain but route_clusters is empty")
     taxonomy = payload.get("route_taxonomy")
     if isinstance(taxonomy, dict):
         mode = taxonomy.get("mode")
@@ -160,7 +395,7 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
             if not isinstance(card, dict) or not card.get("evidence_id"):
                 errors.append(f"policy_ir.evidence_cards[{index}] missing evidence_id")
     if isinstance(payload.get("route_clusters"), list):
-        for index, cluster in enumerate(payload["route_clusters"]):
+        for index, cluster in enumerate(route_clusters):
             if not isinstance(cluster, dict):
                 errors.append(f"policy_ir.route_clusters[{index}] must be object")
                 continue
@@ -168,6 +403,18 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
                 errors.append(f"policy_ir.route_clusters[{index}] missing supporting_evidence_ids")
             elif not isinstance(cluster.get("supporting_evidence_ids"), list):
                 errors.append(f"policy_ir.route_clusters[{index}].supporting_evidence_ids must be list")
+            if "mechanisms" not in cluster:
+                errors.append(f"policy_ir.route_clusters[{index}] missing mechanisms")
+            elif not isinstance(cluster.get("mechanisms"), list):
+                errors.append(f"policy_ir.route_clusters[{index}].mechanisms must be list")
+            if "mechanism_evidence" not in cluster:
+                errors.append(f"policy_ir.route_clusters[{index}] missing mechanism_evidence")
+            elif not isinstance(cluster.get("mechanism_evidence"), list):
+                errors.append(f"policy_ir.route_clusters[{index}].mechanism_evidence must be list")
+            if isinstance(cluster.get("mechanisms"), list) and isinstance(cluster.get("mechanism_evidence"), list):
+                if not route_cluster_has_transferable_mechanism(cluster):
+                    errors.append(f"policy_ir.route_clusters[{index}] lacks transferable mechanism evidence")
+            validate_route_execution_contract(cluster, index, errors)
     return str(payload.get("contract_version") or ""), errors
 
 

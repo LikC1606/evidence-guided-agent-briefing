@@ -15,6 +15,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def isolated_python_env() -> dict[str, str]:
+    env = dict(os.environ)
+    for key in ("PIP_USER", "PYTHONPATH", "PYTHONUSERBASE"):
+        env.pop(key, None)
+    return env
+
+
 def run_command(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         command,
@@ -30,6 +37,7 @@ def build_wheel(dist_dir: Path) -> subprocess.CompletedProcess[str]:
     return run_command(
         [sys.executable, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps", "-w", str(dist_dir), str(ROOT)],
         cwd=ROOT,
+        env=isolated_python_env(),
     )
 
 
@@ -42,7 +50,7 @@ def run_cli_check(name: str, command: list[str], env: dict[str, str] | None = No
         "status": "ok" if result.returncode == 0 else "failed",
     }
     if result.stdout.strip():
-        payload["stdout"] = result.stdout.strip()[-4000:]
+        payload["stdout"] = result.stdout.strip()
     if result.stderr.strip():
         payload["stderr"] = result.stderr.strip()[-4000:]
     return payload
@@ -74,9 +82,8 @@ def check_wheel_install() -> dict[str, object]:
         venv.EnvBuilder(with_pip=True).create(env_dir)
         python = env_dir / "bin" / "python"
         egab = env_dir / "bin" / "egab"
-        isolated_env = dict(os.environ)
+        isolated_env = isolated_python_env()
         isolated_env["PATH"] = f"{env_dir / 'bin'}{os.pathsep}{isolated_env.get('PATH', '')}"
-        isolated_env.pop("PYTHONPATH", None)
         install = run_cli_check("pip_install_wheel", [str(python), "-m", "pip", "install", "--no-deps", str(wheels[0])], env=isolated_env)
         checks = [
             install,

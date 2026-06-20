@@ -56,6 +56,10 @@ SUMMARY_FIELDS = [
     "time_to_best_round",
     "keep_rate",
     "crash_rate",
+    "egab_context_use_rate",
+    "execution_contract_status",
+    "required_execution_artifacts_present",
+    "silent_downgrade_detected",
 ]
 
 ROUTE_TRAJECTORY_VERSION = "egab.route_trajectory.v1"
@@ -130,6 +134,20 @@ def load_state(run_dir: Path) -> dict[str, Any]:
     except json.JSONDecodeError:
         return {}
     return payload if isinstance(payload, dict) else {}
+
+
+def load_execution_artifact_report(run_dir: Path) -> dict[str, Any]:
+    for name in ("execution_artifacts_report.json", "validate_execution_artifacts_report.json"):
+        path = run_dir / name
+        if not path.is_file():
+            continue
+        try:
+            payload = read_json(path)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(payload, dict):
+            return payload
+    return {}
 
 
 def policy_path(run_dir: Path, state: dict[str, Any]) -> Path | None:
@@ -232,6 +250,7 @@ def analyze_run_dir(run_dir: Path) -> TrajectoryAnalysis:
     run_dir = run_dir.expanduser().resolve()
     display_dir = display_run_dir(run_dir)
     state = load_state(run_dir)
+    execution_report = load_execution_artifact_report(run_dir)
     rows = load_tsv(run_dir / "results.tsv")
     routes = frontier_routes(run_dir, state)
     arm = str(state.get("arm") or (rows[0].get("condition") if rows else ""))
@@ -282,6 +301,8 @@ def analyze_run_dir(run_dir: Path) -> TrajectoryAnalysis:
     keeps = [row for row in round_rows if row["status"] == "keep"]
     repeated_failed = [row for row in round_rows if row["repeated_failed_route"] is True]
     families = [str(row["route_family"]) for row in round_rows]
+    context_used = [row for row in round_rows if str(row.get("context_use") or "").strip()]
+    execution_checks = execution_report.get("checks") if isinstance(execution_report.get("checks"), dict) else {}
     summary = {
         "run_dir": display_dir,
         "arm": arm,
@@ -298,6 +319,10 @@ def analyze_run_dir(run_dir: Path) -> TrajectoryAnalysis:
         "time_to_best_round": first_best_round(round_rows),
         "keep_rate": len(keeps) / rounds if rounds else "",
         "crash_rate": len(crashes) / rounds if rounds else "",
+        "egab_context_use_rate": len(context_used) / rounds if rounds else "",
+        "execution_contract_status": execution_report.get("status", ""),
+        "required_execution_artifacts_present": execution_checks.get("all_required_artifacts_present", ""),
+        "silent_downgrade_detected": execution_checks.get("any_silent_downgrade", ""),
     }
     return TrajectoryAnalysis(rounds=round_rows, summary=summary)
 
@@ -340,6 +365,8 @@ def markdown_summary(summaries: list[dict[str, Any]]) -> str:
             "## Notes",
             "",
             "- Frontier adoption is computed only when `policy_ir.json` route clusters are available.",
+            "- EGAB context-use rate is computed from proposal `context_use` fields when available.",
+            "- Execution-contract status is copied from `execution_artifacts_report.json` when available.",
             "- Invalid proposal rate uses crash rows as an observable proxy.",
             "- Post-run audit artifacts must not be used to recompile the treatment brief for the same ablation.",
         ]

@@ -52,6 +52,17 @@ def make_run(root: Path) -> Path:
     ]
     for index, proposal in enumerate(proposals, start=1):
         write_json(run_dir / "proposals" / f"round_{index:03d}" / "proposal.json", proposal)
+    write_json(
+        run_dir / "execution_artifacts_report.json",
+        {
+            "contract_version": "egab.execution_artifacts_report.v1",
+            "status": "ok",
+            "checks": {
+                "all_required_artifacts_present": True,
+                "any_silent_downgrade": False,
+            },
+        },
+    )
     write_results(
         run_dir / "results.tsv",
         [
@@ -87,6 +98,10 @@ def test_analyze_route_trajectory_writes_mechanism_artifacts() -> None:
         assert run_summary["frontier_adoption_rate"] == 1.0
         assert run_summary["invalid_proposal_rate"] == 1 / 3
         assert run_summary["repeat_failure_rate"] == 1 / 3
+        assert run_summary["egab_context_use_rate"] == 1.0
+        assert run_summary["execution_contract_status"] == "ok"
+        assert run_summary["required_execution_artifacts_present"] is True
+        assert run_summary["silent_downgrade_detected"] is False
         assert (output_dir / "route_trajectory_rounds.csv").is_file()
         assert "frontier adoption" in (output_dir / "route_trajectory_summary.md").read_text(encoding="utf-8").lower()
 

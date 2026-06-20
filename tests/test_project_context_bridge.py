@@ -241,7 +241,37 @@ def test_compile_reviewed_memo_writes_policy_ir_contract() -> None:
         assert policy_ir["route_taxonomy"]["mode"] == "dynamic_task_derived"
         assert policy_ir["route_taxonomy"]["lm_domain_pack_used"] is False
         assert "reviewed_memo_route" in policy_ir["route_taxonomy"]["route_families"]
+        assert policy_ir["task_profile"]["contract_version"] == "egab.task_profile.v1"
+        assert policy_ir["task_profile"]["metric_direction"] == "lower_is_better"
+        assert policy_ir["diagnostic_prior"]["contract_version"] == "egab.diagnostic_prior.v1"
+        assert policy_ir["diagnostic_prior"]["source_requirements"]
+        assert any(
+            item["requirement_id"] == "src_benchmark_contract"
+            for item in policy_ir["diagnostic_prior"]["source_requirements"]
+            if isinstance(item, dict)
+        )
+        assert policy_ir["diagnostic_prior"]["validation_gates"]
+        assert policy_ir["diagnostic_prior"]["action_templates"]
+        assert policy_ir["diagnostic_prior"]["metric_priority_policy"]["contract_version"] == "egab.metric_priority_policy.v1"
+        assert policy_ir["diagnostic_prior"]["metric_priority_policy"]["primary_metric"] == "validation loss, lower is better"
+        assert policy_ir["diagnostic_prior"]["trajectory_control"]["contract_version"] == "egab.trajectory_control.v1"
+        assert policy_ir["diagnostic_prior"]["trajectory_control"]["free_route_requires_label"] is True
+        assert any(
+            item["mode"] == "E001 warns that macro routes can trigger OOM."
+            for item in policy_ir["known_failure_modes"]
+            if isinstance(item, dict)
+        )
+        assert any(
+            item["mode_id"] == "FM_OUTPUT_CONTRACT_MISMATCH"
+            for item in policy_ir["known_failure_modes"]
+            if isinstance(item, dict)
+        )
         brief = (task_root / "agent_brief.md").read_text(encoding="utf-8")
+        assert "## Diagnostic prior" in brief
+        assert "Metric priority:" in brief
+        assert "Trajectory control:" in brief
+        assert "Validation gate:" in brief
+        assert "Source requirement:" in brief
         preferred_route = brief.split("## Preferred route", maxsplit=1)[1].split("## Evidence-to-context fit", maxsplit=1)[0]
         assert "Allowed edit surface: model.py, train.py" in preferred_route
         assert "Do not edit: data, evaluator" in preferred_route

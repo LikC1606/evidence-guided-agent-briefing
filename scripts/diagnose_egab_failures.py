@@ -16,6 +16,8 @@ FAILURE_TYPES = {
     "brief_ignored",
     "invalid_proposal",
     "endpoint_variance",
+    "negative_endpoint_effect",
+    "treatment_underperformed_control",
     "post_hoc_contamination",
     "valid_run_curation_risk",
 }
@@ -52,6 +54,16 @@ REPAIR_ACTIONS = {
         "priority": 50,
         "rationale": "Endpoint differences may be variance-dominated; use route metrics and replicated matched seeds before changing endpoint claims.",
     },
+    "negative_endpoint_effect": {
+        "action_type": "open_future_only_outcome_failure_review",
+        "priority": 55,
+        "rationale": "Treatment lost on the declared endpoint. Use this only to design future pre-registered repairs; do not recompile artifacts for completed runs.",
+    },
+    "treatment_underperformed_control": {
+        "action_type": "compare_control_winner_route_for_future_policy",
+        "priority": 56,
+        "rationale": "Control found a stronger candidate than treatment under the matched slot. Audit route choice, execution setup, and pivot behavior for the next run only.",
+    },
     "post_hoc_contamination": {
         "action_type": "quarantine_leaky_feedback",
         "priority": 60,
@@ -61,6 +73,72 @@ REPAIR_ACTIONS = {
         "action_type": "tighten_valid_run_filter",
         "priority": 70,
         "rationale": "Excluded or invalid runs dominate the evidence surface; strengthen inclusion rules before reporting endpoint comparisons.",
+    },
+}
+
+REPAIR_SPECS = {
+    "tighten_retrieval_queries": {
+        "target_stage": "retrieval",
+        "system_change": "Regenerate retrieval questions from benchmark name, task objective, metric direction, allowed edit surface, and rejected-source reasons.",
+        "artifact_targets": ["search_plan.json", "evidence_cards.json", "rejected_sources.json"],
+        "validation_gates": ["retrieval_quality", "pipeline_gate"],
+        "next_run_signals": ["retrieval relevance", "evidence pool coverage", "off-task source rate"],
+    },
+    "strengthen_policy_route_clusters": {
+        "target_stage": "policy_ir_compilation",
+        "system_change": "Recompile route clusters around transferable mechanisms with evidence IDs, task fit, implementation surface, risk controls, and abstention consistency.",
+        "artifact_targets": ["policy_ir.json", "agent_brief.md"],
+        "validation_gates": ["validate_policy_ir", "verify_policy_ir", "brief_quality"],
+        "next_run_signals": ["route adoption", "first-route execution", "mechanism-level outcome"],
+    },
+    "increase_brief_actionability": {
+        "target_stage": "agent_brief_compilation",
+        "system_change": "Rewrite the first route as a concrete executable step with evidence links, edit bounds, metric guard, pivot rule, risk control, and claim boundary.",
+        "artifact_targets": ["agent_brief.md", "brief_quality_report.json"],
+        "validation_gates": ["brief_quality", "pipeline_gate"],
+        "next_run_signals": ["frontier adoption rate", "invalid proposal rate", "time to first valid candidate"],
+    },
+    "add_constraint_and_pivot_rules": {
+        "target_stage": "policy_ir_compilation",
+        "system_change": "Add task-local allowed edits, forbidden edits, contraindications, and pivot conditions before generating the next treatment artifact.",
+        "artifact_targets": ["policy_ir.json", "agent_brief.md"],
+        "validation_gates": ["validate_policy_ir", "brief_quality"],
+        "next_run_signals": ["invalid proposal rate", "repeat failure rate", "pivot compliance"],
+    },
+    "prioritize_process_metrics": {
+        "target_stage": "outcome_design",
+        "system_change": "Add replicated matched seeds and mechanism/process metrics before interpreting noisy endpoint differences.",
+        "artifact_targets": ["outcome_collection_plan.json", "outcome_bound_run_matrix.json"],
+        "validation_gates": ["outcome_bindings_validate", "outcome_readiness"],
+        "next_run_signals": ["matched seed count", "route entropy", "mechanism metric consistency"],
+    },
+    "open_future_only_outcome_failure_review": {
+        "target_stage": "future_repair_review",
+        "system_change": "Review the negative endpoint only to define future pre-registered repair hypotheses; do not alter artifacts for completed runs.",
+        "artifact_targets": ["repair_plan.json", "future_repair_review.md"],
+        "validation_gates": ["brief_quality_future_repair_boundary", "pipeline_gate"],
+        "next_run_signals": ["future-only repair boundary", "pre-registration completeness", "matched rerun outcome"],
+    },
+    "compare_control_winner_route_for_future_policy": {
+        "target_stage": "future_policy_review",
+        "system_change": "Compare the control-winning route against the treatment route to identify missing transferable mechanisms for future policies only.",
+        "artifact_targets": ["repair_plan.json", "future_policy_review.md"],
+        "validation_gates": ["brief_quality_future_repair_boundary", "validate_policy_ir"],
+        "next_run_signals": ["route selection change", "route adoption", "matched control comparison"],
+    },
+    "quarantine_leaky_feedback": {
+        "target_stage": "feedback_filtering",
+        "system_change": "Remove current-ablation endpoint feedback from any compilation input unless it is explicitly marked future-only and leakage safe.",
+        "artifact_targets": ["local_feedback.json", "repair_plan.json"],
+        "validation_gates": ["outcome_bank_from_runs", "brief_quality_future_repair_boundary"],
+        "next_run_signals": ["leaky feedback count", "future-only boundary compliance"],
+    },
+    "tighten_valid_run_filter": {
+        "target_stage": "outcome_curation",
+        "system_change": "Tighten inclusion rules and rerun valid-run curation before using endpoint comparisons or route memories.",
+        "artifact_targets": ["valid_run_summary.json", "outcome_memory_bank.json"],
+        "validation_gates": ["valid_run_curation", "outcome_bank_from_runs", "effect_probability"],
+        "next_run_signals": ["included row count", "excluded row reasons", "matched outcome completeness"],
     },
 }
 
@@ -348,6 +426,159 @@ def average_metric(rows: list[dict[str, Any]], key: str) -> float | None:
     return sum(clean) / len(clean)
 
 
+def outcome_direction(payloads: list[dict[str, Any]]) -> str:
+    for payload in payloads:
+        direction = str(payload.get("metric_direction") or "").lower()
+        if direction in {"min", "lower", "lower_is_better"}:
+            return "lower"
+        if direction in {"max", "higher", "higher_is_better"}:
+            return "higher"
+    return "higher"
+
+
+def score_is_better(candidate: float, incumbent: float, direction: str) -> bool:
+    return candidate < incumbent if direction == "lower" else candidate > incumbent
+
+
+def normalized_improvement(candidate: float, control: float, direction: str) -> float:
+    return control - candidate if direction == "lower" else candidate - control
+
+
+def candidate_score(candidate: dict[str, Any], metric: str) -> float | None:
+    for key in [metric, "score", "best_score"]:
+        value = numeric(candidate.get(key))
+        if value is not None:
+            return value
+    return None
+
+
+def best_candidate_summary(payload: dict[str, Any], direction: str) -> dict[str, Any]:
+    metric = str(payload.get("metric") or "")
+    best_score = numeric(payload.get("best_score"))
+    summary: dict[str, Any] = {
+        "arm": payload.get("arm", ""),
+        "best_score": best_score,
+        "baseline_score": numeric(payload.get("baseline_score")),
+        "metric": metric,
+        "changed_files": payload.get("changed_files") if isinstance(payload.get("changed_files"), list) else [],
+        "concise_notes": str(payload.get("concise_notes") or "")[:1000],
+    }
+    candidates = payload.get("candidates")
+    if isinstance(candidates, list) and candidates:
+        scored = []
+        for candidate in candidates:
+            if isinstance(candidate, dict):
+                score = candidate_score(candidate, metric)
+                if score is not None:
+                    scored.append((score, candidate))
+        if scored:
+            selected_score, selected = min(scored, key=lambda item: item[0]) if direction == "lower" else max(scored, key=lambda item: item[0])
+            summary.update(
+                {
+                    "candidate_name": selected.get("name", ""),
+                    "candidate_score": selected_score,
+                    "candidate_command": str(selected.get("command") or "")[:500],
+                }
+            )
+            return summary
+    candidate_scores = payload.get("candidate_scores")
+    best_candidate = str(payload.get("best_candidate") or "")
+    if isinstance(candidate_scores, list) and candidate_scores:
+        selected = None
+        if best_candidate:
+            selected = next((row for row in candidate_scores if isinstance(row, dict) and row.get("name") == best_candidate), None)
+        if selected is None:
+            scored = [
+                (candidate_score(row, metric), row)
+                for row in candidate_scores
+                if isinstance(row, dict) and candidate_score(row, metric) is not None
+            ]
+            clean_scored = [(score, row) for score, row in scored if score is not None]
+            if clean_scored:
+                _, selected = min(clean_scored, key=lambda item: item[0]) if direction == "lower" else max(clean_scored, key=lambda item: item[0])
+        if isinstance(selected, dict):
+            summary.update(
+                {
+                    "candidate_name": selected.get("name", ""),
+                    "candidate_score": candidate_score(selected, metric),
+                    "candidate_source": selected.get("source", ""),
+                }
+            )
+    elif best_candidate:
+        summary["candidate_name"] = best_candidate
+    if payload.get("selected_artifact"):
+        summary["selected_artifact"] = payload.get("selected_artifact")
+    return summary
+
+
+def diagnose_outcome_results(
+    outcome_results: list[Any],
+    *,
+    control_arm: str,
+    treatment_arm: str,
+    failures: list[dict[str, Any]],
+) -> dict[str, Any]:
+    payloads = [payload for payload in outcome_results if isinstance(payload, dict) and payload.get("valid") is True]
+    if not payloads:
+        return {}
+    by_arm = {str(payload.get("arm") or ""): payload for payload in payloads}
+    control = by_arm.get(control_arm)
+    treatment = by_arm.get(treatment_arm)
+    if not isinstance(control, dict) or not isinstance(treatment, dict):
+        return {}
+    control_best = numeric(control.get("best_score"))
+    treatment_best = numeric(treatment.get("best_score"))
+    treatment_baseline = numeric(treatment.get("baseline_score"))
+    if control_best is None or treatment_best is None:
+        return {}
+    direction = outcome_direction(payloads)
+    improvement = normalized_improvement(treatment_best, control_best, direction)
+    metric = str(treatment.get("metric") or control.get("metric") or "endpoint")
+    comparison = {
+        "control_arm": control_arm,
+        "treatment_arm": treatment_arm,
+        "metric": metric,
+        "direction": direction,
+        "normalized_improvement": improvement,
+        "control_best": best_candidate_summary(control, direction),
+        "treatment_best": best_candidate_summary(treatment, direction),
+    }
+    control_candidate = comparison["control_best"].get("candidate_name") if isinstance(comparison["control_best"], dict) else ""
+    treatment_candidate = comparison["treatment_best"].get("candidate_name") if isinstance(comparison["treatment_best"], dict) else ""
+    if improvement < 0:
+        add_failure(
+            failures,
+            "treatment_underperformed_control",
+            (
+                f"{treatment_arm} best_score={treatment_best} underperformed {control_arm} "
+                f"best_score={control_best} on {metric} ({direction}_is_better); normalized_improvement={improvement}; "
+                f"control_candidate={control_candidate}; treatment_candidate={treatment_candidate}"
+            ),
+            "high",
+        )
+    if treatment_baseline is not None and not score_is_better(treatment_best, treatment_baseline, direction):
+        add_failure(
+            failures,
+            "negative_endpoint_effect",
+            (
+                f"{treatment_arm} best_score={treatment_best} did not beat its baseline_score={treatment_baseline} "
+                f"on {metric} ({direction}_is_better)"
+            ),
+            "high",
+        )
+    elif improvement < 0:
+        add_failure(
+            failures,
+            "negative_endpoint_effect",
+            (
+                f"{treatment_arm} improved its own baseline but lost the matched control on {metric}; "
+                "endpoint claim must remain negative for this slot"
+            ),
+            "medium",
+        )
+    return comparison
+
+
 def deduplicate(failures: list[dict[str, Any]]) -> list[dict[str, Any]]:
     seen: set[tuple[str, str]] = set()
     output = []
@@ -374,6 +605,21 @@ def build_repair_actions(failures: list[dict[str, Any]]) -> list[dict[str, Any]]
                 "action_type": action_type,
                 "priority": template["priority"],
                 "rationale": template["rationale"],
+                "repair_spec": {
+                    **REPAIR_SPECS.get(
+                        action_type,
+                        {
+                            "target_stage": "unknown",
+                            "system_change": "Inspect related failures and define a future-only repair before rerun.",
+                            "artifact_targets": [],
+                            "validation_gates": [],
+                            "next_run_signals": [],
+                        },
+                    ),
+                    "generalization_guard": "Repair must be expressed in task-profile and transferable-mechanism terms, not benchmark-name keywords.",
+                    "leakage_boundary": "May inspect completed outcomes for diagnosis only; may not use them to recompile artifacts for runs already counted in the current ablation.",
+                    "pre_rerun_requirement": "Run the listed validation gates before launching the next treatment arm.",
+                },
                 "related_failure_types": [],
                 "severity": "medium",
                 "leakage_safe": True,
@@ -397,12 +643,19 @@ def diagnose(args: argparse.Namespace) -> dict[str, Any]:
     route_summary = read_json(args.route_summary)
     valid_run_summary = read_json(args.valid_run_summary)
     local_feedback = read_json(args.local_feedback)
+    outcome_results = [read_json(path) for path in (args.outcome_result or [])]
 
     diagnose_policy(policy_ir, rejected_sources, failures)
     diagnose_pipeline_gate(pipeline_gate_report, failures)
     diagnose_routes(route_summary, failures)
     diagnose_valid_curation(valid_run_summary, failures)
     diagnose_local_feedback(local_feedback, failures)
+    outcome_comparison = diagnose_outcome_results(
+        outcome_results,
+        control_arm=args.control_arm,
+        treatment_arm=args.treatment_arm,
+        failures=failures,
+    )
     failures = deduplicate(failures)
 
     return {
@@ -411,6 +664,7 @@ def diagnose(args: argparse.Namespace) -> dict[str, Any]:
         "failure_count": len(failures),
         "failures": failures,
         "repair_actions": build_repair_actions(failures),
+        "outcome_comparison": outcome_comparison,
         "diagnostic_boundary": "Heuristic post-run diagnosis. Use for failure analysis, not as proof of endpoint causality.",
     }
 
@@ -423,6 +677,9 @@ def main() -> int:
     parser.add_argument("--route-summary", type=Path)
     parser.add_argument("--valid-run-summary", type=Path)
     parser.add_argument("--local-feedback", type=Path)
+    parser.add_argument("--outcome-result", type=Path, action="append", default=[])
+    parser.add_argument("--control-arm", default="NO_BRIEF")
+    parser.add_argument("--treatment-arm", default="VERIFIED_POLICY_BRIEF")
     parser.add_argument("--output", type=Path, help="Optional path for writing the JSON diagnosis and repair actions.")
     args = parser.parse_args()
     payload = diagnose(args)

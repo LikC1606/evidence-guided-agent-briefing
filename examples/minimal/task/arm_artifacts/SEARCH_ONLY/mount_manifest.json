@@ -3,7 +3,7 @@
   "artifact_bundle_hash": "sha256:529a9f128afa9c072d8d46fd018892adaf78e7cd2128d2035e30143405bd78ac",
   "diagnostic_arm": true,
   "evidence_content_rule": "Same retained evidence pool as free-text and verified-policy arms, without memo review or policy compilation.",
-  "evidence_fingerprint": "daf034f8492fc0db571599db76f169a48670a024d1aea090c5cb5d558a1a1b8f",
+  "evidence_fingerprint": "9b0959f2f2fef6766b2f7a5c267dc652b9663910b17b6d53a8d244da0bdab918",
   "mount_files": [
     "search_only_brief.md"
   ],

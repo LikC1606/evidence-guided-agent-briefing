@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from test_retrieval_quality_gate import write_strong_retrieval, write_weak_retrieval
+from scripts.run_pipeline_gate import render_markdown
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,7 +70,13 @@ def test_pipeline_gate_compiles_and_passes_clean_task(tmp_path: Path) -> None:
     ]
     assert all(step["status"] == "ok" for step in payload["steps"])
     assert (task_root / "agent_brief.md").is_file()
+    assert (task_root / "agent_brief_audit.md").is_file()
     assert (task_root / "policy_ir.json").is_file()
+    brief_text = (task_root / "agent_brief.md").read_text(encoding="utf-8")
+    audit_text = (task_root / "agent_brief_audit.md").read_text(encoding="utf-8")
+    assert "## Evidence mechanism cards" not in brief_text
+    assert "## Evidence mechanism cards" in audit_text
+    assert "Metric hypothesis:" in audit_text
     assert (task_root / "arm_artifacts" / "artifact_hashes.csv").is_file()
     free_manifest = json.loads(
         (task_root / "arm_artifacts" / "FREE_TEXT_BRIEF" / "mount_manifest.json").read_text(encoding="utf-8")
@@ -200,3 +207,46 @@ def test_cli_pipeline_gate_forwards_to_script(tmp_path: Path) -> None:
     payload = json.loads(result.stdout)
     assert payload["status"] == "ok"
     assert payload["passed"] is True
+
+
+def test_pipeline_report_renders_route_evidence_binding_quality() -> None:
+    report = render_markdown(
+        {
+            "status": "ok",
+            "passed": True,
+            "task_root": "/tmp/task",
+            "checked_at_utc": "2026-06-18T00:00:00+00:00",
+            "steps": [
+                {
+                    "name": "profile_quality",
+                    "status": "ok",
+                    "payload": {
+                        "status": "ok",
+                        "score": 1.0,
+                        "profile_summary": {
+                            "execution_mode": "supervised_modeling",
+                            "domain_pack": "dynamic_task_derived",
+                        },
+                        "repair_status": "ok",
+                        "missing_checks": [],
+                        "mandatory_missing_checks": [],
+                        "route_evidence_mechanism_binding_quality": {
+                            "status": "ok",
+                            "score": 0.92,
+                            "route_count": 2,
+                            "ok_route_count": 2,
+                            "weak_route_count": 0,
+                            "failed_route_count": 0,
+                            "routes": [],
+                        },
+                    },
+                }
+            ],
+            "diagnostic_arms": [],
+        }
+    )
+
+    assert "## Route-Evidence Binding Quality" in report
+    assert "- Status: `ok`" in report
+    assert "- Score: `0.92`" in report
+    assert "- Non-ok route summary: `<none>`" in report

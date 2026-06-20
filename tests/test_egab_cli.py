@@ -25,6 +25,56 @@ def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def evidence_mechanism_card(evidence_id: str) -> dict[str, object]:
+    return {
+        "contract_version": "egab.evidence_mechanism_card.v1",
+        "evidence_id": evidence_id,
+        "evidence_type": "support",
+        "source": "arxiv",
+        "title": "route evidence",
+        "source_kind": "scholarly",
+        "route_families": ["route_family"],
+        "mechanisms": ["algorithm_or_heuristic"],
+        "mechanism_evidence": [
+            {
+                "mechanism": "algorithm_or_heuristic",
+                "support_level": "explicit_route_family_spec",
+                "evidence": ["route family represents an algorithmic benchmark-change mechanism"],
+            }
+        ],
+        "applicability_conditions": ["Metric, budget, and edit surface match the task contract."],
+        "metric_hypothesis": "Test whether algorithm_or_heuristic changes the declared metric under the task contract.",
+        "edit_surface_hint": "the explicitly allowed local edit surface",
+        "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+        "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+    }
+
+
+def route_evidence_mechanism_binding(evidence_id: str) -> dict[str, object]:
+    return {
+        "contract_version": "egab.route_evidence_mechanism_binding.v1",
+        "route_id": "route_family_0",
+        "rank": 1,
+        "family": "route_family",
+        "label": "Route family",
+        "supporting_evidence_ids": [evidence_id],
+        "route_mechanisms": ["algorithm_or_heuristic"],
+        "linked_mechanisms": ["algorithm_or_heuristic"],
+        "evidence_links": [
+            {
+                "evidence_id": evidence_id,
+                "status": "linked",
+                "mechanisms": ["algorithm_or_heuristic"],
+                "matched_route_mechanisms": ["algorithm_or_heuristic"],
+                "metric_hypothesis": "Test whether algorithm_or_heuristic changes the declared metric under the task contract.",
+                "failure_conditions": ["Pivot if equal-budget feedback is invalid, neutral, or negative."],
+            }
+        ],
+        "status": "ok",
+        "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+    }
+
+
 def write_verified_policy_bundle(task_root: Path) -> None:
     task_root.mkdir(parents=True, exist_ok=True)
     (task_root / "agent_brief.md").write_text(
@@ -50,7 +100,22 @@ def write_verified_policy_bundle(task_root: Path) -> None:
                 "contract_version": "egab.policy_ir.v1",
                 "task": "Improve benchmark under equal budget.",
                 "evidence_cards": [{"evidence_id": "E_ROUTE"}],
-                "route_clusters": [{"family": "route_family", "supporting_evidence_ids": ["E_ROUTE"]}],
+                "evidence_mechanism_cards": [evidence_mechanism_card("E_ROUTE")],
+                "route_evidence_mechanism_bindings": [route_evidence_mechanism_binding("E_ROUTE")],
+                "route_clusters": [
+                    {
+                        "family": "route_family",
+                        "supporting_evidence_ids": ["E_ROUTE"],
+                        "mechanisms": ["algorithm_or_heuristic"],
+                        "mechanism_evidence": [
+                            {
+                                "mechanism": "algorithm_or_heuristic",
+                                "support_level": "explicit_route_family_spec",
+                                "evidence": ["route family represents an algorithmic benchmark-change mechanism"],
+                            }
+                        ],
+                    }
+                ],
                 "review_actions": {},
                 "route_taxonomy": {
                     "mode": "dynamic_task_derived",
@@ -61,7 +126,7 @@ def write_verified_policy_bundle(task_root: Path) -> None:
                 "avoid_list": ["do not change evaluator"],
                 "claim_boundaries": ["Evidence supports route priority only, not endpoint superiority."],
                 "abstention": {"no_strong_route_available": False, "reason": ""},
-                "generated_artifacts": {"agent_brief": "agent_brief.md"},
+                "generated_artifacts": {"agent_brief": "agent_brief.md", "evidence_mechanism_cards": "evidence_mechanism_cards.json"},
             },
             ensure_ascii=False,
             indent=2,
@@ -88,6 +153,7 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["safety"] == "scripts/check_release_safety.py"
     assert payload["commands"]["process-metrics"] == "scripts/aggregate_process_metrics.py"
     assert payload["commands"]["endpoint-metrics"] == "scripts/aggregate_endpoint_metrics.py"
+    assert payload["commands"]["target-lock"] == "scripts/build_target_lock.py"
     assert payload["commands"]["target-metrics"] == "scripts/aggregate_target_metrics.py"
     assert payload["commands"]["compare"] == "scripts/compare_matched_arms.py"
     assert payload["commands"]["report"] == "scripts/generate_experiment_report.py"
@@ -102,8 +168,33 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["patch-mlagentbench"] == "scripts/patch_mlagentbench_for_egab.py"
     assert payload["commands"]["mlagentbench-trace-audit"] == "scripts/audit_mlagentbench_traces.py"
     assert payload["commands"]["trace-replay"] == "scripts/replay_trace_brief_compiler.py"
+    assert payload["commands"]["policy-bundle"] == "scripts/score_and_balance_evidence.py"
+    assert payload["commands"]["outcome-memory"] == "scripts/build_route_outcome_memory.py"
+    assert payload["commands"]["memory-bank"] == "scripts/build_route_outcome_memory_bank.py"
+    assert payload["commands"]["outcome-bank-from-runs"] == "scripts/build_route_outcome_memory_bank_from_runs.py"
+    assert payload["commands"]["task-catalog"] == "scripts/build_task_catalog.py"
+    assert payload["commands"]["task-root-hygiene"] == "scripts/audit_task_root_hygiene.py"
+    assert payload["commands"]["task-root-stage-clean"] == "scripts/stage_clean_task_root.py"
+    assert payload["commands"]["task-catalog-apply-repairs"] == "scripts/apply_task_catalog_repairs.py"
+    assert payload["commands"]["profile-quality"] == "scripts/evaluate_task_profile_quality.py"
     assert payload["commands"]["brief-quality"] == "scripts/evaluate_agent_brief_quality.py"
+    assert payload["commands"]["generalization-suite"] == "scripts/evaluate_generalization_suite.py"
+    assert payload["commands"]["effect-probability"] == "scripts/evaluate_positive_effect_probability.py"
+    assert payload["commands"]["outcome-plan"] == "scripts/plan_outcome_collection.py"
+    assert payload["commands"]["outcome-binding-candidates"] == "scripts/generate_outcome_binding_candidates.py"
+    assert payload["commands"]["outcome-bindings-promote-candidates"] == "scripts/promote_outcome_candidate_bindings.py"
+    assert payload["commands"]["outcome-bindings-validate"] == "scripts/validate_outcome_task_bindings.py"
+    assert payload["commands"]["outcome-bound-matrix"] == "scripts/build_outcome_bound_run_matrix.py"
+    assert payload["commands"]["outcome-arm-sources"] == "scripts/bootstrap_outcome_arm_sources.py"
+    assert payload["commands"]["outcome-arm-artifacts"] == "scripts/materialize_outcome_arm_artifacts.py"
+    assert payload["commands"]["outcome-smoke-matrix"] == "scripts/select_outcome_smoke_matrix.py"
+    assert payload["commands"]["outcome-deepscientist-run"] == "scripts/run_deepscientist_outcome_run.py"
+    assert payload["commands"]["outcome-bound-launch"] == "scripts/generate_outcome_bound_launch_plan.py"
+    assert payload["commands"]["outcome-readiness"] == "scripts/evaluate_outcome_readiness.py"
     assert payload["commands"]["retrieval-quality"] == "scripts/evaluate_retrieval_quality_gate.py"
+    assert payload["commands"]["resolve-resource-prior-sources"] == "scripts/resolve_resource_prior_sources.py"
+    assert payload["commands"]["evaluate-resource-source-resolution"] == "scripts/evaluate_resource_source_resolution.py"
+    assert payload["commands"]["extract-resource-prior-facts"] == "scripts/extract_resource_prior_facts.py"
     assert payload["commands"]["pipeline-gate"] == "scripts/run_pipeline_gate.py"
     assert payload["commands"]["batch-gate"] == "scripts/run_batch_pipeline_gate.py"
     assert payload["config"]["repair_templates"]["status"] == "ok"

@@ -10,6 +10,11 @@ from urllib.parse import unquote, urlparse
 
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 SKIP_DIRS = {".git", ".pytest_cache", "__pycache__", ".venv", "node_modules"}
+SKIP_PATH_PREFIXES = {
+    "artifacts/",
+    "artifacts/deepscientist_benchmarks/",
+    "artifacts/effect-probability-readiness/outcome_bound_matrix/runs/",
+}
 REMOTE_SCHEMES = {"http", "https", "mailto"}
 
 
@@ -17,6 +22,9 @@ def iter_markdown_files(root: Path) -> list[Path]:
     files: list[Path] = []
     for path in root.rglob("*.md"):
         if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        rel_path = path.relative_to(root).as_posix()
+        if any(rel_path.startswith(prefix) for prefix in SKIP_PATH_PREFIXES):
             continue
         files.append(path)
     return sorted(files)

@@ -152,3 +152,52 @@ def test_cli_target_metrics_dispatches_aggregator(tmp_path: Path) -> None:
 
     assert completed.returncode == 0, completed.stderr
     assert (output_dir / "target_metrics_by_arm.json").is_file()
+
+
+def test_target_metrics_can_read_frozen_target_lock(tmp_path: Path) -> None:
+    valid_runs = tmp_path / "main_valid_runs.csv"
+    output_dir = tmp_path / "target_metrics"
+    target_lock = tmp_path / "target_lock.json"
+    make_valid_runs(valid_runs, tmp_path / "runs")
+    target_lock.write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.target_lock.v1",
+                "status": "ok",
+                "control_arm": "NO_BRIEF",
+                "included_control_run_count": 2,
+                "k_rounds": 3,
+                "score_direction": "min",
+                "target_rule": "NO_BRIEF median best@3",
+                "target_threshold": 0.65,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--valid-run-csv",
+            str(valid_runs),
+            "--output-dir",
+            str(output_dir),
+            "--target-lock",
+            str(target_lock),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    payload = json.loads((output_dir / "target_metrics_by_arm.json").read_text(encoding="utf-8"))
+    assert payload["target_threshold"] == 0.65
+    assert payload["target_rule"] == "NO_BRIEF median best@3"
+    assert payload["score_direction"] == "min"
+    assert payload["target_lock"]["target_threshold"] == 0.65
+    assert payload["target_lock"]["control_arm"] == "NO_BRIEF"

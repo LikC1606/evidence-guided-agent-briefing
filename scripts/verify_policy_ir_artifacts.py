@@ -10,12 +10,21 @@ import sys
 from pathlib import Path
 from typing import Any
 
+try:
+    from scripts.task_execution_contract import task_execution_contract_errors as check_task_execution_contract
+except ModuleNotFoundError:
+    from task_execution_contract import task_execution_contract_errors as check_task_execution_contract
+
 
 CONTRACT_VERSION = "egab.policy_ir.v1"
+EVIDENCE_MECHANISM_CARD_VERSION = "egab.evidence_mechanism_card.v1"
+ROUTE_EVIDENCE_MECHANISM_BINDING_VERSION = "egab.route_evidence_mechanism_binding.v1"
 REQUIRED_POLICY_FIELDS = {
     "contract_version",
     "task",
     "evidence_cards",
+    "evidence_mechanism_cards",
+    "route_evidence_mechanism_bindings",
     "route_clusters",
     "review_actions",
     "pivot_rules",
@@ -23,6 +32,8 @@ REQUIRED_POLICY_FIELDS = {
     "claim_boundaries",
     "abstention",
 }
+VALID_EVIDENCE_TYPES = {"support", "contradiction", "limitation", "implementation"}
+VALID_PIVOT_CONDITION_TYPES = {"evaluator_rejection", "no_improvement", "budget_exhausted", "threshold", "manual"}
 LEAKAGE_MARKERS = [
     "current ablation",
     "current control",
@@ -44,17 +55,18 @@ NO_BRIEF_FORBIDDEN_ARTIFACTS = [
     "memo_for_review.md",
     "reviewed_memo_v2.md",
     "agent_brief.md",
+    "agent_brief_audit.md",
     "policy_ir.json",
     "evidence_registry.json",
 ]
 DIAGNOSTIC_ARM_CONTRACTS = {
     "IRRELEVANT_BRIEF": {
         "required": ["irrelevant_brief.md"],
-        "forbidden": ["agent_brief.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "search_only_brief.md"],
+        "forbidden": ["agent_brief.md", "agent_brief_audit.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "search_only_brief.md"],
     },
     "SEARCH_ONLY": {
         "required": ["search_only_brief.md"],
-        "forbidden": ["agent_brief.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "irrelevant_brief.md"],
+        "forbidden": ["agent_brief.md", "agent_brief_audit.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "irrelevant_brief.md"],
     },
 }
 NON_LM_TASK_MARKERS = [
@@ -69,6 +81,79 @@ NON_LM_TASK_MARKERS = [
     "scaffold split",
     "tabular",
 ]
+REFERENCE_CONTEXT_FILES = [
+    "task_context.json",
+    "task_contract.json",
+    "benchmark_context.json",
+    "BENCHMARK.md",
+    "benchmark.md",
+    "README.md",
+    "EGAB_AGENT_BRIEF.md",
+]
+TASK_FAMILY_SIGNATURES = {
+    "agent_failure_attribution": [
+        "who&when",
+        "who and when",
+        "agent failure attribution",
+        "responsible agent",
+        "decisive error step",
+        "step_accuracy_percent",
+        "agent_accuracy_percent",
+        "algorithm-generated",
+        "hand-crafted",
+        "a2p",
+    ],
+    "binary_classification_calibration": [
+        "binary classification",
+        "probability calibration",
+        "isotonic",
+        "platt",
+        "net_benefit",
+        "probability threshold",
+        "subgroup-specific calibration",
+    ],
+}
+SPECIFIC_METRIC_MARKERS = [
+    "step_accuracy_percent",
+    "agent_accuracy_percent",
+    "net_benefit",
+    "auroc",
+    "auc",
+    "f1_score",
+    "perplexity",
+    "rmse",
+    "mae",
+]
+TASK_CONTEXT_COMPARE_FIELDS = [
+    "task_objective",
+    "benchmark",
+    "metric",
+    "budget",
+    "task_regime",
+    "allowed_edits",
+    "forbidden_edits",
+    "success_rule",
+]
+CONTEXT_TOKEN_STOPWORDS = {
+    "and",
+    "the",
+    "for",
+    "with",
+    "from",
+    "under",
+    "same",
+    "only",
+    "task",
+    "benchmark",
+    "metric",
+    "budget",
+    "edits",
+    "allowed",
+    "forbidden",
+    "higher",
+    "better",
+    "percent",
+}
 
 
 def load_json(path: Path, errors: list[str]) -> Any:
@@ -128,6 +213,142 @@ def context_text(value: Any) -> str:
     return " ".join(values).lower()
 
 
+def read_reference_contexts(task_root: Path) -> list[dict[str, str]]:
+    contexts: list[dict[str, str]] = []
+    for name in REFERENCE_CONTEXT_FILES:
+        path = task_root / name
+        if not path.is_file():
+            continue
+        try:
+            raw = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        text = raw
+        if path.suffix.lower() == ".json":
+            try:
+                text = context_text(json.loads(raw))
+            except json.JSONDecodeError:
+                text = raw
+        if text.strip():
+            contexts.append({"path": name, "text": text})
+    return contexts
+
+
+def load_context_json(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def marker_hits(text: str, markers: list[str]) -> list[str]:
+    lowered = text.lower()
+    return [marker for marker in markers if marker.lower() in lowered]
+
+
+def task_family_hits(text: str) -> dict[str, list[str]]:
+    return {
+        family: hits
+        for family, markers in TASK_FAMILY_SIGNATURES.items()
+        if len(hits := marker_hits(text, markers)) >= 2
+    }
+
+
+def metric_hits(text: str) -> set[str]:
+    lowered = text.lower()
+    hits: set[str] = set()
+    for metric in SPECIFIC_METRIC_MARKERS:
+        if re.search(rf"(?<![a-z0-9_]){re.escape(metric)}(?![a-z0-9_])", lowered):
+            hits.add(metric)
+    return hits
+
+
+def context_field_tokens(value: Any) -> set[str]:
+    text = context_text(value)
+    return {
+        token
+        for token in re.findall(r"[a-z0-9_&.-]{3,}", text)
+        if token not in CONTEXT_TOKEN_STOPWORDS
+    }
+
+
+def field_values_conflict(left: Any, right: Any) -> bool:
+    left_text = context_text(left).strip()
+    right_text = context_text(right).strip()
+    if not left_text or not right_text:
+        return False
+    if left_text in right_text or right_text in left_text:
+        return False
+    left_tokens = context_field_tokens(left)
+    right_tokens = context_field_tokens(right)
+    if not left_tokens or not right_tokens:
+        return False
+    return left_tokens.isdisjoint(right_tokens)
+
+
+def task_artifact_consistency_audit(task_root: Path, policy_ir: dict[str, Any], brief_text: str) -> tuple[dict[str, Any], list[str]]:
+    contexts = read_reference_contexts(task_root)
+    reference_text = "\n".join(item["text"] for item in contexts)
+    policy_text = "\n".join(
+        [
+            str(policy_ir.get("task") or ""),
+            context_text(policy_ir.get("task_context")),
+            context_text(policy_ir.get("route_taxonomy")),
+            context_text(policy_ir.get("coverage")),
+            context_text(policy_ir.get("route_clusters")),
+            brief_text,
+        ]
+    )
+
+    errors: list[str] = []
+    reference_families = task_family_hits(reference_text)
+    policy_families = task_family_hits(policy_text)
+    if reference_families and policy_families:
+        reference_set = set(reference_families)
+        policy_set = set(policy_families)
+        if reference_set.isdisjoint(policy_set):
+            errors.append(
+                "task artifact consistency failed: reference task context indicates "
+                + ", ".join(sorted(reference_set))
+                + " but policy/brief indicates "
+                + ", ".join(sorted(policy_set))
+            )
+
+    reference_metrics = metric_hits(reference_text)
+    policy_metrics = metric_hits(policy_text)
+    if reference_metrics and policy_metrics and reference_metrics.isdisjoint(policy_metrics):
+        errors.append(
+            "task artifact consistency failed: reference metric(s) "
+            + ", ".join(sorted(reference_metrics))
+            + " conflict with policy/brief metric(s) "
+            + ", ".join(sorted(policy_metrics))
+        )
+
+    file_context = load_context_json(task_root / "task_context.json")
+    embedded_context = policy_ir.get("task_context") if isinstance(policy_ir.get("task_context"), dict) else {}
+    field_conflicts: list[str] = []
+    if file_context and embedded_context:
+        for field in TASK_CONTEXT_COMPARE_FIELDS:
+            if field_values_conflict(file_context.get(field), embedded_context.get(field)):
+                field_conflicts.append(field)
+        for field in field_conflicts:
+            errors.append(f"task artifact consistency failed: task_context.{field} conflicts with policy_ir.task_context.{field}")
+
+    return {
+        "present": bool(contexts or embedded_context),
+        "reference_sources": [item["path"] for item in contexts],
+        "reference_task_families": {key: value for key, value in sorted(reference_families.items())},
+        "policy_task_families": {key: value for key, value in sorted(policy_families.items())},
+        "reference_metrics": sorted(reference_metrics),
+        "policy_metrics": sorted(policy_metrics),
+        "field_conflicts": field_conflicts,
+        "errors": errors,
+    }, errors
+
+
 def load_task_context(task_root: Path, policy_ir: dict[str, Any]) -> dict[str, Any]:
     policy_context = policy_ir.get("task_context")
     if isinstance(policy_context, dict):
@@ -171,6 +392,154 @@ def route_cluster_families(route_clusters: list[Any]) -> list[str]:
         if isinstance(cluster, dict) and str(cluster.get("family") or cluster.get("route_family") or "").strip()
     }
     return sorted(families)
+
+
+def normalize_strings(value: Any) -> list[str]:
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    if isinstance(value, str) and value.strip():
+        return [value.strip()]
+    return []
+
+
+def route_cluster_has_transferable_mechanism(cluster: dict[str, Any]) -> bool:
+    mechanisms = [item for item in normalize_strings(cluster.get("mechanisms")) if item != "task_specific_mechanism"]
+    if not mechanisms:
+        return False
+    evidence_rows = cluster.get("mechanism_evidence")
+    if not isinstance(evidence_rows, list) or not evidence_rows:
+        return False
+    for row in evidence_rows:
+        if not isinstance(row, dict):
+            continue
+        mechanism = str(row.get("mechanism") or "").strip()
+        if mechanism == "task_specific_mechanism":
+            continue
+        if mechanism and mechanism not in mechanisms:
+            continue
+        evidence = row.get("evidence")
+        if row.get("support_level") in {"explicit_route_family_spec", "reviewed_memo_and_task_context"}:
+            return True
+        if isinstance(evidence, list) and bool(evidence):
+            return True
+    return False
+
+
+def route_mechanism_audit(route_clusters: list[Any]) -> tuple[dict[str, Any], list[str]]:
+    errors: list[str] = []
+    rows: list[dict[str, Any]] = []
+    valid_clusters = [cluster for cluster in route_clusters if isinstance(cluster, dict)]
+    for index, cluster in enumerate(valid_clusters):
+        family = str(cluster.get("family") or cluster.get("route_family") or f"route_clusters[{index}]").strip()
+        mechanisms = normalize_strings(cluster.get("mechanisms"))
+        mechanism_evidence = cluster.get("mechanism_evidence")
+        transferable = route_cluster_has_transferable_mechanism(cluster)
+        rows.append(
+            {
+                "index": index,
+                "family": family,
+                "mechanisms": mechanisms,
+                "mechanism_evidence_count": len(mechanism_evidence) if isinstance(mechanism_evidence, list) else 0,
+                "transferable_mechanism_present": transferable,
+            }
+        )
+        if not mechanisms:
+            errors.append(f"route_clusters[{index}] must declare mechanisms")
+        if not isinstance(mechanism_evidence, list) or not mechanism_evidence:
+            errors.append(f"route_clusters[{index}] must include mechanism_evidence")
+        if mechanisms and not transferable:
+            errors.append(f"route_clusters[{index}] lacks transferable mechanism evidence")
+    return {
+        "route_count": len(valid_clusters),
+        "routes": rows,
+        "transferable_route_count": sum(1 for row in rows if row["transferable_mechanism_present"]),
+        "errors": errors,
+    }, errors
+
+
+def verify_evidence_mechanism_cards(policy_ir: dict[str, Any], errors: list[str]) -> None:
+    cards = policy_ir.get("evidence_mechanism_cards")
+    if not isinstance(cards, list):
+        errors.append("policy_ir evidence_mechanism_cards must be a list")
+        return
+    selected_ids = evidence_ids_from_policy(policy_ir)
+    mechanism_ids: set[str] = set()
+    for index, card in enumerate(cards):
+        if not isinstance(card, dict):
+            errors.append(f"evidence_mechanism_cards[{index}] must be an object")
+            continue
+        evidence_id = str(card.get("evidence_id") or "").strip()
+        if not evidence_id:
+            errors.append(f"evidence_mechanism_cards[{index}] missing evidence_id")
+        else:
+            mechanism_ids.add(evidence_id)
+        if card.get("contract_version") != EVIDENCE_MECHANISM_CARD_VERSION:
+            errors.append(f"evidence_mechanism_cards[{index}] contract_version must be {EVIDENCE_MECHANISM_CARD_VERSION}")
+        et = str(card.get("evidence_type") or "").strip()
+        if et and et not in VALID_EVIDENCE_TYPES:
+            errors.append(f"evidence_mechanism_cards[{index}] has invalid evidence_type '{et}' (use: {sorted(VALID_EVIDENCE_TYPES)})")
+        if not normalize_strings(card.get("mechanisms")):
+            errors.append(f"evidence_mechanism_cards[{index}] missing mechanisms")
+        mechanism_evidence = card.get("mechanism_evidence")
+        if not isinstance(mechanism_evidence, list) or not mechanism_evidence:
+            errors.append(f"evidence_mechanism_cards[{index}] missing mechanism_evidence")
+        if not normalize_strings(card.get("applicability_conditions")):
+            errors.append(f"evidence_mechanism_cards[{index}] missing applicability_conditions")
+        for field in ["metric_hypothesis", "edit_surface_hint", "claim_boundary"]:
+            if not str(card.get(field) or "").strip():
+                errors.append(f"evidence_mechanism_cards[{index}] missing {field}")
+        if not normalize_strings(card.get("failure_conditions")):
+            errors.append(f"evidence_mechanism_cards[{index}] missing failure_conditions")
+    missing = sorted(selected_ids - mechanism_ids)
+    if missing:
+        errors.append(f"policy_ir evidence_cards missing evidence_mechanism_cards: {', '.join(missing)}")
+
+
+def verify_route_evidence_mechanism_bindings(policy_ir: dict[str, Any], errors: list[str]) -> None:
+    bindings = policy_ir.get("route_evidence_mechanism_bindings")
+    if not isinstance(bindings, list):
+        errors.append("policy_ir route_evidence_mechanism_bindings must be a list")
+        return
+    route_clusters = policy_ir.get("route_clusters") if isinstance(policy_ir.get("route_clusters"), list) else []
+    by_route_id = {str(binding.get("route_id") or ""): binding for binding in bindings if isinstance(binding, dict)}
+    by_family = {str(binding.get("family") or ""): binding for binding in bindings if isinstance(binding, dict)}
+    for index, binding in enumerate(bindings):
+        if not isinstance(binding, dict):
+            errors.append(f"route_evidence_mechanism_bindings[{index}] must be an object")
+            continue
+        if binding.get("contract_version") != ROUTE_EVIDENCE_MECHANISM_BINDING_VERSION:
+            errors.append(f"route_evidence_mechanism_bindings[{index}] contract_version must be {ROUTE_EVIDENCE_MECHANISM_BINDING_VERSION}")
+        if binding.get("status") != "ok":
+            errors.append(f"route_evidence_mechanism_bindings[{index}] status must be ok")
+        if not normalize_strings(binding.get("linked_mechanisms")):
+            errors.append(f"route_evidence_mechanism_bindings[{index}] missing linked_mechanisms")
+        links = binding.get("evidence_links")
+        if not isinstance(links, list) or not links:
+            errors.append(f"route_evidence_mechanism_bindings[{index}] missing evidence_links")
+            continue
+        for link_index, link in enumerate(links):
+            if not isinstance(link, dict):
+                errors.append(f"route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] must be an object")
+                continue
+            if link.get("status") != "linked":
+                errors.append(f"route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] status must be linked")
+            if not str(link.get("evidence_id") or "").strip():
+                errors.append(f"route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] missing evidence_id")
+            if not normalize_strings(link.get("mechanisms")):
+                errors.append(f"route_evidence_mechanism_bindings[{index}].evidence_links[{link_index}] missing mechanisms")
+    for route_index, cluster in enumerate(route_clusters):
+        if not isinstance(cluster, dict):
+            continue
+        route_id = str(cluster.get("route_id") or f"{cluster.get('family', 'unknown')}_{route_index}")
+        family = str(cluster.get("family") or "")
+        binding = by_route_id.get(route_id) or by_family.get(family)
+        if not binding:
+            errors.append(f"route_clusters[{route_index}] missing route_evidence_mechanism_binding")
+            continue
+        evidence_ids = set(normalize_strings(cluster.get("supporting_evidence_ids")))
+        bound_ids = set(normalize_strings(binding.get("supporting_evidence_ids")))
+        if evidence_ids - bound_ids:
+            errors.append(f"route_clusters[{route_index}] binding missing evidence ids: {', '.join(sorted(evidence_ids - bound_ids))}")
 
 
 def load_arm_manifest(task_root: Path, arm: str, warnings: list[str]) -> dict[str, Any]:
@@ -251,7 +620,7 @@ def arm_manifest_schema_audit(task_root: Path, warnings: list[str]) -> tuple[dic
             if manifest.get("verified_policy_mounted") is not False:
                 errors.append("FREE_TEXT_BRIEF mount_manifest.json must set verified_policy_mounted=false")
             required_mount_files_present(arm, mount_files, ["free_text_brief.md"], errors)
-            forbidden_mount_files_absent(arm, mount_files, ["agent_brief.md", "policy_ir.json", "evidence_registry.json"], errors)
+            forbidden_mount_files_absent(arm, mount_files, ["agent_brief.md", "agent_brief_audit.md", "policy_ir.json", "evidence_registry.json"], errors)
         if arm == "VERIFIED_POLICY_BRIEF":
             if manifest.get("policy_ir_mounted") is not True:
                 errors.append("VERIFIED_POLICY_BRIEF mount_manifest.json must set policy_ir_mounted=true")
@@ -391,7 +760,7 @@ def diagnostic_arm_audit(task_root: Path, warnings: list[str]) -> tuple[dict[str
     return {"present": True, "arms": present_arms, "manifests": manifests, "errors": errors}, errors
 
 
-def verify_task_root(task_root: Path) -> dict[str, Any]:
+def verify_task_root(task_root: Path, include_arm_artifacts: bool = True) -> dict[str, Any]:
     task_root = task_root.expanduser().resolve()
     errors: list[str] = []
     warnings: list[str] = []
@@ -412,12 +781,78 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
         errors.append(f"policy_ir contract_version must be {CONTRACT_VERSION}")
     if not isinstance(policy_ir.get("evidence_cards"), list):
         errors.append("policy_ir evidence_cards must be a list")
+    verify_evidence_mechanism_cards(policy_ir, errors)
+    verify_route_evidence_mechanism_bindings(policy_ir, errors)
     if not isinstance(policy_ir.get("route_clusters"), list):
         errors.append("policy_ir route_clusters must be a list")
     if not isinstance(policy_ir.get("review_actions"), dict):
         errors.append("policy_ir review_actions must be an object")
     if not isinstance(policy_ir.get("abstention"), dict):
         errors.append("policy_ir abstention must be an object")
+
+    # -- Enhanced verification: evidence type validation --
+    evidence_cards_list = policy_ir.get("evidence_cards") or []
+    if isinstance(evidence_cards_list, list):
+        for idx, card in enumerate(evidence_cards_list):
+            if not isinstance(card, dict):
+                continue
+            et = str(card.get("evidence_type") or "").strip()
+            if et and et not in VALID_EVIDENCE_TYPES:
+                errors.append(f"evidence_cards[{idx}] has invalid evidence_type '{et}' (use: {sorted(VALID_EVIDENCE_TYPES)})")
+
+    # -- Enhanced verification: pivot rule semantics --
+    pivots = policy_ir.get("pivot_rules") or []
+    route_clusters_raw = policy_ir.get("route_clusters") or []
+    if isinstance(pivots, list) and isinstance(route_clusters_raw, list):
+        route_families_for_pivot = sorted({
+            str(cluster.get("family") or "").strip()
+            for cluster in route_clusters_raw
+            if isinstance(cluster, dict) and str(cluster.get("family") or "").strip()
+        })
+        pivot_from_set: set[str] = set()
+        for idx_p, p in enumerate(pivots):
+            if not isinstance(p, dict):
+                # string entries are legacy compatible
+                continue
+            from_r = str(p.get("from_route") or "").strip()
+            to_r = str(p.get("to_route") or "").strip()
+            condition = p.get("condition")
+            if not from_r:
+                errors.append(f"pivot_rules[{idx_p}] missing from_route")
+            if not to_r:
+                errors.append(f"pivot_rules[{idx_p}] missing to_route")
+            if from_r and to_r and from_r == to_r and to_r != "abstain":
+                errors.append(f"pivot_rules[{idx_p}] self-loop: {from_r}->{to_r}")
+            if not isinstance(condition, dict):
+                errors.append(f"pivot_rules[{idx_p}] condition must be an object")
+            else:
+                cond_type = str(condition.get("type") or "").strip()
+                if cond_type not in VALID_PIVOT_CONDITION_TYPES:
+                    errors.append(f"pivot_rules[{idx_p}] has unknown condition.type '{cond_type}' (use: {sorted(VALID_PIVOT_CONDITION_TYPES)})")
+            pivot_from_set.add(from_r)
+
+        # Every route except the last should have a pivot defined
+        sorted_routes = sorted(
+            [(cluster.get("priority") or 999,
+              str(cluster.get("family") or "").strip())
+             for cluster in route_clusters_raw
+             if isinstance(cluster, dict) and str(cluster.get("family") or "").strip()]
+        )
+        for _, fam in sorted_routes[:-1]:
+            if fam not in pivot_from_set:
+                errors.append(f"route '{fam}' has no pivot rule — every non-last route needs a pivot")
+
+    # -- Enhanced: route priority uniqueness --
+    if isinstance(route_clusters_raw, list) and route_clusters_raw:
+        priorities: list[int] = []
+        for idx_r, cluster in enumerate(route_clusters_raw):
+            if not isinstance(cluster, dict):
+                continue
+            prio = cluster.get("priority")
+            if isinstance(prio, int) and prio >= 1:
+                priorities.append(prio)
+            # priority is optional for backward compat
+        # priority uniqueness is recommended but not required for backward compat
 
     policy_evidence_ids = evidence_ids_from_policy(policy_ir)
     registry_evidence_ids = evidence_ids_from_registry(registry)
@@ -449,6 +884,9 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
             evidence_id = str(evidence_id)
             if evidence_id not in policy_evidence_ids and evidence_id not in registry_evidence_ids:
                 errors.append(f"route_clusters[{index}] references unknown evidence id: {evidence_id}")
+    mechanism_audit, mechanism_errors = route_mechanism_audit(route_clusters)
+    if not no_strong_route:
+        errors.extend(mechanism_errors)
 
     generated = policy_ir.get("generated_artifacts") if isinstance(policy_ir.get("generated_artifacts"), dict) else {}
     expected_brief = generated.get("agent_brief")
@@ -497,14 +935,29 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
                 + ", ".join(lm_specific_families)
             )
     errors.extend(taxonomy_errors)
-    evidence_pool, evidence_pool_errors = evidence_pool_audit(task_root, warnings)
-    errors.extend(evidence_pool_errors)
-    no_brief_isolation, no_brief_errors = no_brief_isolation_audit(task_root, warnings)
-    errors.extend(no_brief_errors)
-    arm_manifest_schema, arm_manifest_errors = arm_manifest_schema_audit(task_root, warnings)
-    errors.extend(arm_manifest_errors)
-    diagnostic_arms, diagnostic_arm_errors = diagnostic_arm_audit(task_root, warnings)
-    errors.extend(diagnostic_arm_errors)
+    task_consistency, task_consistency_errors = task_artifact_consistency_audit(task_root, policy_ir, brief_text)
+    errors.extend(task_consistency_errors)
+    task_execution_contract = (
+        policy_ir.get("task_execution_contract")
+        if isinstance(policy_ir.get("task_execution_contract"), dict)
+        else {}
+    )
+    task_execution_errors = check_task_execution_contract(task_execution_contract, brief_text)
+    errors.extend(task_execution_errors)
+    if include_arm_artifacts:
+        evidence_pool, evidence_pool_errors = evidence_pool_audit(task_root, warnings)
+        errors.extend(evidence_pool_errors)
+        no_brief_isolation, no_brief_errors = no_brief_isolation_audit(task_root, warnings)
+        errors.extend(no_brief_errors)
+        arm_manifest_schema, arm_manifest_errors = arm_manifest_schema_audit(task_root, warnings)
+        errors.extend(arm_manifest_errors)
+        diagnostic_arms, diagnostic_arm_errors = diagnostic_arm_audit(task_root, warnings)
+        errors.extend(diagnostic_arm_errors)
+    else:
+        evidence_pool, evidence_pool_errors = {"present": False, "skipped": True, "errors": []}, []
+        no_brief_isolation, no_brief_errors = {"present": False, "skipped": True, "errors": []}, []
+        arm_manifest_schema, arm_manifest_errors = {"present": False, "skipped": True, "errors": []}, []
+        diagnostic_arms, diagnostic_arm_errors = {"present": False, "skipped": True, "errors": []}, []
     taxonomy_summary = {
         "mode": taxonomy_mode or "unknown",
         "lm_domain_pack_used": lm_domain_pack_used,
@@ -533,6 +986,16 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
         "evidence_pool": evidence_pool,
         "route_taxonomy_status": "ok" if not taxonomy_errors else "failed",
         "route_taxonomy": taxonomy_summary,
+        "task_artifact_consistency_status": "ok" if not task_consistency_errors else "failed",
+        "task_artifact_consistency": task_consistency,
+        "task_execution_contract_status": "ok" if not task_execution_errors else "failed",
+        "task_execution_contract": {
+            "present": bool(task_execution_contract),
+            "status": task_execution_contract.get("status") if isinstance(task_execution_contract, dict) else "",
+            "errors": task_execution_errors,
+        },
+        "route_mechanism_status": "ok" if no_strong_route or not mechanism_errors else "failed",
+        "route_mechanisms": mechanism_audit,
     }
 
 
@@ -543,6 +1006,39 @@ def main(argv: list[str]) -> int:
     result = verify_task_root(args.task_root)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0 if result["status"] == "ok" else 1
+
+
+def verify_ekb_integration(task_root: Path) -> dict[str, Any]:
+    """Validate EKB trace and ekb.db artifacts."""
+    errors: list[str] = []
+    ekb_db = task_root / "ekb.db"
+    ekb_trace = task_root / "ekb_trace.json"
+
+    if not ekb_trace.exists():
+        errors.append(f"ekb_trace.json missing: {ekb_trace}")
+    else:
+        try:
+            trace_data = json.loads(ekb_trace.read_text(encoding="utf-8"))
+            if not isinstance(trace_data, dict):
+                errors.append("ekb_trace.json must be a JSON object")
+            else:
+                if "scored_at" not in trace_data:
+                    errors.append("ekb_trace.json missing 'scored_at' timestamp")
+                if "pipeline_label" not in trace_data:
+                    errors.append("ekb_trace.json missing 'pipeline_label'")
+                if "evidence_scores" not in trace_data:
+                    errors.append("ekb_trace.json missing 'evidence_scores' array")
+                elif not isinstance(trace_data.get("evidence_scores"), list):
+                    errors.append("ekb_trace.json 'evidence_scores' must be an array")
+                if "calibration" not in trace_data:
+                    errors.append("ekb_trace.json missing 'calibration' object")
+        except (json.JSONDecodeError, OSError) as exc:
+            errors.append(f"ekb_trace.json parse error: {exc}")
+
+    if not ekb_db.exists():
+        errors.append(f"ekb.db missing: {ekb_db}")
+
+    return {"status": "ok" if not errors else "failed", "errors": errors, "ekb_db_path": str(ekb_db), "ekb_trace_path": str(ekb_trace)}
 
 
 if __name__ == "__main__":

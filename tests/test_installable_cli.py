@@ -14,17 +14,26 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def isolated_python_env() -> dict[str, str]:
+    env = dict(os.environ)
+    for key in ("PIP_USER", "PYTHONPATH", "PYTHONUSERBASE"):
+        env.pop(key, None)
+    return env
+
+
 def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
     env_dir = tmp_path / "venv"
     venv.EnvBuilder(with_pip=True).create(env_dir)
     python = env_dir / "bin" / "python"
     egab = env_dir / "bin" / "egab"
+    env = isolated_python_env()
 
     install = subprocess.run(
-        [str(python), "-m", "pip", "install", "--no-build-isolation", "-e", str(ROOT)],
+        [str(python), "-m", "pip", "install", "-e", str(ROOT)],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert install.returncode == 0, install.stderr
 
@@ -33,6 +42,7 @@ def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert version.returncode == 0, version.stderr
     assert "egab 0.1.0" in version.stdout
@@ -42,6 +52,7 @@ def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert doctor.returncode == 0, doctor.stderr
     payload = json.loads(doctor.stdout)
@@ -52,6 +63,7 @@ def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert self_test.returncode == 0, self_test.stderr
     payload = json.loads(self_test.stdout)
@@ -65,8 +77,7 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
     python = env_dir / "bin" / "python"
     egab = env_dir / "bin" / "egab"
 
-    env = dict(os.environ)
-    env["PYTHONPATH"] = ""
+    env = isolated_python_env()
     build = subprocess.run(
         [sys.executable, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps", "-w", str(dist_dir), str(ROOT)],
         stdout=subprocess.PIPE,
@@ -94,6 +105,7 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert install.returncode == 0, install.stderr
 
@@ -102,6 +114,7 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert version.returncode == 0, version.stderr
     assert "egab 0.1.0" in version.stdout
@@ -111,6 +124,7 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert doctor.returncode == 0, doctor.stderr + doctor.stdout
     payload = json.loads(doctor.stdout)
@@ -121,6 +135,7 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
     )
     assert self_test.returncode == 0, self_test.stderr + self_test.stdout
     payload = json.loads(self_test.stdout)

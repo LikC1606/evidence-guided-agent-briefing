@@ -1,0 +1,35 @@
+[
+  {
+    "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+    "contract_version": "egab.route_evidence_mechanism_binding.v1",
+    "evidence_links": [
+      {
+        "evidence_id": "E_SYN_1",
+        "failure_conditions": [
+          "Only task-specific reviewed-memo overlap was found; require stronger evidence or manual review before route promotion.",
+          "Pivot if equal-budget benchmark feedback is invalid, neutral, or negative for this mechanism."
+        ],
+        "matched_route_mechanisms": [],
+        "mechanisms": [
+          "task_specific_mechanism"
+        ],
+        "metric_hypothesis": "Test whether task_specific_mechanism changes the declared benchmark metric under the reviewed task contract.",
+        "status": "linked"
+      }
+    ],
+    "family": "reviewed_memo_route",
+    "label": "Reviewed route candidate 1",
+    "linked_mechanisms": [
+      "task_specific_mechanism"
+    ],
+    "rank": 1,
+    "route_id": "reviewed_memo_route_0",
+    "route_mechanisms": [
+      "optimizer_or_schedule"
+    ],
+    "status": "ok",
+    "supporting_evidence_ids": [
+      "E_SYN_1"
+    ]
+  }
+]

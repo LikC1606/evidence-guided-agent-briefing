@@ -255,6 +255,7 @@ def _write_hidden_labels(path: Path, formula_id: str, values: np.ndarray) -> Non
 
 def _write_suite(root: Path, suite: str, rows: list[dict[str, Any]], seed: int) -> None:
     public_problems: list[dict[str, Any]] = []
+    private_problems: list[dict[str, str]] = []
     for index, row in enumerate(rows):
         formula_id = f"p{index:03d}"
         public_problem = root / suite / "public" / "problems" / formula_id
@@ -287,6 +288,13 @@ def _write_suite(root: Path, suite: str, rows: list[dict[str, Any]], seed: int) 
                 "data_root": f"problems/{formula_id}",
             }
         )
+        private_problems.append(
+            {
+                "formula_id": formula_id,
+                "hidden_labels_path": f"problems/{formula_id}/hidden_labels.csv",
+                "source_metadata_path": f"problems/{formula_id}/source_metadata.json",
+            }
+        )
     _write_json(
         root / suite / "public" / "manifest.json",
         {
@@ -294,6 +302,13 @@ def _write_suite(root: Path, suite: str, rows: list[dict[str, Any]], seed: int) 
             "suite": suite,
             "problem_count": len(rows),
             "problems": public_problems,
+        },
+    )
+    _write_json(
+        root / suite / "private" / "answer_key.json",
+        {
+            "contract_version": "egab.symbolic_answer_key.v1",
+            "problems": private_problems,
         },
     )
 

@@ -95,6 +95,20 @@ def test_audit_hashes_cover_every_generated_file_except_the_audit(tmp_path: Path
         assert digest == expected_hash
 
 
+def test_private_answer_key_indexes_all_hidden_problem_files(tmp_path: Path) -> None:
+    build_suites(CATALOG, tmp_path, pilot_count=3, paper_count=6, seed=20260711)
+
+    for suite, expected_count in [("pilot", 3), ("paper", 6)]:
+        answer_key = json.loads(
+            (tmp_path / suite / "private" / "answer_key.json").read_text(encoding="utf-8")
+        )
+        assert answer_key["contract_version"] == "egab.symbolic_answer_key.v1"
+        assert len(answer_key["problems"]) == expected_count
+        for row in answer_key["problems"]:
+            assert (tmp_path / suite / "private" / row["hidden_labels_path"]).is_file()
+            assert (tmp_path / suite / "private" / row["source_metadata_path"]).is_file()
+
+
 def test_catalog_rejects_duplicate_private_identifiers(tmp_path: Path) -> None:
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     payload["problems"][1]["source_id"] = payload["problems"][0]["source_id"]

@@ -1,0 +1,125 @@
+{
+  "catalog_version": "egab.external_symbolic_source_catalog.test.v1",
+  "problems": [
+    {
+      "source_id": "fixture-algebraic-01",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "algebraic",
+      "variables": ["x0", "x1"],
+      "true_expression": "x0 + 2*x1",
+      "train_ranges": {"x0": [-2.0, 2.0], "x1": [-1.0, 1.0]},
+      "validation_ranges": {"x0": [-2.5, 2.5], "x1": [-1.5, 1.5]},
+      "hidden_ranges": {"x0": [-4.0, 4.0], "x1": [-3.0, 3.0]}
+    },
+    {
+      "source_id": "fixture-algebraic-02",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "algebraic",
+      "variables": ["x0", "x1", "x2"],
+      "true_expression": "x0*x1 + x2",
+      "train_ranges": {"x0": [-2.0, 2.0], "x1": [-2.0, 2.0], "x2": [-1.0, 1.0]},
+      "validation_ranges": {"x0": [-2.5, 2.5], "x1": [-2.5, 2.5], "x2": [-1.5, 1.5]},
+      "hidden_ranges": {"x0": [-4.0, 4.0], "x1": [-4.0, 4.0], "x2": [-3.0, 3.0]}
+    },
+    {
+      "source_id": "fixture-algebraic-03",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "algebraic",
+      "variables": ["x0", "x1", "x2"],
+      "true_expression": "(x0 + x1)/(1 + x2**2)",
+      "train_ranges": {"x0": [-2.0, 2.0], "x1": [-2.0, 2.0], "x2": [-2.0, 2.0]},
+      "validation_ranges": {"x0": [-3.0, 3.0], "x1": [-3.0, 3.0], "x2": [-2.5, 2.5]},
+      "hidden_ranges": {"x0": [-5.0, 5.0], "x1": [-5.0, 5.0], "x2": [-4.0, 4.0]}
+    },
+    {
+      "source_id": "fixture-algebraic-04",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "algebraic",
+      "variables": ["x0", "x1"],
+      "true_expression": "sqrt(x0) + x1**2",
+      "train_ranges": {"x0": [0.25, 4.0], "x1": [-2.0, 2.0]},
+      "validation_ranges": {"x0": [0.1, 6.0], "x1": [-2.5, 2.5]},
+      "hidden_ranges": {"x0": [0.05, 9.0], "x1": [-4.0, 4.0]}
+    },
+    {
+      "source_id": "fixture-transcendental-01",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "transcendental",
+      "variables": ["x0", "x1"],
+      "true_expression": "sin(x0) + x1",
+      "train_ranges": {"x0": [-3.0, 3.0], "x1": [-1.0, 1.0]},
+      "validation_ranges": {"x0": [-4.0, 4.0], "x1": [-1.5, 1.5]},
+      "hidden_ranges": {"x0": [-6.0, 6.0], "x1": [-3.0, 3.0]}
+    },
+    {
+      "source_id": "fixture-transcendental-02",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "transcendental",
+      "variables": ["x0", "x1"],
+      "true_expression": "exp(0.3*x0) - x1",
+      "train_ranges": {"x0": [-2.0, 2.0], "x1": [-2.0, 2.0]},
+      "validation_ranges": {"x0": [-3.0, 3.0], "x1": [-2.5, 2.5]},
+      "hidden_ranges": {"x0": [-5.0, 5.0], "x1": [-4.0, 4.0]}
+    },
+    {
+      "source_id": "fixture-transcendental-03",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "transcendental",
+      "variables": ["x0", "x1"],
+      "true_expression": "log(x0) + cos(x1)",
+      "train_ranges": {"x0": [0.25, 4.0], "x1": [-3.0, 3.0]},
+      "validation_ranges": {"x0": [0.1, 6.0], "x1": [-4.0, 4.0]},
+      "hidden_ranges": {"x0": [0.05, 10.0], "x1": [-6.0, 6.0]}
+    },
+    {
+      "source_id": "fixture-transcendental-04",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "transcendental",
+      "variables": ["x0", "x1"],
+      "true_expression": "sin(x0*x1)",
+      "train_ranges": {"x0": [-2.0, 2.0], "x1": [-2.0, 2.0]},
+      "validation_ranges": {"x0": [-3.0, 3.0], "x1": [-3.0, 3.0]},
+      "hidden_ranges": {"x0": [-5.0, 5.0], "x1": [-5.0, 5.0]}
+    },
+    {
+      "source_id": "fixture-dynamics-01",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "dynamics",
+      "variables": ["x0"],
+      "true_expression": "x0*(1 - x0)",
+      "train_ranges": {"x0": [-1.0, 2.0]},
+      "validation_ranges": {"x0": [-1.5, 2.5]},
+      "hidden_ranges": {"x0": [-3.0, 4.0]}
+    },
+    {
+      "source_id": "fixture-dynamics-02",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "dynamics",
+      "variables": ["x0", "x1"],
+      "true_expression": "x0 - x0*x1",
+      "train_ranges": {"x0": [-2.0, 2.0], "x1": [-2.0, 2.0]},
+      "validation_ranges": {"x0": [-3.0, 3.0], "x1": [-3.0, 3.0]},
+      "hidden_ranges": {"x0": [-5.0, 5.0], "x1": [-5.0, 5.0]}
+    },
+    {
+      "source_id": "fixture-dynamics-03",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "dynamics",
+      "variables": ["x0", "x1"],
+      "true_expression": "x0*x1 - 0.5*x1",
+      "train_ranges": {"x0": [-2.0, 2.0], "x1": [-2.0, 2.0]},
+      "validation_ranges": {"x0": [-3.0, 3.0], "x1": [-3.0, 3.0]},
+      "hidden_ranges": {"x0": [-5.0, 5.0], "x1": [-5.0, 5.0]}
+    },
+    {
+      "source_id": "fixture-dynamics-04",
+      "source_url": "https://github.com/cavalab/srbench",
+      "category": "dynamics",
+      "variables": ["x0"],
+      "true_expression": "x0 - x0**3",
+      "train_ranges": {"x0": [-2.0, 2.0]},
+      "validation_ranges": {"x0": [-2.5, 2.5]},
+      "hidden_ranges": {"x0": [-4.0, 4.0]}
+    }
+  ]
+}

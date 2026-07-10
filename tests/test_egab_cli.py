@@ -118,6 +118,33 @@ def test_cli_lists_commands() -> None:
     assert payload["environment"]["console_root_match"] in {True, False, None}
 
 
+def test_cli_registers_external_symbolic_commands() -> None:
+    expected = {
+        "symbolic-prepare": "scripts/prepare_external_symbolic_task.py",
+        "symbolic-run": "scripts/run_external_symbolic_matrix.py",
+        "symbolic-audit": "scripts/audit_external_symbolic_run.py",
+        "symbolic-analyze": "scripts/analyze_external_symbolic_experiment.py",
+        "model-contract": "scripts/check_model_contract.py",
+    }
+
+    assert {name: egab.COMMANDS.get(name) for name in expected} == expected
+    completed = run_cli("doctor")
+    assert completed.returncode == 0
+    assert all(json.loads(completed.stdout)["commands"].get(name) == path for name, path in expected.items())
+
+
+def test_external_symbolic_command_help_entrypoints_execute() -> None:
+    for command in [
+        "symbolic-prepare",
+        "symbolic-run",
+        "symbolic-audit",
+        "symbolic-analyze",
+        "model-contract",
+    ]:
+        completed = run_cli(command, "--help")
+        assert completed.returncode == 0, f"{command}: {completed.stderr}"
+
+
 def test_missing_check_registry_status_rejects_empty_and_duplicate_keys(tmp_path: Path) -> None:
     registry = tmp_path / "missing_check_registry.json"
     registry.write_text(

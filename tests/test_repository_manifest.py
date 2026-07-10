@@ -18,6 +18,15 @@ def test_repository_manifest_checker_exists_and_accepts_current_repo() -> None:
     assert "scripts/check_wheel_build.py" in script_text
     assert "scripts/check_wheel_install.py" in script_text
     assert "release-check: check wheel-check wheel-install-check cleanliness" in script_text
+    for required in [
+        "schemas/symbolic_analysis.schema.json",
+        "scripts/run_external_symbolic_matrix.py",
+        "scripts/audit_external_symbolic_run.py",
+        "scripts/analyze_external_symbolic_experiment.py",
+        "templates/external_symbolic_discovery/program.md",
+        "templates/deepscientist_skills/egab-symbolic-experiment/SKILL.md",
+    ]:
+        assert required in script_text
     result = subprocess.run(
         [sys.executable, str(SCRIPT)],
         cwd=ROOT,

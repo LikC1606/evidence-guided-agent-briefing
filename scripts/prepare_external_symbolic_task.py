@@ -7,8 +7,12 @@ import csv
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.build_external_symbolic_suite import build_suites
 from scripts.generate_arm_artifacts import generate_arm_artifacts

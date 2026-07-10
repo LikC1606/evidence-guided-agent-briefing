@@ -53,6 +53,22 @@ Primary experiment arms:
 
 Optional diagnostic arms include `SEARCH_ONLY` and `IRRELEVANT_BRIEF`.
 
+## External Symbolic Policy Experiment
+
+The frozen external-symbolic experiment tests whether a verified route policy improves four-round symbolic discovery. The primary contrast is `VERIFIED_POLICY_BRIEF` versus evidence-matched `FREE_TEXT_BRIEF`; `VERIFIED_POLICY_BRIEF` versus `NO_BRIEF` is a supporting total-effect comparison. Policy artifacts and task hashes are frozen before any downstream endpoint run.
+
+Experiment control uses GPT-5.6 with `reasoning_effort=xhigh` for protocol decisions, preparation, auditing, analysis, and claim adjudication. Both DeepScientist and AutoResearch execution arms use GPT-5.4. Historical native-command or passthrough runs are not counted as real DeepScientist evidence.
+
+```bash
+egab symbolic-prepare --help
+egab symbolic-run --help
+egab symbolic-audit --help
+egab symbolic-analyze --help
+egab model-contract --help
+```
+
+The registered workflow provides smoke, pilot, and paper matrix contracts, but registration alone is not evidence of an endpoint benefit. Paper-facing claims require complete paired trajectories, a clean leakage audit, and the preregistered AUC4 promotion gate.
+
 ## What EGAB Checks
 
 - retrieval quality and task relevance;

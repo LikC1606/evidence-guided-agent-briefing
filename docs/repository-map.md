@@ -53,6 +53,11 @@
 - `scripts/generate_experiment_protocol.py`: standard three-arm structure-vs-prose protocol generator with optional diagnostic-arm recording.
 - `scripts/generate_arm_artifacts.py`: isolated core-arm and optional diagnostic-arm mount artifact generator.
 - `scripts/check_artifact_contract.py`: pre-run arm exposure checker for no-brief, free-text, verified-policy, search-only, and irrelevant-brief artifacts.
+- `scripts/prepare_external_symbolic_task.py`: freezes disjoint public/private symbolic suites, policy arms, runtime code, and hashes.
+- `scripts/run_external_symbolic_matrix.py`: plans and sequentially executes smoke, pilot, and paper symbolic cells without automatic retries.
+- `scripts/audit_external_symbolic_run.py`: checks arm contamination, hidden access, model metadata, hashes, strategy completeness, and metrics completion.
+- `scripts/analyze_external_symbolic_experiment.py`: computes paired best-so-far AUC4 effects, hierarchical bootstrap intervals, randomization tests, completion, failures, and cost summaries.
+- `scripts/check_model_contract.py`: verifies isolated GPT-5.6/xhigh control and GPT-5.4 execution model homes without reading authentication data.
 
 ## Config and repair guidance
 
@@ -71,11 +76,18 @@
 - `schemas/valid_run_curation.schema.json`
 - `schemas/failure_diagnosis.schema.json`
 - `schemas/experiment_protocol.schema.json`
+- `schemas/symbolic_strategy.schema.json`
+- `schemas/symbolic_metrics.schema.json`
+- `schemas/symbolic_analysis.schema.json`
 
 ## Templates
 
 - `templates/deepscientist_task_skeletons/`: no-GPU task-family artifact skeletons for Agent Failure Attribution, LLM Inference Acceleration, AI Text Detection, and the AISB/NLPCC T3 process proxy.
 - `templates/brief_policy_quality_review/`: CSV template for brief/policy quality reviews.
+- `templates/external_symbolic_discovery/`: frozen public task instructions, context, and starter strategy.
+- `templates/deepscientist_skills/egab-symbolic-experiment/`: versioned DeepScientist skill used by counted symbolic runs.
+
+The external-symbolic primary contrast is verified policy versus evidence-matched free text. No brief is a supporting total-effect comparison. GPT-5.6 with `reasoning_effort=xhigh` controls experiment design and analysis; GPT-5.4 executes every downstream arm. Passthrough runs are excluded from real DeepScientist evidence.
 
 ## References
 

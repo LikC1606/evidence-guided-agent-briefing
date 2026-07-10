@@ -48,6 +48,13 @@ include-package-data = true
 [tool.setuptools.data-files]
 "configs" = ["configs/*.json"]
 "schemas" = ["schemas/*.json"]
+"templates/external_symbolic_discovery" = [
+  "templates/external_symbolic_discovery/*.md",
+  "templates/external_symbolic_discovery/*.json",
+]
+"templates/deepscientist_skills/egab-symbolic-experiment" = [
+  "templates/deepscientist_skills/egab-symbolic-experiment/*.md",
+]
 "examples/minimal" = ["examples/minimal/*.md", "examples/minimal/*.csv"]
 "examples/minimal/expected" = [
   "examples/minimal/expected/*.csv",

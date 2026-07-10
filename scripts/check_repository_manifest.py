@@ -50,6 +50,14 @@ REQUIRED_PATHS = [
     "schemas/valid_run_curation.schema.json",
     "schemas/failure_diagnosis.schema.json",
     "schemas/experiment_protocol.schema.json",
+    "schemas/symbolic_strategy.schema.json",
+    "schemas/symbolic_metrics.schema.json",
+    "schemas/symbolic_analysis.schema.json",
+    "configs/external_symbolic_policy_experiment.json",
+    "templates/external_symbolic_discovery/program.md",
+    "templates/external_symbolic_discovery/starter_strategy.json",
+    "templates/external_symbolic_discovery/task_context.json",
+    "templates/deepscientist_skills/egab-symbolic-experiment/SKILL.md",
     "references/structure-vs-prose-protocol-template.md",
     "examples/minimal/expected/experiment_protocol.json",
     "examples/minimal/expected/process_metrics_by_arm.json",
@@ -95,6 +103,11 @@ REQUIRED_PATHS = [
     "scripts/evaluate_retrieval_quality_gate.py",
     "scripts/run_pipeline_gate.py",
     "scripts/run_batch_pipeline_gate.py",
+    "scripts/prepare_external_symbolic_task.py",
+    "scripts/run_external_symbolic_matrix.py",
+    "scripts/audit_external_symbolic_run.py",
+    "scripts/analyze_external_symbolic_experiment.py",
+    "scripts/check_model_contract.py",
 ]
 
 REQUIRED_TEXT = {
@@ -114,6 +127,8 @@ REQUIRED_TEXT = {
         '"examples/minimal/expected/diagnostic"',
         '"examples/minimal/task/arm_artifacts/IRRELEVANT_BRIEF"',
         '"examples/minimal/task/arm_artifacts/SEARCH_ONLY"',
+        '"templates/external_symbolic_discovery"',
+        '"templates/deepscientist_skills/egab-symbolic-experiment"',
     ],
     "Makefile": [
         "scripts/run_self_test_with_summary.py",
@@ -151,6 +166,17 @@ REQUIRED_TEXT = {
         "NO_BRIEF",
         "FREE_TEXT_BRIEF",
         "VERIFIED_POLICY_BRIEF",
+        "GPT-5.6",
+        "GPT-5.4",
+        "passthrough",
+    ],
+    "docs/repository-map.md": [
+        "scripts/run_external_symbolic_matrix.py",
+        "scripts/audit_external_symbolic_run.py",
+        "scripts/analyze_external_symbolic_experiment.py",
+        "schemas/symbolic_analysis.schema.json",
+        "templates/external_symbolic_discovery/",
+        "templates/deepscientist_skills/egab-symbolic-experiment/",
     ],
     "docs/cli-reference.md": [
         "python egab.py patch-mlagentbench --repo-root /path/to/MLAgentBench",

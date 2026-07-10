@@ -55,9 +55,14 @@ CSV_FIELDS = [
     "benchmark",
     "task",
     "seed",
+    "framework",
+    "round",
     "arm",
     "budget",
     "model_backend",
+    "execution_model",
+    "control_model",
+    "arm_order_block",
     "workspace",
     "must_mount",
     "must_not_mount",
@@ -73,6 +78,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--budget", required=True)
     parser.add_argument("--model-backend", default="same model/backend")
     parser.add_argument("--agent", default="same downstream agent")
+    parser.add_argument("--framework", action="append", dest="frameworks")
+    parser.add_argument("--rounds", type=int, default=1)
+    parser.add_argument("--control-model", default="gpt-5.6")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--diagnostic-arms", default="")
     parser.add_argument("--overwrite", action="store_true")
@@ -96,34 +104,73 @@ def arm_list(diagnostic_arms: str) -> list[str]:
     return [*PRIMARY_ARMS, *parse_diagnostic_arms(diagnostic_arms)]
 
 
-def workspace_path(output_dir: Path, benchmark: str, task: str, arm: str, seed: int) -> Path:
-    return output_dir / "runs" / slugify(benchmark) / slugify(task) / f"{arm.lower()}_seed{seed}"
+def workspace_path(
+    output_dir: Path,
+    benchmark: str,
+    task: str,
+    arm: str,
+    seed: int,
+    framework: str = "generic",
+    round_index: int = 1,
+) -> Path:
+    base = output_dir / "runs" / slugify(benchmark) / slugify(task)
+    if framework == "generic" and round_index == 1:
+        return base / f"{arm.lower()}_seed{seed}"
+    return base / slugify(framework) / f"{arm.lower()}_seed{seed}" / f"round_{round_index:03d}"
 
 
 def build_runs(args: argparse.Namespace, output_dir: Path, arms: list[str]) -> list[dict[str, Any]]:
+    frameworks = getattr(args, "frameworks", None) or ["generic"]
+    rounds = getattr(args, "rounds", 1)
+    if type(rounds) is not int or rounds < 1:
+        raise ValueError("rounds must be a positive integer")
+    if any(not isinstance(framework, str) or not framework.strip() for framework in frameworks):
+        raise ValueError("framework names must be non-empty strings")
+    if len(frameworks) != len(set(frameworks)):
+        raise ValueError("framework names must be unique")
+    expanded = frameworks != ["generic"] or rounds != 1
+    control_model = getattr(args, "control_model", "gpt-5.6")
     runs: list[dict[str, Any]] = []
     for seed in args.seeds:
-        for arm in arms:
-            workspace = workspace_path(output_dir, args.benchmark, args.task, arm, seed)
-            contract = ARM_CONTRACTS[arm]
-            run_id = f"{slugify(args.benchmark)}__{slugify(args.task)}__{arm.lower()}__seed{seed}"
-            runs.append(
-                {
-                    "run_id": run_id,
-                    "benchmark": args.benchmark,
-                    "task": args.task,
-                    "seed": seed,
-                    "arm": arm,
-                    "budget": args.budget,
-                    "model_backend": args.model_backend,
-                    "agent": args.agent,
-                    "workspace": str(workspace),
-                    "must_mount": contract["must_mount"],
-                    "must_not_mount": contract["must_not_mount"],
-                    "purpose": contract["purpose"],
-                    "status": "planned",
-                }
+        for framework in frameworks:
+            arm_order_block = (
+                f"{slugify(args.benchmark)}__{slugify(args.task)}__{slugify(framework)}__seed{seed}"
             )
+            for arm in arms:
+                for round_index in range(1, rounds + 1):
+                    workspace = workspace_path(
+                        output_dir, args.benchmark, args.task, arm, seed, framework, round_index
+                    )
+                    contract = ARM_CONTRACTS[arm]
+                    if expanded:
+                        run_id = (
+                            f"{slugify(args.benchmark)}__{slugify(args.task)}__{slugify(framework)}__"
+                            f"{arm.lower()}__seed{seed}__r{round_index:03d}"
+                        )
+                    else:
+                        run_id = f"{slugify(args.benchmark)}__{slugify(args.task)}__{arm.lower()}__seed{seed}"
+                    runs.append(
+                        {
+                            "run_id": run_id,
+                            "benchmark": args.benchmark,
+                            "task": args.task,
+                            "seed": seed,
+                            "framework": framework,
+                            "round": round_index,
+                            "arm": arm,
+                            "budget": args.budget,
+                            "model_backend": args.model_backend,
+                            "execution_model": args.model_backend,
+                            "control_model": control_model,
+                            "arm_order_block": arm_order_block,
+                            "agent": args.agent,
+                            "workspace": str(workspace),
+                            "must_mount": contract["must_mount"],
+                            "must_not_mount": contract["must_not_mount"],
+                            "purpose": contract["purpose"],
+                            "status": "planned",
+                        }
+                    )
     return runs
 
 
@@ -142,6 +189,8 @@ def write_workspaces(runs: list[dict[str, Any]], overwrite: bool) -> None:
 def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
     arms = arm_list(args.diagnostic_arms)
     runs = build_runs(args, output_dir, arms)
+    frameworks = getattr(args, "frameworks", None) or ["generic"]
+    rounds = getattr(args, "rounds", 1)
     return {
         "contract_version": CONTRACT_VERSION,
         "status": "ok",
@@ -153,6 +202,10 @@ def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
             "budget": args.budget,
             "model_backend": args.model_backend,
             "agent": args.agent,
+            "frameworks": frameworks,
+            "rounds": rounds,
+            "execution_model": args.model_backend,
+            "control_model": getattr(args, "control_model", "gpt-5.6"),
         },
         "validity_controls": [
             "all arms share matched benchmark, task, seed set, budget, model backend, and agent",
@@ -187,16 +240,20 @@ def write_markdown(path: Path, matrix: dict[str, Any]) -> None:
         f"- Seeds: {', '.join(str(seed) for seed in factors['seed_set'])}",
         f"- Budget: {factors['budget']}",
         f"- Arms: {', '.join(matrix['arms'])}",
+        f"- Frameworks: {', '.join(factors['frameworks'])}",
+        f"- Rounds: {factors['rounds']}",
         "",
-        "| run_id | arm | seed | workspace | must mount | must not mount |",
-        "|---|---|---:|---|---|---|",
+        "| run_id | framework | arm | seed | round | workspace | must mount | must not mount |",
+        "|---|---|---|---:|---:|---|---|---|",
     ]
     for run in matrix["runs"]:
         lines.append(
-            "| {run_id} | {arm} | {seed} | {workspace} | {must_mount} | {must_not_mount} |".format(
+            "| {run_id} | {framework} | {arm} | {seed} | {round} | {workspace} | {must_mount} | {must_not_mount} |".format(
                 run_id=run["run_id"],
+                framework=run["framework"],
                 arm=run["arm"],
                 seed=run["seed"],
+                round=run["round"],
                 workspace=run["workspace"],
                 must_mount=", ".join(run["must_mount"]) or "-",
                 must_not_mount=", ".join(run["must_not_mount"]) or "-",

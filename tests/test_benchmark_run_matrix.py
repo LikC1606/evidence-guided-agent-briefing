@@ -62,6 +62,8 @@ def test_cli_benchmark_matrix_creates_matched_arm_seed_workspaces(tmp_path: Path
     rows = matrix["runs"]
     assert {row["arm"] for row in rows} == {"NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
     assert {row["seed"] for row in rows} == {11, 13}
+    assert {row["framework"] for row in rows} == {"generic"}
+    assert {row["round"] for row in rows} == {1}
     assert all(Path(row["workspace"]).is_dir() for row in rows)
     no_brief = next(row for row in rows if row["arm"] == "NO_BRIEF")
     assert "agent_brief.md" in no_brief["must_not_mount"]

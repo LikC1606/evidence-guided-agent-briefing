@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.symbolic_metrics.schema.v1",
+  "title": "EGAB Hidden Symbolic Metrics v1",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "formula_count",
+    "solved_count",
+    "success_rate",
+    "exact_symbolic_equiv_count",
+    "invalid_count",
+    "mean_hidden_nmse",
+    "median_hidden_nmse",
+    "mean_complexity",
+    "per_problem"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.symbolic_metrics.v1"},
+    "formula_count": {"type": "integer", "minimum": 1},
+    "solved_count": {"type": "integer", "minimum": 0},
+    "success_rate": {"type": "number", "minimum": 0, "maximum": 1},
+    "exact_symbolic_equiv_count": {"type": "integer", "minimum": 0},
+    "invalid_count": {"type": "integer", "minimum": 0},
+    "mean_hidden_nmse": {"type": "number", "minimum": 0},
+    "median_hidden_nmse": {"type": "number", "minimum": 0},
+    "mean_complexity": {"type": "number", "minimum": 0},
+    "per_problem": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "formula_id",
+          "status",
+          "solved",
+          "exact_symbolic_equiv",
+          "hidden_nmse",
+          "complexity",
+          "selected_family",
+          "fallback_used",
+          "pruned"
+        ],
+        "properties": {
+          "formula_id": {"type": "string", "minLength": 1},
+          "status": {"enum": ["solved", "attempted", "invalid_expression", "missing_candidate"]},
+          "solved": {"type": "boolean"},
+          "exact_symbolic_equiv": {"type": "boolean"},
+          "hidden_nmse": {"type": "number", "minimum": 0},
+          "complexity": {"type": "integer", "minimum": 0},
+          "selected_family": {"type": "string", "minLength": 1},
+          "fallback_used": {"type": "boolean"},
+          "pruned": {"type": "boolean"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

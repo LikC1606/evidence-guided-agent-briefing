@@ -78,6 +78,8 @@ def test_each_problem_has_frozen_public_sizes_and_private_hidden_labels(tmp_path
             assert metadata["source_id"]
             assert metadata["source_url"].startswith("https://")
             assert metadata["true_expression"]
+            assert metadata["solve_nmse_threshold"] == 1e-6
+            assert metadata["complexity_threshold"] == 120
 
 
 def test_audit_hashes_cover_every_generated_file_except_the_audit(tmp_path: Path) -> None:

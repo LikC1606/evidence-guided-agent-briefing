@@ -276,6 +276,8 @@ def _write_suite(root: Path, suite: str, rows: list[dict[str, Any]], seed: int) 
                 "variables": row["variables"],
                 "true_expression": row["true_expression"],
                 "expression_hash": row["expression_hash"],
+                "solve_nmse_threshold": 1e-6,
+                "complexity_threshold": 120,
             },
         )
         public_problems.append(

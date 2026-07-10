@@ -1,0 +1,593 @@
+#!/usr/bin/env python3
+"""Analyze external symbolic runs with paired hierarchical inference."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import random
+import statistics
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any, Iterable
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.audit_external_symbolic_run import _schema_errors
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ROUNDS = (1, 2, 3, 4)
+ARMS = ("NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF")
+COMPLETED_STATUSES = {"complete", "invalid_strategy_fallback_scored"}
+
+
+def solved_auc4(problem_rows: list[dict[str, Any]]) -> int:
+    best = 0
+    total = 0
+    for round_index in ROUNDS:
+        solved = sum(
+            bool(row["solved"]) for row in problem_rows if row.get("round") == round_index
+        )
+        best = max(best, solved)
+        total += best
+    return total
+
+
+def _mean(values: Iterable[float]) -> float | None:
+    materialized = list(values)
+    return float(statistics.fmean(materialized)) if materialized else None
+
+
+def _median(values: Iterable[float]) -> float | None:
+    materialized = list(values)
+    return float(statistics.median(materialized)) if materialized else None
+
+
+def _numeric(row: dict[str, Any], name: str) -> float | None:
+    value = row.get(name)
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+        return float(value)
+    return None
+
+
+def _quantile(values: list[float], probability: float) -> float:
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return ordered[0]
+    position = probability * (len(ordered) - 1)
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return ordered[lower]
+    fraction = position - lower
+    return ordered[lower] * (1 - fraction) + ordered[upper] * fraction
+
+
+def _validate_and_index_rows(
+    rows: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[tuple[str, int, str, int], list[dict[str, Any]]]]:
+    analytic_rows: list[dict[str, Any]] = []
+    cells: dict[tuple[str, int, str, int], list[dict[str, Any]]] = defaultdict(list)
+    seen_units: set[tuple[str, int, str, str, int]] = set()
+    for index, original in enumerate(rows):
+        if not isinstance(original, dict):
+            raise ValueError(f"analysis row {index} is not an object")
+        row = dict(original)
+        if "problem" not in row and isinstance(row.get("formula_id"), str):
+            row["problem"] = row["formula_id"]
+        framework = row.get("framework")
+        repetition = row.get("repetition")
+        arm = row.get("arm")
+        round_index = row.get("round")
+        if not isinstance(framework, str) or not framework:
+            raise ValueError(f"analysis row {index} has invalid framework")
+        if type(repetition) is not int or repetition < 0:
+            raise ValueError(f"analysis row {index} has invalid repetition")
+        if arm not in ARMS:
+            raise ValueError(f"analysis row {index} has invalid arm")
+        if round_index not in ROUNDS:
+            raise ValueError(f"analysis row {index} has invalid round")
+        cell_key = (framework, repetition, arm, round_index)
+        cells[cell_key].append(row)
+        problem = row.get("problem")
+        if problem is None:
+            continue
+        if not isinstance(problem, str) or not problem:
+            raise ValueError(f"analysis row {index} has invalid problem")
+        if not isinstance(row.get("solved"), bool):
+            raise ValueError(f"analysis row {index} has invalid solved flag")
+        unit_key = (framework, repetition, problem, arm, round_index)
+        if unit_key in seen_units:
+            raise ValueError(f"duplicate analysis row: {unit_key}")
+        seen_units.add(unit_key)
+        analytic_rows.append(row)
+    return analytic_rows, cells
+
+
+def _cell_status(rows: list[dict[str, Any]]) -> str:
+    statuses = [row.get("cell_status") for row in rows if isinstance(row.get("cell_status"), str)]
+    if not statuses:
+        return "complete" if any("problem" in row or "formula_id" in row for row in rows) else "unknown"
+    return statuses[0] if len(set(statuses)) == 1 else "inconsistent_status"
+
+
+def _build_units(
+    analytic_rows: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int]:
+    grouped: dict[tuple[str, int, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in analytic_rows:
+        grouped[(row["framework"], row["repetition"], row["problem"], row["arm"])].append(row)
+    units: list[dict[str, Any]] = []
+    incomplete = 0
+    for (framework, repetition, problem, arm), problem_rows in sorted(grouped.items()):
+        if {row["round"] for row in problem_rows} != set(ROUNDS):
+            incomplete += 1
+            continue
+        final_row = next(row for row in problem_rows if row["round"] == 4)
+        final_status = str(final_row.get("status", ""))
+        invalid = bool(final_row.get("invalid", False)) or final_status in {
+            "invalid_expression",
+            "missing_candidate",
+        }
+        unit = {
+            "framework": framework,
+            "repetition": repetition,
+            "problem": problem,
+            "arm": arm,
+            "auc4": solved_auc4(problem_rows),
+            "final_solved": any(bool(row["solved"]) for row in problem_rows),
+            "invalid": invalid,
+            "complexity": _numeric(final_row, "complexity"),
+            "hidden_nmse": _numeric(final_row, "hidden_nmse"),
+        }
+        units.append(unit)
+    return units, incomplete
+
+
+def _hierarchical_bootstrap(
+    pairs: list[dict[str, Any]], samples: int, seed: int
+) -> list[float]:
+    if not pairs:
+        return []
+    grouped: dict[str, dict[int, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for pair in pairs:
+        grouped[pair["framework"]][pair["repetition"]].append(float(pair["delta"]))
+    rng = random.Random(seed)
+    estimates: list[float] = []
+    for _ in range(samples):
+        sampled: list[float] = []
+        for framework in sorted(grouped):
+            repetitions = sorted(grouped[framework])
+            for _ in repetitions:
+                repetition = rng.choice(repetitions)
+                problems = grouped[framework][repetition]
+                sampled.extend(rng.choice(problems) for _ in problems)
+        estimates.append(float(statistics.fmean(sampled)))
+    return estimates
+
+
+def _randomization_p_value(deltas: list[float], samples: int, seed: int) -> float | None:
+    if not deltas:
+        return None
+    observed = abs(float(statistics.fmean(deltas)))
+    rng = random.Random(seed)
+    as_extreme = 0
+    tolerance = 1e-12
+    for _ in range(samples):
+        randomized = statistics.fmean(
+            value if rng.getrandbits(1) else -value for value in deltas
+        )
+        if abs(randomized) + tolerance >= observed:
+            as_extreme += 1
+    return (as_extreme + 1) / (samples + 1)
+
+
+def _comparison(
+    units: list[dict[str, Any]],
+    control_arm: str,
+    treatment_arm: str,
+    bootstrap_samples: int,
+    randomization_samples: int,
+    seed: int,
+) -> dict[str, Any]:
+    by_key: dict[tuple[str, int, str], dict[str, dict[str, Any]]] = defaultdict(dict)
+    for unit in units:
+        by_key[(unit["framework"], unit["repetition"], unit["problem"])][unit["arm"]] = unit
+    pairs: list[dict[str, Any]] = []
+    for (framework, repetition, problem), arm_rows in sorted(by_key.items()):
+        if control_arm not in arm_rows or treatment_arm not in arm_rows:
+            continue
+        control = arm_rows[control_arm]
+        treatment = arm_rows[treatment_arm]
+        pairs.append(
+            {
+                "framework": framework,
+                "repetition": repetition,
+                "problem": problem,
+                "control_auc4": control["auc4"],
+                "treatment_auc4": treatment["auc4"],
+                "delta": treatment["auc4"] - control["auc4"],
+                "control_final_solved": control["final_solved"],
+                "treatment_final_solved": treatment["final_solved"],
+            }
+        )
+    deltas = [float(pair["delta"]) for pair in pairs]
+    bootstrap = _hierarchical_bootstrap(pairs, bootstrap_samples, seed)
+    ci: list[float | None] = (
+        [_quantile(bootstrap, 0.025), _quantile(bootstrap, 0.975)]
+        if bootstrap
+        else [None, None]
+    )
+    framework_effects = []
+    for framework in sorted({pair["framework"] for pair in pairs}):
+        subset = [pair for pair in pairs if pair["framework"] == framework]
+        subset_bootstrap = _hierarchical_bootstrap(
+            subset, bootstrap_samples, seed + 1000 + len(framework_effects)
+        )
+        framework_effects.append(
+            {
+                "framework": framework,
+                "paired_units": len(subset),
+                "auc4_delta": _mean(pair["delta"] for pair in subset),
+                "bootstrap_ci95": [
+                    _quantile(subset_bootstrap, 0.025),
+                    _quantile(subset_bootstrap, 0.975),
+                ],
+            }
+        )
+    return {
+        "metric": "best_so_far_solved_count_auc4",
+        "control_arm": control_arm,
+        "treatment_arm": treatment_arm,
+        "paired_units": len(pairs),
+        "control_auc4_mean": _mean(pair["control_auc4"] for pair in pairs),
+        "treatment_auc4_mean": _mean(pair["treatment_auc4"] for pair in pairs),
+        "auc4_delta": _mean(deltas),
+        "bootstrap_ci95": ci,
+        "randomization_p_value": _randomization_p_value(
+            deltas, randomization_samples, seed + 2000
+        ),
+        "control_final_solved_rate": _mean(
+            float(pair["control_final_solved"]) for pair in pairs
+        ),
+        "treatment_final_solved_rate": _mean(
+            float(pair["treatment_final_solved"]) for pair in pairs
+        ),
+        "final_solved_rate_delta": _mean(
+            float(pair["treatment_final_solved"]) - float(pair["control_final_solved"])
+            for pair in pairs
+        ),
+        "framework_effects": framework_effects,
+    }
+
+
+def _arm_summaries(units: list[dict[str, Any]]) -> dict[str, Any]:
+    summaries: dict[str, Any] = {}
+    for arm in ARMS:
+        subset = [unit for unit in units if unit["arm"] == arm]
+        summaries[arm] = {
+            "trajectory_count": len(subset),
+            "mean_auc4": _mean(unit["auc4"] for unit in subset),
+            "median_auc4": _median(unit["auc4"] for unit in subset),
+            "final_solved_rate": _mean(float(unit["final_solved"]) for unit in subset),
+            "invalid_count": sum(bool(unit["invalid"]) for unit in subset),
+            "mean_complexity": _mean(
+                unit["complexity"] for unit in subset if unit["complexity"] is not None
+            ),
+            "median_complexity": _median(
+                unit["complexity"] for unit in subset if unit["complexity"] is not None
+            ),
+            "mean_hidden_nmse": _mean(
+                unit["hidden_nmse"] for unit in subset if unit["hidden_nmse"] is not None
+            ),
+            "median_hidden_nmse": _median(
+                unit["hidden_nmse"] for unit in subset if unit["hidden_nmse"] is not None
+            ),
+        }
+    return summaries
+
+
+def _first_numeric(rows: list[dict[str, Any]], names: list[str]) -> float | None:
+    for row in rows:
+        for name in names:
+            value = _numeric(row, name)
+            if value is not None:
+                return value
+        usage = row.get("usage")
+        if isinstance(usage, dict):
+            for name in names:
+                value = usage.get(name)
+                if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                    return float(value)
+    return None
+
+
+def _cost_summary(
+    cells: dict[tuple[str, int, str, int], list[dict[str, Any]]],
+    arm_summaries: dict[str, Any],
+) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for arm in ARMS:
+        arm_cells = [rows for key, rows in cells.items() if key[2] == arm]
+        input_tokens = [
+            value
+            for rows in arm_cells
+            if (value := _first_numeric(rows, ["input_tokens"])) is not None
+        ]
+        output_tokens = [
+            value
+            for rows in arm_cells
+            if (value := _first_numeric(rows, ["output_tokens"])) is not None
+        ]
+        wall_times = [
+            value
+            for rows in arm_cells
+            if (value := _first_numeric(rows, ["wall_time_seconds"])) is not None
+        ]
+        token_totals = []
+        for rows in arm_cells:
+            input_value = _first_numeric(rows, ["input_tokens"])
+            output_value = _first_numeric(rows, ["output_tokens"])
+            if input_value is not None and output_value is not None:
+                token_totals.append(input_value + output_value)
+        mean_tokens = _mean(token_totals)
+        mean_auc = arm_summaries[arm]["mean_auc4"]
+        result[arm] = {
+            "cells_with_token_metadata": len(token_totals),
+            "total_input_tokens": sum(input_tokens) if input_tokens else None,
+            "total_output_tokens": sum(output_tokens) if output_tokens else None,
+            "total_wall_time_seconds": sum(wall_times) if wall_times else None,
+            "mean_tokens_per_cell": mean_tokens,
+            "auc4_per_1000_tokens": (
+                mean_auc * 1000 / mean_tokens
+                if mean_auc is not None and mean_tokens is not None and mean_tokens > 0
+                else None
+            ),
+        }
+    return result
+
+
+def analyze_rows(
+    rows: list[dict[str, Any]],
+    *,
+    bootstrap_samples: int = 10_000,
+    randomization_samples: int = 10_000,
+    seed: int = 20260711,
+    expected_cells: int | None = None,
+) -> dict[str, Any]:
+    if bootstrap_samples < 1 or randomization_samples < 1:
+        raise ValueError("inference sample counts must be positive")
+    analytic_rows, cells = _validate_and_index_rows(rows)
+    units, incomplete_trajectories = _build_units(analytic_rows)
+    statuses = {key: _cell_status(cell_rows) for key, cell_rows in cells.items()}
+    completed_cells = sum(status in COMPLETED_STATUSES for status in statuses.values())
+    observed_cells = len(cells)
+    if expected_cells is None:
+        expected_cells = observed_cells
+    if expected_cells < observed_cells:
+        raise ValueError("expected_cells cannot be smaller than observed cells")
+    completion_rate = completed_cells / expected_cells if expected_cells else 0.0
+    status_counts = dict(sorted(Counter(statuses.values()).items()))
+
+    primary = _comparison(
+        units,
+        "FREE_TEXT_BRIEF",
+        "VERIFIED_POLICY_BRIEF",
+        bootstrap_samples,
+        randomization_samples,
+        seed,
+    )
+    supporting = _comparison(
+        units,
+        "NO_BRIEF",
+        "VERIFIED_POLICY_BRIEF",
+        bootstrap_samples,
+        randomization_samples,
+        seed + 10_000,
+    )
+    arm_summaries = _arm_summaries(units)
+    cost = _cost_summary(cells, arm_summaries)
+    hidden_violations = sum(
+        status == "hidden_access_violation"
+        or any(bool(row.get("hidden_access_violation")) for row in cell_rows)
+        for key, cell_rows in cells.items()
+        for status in [statuses[key]]
+    )
+    model_violations = sum(status == "model_contract_violation" for status in statuses.values())
+    command_failures = sum(
+        status not in COMPLETED_STATUSES
+        and status not in {"planned", "running", "unknown"}
+        for status in statuses.values()
+    )
+    ci = primary["bootstrap_ci95"]
+    p_value = primary["randomization_p_value"]
+    criteria = {
+        "primary_ci_lower_above_zero": ci[0] is not None and ci[0] > 0,
+        "primary_randomization_p_below_0_05": p_value is not None and p_value < 0.05,
+        "completion_at_least_0_95": completion_rate >= 0.95,
+        "zero_hidden_access_violations": hidden_violations == 0,
+        "zero_model_contract_violations": model_violations == 0,
+    }
+    report = {
+        "contract_version": "egab.symbolic_analysis.v1",
+        "analysis_parameters": {
+            "bootstrap_samples": bootstrap_samples,
+            "randomization_samples": randomization_samples,
+            "seed": seed,
+            "primary_metric": "best_so_far_solved_count_auc4",
+            "primary_contrast": "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF",
+        },
+        "completion": {
+            "expected_cells": expected_cells,
+            "observed_cells": observed_cells,
+            "completed_cells": completed_cells,
+            "missing_cells": expected_cells - completed_cells,
+            "completion_rate": completion_rate,
+            "status_counts": status_counts,
+        },
+        "trajectory_completion": {
+            "complete_trajectories": len(units),
+            "incomplete_trajectories": incomplete_trajectories,
+        },
+        "primary_comparison": primary,
+        "supporting_comparison": supporting,
+        "arm_summaries": arm_summaries,
+        "cost": cost,
+        "failures": {
+            "command_failures": command_failures,
+            "hidden_access_violations": hidden_violations,
+            "model_contract_violations": model_violations,
+            "status_counts": status_counts,
+        },
+        "promotion_gate": {
+            "passed": all(criteria.values()),
+            "criteria": criteria,
+            "failed_criteria": [name for name, passed in criteria.items() if not passed],
+        },
+        "claim_boundaries": [
+            "The primary causal contrast is verified policy versus evidence-matched free text.",
+            "Verified policy versus no brief is a supporting total-effect comparison.",
+            "Inference applies only to complete paired four-round trajectories; missing cells are reported separately.",
+            "A positive result does not establish transfer beyond the frozen symbolic task and framework versions.",
+        ],
+        "unit_count": len(units),
+        "units": units,
+    }
+    return report
+
+
+def _render_markdown(report: dict[str, Any]) -> str:
+    primary = report["primary_comparison"]
+    completion = report["completion"]
+    cost = report["cost"]
+    stable = (
+        f"Primary AUC4 delta: `{primary['auc4_delta']}`; 95% hierarchical bootstrap CI: "
+        f"`{primary['bootstrap_ci95']}`; paired randomization p-value: "
+        f"`{primary['randomization_p_value']}`."
+        if primary["paired_units"]
+        else "No complete primary arm pairs were available."
+    )
+    lines = [
+        "# External Symbolic Experiment Analysis",
+        "",
+        "## Stable Support",
+        "",
+        stable,
+        "",
+        "## Mixed Findings",
+        "",
+        f"Framework-specific effects: `{primary['framework_effects']}`.",
+        "",
+        "## Failures and Completion",
+        "",
+        f"Completed `{completion['completed_cells']}` of `{completion['expected_cells']}` expected cells; "
+        f"incomplete trajectories: `{report['trajectory_completion']['incomplete_trajectories']}`.",
+        "",
+        "## Cost",
+        "",
+        f"Cost-normalized summaries: `{cost}`.",
+        "",
+        "## Claim Boundaries",
+        "",
+    ]
+    lines.extend(f"- {item}" for item in report["claim_boundaries"])
+    return "\n".join(lines) + "\n"
+
+
+def write_analysis(
+    rows: list[dict[str, Any]],
+    output_dir: Path,
+    **analysis_options: Any,
+) -> dict[str, str]:
+    output_dir = output_dir.expanduser().resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    report = analyze_rows(rows, **analysis_options)
+    schema = json.loads(
+        (ROOT / "schemas" / "symbolic_analysis.schema.json").read_text(encoding="utf-8")
+    )
+    errors = _schema_errors(report, schema)
+    if errors:
+        raise ValueError("analysis schema validation failed: " + "; ".join(errors))
+    report_path = output_dir / "symbolic_analysis.json"
+    csv_path = output_dir / "symbolic_analysis_units.csv"
+    markdown_path = output_dir / "symbolic_analysis.md"
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    fieldnames = [
+        "framework",
+        "repetition",
+        "problem",
+        "arm",
+        "auc4",
+        "final_solved",
+        "invalid",
+        "complexity",
+        "hidden_nmse",
+    ]
+    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(report["units"])
+    markdown_path.write_text(_render_markdown(report), encoding="utf-8")
+    return {
+        "report_path": str(report_path),
+        "units_csv_path": str(csv_path),
+        "markdown_path": str(markdown_path),
+    }
+
+
+def _load_rows(path: Path) -> list[dict[str, Any]]:
+    if path.suffix.lower() == ".json":
+        payload = json.loads(path.read_text(encoding="utf-8-sig"))
+        rows = payload.get("rows") if isinstance(payload, dict) else payload
+        if not isinstance(rows, list):
+            raise ValueError("analysis JSON must be a row list or contain a rows list")
+        return rows
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    converted: list[dict[str, Any]] = []
+    for row in rows:
+        item: dict[str, Any] = dict(row)
+        for name in ["repetition", "round", "input_tokens", "output_tokens", "return_code"]:
+            if item.get(name) not in {None, ""}:
+                item[name] = int(item[name])
+        for name in ["complexity", "hidden_nmse", "wall_time_seconds"]:
+            if item.get(name) not in {None, ""}:
+                item[name] = float(item[name])
+        for name in ["solved", "invalid", "hidden_access_violation"]:
+            if item.get(name) not in {None, ""}:
+                item[name] = str(item[name]).lower() in {"1", "true", "yes"}
+        converted.append(item)
+    return converted
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--bootstrap-samples", type=int, default=10_000)
+    parser.add_argument("--randomization-samples", type=int, default=10_000)
+    parser.add_argument("--seed", type=int, default=20260711)
+    parser.add_argument("--expected-cells", type=int)
+    args = parser.parse_args(argv)
+    result = write_analysis(
+        _load_rows(args.input),
+        args.output_dir,
+        bootstrap_samples=args.bootstrap_samples,
+        randomization_samples=args.randomization_samples,
+        seed=args.seed,
+        expected_cells=args.expected_cells,
+    )
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

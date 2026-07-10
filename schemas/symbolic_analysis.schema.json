@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.symbolic_analysis.schema.v1",
+  "title": "EGAB External Symbolic Analysis v1",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "analysis_parameters",
+    "completion",
+    "trajectory_completion",
+    "primary_comparison",
+    "supporting_comparison",
+    "arm_summaries",
+    "cost",
+    "failures",
+    "promotion_gate",
+    "claim_boundaries",
+    "unit_count",
+    "units"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.symbolic_analysis.v1"},
+    "analysis_parameters": {"type": "object"},
+    "completion": {
+      "type": "object",
+      "required": ["expected_cells", "observed_cells", "completed_cells", "missing_cells", "completion_rate"],
+      "properties": {
+        "expected_cells": {"type": "integer", "minimum": 0},
+        "observed_cells": {"type": "integer", "minimum": 0},
+        "completed_cells": {"type": "integer", "minimum": 0},
+        "missing_cells": {"type": "integer", "minimum": 0},
+        "completion_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "status_counts": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "trajectory_completion": {
+      "type": "object",
+      "required": ["complete_trajectories", "incomplete_trajectories"],
+      "properties": {
+        "complete_trajectories": {"type": "integer", "minimum": 0},
+        "incomplete_trajectories": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "primary_comparison": {"type": "object"},
+    "supporting_comparison": {"type": "object"},
+    "arm_summaries": {"type": "object"},
+    "cost": {"type": "object"},
+    "failures": {"type": "object"},
+    "promotion_gate": {
+      "type": "object",
+      "required": ["passed", "criteria", "failed_criteria"],
+      "properties": {
+        "passed": {"type": "boolean"},
+        "criteria": {"type": "object"},
+        "failed_criteria": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "claim_boundaries": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "unit_count": {"type": "integer", "minimum": 0},
+    "units": {"type": "array", "items": {"type": "object"}}
+  },
+  "additionalProperties": false
+}

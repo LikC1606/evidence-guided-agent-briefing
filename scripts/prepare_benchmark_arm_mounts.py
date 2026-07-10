@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -12,6 +13,14 @@ from typing import Any
 
 CONTRACT_VERSION = "egab.benchmark_arm_mounts.v1"
 NO_BRIEF = "NO_BRIEF"
+
+
+def sha256_file(path: Path) -> str:
+    hasher = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            hasher.update(chunk)
+    return hasher.hexdigest()
 
 
 def parse_args() -> argparse.Namespace:
@@ -76,6 +85,7 @@ def update_run_manifest(run: dict[str, Any]) -> None:
             "egab_mount_dir": run["egab_mount_dir"],
             "egab_mount_files": run["egab_mount_files"],
             "egab_mount_manifest": run["egab_mount_manifest"],
+            "egab_mount_sha256": run["egab_mount_sha256"],
         }
     )
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -91,6 +101,7 @@ def prepare_mounts(matrix: dict[str, Any], task_root: Path, output_dir: Path, ov
             updated_run["egab_mount_dir"] = ""
             updated_run["egab_mount_files"] = []
             updated_run["egab_mount_manifest"] = ""
+            updated_run["egab_mount_sha256"] = {}
             status = "no_mount_allowed"
         else:
             target_dir = Path(updated_run["workspace"]) / "egab_mount"
@@ -98,6 +109,9 @@ def prepare_mounts(matrix: dict[str, Any], task_root: Path, output_dir: Path, ov
             updated_run["egab_mount_dir"] = str(target_dir)
             updated_run["egab_mount_files"] = mount_files
             updated_run["egab_mount_manifest"] = str(target_dir / "mount_manifest.json")
+            updated_run["egab_mount_sha256"] = {
+                filename: sha256_file(target_dir / filename) for filename in mount_files
+            }
             status = "mounted"
         update_run_manifest(updated_run)
         runs.append(updated_run)

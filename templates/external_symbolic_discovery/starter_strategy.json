@@ -1,0 +1,15 @@
+{
+  "contract_version": "egab.symbolic_strategy.v1",
+  "round": 1,
+  "formula_strategies": [
+    {
+      "formula_id": "p000",
+      "family": "linear",
+      "structure": "additive",
+      "unary_transforms": ["identity"],
+      "interactions": [],
+      "max_terms": 3,
+      "fit_constants": true
+    }
+  ]
+}

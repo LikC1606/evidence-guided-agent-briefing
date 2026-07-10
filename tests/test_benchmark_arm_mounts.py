@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -73,10 +74,16 @@ def test_cli_benchmark_mounts_copies_arm_artifacts_and_preserves_no_brief(tmp_pa
 
     assert no_brief["egab_mount_dir"] == ""
     assert no_brief["egab_mount_files"] == []
+    assert no_brief["egab_mount_sha256"] == {}
     assert (Path(free_text["egab_mount_dir"]) / "free_text_brief.md").is_file()
     assert (Path(verified["egab_mount_dir"]) / "agent_brief.md").is_file()
     assert (Path(verified["egab_mount_dir"]) / "policy_ir.json").is_file()
+    for run in [free_text, verified]:
+        assert set(run["egab_mount_sha256"]) == set(run["egab_mount_files"])
+        for filename, expected_hash in run["egab_mount_sha256"].items():
+            assert hashlib.sha256((Path(run["egab_mount_dir"]) / filename).read_bytes()).hexdigest() == expected_hash
 
     run_manifest = Path(verified["workspace"]) / "run_manifest.json"
     manifest_payload = json.loads(run_manifest.read_text(encoding="utf-8"))
     assert manifest_payload["egab_mount_files"] == ["agent_brief.md", "policy_ir.json"]
+    assert manifest_payload["egab_mount_sha256"] == verified["egab_mount_sha256"]

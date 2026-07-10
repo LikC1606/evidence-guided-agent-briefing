@@ -1,0 +1,25 @@
+{
+  "contract_version": "egab.symbolic_task_context.v1",
+  "task_objective": "Recover compact expressions that generalize from public train and validation data to shifted unlabeled inputs.",
+  "benchmark": "anonymous external symbolic discovery",
+  "metric": "best-so-far hidden solved-count AUC across four rounds",
+  "task_regime": "non-LM symbolic regression and dynamical-system discovery",
+  "allowed_edits": ["strategy.json"],
+  "forbidden_edits": [
+    "public data",
+    "private data",
+    "executor",
+    "scorer",
+    "arm artifacts",
+    "run budget"
+  ],
+  "resource_limits": {
+    "maximum_rounds": 4,
+    "maximum_expression_complexity": 120
+  },
+  "success_rule": "A problem is solved only when its private NMSE and complexity meet the frozen private thresholds.",
+  "suite_problem_counts": {
+    "pilot": 12,
+    "paper": 30
+  }
+}

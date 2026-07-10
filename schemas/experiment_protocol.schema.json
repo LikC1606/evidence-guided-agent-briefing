@@ -11,6 +11,8 @@
     "primary_comparison",
     "evidence_pool_control",
     "matched_factors",
+    "model_contract",
+    "frameworks",
     "primary_process_metrics",
     "endpoint_metrics",
     "inclusion_criteria",
@@ -98,6 +100,50 @@
       }
     },
     "matched_factors": {"type": "object"},
+    "model_contract": {
+      "type": "object",
+      "required": ["control", "execution", "fallback_model_allowed"],
+      "properties": {
+        "control": {
+          "type": "object",
+          "required": ["model", "reasoning_effort", "responsibilities"],
+          "properties": {
+            "model": {"type": "string", "minLength": 1},
+            "reasoning_effort": {"type": "string", "minLength": 1},
+            "responsibilities": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "execution": {
+          "type": "object",
+          "required": ["model", "reasoning_effort", "responsibilities"],
+          "properties": {
+            "model": {"type": "string", "minLength": 1},
+            "reasoning_effort": {"type": "string", "minLength": 1},
+            "responsibilities": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "fallback_model_allowed": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "frameworks": {
+      "type": "array",
+      "items": {"enum": ["deepscientist", "autoresearch"]},
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "primary_process_metrics": {"type": "array", "items": {"type": "string"}, "minItems": 1},
     "endpoint_metrics": {"type": "array", "items": {"type": "string"}, "minItems": 1},
     "inclusion_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1},

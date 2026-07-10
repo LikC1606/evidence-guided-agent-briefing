@@ -68,6 +68,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--metric", required=True)
     parser.add_argument("--agent", default="same downstream agent")
     parser.add_argument("--model-backend", default="same model and API backend")
+    parser.add_argument("--control-model", default="gpt-5.6")
+    parser.add_argument("--control-reasoning", default="xhigh")
+    parser.add_argument("--execution-model", default="gpt-5.4")
+    parser.add_argument("--execution-reasoning", default="default")
+    parser.add_argument(
+        "--framework",
+        action="append",
+        dest="frameworks",
+        choices=["deepscientist", "autoresearch"],
+        required=True,
+    )
     parser.add_argument("--evaluator", default="same evaluator and metric parser")
     parser.add_argument("--allowed-edit-surface", default="same editable files")
     parser.add_argument(
@@ -156,6 +167,26 @@ def build_protocol(args: argparse.Namespace) -> dict[str, Any]:
             "metric": args.metric,
             "allowed_edit_surface": args.allowed_edit_surface,
         },
+        "model_contract": {
+            "control": {
+                "model": args.control_model,
+                "reasoning_effort": args.control_reasoning,
+                "responsibilities": [
+                    "policy_compilation",
+                    "experiment_control",
+                    "promotion_gate",
+                    "statistical_analysis",
+                    "leakage_audit",
+                ],
+            },
+            "execution": {
+                "model": args.execution_model,
+                "reasoning_effort": args.execution_reasoning,
+                "responsibilities": ["downstream_research_agent"],
+            },
+            "fallback_model_allowed": False,
+        },
+        "frameworks": args.frameworks,
         "primary_process_metrics": PROCESS_METRICS,
         "endpoint_metrics": ENDPOINT_METRICS,
         "inclusion_criteria": [

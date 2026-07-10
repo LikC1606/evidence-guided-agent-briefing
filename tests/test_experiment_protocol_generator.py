@@ -34,6 +34,10 @@ def test_protocol_generator_writes_valid_three_arm_protocol(tmp_path: Path) -> N
             "demo benchmark",
             "--metric",
             "primary score",
+            "--framework",
+            "deepscientist",
+            "--framework",
+            "autoresearch",
             "--overwrite",
         ],
         cwd=ROOT,
@@ -56,6 +60,11 @@ def test_protocol_generator_writes_valid_three_arm_protocol(tmp_path: Path) -> N
     assert protocol["matched_factors"]["seed_set"] == [11, 13]
     assert protocol["matched_factors"]["budget"] == "100 rounds"
     assert protocol["matched_factors"]["task"] == "demo benchmark"
+    assert protocol["frameworks"] == ["deepscientist", "autoresearch"]
+    assert protocol["model_contract"]["control"]["model"] == "gpt-5.6"
+    assert protocol["model_contract"]["control"]["reasoning_effort"] == "xhigh"
+    assert protocol["model_contract"]["execution"]["model"] == "gpt-5.4"
+    assert protocol["model_contract"]["fallback_model_allowed"] is False
     assert protocol["primary_comparison"] == {
         "control_arm": "FREE_TEXT_BRIEF",
         "treatment_arm": "VERIFIED_POLICY_BRIEF",
@@ -109,6 +118,10 @@ def test_protocol_generator_writes_optional_diagnostic_arm_contract(tmp_path: Pa
             "demo benchmark",
             "--metric",
             "primary score",
+            "--framework",
+            "deepscientist",
+            "--framework",
+            "autoresearch",
             "--diagnostic-arms",
             "IRRELEVANT_BRIEF,SEARCH_ONLY",
             "--overwrite",

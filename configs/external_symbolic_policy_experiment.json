@@ -1,0 +1,114 @@
+{
+  "contract_version": "egab.external_symbolic_policy_experiment.v1",
+  "experiment_name": "external-symbolic-policy",
+  "objective": "Test whether verified evidence-to-policy structure improves multi-round hidden symbolic discovery beyond equivalent prose evidence context.",
+  "arms": [
+    "NO_BRIEF",
+    "FREE_TEXT_BRIEF",
+    "VERIFIED_POLICY_BRIEF"
+  ],
+  "frameworks": [
+    "deepscientist",
+    "autoresearch"
+  ],
+  "primary_comparison": {
+    "control_arm": "FREE_TEXT_BRIEF",
+    "treatment_arm": "VERIFIED_POLICY_BRIEF",
+    "metric": "auc4_solved_count"
+  },
+  "secondary_comparisons": [
+    {
+      "control_arm": "NO_BRIEF",
+      "treatment_arm": "VERIFIED_POLICY_BRIEF"
+    },
+    {
+      "control_arm": "NO_BRIEF",
+      "treatment_arm": "FREE_TEXT_BRIEF"
+    }
+  ],
+  "model_contract": {
+    "control": {
+      "model": "gpt-5.6",
+      "reasoning_effort": "xhigh"
+    },
+    "execution": {
+      "model": "gpt-5.4",
+      "reasoning_effort": "default"
+    },
+    "fallback_model_allowed": false
+  },
+  "runtime_root_environment_variables": [
+    "EGAB_SYMBOLIC_LOCAL_RUN_ROOT",
+    "EGAB_SYMBOLIC_REMOTE_RUN_ROOT",
+    "EGAB_DEEPSCIENTIST_ROOT",
+    "EGAB_AUTORESEARCH_ROOT"
+  ],
+  "task_contract": {
+    "allowed_edit_surface": "strategy.json",
+    "max_ast_complexity": 120,
+    "hidden_feedback_allowed": false,
+    "policy_recompilation_during_execution_allowed": false
+  },
+  "matrices": {
+    "smoke": {
+      "problem_count": 1,
+      "framework_count": 2,
+      "arms": 3,
+      "repetitions": 2,
+      "rounds": 1,
+      "cell_count": 12
+    },
+    "pilot": {
+      "problem_count": 12,
+      "framework_count": 2,
+      "arms": [
+        "NO_BRIEF",
+        "VERIFIED_POLICY_BRIEF"
+      ],
+      "repetitions": 1,
+      "rounds": 2,
+      "job_count": 8
+    },
+    "paper": {
+      "problem_count": 30,
+      "framework_count": 2,
+      "arms": 3,
+      "repetitions": 3,
+      "rounds": 4,
+      "job_count": 72
+    }
+  },
+  "gates": {
+    "smoke": {
+      "minimum_completed_cells": 11,
+      "total_cells": 12,
+      "maximum_hidden_access_violations": 0,
+      "require_exact_model_metadata": true
+    },
+    "pilot": {
+      "required_completed_jobs": 8,
+      "minimum_extra_solved_by_round_2": 2,
+      "minimum_auc_relative_improvement": 0.25,
+      "require_nonnegative_second_framework": true,
+      "require_no_invalid_count_increase": true,
+      "maximum_median_round_wall_seconds": 120,
+      "maximum_hidden_access_violations": 0
+    },
+    "paper": {
+      "primary_bootstrap_ci_must_exclude_zero": true,
+      "primary_randomization_p_max": 0.05,
+      "secondary_verified_vs_no_brief_ci_must_exclude_zero": true,
+      "minimum_final_solved_rate_gain": 0.1,
+      "minimum_completion_rate": 0.95,
+      "maximum_hidden_access_violations": 0,
+      "maximum_input_token_ratio_vs_no_brief": 1.5
+    }
+  },
+  "analysis": {
+    "primary_metric": "auc4_solved_count",
+    "bootstrap_replicates": 10000,
+    "bootstrap_method": "hierarchical_paired",
+    "randomization_test": "paired_sign_flip",
+    "confidence_level": 0.95
+  }
+}

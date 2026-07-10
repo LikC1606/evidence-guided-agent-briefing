@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -154,3 +155,30 @@ def prepare_task(
         "evidence_fingerprint": free_manifest["evidence_fingerprint"],
         "frozen_artifact_hashes": str(hash_path),
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-catalog", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--policy-source", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=20260711)
+    parser.add_argument("--pilot-count", type=int, default=12)
+    parser.add_argument("--paper-count", type=int, default=30)
+    args = parser.parse_args(argv)
+    if args.pilot_count < 1 or args.paper_count < 1:
+        parser.error("suite counts must be positive")
+    result = prepare_task(
+        args.source_catalog,
+        args.output_root,
+        policy_source=args.policy_source,
+        seed=args.seed,
+        pilot_count=args.pilot_count,
+        paper_count=args.paper_count,
+    )
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

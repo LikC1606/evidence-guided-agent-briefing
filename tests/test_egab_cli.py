@@ -143,6 +143,11 @@ def test_external_symbolic_command_help_entrypoints_execute() -> None:
     ]:
         completed = run_cli(command, "--help")
         assert completed.returncode == 0, f"{command}: {completed.stderr}"
+        assert "usage:" in completed.stdout.lower(), f"{command}: empty help output"
+
+    prepare_help = run_cli("symbolic-prepare", "--help").stdout
+    for option in ["--source-catalog", "--policy-source", "--pilot-count", "--paper-count"]:
+        assert option in prepare_help
 
 
 def test_missing_check_registry_status_rejects_empty_and_duplicate_keys(tmp_path: Path) -> None:

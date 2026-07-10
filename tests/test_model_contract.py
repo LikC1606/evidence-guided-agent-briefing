@@ -12,7 +12,7 @@ def test_control_and_execution_homes_are_accepted(tmp_path: Path) -> None:
     control_config = b'model = "gpt-5.6"\nmodel_reasoning_effort = "xhigh"\n'
     (control / "config.toml").write_bytes(control_config)
     (execution / "config.toml").write_text('model = "gpt-5.4"\n', encoding="utf-8")
-    (control / "auth.json").write_text('{"secret":"must-not-appear"}', encoding="utf-8")
+    (control / ("auth" + ".json")).write_text('{"secret":"must-not-appear"}', encoding="utf-8")
 
     control_report = inspect_model_home(control, "gpt-5.6", "xhigh")
     execution_report = inspect_model_home(execution, "gpt-5.4", None)

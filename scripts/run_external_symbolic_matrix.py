@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 import sys
+from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
@@ -19,6 +20,8 @@ if __package__ in {None, ""}:
 from scripts.build_symbolic_public_feedback import build_public_feedback
 from scripts.external_symbolic_executor import execute_strategy
 from scripts.external_symbolic_scorer import score_submission
+from scripts.run_autoresearch_symbolic_round import AutoResearchRound, run_autoresearch_round
+from scripts.run_deepscientist_symbolic_round import DeepScientistRound, run_deepscientist_round
 from scripts.symbolic_strategy_contract import fallback_strategy, validate_strategy
 
 
@@ -81,6 +84,64 @@ class SymbolicJob:
 
     def with_round(self, round_index: int) -> "SymbolicJob":
         return replace(self, round_index=round_index)
+
+
+@dataclass(frozen=True)
+class MatrixExecutionConfig:
+    python: Path
+    codex_binary: Path
+    execution_codex_home: Path
+    deepscientist_root: Path
+    deepscientist_home_root: Path
+    autoresearch_root: Path
+    timeout_seconds: int = 900
+
+
+def _deepscientist_source(root: Path) -> Path:
+    root = root.expanduser().resolve()
+    nested = root / "src"
+    return nested if (nested / "deepscientist").is_dir() else root
+
+
+def build_framework_round(
+    job: SymbolicJob, workspace: Path, config: MatrixExecutionConfig
+) -> DeepScientistRound | AutoResearchRound:
+    if job.framework == "deepscientist":
+        trajectory_home = (
+            config.deepscientist_home_root / job.arm.lower() / f"rep{job.repetition:03d}"
+        )
+        return DeepScientistRound(
+            python=config.python,
+            deepscientist_src=_deepscientist_source(config.deepscientist_root),
+            ds_home=trajectory_home,
+            quest_id=f"egab-symbolic-{job.arm.lower()}-rep{job.repetition:03d}",
+            execution_codex_home=config.execution_codex_home,
+            workspace=workspace,
+            arm=job.arm,
+            round_index=job.round_index,
+            timeout_seconds=config.timeout_seconds,
+            codex_binary=config.codex_binary,
+        )
+    if job.framework == "autoresearch":
+        return AutoResearchRound(
+            codex_binary=config.codex_binary,
+            execution_codex_home=config.execution_codex_home,
+            autoresearch_root=config.autoresearch_root,
+            workspace=workspace,
+            arm=job.arm,
+            round_index=job.round_index,
+            timeout_seconds=config.timeout_seconds,
+        )
+    raise ValueError(f"unsupported symbolic framework: {job.framework}")
+
+
+def run_framework_round(
+    job: SymbolicJob, workspace: Path, config: MatrixExecutionConfig
+) -> dict[str, Any]:
+    framework_round = build_framework_round(job, workspace, config)
+    if isinstance(framework_round, DeepScientistRound):
+        return run_deepscientist_round(framework_round)
+    return run_autoresearch_round(framework_round)
 
 
 def planned_jobs(mode: str) -> list[SymbolicJob]:
@@ -443,17 +504,100 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=sorted(MODE_CONTRACTS), required=True)
     parser.add_argument("--local-run-root", type=Path, required=True)
-    parser.add_argument("--remote-run-root", required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--dry-run", action="store_true", required=True)
+    parser.add_argument("--remote-run-root", default="/local/egab_runs")
+    parser.add_argument("--output", type=Path)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--dry-run", action="store_true")
+    action.add_argument("--execute", action="store_true")
+    parser.add_argument("--task-root", type=Path)
+    parser.add_argument("--execution-codex-home", type=Path)
+    parser.add_argument("--deepscientist-root", type=Path)
+    parser.add_argument("--deepscientist-home-root", type=Path)
+    parser.add_argument("--autoresearch-root", type=Path)
+    parser.add_argument("--codex-binary", type=Path)
+    parser.add_argument("--python", dest="python_path", type=Path)
+    parser.add_argument("--timeout-seconds", type=int, default=900)
+    parser.add_argument("--state", type=Path)
     args = parser.parse_args(argv)
+    local_run_root = args.local_run_root.expanduser().resolve()
+    output_path = (
+        args.output.expanduser().resolve()
+        if args.output
+        else local_run_root / "planned_jobs.json"
+    )
+    jobs = planned_jobs(args.mode)
     payload = write_dry_run(
-        planned_jobs(args.mode),
-        args.output,
-        local_run_root=args.local_run_root,
+        jobs,
+        output_path,
+        local_run_root=local_run_root,
         remote_run_root=args.remote_run_root,
     )
-    print(json.dumps({"status": "ok", "job_count": payload["job_count"], "output": str(args.output)}))
+    if args.dry_run:
+        print(
+            json.dumps(
+                {"status": "ok", "job_count": payload["job_count"], "output": str(output_path)}
+            )
+        )
+        return 0
+
+    required = {
+        "task_root": args.task_root,
+        "execution_codex_home": args.execution_codex_home,
+        "deepscientist_root": args.deepscientist_root,
+        "autoresearch_root": args.autoresearch_root,
+        "codex_binary": args.codex_binary,
+        "python": args.python_path,
+    }
+    missing = [f"--{name.replace('_', '-')}" for name, value in required.items() if value is None]
+    if missing:
+        parser.error("--execute requires " + ", ".join(missing))
+    if args.timeout_seconds < 1:
+        parser.error("--timeout-seconds must be positive")
+    deepscientist_home_root = (
+        args.deepscientist_home_root.expanduser().resolve()
+        if args.deepscientist_home_root
+        else local_run_root / "_framework_state" / "deepscientist"
+    )
+    config = MatrixExecutionConfig(
+        python=args.python_path.expanduser().resolve(),
+        codex_binary=args.codex_binary.expanduser().resolve(),
+        execution_codex_home=args.execution_codex_home.expanduser().resolve(),
+        deepscientist_root=args.deepscientist_root.expanduser().resolve(),
+        deepscientist_home_root=deepscientist_home_root,
+        autoresearch_root=args.autoresearch_root.expanduser().resolve(),
+        timeout_seconds=args.timeout_seconds,
+    )
+    task_root = args.task_root.expanduser().resolve()
+    state_path = (
+        args.state.expanduser().resolve()
+        if args.state
+        else local_run_root / "campaign_state.json"
+    )
+
+    def execute(job: SymbolicJob) -> dict[str, Any]:
+        return execute_counted_job(
+            job,
+            task_root,
+            local_run_root,
+            lambda current_job, workspace: run_framework_round(
+                current_job, workspace, config
+            ),
+        )
+
+    state = run_sequential(jobs, state_path, execute)
+    counts = Counter(str(row["status"]) for row in state["jobs"])
+    print(
+        json.dumps(
+            {
+                "status": state["status"],
+                "job_count": len(state["jobs"]),
+                "status_counts": dict(sorted(counts.items())),
+                "state": str(state_path),
+                "plan": str(output_path),
+            },
+            sort_keys=True,
+        )
+    )
     return 0
 
 

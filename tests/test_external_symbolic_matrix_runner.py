@@ -3,11 +3,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+import scripts.run_external_symbolic_matrix as matrix_module
 from scripts.run_external_symbolic_matrix import (
     COMPLETE,
     INVALID_STRATEGY_FALLBACK_SCORED,
+    MatrixExecutionConfig,
     MISSING_METRICS,
     TIMEOUT_BEFORE_SUBMISSION,
+    build_framework_round,
+    main as matrix_main,
     execute_counted_job,
     planned_jobs,
     prepare_job_workspace,
@@ -15,6 +19,8 @@ from scripts.run_external_symbolic_matrix import (
     should_launch_next,
     write_dry_run,
 )
+from scripts.run_autoresearch_symbolic_round import AutoResearchRound
+from scripts.run_deepscientist_symbolic_round import DeepScientistRound
 from scripts.prepare_external_symbolic_task import prepare_task
 
 
@@ -121,6 +127,92 @@ def test_cli_dry_run_can_be_invoked_as_script(tmp_path: Path) -> None:
 
     assert completed.returncode == 0, completed.stderr
     assert json.loads(output_path.read_text(encoding="utf-8"))["job_count"] == 8
+
+
+def test_execution_config_builds_isolated_real_framework_rounds(tmp_path: Path) -> None:
+    deepscientist_root = tmp_path / "DeepScientist"
+    deepscientist_src = deepscientist_root / "src"
+    (deepscientist_src / "deepscientist").mkdir(parents=True)
+    config = MatrixExecutionConfig(
+        python=tmp_path / "python.exe",
+        codex_binary=tmp_path / "codex.exe",
+        execution_codex_home=tmp_path / "codex-home",
+        deepscientist_root=deepscientist_root,
+        deepscientist_home_root=tmp_path / "ds-homes",
+        autoresearch_root=tmp_path / "autoresearch",
+        timeout_seconds=321,
+    )
+    jobs = planned_jobs("pilot")
+    ds_job = next(job for job in jobs if job.framework == "deepscientist" and job.round_index == 1)
+    ar_job = next(job for job in jobs if job.framework == "autoresearch" and job.round_index == 1)
+
+    ds_round = build_framework_round(ds_job, tmp_path / "ds-workspace", config)
+    ar_round = build_framework_round(ar_job, tmp_path / "ar-workspace", config)
+
+    assert isinstance(ds_round, DeepScientistRound)
+    assert ds_round.deepscientist_src == deepscientist_src
+    assert ds_round.ds_home == config.deepscientist_home_root / ds_job.arm.lower() / "rep000"
+    assert ds_round.quest_id == f"egab-symbolic-{ds_job.arm.lower()}-rep000"
+    assert ds_round.execution_codex_home == config.execution_codex_home
+    assert ds_round.timeout_seconds == 321
+    assert isinstance(ar_round, AutoResearchRound)
+    assert ar_round.autoresearch_root == config.autoresearch_root
+    assert ar_round.execution_codex_home == config.execution_codex_home
+    assert ar_round.timeout_seconds == 321
+
+
+def test_execute_cli_runs_complete_smoke_through_framework_adapters(
+    tmp_path: Path, monkeypatch
+) -> None:
+    package = prepare_task(
+        CATALOG,
+        tmp_path / "package",
+        policy_source=POLICY_SOURCE,
+        pilot_count=3,
+        paper_count=6,
+    )
+    task_root = Path(package["task_root"])
+    run_root = tmp_path / "runs"
+
+    def fake_framework_round(job, workspace, config):
+        manifest = json.loads((workspace / "public" / "manifest.json").read_text(encoding="utf-8"))
+        ids = [row["formula_id"] for row in manifest["problems"]]
+        from scripts.symbolic_strategy_contract import fallback_strategy
+
+        (workspace / "strategy.json").write_text(
+            json.dumps(fallback_strategy(ids, job.round_index)), encoding="utf-8"
+        )
+        (workspace / "round_ledger.md").write_text("fake adapter complete\n", encoding="utf-8")
+        return {"status": "ok", "model_violations": [], "errors": [], "return_code": 0}
+
+    monkeypatch.setattr(matrix_module, "run_framework_round", fake_framework_round)
+    exit_code = matrix_main(
+        [
+            "--mode",
+            "smoke",
+            "--local-run-root",
+            str(run_root),
+            "--task-root",
+            str(task_root),
+            "--execution-codex-home",
+            str(tmp_path / "codex-home"),
+            "--deepscientist-root",
+            str(tmp_path / "DeepScientist"),
+            "--autoresearch-root",
+            str(tmp_path / "autoresearch"),
+            "--codex-binary",
+            str(tmp_path / "codex.exe"),
+            "--python",
+            sys.executable,
+            "--execute",
+        ]
+    )
+
+    assert exit_code == 0
+    state = json.loads((run_root / "campaign_state.json").read_text(encoding="utf-8"))
+    assert len(state["jobs"]) == 12
+    assert {row["status"] for row in state["jobs"]} == {COMPLETE}
+    assert len(list(run_root.glob("*/private_results/metrics.json"))) == 12
 
 
 def test_workspace_exposes_only_public_same_arm_round_history(tmp_path: Path) -> None:

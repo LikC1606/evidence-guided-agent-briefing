@@ -58,6 +58,7 @@
 - `scripts/audit_external_symbolic_run.py`: checks arm contamination, hidden access, model metadata, hashes, strategy completeness, and metrics completion.
 - `scripts/analyze_external_symbolic_experiment.py`: computes paired best-so-far AUC4 effects, hierarchical bootstrap intervals, randomization tests, completion, failures, and cost summaries.
 - `scripts/check_model_contract.py`: verifies isolated GPT-5.6/xhigh control and GPT-5.4 execution model homes without reading authentication data.
+- `scripts/symbolic_runtime_metadata.py`: normalizes token usage from Codex JSONL and DeepScientist JSON runtime records.
 
 ## Config and repair guidance
 

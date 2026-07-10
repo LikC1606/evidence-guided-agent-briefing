@@ -7,12 +7,14 @@ import json
 import os
 import re
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from scripts.check_model_contract import inspect_model_home, scan_log_for_model_violation
 from scripts.symbolic_strategy_contract import validate_strategy
+from scripts.symbolic_runtime_metadata import extract_token_usage
 
 
 OFFICIAL_REMOTES = {
@@ -220,6 +222,7 @@ def run_autoresearch_round(job: AutoResearchRound) -> dict[str, Any]:
     except ValueError as error:
         return {"status": "failed", "errors": [str(error)], "framework": "autoresearch"}
     command, env = build_codex_command(job)
+    started = time.perf_counter()
     try:
         completed = subprocess.run(
             command,
@@ -237,6 +240,7 @@ def run_autoresearch_round(job: AutoResearchRound) -> dict[str, Any]:
         stdout = error.stdout if isinstance(error.stdout, str) else ""
         stderr = error.stderr if isinstance(error.stderr, str) else ""
         return_code = 124
+    wall_time_seconds = time.perf_counter() - started
     (job.workspace / "autoresearch_stdout.jsonl").write_text(stdout, encoding="utf-8")
     (job.workspace / "autoresearch_stderr.log").write_text(stderr, encoding="utf-8")
     report = validate_round_outputs(job, return_code=return_code, stdout=stdout, stderr=stderr)
@@ -248,6 +252,8 @@ def run_autoresearch_round(job: AutoResearchRound) -> dict[str, Any]:
             "provenance": provenance,
             "model_home": model_home,
             "command": command,
+            "usage": extract_token_usage(stdout),
+            "wall_time_seconds": wall_time_seconds,
         }
     )
     (job.workspace / "autoresearch_round_status.json").write_text(

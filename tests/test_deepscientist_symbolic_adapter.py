@@ -1,11 +1,14 @@
 import hashlib
 import json
+from types import SimpleNamespace
 from pathlib import Path
 
+import scripts.run_deepscientist_symbolic_round as adapter_module
 from scripts.run_deepscientist_symbolic_round import (
     DeepScientistRound,
     build_command,
     install_skill,
+    run_deepscientist_round,
     validate_round_outputs,
 )
 from scripts.symbolic_strategy_contract import fallback_strategy
@@ -111,3 +114,53 @@ def test_validate_round_outputs_blocks_fallback_metadata(tmp_path: Path) -> None
 
     assert report["status"] == "failed"
     assert report["model_violations"] == ["fallback_model_metadata"]
+
+
+def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> None:
+    job = make_job(tmp_path)
+    job = DeepScientistRound(
+        **{**job.__dict__, "deepscientist_src": tmp_path / "DeepScientist" / "src"}
+    )
+    (job.deepscientist_src / "deepscientist").mkdir(parents=True)
+    (job.deepscientist_src / "deepscientist" / "cli.py").write_text("", encoding="utf-8")
+    job.workspace.mkdir(parents=True)
+    public = job.workspace / "public"
+    public.mkdir()
+    (public / "manifest.json").write_text(
+        json.dumps({"problems": [{"formula_id": "p000"}]}), encoding="utf-8"
+    )
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps({"arm": job.arm, "round": 1, "public_manifest": "public/manifest.json"}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        adapter_module,
+        "inspect_model_home",
+        lambda home, model, reasoning: {"status": "ok", "config_sha256": "b" * 64},
+    )
+    monkeypatch.setattr(adapter_module, "_prepare_quest", lambda current_job, env: None)
+
+    def fake_run(*args, **kwargs):
+        (job.workspace / "strategy.json").write_text(
+            json.dumps(fallback_strategy(["p000"], 1)), encoding="utf-8"
+        )
+        (job.workspace / "round_ledger.md").write_text("complete\n", encoding="utf-8")
+        stdout = json.dumps(
+            {
+                "ok": True,
+                "model": "gpt-5.4",
+                "exit_code": 0,
+                "token_usage": {"input_tokens": 80, "output_tokens": 20},
+            }
+        )
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+
+    monkeypatch.setattr(adapter_module.subprocess, "run", fake_run)
+    ticks = iter([20.0, 24.0])
+    monkeypatch.setattr(adapter_module.time, "perf_counter", lambda: next(ticks))
+
+    report = run_deepscientist_round(job)
+
+    assert report["status"] == "ok"
+    assert report["wall_time_seconds"] == 4.0
+    assert report["usage"] == {"input_tokens": 80, "output_tokens": 20}

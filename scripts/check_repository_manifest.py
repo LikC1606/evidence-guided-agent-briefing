@@ -108,6 +108,7 @@ REQUIRED_PATHS = [
     "scripts/audit_external_symbolic_run.py",
     "scripts/analyze_external_symbolic_experiment.py",
     "scripts/check_model_contract.py",
+    "scripts/symbolic_runtime_metadata.py",
 ]
 
 REQUIRED_TEXT = {

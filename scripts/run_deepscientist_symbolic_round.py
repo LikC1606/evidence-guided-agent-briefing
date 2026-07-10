@@ -7,12 +7,14 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from scripts.check_model_contract import inspect_model_home, scan_log_for_model_violation
 from scripts.symbolic_strategy_contract import validate_strategy
+from scripts.symbolic_runtime_metadata import extract_token_usage
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -229,6 +231,7 @@ def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
         return {"status": "failed", "errors": ["invalid_deepscientist_source"]}
     skill = install_skill(job.deepscientist_src)
     command, env = build_command(job)
+    started = time.perf_counter()
     try:
         _prepare_quest(job, env)
         completed = subprocess.run(
@@ -247,6 +250,7 @@ def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
         stdout = error.stdout if isinstance(error.stdout, str) else ""
         stderr = error.stderr if isinstance(error.stderr, str) else ""
         return_code = 124
+    wall_time_seconds = time.perf_counter() - started
     (job.workspace / "deepscientist_stdout.log").write_text(stdout, encoding="utf-8")
     (job.workspace / "deepscientist_stderr.log").write_text(stderr, encoding="utf-8")
     report = validate_round_outputs(job, return_code=return_code, stdout=stdout, stderr=stderr)
@@ -259,6 +263,8 @@ def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
             "skill": skill,
             "model_home": model_home,
             "command": command,
+            "usage": extract_token_usage(stdout),
+            "wall_time_seconds": wall_time_seconds,
         }
     )
     (job.workspace / "deepscientist_round_status.json").write_text(

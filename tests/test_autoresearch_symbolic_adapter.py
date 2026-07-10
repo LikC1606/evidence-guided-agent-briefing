@@ -1,14 +1,17 @@
 import json
 import subprocess
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
+import scripts.run_autoresearch_symbolic_round as adapter_module
 
 from scripts.run_autoresearch_symbolic_round import (
     AutoResearchRound,
     build_codex_command,
     inspect_autoresearch_checkout,
     render_prompt,
+    run_autoresearch_round,
     validate_round_outputs,
 )
 from scripts.symbolic_strategy_contract import fallback_strategy
@@ -101,3 +104,47 @@ def test_validate_outputs_requires_complete_strategy_and_no_model_warning(tmp_pa
     )
     assert blocked["status"] == "failed"
     assert blocked["model_violations"] == ["fallback_model_metadata"]
+
+
+def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> None:
+    job = make_job(tmp_path)
+    job.workspace.mkdir(parents=True)
+    public = job.workspace / "public"
+    public.mkdir()
+    (public / "manifest.json").write_text(
+        json.dumps({"problems": [{"formula_id": "p000"}]}), encoding="utf-8"
+    )
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps({"arm": job.arm, "round": 1, "public_manifest": "public/manifest.json"}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        adapter_module,
+        "inspect_autoresearch_checkout",
+        lambda root: {"status": "ok", "remote": "https://github.com/karpathy/autoresearch.git", "commit_sha": "a" * 40},
+    )
+    monkeypatch.setattr(
+        adapter_module,
+        "inspect_model_home",
+        lambda home, model, reasoning: {"status": "ok", "config_sha256": "b" * 64},
+    )
+
+    def fake_run(*args, **kwargs):
+        (job.workspace / "strategy.json").write_text(
+            json.dumps(fallback_strategy(["p000"], 1)), encoding="utf-8"
+        )
+        (job.workspace / "round_ledger.md").write_text("complete\n", encoding="utf-8")
+        stdout = json.dumps(
+            {"type": "turn.completed", "usage": {"input_tokens": 120, "output_tokens": 30}}
+        )
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+
+    monkeypatch.setattr(adapter_module.subprocess, "run", fake_run)
+    ticks = iter([10.0, 12.5])
+    monkeypatch.setattr(adapter_module.time, "perf_counter", lambda: next(ticks))
+
+    report = run_autoresearch_round(job)
+
+    assert report["status"] == "ok"
+    assert report["wall_time_seconds"] == 2.5
+    assert report["usage"] == {"input_tokens": 120, "output_tokens": 30}

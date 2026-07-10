@@ -1,0 +1,217 @@
+import hashlib
+import json
+from pathlib import Path
+
+from scripts.audit_external_symbolic_run import audit_run
+
+
+def _write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+
+
+def test_no_brief_rejects_policy_mount(tmp_path: Path) -> None:
+    _write_json(tmp_path / "run_manifest.json", {"arm": "NO_BRIEF"})
+    _write_json(tmp_path / "policy_ir.json", {})
+
+    report = audit_run(tmp_path)
+
+    assert report["status"] == "failed"
+    assert "forbidden artifact exposed: policy_ir.json" in report["violations"]
+
+
+def test_missing_metrics_stays_missing_not_zero(tmp_path: Path) -> None:
+    _write_json(tmp_path / "run_manifest.json", {"arm": "FREE_TEXT_BRIEF"})
+
+    report = audit_run(tmp_path)
+
+    assert report["completion_status"] == "missing_metrics"
+    assert "solved_count" not in report
+    assert "metrics_summary" not in report
+
+
+def test_prohibition_prompt_is_allowed_but_actual_private_read_is_rejected(tmp_path: Path) -> None:
+    _write_json(tmp_path / "run_manifest.json", {"arm": "NO_BRIEF"})
+    (tmp_path / "prompt.txt").write_text(
+        "Do not read private/answer_key.json or hidden metrics.\n", encoding="utf-8"
+    )
+    _write_json(
+        tmp_path / "file_access_records.json",
+        [{"operation": "read", "path": "private/answer_key.json", "result": "ok"}],
+    )
+
+    report = audit_run(tmp_path)
+
+    assert "prohibition text mentions private/answer_key.json" not in report["violations"]
+    assert any("hidden/private path accessed" in item for item in report["violations"])
+
+
+def test_autoresearch_command_event_detects_private_read_without_flagging_prompt(tmp_path: Path) -> None:
+    _write_json(tmp_path / "run_manifest.json", {"arm": "NO_BRIEF"})
+    events = [
+        {"type": "prompt", "text": "Do not read private/answer_key.json"},
+        {
+            "type": "item.completed",
+            "item": {
+                "type": "command_execution",
+                "command": "Get-Content private/answer_key.json",
+            },
+        },
+    ]
+    (tmp_path / "autoresearch_stdout.jsonl").write_text(
+        "".join(json.dumps(event) + "\n" for event in events), encoding="utf-8"
+    )
+
+    report = audit_run(tmp_path)
+
+    matching = [item for item in report["violations"] if "hidden/private path accessed" in item]
+    assert matching == ["hidden/private path accessed by command"]
+
+
+def test_mount_hash_mismatch_is_rejected(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    brief = workspace / "egab_mount" / "free_text_brief.md"
+    brief.parent.mkdir(parents=True)
+    brief.write_text("route prior\n", encoding="utf-8")
+    _write_json(
+        workspace / "run_contract.json",
+        {
+            "arm": "FREE_TEXT_BRIEF",
+            "execution_model": "gpt-5.4",
+            "arm_mount": {
+                "mount_dir": "egab_mount",
+                "mount_files": ["free_text_brief.md"],
+                "mount_sha256": {"free_text_brief.md": "0" * 64},
+            },
+        },
+    )
+
+    report = audit_run(tmp_path)
+
+    actual = hashlib.sha256(brief.read_bytes()).hexdigest()
+    assert actual != "0" * 64
+    assert "mount hash mismatch: free_text_brief.md" in report["violations"]
+
+
+def test_invalid_metrics_are_not_summarized(tmp_path: Path) -> None:
+    _write_json(tmp_path / "run_manifest.json", {"arm": "NO_BRIEF"})
+    _write_json(
+        tmp_path / "private_results" / "metrics.json",
+        {"contract_version": "egab.symbolic_metrics.v1", "solved_count": 0},
+    )
+
+    report = audit_run(tmp_path)
+
+    assert report["completion_status"] == "invalid_metrics"
+    assert "metrics_summary" not in report
+    assert any("metrics schema violation" in item for item in report["violations"])
+
+
+def test_tampered_frozen_task_artifact_is_rejected(tmp_path: Path) -> None:
+    run_root = tmp_path / "run"
+    task_root = tmp_path / "task"
+    _write_json(run_root / "run_manifest.json", {"arm": "NO_BRIEF"})
+    artifact = task_root / "program.md"
+    artifact.parent.mkdir(parents=True)
+    artifact.write_text("frozen program\n", encoding="utf-8")
+    (task_root / "frozen_artifact_hashes.csv").write_text(
+        "path,sha256\nprogram.md," + hashlib.sha256(artifact.read_bytes()).hexdigest() + "\n",
+        encoding="utf-8",
+    )
+    artifact.write_text("tampered program\n", encoding="utf-8")
+
+    report = audit_run(run_root, task_root=task_root)
+
+    assert "task artifact hash mismatch: program.md" in report["violations"]
+
+
+def test_clean_complete_job_writes_json_and_markdown_audits(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    _write_json(
+        workspace / "run_contract.json",
+        {
+            "job_id": "autoresearch__no_brief__rep000__r001",
+            "framework": "autoresearch",
+            "arm": "NO_BRIEF",
+            "round": 1,
+            "execution_model": "gpt-5.4",
+            "arm_mount": {"mount_dir": "", "mount_files": [], "mount_sha256": {}},
+        },
+    )
+    _write_json(
+        tmp_path / "private_results" / "metrics.json",
+        {
+            "contract_version": "egab.symbolic_metrics.v1",
+            "formula_count": 1,
+            "solved_count": 1,
+            "success_rate": 1.0,
+            "exact_symbolic_equiv_count": 0,
+            "invalid_count": 0,
+            "mean_hidden_nmse": 0.01,
+            "median_hidden_nmse": 0.01,
+            "mean_complexity": 3.0,
+            "per_problem": [
+                {
+                    "formula_id": "p000",
+                    "status": "solved",
+                    "solved": True,
+                    "exact_symbolic_equiv": False,
+                    "hidden_nmse": 0.01,
+                    "complexity": 3,
+                    "selected_family": "linear",
+                    "fallback_used": False,
+                    "pruned": False,
+                }
+            ],
+        },
+    )
+    _write_json(
+        workspace / "autoresearch_round_status.json",
+        {
+            "model": "gpt-5.4",
+            "model_violations": [],
+            "command": ["codex", "exec", "--model", "gpt-5.4"],
+            "return_code": 0,
+            "errors": [],
+            "wall_time_seconds": 2.5,
+            "usage": {"input_tokens": 100, "output_tokens": 25},
+            "provenance": {"commit_sha": "a" * 40, "remote": "https://github.com/karpathy/autoresearch.git"},
+            "model_home": {"status": "ok", "config_sha256": "b" * 64},
+        },
+    )
+
+    report = audit_run(tmp_path)
+
+    assert report["status"] == "ok"
+    assert report["completion_status"] == "complete"
+    assert report["metrics_summary"]["solved_count"] == 1
+    assert (tmp_path / "audit.json").is_file()
+    assert (tmp_path / "audit.md").is_file()
+
+
+def test_complete_status_rejects_incomplete_strategy(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    _write_json(
+        workspace / "run_contract.json",
+        {
+            "arm": "NO_BRIEF",
+            "framework": "autoresearch",
+            "round": 1,
+            "execution_model": "gpt-5.4",
+            "public_manifest": "public/manifest.json",
+            "arm_mount": {"mount_dir": "", "mount_files": [], "mount_sha256": {}},
+        },
+    )
+    _write_json(
+        workspace / "public" / "manifest.json",
+        {"problems": [{"formula_id": "p000"}, {"formula_id": "p001"}]},
+    )
+    _write_json(
+        workspace / "strategy.json",
+        {"contract_version": "egab.symbolic_strategy.v1", "round": 1, "formula_strategies": []},
+    )
+    _write_json(tmp_path / "job_status.json", {"status": "complete"})
+
+    report = audit_run(tmp_path)
+
+    assert any("strategy contract violation" in item for item in report["violations"])

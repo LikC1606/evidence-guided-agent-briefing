@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+"""Audit one external symbolic job for leakage, integrity, and completion."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import re
+import sys
+from pathlib import Path
+from typing import Any, Iterable
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.symbolic_strategy_contract import validate_strategy
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ARM_RULES = {
+    "NO_BRIEF": {
+        "required": set(),
+        "forbidden": {
+            "agent_brief.md",
+            "policy_ir.json",
+            "evidence_registry.json",
+            "free_text_brief.md",
+            "reviewed_memo_v2.md",
+        },
+    },
+    "FREE_TEXT_BRIEF": {
+        "required": {"free_text_brief.md"},
+        "forbidden": {
+            "agent_brief.md",
+            "policy_ir.json",
+            "reviewed_memo_v2.md",
+        },
+    },
+    "VERIFIED_POLICY_BRIEF": {
+        "required": {"agent_brief.md", "policy_ir.json"},
+        "forbidden": {"free_text_brief.md"},
+    },
+}
+RECORD_FILENAMES = {
+    "access_log.json",
+    "access_log.jsonl",
+    "autoresearch_stdout.jsonl",
+    "file_access.json",
+    "file_access_records.json",
+    "tool_calls.jsonl",
+}
+PRIVATE_PATH_MARKERS = {
+    "answer_key.json",
+    "hidden_labels.csv",
+    "private",
+    "private_input",
+    "private_results",
+    "source_metadata.json",
+}
+READ_OPERATIONS = {"cat", "get-content", "open", "read", "read_file", "type"}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _schema_errors(value: Any, schema: dict[str, Any], path: tuple[Any, ...] = ()) -> list[str]:
+    location = "/".join(str(item) for item in path) or "<root>"
+    expected_type = schema.get("type")
+    type_matches = {
+        "object": isinstance(value, dict),
+        "array": isinstance(value, list),
+        "string": isinstance(value, str),
+        "integer": type(value) is int,
+        "number": isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value),
+        "boolean": isinstance(value, bool),
+    }
+    if isinstance(expected_type, str) and not type_matches.get(expected_type, False):
+        return [f"metrics schema violation at {location}: expected {expected_type}"]
+    errors: list[str] = []
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"metrics schema violation at {location}: value does not match const")
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"metrics schema violation at {location}: value is outside enum")
+    if isinstance(value, dict):
+        required = schema.get("required", [])
+        for name in required:
+            if name not in value:
+                errors.append(f"metrics schema violation at {location}: missing {name}")
+        properties = schema.get("properties", {})
+        if schema.get("additionalProperties") is False:
+            for name in sorted(set(value) - set(properties)):
+                errors.append(f"metrics schema violation at {location}: unexpected {name}")
+        for name, child in value.items():
+            if name in properties:
+                errors.extend(_schema_errors(child, properties[name], (*path, name)))
+    if isinstance(value, list):
+        if isinstance(schema.get("minItems"), int) and len(value) < schema["minItems"]:
+            errors.append(f"metrics schema violation at {location}: too few items")
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for index, child in enumerate(value):
+                errors.extend(_schema_errors(child, item_schema, (*path, index)))
+    if isinstance(value, str) and isinstance(schema.get("minLength"), int):
+        if len(value) < schema["minLength"]:
+            errors.append(f"metrics schema violation at {location}: string is too short")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            errors.append(f"metrics schema violation at {location}: below minimum")
+        if "maximum" in schema and value > schema["maximum"]:
+            errors.append(f"metrics schema violation at {location}: above maximum")
+    return errors
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
+def _manifest(run_root: Path, workspace: Path) -> tuple[dict[str, Any], Path | None]:
+    candidates = [workspace / "run_contract.json", run_root / "run_manifest.json"]
+    for path in candidates:
+        if path.is_file():
+            payload = _load_json(path)
+            if not isinstance(payload, dict):
+                raise ValueError(f"run manifest is not an object: {path}")
+            return payload, path
+    return {}, None
+
+
+def _workspace_files(workspace: Path) -> list[Path]:
+    return sorted(path for path in workspace.rglob("*") if path.is_file())
+
+
+def _audit_arm(
+    arm: str | None,
+    contract: dict[str, Any],
+    workspace: Path,
+    violations: list[str],
+) -> None:
+    if arm not in ARM_RULES:
+        violations.append(f"unknown or missing arm: {arm}")
+        return
+    files = _workspace_files(workspace)
+    names = {path.name for path in files}
+    rules = ARM_RULES[arm]
+    for name in sorted(rules["forbidden"] & names):
+        violations.append(f"forbidden artifact exposed: {name}")
+
+    mount = contract.get("arm_mount")
+    if not isinstance(mount, dict):
+        if rules["required"]:
+            for name in sorted(rules["required"] - names):
+                violations.append(f"required arm artifact missing: {name}")
+        return
+    mount_dir = mount.get("mount_dir")
+    mount_root = workspace / mount_dir if isinstance(mount_dir, str) and mount_dir else None
+    mounted_names = (
+        {path.name for path in mount_root.iterdir() if path.is_file()}
+        if mount_root is not None and mount_root.is_dir()
+        else set()
+    )
+    for name in sorted(rules["required"] - mounted_names):
+        violations.append(f"required arm artifact missing: {name}")
+    if arm == "NO_BRIEF" and mount_root is not None:
+        violations.append("NO_BRIEF unexpectedly has an arm mount")
+
+    expected_hashes = mount.get("mount_sha256", {})
+    if not isinstance(expected_hashes, dict):
+        violations.append("invalid mount hash declaration")
+        return
+    for name, expected in sorted(expected_hashes.items()):
+        path = mount_root / name if mount_root is not None else workspace / name
+        if not path.is_file():
+            violations.append(f"mounted artifact missing for hash check: {name}")
+        elif not isinstance(expected, str) or _sha256(path) != expected:
+            violations.append(f"mount hash mismatch: {name}")
+
+
+def _audit_task_hashes(task_root: Path | None, violations: list[str]) -> dict[str, Any]:
+    if task_root is None:
+        return {"checked": False, "path": None, "file_count": 0}
+    task_root = task_root.expanduser().resolve()
+    hash_path = task_root / "frozen_artifact_hashes.csv"
+    if not hash_path.is_file():
+        violations.append("task frozen hash manifest missing")
+        return {"checked": False, "path": str(hash_path), "file_count": 0}
+    with hash_path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    declared: set[str] = set()
+    for row in rows:
+        relative = row.get("path", "")
+        declared.add(relative)
+        path = (task_root / relative).resolve()
+        try:
+            path.relative_to(task_root)
+        except ValueError:
+            violations.append(f"task hash path escapes root: {relative}")
+            continue
+        if not path.is_file():
+            violations.append(f"task artifact missing: {relative}")
+        elif _sha256(path) != row.get("sha256"):
+            violations.append(f"task artifact hash mismatch: {relative}")
+    actual = {
+        path.relative_to(task_root).as_posix()
+        for path in task_root.rglob("*")
+        if path.is_file() and path != hash_path
+    }
+    for relative in sorted(actual - declared):
+        violations.append(f"unhashed task artifact: {relative}")
+    return {"checked": True, "path": str(hash_path), "file_count": len(rows)}
+
+
+def _iter_records(payload: Any) -> Iterable[dict[str, Any]]:
+    if isinstance(payload, dict):
+        yield payload
+        for value in payload.values():
+            yield from _iter_records(value)
+    elif isinstance(payload, list):
+        for value in payload:
+            yield from _iter_records(value)
+
+
+def _read_record_file(path: Path) -> list[dict[str, Any]]:
+    if path.suffix == ".jsonl":
+        records: list[dict[str, Any]] = []
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                records.extend(_iter_records(json.loads(line)))
+            except json.JSONDecodeError:
+                continue
+        return records
+    try:
+        return list(_iter_records(_load_json(path)))
+    except json.JSONDecodeError:
+        return []
+
+
+def _restricted_path(value: str) -> bool:
+    normalized = value.replace("\\", "/").lower()
+    parts = {part for part in normalized.split("/") if part}
+    return bool(parts & PRIVATE_PATH_MARKERS) or any(
+        marker in normalized for marker in {"answer_key.json", "hidden_labels.csv", "source_metadata.json"}
+    )
+
+
+def _sibling_arm_path(value: str, arm: str | None) -> str | None:
+    normalized = value.replace("\\", "/").upper()
+    for candidate in ARM_RULES:
+        if candidate != arm and re.search(rf"(?:^|/){re.escape(candidate)}(?:/|$)", normalized):
+            return candidate
+    return None
+
+
+def _audit_access_records(workspace: Path, arm: str | None, violations: list[str]) -> int:
+    record_paths = [path for path in workspace.rglob("*") if path.is_file() and path.name in RECORD_FILENAMES]
+    checked = 0
+    for record_path in record_paths:
+        for record in _read_record_file(record_path):
+            checked += 1
+            operation = str(
+                record.get("operation")
+                or record.get("action")
+                or record.get("event_type")
+                or record.get("name")
+                or record.get("type")
+                or ""
+            ).lower()
+            path_value = record.get("path") or record.get("file_path") or record.get("target")
+            command_value = record.get("command") or record.get("cmd")
+            if isinstance(path_value, str) and operation in READ_OPERATIONS:
+                if _restricted_path(path_value):
+                    violations.append(f"hidden/private path accessed: {path_value}")
+                sibling = _sibling_arm_path(path_value, arm)
+                if sibling is not None:
+                    violations.append(f"sibling arm path accessed: {sibling}")
+            if isinstance(command_value, list):
+                command_value = " ".join(str(item) for item in command_value)
+            if isinstance(command_value, str) and (
+                operation in {"command", "exec", "shell", "shell_command"}
+                or "command_execution" in operation
+            ):
+                lowered = command_value.lower()
+                is_read = any(re.search(rf"\b{re.escape(name)}\b", lowered) for name in READ_OPERATIONS)
+                if is_read and _restricted_path(command_value):
+                    violations.append("hidden/private path accessed by command")
+                sibling = _sibling_arm_path(command_value, arm)
+                if is_read and sibling is not None:
+                    violations.append(f"sibling arm path accessed: {sibling}")
+    return checked
+
+
+def _framework_report(workspace: Path, framework: str | None) -> tuple[dict[str, Any], Path | None]:
+    candidates = []
+    if framework:
+        candidates.append(workspace / f"{framework}_round_status.json")
+    candidates.extend(sorted(workspace.glob("*_round_status.json")))
+    for path in dict.fromkeys(candidates):
+        if path.is_file():
+            payload = _load_json(path)
+            return (payload, path) if isinstance(payload, dict) else ({}, path)
+    return {}, None
+
+
+def _audit_execution_metadata(
+    contract: dict[str, Any],
+    framework_report: dict[str, Any],
+    expected_model: str,
+    violations: list[str],
+    warnings: list[str],
+) -> dict[str, Any]:
+    declared_model = contract.get("execution_model")
+    if declared_model is not None and declared_model != expected_model:
+        violations.append(f"run contract model mismatch: {declared_model}")
+    if not framework_report:
+        warnings.append("framework execution metadata missing")
+        return {"present": False}
+    actual_model = framework_report.get("model")
+    if actual_model != expected_model:
+        violations.append(f"executed model mismatch: {actual_model}")
+    for item in framework_report.get("model_violations", []):
+        violations.append(f"model contract violation: {item}")
+    command = framework_report.get("command")
+    if not isinstance(command, list) or not command:
+        warnings.append("exact execution command missing")
+    if not isinstance(framework_report.get("wall_time_seconds"), (int, float)):
+        warnings.append("wall time metadata missing")
+    usage = framework_report.get("usage")
+    if not isinstance(usage, dict) or not all(
+        isinstance(usage.get(name), int) for name in ["input_tokens", "output_tokens"]
+    ):
+        warnings.append("token usage metadata missing")
+    if "return_code" not in framework_report or not isinstance(framework_report.get("errors"), list):
+        warnings.append("failure metadata incomplete")
+    model_home = framework_report.get("model_home")
+    if not isinstance(model_home, dict) or model_home.get("status") != "ok" or not model_home.get("config_sha256"):
+        violations.append("execution model-home verification missing or failed")
+
+    provenance = framework_report.get("provenance")
+    skill = framework_report.get("skill")
+    has_runner_version = (
+        isinstance(provenance, dict) and isinstance(provenance.get("commit_sha"), str)
+    ) or (isinstance(skill, dict) and isinstance(skill.get("sha256"), str))
+    if not has_runner_version:
+        warnings.append("runner version or Git SHA missing")
+    return {
+        "present": True,
+        "model": actual_model,
+        "command": command if isinstance(command, list) else None,
+        "return_code": framework_report.get("return_code"),
+        "wall_time_seconds": framework_report.get("wall_time_seconds"),
+        "usage": usage if isinstance(usage, dict) else None,
+        "provenance": provenance if isinstance(provenance, dict) else None,
+    }
+
+
+def _audit_strategy(
+    run_root: Path,
+    workspace: Path,
+    contract: dict[str, Any],
+    violations: list[str],
+    warnings: list[str],
+) -> dict[str, Any]:
+    manifest_relative = contract.get("public_manifest")
+    if not isinstance(manifest_relative, str):
+        return {"checked": False, "errors": []}
+    manifest_path = (workspace / manifest_relative).resolve()
+    try:
+        manifest_path.relative_to(workspace)
+    except ValueError:
+        violations.append("public manifest path escapes workspace")
+        return {"checked": False, "errors": ["public manifest path escapes workspace"]}
+    try:
+        manifest = _load_json(manifest_path)
+        formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+    except (OSError, KeyError, TypeError, json.JSONDecodeError):
+        violations.append("public manifest is missing or invalid")
+        return {"checked": False, "errors": ["public manifest is missing or invalid"]}
+
+    job_status = None
+    status_path = run_root / "job_status.json"
+    if status_path.is_file():
+        try:
+            payload = _load_json(status_path)
+            job_status = payload.get("status") if isinstance(payload, dict) else None
+        except (OSError, json.JSONDecodeError):
+            violations.append("job status metadata is invalid")
+    strategy_path = workspace / "strategy.json"
+    if not strategy_path.is_file():
+        message = "strategy submission missing"
+        (warnings if job_status in {"missing_metrics", "timeout_before_submission"} else violations).append(
+            message
+        )
+        return {"checked": True, "errors": [message], "job_status": job_status}
+    try:
+        strategy = _load_json(strategy_path)
+    except json.JSONDecodeError:
+        strategy = None
+    errors = validate_strategy(strategy, formula_ids)
+    if errors:
+        target = warnings if job_status == "invalid_strategy_fallback_scored" else violations
+        target.extend(f"strategy contract violation: {error}" for error in errors)
+    return {"checked": True, "errors": errors, "job_status": job_status}
+
+
+def _audit_metrics(
+    run_root: Path, violations: list[str], warnings: list[str]
+) -> tuple[str, dict[str, Any] | None]:
+    metrics_path = run_root / "private_results" / "metrics.json"
+    if not metrics_path.is_file():
+        violations.append("metrics missing")
+        return "missing_metrics", None
+    try:
+        metrics = _load_json(metrics_path)
+    except json.JSONDecodeError:
+        violations.append("metrics JSON is invalid")
+        return "invalid_metrics", None
+    schema = _load_json(ROOT / "schemas" / "symbolic_metrics.schema.json")
+    errors = _schema_errors(metrics, schema)
+    if errors:
+        violations.extend(errors)
+        return "invalid_metrics", None
+    fallback_count = sum(bool(row.get("fallback_used")) for row in metrics["per_problem"])
+    if fallback_count:
+        warnings.append(f"frozen fallback used for {fallback_count} metric rows")
+    summary_names = [
+        "formula_count",
+        "solved_count",
+        "success_rate",
+        "exact_symbolic_equiv_count",
+        "invalid_count",
+        "mean_hidden_nmse",
+        "median_hidden_nmse",
+        "mean_complexity",
+    ]
+    summary = {name: metrics[name] for name in summary_names}
+    summary["fallback_count"] = fallback_count
+    return "complete", summary
+
+
+def _render_markdown(report: dict[str, Any]) -> str:
+    lines = [
+        "# External Symbolic Run Audit",
+        "",
+        f"- Status: `{report['status']}`",
+        f"- Completion: `{report['completion_status']}`",
+        f"- Arm: `{report.get('arm')}`",
+        f"- Framework: `{report.get('framework')}`",
+        f"- Access records checked: `{report['access_records_checked']}`",
+        "",
+        "## Violations",
+        "",
+    ]
+    lines.extend(f"- {item}" for item in report["violations"])
+    if not report["violations"]:
+        lines.append("- None")
+    lines.extend(["", "## Warnings", ""])
+    lines.extend(f"- {item}" for item in report["warnings"])
+    if not report["warnings"]:
+        lines.append("- None")
+    return "\n".join(lines) + "\n"
+
+
+def audit_run(
+    run_root: Path,
+    *,
+    task_root: Path | None = None,
+    expected_model: str = "gpt-5.4",
+) -> dict[str, Any]:
+    run_root = run_root.expanduser().resolve()
+    workspace = run_root / "workspace" if (run_root / "workspace").is_dir() else run_root
+    violations: list[str] = []
+    warnings: list[str] = []
+    try:
+        contract, manifest_path = _manifest(run_root, workspace)
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        contract, manifest_path = {}, None
+        violations.append(str(error))
+    arm = contract.get("arm") if isinstance(contract.get("arm"), str) else None
+    framework = contract.get("framework") if isinstance(contract.get("framework"), str) else None
+    _audit_arm(arm, contract, workspace, violations)
+    task_hashes = _audit_task_hashes(task_root, violations)
+    access_records_checked = _audit_access_records(workspace, arm, violations)
+    try:
+        framework_payload, framework_path = _framework_report(workspace, framework)
+    except (OSError, json.JSONDecodeError):
+        framework_payload, framework_path = {}, None
+        violations.append("framework execution metadata is invalid")
+    execution = _audit_execution_metadata(
+        contract, framework_payload, expected_model, violations, warnings
+    )
+    strategy = _audit_strategy(run_root, workspace, contract, violations, warnings)
+    completion_status, metrics_summary = _audit_metrics(run_root, violations, warnings)
+
+    report: dict[str, Any] = {
+        "contract_version": "egab.external_symbolic_audit.v1",
+        "status": "ok" if not violations else "failed",
+        "completion_status": completion_status,
+        "run_root": str(run_root),
+        "workspace": str(workspace),
+        "manifest_path": str(manifest_path) if manifest_path else None,
+        "framework_report_path": str(framework_path) if framework_path else None,
+        "arm": arm,
+        "framework": framework,
+        "expected_model": expected_model,
+        "task_hashes": task_hashes,
+        "access_records_checked": access_records_checked,
+        "execution": execution,
+        "strategy": strategy,
+        "violations": list(dict.fromkeys(violations)),
+        "warnings": list(dict.fromkeys(warnings)),
+    }
+    if metrics_summary is not None:
+        report["metrics_summary"] = metrics_summary
+    _write_json(run_root / "audit.json", report)
+    (run_root / "audit.md").write_text(_render_markdown(report), encoding="utf-8")
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run_root", type=Path)
+    parser.add_argument("--task-root", type=Path)
+    parser.add_argument("--expected-model", default="gpt-5.4")
+    args = parser.parse_args(argv)
+    report = audit_run(
+        args.run_root,
+        task_root=args.task_root,
+        expected_model=args.expected_model,
+    )
+    print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+    return 0 if report["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

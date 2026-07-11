@@ -68,6 +68,7 @@ COMMANDS = {
     "symbolic-run": "scripts/run_external_symbolic_matrix.py",
     "symbolic-audit": "scripts/audit_external_symbolic_run.py",
     "symbolic-analyze": "scripts/analyze_external_symbolic_experiment.py",
+    "decision-audit": "scripts/decision_protocol.py",
     "model-contract": "scripts/check_model_contract.py",
 }
 CONTROL_FORBIDDEN_ARTIFACTS = [

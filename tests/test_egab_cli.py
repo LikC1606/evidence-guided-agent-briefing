@@ -135,6 +135,16 @@ def test_cli_registers_external_symbolic_commands() -> None:
     assert all(json.loads(completed.stdout)["commands"].get(name) == path for name, path in expected.items())
 
 
+def test_cli_registers_decision_audit() -> None:
+    assert egab.COMMANDS.get("decision-audit") == "scripts/decision_protocol.py"
+
+    completed = run_cli("decision-audit", "--help")
+
+    assert completed.returncode == 0
+    assert "--trace" in completed.stdout
+    assert "--run-contract" in completed.stdout
+
+
 def test_external_symbolic_command_help_entrypoints_execute() -> None:
     for command in [
         "symbolic-catalog-audit",

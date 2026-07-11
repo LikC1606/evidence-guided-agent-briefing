@@ -208,10 +208,28 @@ def campaign_identity(task_root: Path) -> dict[str, Any]:
     }
     if not all(isinstance(value, str) and value for value in benchmark_identity.values()):
         raise ValueError("benchmark provenance identity is incomplete")
-    return {
+    manifest = json.loads(policy_manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("policy source manifest must be an object")
+    identity = {
         "benchmark_identity": benchmark_identity,
         "policy_source_sha256": _sha256_file(policy_manifest_path),
     }
+    if manifest.get("contract_version") == "egab.symbolic_policy_source_manifest.v2":
+        v2_fields = {
+            name: manifest.get(name)
+            for name in [
+                "policy_contract_version",
+                "policy_ir_schema_sha256",
+                "decision_trace_schema_sha256",
+            ]
+        }
+        if v2_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+            isinstance(value, str) and value for value in v2_fields.values()
+        ):
+            raise ValueError("v2 policy source identity is incomplete")
+        identity.update(v2_fields)
+    return identity
 
 
 def _identity_fields(identity: dict[str, Any] | None) -> dict[str, Any]:
@@ -221,10 +239,26 @@ def _identity_fields(identity: dict[str, Any] | None) -> dict[str, Any]:
     policy_hash = identity.get("policy_source_sha256")
     if not isinstance(benchmark, dict) or not isinstance(policy_hash, str):
         raise ValueError("campaign identity is incomplete")
-    return {
+    fields = {
         "benchmark_identity": dict(benchmark),
         "policy_source_sha256": policy_hash,
     }
+    policy_version = identity.get("policy_contract_version")
+    if policy_version is not None:
+        schema_fields = {
+            name: identity.get(name)
+            for name in [
+                "policy_contract_version",
+                "policy_ir_schema_sha256",
+                "decision_trace_schema_sha256",
+            ]
+        }
+        if schema_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+            isinstance(value, str) and value for value in schema_fields.values()
+        ):
+            raise ValueError("v2 campaign identity is incomplete")
+        fields.update(schema_fields)
+    return fields
 
 
 def _initial_state(

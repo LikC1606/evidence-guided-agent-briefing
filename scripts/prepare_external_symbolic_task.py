@@ -38,6 +38,7 @@ FROZEN_SCRIPTS = [
     "symbolic_strategy_contract.py",
 ]
 FROZEN_SCHEMAS = ["symbolic_strategy.schema.json", "symbolic_metrics.schema.json"]
+V2_FROZEN_SCHEMAS = ["policy_ir.v2.schema.json", "decision_trace.schema.json"]
 
 
 def _sha256_file(path: Path) -> str:
@@ -123,10 +124,25 @@ def _copy_policy_source(policy_source: Path, task_root: Path) -> None:
             continue
         shutil.copy2(source, task_root / name)
         copied.append({"path": name, "sha256": _sha256_file(task_root / name)})
-    _write_json(
-        task_root / "policy_source_manifest.json",
-        {"contract_version": "egab.symbolic_policy_source_manifest.v1", "artifacts": copied},
-    )
+    policy = _load_json(policy_source / "policy_ir.json")
+    if policy.get("contract_version") == "egab.policy_ir.v2":
+        manifest = {
+            "contract_version": "egab.symbolic_policy_source_manifest.v2",
+            "policy_contract_version": "egab.policy_ir.v2",
+            "policy_ir_schema_sha256": _sha256_file(
+                task_root / "frozen" / "schemas" / "policy_ir.v2.schema.json"
+            ),
+            "decision_trace_schema_sha256": _sha256_file(
+                task_root / "frozen" / "schemas" / "decision_trace.schema.json"
+            ),
+            "artifacts": copied,
+        }
+    else:
+        manifest = {
+            "contract_version": "egab.symbolic_policy_source_manifest.v1",
+            "artifacts": copied,
+        }
+    _write_json(task_root / "policy_source_manifest.json", manifest)
 
 
 def prepare_task(
@@ -186,7 +202,12 @@ def prepare_task(
         shutil.copy2(ROOT / "scripts" / name, frozen_scripts / name)
     frozen_schemas = task_root / "frozen" / "schemas"
     frozen_schemas.mkdir(parents=True)
-    for name in FROZEN_SCHEMAS:
+    policy_version = _load_json(policy_source / "policy_ir.json").get("contract_version")
+    frozen_schema_names = [
+        *FROZEN_SCHEMAS,
+        *(V2_FROZEN_SCHEMAS if policy_version == "egab.policy_ir.v2" else []),
+    ]
+    for name in frozen_schema_names:
         shutil.copy2(ROOT / "schemas" / name, frozen_schemas / name)
 
     _copy_policy_source(policy_source, task_root)

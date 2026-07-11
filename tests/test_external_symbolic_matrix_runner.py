@@ -71,6 +71,28 @@ def _write_identity_package(task_root: Path) -> dict[str, object]:
     }
 
 
+def _write_v2_identity_package(task_root: Path) -> dict[str, object]:
+    expected = _write_identity_package(task_root)
+    policy_manifest = task_root / "policy_source_manifest.json"
+    manifest = json.loads(policy_manifest.read_text(encoding="utf-8"))
+    manifest.update(
+        {
+            "contract_version": "egab.symbolic_policy_source_manifest.v2",
+            "policy_contract_version": "egab.policy_ir.v2",
+            "policy_ir_schema_sha256": "e" * 64,
+            "decision_trace_schema_sha256": "f" * 64,
+        }
+    )
+    policy_manifest.write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
+    return {
+        **expected,
+        "policy_source_sha256": hashlib.sha256(policy_manifest.read_bytes()).hexdigest(),
+        "policy_contract_version": "egab.policy_ir.v2",
+        "policy_ir_schema_sha256": "e" * 64,
+        "decision_trace_schema_sha256": "f" * 64,
+    }
+
+
 def test_pilot_has_exactly_eight_jobs() -> None:
     jobs = planned_jobs(mode="pilot")
     assert len(jobs) == 8
@@ -91,6 +113,28 @@ def test_campaign_state_records_benchmark_and_policy_identity(tmp_path: Path) ->
     assert state["policy_source_sha256"] == expected["policy_source_sha256"]
     assert all(row["benchmark_identity"] == expected["benchmark_identity"] for row in state["jobs"])
     assert all(row["policy_source_sha256"] == expected["policy_source_sha256"] for row in state["jobs"])
+
+
+def test_campaign_state_records_and_locks_v2_schema_identity(tmp_path: Path) -> None:
+    expected = _write_v2_identity_package(tmp_path / "task")
+    jobs = planned_jobs("pilot")
+
+    identity = campaign_identity(tmp_path / "task")
+    state = _initial_state(jobs, identity)
+
+    assert identity == expected
+    for name in [
+        "policy_contract_version",
+        "policy_ir_schema_sha256",
+        "decision_trace_schema_sha256",
+    ]:
+        assert state[name] == expected[name]
+        assert all(row[name] == expected[name] for row in state["jobs"])
+    state_path = tmp_path / "state.json"
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    changed = {**identity, "decision_trace_schema_sha256": "0" * 64}
+    with pytest.raises(ValueError, match="campaign identity"):
+        _load_or_initialize_state(jobs, state_path, changed)
 
 
 def test_existing_campaign_state_rejects_changed_identity(tmp_path: Path) -> None:

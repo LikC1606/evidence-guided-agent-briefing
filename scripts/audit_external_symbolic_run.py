@@ -227,13 +227,29 @@ def _declared_campaign_identity(payload: dict[str, Any]) -> dict[str, Any] | Non
     policy_hash = payload.get("policy_source_sha256")
     if not isinstance(benchmark, dict) or not isinstance(policy_hash, str):
         return None
-    return {
+    identity = {
         "benchmark_identity": {
             name: benchmark.get(name)
             for name in ["catalog_sha256", "selection_audit_sha256", "source_commit"]
         },
         "policy_source_sha256": policy_hash,
     }
+    policy_version = payload.get("policy_contract_version")
+    if policy_version is not None:
+        v2_fields = {
+            name: payload.get(name)
+            for name in [
+                "policy_contract_version",
+                "policy_ir_schema_sha256",
+                "decision_trace_schema_sha256",
+            ]
+        }
+        if v2_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+            isinstance(value, str) and value for value in v2_fields.values()
+        ):
+            return None
+        identity.update(v2_fields)
+    return identity
 
 
 def _task_package_identity(
@@ -251,6 +267,7 @@ def _task_package_identity(
         return None
     try:
         provenance = _load_json(provenance_path)
+        policy_manifest = _load_json(policy_manifest_path)
     except (OSError, json.JSONDecodeError):
         violations.append("task package benchmark provenance is invalid")
         return None
@@ -264,10 +281,30 @@ def _task_package_identity(
     if not all(isinstance(value, str) and value for value in benchmark.values()):
         violations.append("task package benchmark identity is incomplete")
         return None
-    return {
+    identity = {
         "benchmark_identity": benchmark,
         "policy_source_sha256": _sha256(policy_manifest_path),
     }
+    if (
+        isinstance(policy_manifest, dict)
+        and policy_manifest.get("contract_version")
+        == "egab.symbolic_policy_source_manifest.v2"
+    ):
+        v2_fields = {
+            name: policy_manifest.get(name)
+            for name in [
+                "policy_contract_version",
+                "policy_ir_schema_sha256",
+                "decision_trace_schema_sha256",
+            ]
+        }
+        if v2_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+            isinstance(value, str) and value for value in v2_fields.values()
+        ):
+            violations.append("task package v2 policy identity is incomplete")
+            return None
+        identity.update(v2_fields)
+    return identity
 
 
 def _compare_campaign_identity(
@@ -294,6 +331,15 @@ def _compare_campaign_identity(
             violations.append(f"{prefix}{label} differs from {expected_name}")
     if actual.get("policy_source_sha256") != expected.get("policy_source_sha256"):
         violations.append(f"{prefix}policy source hash differs from {expected_name}")
+    schema_labels = {
+        "policy_contract_version": "policy contract version",
+        "policy_ir_schema_sha256": "policy schema hash",
+        "decision_trace_schema_sha256": "decision trace schema hash",
+    }
+    if expected.get("policy_contract_version") is not None:
+        for name, label in schema_labels.items():
+            if actual.get(name) != expected.get(name):
+                violations.append(f"{prefix}{label} differs from {expected_name}")
 
 
 def _audit_campaign_identity(

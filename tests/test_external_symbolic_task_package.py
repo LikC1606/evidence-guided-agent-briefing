@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from scripts.prepare_external_symbolic_task import prepare_task
+from tests.test_verify_policy_ir_artifacts import write_valid_v2_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -145,3 +146,34 @@ def test_prepare_task_rejects_incomplete_policy_source(tmp_path: Path) -> None:
             pilot_count=3,
             paper_count=6,
         )
+
+
+def test_prepare_task_freezes_v2_contract_hashes_without_changing_v1_path(
+    tmp_path: Path,
+) -> None:
+    policy_source = write_valid_v2_bundle(tmp_path / "policy_v2")
+    (policy_source / "reviewed_memo_v2.md").write_text(
+        "# Reviewed Memo v2\n\n- E001: reviewed source.\n", encoding="utf-8"
+    )
+
+    result = prepare_task(
+        CATALOG,
+        tmp_path / "output",
+        policy_source=policy_source,
+        seed=20260711,
+        pilot_count=3,
+        paper_count=6,
+    )
+
+    task_root = Path(result["task_root"])
+    policy_schema = task_root / "frozen" / "schemas" / "policy_ir.v2.schema.json"
+    trace_schema = task_root / "frozen" / "schemas" / "decision_trace.schema.json"
+    assert policy_schema.is_file()
+    assert trace_schema.is_file()
+    manifest = json.loads(
+        (task_root / "policy_source_manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["contract_version"] == "egab.symbolic_policy_source_manifest.v2"
+    assert manifest["policy_contract_version"] == "egab.policy_ir.v2"
+    assert manifest["policy_ir_schema_sha256"] == sha256(policy_schema)
+    assert manifest["decision_trace_schema_sha256"] == sha256(trace_schema)

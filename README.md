@@ -97,6 +97,15 @@ The registered workflow provides smoke, pilot, and paper matrix contracts, but r
 - separation between process evidence and endpoint evidence.
 - decision-trace validity and policy compliance without automatic repair.
 - action-binding consistency between traces and frozen submissions.
+- route-to-action compatibility from adapter-owned public tags, audited independently from endpoint scoring.
+
+## Executable Route Boundary
+
+Policy IR v3 separates decision controls from executable routes: controls are not selectable routes, and only route entries with `action_constraints` may be selected. The generic checker treats action tags as adapter-owned opaque strings; task vocabulary belongs in the adapter, not in EGAB core.
+
+Route-action compatibility is a process metric and cannot replace endpoint evidence. A high compatibility rate with no positive AUC effect falsifies the proposed mechanism rather than supporting a successful treatment claim.
+
+[AgentSpec](https://arxiv.org/abs/2503.18666), [VIGIL](https://arxiv.org/abs/2606.26524), and [ContextCov](https://arxiv.org/abs/2603.00822) are direct executable-rule precedents. EGAB's scoped contribution is evidence-provenanced scientific route control plus matched-arm evaluation, not runtime enforcement in general.
 
 ## Current Evidence Boundary
 

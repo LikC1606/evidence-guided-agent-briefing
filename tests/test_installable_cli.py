@@ -86,10 +86,13 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
         "examples/minimal/task/arm_artifacts/IRRELEVANT_BRIEF/irrelevant_brief.md",
         "examples/minimal/task/arm_artifacts/SEARCH_ONLY/search_only_brief.md",
         "schemas/policy_ir.v2.schema.json",
+        "schemas/policy_ir.v3.schema.json",
         "schemas/decision_trace.schema.json",
         "schemas/decision_trace.v2.schema.json",
         "scripts/action_binding.py",
         "scripts/symbolic_action_binding.py",
+        "scripts/route_action_constraints.py",
+        "scripts/symbolic_route_action.py",
         "benchmarks/external_symbolic_policy/policy_source_v2/policy_ir.json",
         "examples/minimal/task_v2/policy_ir.json",
     ]
@@ -103,6 +106,19 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
         text=True,
     )
     assert install.returncode == 0, install.stderr
+
+    module_import = subprocess.run(
+        [
+            str(python),
+            "-c",
+            "import scripts.route_action_constraints, scripts.symbolic_route_action",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env={**env, "PYTHONPATH": ""},
+    )
+    assert module_import.returncode == 0, module_import.stderr
 
     version = subprocess.run(
         [str(egab), "--version"],

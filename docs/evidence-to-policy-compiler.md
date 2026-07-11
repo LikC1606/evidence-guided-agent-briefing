@@ -234,3 +234,11 @@ Secondary endpoint metrics:
 EGAB contributes an Evidence-to-Policy Compiler that turns reviewed insight and evidence into verified execution policy for research agents. The compiler enables controlled ablations between no brief, free-text brief, and verified-policy brief conditions, while providing artifact isolation and valid-run curation to prevent contaminated endpoint comparisons.
 
 More precisely, EGAB operationalizes human/literature insight as an auditable starting prior for autonomous research search. The primary evidence should therefore include route adoption, invalid-proposal reduction, pivot behavior, artifact isolation, and claim-boundary compliance. Endpoint metrics should be reported as downstream consequences under matched experimental conditions.
+
+## Executable Route Compilation
+
+The opt-in Policy IR v3 compiler builds on v2 and classifies complete route text that appears in the decision protocol as a control statement. Controls are not selectable routes. The task adapter compiles only supported action-bearing routes into the four generic set constraints and emits only tags from its public vocabulary.
+
+The agent can inspect the same public helper used by the runner, but it must author its own strategy and trace. The frozen runner and independent audit recompute route-action compatibility without retries, prompt repair, strategy rewriting, or endpoint suppression. Compatibility is therefore process evidence only; a high compatibility rate with no positive AUC effect falsifies the mechanism.
+
+[AgentSpec](https://arxiv.org/abs/2503.18666), [VIGIL](https://arxiv.org/abs/2606.26524), and [ContextCov](https://arxiv.org/abs/2603.00822) are direct executable-rule precedents. EGAB's narrower contribution is evidence-provenanced scientific route control and matched-arm evaluation of its downstream effect.

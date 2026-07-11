@@ -69,6 +69,8 @@
 - `scripts/analyze_external_symbolic_experiment.py`: computes paired best-so-far AUC4 effects, hierarchical bootstrap intervals, randomization tests, completion, failures, and cost summaries.
 - `scripts/check_model_contract.py`: verifies isolated GPT-5.6/xhigh control and GPT-5.4 execution model homes without reading authentication data.
 - `scripts/symbolic_runtime_metadata.py`: normalizes token usage from Codex JSONL and DeepScientist JSON runtime records.
+- `scripts/route_action_constraints.py`: domain-neutral set-constraint validation and route-action auditing over opaque tags.
+- `scripts/symbolic_route_action.py`: external-symbolic adapter vocabulary, action description, route compilation, and public helper CLI.
 
 ## Config and repair guidance
 
@@ -80,6 +82,7 @@
 
 - `schemas/policy_ir.schema.json`
 - `schemas/policy_ir.v2.schema.json`: explicit evidence-grounded decision protocol contract; v1 remains unchanged.
+- `schemas/policy_ir.v3.schema.json`: opt-in executable-route contract; protocol controls remain non-selectable and selectable routes carry action constraints.
 - `schemas/decision_trace.schema.json`: shared decision trace for all counted v2 arms.
 - `schemas/decision_trace.v2.schema.json`: opt-in action-bound trace with a required submitted action ID.
 - `schemas/route_trajectory.schema.json`

@@ -90,3 +90,11 @@ The verifier does not prove:
 In a paper, describe `policy_ir.json` as a verified execution-policy artifact. It supports controlled downstream ablation by making route priors, evidence links, risk controls, and claim boundaries inspectable.
 
 Do not describe it as a ground-truth plan or as proof that the selected route is better than alternatives.
+
+## Policy IR v3 Executable Routes
+
+Policy IR v3 preserves the evidence, protocol, and claim-boundary semantics above while separating controls from selectable routes. Candidate, guard, selection, incumbent, pivot, and uncertainty rules remain in `decision_protocol`; controls are not selectable routes. A route is selectable only when it carries a valid `action_constraints` object.
+
+The four constraint operations (`require_any`, `require_all`, `forbid`, and `exception_required_for_any`) operate on adapter-owned opaque strings. Core policy validation must not interpret task terms such as symbolic families or strategy fields. The selected adapter owns tag vocabulary, action description, and route compilation.
+
+Compatibility is a process metric. It establishes whether a frozen public action satisfies the selected evidence-linked route, but it cannot replace endpoint evidence. In particular, a high compatibility rate with no positive AUC effect falsifies the route-control mechanism.

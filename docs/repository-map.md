@@ -53,6 +53,14 @@
 - `scripts/generate_experiment_protocol.py`: standard three-arm structure-vs-prose protocol generator with optional diagnostic-arm recording.
 - `scripts/generate_arm_artifacts.py`: isolated core-arm and optional diagnostic-arm mount artifact generator.
 - `scripts/check_artifact_contract.py`: pre-run arm exposure checker for no-brief, free-text, verified-policy, search-only, and irrelevant-brief artifacts.
+- `scripts/external_symbolic_catalog.py`: validates the production source-catalog contract, canonical expressions, and cross-split duplicate guards.
+- `scripts/external_symbolic_sources.py`: reads the frozen PMLB checkout and emits source-linked Feynman and Strogatz candidates with explicit exclusions.
+- `scripts/calibrate_external_symbolic_catalog.py`: calibrates bounded strategy families, selects the fixed development/evaluation split, and emits the selection audit.
+- `scripts/symbolic_feature_library.py`: constructs the capped polynomial, product, ratio, rational, trigonometric, separable, exponential, and logarithmic feature families.
+- `scripts/build_external_symbolic_suite.py`: materializes deterministic public samples, private labels, source metadata, and split audits from the frozen catalog.
+- `scripts/external_symbolic_executor.py`: executes a validated symbolic strategy against public problem data.
+- `scripts/external_symbolic_scorer.py`: scores frozen submissions against private labels outside the agent workspace.
+- `scripts/build_symbolic_public_feedback.py`: emits public-only multi-round feedback without hidden metric leakage.
 - `scripts/prepare_external_symbolic_task.py`: freezes disjoint public/private symbolic suites, policy arms, runtime code, and hashes.
 - `scripts/run_external_symbolic_matrix.py`: plans and sequentially executes smoke, pilot, and paper symbolic cells without automatic retries.
 - `scripts/audit_external_symbolic_run.py`: checks arm contamination, hidden access, model metadata, hashes, strategy completeness, and metrics completion.
@@ -77,6 +85,7 @@
 - `schemas/valid_run_curation.schema.json`
 - `schemas/failure_diagnosis.schema.json`
 - `schemas/experiment_protocol.schema.json`
+- `schemas/external_symbolic_source_catalog.schema.json`
 - `schemas/symbolic_strategy.schema.json`
 - `schemas/symbolic_metrics.schema.json`
 - `schemas/symbolic_analysis.schema.json`
@@ -87,6 +96,16 @@
 - `templates/brief_policy_quality_review/`: CSV template for brief/policy quality reviews.
 - `templates/external_symbolic_discovery/`: frozen public task instructions, context, and starter strategy.
 - `templates/deepscientist_skills/egab-symbolic-experiment/`: versioned DeepScientist skill used by counted symbolic runs.
+
+## External symbolic benchmark assets
+
+- `benchmarks/external_symbolic_policy/source_catalog.json`: 42 source-linked problems with an explicit 12-development/30-evaluation split.
+- `benchmarks/external_symbolic_policy/selection_audit.json`: frozen calibration outputs, exclusions, split checks, and all predeclared selection gates.
+- `benchmarks/external_symbolic_policy/source_manifest.json`: source commit plus catalog, selection, configuration, and source-audit hashes.
+- `benchmarks/external_symbolic_policy/policy_source/`: primary-source evidence registry, reviewed prose, policy IR, verified brief, and source-status records used to regenerate treatment arms.
+- `configs/external_symbolic_catalog_selection.json`: frozen selection, balance, runtime, and calibration thresholds.
+
+The synthetic smoke fixtures exercise package and runner plumbing only. The CLI suite value `pilot` selects the 12-problem development split, while `paper` selects the untouched 30-problem evaluation split. Development results may gate evaluation launch but may not alter evaluation tasks or thresholds.
 
 The external-symbolic primary contrast is verified policy versus evidence-matched free text. No brief is a supporting total-effect comparison. GPT-5.6 with `reasoning_effort=xhigh` controls experiment design and analysis; GPT-5.4 executes every downstream arm. Passthrough runs are excluded from real DeepScientist evidence.
 

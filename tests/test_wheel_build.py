@@ -1,8 +1,22 @@
+from pathlib import Path
+
 from scripts.check_wheel_build import REQUIRED_SUFFIXES, check_wheel_build
+
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_wheel_build_includes_external_symbolic_assets() -> None:
     required = {
+        "schemas/external_symbolic_source_catalog.schema.json",
+        "configs/external_symbolic_catalog_selection.json",
+        "benchmarks/external_symbolic_policy/source_catalog.json",
+        "benchmarks/external_symbolic_policy/selection_audit.json",
+        "benchmarks/external_symbolic_policy/source_manifest.json",
+        "benchmarks/external_symbolic_policy/policy_source/evidence_registry.json",
+        "benchmarks/external_symbolic_policy/policy_source/reviewed_memo_v2.md",
+        "benchmarks/external_symbolic_policy/policy_source/policy_ir.json",
+        "benchmarks/external_symbolic_policy/policy_source/agent_brief.md",
         "schemas/symbolic_analysis.schema.json",
         "templates/external_symbolic_discovery/program.md",
         "templates/external_symbolic_discovery/task_context.json",
@@ -14,3 +28,9 @@ def test_wheel_build_includes_external_symbolic_assets() -> None:
 
     assert report["status"] == "ok", report
     assert report["missing_required_suffixes"] == []
+
+
+def test_symbolic_source_dependency_is_declared() -> None:
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+    assert 'dependencies = ["PyYAML>=6,<7"]' in pyproject

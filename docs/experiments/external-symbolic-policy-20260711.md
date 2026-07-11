@@ -30,16 +30,32 @@
 ### Scientific pilot
 
 - Cells: `2 frameworks x 2 arms x 1 repetition x 2 rounds = 8`.
-- Arms: `NO_BRIEF` and `VERIFIED_POLICY_BRIEF`.
+- Arms: `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF`.
 - Purpose: estimate effect direction, multi-round learning behavior, variance, and runtime before paper-scale execution.
-- Launch condition: infrastructure smoke passes and the source-linked benchmark catalog is complete.
+- Launch condition: infrastructure smoke passes and the catalog, policy source, package hashes, campaign identities, and leakage audits all pass.
 
 ### Paper run
 
 - Cells: `2 frameworks x 3 arms x 3 repetitions x 4 rounds = 72`.
-- Required benchmark split: 12 public development problems plus 30 private evaluation problems.
-- Current task package contains only six pilot fixtures and six paper fixtures. It is executable for plumbing validation, but it is not a paper-grade 42-problem benchmark.
-- Paper execution is blocked until all 42 problems have stable source links, frozen files, licenses or redistribution notes, and verified hashes.
+- Benchmark split: 12 development problems plus 30 untouched evaluation problems.
+- CLI compatibility names remain `pilot` for development and `paper` for evaluation.
+- Evaluation execution remains blocked until the development gate is applied to a complete, unrepaired eight-job campaign.
+
+## Frozen production benchmark and policy source
+
+The production catalog was frozen in repository commit `3c55e88`. It contains 28 Feynman and all 14 eligible Strogatz problems from PMLB commit `7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68`, with explicit 12-development/30-evaluation assignments and no Strogatz replacements.
+
+- Catalog SHA-256: `6b09497fae59eab4bba067b5e1e84e72221425fb4f9e69365b677cc500bac080`.
+- Selection-audit SHA-256: `0a2b5bc68daef27fc574d8fb40587e7230782ceec98218c5107001455b45791a`.
+- Selection-config SHA-256: `ebb78289ce84808a265c0f1af09328d7a66a982acea84fcb5e46d5628e9448e0`.
+- Source-audit SHA-256: `9a5f653fe00926b30ec3557874b2fa6825934f3adc8074d6a6359bf0c7f54383`.
+- Calibration status: all 15 predeclared gates passed.
+- Generic fallback solved rate: `28.57%`; maximum fixed-family solved rate: `64.29%`; family-discriminative rate: `90.48%`.
+- Calibration runtime: `5.85 s` total, `0.130 s` median, and `0.311 s` maximum; maximum split gap: `6.67` percentage points.
+
+The frozen policy source uses only the AI Feynman, SINDy, and SRBench primary publications. Its free-text and verified-policy arms share the same evidence fingerprint; policy structure is the manipulated difference. The earlier six-plus-six fixture package remains smoke-only plumbing evidence and is not substituted for this production catalog.
+
+No counted development or evaluation job has run against the production catalog. These preparation and calibration records establish benchmark readiness only; they provide no evidence of an EGAB effect.
 
 ## Canary evidence
 

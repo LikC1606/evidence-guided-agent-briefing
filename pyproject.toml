@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Evidence-to-policy briefing layer for autonomous research agents."
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = ["PyYAML>=6,<7"]
 license = { text = "Apache-2.0" }
 authors = [{ name = "EGAB Contributors" }]
 keywords = [
@@ -48,6 +49,13 @@ include-package-data = true
 [tool.setuptools.data-files]
 "configs" = ["configs/*.json"]
 "schemas" = ["schemas/*.json"]
+"benchmarks/external_symbolic_policy" = [
+  "benchmarks/external_symbolic_policy/*.json",
+]
+"benchmarks/external_symbolic_policy/policy_source" = [
+  "benchmarks/external_symbolic_policy/policy_source/*.json",
+  "benchmarks/external_symbolic_policy/policy_source/*.md",
+]
 "templates/external_symbolic_discovery" = [
   "templates/external_symbolic_discovery/*.md",
   "templates/external_symbolic_discovery/*.json",

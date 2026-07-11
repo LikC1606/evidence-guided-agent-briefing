@@ -52,8 +52,9 @@ The compatible execution home passed direct `gpt-5.4` preflights. Canary analysi
 | `canary25` | Valid submission; process timeout after `244.69 s` | Codex wrote `task_complete` at `33.54 s`, but its CLI did not exit. The strategy exactly matched the starter and was scored by the outer runner. |
 | `canary26` | `timeout_before_submission` after `124.65 s` | No model response followed initial token-count metadata. The completion-aware runner correctly did not promote this run. |
 | `canary28` | `complete` after `30.66 s` | With plugin sync disabled and completion-aware shutdown, the audited run used `gpt-5.4`, exactly matched the starter, and had zero violations. |
+| `canary29` | `complete` after `18.69 s` | The fixed AutoResearch smoke used one exact PowerShell call, matched the starter, produced 12 auditable access records, and had zero violations. |
 
-All canaries used `gpt-5.4`, `low` reasoning, Codex `0.130.0`, and the same fixed starter. The final execution-home config hash is `1a4bb26d6797d2c4f5632c45fd6b8805c8526c3a3f450c0147a809842918fa7b`. The differing pre-submission stop points remain an infrastructure reliability risk, not an EGAB outcome; counted smoke retains such failures without reruns.
+All canaries used `gpt-5.4`, `low` reasoning, Codex `0.130.0`, and the same fixed starter. The execution-home semantic contract is fixed to the `my_codex` Responses provider, request and stream retries of `2`, a `30 s` stream idle timeout, plugins disabled, and direct MCP tools. Each job records the raw config hash observed before launch. That raw hash is not a campaign identifier because Codex appends workspace-specific trusted-project entries after AutoResearch starts. The differing pre-submission stop points remain an infrastructure reliability risk, not an EGAB outcome; counted smoke retains such failures without reruns.
 
 Durable local evidence:
 
@@ -62,10 +63,21 @@ Durable local evidence:
 - `D:\My work\egab_runs\external_symbolic_policy_20260711\canary25`
 - `D:\My work\egab_runs\external_symbolic_policy_20260711\canary26`
 - `D:\My work\egab_runs\external_symbolic_policy_20260711\canary28`
+- `D:\My work\egab_runs\external_symbolic_policy_20260711\canary29`
 - `D:\My work\egab_runs\external_symbolic_policy_20260711\task_package\external_symbolic_task`
+
+## Invalid launch record
+
+The first attempted counted directory, `smoke_codex0130`, is invalid as a complete campaign and must not contribute any smoke or scientific result. Its frozen state file hash is `074240a3346e411c95642bf7b5d6d6071ba9a2a19af00db72ea2272337bb54f8`.
+
+- The configured DeepScientist home was too long for Windows skill synchronization. Three DeepScientist jobs failed during `deepscientist new`, before any model call.
+- The generic AutoResearch instructions conflicted with fixed-smoke semantics. One agent guessed nonexistent contract fields and another guessed the wrong manifest schema.
+- The campaign was stopped as soon as these shared harness defects were identified. It contains three DeepScientist infrastructure failures, one complete AutoResearch job, one incomplete AutoResearch job, one interrupted AutoResearch job, and six unlaunched jobs.
+- No cell from this directory is reused. The corrected campaign uses a new run root and reruns the full 12-cell matrix from a new code commit; this is a whole-campaign invalidation, not a cell-level retry.
+- The corrected DeepScientist home root is the short path `D:\My work\egab_runs\external_symbolic_policy_20260711\s1`, which passed an exact `deepscientist new` preflight.
 
 ## Decision
 
-The audited `canary28` passes the launch gate for the counted 12-cell smoke. Launch from a clean commit with the frozen task package and execution-home hash above. Apply the acceptance gate without cell-level reruns; any pre-submission timeout remains in the counted result.
+The audited `canary28` and `canary29` pass the DeepScientist and AutoResearch launch gates for a new counted 12-cell smoke. Launch from a clean commit with the frozen task package and semantic execution contract above. Apply the acceptance gate without cell-level reruns; any pre-submission timeout remains in the counted result.
 
 Do not start the scientific pilot or paper run until the smoke passes. Independently, do not call any fixture-only result paper evidence until the source-linked 42-problem catalog is frozen.

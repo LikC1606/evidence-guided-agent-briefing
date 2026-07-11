@@ -48,6 +48,10 @@ def test_autoresearch_smoke_uses_trivial_fixed_starter_strategy() -> None:
     assert "exactly one shell tool call" in prompt
     assert "already prevalidated" in prompt
     assert "Do not parse or revalidate JSON" in prompt
+    assert "Do not inspect or parse run_contract.json" in prompt
+    assert "Copy-Item -LiteralPath 'starter_strategy.json'" in prompt
+    assert "Set-Content -LiteralPath 'round_ledger.md'" in prompt
+    assert "Read run_contract.json and program.md first" not in prompt
 
 
 def test_autoresearch_uses_gpt54_execution_home(tmp_path: Path) -> None:

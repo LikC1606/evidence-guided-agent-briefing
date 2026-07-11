@@ -88,6 +88,19 @@ def render_prompt(workspace: Path, arm: str, round_index: int, mode: str = "pilo
         raise ValueError(f"unknown symbolic arm: {arm}")
     if not 1 <= round_index <= 4:
         raise ValueError(f"round out of range: {round_index}")
+    if mode == "smoke":
+        return "\n".join(
+            [
+                "Run one fixed AutoResearch infrastructure smoke.",
+                f"The counted arm is {arm}; the round is {round_index}.",
+                "The starter is already prevalidated: copy starter_strategy.json to strategy.json.",
+                "Do not inspect or parse run_contract.json, program.md, public data, or mounted evidence.",
+                "Do not parse or revalidate JSON.",
+                "Use exactly one shell tool call and execute this exact PowerShell command:",
+                "$ErrorActionPreference = 'Stop'; Copy-Item -LiteralPath 'starter_strategy.json' -Destination 'strategy.json' -Force; Set-Content -LiteralPath 'round_ledger.md' -Encoding ascii -Value '# Round Ledger`n`n- mode: infrastructure smoke`n- status: complete'",
+                "Return immediately after that call. Do not run family search or fit candidate formulas.",
+            ]
+        )
     if arm == "NO_BRIEF":
         arm_instruction = "The absent EGAB mount is intentional. Do not search for or reconstruct one."
     elif arm == "FREE_TEXT_BRIEF":
@@ -105,15 +118,6 @@ def render_prompt(workspace: Path, arm: str, round_index: int, mode: str = "pilo
             "Do not modify mounted policy, public data, run_contract.json, program.md, or frozen code.",
             "Validate the JSON shape locally, write the two allowed outputs, and stop after this one bounded round.",
         ]
-    if mode == "smoke":
-        lines.extend(
-            [
-                "This is an infrastructure smoke: copy starter_strategy.json to strategy.json and write the ledger.",
-                "The starter is already prevalidated and scoped to the smoke manifest. Do not parse or revalidate JSON.",
-                "Use exactly one shell tool call for the reads, copy, and minimal round_ledger.md write, then return immediately.",
-                "Do not run family search or fit candidate formulas.",
-            ]
-        )
     return "\n".join(lines)
 
 

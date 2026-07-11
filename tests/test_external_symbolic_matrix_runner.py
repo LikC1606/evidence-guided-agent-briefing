@@ -1,7 +1,10 @@
+import hashlib
 import json
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 import scripts.run_external_symbolic_matrix as matrix_module
 from scripts.run_external_symbolic_matrix import (
@@ -10,7 +13,10 @@ from scripts.run_external_symbolic_matrix import (
     MatrixExecutionConfig,
     MISSING_METRICS,
     TIMEOUT_BEFORE_SUBMISSION,
+    _initial_state,
+    _load_or_initialize_state,
     build_framework_round,
+    campaign_identity,
     main as matrix_main,
     execute_counted_job,
     planned_jobs,
@@ -29,13 +35,99 @@ CATALOG = Path(__file__).parent / "fixtures" / "external_symbolic_source_catalog
 POLICY_SOURCE = ROOT / "examples" / "minimal" / "task"
 
 
+def _write_identity_package(task_root: Path) -> dict[str, object]:
+    benchmark_identity = {
+        "catalog_sha256": "a" * 64,
+        "selection_audit_sha256": "b" * 64,
+        "source_commit": "c" * 40,
+    }
+    task_root.mkdir(parents=True)
+    (task_root / "benchmark_provenance.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.symbolic_benchmark_provenance.v1",
+                **benchmark_identity,
+            },
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    policy_manifest = task_root / "policy_source_manifest.json"
+    policy_manifest.write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.symbolic_policy_source_manifest.v1",
+                "artifacts": [{"path": "policy_ir.json", "sha256": "d" * 64}],
+            },
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return {
+        "benchmark_identity": benchmark_identity,
+        "policy_source_sha256": hashlib.sha256(policy_manifest.read_bytes()).hexdigest(),
+    }
+
+
 def test_pilot_has_exactly_eight_jobs() -> None:
     jobs = planned_jobs(mode="pilot")
     assert len(jobs) == 8
     assert {job.framework for job in jobs} == {"deepscientist", "autoresearch"}
-    assert {job.arm for job in jobs} == {"NO_BRIEF", "VERIFIED_POLICY_BRIEF"}
+    assert {job.arm for job in jobs} == {"FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
     assert {job.round_index for job in jobs} == {1, 2}
     assert len({job.job_id for job in jobs}) == 8
+
+
+def test_campaign_state_records_benchmark_and_policy_identity(tmp_path: Path) -> None:
+    expected = _write_identity_package(tmp_path / "task")
+
+    identity = campaign_identity(tmp_path / "task")
+    state = _initial_state(planned_jobs("pilot"), identity)
+
+    assert identity == expected
+    assert state["benchmark_identity"] == expected["benchmark_identity"]
+    assert state["policy_source_sha256"] == expected["policy_source_sha256"]
+    assert all(row["benchmark_identity"] == expected["benchmark_identity"] for row in state["jobs"])
+    assert all(row["policy_source_sha256"] == expected["policy_source_sha256"] for row in state["jobs"])
+
+
+def test_existing_campaign_state_rejects_changed_identity(tmp_path: Path) -> None:
+    jobs = planned_jobs("pilot")
+    state_path = tmp_path / "campaign_state.json"
+    identity = {
+        "benchmark_identity": {
+            "catalog_sha256": "a" * 64,
+            "selection_audit_sha256": "b" * 64,
+            "source_commit": "c" * 40,
+        },
+        "policy_source_sha256": "d" * 64,
+    }
+    state_path.write_text(json.dumps(_initial_state(jobs, identity)), encoding="utf-8")
+    changed = {**identity, "policy_source_sha256": "e" * 64}
+
+    with pytest.raises(ValueError, match="campaign identity"):
+        _load_or_initialize_state(jobs, state_path, changed)
+
+
+def test_existing_campaign_state_rejects_changed_job_identity(tmp_path: Path) -> None:
+    jobs = planned_jobs("pilot")
+    state_path = tmp_path / "campaign_state.json"
+    identity = {
+        "benchmark_identity": {
+            "catalog_sha256": "a" * 64,
+            "selection_audit_sha256": "b" * 64,
+            "source_commit": "c" * 40,
+        },
+        "policy_source_sha256": "d" * 64,
+    }
+    state = _initial_state(jobs, identity)
+    state["jobs"][0]["benchmark_identity"]["catalog_sha256"] = "0" * 64
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="job identity"):
+        _load_or_initialize_state(jobs, state_path, identity)
 
 
 def test_paper_has_exactly_seventy_two_jobs_in_dependency_safe_order() -> None:
@@ -274,7 +366,9 @@ def test_counted_job_scores_only_after_framework_submission(tmp_path: Path) -> N
     job = next(
         job
         for job in planned_jobs("pilot")
-        if job.framework == "autoresearch" and job.arm == "NO_BRIEF" and job.round_index == 1
+        if job.framework == "autoresearch"
+        and job.arm == "FREE_TEXT_BRIEF"
+        and job.round_index == 1
     )
 
     def fake_framework_runner(current_job, workspace):

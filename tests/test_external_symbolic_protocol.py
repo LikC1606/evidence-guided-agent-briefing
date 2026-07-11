@@ -71,11 +71,19 @@ def test_frozen_symbolic_experiment_config_has_source_safe_paper_contract() -> N
     }
     assert config["model_contract"]["execution"] == {
         "model": "gpt-5.4",
-        "reasoning_effort": "default",
+        "reasoning_effort": "medium",
     }
     assert config["matrices"]["smoke"]["cell_count"] == 12
     assert config["matrices"]["pilot"]["job_count"] == 8
+    assert config["matrices"]["pilot"]["semantic_split"] == "development"
+    assert config["matrices"]["pilot"]["cli_suite"] == "pilot"
+    assert config["matrices"]["pilot"]["arms"] == [
+        "FREE_TEXT_BRIEF",
+        "VERIFIED_POLICY_BRIEF",
+    ]
     assert config["matrices"]["paper"]["job_count"] == 72
+    assert config["matrices"]["paper"]["semantic_split"] == "evaluation"
+    assert config["matrices"]["paper"]["cli_suite"] == "paper"
     serialized = json.dumps(config)
     assert "D:\\\\" not in serialized
     assert "/workspace/" not in serialized

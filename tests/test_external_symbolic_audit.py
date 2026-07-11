@@ -154,6 +154,88 @@ def test_tampered_frozen_task_artifact_is_rejected(tmp_path: Path) -> None:
     assert "task artifact hash mismatch: program.md" in report["violations"]
 
 
+def test_catalog_hash_mismatch_with_campaign_state_is_rejected(tmp_path: Path) -> None:
+    run_root = tmp_path / "job"
+    workspace = run_root / "workspace"
+    expected_identity = {
+        "benchmark_identity": {
+            "catalog_sha256": "a" * 64,
+            "selection_audit_sha256": "b" * 64,
+            "source_commit": "c" * 40,
+        },
+        "policy_source_sha256": "d" * 64,
+    }
+    _write_json(
+        workspace / "run_contract.json",
+        {
+            "arm": "NO_BRIEF",
+            "execution_model": "gpt-5.4",
+            "arm_mount": {"mount_dir": "", "mount_files": [], "mount_sha256": {}},
+            **expected_identity,
+            "benchmark_identity": {
+                **expected_identity["benchmark_identity"],
+                "catalog_sha256": "0" * 64,
+            },
+        },
+    )
+    _write_json(
+        tmp_path / "campaign_state.json",
+        {"contract_version": "egab.external_symbolic_matrix_state.v1", **expected_identity},
+    )
+
+    report = audit_run(run_root)
+
+    assert "catalog hash differs from campaign state" in report["violations"]
+    assert report["campaign_identity"]["campaign_state"] == expected_identity
+
+
+def test_policy_hash_mismatch_with_task_package_is_rejected(tmp_path: Path) -> None:
+    run_root = tmp_path / "job"
+    workspace = run_root / "workspace"
+    task_root = tmp_path / "task"
+    benchmark_identity = {
+        "catalog_sha256": "a" * 64,
+        "selection_audit_sha256": "b" * 64,
+        "source_commit": "c" * 40,
+    }
+    _write_json(
+        task_root / "benchmark_provenance.json",
+        {
+            "contract_version": "egab.symbolic_benchmark_provenance.v1",
+            **benchmark_identity,
+        },
+    )
+    _write_json(
+        task_root / "policy_source_manifest.json",
+        {
+            "contract_version": "egab.symbolic_policy_source_manifest.v1",
+            "artifacts": [],
+        },
+    )
+    frozen_rows = ["path,sha256"]
+    for name in ["benchmark_provenance.json", "policy_source_manifest.json"]:
+        path = task_root / name
+        frozen_rows.append(f"{name},{hashlib.sha256(path.read_bytes()).hexdigest()}")
+    (task_root / "frozen_artifact_hashes.csv").write_text(
+        "\n".join(frozen_rows) + "\n", encoding="utf-8"
+    )
+    _write_json(
+        workspace / "run_contract.json",
+        {
+            "arm": "NO_BRIEF",
+            "execution_model": "gpt-5.4",
+            "arm_mount": {"mount_dir": "", "mount_files": [], "mount_sha256": {}},
+            "benchmark_identity": benchmark_identity,
+            "policy_source_sha256": "0" * 64,
+        },
+    )
+
+    report = audit_run(run_root, task_root=task_root)
+
+    assert "policy source hash differs from task package" in report["violations"]
+    assert report["campaign_identity"]["task_package"]["benchmark_identity"] == benchmark_identity
+
+
 def test_clean_complete_job_writes_json_and_markdown_audits(tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     _write_json(

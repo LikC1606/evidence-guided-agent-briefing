@@ -53,7 +53,7 @@ MODE_CONTRACTS = {
     },
     "pilot": {
         "frameworks": ["deepscientist", "autoresearch"],
-        "arms": ["NO_BRIEF", "VERIFIED_POLICY_BRIEF"],
+        "arms": ["FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"],
         "repetitions": 1,
         "rounds": 2,
     },
@@ -191,9 +191,48 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
-def _initial_state(jobs: list[SymbolicJob]) -> dict[str, Any]:
-    mode = jobs[0].mode if jobs else "unknown"
+def campaign_identity(task_root: Path) -> dict[str, Any]:
+    task_root = task_root.expanduser().resolve()
+    provenance_path = task_root / "benchmark_provenance.json"
+    policy_manifest_path = task_root / "policy_source_manifest.json"
+    if not provenance_path.is_file():
+        raise FileNotFoundError(f"benchmark provenance is missing: {provenance_path}")
+    if not policy_manifest_path.is_file():
+        raise FileNotFoundError(f"policy source manifest is missing: {policy_manifest_path}")
+    provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+    if not isinstance(provenance, dict):
+        raise ValueError("benchmark provenance must be an object")
+    benchmark_identity = {
+        name: provenance.get(name)
+        for name in ["catalog_sha256", "selection_audit_sha256", "source_commit"]
+    }
+    if not all(isinstance(value, str) and value for value in benchmark_identity.values()):
+        raise ValueError("benchmark provenance identity is incomplete")
     return {
+        "benchmark_identity": benchmark_identity,
+        "policy_source_sha256": _sha256_file(policy_manifest_path),
+    }
+
+
+def _identity_fields(identity: dict[str, Any] | None) -> dict[str, Any]:
+    if identity is None:
+        return {}
+    benchmark = identity.get("benchmark_identity")
+    policy_hash = identity.get("policy_source_sha256")
+    if not isinstance(benchmark, dict) or not isinstance(policy_hash, str):
+        raise ValueError("campaign identity is incomplete")
+    return {
+        "benchmark_identity": dict(benchmark),
+        "policy_source_sha256": policy_hash,
+    }
+
+
+def _initial_state(
+    jobs: list[SymbolicJob], identity: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    mode = jobs[0].mode if jobs else "unknown"
+    identity_fields = _identity_fields(identity)
+    state = {
         "contract_version": "egab.external_symbolic_matrix_state.v1",
         "mode": mode,
         "status": "planned",
@@ -203,20 +242,36 @@ def _initial_state(jobs: list[SymbolicJob]) -> dict[str, Any]:
                 "job_id": job.job_id,
                 "status": PLANNED,
                 "retry_count": 0,
+                **_identity_fields(identity),
             }
             for job in jobs
         ],
     }
+    state.update(identity_fields)
+    return state
 
 
-def _load_or_initialize_state(jobs: list[SymbolicJob], state_path: Path) -> dict[str, Any]:
+def _load_or_initialize_state(
+    jobs: list[SymbolicJob],
+    state_path: Path,
+    identity: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     expected_ids = [job.job_id for job in jobs]
     if state_path.is_file():
         state = json.loads(state_path.read_text(encoding="utf-8"))
         if [row.get("job_id") for row in state.get("jobs", [])] != expected_ids:
             raise ValueError("existing campaign state does not match planned jobs")
+        if identity is not None and any(
+            state.get(name) != value for name, value in _identity_fields(identity).items()
+        ):
+            raise ValueError("existing campaign state does not match campaign identity")
+        if identity is not None and any(
+            any(row.get(name) != value for name, value in _identity_fields(identity).items())
+            for row in state.get("jobs", [])
+        ):
+            raise ValueError("existing campaign state contains mismatched job identity")
         return state
-    state = _initial_state(jobs)
+    state = _initial_state(jobs, identity)
     _atomic_write_json(state_path, state)
     return state
 
@@ -225,8 +280,10 @@ def run_sequential(
     jobs: list[SymbolicJob],
     state_path: Path,
     execute: Callable[[SymbolicJob], dict[str, Any]],
+    *,
+    identity: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    state = _load_or_initialize_state(jobs, state_path)
+    state = _load_or_initialize_state(jobs, state_path, identity)
     rows_by_id = {row["job_id"]: row for row in state["jobs"]}
     for job in jobs:
         row = rows_by_id[job.job_id]
@@ -242,7 +299,17 @@ def run_sequential(
         terminal_status = str(result.get("status") or INFRASTRUCTURE_FAILURE)
         if terminal_status not in TERMINAL_STATUSES:
             terminal_status = INFRASTRUCTURE_FAILURE
-        protected = {"job_id", "mode", "framework", "arm", "repetition", "round_index", "sequence_index"}
+        protected = {
+            "job_id",
+            "mode",
+            "framework",
+            "arm",
+            "repetition",
+            "round_index",
+            "sequence_index",
+            "benchmark_identity",
+            "policy_source_sha256",
+        }
         row.update({key: value for key, value in result.items() if key not in protected})
         row["status"] = terminal_status
         row["retry_count"] = 0
@@ -324,9 +391,14 @@ def _copy_arm_mount(job: SymbolicJob, task_root: Path, workspace: Path) -> dict[
 
 
 def prepare_job_workspace(
-    job: SymbolicJob, task_root: Path, local_run_root: Path
+    job: SymbolicJob,
+    task_root: Path,
+    local_run_root: Path,
+    identity: dict[str, Any] | None = None,
 ) -> Path:
     task_root = task_root.expanduser().resolve()
+    if identity is None and (task_root / "benchmark_provenance.json").is_file():
+        identity = campaign_identity(task_root)
     local_run_root = local_run_root.expanduser().resolve()
     job_root = local_run_root / job.job_id
     workspace = job_root / "workspace"
@@ -378,6 +450,7 @@ def prepare_job_workspace(
         "previous_round_public_files": previous_files,
         "allowed_outputs": ["strategy.json", "round_ledger.md"],
         "execution_model": "gpt-5.4",
+        **_identity_fields(identity),
     }
     (workspace / "run_contract.json").write_text(
         json.dumps(run_contract, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -426,9 +499,10 @@ def execute_counted_job(
     task_root: Path,
     local_run_root: Path,
     framework_runner: Callable[[SymbolicJob, Path], dict[str, Any]],
+    identity: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run one counted cell while keeping hidden scoring outside the workspace."""
-    workspace = prepare_job_workspace(job, task_root, local_run_root)
+    workspace = prepare_job_workspace(job, task_root, local_run_root, identity)
     job_root = workspace.parent
     framework_result = framework_runner(job, workspace)
 
@@ -498,17 +572,21 @@ def write_dry_run(
     *,
     local_run_root: Path,
     remote_run_root: str,
+    identity: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    identity_fields = _identity_fields(identity)
     payload = {
         "contract_version": "egab.external_symbolic_dry_run.v1",
         "mode": jobs[0].mode if jobs else "unknown",
         "job_count": len(jobs),
+        **identity_fields,
         "jobs": [
             {
                 **asdict(job),
                 "job_id": job.job_id,
                 "expected_artifacts": _job_artifacts(job, local_run_root),
                 "remote_workspace": str(PurePosixPath(remote_run_root) / job.job_id),
+                **_identity_fields(identity),
             }
             for job in jobs
         ],
@@ -543,11 +621,18 @@ def main(argv: list[str] | None = None) -> int:
         else local_run_root / "planned_jobs.json"
     )
     jobs = planned_jobs(args.mode)
+    task_root = args.task_root.expanduser().resolve() if args.task_root else None
+    identity = None
+    if task_root is not None and (
+        (task_root / "benchmark_provenance.json").is_file() or args.mode != "smoke"
+    ):
+        identity = campaign_identity(task_root)
     payload = write_dry_run(
         jobs,
         output_path,
         local_run_root=local_run_root,
         remote_run_root=args.remote_run_root,
+        identity=identity,
     )
     if args.dry_run:
         print(
@@ -584,7 +669,7 @@ def main(argv: list[str] | None = None) -> int:
         autoresearch_root=args.autoresearch_root.expanduser().resolve(),
         timeout_seconds=args.timeout_seconds,
     )
-    task_root = args.task_root.expanduser().resolve()
+    assert task_root is not None
     state_path = (
         args.state.expanduser().resolve()
         if args.state
@@ -599,9 +684,10 @@ def main(argv: list[str] | None = None) -> int:
             lambda current_job, workspace: run_framework_round(
                 current_job, workspace, config
             ),
+            identity,
         )
 
-    state = run_sequential(jobs, state_path, execute)
+    state = run_sequential(jobs, state_path, execute, identity=identity)
     counts = Counter(str(row["status"]) for row in state["jobs"])
     print(
         json.dumps(

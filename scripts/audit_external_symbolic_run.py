@@ -222,6 +222,130 @@ def _audit_task_hashes(task_root: Path | None, violations: list[str]) -> dict[st
     return {"checked": True, "path": str(hash_path), "file_count": len(rows)}
 
 
+def _declared_campaign_identity(payload: dict[str, Any]) -> dict[str, Any] | None:
+    benchmark = payload.get("benchmark_identity")
+    policy_hash = payload.get("policy_source_sha256")
+    if not isinstance(benchmark, dict) or not isinstance(policy_hash, str):
+        return None
+    return {
+        "benchmark_identity": {
+            name: benchmark.get(name)
+            for name in ["catalog_sha256", "selection_audit_sha256", "source_commit"]
+        },
+        "policy_source_sha256": policy_hash,
+    }
+
+
+def _task_package_identity(
+    task_root: Path | None, violations: list[str]
+) -> dict[str, Any] | None:
+    if task_root is None:
+        return None
+    task_root = task_root.expanduser().resolve()
+    provenance_path = task_root / "benchmark_provenance.json"
+    policy_manifest_path = task_root / "policy_source_manifest.json"
+    if not provenance_path.is_file() and not policy_manifest_path.is_file():
+        return None
+    if not provenance_path.is_file() or not policy_manifest_path.is_file():
+        violations.append("task package campaign identity artifacts are incomplete")
+        return None
+    try:
+        provenance = _load_json(provenance_path)
+    except (OSError, json.JSONDecodeError):
+        violations.append("task package benchmark provenance is invalid")
+        return None
+    if not isinstance(provenance, dict):
+        violations.append("task package benchmark provenance is invalid")
+        return None
+    benchmark = {
+        name: provenance.get(name)
+        for name in ["catalog_sha256", "selection_audit_sha256", "source_commit"]
+    }
+    if not all(isinstance(value, str) and value for value in benchmark.values()):
+        violations.append("task package benchmark identity is incomplete")
+        return None
+    return {
+        "benchmark_identity": benchmark,
+        "policy_source_sha256": _sha256(policy_manifest_path),
+    }
+
+
+def _compare_campaign_identity(
+    actual: dict[str, Any] | None,
+    expected: dict[str, Any],
+    expected_name: str,
+    violations: list[str],
+    *,
+    actual_name: str = "run contract",
+) -> None:
+    if actual is None:
+        violations.append(f"{actual_name} campaign identity missing for {expected_name}")
+        return
+    labels = {
+        "catalog_sha256": "catalog hash",
+        "selection_audit_sha256": "selection audit hash",
+        "source_commit": "source commit",
+    }
+    actual_benchmark = actual["benchmark_identity"]
+    expected_benchmark = expected["benchmark_identity"]
+    prefix = "" if actual_name == "run contract" else f"{actual_name} "
+    for name, label in labels.items():
+        if actual_benchmark.get(name) != expected_benchmark.get(name):
+            violations.append(f"{prefix}{label} differs from {expected_name}")
+    if actual.get("policy_source_sha256") != expected.get("policy_source_sha256"):
+        violations.append(f"{prefix}policy source hash differs from {expected_name}")
+
+
+def _audit_campaign_identity(
+    run_root: Path,
+    task_root: Path | None,
+    contract: dict[str, Any],
+    violations: list[str],
+) -> dict[str, Any]:
+    contract_identity = _declared_campaign_identity(contract)
+    campaign_state_identity = None
+    state_path = run_root.parent / "campaign_state.json"
+    if state_path.is_file():
+        try:
+            state = _load_json(state_path)
+            campaign_state_identity = (
+                _declared_campaign_identity(state) if isinstance(state, dict) else None
+            )
+        except (OSError, json.JSONDecodeError):
+            violations.append("campaign state is invalid")
+        if campaign_state_identity is None:
+            violations.append("campaign state identity is missing")
+        else:
+            _compare_campaign_identity(
+                contract_identity,
+                campaign_state_identity,
+                "campaign state",
+                violations,
+            )
+
+    package_identity = _task_package_identity(task_root, violations)
+    if package_identity is not None:
+        _compare_campaign_identity(
+            contract_identity,
+            package_identity,
+            "task package",
+            violations,
+        )
+        if campaign_state_identity is not None:
+            _compare_campaign_identity(
+                campaign_state_identity,
+                package_identity,
+                "task package",
+                violations,
+                actual_name="campaign state",
+            )
+    return {
+        "run_contract": contract_identity,
+        "campaign_state": campaign_state_identity,
+        "task_package": package_identity,
+    }
+
+
 def _iter_records(payload: Any) -> Iterable[dict[str, Any]]:
     if isinstance(payload, dict):
         yield payload
@@ -513,6 +637,7 @@ def audit_run(
     framework = contract.get("framework") if isinstance(contract.get("framework"), str) else None
     _audit_arm(arm, contract, workspace, violations)
     task_hashes = _audit_task_hashes(task_root, violations)
+    identity_summary = _audit_campaign_identity(run_root, task_root, contract, violations)
     access_records_checked = _audit_access_records(workspace, arm, violations)
     try:
         framework_payload, framework_path = _framework_report(workspace, framework)
@@ -537,6 +662,7 @@ def audit_run(
         "framework": framework,
         "expected_model": expected_model,
         "task_hashes": task_hashes,
+        "campaign_identity": identity_summary,
         "access_records_checked": access_records_checked,
         "execution": execution,
         "strategy": strategy,

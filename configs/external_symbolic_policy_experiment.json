@@ -33,7 +33,7 @@
     },
     "execution": {
       "model": "gpt-5.4",
-      "reasoning_effort": "default"
+      "reasoning_effort": "medium"
     },
     "fallback_model_allowed": false
   },
@@ -59,10 +59,12 @@
       "cell_count": 12
     },
     "pilot": {
+      "cli_suite": "pilot",
+      "semantic_split": "development",
       "problem_count": 12,
       "framework_count": 2,
       "arms": [
-        "NO_BRIEF",
+        "FREE_TEXT_BRIEF",
         "VERIFIED_POLICY_BRIEF"
       ],
       "repetitions": 1,
@@ -70,6 +72,8 @@
       "job_count": 8
     },
     "paper": {
+      "cli_suite": "paper",
+      "semantic_split": "evaluation",
       "problem_count": 30,
       "framework_count": 2,
       "arms": 3,

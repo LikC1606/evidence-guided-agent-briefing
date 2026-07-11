@@ -108,6 +108,36 @@ def test_deepscientist_v2_message_requires_shared_decision_trace(tmp_path: Path)
     assert "private metrics" in message
 
 
+def test_deepscientist_v3_message_requires_public_action_fingerprints(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path)
+    job.workspace.mkdir(parents=True)
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "decision_unit_ids": ["unit-001"],
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v2"
+                },
+                "action_binding_contract": {
+                    "contract_version": "egab.action_binding.v1",
+                    "helper": ["python", "symbolic_action_binding.py"],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    command, _ = build_command(job)
+    message = command[command.index("--message") + 1]
+
+    assert "action_binding_contract" in message
+    assert "symbolic_action_binding.py" in message
+    assert "selected_action_id" in message
+    assert "Do not invent or manually edit action fingerprints" in message
+
+
 def test_smoke_message_uses_trivial_fixed_starter_strategy(tmp_path: Path) -> None:
     job = replace(make_job(tmp_path), mode="smoke")
 

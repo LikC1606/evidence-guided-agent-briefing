@@ -29,7 +29,8 @@ Do not read sibling-arm directories, prior result summaries, private directories
 
 - Write `strategy.json` conforming to `egab.symbolic_strategy.v1` with exactly one row per public formula ID.
 - Write `round_ledger.md` containing the chosen route families, any public-feedback pivot, and validation checks.
-- When `run_contract.json` declares `egab.decision_trace.v1`, write `decision_trace.json` for every declared decision unit. Use verified policy IDs only for `VERIFIED_POLICY_BRIEF`; use local prose-derived IDs for `FREE_TEXT_BRIEF`.
+- When `run_contract.json` declares `egab.decision_trace.v1` or `egab.decision_trace.v2`, write `decision_trace.json` for every declared decision unit. Use verified policy IDs only for `VERIFIED_POLICY_BRIEF`; use local prose-derived IDs for `FREE_TEXT_BRIEF`.
+- For `egab.decision_trace.v2`, run the public helper command from `action_binding_contract` after finalizing `strategy.json`. Copy each returned ID into `selected_action_id` for the matching decision unit. Do not invent or manually edit action fingerprints, and do not expect the runner to repair the trace.
 - Keep decision traces limited to public observations. Do not include hidden labels, private metrics, or evaluator information.
 - Write no other task artifact.
 - Stop immediately after all required files are complete.

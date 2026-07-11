@@ -65,6 +65,101 @@ def test_autoresearch_v2_prompt_requires_shared_decision_trace(tmp_path: Path) -
     assert "three allowed outputs" in prompt
 
 
+def test_autoresearch_v3_prompt_requires_public_action_fingerprints(
+    tmp_path: Path,
+) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "decision_unit_ids": ["unit-001"],
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v2"
+                },
+                "action_binding_contract": {
+                    "contract_version": "egab.action_binding.v1",
+                    "helper": ["python", "symbolic_action_binding.py"],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    prompt = render_prompt(workspace, "FREE_TEXT_BRIEF", 1)
+
+    assert "action_binding_contract" in prompt
+    assert "symbolic_action_binding.py" in prompt
+    assert "selected_action_id" in prompt
+    assert "Do not invent or manually edit action fingerprints" in prompt
+
+
+def test_autoresearch_v3_preflight_reports_action_mismatch_without_blocking(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path)
+    job.workspace.mkdir(parents=True)
+    public = job.workspace / "public"
+    public.mkdir()
+    (public / "manifest.json").write_text(
+        json.dumps({"problems": [{"formula_id": "p000"}]}), encoding="utf-8"
+    )
+    contract = {
+        "arm": job.arm,
+        "round": job.round_index,
+        "public_manifest": "public/manifest.json",
+        "decision_unit_ids": ["p000"],
+        "decision_trace_contract": {
+            "contract_version": "egab.decision_trace.v2"
+        },
+        "action_binding_contract": {
+            "contract_version": "egab.action_binding.v1",
+            "adapter_id": "external_symbolic.strategy-row.v1",
+            "source_artifact": "strategy.json",
+        },
+    }
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps(contract), encoding="utf-8"
+    )
+    (job.workspace / "strategy.json").write_text(
+        json.dumps(fallback_strategy(["p000"], 1)), encoding="utf-8"
+    )
+    (job.workspace / "round_ledger.md").write_text("complete\n", encoding="utf-8")
+    (job.workspace / "decision_trace.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.decision_trace.v2",
+                "arm": job.arm,
+                "round": 1,
+                "decisions": [
+                    {
+                        "unit_id": "p000",
+                        "incumbent_route_id": None,
+                        "candidate_route_ids": ["local-route"],
+                        "guard_checks": [],
+                        "selected_route_id": "local-route",
+                        "selected_action_id": "sha256:" + "0" * 64,
+                        "action": "select",
+                        "action_observation": "Selected from public data.",
+                        "evidence_ids": [],
+                        "exception": None,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = validate_round_outputs(job, return_code=0, stdout="{}", stderr="")
+
+    assert report["status"] == "ok"
+    assert report["action_binding_status"] == "mismatch"
+    assert any(
+        row["code"] == "submitted_action_mismatch"
+        for row in report["trace_errors"]
+    )
+
+
 def test_autoresearch_smoke_uses_trivial_fixed_starter_strategy() -> None:
     prompt = render_prompt(Path("workspace"), "NO_BRIEF", 1, mode="smoke")
 

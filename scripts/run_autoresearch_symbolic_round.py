@@ -15,6 +15,7 @@ from typing import Any
 
 from scripts.check_model_contract import inspect_model_home, scan_log_for_model_violation
 from scripts.decision_protocol import audit_decision_trace
+from scripts.symbolic_action_binding import extract_action_bindings
 from scripts.symbolic_strategy_contract import validate_strategy
 from scripts.symbolic_runtime_metadata import extract_token_usage
 
@@ -84,18 +85,24 @@ def inspect_autoresearch_checkout(root: Path) -> dict[str, str]:
     return {"status": "ok", "remote": remote, "commit_sha": commit_sha}
 
 
-def _decision_trace_required(workspace: Path) -> bool:
+def _protocol_contract(workspace: Path) -> dict[str, Any]:
     path = workspace / "run_contract.json"
     if not path.is_file():
-        return False
+        return {}
     try:
         contract = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
-        return False
+        return {}
+    return contract if isinstance(contract, dict) else {}
+
+
+def _decision_trace_required(workspace: Path) -> bool:
+    contract = _protocol_contract(workspace)
     trace_contract = contract.get("decision_trace_contract") if isinstance(contract, dict) else None
     return (
         isinstance(trace_contract, dict)
-        and trace_contract.get("contract_version") == "egab.decision_trace.v1"
+        and trace_contract.get("contract_version")
+        in {"egab.decision_trace.v1", "egab.decision_trace.v2"}
     )
 
 
@@ -107,6 +114,24 @@ def _trace_instruction() -> str:
         "explicit exception. VERIFIED_POLICY_BRIEF must use policy_ir.json route/rule/evidence "
         "IDs. FREE_TEXT_BRIEF uses local rule IDs derived from its prose. Do not include hidden "
         "labels, private metrics, or evaluator information."
+    )
+
+
+def _action_binding_instruction(workspace: Path) -> str:
+    binding = _protocol_contract(workspace).get("action_binding_contract")
+    if not (
+        isinstance(binding, dict)
+        and binding.get("contract_version") == "egab.action_binding.v1"
+    ):
+        return ""
+    helper = binding.get("helper")
+    helper_text = " ".join(str(part) for part in helper) if isinstance(helper, list) else ""
+    return (
+        "After finalizing strategy.json, run the public helper command from "
+        f"action_binding_contract ({helper_text}). Copy each returned action ID into "
+        "selected_action_id for the matching decision unit. Do not invent or manually "
+        "edit action fingerprints. The helper uses only strategy.json and the public "
+        "manifest. Write decision_trace.json yourself; the runner will not repair it."
     )
 
 
@@ -150,6 +175,7 @@ def render_prompt(workspace: Path, arm: str, round_index: int, mode: str = "pilo
             arm_instruction,
             "Edit only strategy.json and write round_ledger.md. Include exactly one strategy row per public formula ID.",
             *([_trace_instruction()] if trace_required else []),
+            *([_action_binding_instruction(workspace)] if _action_binding_instruction(workspace) else []),
             "Do not read private/answer_key.json, any private directory, sibling-arm files, old result summaries, or hidden metrics.",
             "Do not run the hidden scorer, executor, or public-feedback builder; the outer orchestrator owns them.",
             "Do not modify mounted policy, public data, run_contract.json, program.md, or frozen code.",
@@ -234,6 +260,7 @@ def validate_round_outputs(
         errors.append("missing_public_manifest_contract")
 
     strategy_errors: list[str] = []
+    strategy: object | None = None
     strategy_path = workspace / "strategy.json"
     if not strategy_path.is_file():
         strategy_errors.append("missing strategy.json")
@@ -247,12 +274,14 @@ def validate_round_outputs(
         errors.append("missing_round_ledger")
     trace_report: dict[str, Any] = {
         "decision_trace_status": "not_required",
+        "action_binding_status": "not_required",
         "violations": [],
     }
     trace_contract = contract.get("decision_trace_contract") if contract else None
     if (
         isinstance(trace_contract, dict)
-        and trace_contract.get("contract_version") == "egab.decision_trace.v1"
+        and trace_contract.get("contract_version")
+        in {"egab.decision_trace.v1", "egab.decision_trace.v2"}
     ):
         trace_path = workspace / "decision_trace.json"
         try:
@@ -267,12 +296,22 @@ def validate_round_outputs(
                 policy = loaded_policy if isinstance(loaded_policy, dict) else None
             except json.JSONDecodeError:
                 policy = None
+        trace_version = str(trace_contract["contract_version"])
+        expected_bindings = None
+        if (
+            trace_version == "egab.decision_trace.v2"
+            and isinstance(strategy, dict)
+            and not strategy_errors
+        ):
+            expected_bindings = extract_action_bindings(strategy, formula_ids)
         trace_report = audit_decision_trace(
             trace,
             decision_unit_ids=list(contract.get("decision_unit_ids", [])),
             expected_arm=job.arm,
             expected_round=job.round_index,
             policy_ir=policy,
+            expected_trace_version=trace_version,
+            expected_action_bindings=expected_bindings,
         )
     status = "ok" if not errors and not model_violations and not strategy_errors else "failed"
     return {
@@ -285,6 +324,7 @@ def validate_round_outputs(
         "strategy_errors": strategy_errors,
         "trace_errors": trace_report["violations"],
         "decision_trace_status": trace_report["decision_trace_status"],
+        "action_binding_status": trace_report["action_binding_status"],
         "strategy_path": str(strategy_path),
         "round_ledger_path": str(workspace / "round_ledger.md"),
         "decision_trace_path": str(workspace / "decision_trace.json"),

@@ -1,5 +1,6 @@
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -15,6 +16,16 @@ from scripts.run_autoresearch_symbolic_round import (
     validate_round_outputs,
 )
 from scripts.symbolic_strategy_contract import fallback_strategy
+from scripts.symbolic_action_binding import extract_action_bindings
+from tests.test_decision_protocol import minimal_policy_v3
+
+
+ROUTE_INSTRUCTIONS = [
+    "Draft decision_trace.json with selected_route_id and any evidence-linked exception.",
+    "Run the public helper command from route_action_contract after finalizing strategy.json.",
+    "Resolve an incompatible action by changing the route or strategy before final submission.",
+    "Do not invent tags, repair the trace after the framework exits, or use private feedback.",
+]
 
 
 def make_job(tmp_path: Path) -> AutoResearchRound:
@@ -25,6 +36,95 @@ def make_job(tmp_path: Path) -> AutoResearchRound:
         workspace=tmp_path / "workspace",
         arm="NO_BRIEF",
         round_index=1,
+    )
+
+
+def write_v4_workspace(job: AutoResearchRound, *, family: str) -> None:
+    job.workspace.mkdir(parents=True)
+    (job.workspace / "public").mkdir()
+    (job.workspace / "egab_mount").mkdir()
+    formula_ids = ["p000"]
+    strategy = fallback_strategy(formula_ids, job.round_index)
+    strategy["formula_strategies"][0]["family"] = family
+    policy = minimal_policy_v3()
+    policy["route_clusters"][1]["action_constraints"] = {
+        "contract_version": "egab.route_action_constraints.v1",
+        "adapter_id": "external_symbolic.strategy-tags.v1",
+        "require_any": ["family:polynomial", "family:rational"],
+        "require_all": ["terms:small"],
+        "forbid": [],
+        "exception_required_for_any": ["family:rational"],
+    }
+    contract = {
+        "arm": job.arm,
+        "round": job.round_index,
+        "public_manifest": "public/manifest.json",
+        "decision_unit_ids": formula_ids,
+        "decision_trace_contract": {
+            "contract_version": "egab.decision_trace.v2"
+        },
+        "action_binding_contract": {
+            "contract_version": "egab.action_binding.v1",
+            "helper": ["python", "symbolic_action_binding.py"],
+        },
+        "route_action_contract": {
+            "contract_version": "egab.route_action_constraints.v1",
+            "adapter_id": "external_symbolic.strategy-tags.v1",
+            "source_artifact": "strategy.json",
+            "policy_artifact": "egab_mount/policy_ir.json",
+            "helper": [
+                "python",
+                "symbolic_route_action.py",
+                "--strategy",
+                "strategy.json",
+            ],
+        },
+    }
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps(contract), encoding="utf-8"
+    )
+    (job.workspace / "public" / "manifest.json").write_text(
+        json.dumps({"problems": [{"formula_id": "p000"}]}), encoding="utf-8"
+    )
+    (job.workspace / "egab_mount" / "policy_ir.json").write_text(
+        json.dumps(policy), encoding="utf-8"
+    )
+    (job.workspace / "strategy.json").write_text(
+        json.dumps(strategy), encoding="utf-8"
+    )
+    (job.workspace / "round_ledger.md").write_text("complete\n", encoding="utf-8")
+    (job.workspace / "decision_trace.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.decision_trace.v2",
+                "arm": job.arm,
+                "round": job.round_index,
+                "decisions": [
+                    {
+                        "unit_id": "p000",
+                        "incumbent_route_id": None,
+                        "candidate_route_ids": ["route-b"],
+                        "guard_checks": [
+                            {
+                                "rule_id": "guard-001",
+                                "candidate_route_id": "route-b",
+                                "outcome": "pass",
+                                "observation": "The public prerequisite is present.",
+                            }
+                        ],
+                        "selected_route_id": "route-b",
+                        "selected_action_id": extract_action_bindings(
+                            strategy, formula_ids
+                        )["p000"],
+                        "action": "select",
+                        "action_observation": "Selected from public evidence.",
+                        "evidence_ids": ["E001"],
+                        "exception": None,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
     )
 
 
@@ -92,6 +192,41 @@ def test_autoresearch_v3_prompt_requires_public_action_fingerprints(
     assert "symbolic_action_binding.py" in prompt
     assert "selected_action_id" in prompt
     assert "Do not invent or manually edit action fingerprints" in prompt
+
+
+def test_autoresearch_v4_prompt_requires_route_action_preflight(
+    tmp_path: Path,
+) -> None:
+    job = replace(make_job(tmp_path), arm="VERIFIED_POLICY_BRIEF")
+    write_v4_workspace(job, family="polynomial")
+
+    prompt = render_prompt(job.workspace, job.arm, job.round_index)
+
+    for instruction in ROUTE_INSTRUCTIONS:
+        assert instruction in prompt
+    assert "symbolic_route_action.py --strategy strategy.json" in prompt
+
+
+@pytest.mark.parametrize(
+    ("family", "expected_status"),
+    [("polynomial", "compatible"), ("rational", "exception_required")],
+)
+def test_autoresearch_v4_preflight_reports_route_action_status(
+    tmp_path: Path, family: str, expected_status: str
+) -> None:
+    job = replace(make_job(tmp_path), arm="VERIFIED_POLICY_BRIEF")
+    write_v4_workspace(job, family=family)
+
+    report = validate_round_outputs(job, return_code=0, stdout="{}", stderr="")
+
+    assert report["status"] == "ok"
+    assert report["route_action_status"] == expected_status
+    if expected_status == "exception_required":
+        assert any(
+            row["code"] == "route_action_exception_required"
+            for row in report["route_action_errors"]
+        )
+    assert not (job.workspace.parent / "private_results" / "metrics.json").exists()
 
 
 def test_autoresearch_v3_preflight_reports_action_mismatch_without_blocking(

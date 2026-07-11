@@ -16,6 +16,7 @@ from typing import Any
 from scripts.check_model_contract import inspect_model_home, scan_log_for_model_violation
 from scripts.decision_protocol import audit_decision_trace
 from scripts.symbolic_action_binding import extract_action_bindings
+from scripts.symbolic_route_action import describe_actions
 from scripts.symbolic_strategy_contract import validate_strategy
 from scripts.symbolic_runtime_metadata import extract_token_usage
 
@@ -135,6 +136,21 @@ def _action_binding_instruction(workspace: Path) -> str:
     )
 
 
+def _route_action_instruction(workspace: Path) -> str:
+    route_action = _protocol_contract(workspace).get("route_action_contract")
+    if not isinstance(route_action, dict):
+        return ""
+    helper = route_action.get("helper")
+    helper_text = " ".join(str(part) for part in helper) if isinstance(helper, list) else ""
+    return (
+        "Draft decision_trace.json with selected_route_id and any evidence-linked exception. "
+        "Run the public helper command from route_action_contract after finalizing strategy.json. "
+        f"Public helper command: {helper_text}. "
+        "Resolve an incompatible action by changing the route or strategy before final submission. "
+        "Do not invent tags, repair the trace after the framework exits, or use private feedback."
+    )
+
+
 def render_prompt(workspace: Path, arm: str, round_index: int, mode: str = "pilot") -> str:
     if arm not in ALLOWED_ARMS:
         raise ValueError(f"unknown symbolic arm: {arm}")
@@ -176,6 +192,7 @@ def render_prompt(workspace: Path, arm: str, round_index: int, mode: str = "pilo
             "Edit only strategy.json and write round_ledger.md. Include exactly one strategy row per public formula ID.",
             *([_trace_instruction()] if trace_required else []),
             *([_action_binding_instruction(workspace)] if _action_binding_instruction(workspace) else []),
+            *([_route_action_instruction(workspace)] if _route_action_instruction(workspace) else []),
             "Do not read private/answer_key.json, any private directory, sibling-arm files, old result summaries, or hidden metrics.",
             "Do not run the hidden scorer, executor, or public-feedback builder; the outer orchestrator owns them.",
             "Do not modify mounted policy, public data, run_contract.json, program.md, or frozen code.",
@@ -275,6 +292,8 @@ def validate_round_outputs(
     trace_report: dict[str, Any] = {
         "decision_trace_status": "not_required",
         "action_binding_status": "not_required",
+        "route_action_status": "not_required",
+        "route_action_violations": [],
         "violations": [],
     }
     trace_contract = contract.get("decision_trace_contract") if contract else None
@@ -304,6 +323,15 @@ def validate_round_outputs(
             and not strategy_errors
         ):
             expected_bindings = extract_action_bindings(strategy, formula_ids)
+        route_action_contract = contract.get("route_action_contract")
+        expected_action_tags = None
+        if (
+            isinstance(route_action_contract, dict)
+            and job.arm == "VERIFIED_POLICY_BRIEF"
+            and isinstance(strategy, dict)
+            and not strategy_errors
+        ):
+            expected_action_tags = describe_actions(strategy, formula_ids)
         trace_report = audit_decision_trace(
             trace,
             decision_unit_ids=list(contract.get("decision_unit_ids", [])),
@@ -312,6 +340,7 @@ def validate_round_outputs(
             policy_ir=policy,
             expected_trace_version=trace_version,
             expected_action_bindings=expected_bindings,
+            expected_action_tags=expected_action_tags,
         )
     status = "ok" if not errors and not model_violations and not strategy_errors else "failed"
     return {
@@ -325,6 +354,8 @@ def validate_round_outputs(
         "trace_errors": trace_report["violations"],
         "decision_trace_status": trace_report["decision_trace_status"],
         "action_binding_status": trace_report["action_binding_status"],
+        "route_action_status": trace_report["route_action_status"],
+        "route_action_errors": trace_report["route_action_violations"],
         "strategy_path": str(strategy_path),
         "round_ledger_path": str(workspace / "round_ledger.md"),
         "decision_trace_path": str(workspace / "decision_trace.json"),

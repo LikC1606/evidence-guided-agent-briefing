@@ -207,6 +207,30 @@ def test_selection_rejects_symbolic_duplicates() -> None:
         select_catalog(calibration, load_selection_config(SELECTION_CONFIG))
 
 
+def test_selection_uses_ranked_reserves_to_pass_fixed_family_ceiling() -> None:
+    candidates = [calibrated_candidate(index) for index in range(47)]
+    for row in candidates:
+        separable = next(result for result in row["family_results"] if result["family"] == "separable")
+        separable["solved"] = row["source"]["family"] == "strogatz" or int(row["source"]["dataset_name"].split("_")[-1]) < 30
+    calibration = {
+        "contract_version": "egab.external_symbolic_calibration.v1",
+        "source_commit": SOURCE_COMMIT,
+        "candidates": candidates,
+        "excluded": [],
+    }
+
+    catalog = select_catalog(calibration, load_selection_config(SELECTION_CONFIG))
+
+    selected_ids = {row["source"]["dataset_name"] for row in catalog["problems"]}
+    selected_rows = [row for row in candidates if row["source"]["dataset_name"] in selected_ids]
+    separable_solved = sum(
+        next(result for result in row["family_results"] if result["family"] == "separable")["solved"]
+        for row in selected_rows
+    )
+    assert separable_solved / 42 <= 0.70
+    assert any(f"dataset_{index:03d}" in selected_ids for index in range(42, 47))
+
+
 def test_selection_config_freezes_paper_gates() -> None:
     config = load_selection_config(SELECTION_CONFIG)
 

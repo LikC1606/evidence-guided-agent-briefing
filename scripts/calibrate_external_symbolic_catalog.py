@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import itertools
 import json
 import math
 import statistics
@@ -363,6 +364,82 @@ def _balanced_pick(pool: list[dict[str, Any]], count: int, seed: int, initial: l
     return selected
 
 
+def _composition_objective(rows: list[dict[str, Any]], config: dict[str, Any], seed: int) -> tuple[Any, ...]:
+    count = len(rows)
+    gate = config["calibration"]
+    runtime_gate = config["runtime_seconds"]
+    family_counts = {
+        family: sum(
+            next(result for result in row["family_results"] if result["family"] == family)["solved"]
+            for row in rows
+        )
+        for family in FAMILY_ORDER
+    }
+    generic_rate = sum(row["generic_fallback"]["solved"] for row in rows) / count
+    fixed_rate = max(family_counts.values()) / count
+    discrimination_rate = sum(not row["plausible_wrong_family"]["solved"] for row in rows) / count
+    oracle_counts = Counter(row["oracle"]["family"] for row in rows)
+    represented = sum(
+        amount >= int(gate["minimum_problems_per_oracle_family"])
+        for amount in oracle_counts.values()
+    )
+    runtimes = [float(row["calibration_runtime_seconds"]) for row in rows]
+    violations = [
+        max(int(gate["minimum_oracle_families"]) - represented, 0) / int(gate["minimum_oracle_families"]),
+        max(float(gate["generic_fallback_solved_rate_min"]) - generic_rate, 0.0),
+        max(generic_rate - float(gate["generic_fallback_solved_rate_max"]), 0.0),
+        max(fixed_rate - float(gate["single_fixed_family_solved_rate_max"]), 0.0),
+        max(float(gate["family_discriminative_rate_min"]) - discrimination_rate, 0.0),
+        max(sum(runtimes) - float(runtime_gate["all_42_max"]), 0.0) / float(runtime_gate["all_42_max"]),
+        max(statistics.median(runtimes) - float(runtime_gate["problem_median_max"]), 0.0) / float(runtime_gate["problem_median_max"]),
+        max(max(runtimes) - float(runtime_gate["problem_max"]), 0.0) / float(runtime_gate["problem_max"]),
+    ]
+    stable_identity = hashlib.sha256(
+        ":".join(sorted(_stable_key(row, seed) for row in rows)).encode("utf-8")
+    ).hexdigest()
+    return (
+        sum(value > 0 for value in violations),
+        sum(violations),
+        fixed_rate,
+        sum(runtimes),
+        max(oracle_counts.values()),
+        stable_identity,
+    )
+
+
+def _select_composition(
+    fixed_rows: list[dict[str, Any]],
+    pool: list[dict[str, Any]],
+    total_count: int,
+    config: dict[str, Any],
+    seed: int,
+) -> list[dict[str, Any]]:
+    needed = total_count - len(fixed_rows)
+    if needed < 0 or len(pool) < needed:
+        return list(fixed_rows)
+    selected = _balanced_pick(pool, total_count, seed, initial=fixed_rows)
+    fixed_ids = {row["problem_id"] for row in fixed_rows}
+    reserves = [row for row in pool if row["problem_id"] not in {item["problem_id"] for item in selected}]
+    while reserves:
+        current_objective = _composition_objective(selected, config, seed)
+        best_objective = current_objective
+        best_swap: tuple[int, int] | None = None
+        for selected_index, reserve_index in itertools.product(range(len(selected)), range(len(reserves))):
+            if selected[selected_index]["problem_id"] in fixed_ids:
+                continue
+            candidate = list(selected)
+            candidate[selected_index] = reserves[reserve_index]
+            candidate_objective = _composition_objective(candidate, config, seed)
+            if candidate_objective < best_objective:
+                best_objective = candidate_objective
+                best_swap = selected_index, reserve_index
+        if best_swap is None:
+            break
+        selected_index, reserve_index = best_swap
+        selected[selected_index], reserves[reserve_index] = reserves[reserve_index], selected[selected_index]
+    return selected
+
+
 def _largest_remainder_targets(values: list[Any], count: int) -> dict[Any, int]:
     totals = Counter(values)
     total = len(values)
@@ -401,7 +478,36 @@ def _assign_splits(rows: list[dict[str, Any]], development_count: int, seed: int
         remaining.remove(chosen)
         for name, getter in dimensions.items():
             current[name][getter(chosen)] += 1
-    return development, remaining
+
+    def objective(dev: list[dict[str, Any]], evaluation: list[dict[str, Any]]) -> tuple[Any, ...]:
+        gaps = [
+            _balance_gap(dev, evaluation, getter)
+            for getter in dimensions.values()
+        ]
+        identity = tuple(sorted(_stable_key(row, seed + 2) for row in dev))
+        return max(gaps, default=0.0), sum(gaps), identity
+
+    evaluation = remaining
+    while True:
+        current_objective = objective(development, evaluation)
+        best_objective = current_objective
+        best_swap: tuple[int, int] | None = None
+        for dev_index, eval_index in itertools.product(range(len(development)), range(len(evaluation))):
+            candidate_development = list(development)
+            candidate_evaluation = list(evaluation)
+            candidate_development[dev_index], candidate_evaluation[eval_index] = (
+                candidate_evaluation[eval_index],
+                candidate_development[dev_index],
+            )
+            candidate_objective = objective(candidate_development, candidate_evaluation)
+            if candidate_objective < best_objective:
+                best_objective = candidate_objective
+                best_swap = dev_index, eval_index
+        if best_swap is None:
+            break
+        dev_index, eval_index = best_swap
+        development[dev_index], evaluation[eval_index] = evaluation[eval_index], development[dev_index]
+    return development, evaluation
 
 
 def _balance_gap(development: list[dict[str, Any]], evaluation: list[dict[str, Any]], getter: Any) -> float:
@@ -562,11 +668,12 @@ def select_catalog(calibration: dict[str, Any], config: dict[str, Any]) -> dict[
     strogatz = [row for row in eligible if row["source"]["family"] == "strogatz"]
     feynman = [row for row in eligible if row["source"]["family"] == "feynman"]
     selected_strogatz = _balanced_pick(strogatz, min(strogatz_target, len(strogatz)), int(config["seed"]))
-    selected = _balanced_pick(
+    selected = _select_composition(
+        selected_strogatz,
         feynman,
         total_target,
+        config,
         int(config["seed"]),
-        initial=selected_strogatz,
     )
     if len(selected) != total_target:
         raise ValueError(f"insufficient unique eligible candidates: have {len(selected)}, need {total_target}")

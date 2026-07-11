@@ -7,6 +7,7 @@ import ast
 import csv
 import json
 import math
+from functools import lru_cache
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -134,10 +135,15 @@ def parse_safe_expression(expression: str, variables: list[str]) -> sympy.Expr:
     return result
 
 
-def evaluate_expression(expression: str, variables: list[str], inputs: np.ndarray) -> np.ndarray:
-    parsed = parse_safe_expression(expression, variables)
+@lru_cache(maxsize=4096)
+def _compiled_expression(expression: str, variables: tuple[str, ...]) -> Any:
+    parsed = parse_safe_expression(expression, list(variables))
     symbols = [sympy.Symbol(name, real=True) for name in variables]
-    evaluator = sympy.lambdify(symbols, parsed, modules="numpy")
+    return sympy.lambdify(symbols, parsed, modules="numpy")
+
+
+def evaluate_expression(expression: str, variables: list[str], inputs: np.ndarray) -> np.ndarray:
+    evaluator = _compiled_expression(expression, tuple(variables))
     with np.errstate(all="ignore"):
         values = np.asarray(evaluator(*[inputs[:, index] for index in range(len(variables))]), dtype=float)
     if values.ndim == 0:
@@ -166,9 +172,10 @@ def load_public_frame(path: Path, variables: list[str], require_labels: bool) ->
 
 
 def normalized_mse(labels: np.ndarray, predictions: np.ndarray) -> float:
-    mse = float(np.mean((labels - predictions) ** 2))
-    variance = float(np.mean((labels - float(np.mean(labels))) ** 2))
-    scale = variance if variance > 1e-15 else max(float(np.mean(labels**2)), 1.0)
+    with np.errstate(all="ignore"):
+        mse = float(np.mean((labels - predictions) ** 2))
+        variance = float(np.mean((labels - float(np.mean(labels))) ** 2))
+        scale = variance if variance > 1e-15 else max(float(np.mean(labels**2)), 1.0)
     value = mse / scale
     return value if math.isfinite(value) else 1_000_000.0
 
@@ -277,6 +284,8 @@ def _fit_family(
                 best_expression, best_nmse = expression, score
             if best_nmse <= 1e-14:
                 return best_expression, best_nmse
+        if family == "rational":
+            return best_expression, best_nmse
     for _ in range(max_terms):
         options: list[tuple[float, str, Feature, np.ndarray]] = []
         for feature in remaining:

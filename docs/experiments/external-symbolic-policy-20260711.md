@@ -202,3 +202,25 @@ The durable decision is `no_go / stop_evaluation_campaign`. No `pilot_c1` cell m
 The approved v2 treatment adds a compact evidence-grounded decision protocol and the same `egab.decision_trace.v1` reporting contract to every counted arm. It adds no supervisor, critic, retry, prompt repair, hidden predicate engine, or task-specific core route logic. Trace compliance is audited independently from endpoint scoring and is an additional promotion gate, not evidence of endpoint improvement.
 
 The v1 policy source and `pilot_c1` remain immutable. V2 uses a new policy source, package identity, schema hashes, and future run root. No v2 counted development campaign has been launched, and the untouched 30-problem evaluation split remains unlaunched and uninspected for v2 treatment decisions.
+
+## Decision protocol v2 implementation gate
+
+The implementation gate was run on Windows with Python 3.12. Task-11 compiler and policy-source regressions passed `14/14`. The Task-12 focused suites passed `205` tests and had three previously registered failures caused only by missing `bash`. The full suite passed `478` tests and retained exactly the 13 baseline Windows/POSIX failures: three hard-coded `venv/bin` paths, two missing-`make` tests, and eight missing-`bash` tests. No new failure was introduced.
+
+Repository checks passed for `159` documentation files and `133` required repository paths. The wheel contained `303` files, all `36` required suffixes, and no missing suffix. The immutable v1 policy IR SHA-256 remained `58f7feae58f9a20f94e051db6abea6cbfd2b39c7488db77784bc149a23a2d6af`.
+
+The no-launch v2 package is at `D:\My work\egab_runs\external_symbolic_policy_20260711\task_package_v3\external_symbolic_task`. `verify_task_root` returned `ok`; all `243` frozen hash rows exactly covered the `243` files preceding the hash manifest, and every recorded file hash matched. The package retained exactly `12` development and `30` evaluation definitions.
+
+- Frozen artifact manifest SHA-256: `59ebf7144d6684834a53e7a00bdd937d14ab4ccd3efecd0c670453bba6e7fdc7`.
+- Benchmark provenance SHA-256: `10924e3ea046e28f4d41a41008b07d99e1b532df39027ed15ac9f3d0ce5c8cef`.
+- Catalog SHA-256: `6b09497fae59eab4bba067b5e1e84e72221425fb4f9e69365b677cc500bac080`.
+- Selection-audit SHA-256: `0a2b5bc68daef27fc574d8fb40587e7230782ceec98218c5107001455b45791a`.
+- Policy-source manifest SHA-256: `451985f8f0f4debff09b63a26359f646abfb6df748f517dea237a2ec3d65c69d`.
+- V2 policy IR SHA-256: `8c0789949839bb754a12ce8b7a6774146bbc1ea02333d2546520ea47c87a6f7d`.
+- Policy-IR schema SHA-256: `09c32d550a7efa34212bc4c95c1e548f0212c196a35c1814fb34baaf675e7868`.
+- Decision-trace schema SHA-256: `dd5baa7f8d109a0681fcf46b038e8dcf936ad56f36e53867bb6b0de022d3bfc0`.
+- Evidence fingerprint: `d0c935569141d540b5653453f2580d23cc4ef0df51fad854fde4ec50d51bb98d`.
+
+The dry run at `D:\My work\egab_runs\external_symbolic_policy_20260711\dry_run_v2.json` has SHA-256 `7a405461c25f7959dcaa87368430da0e9c2414a402d5573aeed5b942870d86e0`. It contains exactly eight pilot jobs: both frameworks, both counted arms, and two rounds. Every job carries the same benchmark, policy, and schema identities as the package. The dry-run command did not use `--execute`; it created no campaign root, campaign state, job workspace, model process, or framework session.
+
+The immutable `pilot_c1` tree remained at `1,492` files with aggregate path-and-content SHA-256 `8d561fda186113abc5e8389ac82014adfa132a11b9f2eef505789eeaed9bc05c` before and after package generation. `campaign_status: not_launched`. A counted v2 development campaign still requires a separate explicit frozen decision; evaluation remains untouched.

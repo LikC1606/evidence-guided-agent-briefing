@@ -286,6 +286,62 @@ def test_v2_schema_identity_is_compared_across_contract_and_package(tmp_path: Pa
     assert not any("schema hash differs" in item for item in report["violations"])
 
 
+def test_v3_binding_identity_is_compared_across_contract_and_package(tmp_path: Path) -> None:
+    run_root = tmp_path / "job"
+    workspace = run_root / "workspace"
+    task_root = tmp_path / "task"
+    benchmark_identity = {
+        "catalog_sha256": "a" * 64,
+        "selection_audit_sha256": "b" * 64,
+        "source_commit": "c" * 40,
+    }
+    _write_json(
+        task_root / "benchmark_provenance.json",
+        {"contract_version": "egab.symbolic_benchmark_provenance.v1", **benchmark_identity},
+    )
+    binding_fields = {
+        "decision_trace_contract_version": "egab.decision_trace.v2",
+        "action_binding_contract_version": "egab.action_binding.v1",
+        "action_binding_adapter_id": "external_symbolic.strategy-row.v1",
+        "action_binding_source_artifact": "strategy.json",
+    }
+    _write_json(
+        task_root / "policy_source_manifest.json",
+        {
+            "contract_version": "egab.symbolic_policy_source_manifest.v3",
+            "policy_contract_version": "egab.policy_ir.v2",
+            "policy_ir_schema_sha256": "e" * 64,
+            "decision_trace_schema_sha256": "f" * 64,
+            **binding_fields,
+            "artifacts": [],
+        },
+    )
+    policy_hash = hashlib.sha256(
+        (task_root / "policy_source_manifest.json").read_bytes()
+    ).hexdigest()
+    _write_json(
+        workspace / "run_contract.json",
+        {
+            "arm": "NO_BRIEF",
+            "execution_model": "gpt-5.4",
+            "arm_mount": {"mount_dir": "", "mount_files": [], "mount_sha256": {}},
+            "benchmark_identity": benchmark_identity,
+            "policy_source_sha256": policy_hash,
+            "policy_contract_version": "egab.policy_ir.v2",
+            "policy_ir_schema_sha256": "e" * 64,
+            "decision_trace_schema_sha256": "f" * 64,
+            **binding_fields,
+            "action_binding_adapter_id": "changed.adapter.v1",
+        },
+    )
+
+    report = audit_run(run_root, task_root=task_root)
+
+    package = report["campaign_identity"]["task_package"]
+    assert package["action_binding_adapter_id"] == "external_symbolic.strategy-row.v1"
+    assert "action binding adapter differs from task package" in report["violations"]
+
+
 def _write_clean_scored_job(root: Path, *, trace: object = "not_required") -> None:
     workspace = root / "workspace"
     trace_fields = (

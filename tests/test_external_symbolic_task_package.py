@@ -177,3 +177,47 @@ def test_prepare_task_freezes_v2_contract_hashes_without_changing_v1_path(
     assert manifest["policy_contract_version"] == "egab.policy_ir.v2"
     assert manifest["policy_ir_schema_sha256"] == sha256(policy_schema)
     assert manifest["decision_trace_schema_sha256"] == sha256(trace_schema)
+
+
+def test_prepare_task_freezes_opt_in_v3_action_binding_contract(tmp_path: Path) -> None:
+    policy_source = write_valid_v2_bundle(tmp_path / "policy_v2")
+    (policy_source / "reviewed_memo_v2.md").write_text(
+        "# Reviewed Memo v2\n\n- E001: reviewed source.\n", encoding="utf-8"
+    )
+
+    result = prepare_task(
+        CATALOG,
+        tmp_path / "output",
+        policy_source=policy_source,
+        seed=20260711,
+        pilot_count=3,
+        paper_count=6,
+        action_binding=True,
+    )
+
+    task_root = Path(result["task_root"])
+    trace_schema = (
+        task_root / "frozen" / "schemas" / "decision_trace.v2.schema.json"
+    )
+    manifest = json.loads(
+        (task_root / "policy_source_manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["contract_version"] == "egab.symbolic_policy_source_manifest.v3"
+    assert manifest["decision_trace_contract_version"] == "egab.decision_trace.v2"
+    assert manifest["action_binding_contract_version"] == "egab.action_binding.v1"
+    assert manifest["action_binding_adapter_id"] == "external_symbolic.strategy-row.v1"
+    assert manifest["action_binding_source_artifact"] == "strategy.json"
+    assert manifest["decision_trace_schema_sha256"] == sha256(trace_schema)
+    assert {
+        "action_binding.py",
+        "symbolic_action_binding.py",
+    }.issubset(
+        {path.name for path in (task_root / "frozen" / "scripts").glob("*.py")}
+    )
+    frozen_rows = list(
+        csv.DictReader((task_root / "frozen_artifact_hashes.csv").open(encoding="utf-8"))
+    )
+    frozen_paths = {row["path"] for row in frozen_rows}
+    assert "frozen/scripts/action_binding.py" in frozen_paths
+    assert "frozen/scripts/symbolic_action_binding.py" in frozen_paths
+    assert "frozen/schemas/decision_trace.v2.schema.json" in frozen_paths

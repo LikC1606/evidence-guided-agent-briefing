@@ -22,6 +22,7 @@ from scripts.external_symbolic_executor import execute_strategy
 from scripts.external_symbolic_scorer import score_submission
 from scripts.run_autoresearch_symbolic_round import AutoResearchRound, run_autoresearch_round
 from scripts.run_deepscientist_symbolic_round import DeepScientistRound, run_deepscientist_round
+from scripts.symbolic_action_binding import extract_action_bindings
 from scripts.symbolic_strategy_contract import fallback_strategy, validate_strategy
 
 
@@ -215,7 +216,11 @@ def campaign_identity(task_root: Path) -> dict[str, Any]:
         "benchmark_identity": benchmark_identity,
         "policy_source_sha256": _sha256_file(policy_manifest_path),
     }
-    if manifest.get("contract_version") == "egab.symbolic_policy_source_manifest.v2":
+    manifest_version = manifest.get("contract_version")
+    if manifest_version in {
+        "egab.symbolic_policy_source_manifest.v2",
+        "egab.symbolic_policy_source_manifest.v3",
+    }:
         v2_fields = {
             name: manifest.get(name)
             for name in [
@@ -229,6 +234,23 @@ def campaign_identity(task_root: Path) -> dict[str, Any]:
         ):
             raise ValueError("v2 policy source identity is incomplete")
         identity.update(v2_fields)
+    if manifest_version == "egab.symbolic_policy_source_manifest.v3":
+        v3_fields = {
+            name: manifest.get(name)
+            for name in [
+                "decision_trace_contract_version",
+                "action_binding_contract_version",
+                "action_binding_adapter_id",
+                "action_binding_source_artifact",
+            ]
+        }
+        if (
+            v3_fields["decision_trace_contract_version"] != "egab.decision_trace.v2"
+            or v3_fields["action_binding_contract_version"] != "egab.action_binding.v1"
+            or not all(isinstance(value, str) and value for value in v3_fields.values())
+        ):
+            raise ValueError("v3 action binding identity is incomplete")
+        identity.update(v3_fields)
     return identity
 
 
@@ -258,6 +280,25 @@ def _identity_fields(identity: dict[str, Any] | None) -> dict[str, Any]:
         ):
             raise ValueError("v2 campaign identity is incomplete")
         fields.update(schema_fields)
+    binding_version = identity.get("action_binding_contract_version")
+    if binding_version is not None:
+        binding_fields = {
+            name: identity.get(name)
+            for name in [
+                "decision_trace_contract_version",
+                "action_binding_contract_version",
+                "action_binding_adapter_id",
+                "action_binding_source_artifact",
+            ]
+        }
+        if (
+            binding_fields["decision_trace_contract_version"]
+            != "egab.decision_trace.v2"
+            or binding_version != "egab.action_binding.v1"
+            or not all(isinstance(value, str) and value for value in binding_fields.values())
+        ):
+            raise ValueError("v3 campaign identity is incomplete")
+        fields.update(binding_fields)
     return fields
 
 
@@ -346,6 +387,10 @@ def run_sequential(
             "policy_contract_version",
             "policy_ir_schema_sha256",
             "decision_trace_schema_sha256",
+            "decision_trace_contract_version",
+            "action_binding_contract_version",
+            "action_binding_adapter_id",
+            "action_binding_source_artifact",
         }
         row.update({key: value for key, value in result.items() if key not in protected})
         row["status"] = terminal_status
@@ -428,22 +473,50 @@ def _copy_arm_mount(job: SymbolicJob, task_root: Path, workspace: Path) -> dict[
     }
 
 
-def _uses_decision_trace(task_root: Path) -> bool:
+def _decision_protocol_contract(task_root: Path) -> dict[str, Any] | None:
     manifest_path = task_root / "policy_source_manifest.json"
     if not manifest_path.is_file():
-        return False
+        return None
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    return (
-        isinstance(manifest, dict)
-        and manifest.get("policy_contract_version") == "egab.policy_ir.v2"
-    )
+    if not isinstance(manifest, dict) or manifest.get("policy_contract_version") != "egab.policy_ir.v2":
+        return None
+    if manifest.get("contract_version") == "egab.symbolic_policy_source_manifest.v3":
+        return {
+            "trace_version": "egab.decision_trace.v2",
+            "schema_source": "decision_trace.v2.schema.json",
+            "action_binding": {
+                "contract_version": "egab.action_binding.v1",
+                "adapter_id": "external_symbolic.strategy-row.v1",
+                "source_artifact": "strategy.json",
+                "fingerprint_algorithm": "sha256",
+                "unit_id_field": "formula_id",
+                "helper": [
+                    "python",
+                    "symbolic_action_binding.py",
+                    "--strategy",
+                    "strategy.json",
+                    "--public-manifest",
+                    "public/manifest.json",
+                ],
+            },
+        }
+    return {
+        "trace_version": "egab.decision_trace.v1",
+        "schema_source": "decision_trace.schema.json",
+        "action_binding": None,
+    }
 
 
 def _starter_decision_trace(
-    arm: str, round_index: int, decision_unit_ids: list[str]
+    arm: str,
+    round_index: int,
+    decision_unit_ids: list[str],
+    *,
+    trace_version: str,
+    action_bindings: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     return {
-        "contract_version": "egab.decision_trace.v1",
+        "contract_version": trace_version,
         "arm": arm,
         "round": round_index,
         "decisions": [
@@ -453,6 +526,11 @@ def _starter_decision_trace(
                 "candidate_route_ids": [],
                 "guard_checks": [],
                 "selected_route_id": None,
+                **(
+                    {"selected_action_id": action_bindings[unit_id]}
+                    if action_bindings is not None
+                    else {}
+                ),
                 "action": "abstain",
                 "action_observation": "infrastructure smoke fixture",
                 "evidence_ids": [],
@@ -483,26 +561,47 @@ def prepare_job_workspace(
         (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
     )
     decision_unit_ids = [str(row["formula_id"]) for row in public_manifest["problems"]]
-    uses_trace = _uses_decision_trace(task_root)
+    protocol_contract = _decision_protocol_contract(task_root)
+    uses_trace = protocol_contract is not None
     if uses_trace:
+        assert protocol_contract is not None
         shutil.copy2(
-            task_root / "frozen" / "schemas" / "decision_trace.schema.json",
+            task_root
+            / "frozen"
+            / "schemas"
+            / str(protocol_contract["schema_source"]),
             workspace / "decision_trace.schema.json",
         )
+        if protocol_contract["action_binding"] is not None:
+            for name in ["action_binding.py", "symbolic_action_binding.py", "symbolic_strategy_contract.py"]:
+                shutil.copy2(task_root / "frozen" / "scripts" / name, workspace / name)
     for name in ["program.md", "task_context.json"]:
         shutil.copy2(task_root / name, workspace / name)
     starter_name = "starter_strategy_paper.json" if job.mode == "paper" else "starter_strategy.json"
     shutil.copy2(task_root / starter_name, workspace / "starter_strategy.json")
     if job.mode == "smoke":
         formula_ids = decision_unit_ids
+        starter_strategy = fallback_strategy(formula_ids, job.round_index)
         _atomic_write_json(
             workspace / "starter_strategy.json",
-            fallback_strategy(formula_ids, job.round_index),
+            starter_strategy,
         )
         if uses_trace:
+            assert protocol_contract is not None
+            action_bindings = (
+                extract_action_bindings(starter_strategy, formula_ids)
+                if protocol_contract["action_binding"] is not None
+                else None
+            )
             _atomic_write_json(
                 workspace / "starter_decision_trace.json",
-                _starter_decision_trace(job.arm, job.round_index, decision_unit_ids),
+                _starter_decision_trace(
+                    job.arm,
+                    job.round_index,
+                    decision_unit_ids,
+                    trace_version=str(protocol_contract["trace_version"]),
+                    action_bindings=action_bindings,
+                ),
             )
     mount = _copy_arm_mount(job, task_root, workspace)
 
@@ -524,10 +623,15 @@ def prepare_job_workspace(
         {
             "decision_unit_ids": decision_unit_ids,
             "decision_trace_contract": {
-                "contract_version": "egab.decision_trace.v1",
+                "contract_version": str(protocol_contract["trace_version"]),
                 "schema": "decision_trace.schema.json",
                 "output": "decision_trace.json",
             },
+            **(
+                {"action_binding_contract": protocol_contract["action_binding"]}
+                if protocol_contract["action_binding"] is not None
+                else {}
+            ),
         }
         if uses_trace
         else {}

@@ -250,6 +250,24 @@ def _declared_campaign_identity(payload: dict[str, Any]) -> dict[str, Any] | Non
         ):
             return None
         identity.update(v2_fields)
+    binding_version = payload.get("action_binding_contract_version")
+    if binding_version is not None:
+        v3_fields = {
+            name: payload.get(name)
+            for name in [
+                "decision_trace_contract_version",
+                "action_binding_contract_version",
+                "action_binding_adapter_id",
+                "action_binding_source_artifact",
+            ]
+        }
+        if (
+            v3_fields["decision_trace_contract_version"] != "egab.decision_trace.v2"
+            or binding_version != "egab.action_binding.v1"
+            or not all(isinstance(value, str) and value for value in v3_fields.values())
+        ):
+            return None
+        identity.update(v3_fields)
     return identity
 
 
@@ -286,11 +304,15 @@ def _task_package_identity(
         "benchmark_identity": benchmark,
         "policy_source_sha256": _sha256(policy_manifest_path),
     }
-    if (
-        isinstance(policy_manifest, dict)
-        and policy_manifest.get("contract_version")
-        == "egab.symbolic_policy_source_manifest.v2"
-    ):
+    manifest_version = (
+        policy_manifest.get("contract_version")
+        if isinstance(policy_manifest, dict)
+        else None
+    )
+    if manifest_version in {
+        "egab.symbolic_policy_source_manifest.v2",
+        "egab.symbolic_policy_source_manifest.v3",
+    }:
         v2_fields = {
             name: policy_manifest.get(name)
             for name in [
@@ -305,6 +327,24 @@ def _task_package_identity(
             violations.append("task package v2 policy identity is incomplete")
             return None
         identity.update(v2_fields)
+    if manifest_version == "egab.symbolic_policy_source_manifest.v3":
+        v3_fields = {
+            name: policy_manifest.get(name)
+            for name in [
+                "decision_trace_contract_version",
+                "action_binding_contract_version",
+                "action_binding_adapter_id",
+                "action_binding_source_artifact",
+            ]
+        }
+        if (
+            v3_fields["decision_trace_contract_version"] != "egab.decision_trace.v2"
+            or v3_fields["action_binding_contract_version"] != "egab.action_binding.v1"
+            or not all(isinstance(value, str) and value for value in v3_fields.values())
+        ):
+            violations.append("task package v3 action binding identity is incomplete")
+            return None
+        identity.update(v3_fields)
     return identity
 
 
@@ -339,6 +379,16 @@ def _compare_campaign_identity(
     }
     if expected.get("policy_contract_version") is not None:
         for name, label in schema_labels.items():
+            if actual.get(name) != expected.get(name):
+                violations.append(f"{prefix}{label} differs from {expected_name}")
+    binding_labels = {
+        "decision_trace_contract_version": "decision trace contract version",
+        "action_binding_contract_version": "action binding contract version",
+        "action_binding_adapter_id": "action binding adapter",
+        "action_binding_source_artifact": "action binding source artifact",
+    }
+    if expected.get("action_binding_contract_version") is not None:
+        for name, label in binding_labels.items():
             if actual.get(name) != expected.get(name):
                 violations.append(f"{prefix}{label} differs from {expected_name}")
 

@@ -51,6 +51,22 @@ def _prepare_v2_task(tmp_path: Path) -> Path:
     return Path(package["task_root"])
 
 
+def _prepare_v3_task(tmp_path: Path) -> Path:
+    policy_source = write_valid_v2_bundle(tmp_path / "policy_v3")
+    (policy_source / "reviewed_memo_v2.md").write_text(
+        "# Reviewed Memo v2\n\n- E001: reviewed source.\n", encoding="utf-8"
+    )
+    package = prepare_task(
+        CATALOG,
+        tmp_path / "package_v3",
+        policy_source=policy_source,
+        pilot_count=3,
+        paper_count=6,
+        action_binding=True,
+    )
+    return Path(package["task_root"])
+
+
 def _write_identity_package(task_root: Path) -> dict[str, object]:
     benchmark_identity = {
         "catalog_sha256": "a" * 64,
@@ -109,6 +125,28 @@ def _write_v2_identity_package(task_root: Path) -> dict[str, object]:
     }
 
 
+def _write_v3_identity_package(task_root: Path) -> dict[str, object]:
+    expected = _write_v2_identity_package(task_root)
+    policy_manifest = task_root / "policy_source_manifest.json"
+    manifest = json.loads(policy_manifest.read_text(encoding="utf-8"))
+    binding_fields = {
+        "decision_trace_contract_version": "egab.decision_trace.v2",
+        "action_binding_contract_version": "egab.action_binding.v1",
+        "action_binding_adapter_id": "external_symbolic.strategy-row.v1",
+        "action_binding_source_artifact": "strategy.json",
+    }
+    manifest.update(
+        contract_version="egab.symbolic_policy_source_manifest.v3",
+        **binding_fields,
+    )
+    policy_manifest.write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
+    return {
+        **expected,
+        "policy_source_sha256": hashlib.sha256(policy_manifest.read_bytes()).hexdigest(),
+        **binding_fields,
+    }
+
+
 def test_pilot_has_exactly_eight_jobs() -> None:
     jobs = planned_jobs(mode="pilot")
     assert len(jobs) == 8
@@ -149,6 +187,22 @@ def test_campaign_state_records_and_locks_v2_schema_identity(tmp_path: Path) -> 
     state_path = tmp_path / "state.json"
     state_path.write_text(json.dumps(state), encoding="utf-8")
     changed = {**identity, "decision_trace_schema_sha256": "0" * 64}
+    with pytest.raises(ValueError, match="campaign identity"):
+        _load_or_initialize_state(jobs, state_path, changed)
+
+
+def test_campaign_state_records_and_locks_v3_binding_identity(tmp_path: Path) -> None:
+    expected = _write_v3_identity_package(tmp_path / "task")
+    jobs = planned_jobs("pilot")
+
+    identity = campaign_identity(tmp_path / "task")
+    state = _initial_state(jobs, identity)
+
+    assert identity == expected
+    assert state["action_binding_adapter_id"] == "external_symbolic.strategy-row.v1"
+    state_path = tmp_path / "state.json"
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    changed = {**identity, "action_binding_adapter_id": "changed.adapter.v1"}
     with pytest.raises(ValueError, match="campaign identity"):
         _load_or_initialize_state(jobs, state_path, changed)
 
@@ -355,6 +409,50 @@ def test_v2_run_contract_is_shared_by_every_counted_arm(tmp_path: Path) -> None:
         assert [row["unit_id"] for row in starter_trace["decisions"]] == contract[
             "decision_unit_ids"
         ]
+
+
+def test_v3_run_contract_binds_actions_for_every_arm(tmp_path: Path) -> None:
+    task_root = _prepare_v3_task(tmp_path)
+
+    jobs_by_arm = {}
+    for job in planned_jobs("smoke"):
+        jobs_by_arm.setdefault(job.arm, job)
+
+    for arm, job in jobs_by_arm.items():
+        workspace = prepare_job_workspace(
+            job,
+            task_root,
+            tmp_path / f"v3-runs-{arm.lower()}",
+        )
+        contract = json.loads((workspace / "run_contract.json").read_text(encoding="utf-8"))
+        assert contract["decision_trace_contract"]["contract_version"] == (
+            "egab.decision_trace.v2"
+        )
+        assert contract["action_binding_contract"] == {
+            "contract_version": "egab.action_binding.v1",
+            "adapter_id": "external_symbolic.strategy-row.v1",
+            "source_artifact": "strategy.json",
+            "fingerprint_algorithm": "sha256",
+            "unit_id_field": "formula_id",
+            "helper": [
+                "python",
+                "symbolic_action_binding.py",
+                "--strategy",
+                "strategy.json",
+                "--public-manifest",
+                "public/manifest.json",
+            ],
+        }
+        assert (workspace / "action_binding.py").is_file()
+        assert (workspace / "symbolic_action_binding.py").is_file()
+        starter = json.loads(
+            (workspace / "starter_decision_trace.json").read_text(encoding="utf-8")
+        )
+        assert starter["contract_version"] == "egab.decision_trace.v2"
+        assert all(
+            row["selected_action_id"].startswith("sha256:")
+            for row in starter["decisions"]
+        )
 
 
 def test_v2_missing_trace_does_not_block_scoring_or_create_synthetic_trace(

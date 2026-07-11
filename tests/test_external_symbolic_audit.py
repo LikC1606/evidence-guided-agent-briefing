@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import scripts.audit_external_symbolic_run as audit_module
 from scripts.audit_external_symbolic_run import audit_run
 
 
@@ -285,8 +286,20 @@ def test_v2_schema_identity_is_compared_across_contract_and_package(tmp_path: Pa
     assert not any("schema hash differs" in item for item in report["violations"])
 
 
-def test_clean_complete_job_writes_json_and_markdown_audits(tmp_path: Path) -> None:
-    workspace = tmp_path / "workspace"
+def _write_clean_scored_job(root: Path, *, trace: object = "not_required") -> None:
+    workspace = root / "workspace"
+    trace_fields = (
+        {
+            "decision_unit_ids": ["p000"],
+            "decision_trace_contract": {
+                "contract_version": "egab.decision_trace.v1",
+                "schema": "decision_trace.schema.json",
+                "output": "decision_trace.json",
+            },
+        }
+        if trace != "not_required"
+        else {}
+    )
     _write_json(
         workspace / "run_contract.json",
         {
@@ -296,10 +309,11 @@ def test_clean_complete_job_writes_json_and_markdown_audits(tmp_path: Path) -> N
             "round": 1,
             "execution_model": "gpt-5.4",
             "arm_mount": {"mount_dir": "", "mount_files": [], "mount_sha256": {}},
+            **trace_fields,
         },
     )
     _write_json(
-        tmp_path / "private_results" / "metrics.json",
+        root / "private_results" / "metrics.json",
         {
             "contract_version": "egab.symbolic_metrics.v1",
             "formula_count": 1,
@@ -339,6 +353,44 @@ def test_clean_complete_job_writes_json_and_markdown_audits(tmp_path: Path) -> N
             "model_home": {"status": "ok", "config_sha256": "b" * 64},
         },
     )
+    if isinstance(trace, dict):
+        _write_json(root / "frozen" / "decision_trace.json", trace)
+    elif trace == "invalid_json":
+        path = root / "frozen" / "decision_trace.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{invalid\n", encoding="utf-8")
+
+
+def _trace_with_outcome(outcome: str) -> dict[str, object]:
+    return {
+        "contract_version": "egab.decision_trace.v1",
+        "arm": "NO_BRIEF",
+        "round": 1,
+        "decisions": [
+            {
+                "unit_id": "p000",
+                "incumbent_route_id": None,
+                "candidate_route_ids": ["route-a"],
+                "guard_checks": [
+                    {
+                        "rule_id": "local-guard-001",
+                        "candidate_route_id": "route-a",
+                        "outcome": outcome,
+                        "observation": "Public prerequisite check.",
+                    }
+                ],
+                "selected_route_id": "route-a",
+                "action": "select",
+                "action_observation": "route-a is the selected public candidate.",
+                "evidence_ids": [],
+                "exception": None,
+            }
+        ],
+    }
+
+
+def test_clean_complete_job_writes_json_and_markdown_audits(tmp_path: Path) -> None:
+    _write_clean_scored_job(tmp_path)
 
     report = audit_run(tmp_path)
 
@@ -347,6 +399,58 @@ def test_clean_complete_job_writes_json_and_markdown_audits(tmp_path: Path) -> N
     assert report["metrics_summary"]["solved_count"] == 1
     assert (tmp_path / "audit.json").is_file()
     assert (tmp_path / "audit.md").is_file()
+
+
+def test_decision_compliance_is_audited_without_suppressing_endpoint_metrics(
+    tmp_path: Path,
+) -> None:
+    _write_clean_scored_job(tmp_path, trace=_trace_with_outcome("fail"))
+
+    report = audit_run(tmp_path)
+
+    assert report["status"] == "ok"
+    assert report["completion_status"] == "complete"
+    assert report["decision_trace"]["decision_trace_status"] == "noncompliant"
+    assert report["decision_trace"]["violation_codes"] == [
+        "selected_failed_guard_without_exception"
+    ]
+    assert report["metrics_summary"]["solved_count"] == 1
+    assert "selected_failed_guard_without_exception" not in report["violations"]
+
+
+def test_trace_audit_distinguishes_compliant_missing_and_invalid(tmp_path: Path) -> None:
+    expected = {
+        "compliant": _trace_with_outcome("pass"),
+        "missing": "missing",
+        "invalid": "invalid_json",
+    }
+    for name, trace in expected.items():
+        root = tmp_path / name
+        _write_clean_scored_job(root, trace=trace)
+        report = audit_run(root)
+        assert report["status"] == "ok"
+        assert report["completion_status"] == "complete"
+        assert report["decision_trace"]["decision_trace_status"] == name
+
+
+def test_trace_checker_failure_is_integrity_failure_without_rewriting_cell(
+    tmp_path: Path, monkeypatch
+) -> None:
+    trace = _trace_with_outcome("pass")
+    _write_clean_scored_job(tmp_path, trace=trace)
+    frozen = tmp_path / "frozen" / "decision_trace.json"
+    before = frozen.read_bytes()
+    monkeypatch.setattr(
+        audit_module,
+        "audit_decision_trace",
+        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("checker failed")),
+    )
+
+    report = audit_run(tmp_path)
+
+    assert "decision trace checker failure: RuntimeError" in report["violations"]
+    assert report["status"] == "failed"
+    assert frozen.read_bytes() == before
 
 
 def test_complete_status_rejects_incomplete_strategy(tmp_path: Path) -> None:

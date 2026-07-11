@@ -16,6 +16,7 @@ from typing import Any, Iterable
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts.decision_protocol import audit_decision_trace
 from scripts.symbolic_strategy_contract import validate_strategy
 
 
@@ -641,6 +642,58 @@ def _audit_metrics(
     return "complete", summary
 
 
+def _not_required_trace_report() -> dict[str, Any]:
+    return {
+        "decision_trace_status": "not_required",
+        "trace_valid": False,
+        "checked_decision_count": 0,
+        "required_decision_count": 0,
+        "violation_codes": [],
+        "violations": [],
+        "rule_adoption_count": 0,
+        "policy_adoption_rate": None,
+        "guard_violation_count": 0,
+        "unsupported_pivot_count": 0,
+        "uncertainty_decision_count": 0,
+        "incumbent_retention_under_uncertainty_count": 0,
+        "incumbent_retention_rate_under_uncertainty": None,
+        "exception_count": 0,
+        "exception_rate": 0.0,
+        "decision_records": [],
+    }
+
+
+def _audit_decision_trace(
+    run_root: Path, workspace: Path, contract: dict[str, Any]
+) -> dict[str, Any]:
+    trace_contract = contract.get("decision_trace_contract")
+    if not (
+        isinstance(trace_contract, dict)
+        and trace_contract.get("contract_version") == "egab.decision_trace.v1"
+    ):
+        return _not_required_trace_report()
+    trace_path = run_root / "frozen" / "decision_trace.json"
+    trace: object | None = None
+    if trace_path.is_file():
+        try:
+            trace = _load_json(trace_path)
+        except json.JSONDecodeError:
+            trace = "__invalid_json__"
+    policy_ir = None
+    if contract.get("arm") == "VERIFIED_POLICY_BRIEF":
+        policy_path = workspace / "egab_mount" / "policy_ir.json"
+        if policy_path.is_file():
+            loaded = _load_json(policy_path)
+            policy_ir = loaded if isinstance(loaded, dict) else None
+    return audit_decision_trace(
+        trace,
+        decision_unit_ids=list(contract.get("decision_unit_ids", [])),
+        expected_arm=str(contract.get("arm", "")),
+        expected_round=int(contract.get("round", 0)),
+        policy_ir=policy_ir,
+    )
+
+
 def _render_markdown(report: dict[str, Any]) -> str:
     lines = [
         "# External Symbolic Run Audit",
@@ -657,6 +710,16 @@ def _render_markdown(report: dict[str, Any]) -> str:
     lines.extend(f"- {item}" for item in report["violations"])
     if not report["violations"]:
         lines.append("- None")
+    lines.extend(
+        [
+            "",
+            "## Decision Trace",
+            "",
+            f"- Status: `{report['decision_trace']['decision_trace_status']}`",
+            f"- Checked decisions: `{report['decision_trace']['checked_decision_count']}`",
+            f"- Violation codes: `{report['decision_trace']['violation_codes']}`",
+        ]
+    )
     lines.extend(["", "## Warnings", ""])
     lines.extend(f"- {item}" for item in report["warnings"])
     if not report["warnings"]:
@@ -695,6 +758,23 @@ def audit_run(
     )
     strategy = _audit_strategy(run_root, workspace, contract, violations, warnings)
     completion_status, metrics_summary = _audit_metrics(run_root, violations, warnings)
+    try:
+        decision_trace = _audit_decision_trace(run_root, workspace, contract)
+    except Exception as error:
+        violations.append(f"decision trace checker failure: {type(error).__name__}")
+        decision_trace = {
+            **_not_required_trace_report(),
+            "decision_trace_status": "checker_error",
+            "violation_codes": ["decision_trace_checker_failure"],
+            "violations": [
+                {
+                    "code": "decision_trace_checker_failure",
+                    "message": str(error),
+                    "unit_id": None,
+                    "rule_id": None,
+                }
+            ],
+        }
 
     report: dict[str, Any] = {
         "contract_version": "egab.external_symbolic_audit.v1",
@@ -712,6 +792,7 @@ def audit_run(
         "access_records_checked": access_records_checked,
         "execution": execution,
         "strategy": strategy,
+        "decision_trace": decision_trace,
         "violations": list(dict.fromkeys(violations)),
         "warnings": list(dict.fromkeys(warnings)),
     }

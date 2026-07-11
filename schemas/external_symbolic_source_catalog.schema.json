@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LikC1606/evidence-guided-agent-briefing/schemas/external_symbolic_source_catalog.schema.json",
+  "title": "EGAB External Symbolic Source Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalog_version", "source_repository", "selection", "problems"],
+  "properties": {
+    "catalog_version": {"const": "egab.external_symbolic_source_catalog.v1"},
+    "source_repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "commit", "license", "license_url"],
+      "properties": {
+        "url": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "license": {"type": "string", "minLength": 1},
+        "license_url": {"type": "string", "format": "uri", "pattern": "^https://"}
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract_version", "seed", "development_count", "evaluation_count"],
+      "properties": {
+        "contract_version": {"const": "egab.external_symbolic_selection.v1"},
+        "seed": {"type": "integer"},
+        "development_count": {"type": "integer", "minimum": 1},
+        "evaluation_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "problems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/problem"}
+    }
+  },
+  "$defs": {
+    "https": {"type": "string", "format": "uri", "pattern": "^https://"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "bounds": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"type": "number"}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["problem_id", "split", "source", "license", "equation", "variables", "sampling", "hashes", "tags", "oracle"],
+      "properties": {
+        "problem_id": {"type": "string", "minLength": 1},
+        "split": {"enum": ["development", "evaluation"]},
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["family", "dataset_name", "repository_url", "source_commit", "metadata_url", "metadata_sha256", "paper_url", "official_source_url"],
+          "properties": {
+            "family": {"type": "string", "minLength": 1},
+            "dataset_name": {"type": "string", "minLength": 1},
+            "repository_url": {"$ref": "#/$defs/https"},
+            "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+            "metadata_url": {"$ref": "#/$defs/https"},
+            "metadata_sha256": {"$ref": "#/$defs/sha256"},
+            "paper_url": {"$ref": "#/$defs/https"},
+            "official_source_url": {"$ref": "#/$defs/https"}
+          }
+        },
+        "license": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "url", "redistribution_note"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "url": {"$ref": "#/$defs/https"},
+            "redistribution_note": {"type": "string", "minLength": 1}
+          }
+        },
+        "equation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["original", "canonical", "normalization_notes"],
+          "properties": {
+            "original": {"type": "string", "minLength": 1},
+            "canonical": {"type": "string", "minLength": 1},
+            "normalization_notes": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_name", "canonical_name"],
+            "properties": {
+              "source_name": {"type": "string", "minLength": 1},
+              "canonical_name": {"type": "string", "pattern": "^x(?:0|[1-9][0-9]*)$"}
+            }
+          }
+        },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sampler", "seed", "target_noise", "row_counts", "domain_source", "domains"],
+          "properties": {
+            "sampler": {"const": "uniform"},
+            "seed": {"type": "integer"},
+            "target_noise": {"type": "number", "minimum": 0},
+            "domain_source": {"type": "string", "minLength": 1},
+            "row_counts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["train", "validation", "hidden"],
+              "properties": {
+                "train": {"type": "integer", "minimum": 1},
+                "validation": {"type": "integer", "minimum": 1},
+                "hidden": {"type": "integer", "minimum": 1}
+              }
+            },
+            "domains": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["train", "validation", "hidden"],
+              "properties": {
+                "train": {"type": "object", "additionalProperties": {"$ref": "#/$defs/bounds"}},
+                "validation": {"type": "object", "additionalProperties": {"$ref": "#/$defs/bounds"}},
+                "hidden": {"type": "object", "additionalProperties": {"$ref": "#/$defs/bounds"}}
+              }
+            }
+          }
+        },
+        "hashes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expression_sha256", "behavior_sha256"],
+          "properties": {
+            "expression_sha256": {"$ref": "#/$defs/sha256"},
+            "behavior_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_family", "executor_family", "difficulty", "operators", "variable_count"],
+          "properties": {
+            "source_family": {"type": "string", "minLength": 1},
+            "executor_family": {"type": "string", "minLength": 1},
+            "difficulty": {"type": "string", "minLength": 1},
+            "operators": {"type": "array", "items": {"type": "string"}},
+            "variable_count": {"type": "integer", "minimum": 1, "maximum": 4}
+          }
+        },
+        "oracle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strategy_id", "family", "calibration_status"],
+          "properties": {
+            "strategy_id": {"type": "string", "minLength": 1},
+            "family": {"type": "string", "minLength": 1},
+            "calibration_status": {"const": "passed"}
+          }
+        }
+      }
+    }
+  }
+}

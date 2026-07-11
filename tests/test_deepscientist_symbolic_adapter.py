@@ -1,9 +1,10 @@
 import hashlib
 import json
 import os
+import threading
 from dataclasses import replace
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 
 import yaml
 import scripts.run_deepscientist_symbolic_round as adapter_module
@@ -222,7 +223,7 @@ def test_validate_round_outputs_blocks_fallback_metadata(tmp_path: Path) -> None
     assert report["model_violations"] == ["fallback_model_metadata"]
 
 
-def test_validate_round_outputs_recovers_model_from_workspace_codex_session(
+def test_validate_round_outputs_recovers_completion_and_model_from_codex_session(
     tmp_path: Path,
 ) -> None:
     job = make_job(tmp_path)
@@ -265,6 +266,12 @@ def test_validate_round_outputs_recovers_model_from_workspace_codex_session(
                         },
                     }
                 ),
+                json.dumps(
+                    {
+                        "type": "event_msg",
+                        "payload": {"type": "task_complete"},
+                    }
+                ),
             ]
         )
         + "\n",
@@ -274,13 +281,14 @@ def test_validate_round_outputs_recovers_model_from_workspace_codex_session(
     report = validate_round_outputs(
         job,
         return_code=0,
-        stdout=json.dumps({"ok": True, "exit_code": 0}),
+        stdout="",
         stderr="",
     )
 
     assert report["status"] == "ok"
     assert report["model"] == "gpt-5.4"
     assert report["model_violations"] == []
+    assert report["session_runtime"]["task_complete"] is True
     assert report["session_runtime"]["usage"] == {
         "input_tokens": 125,
         "output_tokens": 25,
@@ -325,6 +333,48 @@ def test_captured_process_timeout_terminates_tree_and_keeps_output(monkeypatch) 
     assert result.timed_out is True
 
 
+def test_captured_process_stops_hung_cli_after_task_completion(monkeypatch) -> None:
+    terminated = []
+    process_stopped = threading.Event()
+
+    class FakeProcess:
+        pid = 654
+        returncode = None
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def poll(self):
+            return self.returncode
+
+        def communicate(self, timeout=None):
+            process_stopped.wait(timeout=1)
+            return "final output", ""
+
+    def fake_terminate(process):
+        terminated.append(process.pid)
+        process.returncode = 1
+        process_stopped.set()
+
+    monkeypatch.setattr(adapter_module.subprocess, "Popen", FakeProcess)
+    monkeypatch.setattr(adapter_module, "_terminate_process_tree", fake_terminate)
+
+    result = adapter_module._run_captured(
+        ["deepscientist"],
+        cwd=Path("."),
+        env={},
+        timeout=10,
+        completion_probe=lambda: True,
+        completion_grace_seconds=0,
+    )
+
+    assert terminated == [654]
+    assert result.return_code == 0
+    assert result.stdout == "final output"
+    assert result.timed_out is False
+    assert result.completion_detected is True
+
+
 def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> None:
     job = make_job(tmp_path)
     job = DeepScientistRound(
@@ -363,7 +413,11 @@ def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> N
             }
         )
         return SimpleNamespace(
-            return_code=0, stdout=stdout, stderr="", timed_out=False
+            return_code=0,
+            stdout=stdout,
+            stderr="",
+            timed_out=False,
+            completion_detected=False,
         )
 
     monkeypatch.setattr(adapter_module, "_run_captured", fake_run)

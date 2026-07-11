@@ -8,10 +8,11 @@ import json
 import os
 import signal
 import subprocess
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from scripts.check_model_contract import inspect_model_home, scan_log_for_model_violation
 from scripts.symbolic_strategy_contract import validate_strategy
@@ -51,6 +52,7 @@ class CapturedProcessResult:
     stdout: str
     stderr: str
     timed_out: bool
+    completion_detected: bool = False
 
 
 def _sha256_file(path: Path) -> str:
@@ -194,19 +196,34 @@ def _session_runtime_metadata(workspace: Path) -> dict[str, Any]:
         key=lambda path: path.stat().st_mtime_ns,
     )
     if not files:
-        return {"status": "missing", "model": None, "usage": {}, "path": None}
+        return {
+            "status": "missing",
+            "model": None,
+            "usage": {},
+            "task_complete": False,
+            "path": None,
+        }
 
     path = files[-1]
     text = path.read_text(encoding="utf-8", errors="replace")
     model: str | None = None
+    task_complete = False
     for line in text.splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if not isinstance(event, dict) or event.get("type") != "turn_context":
+        if not isinstance(event, dict):
             continue
         payload = event.get("payload")
+        if (
+            event.get("type") == "event_msg"
+            and isinstance(payload, dict)
+            and payload.get("type") == "task_complete"
+        ):
+            task_complete = True
+        if event.get("type") != "turn_context":
+            continue
         candidate = payload.get("model") if isinstance(payload, dict) else None
         if isinstance(candidate, str):
             model = candidate
@@ -214,8 +231,26 @@ def _session_runtime_metadata(workspace: Path) -> dict[str, Any]:
         "status": "ok" if model else "missing_model",
         "model": model,
         "usage": extract_token_usage(text),
+        "task_complete": task_complete,
         "path": str(path),
     }
+
+
+def _session_task_complete(workspace: Path) -> bool:
+    sessions = workspace / ".ds" / "codex-home" / "sessions"
+    if not sessions.is_dir():
+        return False
+    try:
+        files = sorted(sessions.rglob("*.jsonl"), key=lambda path: path.stat().st_mtime_ns)
+        if not files:
+            return False
+        content = files[-1].read_bytes()
+        return (
+            b'"type":"task_complete"' in content
+            or b'"type": "task_complete"' in content
+        )
+    except OSError:
+        return False
 
 
 def validate_round_outputs(
@@ -252,7 +287,8 @@ def validate_round_outputs(
     if isinstance(session_model, str) and session_model != job.model:
         model_violations.append("unrequested_model_substitution")
     model_violations = list(dict.fromkeys(model_violations))
-    if return_code != 0 or result.get("ok") is not True or result.get("exit_code") not in {None, 0}:
+    result_complete = result.get("ok") is True and result.get("exit_code") in {None, 0}
+    if not result_complete and not session_runtime["task_complete"]:
         errors.append("deepscientist_run_failed")
 
     formula_ids: list[str] = []
@@ -358,7 +394,13 @@ def _terminate_process_tree(process: subprocess.Popen[str]) -> None:
 
 
 def _run_captured(
-    command: list[str], *, cwd: Path, env: dict[str, str], timeout: int
+    command: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    timeout: int,
+    completion_probe: Callable[[], bool] | None = None,
+    completion_grace_seconds: float = 5.0,
 ) -> CapturedProcessResult:
     options: dict[str, Any] = {
         "cwd": cwd,
@@ -374,12 +416,35 @@ def _run_captured(
     else:
         options["start_new_session"] = True
     process = subprocess.Popen(command, **options)
+    monitor_stop = threading.Event()
+    completion_detected = threading.Event()
+    monitor: threading.Thread | None = None
+    if completion_probe is not None:
+        def watch_completion() -> None:
+            while not monitor_stop.is_set() and process.poll() is None:
+                if completion_probe():
+                    completion_detected.set()
+                    if not monitor_stop.wait(completion_grace_seconds) and process.poll() is None:
+                        _terminate_process_tree(process)
+                    return
+                monitor_stop.wait(0.25)
+
+        monitor = threading.Thread(target=watch_completion, daemon=True)
+        monitor.start()
     try:
         stdout, stderr = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
         _terminate_process_tree(process)
         stdout, stderr = process.communicate()
+        if completion_detected.is_set():
+            return CapturedProcessResult(0, stdout, stderr, False, True)
         return CapturedProcessResult(124, stdout, stderr, True)
+    finally:
+        monitor_stop.set()
+        if monitor is not None:
+            monitor.join(timeout=max(1.0, completion_grace_seconds + 1.0))
+    if completion_detected.is_set():
+        return CapturedProcessResult(0, stdout, stderr, False, True)
     return CapturedProcessResult(process.returncode, stdout, stderr, False)
 
 
@@ -395,7 +460,11 @@ def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
     started = time.perf_counter()
     runner_config = _prepare_quest(job, env)
     completed = _run_captured(
-        command, cwd=job.workspace, env=env, timeout=job.timeout_seconds
+        command,
+        cwd=job.workspace,
+        env=env,
+        timeout=job.timeout_seconds,
+        completion_probe=lambda: _session_task_complete(job.workspace),
     )
     stdout = completed.stdout
     stderr = completed.stderr
@@ -416,6 +485,7 @@ def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
             "command": command,
             "runner_config": runner_config,
             "execution_reasoning_effort": _execution_reasoning_effort(job.mode),
+            "completion_detected": completed.completion_detected,
             "usage": extract_token_usage(stdout) or report["session_runtime"]["usage"],
             "wall_time_seconds": wall_time_seconds,
         }

@@ -297,3 +297,11 @@ The opt-in v3 production package is at `D:\My work\egab_runs\external_symbolic_p
 The no-launch plan is `D:\My work\egab_runs\external_symbolic_policy_20260711\dry_run_v3.json`, SHA-256 `024d881c5c86ae51e8a9a58945fb2a376be0b720d5942b952d03279d22dcbdce`. It contains exactly eight unique pilot jobs: two frameworks, `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF`, one repetition, and rounds 1 and 2. The package and all eight jobs agree on all benchmark, policy, policy-schema, trace-schema, and action-binding identities.
 
 The command used `--dry-run`, not `--execute`. The matrix runner returns immediately after writing the plan, before execution configuration, campaign-state creation, framework launch, model invocation, or retry handling. The planned root `D:\My work\egab_runs\external_symbolic_policy_20260711\campaign_v3_unlaunched` does not exist, so it contains no campaign state, job workspace, status, framework session, counted metric, or submission artifact. `campaign_status: not_launched`. A counted v3 campaign requires a new explicit frozen experiment decision; the evaluation split remains untouched.
+
+## V3 prelaunch decision
+
+The frozen decision is `no_go / prepare_branch`, recorded at `D:\My work\egab_runs\external_symbolic_policy_20260711\frozen_v3_prelaunch_decision.json` with SHA-256 `1bc2b21f26eb0dc92ff198dc18db5375b066f703e7dde394589f48be86179043`.
+
+V3 is not authorized as a new endpoint-effect experiment. Its `policy_ir.json`, `agent_brief.md`, `program.md`, starter strategy, reviewed memo, and evidence registry are byte-identical to v2. The only intervention-side addition is an audit-only action fingerprint and trace contract; it does not change the strategy, policy rule, or scorer and still does not establish semantic compatibility between a selected policy route and the submitted action. A changed endpoint would therefore not identify an improved EGAB treatment.
+
+The verified v3 package remains reusable measurement infrastructure. The next valid route is an idea-stage design for the smallest general treatment that makes policy-route-to-action compatibility explicit and checkable while retaining independent action binding. Do not launch the eight-job v3 plan, the evaluation split, a partial matrix, or a selective replacement for the missing v2 cell. `campaign_status: not_launched`.

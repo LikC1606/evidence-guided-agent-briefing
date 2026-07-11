@@ -146,6 +146,15 @@ def _selectable_routes(
     return selectable, findings
 
 
+def validate_route_action_policy(
+    policy_ir: object,
+) -> tuple[set[str], list[dict[str, Any]]]:
+    if not isinstance(policy_ir, dict):
+        return set(), [_violation("invalid_action_constraints")]
+    selectable, findings = _selectable_routes(policy_ir)
+    return set(selectable), findings
+
+
 def audit_route_actions(
     decisions: object,
     required_units: list[str],

@@ -149,6 +149,20 @@ def minimal_v2_policy() -> dict:
     }
 
 
+def minimal_v3_policy() -> dict:
+    policy = minimal_v2_policy()
+    policy["contract_version"] = "egab.policy_ir.v3"
+    policy["route_clusters"][0]["action_constraints"] = {
+        "contract_version": "egab.route_action_constraints.v1",
+        "adapter_id": "example.tags.v1",
+        "require_any": ["kind:a"],
+        "require_all": [],
+        "forbid": [],
+        "exception_required_for_any": [],
+    }
+    return policy
+
+
 def test_contract_schema_files_exist() -> None:
     assert (SCHEMA_DIR / "policy_ir.schema.json").is_file()
     assert (SCHEMA_DIR / "route_trajectory.schema.json").is_file()
@@ -163,6 +177,7 @@ def test_contract_schema_files_exist() -> None:
 
 def test_contract_schema_files_include_v2_decision_contracts() -> None:
     assert (SCHEMA_DIR / "policy_ir.v2.schema.json").is_file()
+    assert (SCHEMA_DIR / "policy_ir.v3.schema.json").is_file()
     assert (SCHEMA_DIR / "decision_trace.schema.json").is_file()
     assert (SCHEMA_DIR / "decision_trace.v2.schema.json").is_file()
 
@@ -184,6 +199,28 @@ def test_validate_policy_ir_accepts_minimal_v2(tmp_path: Path) -> None:
 
     assert version == "egab.policy_ir.v2"
     assert errors == []
+
+
+def test_validate_policy_ir_accepts_minimal_v3(tmp_path: Path) -> None:
+    path = tmp_path / "policy_ir.json"
+    write_json(path, minimal_v3_policy())
+
+    version, errors = validate_policy_ir(path)
+
+    assert version == "egab.policy_ir.v3"
+    assert errors == []
+
+
+def test_validate_policy_ir_v3_requires_selectable_route(tmp_path: Path) -> None:
+    path = tmp_path / "policy_ir.json"
+    policy = minimal_v3_policy()
+    del policy["route_clusters"][0]["action_constraints"]
+    write_json(path, policy)
+
+    version, errors = validate_policy_ir(path)
+
+    assert version == "egab.policy_ir.v3"
+    assert "policy_ir v3 requires at least one selectable route" in errors
 
 
 def test_validate_egab_contracts_accepts_valid_bundle() -> None:

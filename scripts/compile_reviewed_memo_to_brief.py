@@ -9,9 +9,21 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 
+if __package__ in {None, ""}:
+    from symbolic_route_action import (
+        SYMBOLIC_TAG_ADAPTER_ID,
+        compile_route_constraints,
+    )
+else:
+    from scripts.symbolic_route_action import (
+        SYMBOLIC_TAG_ADAPTER_ID,
+        compile_route_constraints,
+    )
+
 
 POLICY_IR_CONTRACT_VERSION = "egab.policy_ir.v1"
 POLICY_IR_V2_CONTRACT_VERSION = "egab.policy_ir.v2"
+POLICY_IR_V3_CONTRACT_VERSION = "egab.policy_ir.v3"
 EVIDENCE_ID_PATTERN = re.compile(r"\bE(?:\d[A-Za-z0-9_-]*|_[A-Za-z0-9_-]+)\b")
 LM_ROUTE_FAMILY_TRIGGERS = [
     "language model",
@@ -619,14 +631,81 @@ def build_policy_ir_v2(
     return policy
 
 
+def build_policy_ir_v3(*, policy_v2: dict, protocol: dict) -> dict:
+    policy = dict(policy_v2)
+    policy["contract_version"] = POLICY_IR_V3_CONTRACT_VERSION
+    control_texts = {
+        str(rule.get("instruction") or rule.get("check"))
+        for rule in [
+            protocol["candidate_rule"],
+            *protocol["ordered_guards"],
+            protocol["selection_rule"],
+            protocol["incumbent_rule"],
+            protocol["pivot_rule"],
+            protocol["uncertainty_rule"],
+        ]
+    }
+    routes: list[dict] = []
+    for source in policy_v2["route_clusters"]:
+        route = dict(source)
+        route_text = str(route.get("route", ""))
+        is_control = any(route_text and route_text in text for text in control_texts)
+        constraints = None if is_control else compile_route_constraints(route)
+        if constraints is not None:
+            route["action_constraints"] = constraints
+        routes.append(route)
+    if not any("action_constraints" in route for route in routes):
+        raise ValueError("v3 policy has no selectable route")
+    policy["route_clusters"] = routes
+    return policy
+
+
+def render_v3_routes(
+    routes: list[dict],
+    protocol: dict,
+    edit_surfaces: list[str],
+    forbidden_surfaces: list[str],
+) -> list[str]:
+    lines = render_v2_routes(routes, protocol, edit_surfaces, forbidden_surfaces)
+    expanded: list[str] = []
+    route_index = 0
+    for line in lines:
+        expanded.append(line)
+        if line.startswith("- `"):
+            constraints = routes[route_index]["action_constraints"]
+            expanded.append(
+                "  - Required action tags: "
+                + ", ".join(
+                    [
+                        *constraints["require_any"],
+                        *constraints["require_all"],
+                    ]
+                )
+            )
+            if constraints["exception_required_for_any"]:
+                expanded.append(
+                    "  - Exception required for: "
+                    + ", ".join(constraints["exception_required_for_any"])
+                )
+            route_index += 1
+    return expanded
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile reviewed memo and task context into agent_brief.md.")
     parser.add_argument("task_root", type=Path)
     parser.add_argument("--memo", default="reviewed_memo_v2.md")
     parser.add_argument("--output", default="agent_brief.md")
-    parser.add_argument("--policy-version", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--policy-version", choices=["v1", "v2", "v3"], default="v1")
+    parser.add_argument(
+        "--route-action-adapter", choices=[SYMBOLIC_TAG_ADAPTER_ID]
+    )
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
+    if args.policy_version == "v3" and args.route_action_adapter is None:
+        parser.error("v3 requires --route-action-adapter")
+    if args.policy_version != "v3" and args.route_action_adapter is not None:
+        parser.error("--route-action-adapter requires --policy-version v3")
 
     task_root = args.task_root.expanduser().resolve()
     memo = read(task_root / args.memo)
@@ -681,7 +760,7 @@ def main() -> int:
         route_taxonomy=route_taxonomy_metadata(str(task_objective), context, memo),
     )
 
-    if args.policy_version == "v2":
+    if args.policy_version in {"v2", "v3"}:
         if not accepted_registry_ids:
             raise ValueError("missing accepted evidence registry")
         protocol, grounded_avoid = build_decision_protocol(
@@ -698,7 +777,17 @@ def main() -> int:
             grounded_avoid=grounded_avoid,
             accepted_ids=accepted_registry_ids,
         )
+        if args.policy_version == "v3":
+            policy_ir = build_policy_ir_v3(policy_v2=policy_ir, protocol=protocol)
         route_clusters = policy_ir["route_clusters"]
+        displayed_routes = (
+            [route for route in route_clusters if "action_constraints" in route]
+            if args.policy_version == "v3"
+            else route_clusters
+        )
+        route_renderer = (
+            render_v3_routes if args.policy_version == "v3" else render_v2_routes
+        )
         rendered_protocol_text = {
             str(rule.get("instruction") or rule.get("check"))
             for rule in [
@@ -738,7 +827,7 @@ def main() -> int:
                 "",
                 "## Preferred route",
                 "",
-                *render_v2_routes(route_clusters[:1], protocol, edit_surfaces, forbidden_surfaces),
+                *route_renderer(displayed_routes[:1], protocol, edit_surfaces, forbidden_surfaces),
                 "",
                 "## Evidence-to-context fit",
                 "",
@@ -747,7 +836,7 @@ def main() -> int:
                 "",
                 "## Allowed alternatives",
                 "",
-                *render_v2_routes(route_clusters[1:4], protocol, edit_surfaces, forbidden_surfaces),
+                *route_renderer(displayed_routes[1:4], protocol, edit_surfaces, forbidden_surfaces),
                 "",
                 "## Metric and baseline contract",
                 "",

@@ -9,9 +9,18 @@ import json
 from pathlib import Path
 from typing import Any
 
+if __package__ in {None, ""}:
+    from route_action_constraints import validate_route_action_policy
+else:
+    from scripts.route_action_constraints import validate_route_action_policy
+
 
 POLICY_IR_VERSION = "egab.policy_ir.v1"
-POLICY_IR_VERSIONS = {POLICY_IR_VERSION, "egab.policy_ir.v2"}
+POLICY_IR_VERSIONS = {
+    POLICY_IR_VERSION,
+    "egab.policy_ir.v2",
+    "egab.policy_ir.v3",
+}
 ROUTE_TRAJECTORY_VERSION = "egab.route_trajectory.v1"
 VALID_RUN_VERSION = "egab.valid_run_curation.v1"
 FAILURE_DIAGNOSIS_VERSION = "egab.failure_diagnosis.v1"
@@ -135,7 +144,10 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
         errors.append(f"policy_ir missing required fields: {', '.join(missing)}")
     version = payload.get("contract_version")
     if version not in POLICY_IR_VERSIONS:
-        errors.append("policy_ir contract_version must be egab.policy_ir.v1 or egab.policy_ir.v2")
+        errors.append(
+            "policy_ir contract_version must be egab.policy_ir.v1, "
+            "egab.policy_ir.v2, or egab.policy_ir.v3"
+        )
     require_type(errors, "policy_ir.evidence_cards", payload.get("evidence_cards"), list)
     require_type(errors, "policy_ir.route_clusters", payload.get("route_clusters"), list)
     require_type(errors, "policy_ir.review_actions", payload.get("review_actions"), dict)
@@ -170,9 +182,9 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
                 errors.append(f"policy_ir.route_clusters[{index}] missing supporting_evidence_ids")
             elif not isinstance(cluster.get("supporting_evidence_ids"), list):
                 errors.append(f"policy_ir.route_clusters[{index}].supporting_evidence_ids must be list")
-            if version == "egab.policy_ir.v2" and not cluster.get("route_id"):
+            if version in {"egab.policy_ir.v2", "egab.policy_ir.v3"} and not cluster.get("route_id"):
                 errors.append(f"policy_ir.route_clusters[{index}] missing route_id")
-    if version == "egab.policy_ir.v2":
+    if version in {"egab.policy_ir.v2", "egab.policy_ir.v3"}:
         protocol = payload.get("decision_protocol")
         if not isinstance(protocol, dict):
             errors.append("policy_ir.decision_protocol must be object")
@@ -194,6 +206,12 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
             guards = protocol.get("ordered_guards")
             if not isinstance(guards, list) or not guards:
                 errors.append("policy_ir.decision_protocol.ordered_guards must be non-empty list")
+    if version == "egab.policy_ir.v3":
+        selectable, findings = validate_route_action_policy(payload)
+        if not selectable:
+            errors.append("policy_ir v3 requires at least one selectable route")
+        if findings:
+            errors.append("policy_ir v3 contains invalid action constraints")
     return str(payload.get("contract_version") or ""), errors
 
 

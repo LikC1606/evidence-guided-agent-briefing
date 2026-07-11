@@ -314,6 +314,119 @@ def write_v2_compile_fixture(
     )
 
 
+def write_symbolic_v3_compile_fixture(task_root: Path) -> None:
+    (task_root / "task_context.json").write_text(
+        json.dumps(
+            {
+                "task_objective": "Choose bounded symbolic action families.",
+                "benchmark": "anonymous symbolic development benchmark",
+                "metric": "public validation loss under equal budget",
+                "budget": "two bounded rounds",
+                "allowed_edits": ["strategy.json"],
+                "forbidden_edits": ["evaluator", "private data"],
+                "success_rule": "lower public validation loss under equal budget",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    evidence_ids = ["E_AIF_2019", "E_SINDY_2016", "E_SRBENCH_2021"]
+    (task_root / "evidence_registry.json").write_text(
+        json.dumps(
+            [{"evidence_id": value, "title": value} for value in evidence_ids],
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (task_root / "reviewed_memo_v2.md").write_text(
+        "# Reviewed Memo v2\n\n"
+        "## Recommended route candidates\n\n"
+        "- E_AIF_2019, E_SINDY_2016, and E_SRBENCH_2021: First diagnose each formula, then assign the narrowest plausible polynomial, product, ratio, rational, trigonometric, separable, exp_log, or ode_polynomial family.\n"
+        "- E_SINDY_2016: For low-order patterns, start with polynomial or ode_polynomial and a small term budget; use product only when interactions are visibly necessary.\n"
+        "- E_AIF_2019: For quotient structure, compare product and ratio before broader rational search.\n"
+        "- E_AIF_2019: For periodic or composed structure, compare trigonometric, separable, and exp_log routes.\n"
+        "- E_SRBENCH_2021: Retain improving assignments and pivot non-improving formulas to the next distinct family.\n\n"
+        "## Route evidence\n\n"
+        "- E_AIF_2019: Structural decomposition supports bounded route choice.\n"
+        "- E_SINDY_2016: Sparse libraries support a small term budget.\n"
+        "- E_SRBENCH_2021: Diverse regimes require per-formula choices.\n\n"
+        "## Metric evidence\n\n"
+        "- E_SRBENCH_2021: Select with public validation and complexity under equal budget.\n\n"
+        "## Failure-mode evidence\n\n"
+        "- E_AIF_2019: Reject a broad candidate when a narrow structural hypothesis is available.\n"
+        "- E_SINDY_2016: Do not expand a sparse library without public evidence.\n\n"
+        "## Open risks and uncertainties\n\n"
+        "- E_SRBENCH_2021: Public evidence may remain unresolved.\n\n"
+        "## Claim-boundary evidence\n\n"
+        "- E_AIF_2019: Evidence supports route priority only, not endpoint superiority.\n",
+        encoding="utf-8",
+    )
+
+
+def test_compile_reviewed_memo_emits_executable_v3_routes(tmp_path: Path) -> None:
+    write_symbolic_v3_compile_fixture(tmp_path)
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(COMPILE_MEMO_SCRIPT),
+            str(tmp_path),
+            "--policy-version",
+            "v3",
+            "--route-action-adapter",
+            "external_symbolic.strategy-tags.v1",
+            "--overwrite",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+
+    policy = json.loads((tmp_path / "policy_ir.json").read_text(encoding="utf-8"))
+    brief = (tmp_path / "agent_brief.md").read_text(encoding="utf-8")
+    assert policy["contract_version"] == "egab.policy_ir.v3"
+    selectable = [
+        row["route_id"]
+        for row in policy["route_clusters"]
+        if "action_constraints" in row
+    ]
+    assert selectable == ["route-002", "route-003", "route-004"]
+    assert "action_constraints" not in policy["route_clusters"][0]
+    assert "action_constraints" not in policy["route_clusters"][4]
+    assert policy["route_clusters"][2]["action_constraints"][
+        "exception_required_for_any"
+    ] == ["family:rational"]
+    route_sections = brief.split("## Preferred route", 1)[1].split(
+        "## Metric and baseline contract", 1
+    )[0]
+    assert "route-001" not in route_sections
+    assert "route-005" not in route_sections
+
+
+def test_compile_reviewed_memo_v3_requires_adapter(tmp_path: Path) -> None:
+    write_symbolic_v3_compile_fixture(tmp_path)
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(COMPILE_MEMO_SCRIPT),
+            str(tmp_path),
+            "--policy-version",
+            "v3",
+            "--overwrite",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    assert completed.returncode != 0
+    assert "v3 requires --route-action-adapter" in completed.stderr
+
+
 def test_compile_reviewed_memo_emits_explicit_grounded_v2_protocol(tmp_path: Path) -> None:
     write_v2_compile_fixture(tmp_path)
 

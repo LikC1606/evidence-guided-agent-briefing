@@ -219,15 +219,20 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
     if not isinstance(policy_ir, dict):
         raise ValueError("policy_ir.json must contain an object")
     policy_version = policy_ir.get("contract_version")
-    trace_metadata = (
-        {
+    if policy_version == "egab.policy_ir.v3":
+        trace_metadata = {
+            "policy_contract_version": "egab.policy_ir.v3",
+            "decision_trace_required": True,
+            "decision_trace_contract_version": "egab.decision_trace.v2",
+        }
+    elif policy_version == "egab.policy_ir.v2":
+        trace_metadata = {
             "policy_contract_version": "egab.policy_ir.v2",
             "decision_trace_required": True,
             "decision_trace_contract_version": "egab.decision_trace.v1",
         }
-        if policy_version == "egab.policy_ir.v2"
-        else {}
-    )
+    else:
+        trace_metadata = {}
     fingerprint = evidence_fingerprint(cards)
     evidence_content_rule = "Same retained evidence content as verified arm, with route-policy structure removed."
     free_text = render_free_text_brief(task_root, cards)

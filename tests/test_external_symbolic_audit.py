@@ -2,6 +2,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 import scripts.audit_external_symbolic_run as audit_module
 from scripts.audit_external_symbolic_run import audit_run
 from scripts.symbolic_action_binding import extract_action_bindings
@@ -342,6 +344,71 @@ def test_v3_binding_identity_is_compared_across_contract_and_package(tmp_path: P
     package = report["campaign_identity"]["task_package"]
     assert package["action_binding_adapter_id"] == "external_symbolic.strategy-row.v1"
     assert "action binding adapter differs from task package" in report["violations"]
+
+
+@pytest.mark.parametrize(
+    ("field", "label"),
+    [
+        ("route_action_contract_version", "route action contract version"),
+        ("route_action_adapter_id", "route action adapter"),
+        ("route_action_source_artifact", "route action source artifact"),
+    ],
+)
+def test_v4_route_identity_is_compared_across_contract_and_package(
+    tmp_path: Path, field: str, label: str
+) -> None:
+    run_root = tmp_path / "job"
+    workspace = run_root / "workspace"
+    task_root = tmp_path / "task"
+    benchmark_identity = {
+        "catalog_sha256": "a" * 64,
+        "selection_audit_sha256": "b" * 64,
+        "source_commit": "c" * 40,
+    }
+    _write_json(
+        task_root / "benchmark_provenance.json",
+        {"contract_version": "egab.symbolic_benchmark_provenance.v1", **benchmark_identity},
+    )
+    identity_fields = {
+        "policy_contract_version": "egab.policy_ir.v3",
+        "policy_ir_schema_sha256": "e" * 64,
+        "decision_trace_schema_sha256": "f" * 64,
+        "decision_trace_contract_version": "egab.decision_trace.v2",
+        "action_binding_contract_version": "egab.action_binding.v1",
+        "action_binding_adapter_id": "external_symbolic.strategy-row.v1",
+        "action_binding_source_artifact": "strategy.json",
+        "route_action_contract_version": "egab.route_action_constraints.v1",
+        "route_action_adapter_id": "external_symbolic.strategy-tags.v1",
+        "route_action_source_artifact": "strategy.json",
+    }
+    _write_json(
+        task_root / "policy_source_manifest.json",
+        {
+            "contract_version": "egab.symbolic_policy_source_manifest.v4",
+            **identity_fields,
+            "artifacts": [],
+        },
+    )
+    policy_hash = hashlib.sha256(
+        (task_root / "policy_source_manifest.json").read_bytes()
+    ).hexdigest()
+    _write_json(
+        workspace / "run_contract.json",
+        {
+            "arm": "NO_BRIEF",
+            "execution_model": "gpt-5.4",
+            "arm_mount": {"mount_dir": "", "mount_files": [], "mount_sha256": {}},
+            "benchmark_identity": benchmark_identity,
+            "policy_source_sha256": policy_hash,
+            **identity_fields,
+            field: "changed.value",
+        },
+    )
+
+    report = audit_run(run_root, task_root=task_root)
+
+    assert report["campaign_identity"]["task_package"][field] == identity_fields[field]
+    assert f"{label} differs from task package" in report["violations"]
 
 
 def _write_clean_scored_job(root: Path, *, trace: object = "not_required") -> None:

@@ -246,7 +246,12 @@ def _declared_campaign_identity(payload: dict[str, Any]) -> dict[str, Any] | Non
                 "decision_trace_schema_sha256",
             ]
         }
-        if v2_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+        expected_policy_version = (
+            "egab.policy_ir.v3"
+            if payload.get("route_action_contract_version") is not None
+            else "egab.policy_ir.v2"
+        )
+        if v2_fields["policy_contract_version"] != expected_policy_version or not all(
             isinstance(value, str) and value for value in v2_fields.values()
         ):
             return None
@@ -269,6 +274,19 @@ def _declared_campaign_identity(payload: dict[str, Any]) -> dict[str, Any] | Non
         ):
             return None
         identity.update(v3_fields)
+    route_version = payload.get("route_action_contract_version")
+    if route_version is not None:
+        v4_fields = {
+            name: payload.get(name)
+            for name in [
+                "route_action_contract_version",
+                "route_action_adapter_id",
+                "route_action_source_artifact",
+            ]
+        }
+        if not all(isinstance(value, str) and value for value in v4_fields.values()):
+            return None
+        identity.update(v4_fields)
     return identity
 
 
@@ -313,6 +331,7 @@ def _task_package_identity(
     if manifest_version in {
         "egab.symbolic_policy_source_manifest.v2",
         "egab.symbolic_policy_source_manifest.v3",
+        "egab.symbolic_policy_source_manifest.v4",
     }:
         v2_fields = {
             name: policy_manifest.get(name)
@@ -322,13 +341,21 @@ def _task_package_identity(
                 "decision_trace_schema_sha256",
             ]
         }
-        if v2_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+        expected_policy_version = (
+            "egab.policy_ir.v3"
+            if manifest_version == "egab.symbolic_policy_source_manifest.v4"
+            else "egab.policy_ir.v2"
+        )
+        if v2_fields["policy_contract_version"] != expected_policy_version or not all(
             isinstance(value, str) and value for value in v2_fields.values()
         ):
             violations.append("task package v2 policy identity is incomplete")
             return None
         identity.update(v2_fields)
-    if manifest_version == "egab.symbolic_policy_source_manifest.v3":
+    if manifest_version in {
+        "egab.symbolic_policy_source_manifest.v3",
+        "egab.symbolic_policy_source_manifest.v4",
+    }:
         v3_fields = {
             name: policy_manifest.get(name)
             for name in [
@@ -346,6 +373,26 @@ def _task_package_identity(
             violations.append("task package v3 action binding identity is incomplete")
             return None
         identity.update(v3_fields)
+    if manifest_version == "egab.symbolic_policy_source_manifest.v4":
+        v4_fields = {
+            name: policy_manifest.get(name)
+            for name in [
+                "route_action_contract_version",
+                "route_action_adapter_id",
+                "route_action_source_artifact",
+            ]
+        }
+        if (
+            v4_fields["route_action_contract_version"]
+            != "egab.route_action_constraints.v1"
+            or v4_fields["route_action_adapter_id"]
+            != "external_symbolic.strategy-tags.v1"
+            or v4_fields["route_action_source_artifact"] != "strategy.json"
+            or not all(isinstance(value, str) and value for value in v4_fields.values())
+        ):
+            violations.append("task package v4 route action identity is incomplete")
+            return None
+        identity.update(v4_fields)
     return identity
 
 
@@ -392,6 +439,15 @@ def _compare_campaign_identity(
         for name, label in binding_labels.items():
             if actual.get(name) != expected.get(name):
                 violations.append(f"{prefix}{label} differs from {expected_name}")
+    route_labels = {
+        "route_action_contract_version": "route action contract version",
+        "route_action_adapter_id": "route action adapter",
+        "route_action_source_artifact": "route action source artifact",
+    }
+    if expected.get("route_action_contract_version") is not None:
+        for name, label in route_labels.items():
+            if actual.get(name) != expected.get(name):
+                violations.append(f"{prefix}{label} differs from {expected_name}")
 
 
 def _audit_campaign_identity(
@@ -401,6 +457,22 @@ def _audit_campaign_identity(
     violations: list[str],
 ) -> dict[str, Any]:
     contract_identity = _declared_campaign_identity(contract)
+    if contract_identity is not None and contract_identity.get(
+        "route_action_contract_version"
+    ) is not None:
+        expected_route_identity = {
+            "route_action_contract_version": "egab.route_action_constraints.v1",
+            "route_action_adapter_id": "external_symbolic.strategy-tags.v1",
+            "route_action_source_artifact": "strategy.json",
+        }
+        route_labels = {
+            "route_action_contract_version": "route action contract version",
+            "route_action_adapter_id": "route action adapter",
+            "route_action_source_artifact": "route action source artifact",
+        }
+        for name, expected_value in expected_route_identity.items():
+            if contract_identity.get(name) != expected_value:
+                violations.append(f"run contract {route_labels[name]} is invalid")
     campaign_state_identity = None
     state_path = run_root.parent / "campaign_state.json"
     if state_path.is_file():

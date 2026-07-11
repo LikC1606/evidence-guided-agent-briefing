@@ -221,6 +221,7 @@ def campaign_identity(task_root: Path) -> dict[str, Any]:
     if manifest_version in {
         "egab.symbolic_policy_source_manifest.v2",
         "egab.symbolic_policy_source_manifest.v3",
+        "egab.symbolic_policy_source_manifest.v4",
     }:
         v2_fields = {
             name: manifest.get(name)
@@ -230,12 +231,20 @@ def campaign_identity(task_root: Path) -> dict[str, Any]:
                 "decision_trace_schema_sha256",
             ]
         }
-        if v2_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+        expected_policy_version = (
+            "egab.policy_ir.v3"
+            if manifest_version == "egab.symbolic_policy_source_manifest.v4"
+            else "egab.policy_ir.v2"
+        )
+        if v2_fields["policy_contract_version"] != expected_policy_version or not all(
             isinstance(value, str) and value for value in v2_fields.values()
         ):
             raise ValueError("v2 policy source identity is incomplete")
         identity.update(v2_fields)
-    if manifest_version == "egab.symbolic_policy_source_manifest.v3":
+    if manifest_version in {
+        "egab.symbolic_policy_source_manifest.v3",
+        "egab.symbolic_policy_source_manifest.v4",
+    }:
         v3_fields = {
             name: manifest.get(name)
             for name in [
@@ -252,6 +261,25 @@ def campaign_identity(task_root: Path) -> dict[str, Any]:
         ):
             raise ValueError("v3 action binding identity is incomplete")
         identity.update(v3_fields)
+    if manifest_version == "egab.symbolic_policy_source_manifest.v4":
+        v4_fields = {
+            name: manifest.get(name)
+            for name in [
+                "route_action_contract_version",
+                "route_action_adapter_id",
+                "route_action_source_artifact",
+            ]
+        }
+        if (
+            v4_fields["route_action_contract_version"]
+            != "egab.route_action_constraints.v1"
+            or v4_fields["route_action_adapter_id"]
+            != "external_symbolic.strategy-tags.v1"
+            or v4_fields["route_action_source_artifact"] != "strategy.json"
+            or not all(isinstance(value, str) and value for value in v4_fields.values())
+        ):
+            raise ValueError("v4 route action identity is incomplete")
+        identity.update(v4_fields)
     return identity
 
 
@@ -276,7 +304,12 @@ def _identity_fields(identity: dict[str, Any] | None) -> dict[str, Any]:
                 "decision_trace_schema_sha256",
             ]
         }
-        if schema_fields["policy_contract_version"] != "egab.policy_ir.v2" or not all(
+        expected_policy_version = (
+            "egab.policy_ir.v3"
+            if identity.get("route_action_contract_version") is not None
+            else "egab.policy_ir.v2"
+        )
+        if schema_fields["policy_contract_version"] != expected_policy_version or not all(
             isinstance(value, str) and value for value in schema_fields.values()
         ):
             raise ValueError("v2 campaign identity is incomplete")
@@ -300,6 +333,25 @@ def _identity_fields(identity: dict[str, Any] | None) -> dict[str, Any]:
         ):
             raise ValueError("v3 campaign identity is incomplete")
         fields.update(binding_fields)
+    route_version = identity.get("route_action_contract_version")
+    if route_version is not None:
+        route_fields = {
+            name: identity.get(name)
+            for name in [
+                "route_action_contract_version",
+                "route_action_adapter_id",
+                "route_action_source_artifact",
+            ]
+        }
+        if (
+            route_version != "egab.route_action_constraints.v1"
+            or route_fields["route_action_adapter_id"]
+            != "external_symbolic.strategy-tags.v1"
+            or route_fields["route_action_source_artifact"] != "strategy.json"
+            or not all(isinstance(value, str) and value for value in route_fields.values())
+        ):
+            raise ValueError("v4 campaign identity is incomplete")
+        fields.update(route_fields)
     return fields
 
 
@@ -392,6 +444,9 @@ def run_sequential(
             "action_binding_contract_version",
             "action_binding_adapter_id",
             "action_binding_source_artifact",
+            "route_action_contract_version",
+            "route_action_adapter_id",
+            "route_action_source_artifact",
         }
         row.update({key: value for key, value in result.items() if key not in protected})
         row["status"] = terminal_status
@@ -479,9 +534,16 @@ def _decision_protocol_contract(task_root: Path) -> dict[str, Any] | None:
     if not manifest_path.is_file():
         return None
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if not isinstance(manifest, dict) or manifest.get("policy_contract_version") != "egab.policy_ir.v2":
+    if not isinstance(manifest, dict) or manifest.get("policy_contract_version") not in {
+        "egab.policy_ir.v2",
+        "egab.policy_ir.v3",
+    }:
         return None
-    if manifest.get("contract_version") == "egab.symbolic_policy_source_manifest.v3":
+    manifest_version = manifest.get("contract_version")
+    if manifest_version in {
+        "egab.symbolic_policy_source_manifest.v3",
+        "egab.symbolic_policy_source_manifest.v4",
+    }:
         return {
             "trace_version": "egab.decision_trace.v2",
             "schema_source": "decision_trace.v2.schema.json",
@@ -500,11 +562,34 @@ def _decision_protocol_contract(task_root: Path) -> dict[str, Any] | None:
                     "public/manifest.json",
                 ],
             },
+            "route_action": (
+                {
+                    "contract_version": "egab.route_action_constraints.v1",
+                    "adapter_id": "external_symbolic.strategy-tags.v1",
+                    "source_artifact": "strategy.json",
+                    "policy_artifact": "egab_mount/policy_ir.json",
+                    "helper": [
+                        "python",
+                        "symbolic_route_action.py",
+                        "--strategy",
+                        "strategy.json",
+                        "--public-manifest",
+                        "public/manifest.json",
+                        "--policy-ir",
+                        "egab_mount/policy_ir.json",
+                        "--decision-trace",
+                        "decision_trace.json",
+                    ],
+                }
+                if manifest_version == "egab.symbolic_policy_source_manifest.v4"
+                else None
+            ),
         }
     return {
         "trace_version": "egab.decision_trace.v1",
         "schema_source": "decision_trace.schema.json",
         "action_binding": None,
+        "route_action": None,
     }
 
 
@@ -576,6 +661,9 @@ def prepare_job_workspace(
         if protocol_contract["action_binding"] is not None:
             for name in ["action_binding.py", "symbolic_action_binding.py", "symbolic_strategy_contract.py"]:
                 shutil.copy2(task_root / "frozen" / "scripts" / name, workspace / name)
+        if protocol_contract["route_action"] is not None:
+            for name in ["route_action_constraints.py", "symbolic_route_action.py"]:
+                shutil.copy2(task_root / "frozen" / "scripts" / name, workspace / name)
     for name in ["program.md", "task_context.json"]:
         shutil.copy2(task_root / name, workspace / name)
     starter_name = "starter_strategy_paper.json" if job.mode == "paper" else "starter_strategy.json"
@@ -631,6 +719,12 @@ def prepare_job_workspace(
             **(
                 {"action_binding_contract": protocol_contract["action_binding"]}
                 if protocol_contract["action_binding"] is not None
+                else {}
+            ),
+            **(
+                {"route_action_contract": protocol_contract["route_action"]}
+                if job.arm == "VERIFIED_POLICY_BRIEF"
+                and protocol_contract["route_action"] is not None
                 else {}
             ),
         }

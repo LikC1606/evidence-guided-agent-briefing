@@ -18,6 +18,8 @@ if __package__ in {None, ""}:
 from scripts.build_external_symbolic_suite import build_suites
 from scripts.external_symbolic_catalog import CATALOG_VERSION
 from scripts.generate_arm_artifacts import generate_arm_artifacts
+from scripts.route_action_constraints import validate_route_action_policy
+from scripts.symbolic_route_action import SYMBOLIC_TAG_ADAPTER_ID
 from scripts.symbolic_strategy_contract import fallback_strategy
 from scripts.verify_policy_ir_artifacts import verify_task_root
 
@@ -41,6 +43,13 @@ FROZEN_SCHEMAS = ["symbolic_strategy.schema.json", "symbolic_metrics.schema.json
 V2_FROZEN_SCHEMAS = ["policy_ir.v2.schema.json", "decision_trace.schema.json"]
 V3_FROZEN_SCRIPTS = ["action_binding.py", "symbolic_action_binding.py"]
 V3_FROZEN_SCHEMAS = ["policy_ir.v2.schema.json", "decision_trace.v2.schema.json"]
+V4_FROZEN_SCRIPTS = [
+    "action_binding.py",
+    "route_action_constraints.py",
+    "symbolic_action_binding.py",
+    "symbolic_route_action.py",
+]
+V4_FROZEN_SCHEMAS = ["policy_ir.v3.schema.json", "decision_trace.v2.schema.json"]
 
 
 def _sha256_file(path: Path) -> str:
@@ -115,7 +124,11 @@ def _write_frozen_hashes(task_root: Path) -> Path:
 
 
 def _copy_policy_source(
-    policy_source: Path, task_root: Path, *, action_binding: bool
+    policy_source: Path,
+    task_root: Path,
+    *,
+    action_binding: bool,
+    route_action_policy: bool,
 ) -> None:
     for name in REQUIRED_POLICY_FILES:
         source = policy_source / name
@@ -129,7 +142,26 @@ def _copy_policy_source(
         shutil.copy2(source, task_root / name)
         copied.append({"path": name, "sha256": _sha256_file(task_root / name)})
     policy = _load_json(policy_source / "policy_ir.json")
-    if policy.get("contract_version") == "egab.policy_ir.v2" and action_binding:
+    if route_action_policy:
+        manifest = {
+            "contract_version": "egab.symbolic_policy_source_manifest.v4",
+            "policy_contract_version": "egab.policy_ir.v3",
+            "policy_ir_schema_sha256": _sha256_file(
+                task_root / "frozen" / "schemas" / "policy_ir.v3.schema.json"
+            ),
+            "decision_trace_schema_sha256": _sha256_file(
+                task_root / "frozen" / "schemas" / "decision_trace.v2.schema.json"
+            ),
+            "decision_trace_contract_version": "egab.decision_trace.v2",
+            "action_binding_contract_version": "egab.action_binding.v1",
+            "action_binding_adapter_id": "external_symbolic.strategy-row.v1",
+            "action_binding_source_artifact": "strategy.json",
+            "route_action_contract_version": "egab.route_action_constraints.v1",
+            "route_action_adapter_id": SYMBOLIC_TAG_ADAPTER_ID,
+            "route_action_source_artifact": "strategy.json",
+            "artifacts": copied,
+        }
+    elif policy.get("contract_version") == "egab.policy_ir.v2" and action_binding:
         manifest = {
             "contract_version": "egab.symbolic_policy_source_manifest.v3",
             "policy_contract_version": "egab.policy_ir.v2",
@@ -175,6 +207,7 @@ def prepare_task(
     pilot_count: int = 12,
     paper_count: int = 30,
     action_binding: bool = False,
+    route_action_policy: bool = False,
 ) -> dict[str, Any]:
     source_catalog = source_catalog.expanduser().resolve()
     output_root = output_root.expanduser().resolve()
@@ -183,6 +216,24 @@ def prepare_task(
     for name in REQUIRED_POLICY_FILES:
         if not (policy_source / name).is_file():
             raise FileNotFoundError(f"required policy source artifact is missing: {name}")
+    policy = _load_json(policy_source / "policy_ir.json")
+    if route_action_policy:
+        if policy.get("contract_version") != "egab.policy_ir.v3":
+            raise ValueError("route-action policy requires egab.policy_ir.v3 source")
+        selectable, findings = validate_route_action_policy(policy)
+        if findings or not selectable:
+            raise ValueError("route-action policy source has invalid action constraints")
+        routes = policy.get("route_clusters")
+        assert isinstance(routes, list)
+        adapters = {
+            str(route["action_constraints"].get("adapter_id"))
+            for route in routes
+            if isinstance(route, dict)
+            and isinstance(route.get("action_constraints"), dict)
+        }
+        if adapters != {SYMBOLIC_TAG_ADAPTER_ID}:
+            raise ValueError("route-action adapter differs from package manifest")
+    action_binding = action_binding or route_action_policy
 
     catalog_payload = _load_json(source_catalog)
     production_requested = (
@@ -219,27 +270,36 @@ def prepare_task(
     frozen_scripts = task_root / "frozen" / "scripts"
     frozen_scripts.mkdir(parents=True)
     shutil.copy2(ROOT / "scripts" / "__init__.py", frozen_scripts / "__init__.py")
-    frozen_script_names = [
-        *FROZEN_SCRIPTS,
-        *(V3_FROZEN_SCRIPTS if action_binding else []),
-    ]
+    if route_action_policy:
+        contract_scripts = V4_FROZEN_SCRIPTS
+    elif action_binding:
+        contract_scripts = V3_FROZEN_SCRIPTS
+    else:
+        contract_scripts = []
+    frozen_script_names = [*FROZEN_SCRIPTS, *contract_scripts]
     for name in frozen_script_names:
         shutil.copy2(ROOT / "scripts" / name, frozen_scripts / name)
     frozen_schemas = task_root / "frozen" / "schemas"
     frozen_schemas.mkdir(parents=True)
-    policy_version = _load_json(policy_source / "policy_ir.json").get("contract_version")
-    versioned_schemas = (
-        V3_FROZEN_SCHEMAS
-        if policy_version == "egab.policy_ir.v2" and action_binding
-        else V2_FROZEN_SCHEMAS
-        if policy_version == "egab.policy_ir.v2"
-        else []
-    )
+    policy_version = policy.get("contract_version")
+    if route_action_policy:
+        versioned_schemas = V4_FROZEN_SCHEMAS
+    elif policy_version == "egab.policy_ir.v2" and action_binding:
+        versioned_schemas = V3_FROZEN_SCHEMAS
+    elif policy_version == "egab.policy_ir.v2":
+        versioned_schemas = V2_FROZEN_SCHEMAS
+    else:
+        versioned_schemas = []
     frozen_schema_names = [*FROZEN_SCHEMAS, *versioned_schemas]
     for name in frozen_schema_names:
         shutil.copy2(ROOT / "schemas" / name, frozen_schemas / name)
 
-    _copy_policy_source(policy_source, task_root, action_binding=action_binding)
+    _copy_policy_source(
+        policy_source,
+        task_root,
+        action_binding=action_binding,
+        route_action_policy=route_action_policy,
+    )
     pre_verification = verify_task_root(task_root)
     if pre_verification["status"] != "ok":
         raise ValueError("policy source failed EGAB verification: " + "; ".join(pre_verification["errors"]))
@@ -279,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pilot-count", type=int, default=12)
     parser.add_argument("--paper-count", type=int, default=30)
     parser.add_argument("--action-binding", action="store_true")
+    parser.add_argument("--route-action-policy", action="store_true")
     args = parser.parse_args(argv)
     if args.pilot_count < 1 or args.paper_count < 1:
         parser.error("suite counts must be positive")
@@ -291,6 +352,7 @@ def main(argv: list[str] | None = None) -> int:
         pilot_count=args.pilot_count,
         paper_count=args.paper_count,
         action_binding=args.action_binding,
+        route_action_policy=args.route_action_policy,
     )
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0

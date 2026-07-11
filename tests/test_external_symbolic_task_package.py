@@ -21,6 +21,26 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_valid_v3_bundle(root: Path, *, adapter_id: str = "external_symbolic.strategy-tags.v1") -> Path:
+    policy_source = write_valid_v2_bundle(root)
+    (policy_source / "reviewed_memo_v2.md").write_text(
+        "# Reviewed Memo v2\n\n- E001: reviewed source.\n", encoding="utf-8"
+    )
+    policy_path = policy_source / "policy_ir.json"
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    policy["contract_version"] = "egab.policy_ir.v3"
+    policy["route_clusters"][0]["action_constraints"] = {
+        "contract_version": "egab.route_action_constraints.v1",
+        "adapter_id": adapter_id,
+        "require_any": ["kind:a"],
+        "require_all": ["budget:small"],
+        "forbid": [],
+        "exception_required_for_any": [],
+    }
+    policy_path.write_text(json.dumps(policy, indent=2) + "\n", encoding="utf-8")
+    return policy_source
+
+
 def test_prepare_production_task_requires_passed_selection_audit(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="passed selection audit"):
         prepare_task(PRODUCTION_CATALOG, tmp_path, policy_source=POLICY_SOURCE, selection_audit=None)
@@ -221,3 +241,71 @@ def test_prepare_task_freezes_opt_in_v3_action_binding_contract(tmp_path: Path) 
     assert "frozen/scripts/action_binding.py" in frozen_paths
     assert "frozen/scripts/symbolic_action_binding.py" in frozen_paths
     assert "frozen/schemas/decision_trace.v2.schema.json" in frozen_paths
+
+
+def test_prepare_task_freezes_opt_in_v4_route_action_contract(tmp_path: Path) -> None:
+    policy_source = write_valid_v3_bundle(tmp_path / "policy_v3")
+
+    result = prepare_task(
+        CATALOG,
+        tmp_path / "output",
+        policy_source=policy_source,
+        seed=20260711,
+        pilot_count=3,
+        paper_count=6,
+        route_action_policy=True,
+    )
+
+    task_root = Path(result["task_root"])
+    manifest = json.loads(
+        (task_root / "policy_source_manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["contract_version"] == "egab.symbolic_policy_source_manifest.v4"
+    assert manifest["policy_contract_version"] == "egab.policy_ir.v3"
+    assert manifest["decision_trace_contract_version"] == "egab.decision_trace.v2"
+    assert manifest["action_binding_contract_version"] == "egab.action_binding.v1"
+    assert manifest["route_action_contract_version"] == "egab.route_action_constraints.v1"
+    assert manifest["route_action_adapter_id"] == "external_symbolic.strategy-tags.v1"
+    assert manifest["route_action_source_artifact"] == "strategy.json"
+    verified_mount = json.loads(
+        (
+            task_root
+            / "arm_artifacts"
+            / "VERIFIED_POLICY_BRIEF"
+            / "mount_manifest.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert verified_mount["policy_contract_version"] == "egab.policy_ir.v3"
+    assert verified_mount["decision_trace_contract_version"] == (
+        "egab.decision_trace.v2"
+    )
+
+    frozen_rows = list(
+        csv.DictReader((task_root / "frozen_artifact_hashes.csv").open(encoding="utf-8"))
+    )
+    frozen_paths = {row["path"] for row in frozen_rows}
+    assert {
+        "frozen/scripts/action_binding.py",
+        "frozen/scripts/route_action_constraints.py",
+        "frozen/scripts/symbolic_action_binding.py",
+        "frozen/scripts/symbolic_route_action.py",
+        "frozen/schemas/decision_trace.v2.schema.json",
+        "frozen/schemas/policy_ir.v3.schema.json",
+    } <= frozen_paths
+
+
+def test_prepare_task_rejects_v4_policy_with_changed_route_adapter(tmp_path: Path) -> None:
+    policy_source = write_valid_v3_bundle(
+        tmp_path / "policy_v3", adapter_id="changed.adapter.v1"
+    )
+
+    with pytest.raises(ValueError, match="route-action adapter"):
+        prepare_task(
+            CATALOG,
+            tmp_path / "output",
+            policy_source=policy_source,
+            seed=20260711,
+            pilot_count=3,
+            paper_count=6,
+            route_action_policy=True,
+        )

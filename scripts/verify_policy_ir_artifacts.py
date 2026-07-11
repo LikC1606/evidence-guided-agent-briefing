@@ -13,11 +13,15 @@ from typing import Any
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.decision_protocol import flattened_protocol_rules, validate_policy_ir_v2
+from scripts.decision_protocol import (
+    flattened_protocol_rules,
+    validate_policy_ir_v2,
+    validate_policy_ir_v3,
+)
 
 
 CONTRACT_VERSION = "egab.policy_ir.v1"
-CONTRACT_VERSIONS = {CONTRACT_VERSION, "egab.policy_ir.v2"}
+CONTRACT_VERSIONS = {CONTRACT_VERSION, "egab.policy_ir.v2", "egab.policy_ir.v3"}
 REQUIRED_POLICY_FIELDS = {
     "contract_version",
     "task",
@@ -438,7 +442,8 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
     contract_version = policy_ir.get("contract_version")
     if contract_version not in CONTRACT_VERSIONS:
         errors.append(
-            "policy_ir contract_version must be egab.policy_ir.v1 or egab.policy_ir.v2"
+            "policy_ir contract_version must be egab.policy_ir.v1, "
+            "egab.policy_ir.v2, or egab.policy_ir.v3"
         )
     if not isinstance(policy_ir.get("evidence_cards"), list):
         errors.append("policy_ir evidence_cards must be a list")
@@ -448,9 +453,15 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
         errors.append("policy_ir review_actions must be an object")
     if not isinstance(policy_ir.get("abstention"), dict):
         errors.append("policy_ir abstention must be an object")
-    if contract_version == "egab.policy_ir.v2":
-        semantic_findings = validate_policy_ir_v2(policy_ir)
-        errors.extend(str(row["message"]) for row in semantic_findings)
+    if contract_version in {"egab.policy_ir.v2", "egab.policy_ir.v3"}:
+        semantic_findings = (
+            validate_policy_ir_v3(policy_ir)
+            if contract_version == "egab.policy_ir.v3"
+            else validate_policy_ir_v2(policy_ir)
+        )
+        errors.extend(
+            str(row.get("message") or row.get("code")) for row in semantic_findings
+        )
         protocol = policy_ir.get("decision_protocol")
         for rule in flattened_protocol_rules(protocol):
             rule_id = str(rule.get("rule_id") or "")

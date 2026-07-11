@@ -30,6 +30,7 @@ from scripts.run_deepscientist_symbolic_round import DeepScientistRound
 from scripts.prepare_external_symbolic_task import prepare_task
 from scripts.symbolic_action_binding import extract_action_bindings
 from scripts.symbolic_strategy_contract import fallback_strategy
+from tests.test_external_symbolic_task_package import write_valid_v3_bundle
 from tests.test_verify_policy_ir_artifacts import write_valid_v2_bundle
 
 
@@ -65,6 +66,18 @@ def _prepare_v3_task(tmp_path: Path) -> Path:
         pilot_count=3,
         paper_count=6,
         action_binding=True,
+    )
+    return Path(package["task_root"])
+
+
+def _prepare_v4_task(tmp_path: Path) -> Path:
+    package = prepare_task(
+        CATALOG,
+        tmp_path / "package_v4",
+        policy_source=write_valid_v3_bundle(tmp_path / "policy_v4"),
+        pilot_count=3,
+        paper_count=6,
+        route_action_policy=True,
     )
     return Path(package["task_root"])
 
@@ -189,6 +202,31 @@ def _write_v3_identity_package(task_root: Path) -> dict[str, object]:
     }
 
 
+def _write_v4_identity_package(task_root: Path) -> dict[str, object]:
+    expected = _write_v3_identity_package(task_root)
+    policy_manifest = task_root / "policy_source_manifest.json"
+    manifest = json.loads(policy_manifest.read_text(encoding="utf-8"))
+    route_fields = {
+        "route_action_contract_version": "egab.route_action_constraints.v1",
+        "route_action_adapter_id": "external_symbolic.strategy-tags.v1",
+        "route_action_source_artifact": "strategy.json",
+    }
+    manifest.update(
+        contract_version="egab.symbolic_policy_source_manifest.v4",
+        policy_contract_version="egab.policy_ir.v3",
+        policy_ir_schema_sha256="1" * 64,
+        **route_fields,
+    )
+    policy_manifest.write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
+    return {
+        **expected,
+        "policy_source_sha256": hashlib.sha256(policy_manifest.read_bytes()).hexdigest(),
+        "policy_contract_version": "egab.policy_ir.v3",
+        "policy_ir_schema_sha256": "1" * 64,
+        **route_fields,
+    }
+
+
 def test_pilot_has_exactly_eight_jobs() -> None:
     jobs = planned_jobs(mode="pilot")
     assert len(jobs) == 8
@@ -245,6 +283,33 @@ def test_campaign_state_records_and_locks_v3_binding_identity(tmp_path: Path) ->
     state_path = tmp_path / "state.json"
     state_path.write_text(json.dumps(state), encoding="utf-8")
     changed = {**identity, "action_binding_adapter_id": "changed.adapter.v1"}
+    with pytest.raises(ValueError, match="campaign identity"):
+        _load_or_initialize_state(jobs, state_path, changed)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "route_action_contract_version",
+        "route_action_adapter_id",
+        "route_action_source_artifact",
+    ],
+)
+def test_campaign_state_records_and_locks_v4_route_identity(
+    tmp_path: Path, field: str
+) -> None:
+    expected = _write_v4_identity_package(tmp_path / "task")
+    jobs = planned_jobs("pilot")
+
+    identity = campaign_identity(tmp_path / "task")
+    state = _initial_state(jobs, identity)
+
+    assert identity == expected
+    assert state[field] == expected[field]
+    assert all(row[field] == expected[field] for row in state["jobs"])
+    state_path = tmp_path / "state.json"
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    changed = {**identity, field: "changed.value"}
     with pytest.raises(ValueError, match="campaign identity"):
         _load_or_initialize_state(jobs, state_path, changed)
 
@@ -495,6 +560,50 @@ def test_v3_run_contract_binds_actions_for_every_arm(tmp_path: Path) -> None:
             row["selected_action_id"].startswith("sha256:")
             for row in starter["decisions"]
         )
+
+
+def test_v4_run_contract_exposes_route_helper_only_to_verified_arm(
+    tmp_path: Path,
+) -> None:
+    task_root = _prepare_v4_task(tmp_path)
+    expected_route_contract = {
+        "contract_version": "egab.route_action_constraints.v1",
+        "adapter_id": "external_symbolic.strategy-tags.v1",
+        "source_artifact": "strategy.json",
+        "policy_artifact": "egab_mount/policy_ir.json",
+        "helper": [
+            "python",
+            "symbolic_route_action.py",
+            "--strategy",
+            "strategy.json",
+            "--public-manifest",
+            "public/manifest.json",
+            "--policy-ir",
+            "egab_mount/policy_ir.json",
+            "--decision-trace",
+            "decision_trace.json",
+        ],
+    }
+
+    jobs_by_arm = {}
+    for job in planned_jobs("smoke"):
+        jobs_by_arm.setdefault(job.arm, job)
+    for arm, job in jobs_by_arm.items():
+        workspace = prepare_job_workspace(
+            job, task_root, tmp_path / f"v4-runs-{arm.lower()}"
+        )
+        contract = json.loads(
+            (workspace / "run_contract.json").read_text(encoding="utf-8")
+        )
+        assert contract["decision_trace_contract"]["contract_version"] == (
+            "egab.decision_trace.v2"
+        )
+        if arm == "VERIFIED_POLICY_BRIEF":
+            assert contract["route_action_contract"] == expected_route_contract
+        else:
+            assert "route_action_contract" not in contract
+        assert (workspace / "route_action_constraints.py").is_file()
+        assert (workspace / "symbolic_route_action.py").is_file()
 
 
 def test_v2_missing_trace_does_not_block_scoring_or_create_synthetic_trace(

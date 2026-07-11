@@ -102,7 +102,11 @@ def calibrated_candidate(index: int) -> dict:
         row["plausible_wrong_family"]["hidden_nmse"] = 1e-12
     else:
         row["plausible_wrong_family"] = next(result for result in family_results if not result["solved"])
-    row["linear_fallback"] = next(result for result in family_results if result["family"] == "linear")
+    row["generic_fallback"] = copy.deepcopy(
+        next(result for result in family_results if result["family"] == "polynomial")
+    )
+    row["generic_fallback"]["solved"] = index < 8
+    row["generic_fallback"]["hidden_nmse"] = 1e-12 if index < 8 else 0.2
     row["calibration_runtime_seconds"] = 0.09
     return row
 
@@ -138,6 +142,20 @@ def test_strogatz_polynomial_prefers_dynamics_oracle_over_broader_family(tmp_pat
     report = calibrate_candidates(source_audit, tmp_path / "work", seed=20260711)
 
     assert report["candidates"][0]["oracle"]["family"] == "ode_polynomial"
+
+
+def test_calibration_retains_generic_anchor_for_catalog_level_ceiling_gate(tmp_path: Path) -> None:
+    source_audit = {
+        "contract_version": "egab.external_symbolic_source_audit.v1",
+        "source_commit": SOURCE_COMMIT,
+        "candidates": [source_candidate(2, expression="2*x0 - 0.5*x1")],
+        "excluded": [],
+    }
+
+    report = calibrate_candidates(source_audit, tmp_path / "work", seed=20260711)
+
+    assert report["candidate_count"] == 1
+    assert report["candidates"][0]["generic_fallback"]["solved"] is True
 
 
 def test_selection_is_deterministic_and_exactly_12_30() -> None:

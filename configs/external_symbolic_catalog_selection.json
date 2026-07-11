@@ -4,8 +4,8 @@
   },
   "calibration": {
     "family_discriminative_rate_min": 0.6,
-    "linear_fallback_solved_rate_max": 0.3,
-    "linear_fallback_solved_rate_min": 0.1,
+    "generic_fallback_solved_rate_max": 0.3,
+    "generic_fallback_solved_rate_min": 0.1,
     "minimum_oracle_families": 4,
     "minimum_problems_per_oracle_family": 5,
     "single_fixed_family_solved_rate_max": 0.7,

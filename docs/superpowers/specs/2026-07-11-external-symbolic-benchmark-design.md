@@ -119,6 +119,7 @@ All generated features are deduplicated, finite-value filtered, and capped by de
 
 ### 6.2 Runtime Bound
 
+- The frozen generic fallback is `polynomial` with additive structure, identity transforms, fitted constants, and at most three selected terms.
 - At most four variables per problem.
 - At most eight selected terms in a submitted expression.
 - At most 256 candidate features per problem after deterministic deduplication.
@@ -159,7 +160,7 @@ Calibration is deterministic infrastructure/benchmark validation, not an EGAB re
 The 42-problem catalog passes only if:
 
 - every oracle strategy solves its assigned problem;
-- a fixed linear fallback solves between 10% and 30% of the complete catalog;
+- a fixed three-term low-order polynomial fallback solves between 10% and 30% of the complete catalog;
 - no one fixed non-oracle family solves more than 70% of the catalog;
 - at least four executor families each own at least five oracle assignments;
 - at least 60% of problems are family-discriminative: the oracle family solves while a predeclared plausible wrong family does not;

@@ -185,9 +185,10 @@ def _calibrate_candidate(candidate: dict[str, Any], config: dict[str, Any], seed
     complexity_limit = int(config["limits"]["max_ast_complexity"])
     results: list[dict[str, Any]] = []
     candidate_started = time.perf_counter()
-    for preset_row in ORACLE_PRESETS:
+
+    def evaluate_preset(preset_row: dict[str, Any], max_terms: int) -> dict[str, Any]:
         row = copy.deepcopy(preset_row)
-        row["max_terms"] = int(config["limits"]["max_terms"])
+        row["max_terms"] = max_terms
         started = time.perf_counter()
         try:
             fitted_expression, validation_nmse = _fit_family(train, validation, row, str(row["family"]))
@@ -203,18 +204,20 @@ def _calibrate_candidate(candidate: dict[str, Any], config: dict[str, Any], seed
             complexity = 1
             error = type(exception).__name__
         runtime = time.perf_counter() - started
-        results.append(
-            {
-                "family": row["family"],
-                "expression": fitted_expression,
-                "validation_nmse": float(validation_nmse),
-                "hidden_nmse": float(hidden_nmse),
-                "complexity": int(complexity),
-                "runtime_seconds": runtime,
-                "solved": hidden_nmse <= threshold and complexity <= complexity_limit,
-                "error": error,
-            }
-        )
+        return {
+            "family": row["family"],
+            "expression": fitted_expression,
+            "validation_nmse": float(validation_nmse),
+            "hidden_nmse": float(hidden_nmse),
+            "complexity": int(complexity),
+            "runtime_seconds": runtime,
+            "solved": hidden_nmse <= threshold and complexity <= complexity_limit,
+            "error": error,
+        }
+
+    for preset_row in ORACLE_PRESETS:
+        results.append(evaluate_preset(preset_row, int(config["limits"]["max_terms"])))
+    generic_fallback = evaluate_preset(preset("polynomial", "additive", ["identity"]), 3)
     solved = [result for result in results if result["solved"]]
     preference = _family_preference(candidate)
     oracle = min(
@@ -233,7 +236,7 @@ def _calibrate_candidate(candidate: dict[str, Any], config: dict[str, Any], seed
     output["oracle"] = oracle
     output["plausible_wrong_family"] = wrong
     output["plausible_wrong_family_rule"] = wrong_rule
-    output["linear_fallback"] = next(result for result in results if result["family"] == "linear")
+    output["generic_fallback"] = generic_fallback
     output["calibration_runtime_seconds"] = time.perf_counter() - candidate_started
     return output
 
@@ -300,11 +303,6 @@ def calibrate_candidates(
             continue
         if result["oracle"] is None:
             excluded.append(_exclusion(candidate, "oracle_unsolved"))
-        elif not any(
-            not row["solved"] and row["family"] != result["oracle"]["family"]
-            for row in result["family_results"]
-        ):
-            excluded.append(_exclusion(candidate, "generic_strategy_ceiling"))
         elif result["calibration_runtime_seconds"] > float(config["runtime_seconds"]["problem_max"]):
             excluded.append(_exclusion(candidate, "problem_runtime_exceeded"))
         else:
@@ -336,11 +334,6 @@ def _deduplicated_eligible(calibration: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(oracle, dict) or not oracle.get("solved"):
             continue
         if not isinstance(wrong, dict):
-            continue
-        if not any(
-            not result.get("solved") and result.get("family") != oracle.get("family")
-            for result in row.get("family_results", [])
-        ):
             continue
         expression_digest = row["hashes"]["expression_sha256"]
         behavior_digest = row["hashes"]["behavior_sha256"]
@@ -385,7 +378,7 @@ def _assign_splits(rows: list[dict[str, Any]], development_count: int, seed: int
     dimensions = {
         "source": lambda row: row["source"]["family"],
         "oracle": lambda row: row["oracle"]["family"],
-        "difficulty": lambda row: "anchor" if row["linear_fallback"]["solved"] else "discriminative",
+        "difficulty": lambda row: "anchor" if row["generic_fallback"]["solved"] else "discriminative",
         "variables": lambda row: len(row["variables"]),
     }
     targets = {
@@ -431,7 +424,7 @@ def _selection_metrics(rows: list[dict[str, Any]], development: list[dict[str, A
     return {
         "selected_count": len(rows),
         "source_family_counts": dict(sorted(Counter(row["source"]["family"] for row in rows).items())),
-        "linear_fallback_solved_rate": sum(row["linear_fallback"]["solved"] for row in rows) / len(rows),
+        "generic_fallback_solved_rate": sum(row["generic_fallback"]["solved"] for row in rows) / len(rows),
         "maximum_fixed_family_solved_rate": max(family_rates.values()),
         "fixed_family_solved_rates": family_rates,
         "oracle_family_counts": dict(sorted(Counter(row["oracle"]["family"] for row in rows).items())),
@@ -445,7 +438,7 @@ def _selection_metrics(rows: list[dict[str, Any]], development: list[dict[str, A
             "difficulty": _balance_gap(
                 development,
                 evaluation,
-                lambda row: "anchor" if row["linear_fallback"]["solved"] else "discriminative",
+                lambda row: "anchor" if row["generic_fallback"]["solved"] else "discriminative",
             ),
             "variable_count": _balance_gap(development, evaluation, lambda row: len(row["variables"])),
         },
@@ -484,10 +477,10 @@ def _selection_gates(
             and set(source_counts) <= {"feynman", "strogatz"}
         ),
         "all_oracles_solved": all(row["oracle"]["solved"] for row in rows),
-        "linear_fallback_interval": (
-            float(gate["linear_fallback_solved_rate_min"])
-            <= metrics["linear_fallback_solved_rate"]
-            <= float(gate["linear_fallback_solved_rate_max"])
+        "generic_fallback_interval": (
+            float(gate["generic_fallback_solved_rate_min"])
+            <= metrics["generic_fallback_solved_rate"]
+            <= float(gate["generic_fallback_solved_rate_max"])
         ),
         "fixed_family_ceiling": metrics["maximum_fixed_family_solved_rate"] <= float(gate["single_fixed_family_solved_rate_max"]),
         "oracle_family_representation": represented >= int(gate["minimum_oracle_families"]),
@@ -512,8 +505,8 @@ def _assert_selection_gates(
     gates = _selection_gates(metrics, config, rows, development, evaluation)
     if not gates["oracle_family_representation"]:
         raise ValueError("selection must contain at least four executor families with five problems each")
-    if not gates["linear_fallback_interval"]:
-        raise ValueError("linear fallback solved rate is outside the frozen interval")
+    if not gates["generic_fallback_interval"]:
+        raise ValueError("generic fallback solved rate is outside the frozen interval")
     if not gates["fixed_family_ceiling"]:
         raise ValueError("one fixed family exceeds the solved-rate ceiling")
     if not gates["family_discrimination"]:
@@ -533,7 +526,7 @@ def _assert_selection_gates(
 
 
 def _catalog_problem(row: dict[str, Any], split: str) -> dict[str, Any]:
-    difficulty = "anchor" if row["linear_fallback"]["solved"] else "discriminative"
+    difficulty = "anchor" if row["generic_fallback"]["solved"] else "discriminative"
     return {
         "problem_id": row["problem_id"],
         "split": split,

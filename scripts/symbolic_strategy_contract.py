@@ -157,7 +157,7 @@ def fallback_strategy(formula_ids: list[str], round_index: int) -> dict[str, Any
         "formula_strategies": [
             {
                 "formula_id": formula_id,
-                "family": "linear",
+                "family": "polynomial",
                 "structure": "additive",
                 "unary_transforms": ["identity"],
                 "interactions": [],

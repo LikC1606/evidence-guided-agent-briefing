@@ -218,11 +218,34 @@ def _sparse_projection_fit(
         selected_train = np.column_stack([feature.train_values for feature in selected])
         selected_validation = np.column_stack([feature.validation_values for feature in selected])
         coefficients, *_ = np.linalg.lstsq(selected_train, train.labels, rcond=None)
+        impacts = np.abs(coefficients) * np.linalg.norm(selected_train, axis=0)
+        maximum_impact = float(np.max(impacts)) if len(impacts) else 0.0
+        keep = [index for index, impact in enumerate(impacts) if impact > maximum_impact * 1e-10]
+        if keep and len(keep) < len(selected):
+            selected = [selected[index] for index in keep]
+            selected_train = selected_train[:, keep]
+            selected_validation = selected_validation[:, keep]
+            coefficients, *_ = np.linalg.lstsq(selected_train, train.labels, rcond=None)
         score = normalized_mse(validation.labels, selected_validation @ coefficients)
         if score < best_nmse:
             best_nmse = score
             best_expression = _render_expression(coefficients, selected)
+        if score <= 1e-14:
+            return best_expression, best_nmse
     return best_expression, best_nmse
+
+
+def _division_feature_groups(features: list[Feature]) -> list[list[Feature]]:
+    grouped: dict[str, list[Feature]] = {}
+    for feature in features:
+        try:
+            parsed = ast.parse(feature.expression, mode="eval").body
+        except SyntaxError:
+            continue
+        if isinstance(parsed, ast.BinOp) and isinstance(parsed.op, ast.Div):
+            key = ast.dump(parsed.right, include_attributes=False)
+            grouped.setdefault(key, []).append(feature)
+    return [grouped[key] for key in sorted(grouped)]
 
 
 def _fit_family(
@@ -241,9 +264,19 @@ def _fit_family(
     best_nmse = float("inf")
     max_terms = min(int(row["max_terms"]), len(features))
     if row["fit_constants"]:
-        best_expression, best_nmse = _sparse_projection_fit(train, validation, features, max_terms)
-        if best_nmse <= 1e-14:
-            return best_expression, best_nmse
+        projection_groups = _division_feature_groups(features) if family == "rational" else []
+        projection_groups.append(features)
+        for projection_features in projection_groups:
+            expression, score = _sparse_projection_fit(
+                train,
+                validation,
+                projection_features,
+                min(max_terms, len(projection_features)),
+            )
+            if score < best_nmse:
+                best_expression, best_nmse = expression, score
+            if best_nmse <= 1e-14:
+                return best_expression, best_nmse
     for _ in range(max_terms):
         options: list[tuple[float, str, Feature, np.ndarray]] = []
         for feature in remaining:

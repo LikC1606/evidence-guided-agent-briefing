@@ -89,7 +89,7 @@ def test_fallback_is_complete_compact_and_has_independent_rows() -> None:
 
     assert payload["round"] == 2
     assert [row["formula_id"] for row in payload["formula_strategies"]] == ["p000", "p001"]
-    assert all(row["family"] == "linear" for row in payload["formula_strategies"])
+    assert all(row["family"] == "polynomial" for row in payload["formula_strategies"])
     assert all(row["max_terms"] == 3 for row in payload["formula_strategies"])
     assert validate_strategy(payload, ["p000", "p001"]) == []
     payload["formula_strategies"][0]["unary_transforms"].append("sqrt")

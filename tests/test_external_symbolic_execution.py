@@ -7,7 +7,15 @@ import pytest
 
 from scripts.build_external_symbolic_suite import build_suites
 from scripts.build_symbolic_public_feedback import assert_no_forbidden_content, build_public_feedback
-from scripts.external_symbolic_executor import ast_complexity, execute_strategy, prune_expression
+from scripts.external_symbolic_executor import (
+    PublicFrame,
+    _fit_family,
+    ast_complexity,
+    evaluate_expression,
+    execute_strategy,
+    normalized_mse,
+    prune_expression,
+)
 from scripts.external_symbolic_scorer import INVALID_NMSE_PENALTY, score_submission
 from scripts.symbolic_strategy_contract import fallback_strategy
 
@@ -208,6 +216,79 @@ def test_executor_recovers_sparse_polynomial_on_shifted_domain(tmp_path: Path) -
     feedback = build_public_feedback(public, strategy, execute_strategy(public, strategy))
 
     assert feedback["per_problem"][0]["public_validation_nmse"] < 1e-12
+
+
+def frame(prefix: str, variables: list[str], inputs: np.ndarray, labels: np.ndarray) -> PublicFrame:
+    return PublicFrame(
+        row_ids=[f"{prefix}{index:03d}" for index in range(len(inputs))],
+        variables=variables,
+        inputs=inputs,
+        labels=labels,
+    )
+
+
+def test_rational_family_fits_one_bounded_denominator() -> None:
+    variables = ["x0", "x1"]
+    expression = "(-0.5*x0**3 + 10*x0**2 - x0*x1 - x0 + 20)/(1 + 0.5*x0**2)"
+    train_inputs = np.random.default_rng(11).uniform([0.5, 0.2], [3.0, 2.5], size=(96, 2))
+    validation_inputs = np.random.default_rng(12).uniform([0.2, 0.1], [3.5, 3.0], size=(96, 2))
+    train_labels = evaluate_expression(expression, variables, train_inputs)
+    validation_labels = evaluate_expression(expression, variables, validation_inputs)
+    strategy = {
+        "family": "rational",
+        "structure": "separable_ratio",
+        "unary_transforms": ["identity"],
+        "interactions": [],
+        "max_terms": 8,
+        "fit_constants": True,
+    }
+
+    fitted, score = _fit_family(
+        frame("t", variables, train_inputs, train_labels),
+        frame("v", variables, validation_inputs, validation_labels),
+        strategy,
+        "rational",
+    )
+
+    assert score < 1e-12
+    assert normalized_mse(validation_labels, evaluate_expression(fitted, variables, validation_inputs)) < 1e-12
+
+
+def test_sparse_fit_removes_negligible_terms_that_explode_out_of_domain() -> None:
+    variables = ["x0", "x1"]
+    expression = "-(0.05*x0**2 + sin(x1))"
+    domains = {
+        "train": ([1.240470267275304, 5.4422844649931825], [4.322873149501437, 22.637547243410175]),
+        "validation": ([0.7267364535709486, 2.5764073352570147], [4.836606963205793, 25.503424373146345]),
+        "hidden": ([0.2130026398665928, -0.28946979447914956], [5.350340776910149, 28.369301502882507]),
+    }
+    seeds = {"train": 1523765243218421872, "validation": 12388806440793963977, "hidden": 9326652988939268482}
+    inputs = {}
+    for split, (low, high) in domains.items():
+        rng = np.random.default_rng(seeds[split])
+        count = 96 if split != "hidden" else 192
+        inputs[split] = np.column_stack(
+            [rng.uniform(low[index], high[index], size=count) for index in range(len(variables))]
+        )
+    labels = {split: evaluate_expression(expression, variables, values) for split, values in inputs.items()}
+    strategy = {
+        "family": "separable",
+        "structure": "separable_product",
+        "unary_transforms": ["sqrt", "log", "sin", "cos"],
+        "interactions": [],
+        "max_terms": 8,
+        "fit_constants": True,
+    }
+
+    fitted, _ = _fit_family(
+        frame("t", variables, inputs["train"], labels["train"]),
+        frame("v", variables, inputs["validation"], labels["validation"]),
+        strategy,
+        "separable",
+    )
+
+    hidden_predictions = evaluate_expression(fitted, variables, inputs["hidden"])
+    assert normalized_mse(labels["hidden"], hidden_predictions) < 1e-6
 
 
 def test_executor_respects_disabled_constant_fitting(tmp_path: Path) -> None:

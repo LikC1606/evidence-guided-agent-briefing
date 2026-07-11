@@ -365,6 +365,8 @@ def select_catalog(calibration: dict[str, Any], config: dict[str, Any]) -> dict[
 
 The selection config must encode all numeric gates from Sections 5, 6, and 9 of the approved design. Register `symbolic-catalog-audit` and `symbolic-catalog-calibrate` in `egab.py`.
 
+The generic fallback used by calibration and malformed-strategy execution is the frozen three-term `polynomial` additive preset from the design, not raw-feature linear regression.
+
 Use this exact config shape and thresholds:
 
 ```json
@@ -378,8 +380,8 @@ Use this exact config shape and thresholds:
   "runtime_seconds": {"all_42_max": 30.0, "problem_median_max": 0.5, "problem_max": 2.0},
   "calibration": {
     "solve_nmse_max": 1e-6,
-    "linear_fallback_solved_rate_min": 0.10,
-    "linear_fallback_solved_rate_max": 0.30,
+    "generic_fallback_solved_rate_min": 0.10,
+    "generic_fallback_solved_rate_max": 0.30,
     "single_fixed_family_solved_rate_max": 0.70,
     "minimum_oracle_families": 4,
     "minimum_problems_per_oracle_family": 5,

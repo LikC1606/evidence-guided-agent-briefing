@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import time
 from dataclasses import dataclass
@@ -21,6 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL_ID = "egab-symbolic-experiment"
 SKILL_SOURCE = ROOT / "templates" / "deepscientist_skills" / SKILL_ID / "SKILL.md"
 ALLOWED_ARMS = {"NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
+EXECUTION_REASONING_EFFORT = "medium"
+
+
+def _execution_reasoning_effort(mode: str) -> str:
+    return "low" if mode == "smoke" else EXECUTION_REASONING_EFFORT
 
 
 @dataclass(frozen=True)
@@ -33,9 +39,18 @@ class DeepScientistRound:
     workspace: Path
     arm: str
     round_index: int
+    mode: str = "pilot"
     model: str = "gpt-5.4"
     timeout_seconds: int = 900
     codex_binary: Path | None = None
+
+
+@dataclass(frozen=True)
+class CapturedProcessResult:
+    return_code: int
+    stdout: str
+    stderr: str
+    timed_out: bool
 
 
 def _sha256_file(path: Path) -> str:
@@ -54,11 +69,50 @@ def install_skill(deepscientist_src: Path) -> dict[str, str]:
     return {"path": str(target), "sha256": actual_hash, "status": "ok"}
 
 
+def configure_runner_home(job: DeepScientistRound) -> dict[str, str]:
+    import yaml
+
+    path = job.ds_home / "config" / "runners.yaml"
+    if not path.is_file():
+        raise FileNotFoundError(f"DeepScientist runner config is missing: {path}")
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("DeepScientist runner config must be a mapping")
+    codex = payload.get("codex")
+    if not isinstance(codex, dict):
+        codex = {}
+        payload["codex"] = codex
+    codex.update(
+        {
+            "config_dir": str(job.execution_codex_home.expanduser().resolve()),
+            "model": job.model,
+            "model_reasoning_effort": _execution_reasoning_effort(job.mode),
+            "retry_on_failure": False,
+            "retry_max_attempts": 1,
+        }
+    )
+    if job.codex_binary is not None:
+        codex["binary"] = str(job.codex_binary)
+    path.write_text(
+        yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
+    return {"status": "ok", "path": str(path), "sha256": _sha256_file(path)}
+
+
 def build_command(job: DeepScientistRound) -> tuple[list[str], dict[str, str]]:
     if job.arm not in ALLOWED_ARMS:
         raise ValueError(f"unknown symbolic arm: {job.arm}")
     if not 1 <= job.round_index <= 4:
         raise ValueError(f"round out of range: {job.round_index}")
+    smoke_instruction = (
+        " This is an infrastructure smoke: copy starter_strategy.json to strategy.json "
+        "and write a minimal round_ledger.md. The starter is already prevalidated and scoped to "
+        "the smoke manifest. Do not parse or revalidate JSON. "
+        "Use exactly one bash_exec call for the reads, copy, and ledger write, then return "
+        "immediately without another tool call. Do not run family search or fit candidate formulas."
+        if job.mode == "smoke"
+        else ""
+    )
     command = [
         str(job.python),
         "-m",
@@ -77,7 +131,14 @@ def build_command(job: DeepScientistRound) -> tuple[list[str], dict[str, str]]:
             "--message",
             (
                 f"Execute symbolic round {job.round_index} for arm {job.arm}. "
-                "Follow run_contract.json and stop after strategy.json and round_ledger.md are written."
+                "This is a non-interactive bounded inner task. Do not call artifact.interact; "
+                "load bash_exec directly. Do not call tool_search; use PowerShell commands "
+                "without bash heredocs. For short "
+                "calls set wait_timeout_seconds=30 and include_log=true. All required task files "
+                "are in the current workspace. Do not enumerate or read outside the workspace. "
+                "Do not inspect .ds, quest state, or memory. Follow run_contract.json and stop "
+                "after strategy.json and round_ledger.md are written."
+                + smoke_instruction
             ),
             "--model",
             job.model,
@@ -89,6 +150,19 @@ def build_command(job: DeepScientistRound) -> tuple[list[str], dict[str, str]]:
     )
     env = dict(os.environ)
     env["CODEX_HOME"] = str(job.execution_codex_home)
+    env["PYTHONUTF8"] = "1"
+    env["DS_DISABLE_ARTIFACT_INTERACT"] = "1"
+    env["PATH"] = str(job.python.expanduser().resolve().parent) + os.pathsep + env.get(
+        "PATH", ""
+    )
+    env.update(
+        {
+            "GIT_AUTHOR_NAME": "EGAB Experiment",
+            "GIT_AUTHOR_EMAIL": "egab-experiment@localhost",
+            "GIT_COMMITTER_NAME": "EGAB Experiment",
+            "GIT_COMMITTER_EMAIL": "egab-experiment@localhost",
+        }
+    )
     existing_pythonpath = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = str(job.deepscientist_src) + (
         os.pathsep + existing_pythonpath if existing_pythonpath else ""
@@ -111,6 +185,37 @@ def _result_payload(stdout: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         return {}
     return payload if isinstance(payload, dict) else {}
+
+
+def _session_runtime_metadata(workspace: Path) -> dict[str, Any]:
+    sessions = workspace / ".ds" / "codex-home" / "sessions"
+    files = sorted(
+        sessions.rglob("*.jsonl") if sessions.is_dir() else [],
+        key=lambda path: path.stat().st_mtime_ns,
+    )
+    if not files:
+        return {"status": "missing", "model": None, "usage": {}, "path": None}
+
+    path = files[-1]
+    text = path.read_text(encoding="utf-8", errors="replace")
+    model: str | None = None
+    for line in text.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict) or event.get("type") != "turn_context":
+            continue
+        payload = event.get("payload")
+        candidate = payload.get("model") if isinstance(payload, dict) else None
+        if isinstance(candidate, str):
+            model = candidate
+    return {
+        "status": "ok" if model else "missing_model",
+        "model": model,
+        "usage": extract_token_usage(text),
+        "path": str(path),
+    }
 
 
 def validate_round_outputs(
@@ -136,10 +241,15 @@ def validate_round_outputs(
 
     model_violations = scan_log_for_model_violation(stdout + "\n" + stderr, job.model)
     result = _result_payload(stdout)
-    model = result.get("model") if isinstance(result.get("model"), str) else None
+    session_runtime = _session_runtime_metadata(workspace)
+    result_model = result.get("model") if isinstance(result.get("model"), str) else None
+    session_model = session_runtime.get("model")
+    model = result_model or (session_model if isinstance(session_model, str) else None)
     if model is None:
         model_violations.append("missing_model_metadata")
     elif model != job.model:
+        model_violations.append("unrequested_model_substitution")
+    if isinstance(session_model, str) and session_model != job.model:
         model_violations.append("unrequested_model_substitution")
     model_violations = list(dict.fromkeys(model_violations))
     if return_code != 0 or result.get("ok") is not True or result.get("exit_code") not in {None, 0}:
@@ -175,6 +285,7 @@ def validate_round_outputs(
         "status": status,
         "return_code": return_code,
         "model": model,
+        "session_runtime": session_runtime,
         "model_violations": model_violations,
         "errors": errors,
         "strategy_errors": strategy_errors,
@@ -183,7 +294,7 @@ def validate_round_outputs(
     }
 
 
-def _prepare_quest(job: DeepScientistRound, env: dict[str, str]) -> None:
+def _prepare_quest(job: DeepScientistRound, env: dict[str, str]) -> dict[str, str]:
     quest_root = job.ds_home / "quests" / job.quest_id
     if not (quest_root / "quest.yaml").is_file():
         command = [
@@ -203,11 +314,14 @@ def _prepare_quest(job: DeepScientistRound, env: dict[str, str]) -> None:
             env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=120,
             check=False,
         )
         if completed.returncode != 0:
             raise RuntimeError("failed to initialize DeepScientist quest")
+    runner_config = configure_runner_home(job)
     state_path = quest_root / ".ds" / "research_state.json"
     state_path.parent.mkdir(parents=True, exist_ok=True)
     if state_path.is_file():
@@ -218,8 +332,55 @@ def _prepare_quest(job: DeepScientistRound, env: dict[str, str]) -> None:
     else:
         state = {}
     state["current_workspace_root"] = str(job.workspace.resolve())
-    state["workspace_mode"] = "quest"
+    state["workspace_mode"] = "copilot"
     state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return runner_config
+
+
+def _terminate_process_tree(process: subprocess.Popen[str]) -> None:
+    if os.name == "nt":
+        completed = subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+        if completed.returncode != 0 and process.poll() is None:
+            process.kill()
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def _run_captured(
+    command: list[str], *, cwd: Path, env: dict[str, str], timeout: int
+) -> CapturedProcessResult:
+    options: dict[str, Any] = {
+        "cwd": cwd,
+        "env": env,
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.PIPE,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+    }
+    if os.name == "nt":
+        options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        options["start_new_session"] = True
+    process = subprocess.Popen(command, **options)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _terminate_process_tree(process)
+        stdout, stderr = process.communicate()
+        return CapturedProcessResult(124, stdout, stderr, True)
+    return CapturedProcessResult(process.returncode, stdout, stderr, False)
 
 
 def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
@@ -232,24 +393,13 @@ def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
     skill = install_skill(job.deepscientist_src)
     command, env = build_command(job)
     started = time.perf_counter()
-    try:
-        _prepare_quest(job, env)
-        completed = subprocess.run(
-            command,
-            cwd=job.workspace,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=job.timeout_seconds,
-            check=False,
-        )
-        stdout = completed.stdout
-        stderr = completed.stderr
-        return_code = completed.returncode
-    except subprocess.TimeoutExpired as error:
-        stdout = error.stdout if isinstance(error.stdout, str) else ""
-        stderr = error.stderr if isinstance(error.stderr, str) else ""
-        return_code = 124
+    runner_config = _prepare_quest(job, env)
+    completed = _run_captured(
+        command, cwd=job.workspace, env=env, timeout=job.timeout_seconds
+    )
+    stdout = completed.stdout
+    stderr = completed.stderr
+    return_code = completed.return_code
     wall_time_seconds = time.perf_counter() - started
     (job.workspace / "deepscientist_stdout.log").write_text(stdout, encoding="utf-8")
     (job.workspace / "deepscientist_stderr.log").write_text(stderr, encoding="utf-8")
@@ -259,11 +409,14 @@ def run_deepscientist_round(job: DeepScientistRound) -> dict[str, Any]:
             "framework": "deepscientist",
             "arm": job.arm,
             "round": job.round_index,
+            "mode": job.mode,
             "quest_id": job.quest_id,
             "skill": skill,
             "model_home": model_home,
             "command": command,
-            "usage": extract_token_usage(stdout),
+            "runner_config": runner_config,
+            "execution_reasoning_effort": _execution_reasoning_effort(job.mode),
+            "usage": extract_token_usage(stdout) or report["session_runtime"]["usage"],
             "wall_time_seconds": wall_time_seconds,
         }
     )

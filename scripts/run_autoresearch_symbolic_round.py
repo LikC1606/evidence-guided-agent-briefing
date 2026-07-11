@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import signal
 import subprocess
 import time
 from dataclasses import dataclass
@@ -22,6 +23,11 @@ OFFICIAL_REMOTES = {
     "https://github.com/karpathy/autoresearch.git",
 }
 ALLOWED_ARMS = {"NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
+EXECUTION_REASONING_EFFORT = "medium"
+
+
+def _execution_reasoning_effort(mode: str) -> str:
+    return "low" if mode == "smoke" else EXECUTION_REASONING_EFFORT
 
 
 @dataclass(frozen=True)
@@ -32,8 +38,17 @@ class AutoResearchRound:
     workspace: Path
     arm: str
     round_index: int
+    mode: str = "pilot"
     model: str = "gpt-5.4"
     timeout_seconds: int = 900
+
+
+@dataclass(frozen=True)
+class CapturedProcessResult:
+    return_code: int
+    stdout: str
+    stderr: str
+    timed_out: bool
 
 
 def _git(root: Path, *args: str) -> str:
@@ -42,6 +57,8 @@ def _git(root: Path, *args: str) -> str:
         cwd=root,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
         timeout=30,
     )
@@ -66,7 +83,7 @@ def inspect_autoresearch_checkout(root: Path) -> dict[str, str]:
     return {"status": "ok", "remote": remote, "commit_sha": commit_sha}
 
 
-def render_prompt(workspace: Path, arm: str, round_index: int) -> str:
+def render_prompt(workspace: Path, arm: str, round_index: int, mode: str = "pilot") -> str:
     if arm not in ALLOWED_ARMS:
         raise ValueError(f"unknown symbolic arm: {arm}")
     if not 1 <= round_index <= 4:
@@ -77,8 +94,7 @@ def render_prompt(workspace: Path, arm: str, round_index: int) -> str:
         arm_instruction = "Read only the free-text file listed in run_contract.json before choosing the strategy."
     else:
         arm_instruction = "Read only agent_brief.md and policy_ir.json from the mount listed in run_contract.json."
-    return "\n".join(
-        [
+    lines = [
             "Run one bounded round using AutoResearch's inspect-edit-check-stop loop semantics.",
             f"The counted arm is {arm}; the round is {round_index}.",
             "Read run_contract.json and program.md first, then public manifest/data and same-run public feedback if present.",
@@ -89,11 +105,20 @@ def render_prompt(workspace: Path, arm: str, round_index: int) -> str:
             "Do not modify mounted policy, public data, run_contract.json, program.md, or frozen code.",
             "Validate the JSON shape locally, write the two allowed outputs, and stop after this one bounded round.",
         ]
-    )
+    if mode == "smoke":
+        lines.extend(
+            [
+                "This is an infrastructure smoke: copy starter_strategy.json to strategy.json and write the ledger.",
+                "The starter is already prevalidated and scoped to the smoke manifest. Do not parse or revalidate JSON.",
+                "Use exactly one shell tool call for the reads, copy, and minimal round_ledger.md write, then return immediately.",
+                "Do not run family search or fit candidate formulas.",
+            ]
+        )
+    return "\n".join(lines)
 
 
 def build_codex_command(job: AutoResearchRound) -> tuple[list[str], dict[str, str]]:
-    prompt = render_prompt(job.workspace, job.arm, job.round_index)
+    prompt = render_prompt(job.workspace, job.arm, job.round_index, job.mode)
     command = [
         str(job.codex_binary),
         "exec",
@@ -109,6 +134,8 @@ def build_codex_command(job: AutoResearchRound) -> tuple[list[str], dict[str, st
         "workspace-write",
         "--cd",
         str(job.workspace),
+        "-c",
+        f'model_reasoning_effort="{_execution_reasoning_effort(job.mode)}"',
         prompt,
     ]
     env = dict(os.environ)
@@ -208,6 +235,52 @@ def _write_provenance_to_contract(
     )
 
 
+def _terminate_process_tree(process: subprocess.Popen[str]) -> None:
+    if os.name == "nt":
+        completed = subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+        if completed.returncode != 0 and process.poll() is None:
+            process.kill()
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def _run_captured(
+    command: list[str], *, cwd: Path, env: dict[str, str], timeout: int
+) -> CapturedProcessResult:
+    options: dict[str, Any] = {
+        "cwd": cwd,
+        "env": env,
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.PIPE,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+    }
+    if os.name == "nt":
+        options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        options["start_new_session"] = True
+    process = subprocess.Popen(command, **options)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _terminate_process_tree(process)
+        stdout, stderr = process.communicate()
+        return CapturedProcessResult(124, stdout, stderr, True)
+    return CapturedProcessResult(process.returncode, stdout, stderr, False)
+
+
 def run_autoresearch_round(job: AutoResearchRound) -> dict[str, Any]:
     job.workspace.mkdir(parents=True, exist_ok=True)
     try:
@@ -223,23 +296,12 @@ def run_autoresearch_round(job: AutoResearchRound) -> dict[str, Any]:
         return {"status": "failed", "errors": [str(error)], "framework": "autoresearch"}
     command, env = build_codex_command(job)
     started = time.perf_counter()
-    try:
-        completed = subprocess.run(
-            command,
-            cwd=job.workspace,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=job.timeout_seconds,
-            check=False,
-        )
-        stdout = completed.stdout
-        stderr = completed.stderr
-        return_code = completed.returncode
-    except subprocess.TimeoutExpired as error:
-        stdout = error.stdout if isinstance(error.stdout, str) else ""
-        stderr = error.stderr if isinstance(error.stderr, str) else ""
-        return_code = 124
+    completed = _run_captured(
+        command, cwd=job.workspace, env=env, timeout=job.timeout_seconds
+    )
+    stdout = completed.stdout
+    stderr = completed.stderr
+    return_code = completed.return_code
     wall_time_seconds = time.perf_counter() - started
     (job.workspace / "autoresearch_stdout.jsonl").write_text(stdout, encoding="utf-8")
     (job.workspace / "autoresearch_stderr.log").write_text(stderr, encoding="utf-8")
@@ -249,9 +311,11 @@ def run_autoresearch_round(job: AutoResearchRound) -> dict[str, Any]:
             "framework": "autoresearch",
             "arm": job.arm,
             "round": job.round_index,
+            "mode": job.mode,
             "provenance": provenance,
             "model_home": model_home,
             "command": command,
+            "execution_reasoning_effort": _execution_reasoning_effort(job.mode),
             "usage": extract_token_usage(stdout),
             "wall_time_seconds": wall_time_seconds,
         }

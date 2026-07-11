@@ -1,7 +1,7 @@
 import json
 import subprocess
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import scripts.run_autoresearch_symbolic_round as adapter_module
@@ -39,6 +39,17 @@ def test_autoresearch_prompt_limits_agent_to_strategy() -> None:
     assert "one bounded round" in prompt.lower()
 
 
+def test_autoresearch_smoke_uses_trivial_fixed_starter_strategy() -> None:
+    prompt = render_prompt(Path("workspace"), "NO_BRIEF", 1, mode="smoke")
+
+    assert "infrastructure smoke" in prompt
+    assert "copy starter_strategy.json to strategy.json" in prompt
+    assert "Do not run family search" in prompt
+    assert "exactly one shell tool call" in prompt
+    assert "already prevalidated" in prompt
+    assert "Do not parse or revalidate JSON" in prompt
+
+
 def test_autoresearch_uses_gpt54_execution_home(tmp_path: Path) -> None:
     job = make_job(tmp_path)
 
@@ -49,8 +60,18 @@ def test_autoresearch_uses_gpt54_execution_home(tmp_path: Path) -> None:
     assert "--ignore-rules" in command
     assert "--skip-git-repo-check" in command
     assert "--model" in command and "gpt-5.4" in command
+    assert "-c" in command
+    assert 'model_reasoning_effort="medium"' in command
     assert env["CODEX_HOME"] == str(job.execution_codex_home)
     assert str(job.workspace) in command
+
+
+def test_autoresearch_smoke_uses_low_reasoning_effort(tmp_path: Path) -> None:
+    job = AutoResearchRound(**{**make_job(tmp_path).__dict__, "mode": "smoke"})
+
+    command, _ = build_codex_command(job)
+
+    assert 'model_reasoning_effort="low"' in command
 
 
 def test_checkout_provenance_requires_official_clean_git_checkout(tmp_path: Path) -> None:
@@ -106,6 +127,46 @@ def test_validate_outputs_requires_complete_strategy_and_no_model_warning(tmp_pa
     assert blocked["model_violations"] == ["fallback_model_metadata"]
 
 
+def test_captured_process_timeout_terminates_tree_and_keeps_output(monkeypatch) -> None:
+    terminated = []
+    process_options = {}
+
+    class FakeProcess:
+        pid = 321
+        returncode = None
+
+        def __init__(self, *args, **kwargs):
+            process_options.update(kwargs)
+            self.communicate_calls = 0
+
+        def communicate(self, timeout=None):
+            self.communicate_calls += 1
+            if self.communicate_calls == 1:
+                raise adapter_module.subprocess.TimeoutExpired(
+                    cmd=["codex"], timeout=10, output="partial", stderr="warning"
+                )
+            self.returncode = 1
+            return "partial final", "warning final"
+
+    monkeypatch.setattr(adapter_module.subprocess, "Popen", FakeProcess)
+    monkeypatch.setattr(
+        adapter_module,
+        "_terminate_process_tree",
+        lambda process: terminated.append(process.pid),
+        raising=False,
+    )
+
+    result = adapter_module._run_captured(["codex"], cwd=Path("."), env={}, timeout=10)
+
+    assert terminated == [321]
+    assert result.return_code == 124
+    assert result.stdout == "partial final"
+    assert result.stderr == "warning final"
+    assert result.timed_out is True
+    assert process_options["encoding"] == "utf-8"
+    assert process_options["errors"] == "replace"
+
+
 def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> None:
     job = make_job(tmp_path)
     job.workspace.mkdir(parents=True)
@@ -129,7 +190,10 @@ def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> N
         lambda home, model, reasoning: {"status": "ok", "config_sha256": "b" * 64},
     )
 
-    def fake_run(*args, **kwargs):
+    captured_options = {}
+
+    def fake_run_captured(*args, **kwargs):
+        captured_options.update(kwargs)
         (job.workspace / "strategy.json").write_text(
             json.dumps(fallback_strategy(["p000"], 1)), encoding="utf-8"
         )
@@ -137,9 +201,9 @@ def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> N
         stdout = json.dumps(
             {"type": "turn.completed", "usage": {"input_tokens": 120, "output_tokens": 30}}
         )
-        return SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+        return SimpleNamespace(return_code=0, stdout=stdout, stderr="", timed_out=False)
 
-    monkeypatch.setattr(adapter_module.subprocess, "run", fake_run)
+    monkeypatch.setattr(adapter_module, "_run_captured", fake_run_captured)
     ticks = iter([10.0, 12.5])
     monkeypatch.setattr(adapter_module.time, "perf_counter", lambda: next(ticks))
 
@@ -148,3 +212,4 @@ def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> N
     assert report["status"] == "ok"
     assert report["wall_time_seconds"] == 2.5
     assert report["usage"] == {"input_tokens": 120, "output_tokens": 30}
+    assert captured_options["timeout"] == job.timeout_seconds

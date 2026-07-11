@@ -1,13 +1,18 @@
 import hashlib
 import json
+import os
+from dataclasses import replace
 from types import SimpleNamespace
 from pathlib import Path
 
+import yaml
 import scripts.run_deepscientist_symbolic_round as adapter_module
 from scripts.run_deepscientist_symbolic_round import (
     DeepScientistRound,
+    configure_runner_home,
     build_command,
     install_skill,
+    _prepare_quest,
     run_deepscientist_round,
     validate_round_outputs,
 )
@@ -37,6 +42,8 @@ def test_skill_forbids_hidden_scoring_and_native_passthrough() -> None:
     assert "skill_role: custom" in skill
     assert "strategy.json" in skill
     assert "Do not run the hidden scorer" in skill
+    assert "Squares and cubes are family-generated features" in skill
+    assert "identity`, `sqrt`, `log`, `exp`, `sin`, `cos`, `abs" in skill
     assert "native-command-passthrough" not in skill
 
 
@@ -51,7 +58,43 @@ def test_adapter_invokes_real_deepscientist_cli_with_gpt54_home(tmp_path: Path) 
     assert "--model" in command and "gpt-5.4" in command
     assert env["CODEX_HOME"] == str(job.execution_codex_home)
     assert str(job.deepscientist_src) in env["PYTHONPATH"]
+    assert env["GIT_AUTHOR_NAME"] == "EGAB Experiment"
+    assert env["GIT_AUTHOR_EMAIL"] == "egab-experiment@localhost"
+    assert env["GIT_COMMITTER_NAME"] == "EGAB Experiment"
+    assert env["GIT_COMMITTER_EMAIL"] == "egab-experiment@localhost"
+    assert env["DS_DISABLE_ARTIFACT_INTERACT"] == "1"
     assert all("native-command-passthrough" not in part for part in command)
+
+
+def test_adapter_message_skips_interaction_for_bounded_inner_task(tmp_path: Path) -> None:
+    job = replace(make_job(tmp_path), python=tmp_path / "python" / "python.exe")
+    command, env = build_command(job)
+
+    message = command[command.index("--message") + 1]
+
+    assert "Do not call artifact.interact" in message
+    assert "load bash_exec" in message
+    assert "Do not call tool_search" in message
+    assert "use PowerShell commands" in message
+    assert "wait_timeout_seconds=30" in message
+    assert "include_log=true" in message
+    assert "Do not enumerate or read outside the workspace" in message
+    assert "Do not inspect .ds" in message
+    assert Path(env["PATH"].split(os.pathsep)[0]).resolve() == job.python.parent.resolve()
+
+
+def test_smoke_message_uses_trivial_fixed_starter_strategy(tmp_path: Path) -> None:
+    job = replace(make_job(tmp_path), mode="smoke")
+
+    command, _ = build_command(job)
+    message = command[command.index("--message") + 1]
+
+    assert "infrastructure smoke" in message
+    assert "copy starter_strategy.json to strategy.json" in message
+    assert "Do not run family search" in message
+    assert "exactly one bash_exec call" in message
+    assert "already prevalidated" in message
+    assert "Do not parse or revalidate JSON" in message
 
 
 def test_install_skill_hash_matches_versioned_template(tmp_path: Path) -> None:
@@ -63,6 +106,69 @@ def test_install_skill_hash_matches_versioned_template(tmp_path: Path) -> None:
     expected_hash = hashlib.sha256(SKILL_SOURCE.read_bytes()).hexdigest()
     assert installed.is_file()
     assert report == {"path": str(installed), "sha256": expected_hash, "status": "ok"}
+
+
+def test_configure_runner_home_uses_execution_codex_without_retries(tmp_path: Path) -> None:
+    job = replace(make_job(tmp_path), codex_binary=Path("codex.exe"))
+    config_path = job.ds_home / "config" / "runners.yaml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text(
+        yaml.safe_dump(
+            {
+                "codex": {
+                    "config_dir": "~/.codex",
+                    "model": "inherit",
+                    "model_reasoning_effort": "xhigh",
+                    "retry_on_failure": True,
+                    "retry_max_attempts": 7,
+                }
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+    report = configure_runner_home(job)
+
+    payload = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    assert payload["codex"]["config_dir"] == str(job.execution_codex_home.resolve())
+    assert payload["codex"]["model"] == "gpt-5.4"
+    assert payload["codex"]["model_reasoning_effort"] == "medium"
+    assert payload["codex"]["binary"] == str(job.codex_binary)
+    assert payload["codex"]["retry_on_failure"] is False
+    assert payload["codex"]["retry_max_attempts"] == 1
+    assert report["status"] == "ok"
+    assert len(report["sha256"]) == 64
+
+
+def test_prepare_quest_uses_official_copilot_workspace_mode(tmp_path: Path) -> None:
+    job = make_job(tmp_path)
+    quest_root = job.ds_home / "quests" / job.quest_id
+    quest_root.mkdir(parents=True)
+    (quest_root / "quest.yaml").write_text("{}\n", encoding="utf-8")
+    config_path = job.ds_home / "config" / "runners.yaml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text("codex: {}\n", encoding="utf-8")
+
+    _prepare_quest(job, {})
+
+    state = json.loads(
+        (quest_root / ".ds" / "research_state.json").read_text(encoding="utf-8")
+    )
+    assert state["workspace_mode"] == "copilot"
+    assert state["current_workspace_root"] == str(job.workspace.resolve())
+
+
+def test_smoke_runner_uses_low_reasoning_effort(tmp_path: Path) -> None:
+    job = replace(make_job(tmp_path), mode="smoke")
+    config_path = job.ds_home / "config" / "runners.yaml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text("codex: {}\n", encoding="utf-8")
+
+    configure_runner_home(job)
+
+    payload = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    assert payload["codex"]["model_reasoning_effort"] == "low"
 
 
 def test_validate_round_outputs_requires_exact_model_and_complete_strategy(tmp_path: Path) -> None:
@@ -116,6 +222,109 @@ def test_validate_round_outputs_blocks_fallback_metadata(tmp_path: Path) -> None
     assert report["model_violations"] == ["fallback_model_metadata"]
 
 
+def test_validate_round_outputs_recovers_model_from_workspace_codex_session(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path)
+    job.workspace.mkdir(parents=True)
+    public = job.workspace / "public"
+    public.mkdir()
+    (public / "manifest.json").write_text(
+        json.dumps({"problems": [{"formula_id": "p000"}]}), encoding="utf-8"
+    )
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps({"arm": job.arm, "round": 1, "public_manifest": "public/manifest.json"}),
+        encoding="utf-8",
+    )
+    (job.workspace / "strategy.json").write_text(
+        json.dumps(fallback_strategy(["p000"], 1)), encoding="utf-8"
+    )
+    (job.workspace / "round_ledger.md").write_text("complete\n", encoding="utf-8")
+    session = job.workspace / ".ds" / "codex-home" / "sessions" / "run.jsonl"
+    session.parent.mkdir(parents=True)
+    session.write_text(
+        "\n".join(
+            [
+                json.dumps(
+                    {
+                        "type": "turn_context",
+                        "payload": {"model": "gpt-5.4"},
+                    }
+                ),
+                json.dumps(
+                    {
+                        "type": "event_msg",
+                        "payload": {
+                            "type": "token_count",
+                            "info": {
+                                "total_token_usage": {
+                                    "input_tokens": 125,
+                                    "output_tokens": 25,
+                                }
+                            },
+                        },
+                    }
+                ),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    report = validate_round_outputs(
+        job,
+        return_code=0,
+        stdout=json.dumps({"ok": True, "exit_code": 0}),
+        stderr="",
+    )
+
+    assert report["status"] == "ok"
+    assert report["model"] == "gpt-5.4"
+    assert report["model_violations"] == []
+    assert report["session_runtime"]["usage"] == {
+        "input_tokens": 125,
+        "output_tokens": 25,
+    }
+
+
+def test_captured_process_timeout_terminates_tree_and_keeps_output(monkeypatch) -> None:
+    terminated = []
+
+    class FakeProcess:
+        pid = 321
+        returncode = None
+
+        def __init__(self, *args, **kwargs):
+            self.options = kwargs
+            self.communicate_calls = 0
+
+        def communicate(self, timeout=None):
+            self.communicate_calls += 1
+            if self.communicate_calls == 1:
+                raise adapter_module.subprocess.TimeoutExpired(
+                    cmd=["deepscientist"], timeout=10, output="partial", stderr="warning"
+                )
+            self.returncode = 1
+            return "partial final", "warning final"
+
+    monkeypatch.setattr(adapter_module.subprocess, "Popen", FakeProcess)
+    monkeypatch.setattr(
+        adapter_module,
+        "_terminate_process_tree",
+        lambda process: terminated.append(process.pid),
+    )
+
+    result = adapter_module._run_captured(
+        ["deepscientist"], cwd=Path("."), env={}, timeout=10
+    )
+
+    assert terminated == [321]
+    assert result.return_code == 124
+    assert result.stdout == "partial final"
+    assert result.stderr == "warning final"
+    assert result.timed_out is True
+
+
 def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> None:
     job = make_job(tmp_path)
     job = DeepScientistRound(
@@ -153,9 +362,11 @@ def test_run_records_wall_time_and_token_usage(tmp_path: Path, monkeypatch) -> N
                 "token_usage": {"input_tokens": 80, "output_tokens": 20},
             }
         )
-        return SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+        return SimpleNamespace(
+            return_code=0, stdout=stdout, stderr="", timed_out=False
+        )
 
-    monkeypatch.setattr(adapter_module.subprocess, "run", fake_run)
+    monkeypatch.setattr(adapter_module, "_run_captured", fake_run)
     ticks = iter([20.0, 24.0])
     monkeypatch.setattr(adapter_module.time, "perf_counter", lambda: next(ticks))
 

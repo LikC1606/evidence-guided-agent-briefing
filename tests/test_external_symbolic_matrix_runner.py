@@ -143,7 +143,13 @@ def test_execution_config_builds_isolated_real_framework_rounds(tmp_path: Path) 
         timeout_seconds=321,
     )
     jobs = planned_jobs("pilot")
-    ds_job = next(job for job in jobs if job.framework == "deepscientist" and job.round_index == 1)
+    ds_job = next(
+        job
+        for job in jobs
+        if job.framework == "deepscientist"
+        and job.arm == "VERIFIED_POLICY_BRIEF"
+        and job.round_index == 1
+    )
     ar_job = next(job for job in jobs if job.framework == "autoresearch" and job.round_index == 1)
 
     ds_round = build_framework_round(ds_job, tmp_path / "ds-workspace", config)
@@ -151,13 +157,15 @@ def test_execution_config_builds_isolated_real_framework_rounds(tmp_path: Path) 
 
     assert isinstance(ds_round, DeepScientistRound)
     assert ds_round.deepscientist_src == deepscientist_src
-    assert ds_round.ds_home == config.deepscientist_home_root / ds_job.arm.lower() / "rep000"
-    assert ds_round.quest_id == f"egab-symbolic-{ds_job.arm.lower()}-rep000"
+    assert ds_round.ds_home == config.deepscientist_home_root / "v" / "rep000"
+    assert ds_round.quest_id == "egab-v-r000"
     assert ds_round.execution_codex_home == config.execution_codex_home
+    assert ds_round.mode == "pilot"
     assert ds_round.timeout_seconds == 321
     assert isinstance(ar_round, AutoResearchRound)
     assert ar_round.autoresearch_root == config.autoresearch_root
     assert ar_round.execution_codex_home == config.execution_codex_home
+    assert ar_round.mode == "pilot"
     assert ar_round.timeout_seconds == 321
 
 
@@ -304,6 +312,15 @@ def test_smoke_scores_the_same_single_problem_exposed_publicly(tmp_path: Path) -
     task_root = Path(package["task_root"])
     run_root = tmp_path / "runs"
     job = planned_jobs("smoke")[0]
+
+    prepared = prepare_job_workspace(job, task_root, run_root)
+    manifest = json.loads((prepared / "public" / "manifest.json").read_text(encoding="utf-8"))
+    starter = json.loads((prepared / "starter_strategy.json").read_text(encoding="utf-8"))
+    manifest_ids = [row["formula_id"] for row in manifest["problems"]]
+    starter_ids = [row["formula_id"] for row in starter["formula_strategies"]]
+    assert starter_ids == manifest_ids
+
+    run_root = tmp_path / "scored-runs"
 
     def fake_framework_runner(current_job, workspace):
         manifest = json.loads((workspace / "public" / "manifest.json").read_text(encoding="utf-8"))

@@ -20,6 +20,8 @@ Do not read sibling-arm directories, prior result summaries, private directories
 ## Work
 
 - Select one allowed family, structure, transform set, interaction set, and term budget for every formula ID.
+- Use only unary transforms `identity`, `sqrt`, `log`, `exp`, `sin`, `cos`, `abs`. Squares and cubes are family-generated features: select `polynomial` or `ode_polynomial`; never write `square`, `cube`, `pow2`, or `pow3` as a transform.
+- Encode each interaction as two distinct variable names, set `max_terms` from 1 through 8, and use a boolean for `fit_constants`.
 - Use mounted evidence only as a prior. Public feedback may trigger a pivot already allowed by the mounted policy, but it may not change or recompile the policy.
 - Do not edit any mounted brief, policy, manifest, data file, executor, or evaluator.
 

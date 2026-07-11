@@ -7,7 +7,7 @@ import json
 from typing import Any, Iterable
 
 
-USAGE_KEYS = {"usage", "token_usage", "ai_usage"}
+USAGE_KEYS = {"usage", "token_usage", "ai_usage", "total_token_usage"}
 
 
 def _payloads(text: str) -> list[Any]:

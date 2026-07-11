@@ -64,6 +64,11 @@ MODE_CONTRACTS = {
         "rounds": 4,
     },
 }
+DEEPSCIENTIST_ARM_CODES = {
+    "NO_BRIEF": "n",
+    "FREE_TEXT_BRIEF": "f",
+    "VERIFIED_POLICY_BRIEF": "v",
+}
 
 
 @dataclass(frozen=True)
@@ -107,18 +112,20 @@ def build_framework_round(
     job: SymbolicJob, workspace: Path, config: MatrixExecutionConfig
 ) -> DeepScientistRound | AutoResearchRound:
     if job.framework == "deepscientist":
+        arm_code = DEEPSCIENTIST_ARM_CODES[job.arm]
         trajectory_home = (
-            config.deepscientist_home_root / job.arm.lower() / f"rep{job.repetition:03d}"
+            config.deepscientist_home_root / arm_code / f"rep{job.repetition:03d}"
         )
         return DeepScientistRound(
             python=config.python,
             deepscientist_src=_deepscientist_source(config.deepscientist_root),
             ds_home=trajectory_home,
-            quest_id=f"egab-symbolic-{job.arm.lower()}-rep{job.repetition:03d}",
+            quest_id=f"egab-{arm_code}-r{job.repetition:03d}",
             execution_codex_home=config.execution_codex_home,
             workspace=workspace,
             arm=job.arm,
             round_index=job.round_index,
+            mode=job.mode,
             timeout_seconds=config.timeout_seconds,
             codex_binary=config.codex_binary,
         )
@@ -130,6 +137,7 @@ def build_framework_round(
             workspace=workspace,
             arm=job.arm,
             round_index=job.round_index,
+            mode=job.mode,
             timeout_seconds=config.timeout_seconds,
         )
     raise ValueError(f"unsupported symbolic framework: {job.framework}")
@@ -330,6 +338,15 @@ def prepare_job_workspace(
         shutil.copy2(task_root / name, workspace / name)
     starter_name = "starter_strategy_paper.json" if job.mode == "paper" else "starter_strategy.json"
     shutil.copy2(task_root / starter_name, workspace / "starter_strategy.json")
+    if job.mode == "smoke":
+        manifest = json.loads(
+            (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
+        )
+        formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+        _atomic_write_json(
+            workspace / "starter_strategy.json",
+            fallback_strategy(formula_ids, job.round_index),
+        )
     mount = _copy_arm_mount(job, task_root, workspace)
 
     previous_files: dict[str, str] = {}

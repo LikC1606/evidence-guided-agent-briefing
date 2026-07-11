@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.policy_ir.schema.v2",
+  "title": "EGAB Policy IR v2",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "task",
+    "evidence_cards",
+    "route_clusters",
+    "review_actions",
+    "route_taxonomy",
+    "pivot_rules",
+    "avoid_list",
+    "claim_boundaries",
+    "abstention",
+    "decision_protocol"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.policy_ir.v2"},
+    "task": {"type": "string", "minLength": 1},
+    "evidence_cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id"],
+        "properties": {
+          "evidence_id": {"type": "string", "minLength": 1},
+          "title": {"type": "string"},
+          "source": {"type": "string"},
+          "evidence_type": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "route_clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["route_id", "supporting_evidence_ids"],
+        "properties": {
+          "route_id": {"type": "string", "minLength": 1},
+          "family": {"type": "string"},
+          "route_family": {"type": "string"},
+          "label": {"type": "string"},
+          "score": {"type": "number"},
+          "supporting_evidence_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "review_actions": {"type": "object"},
+    "route_taxonomy": {
+      "type": "object",
+      "required": ["mode", "lm_domain_pack_used", "route_families"],
+      "properties": {
+        "mode": {"enum": ["lm_static_pack", "dynamic_task_derived"]},
+        "lm_domain_pack_used": {"type": "boolean"},
+        "task_anchor_terms": {"type": "array", "items": {"type": "string"}},
+        "route_families": {"type": "object", "additionalProperties": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "pivot_rules": {"type": "array", "items": {"type": "string"}},
+    "avoid_list": {"type": "array", "items": {"type": "string"}},
+    "claim_boundaries": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "abstention": {
+      "type": "object",
+      "required": ["no_strong_route_available"],
+      "properties": {
+        "no_strong_route_available": {"type": "boolean"},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "decision_protocol": {
+      "type": "object",
+      "required": [
+        "candidate_rule",
+        "ordered_guards",
+        "selection_rule",
+        "incumbent_rule",
+        "pivot_rule",
+        "uncertainty_rule"
+      ],
+      "properties": {
+        "candidate_rule": {"$ref": "#/$defs/instructionRule"},
+        "ordered_guards": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/guardRule"}
+        },
+        "selection_rule": {"$ref": "#/$defs/instructionRule"},
+        "incumbent_rule": {"$ref": "#/$defs/instructionRule"},
+        "pivot_rule": {"$ref": "#/$defs/instructionRule"},
+        "uncertainty_rule": {"$ref": "#/$defs/instructionRule"}
+      },
+      "additionalProperties": false
+    },
+    "generated_artifacts": {"type": "object"}
+  },
+  "$defs": {
+    "instructionRule": {
+      "type": "object",
+      "required": ["rule_id", "instruction", "evidence_ids"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "instruction": {"type": "string", "minLength": 1},
+        "evidence_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
+    "guardRule": {
+      "type": "object",
+      "required": ["rule_id", "check", "on_fail", "evidence_ids"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "check": {"type": "string", "minLength": 1},
+        "on_fail": {
+          "enum": ["reject_candidate", "retain_incumbent", "require_exception", "abstain"]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from scripts.validate_egab_contracts import validate_policy_ir
+
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = SKILL_ROOT / "scripts" / "validate_egab_contracts.py"
@@ -105,6 +107,48 @@ def write_valid_bundle(root: Path) -> None:
     )
 
 
+def minimal_v2_policy() -> dict:
+    instruction = lambda rule_id, text: {
+        "rule_id": rule_id,
+        "instruction": text,
+        "evidence_ids": ["E001"],
+    }
+    return {
+        "contract_version": "egab.policy_ir.v2",
+        "task": "Choose one bounded route under equal budget.",
+        "evidence_cards": [{"evidence_id": "E001", "title": "route evidence"}],
+        "route_clusters": [
+            {"route_id": "route-001", "label": "Candidate one", "supporting_evidence_ids": ["E001"]},
+            {"route_id": "route-002", "label": "Candidate two", "supporting_evidence_ids": ["E001"]},
+        ],
+        "review_actions": {},
+        "route_taxonomy": {
+            "mode": "dynamic_task_derived",
+            "lm_domain_pack_used": False,
+            "route_families": {"reviewed_route": "Reviewed route"},
+        },
+        "pivot_rules": ["Pivot only after a declared trigger."],
+        "avoid_list": ["Reject candidates whose prerequisite is absent."],
+        "claim_boundaries": ["Evidence supports route priority only."],
+        "abstention": {"no_strong_route_available": False, "reason": ""},
+        "decision_protocol": {
+            "candidate_rule": instruction("candidate-001", "Compare the bounded candidate set."),
+            "ordered_guards": [
+                {
+                    "rule_id": "guard-001",
+                    "check": "Reject a candidate whose prerequisite is absent.",
+                    "on_fail": "reject_candidate",
+                    "evidence_ids": ["E001"],
+                }
+            ],
+            "selection_rule": instruction("select-001", "Select among candidates that pass applicable guards."),
+            "incumbent_rule": instruction("retain-001", "Retain the incumbent without decisive public evidence."),
+            "pivot_rule": instruction("pivot-001", "Pivot only after a declared trigger."),
+            "uncertainty_rule": instruction("uncertain-001", "Retain, abstain, or declare an exception under uncertainty."),
+        },
+    }
+
+
 def test_contract_schema_files_exist() -> None:
     assert (SCHEMA_DIR / "policy_ir.schema.json").is_file()
     assert (SCHEMA_DIR / "route_trajectory.schema.json").is_file()
@@ -115,6 +159,30 @@ def test_contract_schema_files_exist() -> None:
     assert (SCHEMA_DIR / "valid_run_curation.schema.json").is_file()
     assert (SCHEMA_DIR / "failure_diagnosis.schema.json").is_file()
     assert (SCHEMA_DIR / "experiment_protocol.schema.json").is_file()
+
+
+def test_contract_schema_files_include_v2_decision_contracts() -> None:
+    assert (SCHEMA_DIR / "policy_ir.v2.schema.json").is_file()
+    assert (SCHEMA_DIR / "decision_trace.schema.json").is_file()
+
+
+def test_validate_policy_ir_accepts_v1_without_upgrade(tmp_path: Path) -> None:
+    write_valid_bundle(tmp_path)
+
+    version, errors = validate_policy_ir(tmp_path / "policy_ir.json")
+
+    assert version == "egab.policy_ir.v1"
+    assert errors == []
+
+
+def test_validate_policy_ir_accepts_minimal_v2(tmp_path: Path) -> None:
+    path = tmp_path / "policy_ir.json"
+    write_json(path, minimal_v2_policy())
+
+    version, errors = validate_policy_ir(path)
+
+    assert version == "egab.policy_ir.v2"
+    assert errors == []
 
 
 def test_validate_egab_contracts_accepts_valid_bundle() -> None:

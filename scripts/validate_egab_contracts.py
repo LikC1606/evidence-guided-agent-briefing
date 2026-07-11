@@ -11,6 +11,7 @@ from typing import Any
 
 
 POLICY_IR_VERSION = "egab.policy_ir.v1"
+POLICY_IR_VERSIONS = {POLICY_IR_VERSION, "egab.policy_ir.v2"}
 ROUTE_TRAJECTORY_VERSION = "egab.route_trajectory.v1"
 VALID_RUN_VERSION = "egab.valid_run_curation.v1"
 FAILURE_DIAGNOSIS_VERSION = "egab.failure_diagnosis.v1"
@@ -132,8 +133,9 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
     missing = sorted(POLICY_REQUIRED - set(payload))
     if missing:
         errors.append(f"policy_ir missing required fields: {', '.join(missing)}")
-    if payload.get("contract_version") != POLICY_IR_VERSION:
-        errors.append(f"policy_ir contract_version must be {POLICY_IR_VERSION}")
+    version = payload.get("contract_version")
+    if version not in POLICY_IR_VERSIONS:
+        errors.append("policy_ir contract_version must be egab.policy_ir.v1 or egab.policy_ir.v2")
     require_type(errors, "policy_ir.evidence_cards", payload.get("evidence_cards"), list)
     require_type(errors, "policy_ir.route_clusters", payload.get("route_clusters"), list)
     require_type(errors, "policy_ir.review_actions", payload.get("review_actions"), dict)
@@ -168,6 +170,30 @@ def validate_policy_ir(path: Path) -> tuple[str | None, list[str]]:
                 errors.append(f"policy_ir.route_clusters[{index}] missing supporting_evidence_ids")
             elif not isinstance(cluster.get("supporting_evidence_ids"), list):
                 errors.append(f"policy_ir.route_clusters[{index}].supporting_evidence_ids must be list")
+            if version == "egab.policy_ir.v2" and not cluster.get("route_id"):
+                errors.append(f"policy_ir.route_clusters[{index}] missing route_id")
+    if version == "egab.policy_ir.v2":
+        protocol = payload.get("decision_protocol")
+        if not isinstance(protocol, dict):
+            errors.append("policy_ir.decision_protocol must be object")
+        else:
+            required_rules = {
+                "candidate_rule",
+                "ordered_guards",
+                "selection_rule",
+                "incumbent_rule",
+                "pivot_rule",
+                "uncertainty_rule",
+            }
+            missing_rules = sorted(required_rules - set(protocol))
+            if missing_rules:
+                errors.append(
+                    "policy_ir.decision_protocol missing required fields: "
+                    + ", ".join(missing_rules)
+                )
+            guards = protocol.get("ordered_guards")
+            if not isinstance(guards, list) or not guards:
+                errors.append("policy_ir.decision_protocol.ordered_guards must be non-empty list")
     return str(payload.get("contract_version") or ""), errors
 
 

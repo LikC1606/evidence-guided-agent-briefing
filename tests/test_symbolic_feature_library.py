@@ -34,6 +34,13 @@ def test_monomial_specs_can_generate_bounded_laurent_ratios() -> None:
     assert "(x0)**4" not in specs
 
 
+def test_ratio_preserves_four_variable_degree_four_laurent_terms() -> None:
+    specs = feature_specs("ratio", strategy(), ["x0", "x1", "x2", "x3"])
+
+    assert "(x0)*(x1)*(x2)/(x3)" in specs
+    assert len(specs) == MAX_FEATURES
+
+
 def test_trigonometric_contains_pairwise_sum_difference_and_product() -> None:
     specs = feature_specs("trigonometric", strategy(), ["x0", "x1"])
 
@@ -50,6 +57,13 @@ def test_rational_uses_frozen_scale_grid_and_bounded_denominators() -> None:
     assert "((x0))/(1-(1.0)*(x1))" in specs
 
 
+def test_rational_cap_preserves_cross_variable_core_denominators() -> None:
+    specs = feature_specs("rational", strategy(), ["x0", "x1", "x2"])
+
+    assert "((x1)*(x2))/(1-(1.0)*(x0))" in specs
+    assert len(specs) == MAX_FEATURES
+
+
 def test_separable_contains_standard_strogatz_trigonometric_forms() -> None:
     specs = feature_specs("separable", strategy(), ["x0", "x1"])
 
@@ -58,6 +72,15 @@ def test_separable_contains_standard_strogatz_trigonometric_forms() -> None:
     assert "(sin(x0))*(sin(x1))**2" in specs
     assert "(x0)**2" in specs
     assert "sin(x1)" in specs
+
+
+def test_separable_contains_bounded_three_factor_and_boost_templates() -> None:
+    specs = feature_specs("separable", strategy(), ["x0", "x1", "x2"])
+
+    assert "(x0)*(x1)*(x2)**2" in specs
+    assert "(x0)/((x1)*(x2)**2)" in specs
+    assert "((x0)*(x2)**2)/sqrt(abs(1-((x1)/(x2))**2))" in specs
+    assert len(specs) == MAX_FEATURES
 
 
 def test_requested_unary_transforms_remain_available_for_other_families() -> None:

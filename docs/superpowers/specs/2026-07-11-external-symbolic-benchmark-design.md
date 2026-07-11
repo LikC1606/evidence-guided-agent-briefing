@@ -109,7 +109,7 @@ The current executor is too narrow for standard source equations. Expansion rema
 
 - `polynomial` and `ode_polynomial`: all monomials with total degree at most three, including mixed terms.
 - `product`: bounded mixed monomials up to total degree three.
-- `ratio`: bounded Laurent monomials with total absolute degree at most three, filtered for finite values.
+- `ratio`: bounded Laurent monomials with total absolute degree at most four, filtered for finite values.
 - `rational`: numerators from bounded monomials and denominators from `1 + c*x`, `1 + c*x^2`, and their signed forms for `c` in the frozen scale grid `{0.25, 0.5, 1, 2}`.
 - `trigonometric`: `sin` and `cos` applied to one variable and to pairwise sums, differences, and products.
 - `separable`: bounded products and ratios of unary terms on distinct variables, with no more than three factors.

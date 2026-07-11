@@ -76,13 +76,23 @@ def _complexity(expression: str) -> int:
     return sum(1 for _ in ast.walk(ast.parse(expression, mode="eval")))
 
 
-def _bounded(base: list[str], candidates: list[str]) -> list[str]:
-    base_unique = list(dict.fromkeys(base))
-    extras = sorted(
-        set(candidates) - set(base_unique),
-        key=lambda expression: (_complexity(expression), len(expression), expression),
-    )
-    return [*base_unique, *extras[: max(0, MAX_FEATURES - len(base_unique))]]
+def _bounded(
+    base: list[str],
+    candidates: list[str],
+    *,
+    priority: list[str] | None = None,
+    preserve_candidate_order: bool = False,
+) -> list[str]:
+    prefix = list(dict.fromkeys([*base, *(priority or [])]))[:MAX_FEATURES]
+    seen = set(prefix)
+    if preserve_candidate_order:
+        extras = [expression for expression in dict.fromkeys(candidates) if expression not in seen]
+    else:
+        extras = sorted(
+            set(candidates) - seen,
+            key=lambda expression: (_complexity(expression), len(expression), expression),
+        )
+    return [*prefix, *extras[: max(0, MAX_FEATURES - len(prefix))]]
 
 
 def _rational_specs(variables: list[str], pairs: list[tuple[str, str]]) -> list[str]:
@@ -95,7 +105,7 @@ def _rational_specs(variables: list[str], pairs: list[tuple[str, str]]) -> list[
     ]
     specs: list[str] = []
     for power in [1, 2]:
-        for scale in SCALE_GRID:
+        for scale in [1.0, 0.5, 0.25, 2.0]:
             for sign in ["+", "-"]:
                 for denominator in variables:
                     denominator_term = _factor(denominator, power)
@@ -105,6 +115,37 @@ def _rational_specs(variables: list[str], pairs: list[tuple[str, str]]) -> list[
                         specs.extend(
                             f"({numerator})/({denominator_text})" for numerator in nonlinear_numerators
                         )
+    return specs
+
+
+def _three_factor_laurent_specs(variables: list[str]) -> list[str]:
+    exponents = [
+        item
+        for item in itertools.product(range(-4, 5), repeat=len(variables))
+        if sum(value != 0 for value in item) == 3
+        and sum(abs(value) for value in item) <= 4
+    ]
+    exponents.sort(key=lambda item: (sum(abs(value) for value in item), item))
+    return [_render_monomial(variables, item) for item in exponents]
+
+
+def _full_support_laurent_specs(variables: list[str], max_total_degree: int) -> list[str]:
+    exponents = [
+        item
+        for item in itertools.product(range(-max_total_degree, max_total_degree + 1), repeat=len(variables))
+        if all(value != 0 for value in item)
+        and sum(abs(value) for value in item) <= max_total_degree
+    ]
+    exponents.sort(key=lambda item: (sum(abs(value) for value in item), item))
+    return [_render_monomial(variables, item) for item in exponents]
+
+
+def _boost_specs(variables: list[str]) -> list[str]:
+    numerators = ["1", *monomial_specs(variables, max_total_degree=3)]
+    specs: list[str] = []
+    for numerator in numerators:
+        for left, right in itertools.permutations(variables, 2):
+            specs.append(f"({numerator})/sqrt(abs(1-(({left})/({right}))**2))")
     return specs
 
 
@@ -157,11 +198,13 @@ def feature_specs(family: str, row: dict[str, Any], variables: list[str]) -> lis
     base = ["1", *variables]
     pairs = _pairs(row, variables)
     specs: list[str] = []
+    priority: list[str] = []
 
     if family in {"polynomial", "product", "ode_polynomial"}:
         specs.extend(monomial_specs(variables, max_total_degree=3))
     if family == "ratio":
-        specs.extend(monomial_specs(variables, max_total_degree=3, allow_negative=True))
+        specs.extend(monomial_specs(variables, max_total_degree=4, allow_negative=True))
+        priority.extend(_full_support_laurent_specs(variables, max_total_degree=4))
     if family == "rational":
         specs.extend(_rational_specs(variables, pairs))
     if family == "exp_log":
@@ -173,6 +216,12 @@ def feature_specs(family: str, row: dict[str, Any], variables: list[str]) -> lis
             specs.extend([f"sin({inner})", f"cos({inner})"])
     if family == "separable":
         specs.extend(_separable_specs(variables, pairs))
+        boost = _boost_specs(variables)
+        three_factor = _three_factor_laurent_specs(variables)
+        if len(variables) >= 4:
+            priority.extend([*boost[:160], *three_factor[:80]])
+        else:
+            priority.extend([*boost, *three_factor])
 
     structure = str(row.get("structure", ""))
     if structure in {"multiplicative", "separable_product", "low_order_dynamics"}:
@@ -184,4 +233,9 @@ def feature_specs(family: str, row: dict[str, Any], variables: list[str]) -> lis
         specs.extend(monomial_specs(variables, max_total_degree=3))
 
     specs.extend(_requested_transform_specs(row, variables))
-    return _bounded(base, specs)
+    return _bounded(
+        base,
+        specs,
+        priority=priority,
+        preserve_candidate_order=family == "rational",
+    )

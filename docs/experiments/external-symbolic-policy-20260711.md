@@ -135,3 +135,64 @@ The audited `canary28` and `canary29` authorized the corrected counted campaign.
 The counted smoke passes its infrastructure gate. It does not test an EGAB effect because all arms intentionally copy the same fixed starter.
 
 Do not start the scientific pilot or paper run until the source-linked 42-problem catalog is frozen. Do not call any fixture-only result paper evidence.
+
+## Counted development pilot result
+
+The single immutable campaign `pilot_c1` ran from execution commit `ec5adfdc1e06e1a08e97ab9f87b202fa62ee5c00` against production task package v2. The prelaunch plan contained exactly eight jobs: two frameworks, `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF`, one repetition, and two rounds. The planned-jobs hash remained unchanged before and after execution. No cell was retried or repaired.
+
+### Audit
+
+- Statuses: `8 complete`.
+- Per-job audits: `8/8 ok`; campaign audit: `ok`.
+- Models observed: only `gpt-5.4`; reasoning effort: only `medium`.
+- Access records checked: `3,983`; hidden/private, sibling-arm, identity, and model-contract violations: `0`.
+- Invalid submissions: `0` in both arms.
+- Frozen package files checked by each audit: `241`.
+
+### Predeclared two-round analysis
+
+The analysis uses per-problem cumulative-best AUC2: the round-1 solved indicator plus the solved indicator accumulated through round 2. It is a descriptive development gate, not paper-run inference.
+
+| Metric | Free text | Verified policy | Delta |
+| --- | ---: | ---: | ---: |
+| Aggregate AUC2 | 31 | 27 | -4 (-12.90%) |
+| Round-2 best-so-far solved across framework/problem units | 16 | 15 | -1 |
+| DeepScientist AUC2 | 14 | 11 | -3 |
+| AutoResearch AUC2 | 17 | 16 | -1 |
+| Invalid submissions | 0 | 0 | 0 |
+
+Median job wall time was `325.78 s`, above the frozen `120 s` gate. Verified policy used fewer input tokens (`2,787,945` versus `3,189,427`) and slightly less total wall time (`1,211.64 s` versus `1,273.28 s`), so its endpoint deficit is not explained by greater resource consumption.
+
+### Promotion gate
+
+| Criterion | Result |
+| --- | --- |
+| All eight jobs complete | pass |
+| At least two extra solved by round 2 | fail (`-1`) |
+| At least 25% relative AUC2 improvement | fail (`-12.90%`) |
+| Nonnegative second-framework AUC2 effect | fail (`-1`) |
+| No invalid-count increase | pass |
+| Median wall time at most 120 seconds | fail (`325.78 s`) |
+| Zero hidden-access violations | pass |
+| Zero model-contract violations | pass |
+
+The promotion gate fails. The untouched 30-problem evaluation campaign is not launched.
+
+### Bounded failure analysis
+
+Across 24 paired framework/problem units, verified policy won 2, lost 5, and tied 17. The largest losses were concentrated in route selection under domain shift. DeepScientist free text retained `ratio` for `p002` and `p003` and solved both, while verified policy retained broader `rational` routes and produced round-2 hidden NMSE of `1.64` and `62.07`. AutoResearch free text pivoted `p011` from trigonometric to separable and solved it, while verified policy retained trigonometric and remained unsolved. Verified policy did help on DeepScientist `p008` and AutoResearch `p009`, so this is not a universal per-formula treatment failure.
+
+The structured policy explicitly prioritizes ratio before broader rational search and warns that public validation can prefer spurious approximations under domain shift. The traces show those guards did not reliably govern the agent's final routes. This is a mechanism hypothesis grounded in paired losses, not a causal conclusion: the campaign has one repetition and both arms share the evidence pool.
+
+### Durable artifacts
+
+- `planned_jobs.json`: `434bdc8c47fc1a1996d9d21ea7d0013e4ed9417bad617d22270a63662399b96b`.
+- `campaign_state.json`: `d37f37bf61f51c8b62154897f8956908085f3776e2921cbc4df467d46226881f`.
+- `prelaunch_manifest.json`: `7fcea578a4762701872c9861f8549a482697c04e7830a8e7b9d88dca99e033a1`.
+- `campaign_audit.json`: `7b9f5558f433696aa52c2df43ce70875688b82b292882859376c701dad7a37d5`.
+- `analysis_rows.json`: `92e449486c7456a1b549ffbf10a286304267fae9c2dbf19adc0f06e2c9de2eb5`.
+- `pilot_analysis.json`: `3d45dfc7acdb872957d195522cbe27cfb5bd3bca93571e1cdab6bf4eda0e77ff`.
+- `failure_analysis.json`: `f113e881d28909915ea572a22f135715280302cf789fe75067154ad7f979a6dd`.
+- `decision.json`: `31d275d865047a4dc86375dc023cb6caa88307dcf086e767dc8a7d59ee962b97`.
+
+The durable decision is `no_go / stop_evaluation_campaign`. No `pilot_c1` cell may be retried, repaired, or selectively reused. Any revised treatment must be versioned as a new general EGAB policy design and evaluated in a newly predeclared whole development campaign. This pilot remains negative development evidence and is not evaluation evidence.

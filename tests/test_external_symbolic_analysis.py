@@ -109,6 +109,26 @@ def test_analysis_computes_auc4_primary_and_secondary_pairs() -> None:
     assert report["supporting_comparison"]["control_arm"] == "NO_BRIEF"
 
 
+def test_analysis_supports_frozen_two_round_development_contract() -> None:
+    rows = [row for row in _known_effect_rows() if row["round"] in {1, 2}]
+
+    report = analyze_rows(
+        rows,
+        bootstrap_samples=100,
+        randomization_samples=100,
+        seed=7,
+        rounds=(1, 2),
+    )
+
+    assert report["analysis_parameters"]["rounds"] == [1, 2]
+    assert report["analysis_parameters"]["primary_metric"] == "best_so_far_solved_count_auc2"
+    assert report["primary_comparison"]["metric"] == "best_so_far_solved_count_auc2"
+    assert report["primary_comparison"]["paired_units"] == 12
+    assert report["primary_comparison"]["auc_delta"] > 0
+    assert report["trajectory_completion"]["incomplete_trajectories"] == 0
+    assert all("auc" in unit and "auc4" not in unit for unit in report["units"])
+
+
 def test_analysis_reports_decision_mechanisms_and_compliance_strata() -> None:
     report = analyze_rows(
         _known_effect_rows(), bootstrap_samples=100, randomization_samples=100, seed=11
@@ -123,11 +143,12 @@ def test_analysis_reports_decision_mechanisms_and_compliance_strata() -> None:
     assert mechanism["exception_rate"] == 0.0
     assert mechanism["route_decision_changes_by_round"] == {"2": 12}
     assert mechanism["endpoint_delta_by_verified_compliance"]["compliant"]["paired_units"] == 12
+    assert mechanism["endpoint_delta_by_verified_compliance"]["compliant"]["mean_auc_delta"] > 0
     assert mechanism["endpoint_delta_by_verified_compliance"]["compliant"]["mean_auc4_delta"] > 0
-    assert mechanism["endpoint_delta_by_verified_compliance"]["noncompliant"] == {
-        "paired_units": 0,
-        "mean_auc4_delta": None,
-    }
+    noncompliant = mechanism["endpoint_delta_by_verified_compliance"]["noncompliant"]
+    assert noncompliant["paired_units"] == 0
+    assert noncompliant["mean_auc_delta"] is None
+    assert noncompliant["mean_auc4_delta"] is None
     assert report["promotion_gate"]["criteria"]["zero_decision_trace_contract_failures"] is True
     assert report["promotion_gate"]["criteria"]["zero_decision_compliance_violations"] is True
 
@@ -230,6 +251,9 @@ def test_cli_accepts_utf8_bom_json_from_powershell(tmp_path: Path) -> None:
             "10",
             "--expected-cells",
             "72",
+            "--rounds",
+            "1",
+            "2",
         ],
         cwd=ROOT,
         capture_output=True,
@@ -238,3 +262,7 @@ def test_cli_accepts_utf8_bom_json_from_powershell(tmp_path: Path) -> None:
     )
 
     assert completed.returncode == 0, completed.stderr
+    report = json.loads(
+        (tmp_path / "analysis" / "symbolic_analysis.json").read_text(encoding="utf-8")
+    )
+    assert report["analysis_parameters"]["rounds"] == [1, 2]

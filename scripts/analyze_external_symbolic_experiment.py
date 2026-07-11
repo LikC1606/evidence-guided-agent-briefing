@@ -26,16 +26,20 @@ ARMS = ("NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF")
 COMPLETED_STATUSES = {"complete", "invalid_strategy_fallback_scored"}
 
 
-def solved_auc4(problem_rows: list[dict[str, Any]]) -> int:
+def solved_auc(problem_rows: list[dict[str, Any]], rounds: tuple[int, ...]) -> int:
     best = 0
     total = 0
-    for round_index in ROUNDS:
+    for round_index in rounds:
         solved = sum(
             bool(row["solved"]) for row in problem_rows if row.get("round") == round_index
         )
         best = max(best, solved)
         total += best
     return total
+
+
+def solved_auc4(problem_rows: list[dict[str, Any]]) -> int:
+    return solved_auc(problem_rows, ROUNDS)
 
 
 def _mean(values: Iterable[float]) -> float | None:
@@ -70,6 +74,7 @@ def _quantile(values: list[float], probability: float) -> float:
 
 def _validate_and_index_rows(
     rows: list[dict[str, Any]],
+    rounds: tuple[int, ...],
 ) -> tuple[list[dict[str, Any]], dict[tuple[str, int, str, int], list[dict[str, Any]]]]:
     analytic_rows: list[dict[str, Any]] = []
     cells: dict[tuple[str, int, str, int], list[dict[str, Any]]] = defaultdict(list)
@@ -90,7 +95,7 @@ def _validate_and_index_rows(
             raise ValueError(f"analysis row {index} has invalid repetition")
         if arm not in ARMS:
             raise ValueError(f"analysis row {index} has invalid arm")
-        if round_index not in ROUNDS:
+        if round_index not in rounds:
             raise ValueError(f"analysis row {index} has invalid round")
         cell_key = (framework, repetition, arm, round_index)
         cells[cell_key].append(row)
@@ -118,6 +123,7 @@ def _cell_status(rows: list[dict[str, Any]]) -> str:
 
 def _build_units(
     analytic_rows: list[dict[str, Any]],
+    rounds: tuple[int, ...],
 ) -> tuple[list[dict[str, Any]], int]:
     grouped: dict[tuple[str, int, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in analytic_rows:
@@ -125,10 +131,10 @@ def _build_units(
     units: list[dict[str, Any]] = []
     incomplete = 0
     for (framework, repetition, problem, arm), problem_rows in sorted(grouped.items()):
-        if {row["round"] for row in problem_rows} != set(ROUNDS):
+        if {row["round"] for row in problem_rows} != set(rounds):
             incomplete += 1
             continue
-        final_row = next(row for row in problem_rows if row["round"] == 4)
+        final_row = next(row for row in problem_rows if row["round"] == rounds[-1])
         final_status = str(final_row.get("status", ""))
         invalid = bool(final_row.get("invalid", False)) or final_status in {
             "invalid_expression",
@@ -139,12 +145,14 @@ def _build_units(
             "repetition": repetition,
             "problem": problem,
             "arm": arm,
-            "auc4": solved_auc4(problem_rows),
+            "auc": solved_auc(problem_rows, rounds),
             "final_solved": any(bool(row["solved"]) for row in problem_rows),
             "invalid": invalid,
             "complexity": _numeric(final_row, "complexity"),
             "hidden_nmse": _numeric(final_row, "hidden_nmse"),
         }
+        if rounds == ROUNDS:
+            unit["auc4"] = unit["auc"]
         units.append(unit)
     return units, incomplete
 
@@ -194,6 +202,7 @@ def _comparison(
     bootstrap_samples: int,
     randomization_samples: int,
     seed: int,
+    rounds: tuple[int, ...],
 ) -> dict[str, Any]:
     by_key: dict[tuple[str, int, str], dict[str, dict[str, Any]]] = defaultdict(dict)
     for unit in units:
@@ -209,9 +218,9 @@ def _comparison(
                 "framework": framework,
                 "repetition": repetition,
                 "problem": problem,
-                "control_auc4": control["auc4"],
-                "treatment_auc4": treatment["auc4"],
-                "delta": treatment["auc4"] - control["auc4"],
+                "control_auc": control["auc"],
+                "treatment_auc": treatment["auc"],
+                "delta": treatment["auc"] - control["auc"],
                 "control_final_solved": control["final_solved"],
                 "treatment_final_solved": treatment["final_solved"],
             }
@@ -229,25 +238,26 @@ def _comparison(
         subset_bootstrap = _hierarchical_bootstrap(
             subset, bootstrap_samples, seed + 1000 + len(framework_effects)
         )
-        framework_effects.append(
-            {
-                "framework": framework,
-                "paired_units": len(subset),
-                "auc4_delta": _mean(pair["delta"] for pair in subset),
-                "bootstrap_ci95": [
-                    _quantile(subset_bootstrap, 0.025),
-                    _quantile(subset_bootstrap, 0.975),
-                ],
-            }
-        )
-    return {
-        "metric": "best_so_far_solved_count_auc4",
+        framework_effect = {
+            "framework": framework,
+            "paired_units": len(subset),
+            "auc_delta": _mean(pair["delta"] for pair in subset),
+            "bootstrap_ci95": [
+                _quantile(subset_bootstrap, 0.025),
+                _quantile(subset_bootstrap, 0.975),
+            ],
+        }
+        if rounds == ROUNDS:
+            framework_effect["auc4_delta"] = framework_effect["auc_delta"]
+        framework_effects.append(framework_effect)
+    result = {
+        "metric": f"best_so_far_solved_count_auc{len(rounds)}",
         "control_arm": control_arm,
         "treatment_arm": treatment_arm,
         "paired_units": len(pairs),
-        "control_auc4_mean": _mean(pair["control_auc4"] for pair in pairs),
-        "treatment_auc4_mean": _mean(pair["treatment_auc4"] for pair in pairs),
-        "auc4_delta": _mean(deltas),
+        "control_auc_mean": _mean(pair["control_auc"] for pair in pairs),
+        "treatment_auc_mean": _mean(pair["treatment_auc"] for pair in pairs),
+        "auc_delta": _mean(deltas),
         "bootstrap_ci95": ci,
         "randomization_p_value": _randomization_p_value(
             deltas, randomization_samples, seed + 2000
@@ -264,16 +274,27 @@ def _comparison(
         ),
         "framework_effects": framework_effects,
     }
+    if rounds == ROUNDS:
+        result.update(
+            {
+                "control_auc4_mean": result["control_auc_mean"],
+                "treatment_auc4_mean": result["treatment_auc_mean"],
+                "auc4_delta": result["auc_delta"],
+            }
+        )
+    return result
 
 
-def _arm_summaries(units: list[dict[str, Any]]) -> dict[str, Any]:
+def _arm_summaries(
+    units: list[dict[str, Any]], rounds: tuple[int, ...]
+) -> dict[str, Any]:
     summaries: dict[str, Any] = {}
     for arm in ARMS:
         subset = [unit for unit in units if unit["arm"] == arm]
-        summaries[arm] = {
+        summary = {
             "trajectory_count": len(subset),
-            "mean_auc4": _mean(unit["auc4"] for unit in subset),
-            "median_auc4": _median(unit["auc4"] for unit in subset),
+            "mean_auc": _mean(unit["auc"] for unit in subset),
+            "median_auc": _median(unit["auc"] for unit in subset),
             "final_solved_rate": _mean(float(unit["final_solved"]) for unit in subset),
             "invalid_count": sum(bool(unit["invalid"]) for unit in subset),
             "mean_complexity": _mean(
@@ -289,6 +310,10 @@ def _arm_summaries(units: list[dict[str, Any]]) -> dict[str, Any]:
                 unit["hidden_nmse"] for unit in subset if unit["hidden_nmse"] is not None
             ),
         }
+        if rounds == ROUNDS:
+            summary["mean_auc4"] = summary["mean_auc"]
+            summary["median_auc4"] = summary["median_auc"]
+        summaries[arm] = summary
     return summaries
 
 
@@ -310,6 +335,7 @@ def _first_numeric(rows: list[dict[str, Any]], names: list[str]) -> float | None
 def _cost_summary(
     cells: dict[tuple[str, int, str, int], list[dict[str, Any]]],
     arm_summaries: dict[str, Any],
+    rounds: tuple[int, ...],
 ) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for arm in ARMS:
@@ -336,19 +362,22 @@ def _cost_summary(
             if input_value is not None and output_value is not None:
                 token_totals.append(input_value + output_value)
         mean_tokens = _mean(token_totals)
-        mean_auc = arm_summaries[arm]["mean_auc4"]
-        result[arm] = {
+        mean_auc = arm_summaries[arm]["mean_auc"]
+        summary = {
             "cells_with_token_metadata": len(token_totals),
             "total_input_tokens": sum(input_tokens) if input_tokens else None,
             "total_output_tokens": sum(output_tokens) if output_tokens else None,
             "total_wall_time_seconds": sum(wall_times) if wall_times else None,
             "mean_tokens_per_cell": mean_tokens,
-            "auc4_per_1000_tokens": (
+            "auc_per_1000_tokens": (
                 mean_auc * 1000 / mean_tokens
                 if mean_auc is not None and mean_tokens is not None and mean_tokens > 0
                 else None
             ),
         }
+        if rounds == ROUNDS:
+            summary["auc4_per_1000_tokens"] = summary["auc_per_1000_tokens"]
+        result[arm] = summary
     return result
 
 
@@ -375,6 +404,7 @@ def _decision_trace_audits(
 def _mechanism_metrics(
     cells: dict[tuple[str, int, str, int], list[dict[str, Any]]],
     units: list[dict[str, Any]],
+    rounds: tuple[int, ...],
 ) -> dict[str, Any]:
     audits = _decision_trace_audits(cells)
     audit_values = list(audits.values())
@@ -431,7 +461,7 @@ def _mechanism_metrics(
         if control is None or treatment is None:
             continue
         stratum = "compliant" if decisions and all(decisions) else "noncompliant"
-        strata[stratum].append(float(treatment["auc4"] - control["auc4"]))
+        strata[stratum].append(float(treatment["auc"] - control["auc"]))
 
     checked_decisions = sum(int(audit.get("checked_decision_count", 0)) for audit in audit_values)
     exceptions = sum(int(audit.get("exception_count", 0)) for audit in audit_values)
@@ -450,6 +480,16 @@ def _mechanism_metrics(
     compliance_failures = sum(
         audit.get("decision_trace_status") == "noncompliant" for audit in audit_values
     )
+    stratum_summaries = {
+        name: {
+            "paired_units": len(values),
+            "mean_auc_delta": _mean(values),
+        }
+        for name, values in strata.items()
+    }
+    if rounds == ROUNDS:
+        for summary in stratum_summaries.values():
+            summary["mean_auc4_delta"] = summary["mean_auc_delta"]
     return {
         "audited_cell_count": len(audits),
         "valid_decision_trace_rate": valid_count / len(audits) if audits else 0.0,
@@ -467,13 +507,7 @@ def _mechanism_metrics(
         "route_decision_changes_by_round": {
             str(round_index): count for round_index, count in sorted(changes.items())
         },
-        "endpoint_delta_by_verified_compliance": {
-            name: {
-                "paired_units": len(values),
-                "mean_auc4_delta": _mean(values),
-            }
-            for name, values in strata.items()
-        },
+        "endpoint_delta_by_verified_compliance": stratum_summaries,
         "trace_contract_failure_count": trace_failures,
         "compliance_violation_count": compliance_failures,
     }
@@ -486,11 +520,15 @@ def analyze_rows(
     randomization_samples: int = 10_000,
     seed: int = 20260711,
     expected_cells: int | None = None,
+    rounds: tuple[int, ...] = ROUNDS,
 ) -> dict[str, Any]:
     if bootstrap_samples < 1 or randomization_samples < 1:
         raise ValueError("inference sample counts must be positive")
-    analytic_rows, cells = _validate_and_index_rows(rows)
-    units, incomplete_trajectories = _build_units(analytic_rows)
+    rounds = tuple(rounds)
+    if rounds != tuple(range(1, len(rounds) + 1)):
+        raise ValueError("rounds must be contiguous and start at 1")
+    analytic_rows, cells = _validate_and_index_rows(rows, rounds)
+    units, incomplete_trajectories = _build_units(analytic_rows, rounds)
     statuses = {key: _cell_status(cell_rows) for key, cell_rows in cells.items()}
     completed_cells = sum(status in COMPLETED_STATUSES for status in statuses.values())
     observed_cells = len(cells)
@@ -508,6 +546,7 @@ def analyze_rows(
         bootstrap_samples,
         randomization_samples,
         seed,
+        rounds,
     )
     supporting = _comparison(
         units,
@@ -516,10 +555,11 @@ def analyze_rows(
         bootstrap_samples,
         randomization_samples,
         seed + 10_000,
+        rounds,
     )
-    arm_summaries = _arm_summaries(units)
-    cost = _cost_summary(cells, arm_summaries)
-    mechanism = _mechanism_metrics(cells, units)
+    arm_summaries = _arm_summaries(units, rounds)
+    cost = _cost_summary(cells, arm_summaries, rounds)
+    mechanism = _mechanism_metrics(cells, units, rounds)
     hidden_violations = sum(
         status == "hidden_access_violation"
         or any(bool(row.get("hidden_access_violation")) for row in cell_rows)
@@ -555,7 +595,8 @@ def analyze_rows(
             "bootstrap_samples": bootstrap_samples,
             "randomization_samples": randomization_samples,
             "seed": seed,
-            "primary_metric": "best_so_far_solved_count_auc4",
+            "rounds": list(rounds),
+            "primary_metric": f"best_so_far_solved_count_auc{len(rounds)}",
             "primary_contrast": "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF",
         },
         "completion": {
@@ -589,7 +630,7 @@ def analyze_rows(
         "claim_boundaries": [
             "The primary causal contrast is verified policy versus evidence-matched free text.",
             "Verified policy versus no brief is a supporting total-effect comparison.",
-            "Inference applies only to complete paired four-round trajectories; missing cells are reported separately.",
+            f"Inference applies only to complete paired {len(rounds)}-round trajectories; missing cells are reported separately.",
             "A positive result does not establish transfer beyond the frozen symbolic task and framework versions.",
             "Decision compliance is a mechanism metric and cannot rescue worse endpoint performance.",
         ],
@@ -603,8 +644,9 @@ def _render_markdown(report: dict[str, Any]) -> str:
     primary = report["primary_comparison"]
     completion = report["completion"]
     cost = report["cost"]
+    round_count = len(report["analysis_parameters"]["rounds"])
     stable = (
-        f"Primary AUC4 delta: `{primary['auc4_delta']}`; 95% hierarchical bootstrap CI: "
+        f"Primary AUC{round_count} delta: `{primary['auc_delta']}`; 95% hierarchical bootstrap CI: "
         f"`{primary['bootstrap_ci95']}`; paired randomization p-value: "
         f"`{primary['randomization_p_value']}`."
         if primary["paired_units"]
@@ -667,12 +709,14 @@ def write_analysis(
         "repetition",
         "problem",
         "arm",
-        "auc4",
+        "auc",
         "final_solved",
         "invalid",
         "complexity",
         "hidden_nmse",
     ]
+    if report["analysis_parameters"]["rounds"] == list(ROUNDS):
+        fieldnames.insert(5, "auc4")
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
@@ -718,6 +762,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--randomization-samples", type=int, default=10_000)
     parser.add_argument("--seed", type=int, default=20260711)
     parser.add_argument("--expected-cells", type=int)
+    parser.add_argument("--rounds", type=int, nargs="+", default=list(ROUNDS))
     args = parser.parse_args(argv)
     result = write_analysis(
         _load_rows(args.input),
@@ -726,6 +771,7 @@ def main(argv: list[str] | None = None) -> int:
         randomization_samples=args.randomization_samples,
         seed=args.seed,
         expected_cells=args.expected_cells,
+        rounds=tuple(args.rounds),
     )
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0

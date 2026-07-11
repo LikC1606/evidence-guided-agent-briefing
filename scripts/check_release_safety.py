@@ -13,7 +13,7 @@ SECRET_PATTERNS = [
     re.compile(r"\bsk-(?:proj-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{20,})\b"),
 ]
 PRIVATE_PATH_PATTERNS = [
-    re.compile(r"/home/[^/\s]+/"),
+    re.compile(r"(?<![\w./-])/home/[^/\s]+/"),
 ]
 IGNORED_DIRS = {".git", ".pytest_cache", "__pycache__", ".venv", "build", "dist", "node_modules"}
 IGNORED_FILES = {".gitignore"}

@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from scripts.check_release_safety import PRIVATE_PATH_PATTERNS
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "check_release_safety.py"
@@ -36,3 +38,11 @@ def test_release_safety_ignores_python_build_artifacts() -> None:
     assert '"build"' in text
     assert '"dist"' in text
     assert "egg-info" in text
+
+
+def test_private_path_patterns_do_not_reject_https_urls() -> None:
+    source_url = "https://space.mit.edu/home/tegmark/aifeynman.html"
+    private_path = "output written to /home/researcher/results.json"
+
+    assert not any(pattern.search(source_url) for pattern in PRIVATE_PATH_PATTERNS)
+    assert any(pattern.search(private_path) for pattern in PRIVATE_PATH_PATTERNS)

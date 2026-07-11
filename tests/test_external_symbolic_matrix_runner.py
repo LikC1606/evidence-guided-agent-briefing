@@ -71,15 +71,72 @@ def _prepare_v3_task(tmp_path: Path) -> Path:
 
 
 def _prepare_v4_task(tmp_path: Path) -> Path:
+    policy_source = write_valid_v3_bundle(tmp_path / "policy_v4")
+    policy_path = policy_source / "policy_ir.json"
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    policy["route_clusters"][0]["action_constraints"] = {
+        "contract_version": "egab.route_action_constraints.v1",
+        "adapter_id": "external_symbolic.strategy-tags.v1",
+        "require_any": ["family:polynomial", "family:rational"],
+        "require_all": ["terms:small"],
+        "forbid": [],
+        "exception_required_for_any": ["family:rational"],
+    }
+    policy_path.write_text(json.dumps(policy, indent=2) + "\n", encoding="utf-8")
     package = prepare_task(
         CATALOG,
         tmp_path / "package_v4",
-        policy_source=write_valid_v3_bundle(tmp_path / "policy_v4"),
+        policy_source=policy_source,
         pilot_count=3,
         paper_count=6,
         route_action_policy=True,
     )
     return Path(package["task_root"])
+
+
+def _write_v4_framework_outputs(current_job, workspace: Path, *, family: str) -> None:
+    manifest = json.loads(
+        (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
+    )
+    formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+    strategy = fallback_strategy(formula_ids, current_job.round_index)
+    for row in strategy["formula_strategies"]:
+        row["family"] = family
+    bindings = extract_action_bindings(strategy, formula_ids)
+    (workspace / "strategy.json").write_text(json.dumps(strategy), encoding="utf-8")
+    (workspace / "round_ledger.md").write_text("submitted\n", encoding="utf-8")
+    (workspace / "decision_trace.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.decision_trace.v2",
+                "arm": current_job.arm,
+                "round": current_job.round_index,
+                "decisions": [
+                    {
+                        "unit_id": formula_id,
+                        "incumbent_route_id": None,
+                        "candidate_route_ids": ["route-a"],
+                        "guard_checks": [
+                            {
+                                "rule_id": "guard-001",
+                                "candidate_route_id": "route-a",
+                                "outcome": "pass",
+                                "observation": "The public prerequisite is present.",
+                            }
+                        ],
+                        "selected_route_id": "route-a",
+                        "selected_action_id": bindings[formula_id],
+                        "action": "select",
+                        "action_observation": "Selected from public evidence.",
+                        "evidence_ids": ["E001"],
+                        "exception": None,
+                    }
+                    for formula_id in formula_ids
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
 
 
 def _write_v3_framework_outputs(current_job, workspace: Path, *, mismatch: bool) -> None:
@@ -705,6 +762,119 @@ def test_v3_binding_audit_uses_frozen_strategy_after_workspace_mutation(
 
     assert result["status"] == COMPLETE
     assert result["action_binding_status"] == "bound"
+
+
+def test_v4_compatible_frozen_output_writes_route_action_audit(
+    tmp_path: Path,
+) -> None:
+    task_root = _prepare_v4_task(tmp_path)
+    job = next(
+        job
+        for job in planned_jobs("pilot")
+        if job.framework == "autoresearch"
+        and job.arm == "VERIFIED_POLICY_BRIEF"
+        and job.round_index == 1
+    )
+
+    def fake_framework_runner(current_job, workspace):
+        _write_v4_framework_outputs(current_job, workspace, family="polynomial")
+        return {"status": "ok", "model_violations": [], "hidden_access_violations": []}
+
+    run_root = tmp_path / "runs-v4-compatible"
+    result = execute_counted_job(job, task_root, run_root, fake_framework_runner)
+
+    job_root = run_root / job.job_id
+    route_audit = json.loads(
+        (job_root / "frozen" / "route_action_audit.json").read_text(encoding="utf-8")
+    )
+    assert result["status"] == COMPLETE
+    assert result["route_action_status"] == "compatible"
+    assert route_audit["route_action_status"] == "compatible"
+    assert set(route_audit) == {
+        "route_action_status",
+        "route_action_checked_count",
+        "route_action_compatible_count",
+        "route_action_exception_count",
+        "route_action_compatibility_rate",
+        "route_action_violation_codes",
+        "route_action_violations",
+        "route_action_records",
+    }
+
+
+def test_v4_route_audit_uses_strategy_changed_before_freeze(
+    tmp_path: Path, monkeypatch
+) -> None:
+    task_root = _prepare_v4_task(tmp_path)
+    job = next(
+        job
+        for job in planned_jobs("pilot")
+        if job.framework == "autoresearch"
+        and job.arm == "VERIFIED_POLICY_BRIEF"
+        and job.round_index == 1
+    )
+    original_freeze = matrix_module._freeze_agent_outputs
+
+    def mutate_then_freeze(workspace: Path, frozen_root: Path):
+        strategy = json.loads((workspace / "strategy.json").read_text(encoding="utf-8"))
+        for row in strategy["formula_strategies"]:
+            row["family"] = "linear"
+        manifest = json.loads(
+            (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
+        )
+        formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+        bindings = extract_action_bindings(strategy, formula_ids)
+        trace = json.loads(
+            (workspace / "decision_trace.json").read_text(encoding="utf-8")
+        )
+        for decision in trace["decisions"]:
+            decision["selected_action_id"] = bindings[decision["unit_id"]]
+        (workspace / "strategy.json").write_text(json.dumps(strategy), encoding="utf-8")
+        (workspace / "decision_trace.json").write_text(json.dumps(trace), encoding="utf-8")
+        return original_freeze(workspace, frozen_root)
+
+    monkeypatch.setattr(matrix_module, "_freeze_agent_outputs", mutate_then_freeze)
+
+    def fake_framework_runner(current_job, workspace):
+        _write_v4_framework_outputs(current_job, workspace, family="polynomial")
+        return {"status": "ok", "model_violations": [], "hidden_access_violations": []}
+
+    run_root = tmp_path / "runs-v4-mutated"
+    result = execute_counted_job(job, task_root, run_root, fake_framework_runner)
+
+    frozen_strategy = json.loads(
+        (run_root / job.job_id / "frozen" / "strategy.json").read_text(encoding="utf-8")
+    )
+    assert result["status"] == COMPLETE
+    assert result["route_action_status"] == "incompatible"
+    assert {row["family"] for row in frozen_strategy["formula_strategies"]} == {"linear"}
+
+
+def test_v4_incompatible_route_keeps_valid_endpoint_metrics(tmp_path: Path) -> None:
+    task_root = _prepare_v4_task(tmp_path)
+    job = next(
+        job
+        for job in planned_jobs("pilot")
+        if job.framework == "autoresearch"
+        and job.arm == "VERIFIED_POLICY_BRIEF"
+        and job.round_index == 1
+    )
+
+    def fake_framework_runner(current_job, workspace):
+        _write_v4_framework_outputs(current_job, workspace, family="linear")
+        return {"status": "ok", "model_violations": [], "hidden_access_violations": []}
+
+    run_root = tmp_path / "runs-v4-incompatible"
+    result = execute_counted_job(job, task_root, run_root, fake_framework_runner)
+
+    job_root = run_root / job.job_id
+    assert result["status"] == COMPLETE
+    assert result["decision_trace_status"] == "noncompliant"
+    assert result["route_action_status"] == "incompatible"
+    assert (job_root / "private_results" / "metrics.json").is_file()
+    assert json.loads(
+        (job_root / "frozen" / "route_action_audit.json").read_text(encoding="utf-8")
+    )["route_action_status"] == "incompatible"
 
 
 def test_execute_cli_runs_complete_smoke_through_framework_adapters(

@@ -18,6 +18,7 @@ if __package__ in {None, ""}:
 
 from scripts.decision_protocol import audit_decision_trace
 from scripts.symbolic_action_binding import extract_action_bindings
+from scripts.symbolic_route_action import describe_actions
 from scripts.symbolic_strategy_contract import validate_strategy
 
 
@@ -63,6 +64,16 @@ PRIVATE_PATH_MARKERS = {
     "source_metadata.json",
 }
 READ_OPERATIONS = {"cat", "get-content", "open", "read", "read_file", "type"}
+ROUTE_ACTION_REPORT_FIELDS = (
+    "route_action_status",
+    "route_action_checked_count",
+    "route_action_compatible_count",
+    "route_action_exception_count",
+    "route_action_compatibility_rate",
+    "route_action_violation_codes",
+    "route_action_violations",
+    "route_action_records",
+)
 
 
 def _sha256(path: Path) -> str:
@@ -789,6 +800,14 @@ def _not_required_trace_report() -> dict[str, Any]:
         "action_binding_rate": None,
         "action_binding_violation_codes": [],
         "action_binding_violations": [],
+        "route_action_status": "not_required",
+        "route_action_checked_count": 0,
+        "route_action_compatible_count": 0,
+        "route_action_exception_count": 0,
+        "route_action_compatibility_rate": None,
+        "route_action_violation_codes": [],
+        "route_action_violations": [],
+        "route_action_records": [],
     }
 
 
@@ -820,20 +839,27 @@ def _audit_decision_trace(
             policy_ir = loaded if isinstance(loaded, dict) else None
     trace_version = str(trace_contract["contract_version"])
     expected_bindings = None
-    if trace_version == "egab.decision_trace.v2":
-        manifest_relative = contract.get("public_manifest")
-        frozen_strategy_path = run_root / "frozen" / "strategy.json"
-        if isinstance(manifest_relative, str) and frozen_strategy_path.is_file():
-            try:
-                manifest_path = (workspace / manifest_relative).resolve()
-                manifest_path.relative_to(workspace.resolve())
-                manifest = _load_json(manifest_path)
-                formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
-                strategy = _load_json(frozen_strategy_path)
-                if isinstance(strategy, dict) and not validate_strategy(strategy, formula_ids):
+    expected_action_tags = None
+    manifest_relative = contract.get("public_manifest")
+    frozen_strategy_path = run_root / "frozen" / "strategy.json"
+    if isinstance(manifest_relative, str) and frozen_strategy_path.is_file():
+        try:
+            manifest_path = (workspace / manifest_relative).resolve()
+            manifest_path.relative_to(workspace.resolve())
+            manifest = _load_json(manifest_path)
+            formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+            strategy = _load_json(frozen_strategy_path)
+            if isinstance(strategy, dict) and not validate_strategy(strategy, formula_ids):
+                if trace_version == "egab.decision_trace.v2":
                     expected_bindings = extract_action_bindings(strategy, formula_ids)
-            except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
-                expected_bindings = None
+                if (
+                    isinstance(contract.get("route_action_contract"), dict)
+                    and contract.get("arm") == "VERIFIED_POLICY_BRIEF"
+                ):
+                    expected_action_tags = describe_actions(strategy, formula_ids)
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+            expected_bindings = None
+            expected_action_tags = None
     report = audit_decision_trace(
         trace,
         decision_unit_ids=list(contract.get("decision_unit_ids", [])),
@@ -842,6 +868,7 @@ def _audit_decision_trace(
         policy_ir=policy_ir,
         expected_trace_version=trace_version,
         expected_action_bindings=expected_bindings,
+        expected_action_tags=expected_action_tags,
     )
     frozen_report_path = run_root / "frozen" / "decision_trace_audit.json"
     if frozen_report_path.is_file():
@@ -853,6 +880,23 @@ def _audit_decision_trace(
             violations.append("frozen decision trace audit differs from recomputed audit")
     elif trace_version == "egab.decision_trace.v2":
         violations.append("frozen decision trace audit missing")
+    route_action_contract = contract.get("route_action_contract")
+    if isinstance(route_action_contract, dict):
+        recomputed_route_report = {
+            name: report[name] for name in ROUTE_ACTION_REPORT_FIELDS
+        }
+        frozen_route_report_path = run_root / "frozen" / "route_action_audit.json"
+        if frozen_route_report_path.is_file():
+            try:
+                frozen_route_report = _load_json(frozen_route_report_path)
+            except json.JSONDecodeError:
+                frozen_route_report = None
+            if frozen_route_report != recomputed_route_report:
+                violations.append(
+                    "frozen route action audit differs from recomputation"
+                )
+        else:
+            violations.append("frozen route action audit missing")
     return report
 
 
@@ -882,6 +926,10 @@ def _render_markdown(report: dict[str, Any]) -> str:
             f"- Violation codes: `{report['decision_trace']['violation_codes']}`",
             f"- Action binding: `{report['decision_trace']['action_binding_status']}`",
             f"- Bound actions: `{report['decision_trace']['action_binding_match_count']}` / `{report['decision_trace']['action_binding_checked_count']}`",
+            f"- Route action: `{report['decision_trace']['route_action_status']}`",
+            f"- Compatible actions: `{report['decision_trace']['route_action_compatible_count']}` / `{report['decision_trace']['route_action_checked_count']}`",
+            f"- Route exceptions: `{report['decision_trace']['route_action_exception_count']}`",
+            f"- Route compatibility rate: `{report['decision_trace']['route_action_compatibility_rate']}`",
         ]
     )
     lines.extend(["", "## Warnings", ""])

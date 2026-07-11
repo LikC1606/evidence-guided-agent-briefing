@@ -8,6 +8,7 @@ import scripts.audit_external_symbolic_run as audit_module
 from scripts.audit_external_symbolic_run import audit_run
 from scripts.symbolic_action_binding import extract_action_bindings
 from scripts.symbolic_strategy_contract import fallback_strategy
+from tests.test_decision_protocol import minimal_policy_v3
 
 
 def _write_json(path: Path, payload: object) -> None:
@@ -603,6 +604,78 @@ def test_v3_run_audit_recomputes_binding_and_rejects_stale_frozen_report(
     assert "frozen decision trace audit differs from recomputed audit" in report[
         "violations"
     ]
+
+
+def test_v4_run_audit_rejects_stale_frozen_route_action_report(
+    tmp_path: Path,
+) -> None:
+    _write_clean_scored_job(tmp_path)
+    strategy = fallback_strategy(["p000"], 1)
+    action = extract_action_bindings(strategy, ["p000"])["p000"]
+    policy = minimal_policy_v3()
+    policy["route_clusters"][1]["action_constraints"] = {
+        "contract_version": "egab.route_action_constraints.v1",
+        "adapter_id": "external_symbolic.strategy-tags.v1",
+        "require_any": ["family:polynomial"],
+        "require_all": ["terms:small"],
+        "forbid": [],
+        "exception_required_for_any": [],
+    }
+    contract = json.loads(
+        (tmp_path / "workspace" / "run_contract.json").read_text(encoding="utf-8")
+    )
+    contract.update(
+        arm="VERIFIED_POLICY_BRIEF",
+        public_manifest="public/manifest.json",
+        decision_unit_ids=["p000"],
+        decision_trace_contract={"contract_version": "egab.decision_trace.v2"},
+        action_binding_contract={"contract_version": "egab.action_binding.v1"},
+        route_action_contract={
+            "contract_version": "egab.route_action_constraints.v1",
+            "adapter_id": "external_symbolic.strategy-tags.v1",
+            "source_artifact": "strategy.json",
+            "policy_artifact": "egab_mount/policy_ir.json",
+        },
+    )
+    _write_json(tmp_path / "workspace" / "run_contract.json", contract)
+    _write_json(
+        tmp_path / "workspace" / "public" / "manifest.json",
+        {"problems": [{"formula_id": "p000"}]},
+    )
+    _write_json(tmp_path / "workspace" / "strategy.json", strategy)
+    _write_json(tmp_path / "workspace" / "egab_mount" / "policy_ir.json", policy)
+    _write_json(tmp_path / "frozen" / "strategy.json", strategy)
+    _write_json(
+        tmp_path / "frozen" / "decision_trace.json",
+        {
+            "contract_version": "egab.decision_trace.v2",
+            "arm": "VERIFIED_POLICY_BRIEF",
+            "round": 1,
+            "decisions": [
+                {
+                    "unit_id": "p000",
+                    "incumbent_route_id": None,
+                    "candidate_route_ids": ["route-b"],
+                    "guard_checks": [],
+                    "selected_route_id": "route-b",
+                    "selected_action_id": action,
+                    "action": "select",
+                    "action_observation": "Selected from public evidence.",
+                    "evidence_ids": ["E001"],
+                    "exception": None,
+                }
+            ],
+        },
+    )
+    _write_json(tmp_path / "frozen" / "route_action_audit.json", {})
+
+    report = audit_run(tmp_path)
+
+    assert report["decision_trace"]["route_action_status"] == "compatible"
+    assert "frozen route action audit differs from recomputation" in report["violations"]
+    markdown = (tmp_path / "audit.md").read_text(encoding="utf-8")
+    assert "Route action: `compatible`" in markdown
+    assert "Compatible actions: `1` / `1`" in markdown
 
 
 def test_trace_audit_distinguishes_compliant_missing_and_invalid(tmp_path: Path) -> None:

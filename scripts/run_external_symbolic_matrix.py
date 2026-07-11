@@ -24,6 +24,7 @@ from scripts.external_symbolic_scorer import score_submission
 from scripts.run_autoresearch_symbolic_round import AutoResearchRound, run_autoresearch_round
 from scripts.run_deepscientist_symbolic_round import DeepScientistRound, run_deepscientist_round
 from scripts.symbolic_action_binding import extract_action_bindings
+from scripts.symbolic_route_action import describe_actions
 from scripts.symbolic_strategy_contract import fallback_strategy, validate_strategy
 
 
@@ -36,6 +37,16 @@ MISSING_METRICS = "missing_metrics"
 MODEL_CONTRACT_VIOLATION = "model_contract_violation"
 HIDDEN_ACCESS_VIOLATION = "hidden_access_violation"
 INFRASTRUCTURE_FAILURE = "infrastructure_failure"
+ROUTE_ACTION_REPORT_FIELDS = (
+    "route_action_status",
+    "route_action_checked_count",
+    "route_action_compatible_count",
+    "route_action_exception_count",
+    "route_action_compatibility_rate",
+    "route_action_violation_codes",
+    "route_action_violations",
+    "route_action_records",
+)
 
 TERMINAL_STATUSES = {
     COMPLETE,
@@ -821,6 +832,7 @@ def _audit_frozen_decision_trace(
         return {
             "decision_trace_status": "not_required",
             "action_binding_status": "not_required",
+            "route_action_status": "not_required",
         }
 
     trace_path = frozen_outputs.get("decision_trace.json")
@@ -846,6 +858,14 @@ def _audit_frozen_decision_trace(
         if trace_version == "egab.decision_trace.v2" and not strategy_errors
         else None
     )
+    route_action_contract = contract.get("route_action_contract")
+    expected_action_tags = (
+        describe_actions(strategy, formula_ids)
+        if isinstance(route_action_contract, dict)
+        and job.arm == "VERIFIED_POLICY_BRIEF"
+        and not strategy_errors
+        else None
+    )
     report = audit_decision_trace(
         trace,
         decision_unit_ids=list(contract.get("decision_unit_ids", [])),
@@ -854,8 +874,14 @@ def _audit_frozen_decision_trace(
         policy_ir=policy,
         expected_trace_version=trace_version,
         expected_action_bindings=expected_bindings,
+        expected_action_tags=expected_action_tags,
     )
     _atomic_write_json(workspace.parent / "frozen" / "decision_trace_audit.json", report)
+    if isinstance(route_action_contract, dict):
+        _atomic_write_json(
+            workspace.parent / "frozen" / "route_action_audit.json",
+            {name: report[name] for name in ROUTE_ACTION_REPORT_FIELDS},
+        )
     return report
 
 
@@ -938,6 +964,7 @@ def execute_counted_job(
         "metrics_path": str(metrics_path),
         "decision_trace_status": trace_report["decision_trace_status"],
         "action_binding_status": trace_report["action_binding_status"],
+        "route_action_status": trace_report["route_action_status"],
     }
     _atomic_write_json(job_root / "job_status.json", result)
     return result

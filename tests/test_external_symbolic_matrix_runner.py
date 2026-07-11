@@ -28,11 +28,27 @@ from scripts.run_external_symbolic_matrix import (
 from scripts.run_autoresearch_symbolic_round import AutoResearchRound
 from scripts.run_deepscientist_symbolic_round import DeepScientistRound
 from scripts.prepare_external_symbolic_task import prepare_task
+from tests.test_verify_policy_ir_artifacts import write_valid_v2_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = Path(__file__).parent / "fixtures" / "external_symbolic_source_catalog.json"
 POLICY_SOURCE = ROOT / "examples" / "minimal" / "task"
+
+
+def _prepare_v2_task(tmp_path: Path) -> Path:
+    policy_source = write_valid_v2_bundle(tmp_path / "policy_v2")
+    (policy_source / "reviewed_memo_v2.md").write_text(
+        "# Reviewed Memo v2\n\n- E001: reviewed source.\n", encoding="utf-8"
+    )
+    package = prepare_task(
+        CATALOG,
+        tmp_path / "package_v2",
+        policy_source=policy_source,
+        pilot_count=3,
+        paper_count=6,
+    )
+    return Path(package["task_root"])
 
 
 def _write_identity_package(task_root: Path) -> dict[str, object]:
@@ -303,6 +319,79 @@ def test_execution_config_builds_isolated_real_framework_rounds(tmp_path: Path) 
     assert ar_round.execution_codex_home == config.execution_codex_home
     assert ar_round.mode == "pilot"
     assert ar_round.timeout_seconds == 321
+
+
+def test_v2_run_contract_is_shared_by_every_counted_arm(tmp_path: Path) -> None:
+    task_root = _prepare_v2_task(tmp_path)
+    jobs_by_arm = {}
+    for job in planned_jobs("smoke"):
+        jobs_by_arm.setdefault(job.arm, job)
+
+    for arm, job in jobs_by_arm.items():
+        workspace = prepare_job_workspace(
+            job, task_root, tmp_path / f"runs-{arm.lower()}"
+        )
+        contract = json.loads((workspace / "run_contract.json").read_text(encoding="utf-8"))
+        manifest = json.loads(
+            (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
+        )
+        assert contract["decision_unit_ids"] == [
+            str(row["formula_id"]) for row in manifest["problems"]
+        ]
+        assert contract["decision_trace_contract"] == {
+            "contract_version": "egab.decision_trace.v1",
+            "schema": "decision_trace.schema.json",
+            "output": "decision_trace.json",
+        }
+        assert contract["allowed_outputs"] == [
+            "strategy.json",
+            "round_ledger.md",
+            "decision_trace.json",
+        ]
+        assert (workspace / "decision_trace.schema.json").is_file()
+        starter_trace = json.loads(
+            (workspace / "starter_decision_trace.json").read_text(encoding="utf-8")
+        )
+        assert [row["unit_id"] for row in starter_trace["decisions"]] == contract[
+            "decision_unit_ids"
+        ]
+
+
+def test_v2_missing_trace_does_not_block_scoring_or_create_synthetic_trace(
+    tmp_path: Path,
+) -> None:
+    task_root = _prepare_v2_task(tmp_path)
+    job = next(
+        job
+        for job in planned_jobs("pilot")
+        if job.framework == "autoresearch"
+        and job.arm == "FREE_TEXT_BRIEF"
+        and job.round_index == 1
+    )
+
+    def fake_framework_runner(current_job, workspace):
+        manifest = json.loads(
+            (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
+        )
+        ids = [str(row["formula_id"]) for row in manifest["problems"]]
+        from scripts.symbolic_strategy_contract import fallback_strategy
+
+        (workspace / "strategy.json").write_text(
+            json.dumps(fallback_strategy(ids, current_job.round_index)), encoding="utf-8"
+        )
+        (workspace / "round_ledger.md").write_text("submitted\n", encoding="utf-8")
+        return {"status": "ok", "model_violations": [], "hidden_access_violations": []}
+
+    run_root = tmp_path / "runs-v2"
+    result = execute_counted_job(job, task_root, run_root, fake_framework_runner)
+
+    assert result["status"] == COMPLETE
+    job_root = run_root / job.job_id
+    assert (job_root / "private_results" / "metrics.json").is_file()
+    assert (job_root / "frozen" / "strategy.json").is_file()
+    assert (job_root / "frozen" / "round_ledger.md").is_file()
+    assert not (job_root / "frozen" / "decision_trace.json").exists()
+    assert not (job_root / "workspace" / "decision_trace.json").exists()
 
 
 def test_execute_cli_runs_complete_smoke_through_framework_adapters(

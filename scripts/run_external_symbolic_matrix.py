@@ -343,6 +343,9 @@ def run_sequential(
             "sequence_index",
             "benchmark_identity",
             "policy_source_sha256",
+            "policy_contract_version",
+            "policy_ir_schema_sha256",
+            "decision_trace_schema_sha256",
         }
         row.update({key: value for key, value in result.items() if key not in protected})
         row["status"] = terminal_status
@@ -359,6 +362,7 @@ def _job_artifacts(job: SymbolicJob, local_run_root: Path) -> dict[str, str]:
         "workspace": str(root / "workspace"),
         "run_contract": str(root / "workspace" / "run_contract.json"),
         "strategy": str(root / "workspace" / "strategy.json"),
+        "decision_trace": str(root / "workspace" / "decision_trace.json"),
         "submission": str(root / "frozen" / "submission.json"),
         "public_feedback": str(root / "workspace" / "public_feedback.json"),
         "metrics": str(root / "private_results" / "metrics.json"),
@@ -424,6 +428,41 @@ def _copy_arm_mount(job: SymbolicJob, task_root: Path, workspace: Path) -> dict[
     }
 
 
+def _uses_decision_trace(task_root: Path) -> bool:
+    manifest_path = task_root / "policy_source_manifest.json"
+    if not manifest_path.is_file():
+        return False
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    return (
+        isinstance(manifest, dict)
+        and manifest.get("policy_contract_version") == "egab.policy_ir.v2"
+    )
+
+
+def _starter_decision_trace(
+    arm: str, round_index: int, decision_unit_ids: list[str]
+) -> dict[str, Any]:
+    return {
+        "contract_version": "egab.decision_trace.v1",
+        "arm": arm,
+        "round": round_index,
+        "decisions": [
+            {
+                "unit_id": unit_id,
+                "incumbent_route_id": None,
+                "candidate_route_ids": [],
+                "guard_checks": [],
+                "selected_route_id": None,
+                "action": "abstain",
+                "action_observation": "infrastructure smoke fixture",
+                "evidence_ids": [],
+                "exception": None,
+            }
+            for unit_id in decision_unit_ids
+        ],
+    }
+
+
 def prepare_job_workspace(
     job: SymbolicJob,
     task_root: Path,
@@ -440,19 +479,31 @@ def prepare_job_workspace(
         raise FileExistsError(f"job workspace already exists: {workspace}")
     workspace.mkdir(parents=True)
     _copy_public_suite(job, task_root, workspace)
+    public_manifest = json.loads(
+        (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
+    )
+    decision_unit_ids = [str(row["formula_id"]) for row in public_manifest["problems"]]
+    uses_trace = _uses_decision_trace(task_root)
+    if uses_trace:
+        shutil.copy2(
+            task_root / "frozen" / "schemas" / "decision_trace.schema.json",
+            workspace / "decision_trace.schema.json",
+        )
     for name in ["program.md", "task_context.json"]:
         shutil.copy2(task_root / name, workspace / name)
     starter_name = "starter_strategy_paper.json" if job.mode == "paper" else "starter_strategy.json"
     shutil.copy2(task_root / starter_name, workspace / "starter_strategy.json")
     if job.mode == "smoke":
-        manifest = json.loads(
-            (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
-        )
-        formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+        formula_ids = decision_unit_ids
         _atomic_write_json(
             workspace / "starter_strategy.json",
             fallback_strategy(formula_ids, job.round_index),
         )
+        if uses_trace:
+            _atomic_write_json(
+                workspace / "starter_decision_trace.json",
+                _starter_decision_trace(job.arm, job.round_index, decision_unit_ids),
+            )
     mount = _copy_arm_mount(job, task_root, workspace)
 
     previous_files: dict[str, str] = {}
@@ -469,6 +520,18 @@ def prepare_job_workspace(
             "round_ledger": "previous_round_ledger.md",
         }
 
+    trace_contract = (
+        {
+            "decision_unit_ids": decision_unit_ids,
+            "decision_trace_contract": {
+                "contract_version": "egab.decision_trace.v1",
+                "schema": "decision_trace.schema.json",
+                "output": "decision_trace.json",
+            },
+        }
+        if uses_trace
+        else {}
+    )
     run_contract = {
         "contract_version": "egab.external_symbolic_run_contract.v1",
         "job_id": job.job_id,
@@ -482,8 +545,13 @@ def prepare_job_workspace(
         "starter_strategy": "starter_strategy.json",
         "arm_mount": mount,
         "previous_round_public_files": previous_files,
-        "allowed_outputs": ["strategy.json", "round_ledger.md"],
+        "allowed_outputs": [
+            "strategy.json",
+            "round_ledger.md",
+            *(["decision_trace.json"] if uses_trace else []),
+        ],
         "execution_model": "gpt-5.4",
+        **trace_contract,
         **_identity_fields(identity),
     }
     (workspace / "run_contract.json").write_text(
@@ -528,6 +596,18 @@ def _answer_key_for_job(job: SymbolicJob, task_root: Path, workspace: Path) -> P
     return target_key
 
 
+def _freeze_agent_outputs(workspace: Path, frozen_root: Path) -> dict[str, Path]:
+    frozen_root.mkdir(parents=True, exist_ok=True)
+    copied: dict[str, Path] = {}
+    for name in ["strategy.json", "round_ledger.md", "decision_trace.json"]:
+        source = workspace / name
+        if source.is_file():
+            target = frozen_root / name
+            shutil.copy2(source, target)
+            copied[name] = target
+    return copied
+
+
 def execute_counted_job(
     job: SymbolicJob,
     task_root: Path,
@@ -551,8 +631,9 @@ def execute_counted_job(
         _atomic_write_json(job_root / "job_status.json", result)
         return result
 
-    strategy_path = workspace / "strategy.json"
-    if not strategy_path.is_file():
+    frozen_outputs = _freeze_agent_outputs(workspace, job_root / "frozen")
+    strategy_path = frozen_outputs.get("strategy.json")
+    if strategy_path is None:
         status = (
             TIMEOUT_BEFORE_SUBMISSION
             if framework_result.get("return_code") == 124

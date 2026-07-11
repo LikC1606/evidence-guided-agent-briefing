@@ -84,6 +84,30 @@ def test_adapter_message_skips_interaction_for_bounded_inner_task(tmp_path: Path
     assert Path(env["PATH"].split(os.pathsep)[0]).resolve() == job.python.parent.resolve()
 
 
+def test_deepscientist_v2_message_requires_shared_decision_trace(tmp_path: Path) -> None:
+    job = make_job(tmp_path)
+    job.workspace.mkdir(parents=True)
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "decision_unit_ids": ["unit-001"],
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v1"
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    command, _ = build_command(job)
+    message = command[command.index("--message") + 1]
+
+    assert "decision_trace.json" in message
+    assert "decision_unit_ids" in message
+    assert "local rule IDs" in message
+    assert "private metrics" in message
+
+
 def test_smoke_message_uses_trivial_fixed_starter_strategy(tmp_path: Path) -> None:
     job = replace(make_job(tmp_path), mode="smoke")
 
@@ -96,6 +120,28 @@ def test_smoke_message_uses_trivial_fixed_starter_strategy(tmp_path: Path) -> No
     assert "exactly one bash_exec call" in message
     assert "already prevalidated" in message
     assert "Do not parse or revalidate JSON" in message
+
+
+def test_deepscientist_v2_smoke_copies_starter_trace(tmp_path: Path) -> None:
+    job = replace(make_job(tmp_path), mode="smoke")
+    job.workspace.mkdir(parents=True)
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v1"
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    command, _ = build_command(job)
+    message = command[command.index("--message") + 1]
+
+    assert "starter_decision_trace.json" in message
+    assert "decision_trace.json" in message
+    assert "exactly one bash_exec call" in message
 
 
 def test_install_skill_hash_matches_versioned_template(tmp_path: Path) -> None:
@@ -202,6 +248,45 @@ def test_validate_round_outputs_requires_exact_model_and_complete_strategy(tmp_p
     assert report["status"] == "ok"
     assert report["strategy_errors"] == []
     assert report["model"] == "gpt-5.4"
+
+
+def test_deepscientist_missing_trace_is_reported_without_blocking_submission(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path)
+    job.workspace.mkdir(parents=True)
+    public = job.workspace / "public"
+    public.mkdir()
+    (public / "manifest.json").write_text(
+        json.dumps({"problems": [{"formula_id": "unit-001"}]}), encoding="utf-8"
+    )
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "arm": job.arm,
+                "round": 1,
+                "public_manifest": "public/manifest.json",
+                "decision_unit_ids": ["unit-001"],
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v1"
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    (job.workspace / "strategy.json").write_text(
+        json.dumps(fallback_strategy(["unit-001"], 1)), encoding="utf-8"
+    )
+    (job.workspace / "round_ledger.md").write_text("complete\n", encoding="utf-8")
+    stdout = json.dumps(
+        {"ok": True, "runner": "codex", "model": "gpt-5.4", "exit_code": 0}
+    )
+
+    report = validate_round_outputs(job, return_code=0, stdout=stdout, stderr="")
+
+    assert report["status"] == "ok"
+    assert report["decision_trace_status"] == "missing"
+    assert report["trace_errors"][0]["code"] == "missing_decision_trace"
 
 
 def test_validate_round_outputs_blocks_fallback_metadata(tmp_path: Path) -> None:

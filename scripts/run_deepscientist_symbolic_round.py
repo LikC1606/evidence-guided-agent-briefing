@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from scripts.check_model_contract import inspect_model_home, scan_log_for_model_violation
+from scripts.decision_protocol import audit_decision_trace
 from scripts.symbolic_strategy_contract import validate_strategy
 from scripts.symbolic_runtime_metadata import extract_token_usage
 
@@ -101,14 +102,44 @@ def configure_runner_home(job: DeepScientistRound) -> dict[str, str]:
     return {"status": "ok", "path": str(path), "sha256": _sha256_file(path)}
 
 
+def _decision_trace_required(workspace: Path) -> bool:
+    path = workspace / "run_contract.json"
+    if not path.is_file():
+        return False
+    try:
+        contract = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    trace_contract = contract.get("decision_trace_contract") if isinstance(contract, dict) else None
+    return (
+        isinstance(trace_contract, dict)
+        and trace_contract.get("contract_version") == "egab.decision_trace.v1"
+    )
+
+
+def _trace_instruction() -> str:
+    return (
+        " Write decision_trace.json using decision_trace.schema.json and every public "
+        "ID in decision_unit_ids from run_contract.json. Record candidates, guard outcomes, selected "
+        "route, select/retain/pivot/abstain action, action observation, evidence IDs, and any "
+        "explicit exception. VERIFIED_POLICY_BRIEF must use policy_ir.json route/rule/evidence "
+        "IDs. FREE_TEXT_BRIEF uses local rule IDs derived from its prose. Do not include hidden "
+        "labels, private metrics, or evaluator information."
+    )
+
+
 def build_command(job: DeepScientistRound) -> tuple[list[str], dict[str, str]]:
     if job.arm not in ALLOWED_ARMS:
         raise ValueError(f"unknown symbolic arm: {job.arm}")
     if not 1 <= job.round_index <= 4:
         raise ValueError(f"round out of range: {job.round_index}")
+    trace_required = _decision_trace_required(job.workspace)
+    smoke_trace = (
+        "and copy starter_decision_trace.json to decision_trace.json " if trace_required else ""
+    )
     smoke_instruction = (
-        " This is an infrastructure smoke: copy starter_strategy.json to strategy.json "
-        "and write a minimal round_ledger.md. The starter is already prevalidated and scoped to "
+        f" This is an infrastructure smoke: copy starter_strategy.json to strategy.json "
+        f"{smoke_trace}and write a minimal round_ledger.md. The starter is already prevalidated and scoped to "
         "the smoke manifest. Do not parse or revalidate JSON. "
         "Use exactly one bash_exec call for the reads, copy, and ledger write, then return "
         "immediately without another tool call. Do not run family search or fit candidate formulas."
@@ -140,6 +171,7 @@ def build_command(job: DeepScientistRound) -> tuple[list[str], dict[str, str]]:
                 "are in the current workspace. Do not enumerate or read outside the workspace. "
                 "Do not inspect .ds, quest state, or memory. Follow run_contract.json and stop "
                 "after strategy.json and round_ledger.md are written."
+                + (_trace_instruction() if trace_required else "")
                 + smoke_instruction
             ),
             "--model",
@@ -316,6 +348,35 @@ def validate_round_outputs(
     if not (workspace / "round_ledger.md").is_file():
         errors.append("missing_round_ledger")
 
+    trace_report: dict[str, Any] = {
+        "decision_trace_status": "not_required",
+        "violations": [],
+    }
+    trace_contract = contract.get("decision_trace_contract") if contract else None
+    if (
+        isinstance(trace_contract, dict)
+        and trace_contract.get("contract_version") == "egab.decision_trace.v1"
+    ):
+        trace_path = workspace / "decision_trace.json"
+        try:
+            trace = json.loads(trace_path.read_text(encoding="utf-8")) if trace_path.is_file() else None
+        except json.JSONDecodeError:
+            trace = "__invalid_json__"
+        policy = None
+        policy_path = workspace / "egab_mount" / "policy_ir.json"
+        if job.arm == "VERIFIED_POLICY_BRIEF" and policy_path.is_file():
+            try:
+                loaded_policy = json.loads(policy_path.read_text(encoding="utf-8"))
+                policy = loaded_policy if isinstance(loaded_policy, dict) else None
+            except json.JSONDecodeError:
+                policy = None
+        trace_report = audit_decision_trace(
+            trace,
+            decision_unit_ids=list(contract.get("decision_unit_ids", [])),
+            expected_arm=job.arm,
+            expected_round=job.round_index,
+            policy_ir=policy,
+        )
     status = "ok" if not errors and not model_violations and not strategy_errors else "failed"
     return {
         "status": status,
@@ -325,8 +386,11 @@ def validate_round_outputs(
         "model_violations": model_violations,
         "errors": errors,
         "strategy_errors": strategy_errors,
+        "trace_errors": trace_report["violations"],
+        "decision_trace_status": trace_report["decision_trace_status"],
         "strategy_path": str(strategy_path),
         "round_ledger_path": str(workspace / "round_ledger.md"),
+        "decision_trace_path": str(workspace / "decision_trace.json"),
     }
 
 

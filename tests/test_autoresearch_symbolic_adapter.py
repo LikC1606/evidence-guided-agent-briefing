@@ -39,6 +39,32 @@ def test_autoresearch_prompt_limits_agent_to_strategy() -> None:
     assert "one bounded round" in prompt.lower()
 
 
+def test_autoresearch_v2_prompt_requires_shared_decision_trace(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "decision_unit_ids": ["unit-001"],
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v1",
+                    "schema": "decision_trace.schema.json",
+                    "output": "decision_trace.json",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    prompt = render_prompt(workspace, "FREE_TEXT_BRIEF", 1)
+
+    assert "decision_trace.json" in prompt
+    assert "decision_unit_ids" in prompt
+    assert "local rule IDs" in prompt
+    assert "private metrics" in prompt
+    assert "three allowed outputs" in prompt
+
+
 def test_autoresearch_smoke_uses_trivial_fixed_starter_strategy() -> None:
     prompt = render_prompt(Path("workspace"), "NO_BRIEF", 1, mode="smoke")
 
@@ -52,6 +78,27 @@ def test_autoresearch_smoke_uses_trivial_fixed_starter_strategy() -> None:
     assert "Copy-Item -LiteralPath 'starter_strategy.json'" in prompt
     assert "Set-Content -LiteralPath 'round_ledger.md'" in prompt
     assert "Read run_contract.json and program.md first" not in prompt
+
+
+def test_autoresearch_v2_smoke_copies_starter_trace_in_same_tool_call(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v1"
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    prompt = render_prompt(workspace, "NO_BRIEF", 1, mode="smoke")
+
+    assert "starter_decision_trace.json" in prompt
+    assert "decision_trace.json" in prompt
+    assert "exactly one shell tool call" in prompt
 
 
 def test_autoresearch_uses_gpt54_execution_home(tmp_path: Path) -> None:
@@ -129,6 +176,42 @@ def test_validate_outputs_requires_complete_strategy_and_no_model_warning(tmp_pa
     )
     assert blocked["status"] == "failed"
     assert blocked["model_violations"] == ["fallback_model_metadata"]
+
+
+def test_validate_outputs_reports_missing_trace_without_blocking_submission(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path)
+    job.workspace.mkdir(parents=True)
+    public = job.workspace / "public"
+    public.mkdir()
+    (public / "manifest.json").write_text(
+        json.dumps({"problems": [{"formula_id": "unit-001"}]}), encoding="utf-8"
+    )
+    (job.workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "arm": job.arm,
+                "round": 1,
+                "public_manifest": "public/manifest.json",
+                "decision_unit_ids": ["unit-001"],
+                "decision_trace_contract": {
+                    "contract_version": "egab.decision_trace.v1"
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    (job.workspace / "strategy.json").write_text(
+        json.dumps(fallback_strategy(["unit-001"], 1)), encoding="utf-8"
+    )
+    (job.workspace / "round_ledger.md").write_text("complete\n", encoding="utf-8")
+
+    report = validate_round_outputs(job, return_code=0, stdout="{}", stderr="")
+
+    assert report["status"] == "ok"
+    assert report["decision_trace_status"] == "missing"
+    assert report["trace_errors"][0]["code"] == "missing_decision_trace"
 
 
 def test_captured_process_timeout_terminates_tree_and_keeps_output(monkeypatch) -> None:

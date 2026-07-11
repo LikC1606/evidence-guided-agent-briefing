@@ -10,8 +10,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.decision_protocol import flattened_protocol_rules, validate_policy_ir_v2
+
 
 CONTRACT_VERSION = "egab.policy_ir.v1"
+CONTRACT_VERSIONS = {CONTRACT_VERSION, "egab.policy_ir.v2"}
 REQUIRED_POLICY_FIELDS = {
     "contract_version",
     "task",
@@ -35,6 +41,12 @@ LEAKAGE_MARKERS = [
     "seed61",
     "seed62",
     "seed63",
+]
+PROTOCOL_LEAKAGE_MARKERS = [
+    "hidden label",
+    "private metric",
+    "calibration outcome",
+    "selected benchmark identity",
 ]
 LM_STATIC_ROUTE_FAMILIES = {
     "attention_kv",
@@ -423,8 +435,11 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
     missing = sorted(REQUIRED_POLICY_FIELDS - set(policy_ir))
     if missing:
         errors.append(f"policy_ir missing fields: {', '.join(missing)}")
-    if policy_ir.get("contract_version") != CONTRACT_VERSION:
-        errors.append(f"policy_ir contract_version must be {CONTRACT_VERSION}")
+    contract_version = policy_ir.get("contract_version")
+    if contract_version not in CONTRACT_VERSIONS:
+        errors.append(
+            "policy_ir contract_version must be egab.policy_ir.v1 or egab.policy_ir.v2"
+        )
     if not isinstance(policy_ir.get("evidence_cards"), list):
         errors.append("policy_ir evidence_cards must be a list")
     if not isinstance(policy_ir.get("route_clusters"), list):
@@ -433,6 +448,28 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
         errors.append("policy_ir review_actions must be an object")
     if not isinstance(policy_ir.get("abstention"), dict):
         errors.append("policy_ir abstention must be an object")
+    if contract_version == "egab.policy_ir.v2":
+        semantic_findings = validate_policy_ir_v2(policy_ir)
+        errors.extend(str(row["message"]) for row in semantic_findings)
+        protocol = policy_ir.get("decision_protocol")
+        for rule in flattened_protocol_rules(protocol):
+            rule_id = str(rule.get("rule_id") or "")
+            instruction = str(rule.get("instruction") or rule.get("check") or "")
+            if rule_id and brief_text.count(f"`{rule_id}`") != 1:
+                errors.append(
+                    f"protocol rule {rule_id} must appear exactly once in agent_brief.md"
+                )
+            if instruction and brief_text.count(instruction) != 1:
+                errors.append(
+                    f"protocol instruction {rule_id} must appear exactly once in agent_brief.md"
+                )
+        protocol_heading = brief_text.find("## Decision Protocol")
+        task_heading = brief_text.find("## Task objective")
+        if protocol_heading < 0 or task_heading < 0 or protocol_heading > task_heading:
+            errors.append("agent_brief.md must place Decision Protocol before Task objective")
+        protocol_text = json.dumps(protocol, ensure_ascii=False).lower()
+        if any(marker in protocol_text for marker in PROTOCOL_LEAKAGE_MARKERS):
+            errors.append("decision_protocol contains private or calibration leakage")
 
     policy_evidence_ids = evidence_ids_from_policy(policy_ir)
     registry_evidence_ids = evidence_ids_from_registry(registry)
@@ -532,6 +569,7 @@ def verify_task_root(task_root: Path) -> dict[str, Any]:
     return {
         "status": "ok" if not errors else "failed",
         "task_root": str(task_root),
+        "contract_version": str(contract_version or ""),
         "errors": errors,
         "warnings": warnings,
         "policy_evidence_count": len(policy_evidence_ids),

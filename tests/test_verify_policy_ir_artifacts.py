@@ -8,6 +8,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from scripts.verify_policy_ir_artifacts import verify_task_root
+
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = SKILL_ROOT / "scripts" / "verify_policy_ir_artifacts.py"
@@ -76,6 +78,154 @@ def write_valid_bundle(root: Path) -> None:
         + "\n",
         encoding="utf-8",
     )
+
+
+def write_valid_v2_bundle(root: Path) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    rules = {
+        "candidate_rule": {
+            "rule_id": "candidate-001",
+            "instruction": "E001: Compare the bounded candidates.",
+            "evidence_ids": ["E001"],
+        },
+        "ordered_guards": [
+            {
+                "rule_id": "guard-001",
+                "check": "E001: Reject a candidate whose prerequisite is absent.",
+                "on_fail": "reject_candidate",
+                "evidence_ids": ["E001"],
+            }
+        ],
+        "selection_rule": {
+            "rule_id": "select-001",
+            "instruction": "E001: Select among candidates that pass applicable guards.",
+            "evidence_ids": ["E001"],
+        },
+        "incumbent_rule": {
+            "rule_id": "retain-001",
+            "instruction": "E001: Retain the incumbent without decisive evidence.",
+            "evidence_ids": ["E001"],
+        },
+        "pivot_rule": {
+            "rule_id": "pivot-001",
+            "instruction": "E001: Pivot only after a declared trigger.",
+            "evidence_ids": ["E001"],
+        },
+        "uncertainty_rule": {
+            "rule_id": "uncertain-001",
+            "instruction": "E001: Retain, abstain, or declare an exception under uncertainty.",
+            "evidence_ids": ["E001"],
+        },
+    }
+    ordered = [
+        ("Candidate", rules["candidate_rule"]),
+        ("Guard", rules["ordered_guards"][0]),
+        ("Selection", rules["selection_rule"]),
+        ("Incumbent", rules["incumbent_rule"]),
+        ("Pivot", rules["pivot_rule"]),
+        ("Uncertainty", rules["uncertainty_rule"]),
+    ]
+    protocol_lines = []
+    for label, rule in ordered:
+        text = rule.get("instruction") or rule["check"]
+        protocol_lines.append(f"- **{label} `{rule['rule_id']}`:** {text}")
+        protocol_lines.append("  - Evidence IDs: E001")
+    (root / "agent_brief.md").write_text(
+        "# Agent Brief\n\n"
+        "Machine-readable route policy: `policy_ir.json`.\n\n"
+        "## Decision Protocol\n\n"
+        + "\n".join(protocol_lines)
+        + "\n\n## Task objective\n\n- Choose a bounded route.\n\n"
+        "## Preferred route\n\n- `route-a`: bounded candidate.\n  - Evidence IDs: E001\n",
+        encoding="utf-8",
+    )
+    (root / "evidence_registry.json").write_text(
+        json.dumps([{"evidence_id": "E001", "title": "route evidence"}], indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (root / "policy_ir.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.policy_ir.v2",
+                "task": "Choose a bounded route.",
+                "evidence_cards": [{"evidence_id": "E001"}],
+                "route_clusters": [
+                    {
+                        "route_id": "route-a",
+                        "family": "reviewed_route",
+                        "supporting_evidence_ids": ["E001"],
+                    }
+                ],
+                "review_actions": {},
+                "route_taxonomy": {
+                    "mode": "dynamic_task_derived",
+                    "lm_domain_pack_used": False,
+                    "route_families": {"reviewed_route": "Reviewed route"},
+                },
+                "pivot_rules": ["E001: Pivot only after a declared trigger."],
+                "avoid_list": ["E001: Reject a candidate whose prerequisite is absent."],
+                "claim_boundaries": ["Evidence supports route priority only, not endpoint superiority."],
+                "abstention": {"no_strong_route_available": False, "reason": ""},
+                "decision_protocol": rules,
+                "generated_artifacts": {"agent_brief": "agent_brief.md"},
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return root
+
+
+def test_verify_policy_ir_artifacts_accepts_valid_v2_bundle(tmp_path: Path) -> None:
+    report = verify_task_root(write_valid_v2_bundle(tmp_path))
+
+    assert report["status"] == "ok"
+    assert report["contract_version"] == "egab.policy_ir.v2"
+
+
+def test_v2_verifier_rejects_duplicate_rule_ids(tmp_path: Path) -> None:
+    root = write_valid_v2_bundle(tmp_path)
+    policy_path = root / "policy_ir.json"
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    policy["decision_protocol"]["pivot_rule"]["rule_id"] = "select-001"
+    policy_path.write_text(json.dumps(policy), encoding="utf-8")
+
+    report = verify_task_root(root)
+
+    assert report["status"] == "failed"
+    assert "duplicate rule ID: select-001" in report["errors"]
+
+
+def test_v2_verifier_requires_each_protocol_rule_exactly_once(tmp_path: Path) -> None:
+    root = write_valid_v2_bundle(tmp_path)
+    brief_path = root / "agent_brief.md"
+    brief_path.write_text(
+        brief_path.read_text(encoding="utf-8")
+        + "\n- Pivot `pivot-001`: E001: Pivot only after a declared trigger.\n",
+        encoding="utf-8",
+    )
+
+    report = verify_task_root(root)
+
+    assert report["status"] == "failed"
+    assert "protocol rule pivot-001 must appear exactly once in agent_brief.md" in report["errors"]
+    assert "protocol instruction pivot-001 must appear exactly once in agent_brief.md" in report["errors"]
+
+
+def test_v2_verifier_rejects_protocol_leakage(tmp_path: Path) -> None:
+    root = write_valid_v2_bundle(tmp_path)
+    policy_path = root / "policy_ir.json"
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    policy["decision_protocol"]["selection_rule"]["instruction"] = (
+        "E001: Select using the private metric calibration outcome."
+    )
+    policy_path.write_text(json.dumps(policy), encoding="utf-8")
+
+    report = verify_task_root(root)
+
+    assert report["status"] == "failed"
+    assert "decision_protocol contains private or calibration leakage" in report["errors"]
 
 
 def write_arm_manifests(root: Path, free_text_fingerprint: str, verified_fingerprint: str) -> None:

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 
-from scripts.decision_protocol import audit_decision_trace
+from scripts.decision_protocol import audit_decision_trace, main
 from tests.test_decision_protocol import minimal_policy, minimal_trace
 
 
@@ -124,3 +126,80 @@ def test_free_text_trace_uses_local_ids_without_policy_resolution() -> None:
 
     assert report["decision_trace_status"] == "compliant"
     assert report["policy_adoption_rate"] is None
+
+
+def test_v2_trace_is_bound_to_expected_action() -> None:
+    trace = minimal_trace()
+    trace["contract_version"] = "egab.decision_trace.v2"
+    trace["decisions"][0]["selected_action_id"] = "sha256:" + "a" * 64
+
+    report = audit_decision_trace(
+        trace,
+        decision_unit_ids=["unit-001"],
+        expected_arm="VERIFIED_POLICY_BRIEF",
+        expected_round=1,
+        policy_ir=minimal_policy(),
+        expected_trace_version="egab.decision_trace.v2",
+        expected_action_bindings={"unit-001": "sha256:" + "a" * 64},
+    )
+
+    assert report["decision_trace_status"] == "compliant"
+    assert report["action_binding_status"] == "bound"
+
+
+def test_v2_action_mismatch_does_not_invalidate_trace_shape() -> None:
+    trace = minimal_trace()
+    trace["contract_version"] = "egab.decision_trace.v2"
+    trace["decisions"][0]["selected_action_id"] = "sha256:" + "b" * 64
+
+    report = audit_decision_trace(
+        trace,
+        decision_unit_ids=["unit-001"],
+        expected_arm="VERIFIED_POLICY_BRIEF",
+        expected_round=1,
+        policy_ir=minimal_policy(),
+        expected_trace_version="egab.decision_trace.v2",
+        expected_action_bindings={"unit-001": "sha256:" + "a" * 64},
+    )
+
+    assert report["trace_valid"] is True
+    assert report["decision_trace_status"] == "noncompliant"
+    assert report["action_binding_status"] == "mismatch"
+    assert "submitted_action_mismatch" in report["violation_codes"]
+
+
+def test_cli_accepts_adapter_computed_action_map(tmp_path, capsys) -> None:
+    trace = minimal_trace()
+    trace["contract_version"] = "egab.decision_trace.v2"
+    trace["decisions"][0]["selected_action_id"] = "sha256:" + "a" * 64
+    contract = {
+        "arm": "VERIFIED_POLICY_BRIEF",
+        "round": 1,
+        "decision_unit_ids": ["unit-001"],
+        "decision_trace_contract": {
+            "contract_version": "egab.decision_trace.v2"
+        },
+    }
+    paths = {}
+    for name, payload in {
+        "trace": trace,
+        "contract": contract,
+        "policy": minimal_policy(),
+        "bindings": {"unit-001": "sha256:" + "a" * 64},
+    }.items():
+        paths[name] = tmp_path / f"{name}.json"
+        paths[name].write_text(json.dumps(payload), encoding="utf-8")
+
+    assert main(
+        [
+            "--trace",
+            str(paths["trace"]),
+            "--run-contract",
+            str(paths["contract"]),
+            "--policy-ir",
+            str(paths["policy"]),
+            "--expected-action-bindings",
+            str(paths["bindings"]),
+        ]
+    ) == 0
+    assert json.loads(capsys.readouterr().out)["action_binding_status"] == "bound"

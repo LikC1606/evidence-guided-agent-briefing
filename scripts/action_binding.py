@@ -53,6 +53,13 @@ def audit_action_bindings(
 ) -> dict[str, Any]:
     if not required:
         return _binding_report("not_required", 0, 0, [])
+    if decisions is None:
+        return _binding_report(
+            "missing",
+            0,
+            0,
+            [{"code": "missing_selected_action_id", "unit_id": None}],
+        )
     if expected_bindings is None or not isinstance(decisions, list):
         return _binding_report(
             "invalid",

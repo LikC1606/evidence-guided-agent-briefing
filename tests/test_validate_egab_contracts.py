@@ -164,6 +164,7 @@ def test_contract_schema_files_exist() -> None:
 def test_contract_schema_files_include_v2_decision_contracts() -> None:
     assert (SCHEMA_DIR / "policy_ir.v2.schema.json").is_file()
     assert (SCHEMA_DIR / "decision_trace.schema.json").is_file()
+    assert (SCHEMA_DIR / "decision_trace.v2.schema.json").is_file()
 
 
 def test_validate_policy_ir_accepts_v1_without_upgrade(tmp_path: Path) -> None:

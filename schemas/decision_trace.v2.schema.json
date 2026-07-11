@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.decision_trace.schema.v2",
+  "title": "EGAB Decision Trace v2",
+  "type": "object",
+  "required": ["contract_version", "arm", "round", "decisions"],
+  "properties": {
+    "contract_version": {"const": "egab.decision_trace.v2"},
+    "arm": {"type": "string", "minLength": 1},
+    "round": {"type": "integer", "minimum": 1},
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "incumbent_route_id",
+          "candidate_route_ids",
+          "guard_checks",
+          "selected_route_id",
+          "selected_action_id",
+          "action",
+          "action_observation",
+          "evidence_ids",
+          "exception"
+        ],
+        "properties": {
+          "unit_id": {"type": "string", "minLength": 1},
+          "incumbent_route_id": {"type": ["string", "null"]},
+          "candidate_route_ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          },
+          "guard_checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["rule_id", "candidate_route_id", "outcome", "observation"],
+              "properties": {
+                "rule_id": {"type": "string", "minLength": 1},
+                "candidate_route_id": {"type": "string", "minLength": 1},
+                "outcome": {"enum": ["pass", "fail", "unknown", "not_applicable"]},
+                "observation": {"type": "string", "minLength": 1}
+              },
+              "additionalProperties": false
+            }
+          },
+          "selected_route_id": {"type": ["string", "null"]},
+          "selected_action_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "action": {"enum": ["select", "retain", "pivot", "abstain"]},
+          "action_observation": {"type": "string", "minLength": 1},
+          "evidence_ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          },
+          "exception": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "required": ["rule_ids", "rationale", "evidence_ids"],
+                "properties": {
+                  "rule_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {"type": "string", "minLength": 1},
+                    "uniqueItems": true
+                  },
+                  "rationale": {"type": "string", "minLength": 1},
+                  "evidence_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {"type": "string", "minLength": 1},
+                    "uniqueItems": true
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

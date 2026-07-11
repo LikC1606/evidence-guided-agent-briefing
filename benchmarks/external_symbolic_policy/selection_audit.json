@@ -1,0 +1,483 @@
+{
+  "contract_version": "egab.external_symbolic_selection_audit.v1",
+  "exclusions": [
+    {
+      "dataset_name": "feynman_III_14_14",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_III_19_51",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_III_9_52",
+      "reason": "nonfinite_probe"
+    },
+    {
+      "dataset_name": "feynman_II_11_20",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_II_11_3",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_II_21_32",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_II_2_42",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_II_34_29b",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_II_35_18",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_II_35_21",
+      "reason": "unsupported_function:tanh"
+    },
+    {
+      "dataset_name": "feynman_II_36_38",
+      "reason": "too_many_variables:8"
+    },
+    {
+      "dataset_name": "feynman_II_6_15a",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_I_11_19",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_I_12_11",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_I_13_12",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_I_26_2",
+      "reason": "unsupported_function:asin"
+    },
+    {
+      "dataset_name": "feynman_I_30_5",
+      "reason": "unsupported_function:asin"
+    },
+    {
+      "dataset_name": "feynman_I_32_17",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_I_40_1",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_I_41_16",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_I_44_4",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_I_9_18",
+      "reason": "too_many_variables:9"
+    },
+    {
+      "dataset_name": "feynman_test_1",
+      "reason": "too_many_variables:7"
+    },
+    {
+      "dataset_name": "feynman_test_10",
+      "reason": "unsupported_function:acos"
+    },
+    {
+      "dataset_name": "feynman_test_12",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_test_13",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_test_14",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_test_16",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_test_17",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_test_18",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_test_19",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_test_2",
+      "reason": "too_many_variables:6"
+    },
+    {
+      "dataset_name": "feynman_test_20",
+      "reason": "too_many_variables:7"
+    },
+    {
+      "dataset_name": "feynman_test_4",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_test_6",
+      "reason": "too_many_variables:7"
+    },
+    {
+      "dataset_name": "feynman_test_7",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_test_9",
+      "reason": "too_many_variables:5"
+    },
+    {
+      "dataset_name": "feynman_III_10_19",
+      "problem_id": "pmlb-feynman_III_10_19",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_III_13_18",
+      "problem_id": "pmlb-feynman_III_13_18",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_III_15_12",
+      "problem_id": "pmlb-feynman_III_15_12",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_III_15_14",
+      "problem_id": "pmlb-feynman_III_15_14",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_III_17_37",
+      "problem_id": "pmlb-feynman_III_17_37",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_III_4_33",
+      "problem_id": "pmlb-feynman_III_4_33",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_III_8_54",
+      "problem_id": "pmlb-feynman_III_8_54",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_10_9",
+      "problem_id": "pmlb-feynman_II_10_9",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_11_27",
+      "problem_id": "pmlb-feynman_II_11_27",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_13_17",
+      "problem_id": "pmlb-feynman_II_13_17",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_15_4",
+      "problem_id": "pmlb-feynman_II_15_4",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_15_5",
+      "problem_id": "pmlb-feynman_II_15_5",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_24_17",
+      "problem_id": "pmlb-feynman_II_24_17",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_6_11",
+      "problem_id": "pmlb-feynman_II_6_11",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_II_6_15b",
+      "problem_id": "pmlb-feynman_II_6_15b",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_12_2",
+      "problem_id": "pmlb-feynman_I_12_2",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_15_3t",
+      "problem_id": "pmlb-feynman_I_15_3t",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_16_6",
+      "problem_id": "pmlb-feynman_I_16_6",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_18_12",
+      "problem_id": "pmlb-feynman_I_18_12",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_18_14",
+      "problem_id": "pmlb-feynman_I_18_14",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_18_4",
+      "problem_id": "pmlb-feynman_I_18_4",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_24_6",
+      "problem_id": "pmlb-feynman_I_24_6",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_27_6",
+      "problem_id": "pmlb-feynman_I_27_6",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_29_16",
+      "problem_id": "pmlb-feynman_I_29_16",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_30_3",
+      "problem_id": "pmlb-feynman_I_30_3",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_32_5",
+      "problem_id": "pmlb-feynman_I_32_5",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_34_1",
+      "problem_id": "pmlb-feynman_I_34_1",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_37_4",
+      "problem_id": "pmlb-feynman_I_37_4",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_38_12",
+      "problem_id": "pmlb-feynman_I_38_12",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_43_43",
+      "problem_id": "pmlb-feynman_I_43_43",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_47_23",
+      "problem_id": "pmlb-feynman_I_47_23",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_50_26",
+      "problem_id": "pmlb-feynman_I_50_26",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_6_2",
+      "problem_id": "pmlb-feynman_I_6_2",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_6_2b",
+      "problem_id": "pmlb-feynman_I_6_2b",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_I_8_14",
+      "problem_id": "pmlb-feynman_I_8_14",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_test_11",
+      "problem_id": "pmlb-feynman_test_11",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_test_15",
+      "problem_id": "pmlb-feynman_test_15",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_test_3",
+      "problem_id": "pmlb-feynman_test_3",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_test_5",
+      "problem_id": "pmlb-feynman_test_5",
+      "reason": "oracle_unsolved"
+    },
+    {
+      "dataset_name": "feynman_test_8",
+      "problem_id": "pmlb-feynman_test_8",
+      "reason": "oracle_unsolved"
+    }
+  ],
+  "gates": {
+    "all_oracles_solved": true,
+    "exact_problem_count": true,
+    "exact_split_counts": true,
+    "family_discrimination": true,
+    "finite_calibration_metrics": true,
+    "fixed_family_ceiling": true,
+    "generic_fallback_interval": true,
+    "oracle_family_representation": true,
+    "runtime_maximum": true,
+    "runtime_median": true,
+    "runtime_total": true,
+    "source_mix": true,
+    "split_balance": true,
+    "unique_behavior_hashes": true,
+    "unique_expression_hashes": true
+  },
+  "metrics": {
+    "balance_gaps": {
+      "difficulty": 5.000000000000004,
+      "oracle_family": 6.666666666666668,
+      "source_family": 0.0,
+      "variable_count": 5.0
+    },
+    "family_discriminative_rate": 0.9047619047619048,
+    "fixed_family_solved_rates": {
+      "exp_log": 0.07142857142857142,
+      "linear": 0.023809523809523808,
+      "ode_polynomial": 0.2857142857142857,
+      "polynomial": 0.2857142857142857,
+      "product": 0.2857142857142857,
+      "ratio": 0.6428571428571429,
+      "rational": 0.30952380952380953,
+      "separable": 0.6428571428571429,
+      "trigonometric": 0.07142857142857142
+    },
+    "generic_fallback_solved_rate": 0.2857142857142857,
+    "maximum_fixed_family_solved_rate": 0.6428571428571429,
+    "maximum_problem_runtime_seconds": 0.3114025000249967,
+    "median_problem_runtime_seconds": 0.12952424999093637,
+    "oracle_family_counts": {
+      "exp_log": 2,
+      "ode_polynomial": 2,
+      "product": 5,
+      "ratio": 17,
+      "rational": 7,
+      "separable": 9
+    },
+    "selected_count": 42,
+    "source_family_counts": {
+      "feynman": 28,
+      "strogatz": 14
+    },
+    "total_runtime_seconds": 5.851224099635147
+  },
+  "replacement_count": 0,
+  "selected_problem_ids": [
+    "pmlb-feynman_III_12_43",
+    "pmlb-feynman_III_15_27",
+    "pmlb-feynman_III_21_20",
+    "pmlb-feynman_III_7_38",
+    "pmlb-feynman_II_11_28",
+    "pmlb-feynman_II_13_23",
+    "pmlb-feynman_II_13_34",
+    "pmlb-feynman_II_27_16",
+    "pmlb-feynman_II_27_18",
+    "pmlb-feynman_II_34_11",
+    "pmlb-feynman_II_34_29a",
+    "pmlb-feynman_II_34_2a",
+    "pmlb-feynman_II_37_1",
+    "pmlb-feynman_II_38_14",
+    "pmlb-feynman_II_38_3",
+    "pmlb-feynman_II_3_24",
+    "pmlb-feynman_II_4_23",
+    "pmlb-feynman_II_8_31",
+    "pmlb-feynman_II_8_7",
+    "pmlb-feynman_I_12_1",
+    "pmlb-feynman_I_12_4",
+    "pmlb-feynman_I_13_4",
+    "pmlb-feynman_I_14_3",
+    "pmlb-feynman_I_25_13",
+    "pmlb-feynman_I_34_8",
+    "pmlb-feynman_I_39_1",
+    "pmlb-feynman_I_39_11",
+    "pmlb-feynman_I_6_2a",
+    "pmlb-strogatz_bacres1",
+    "pmlb-strogatz_bacres2",
+    "pmlb-strogatz_barmag1",
+    "pmlb-strogatz_barmag2",
+    "pmlb-strogatz_glider1",
+    "pmlb-strogatz_glider2",
+    "pmlb-strogatz_lv1",
+    "pmlb-strogatz_lv2",
+    "pmlb-strogatz_predprey1",
+    "pmlb-strogatz_predprey2",
+    "pmlb-strogatz_shearflow1",
+    "pmlb-strogatz_shearflow2",
+    "pmlb-strogatz_vdp1",
+    "pmlb-strogatz_vdp2"
+  ],
+  "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68",
+  "split_summary": {
+    "development_count": 12,
+    "development_oracle_family_counts": {
+      "exp_log": 1,
+      "ode_polynomial": 1,
+      "product": 1,
+      "ratio": 5,
+      "rational": 2,
+      "separable": 2
+    },
+    "development_source_family_counts": {
+      "feynman": 8,
+      "strogatz": 4
+    },
+    "evaluation_count": 30,
+    "evaluation_oracle_family_counts": {
+      "exp_log": 1,
+      "ode_polynomial": 1,
+      "product": 4,
+      "ratio": 12,
+      "rational": 5,
+      "separable": 7
+    },
+    "evaluation_source_family_counts": {
+      "feynman": 20,
+      "strogatz": 10
+    }
+  },
+  "status": "passed"
+}

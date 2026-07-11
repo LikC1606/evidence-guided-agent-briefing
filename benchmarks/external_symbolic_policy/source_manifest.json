@@ -1,0 +1,12 @@
+{
+  "catalog_sha256": "6b09497fae59eab4bba067b5e1e84e72221425fb4f9e69365b677cc500bac080",
+  "contract_version": "egab.external_symbolic_source_manifest.v1",
+  "paper_urls": [
+    "https://arxiv.org/abs/1905.11481",
+    "https://doi.org/10.1016/j.engappai.2016.07.004"
+  ],
+  "selection_audit_sha256": "0a2b5bc68daef27fc574d8fb40587e7230782ceec98218c5107001455b45791a",
+  "selection_config_sha256": "ebb78289ce84808a265c0f1af09328d7a66a982acea84fcb5e46d5628e9448e0",
+  "source_audit_sha256": "9a5f653fe00926b30ec3557874b2fa6825934f3adc8074d6a6359bf0c7f54383",
+  "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+}

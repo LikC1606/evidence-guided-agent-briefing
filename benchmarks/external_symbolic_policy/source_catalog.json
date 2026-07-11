@@ -1,0 +1,4605 @@
+{
+  "catalog_version": "egab.external_symbolic_source_catalog.v1",
+  "problems": [
+    {
+      "equation": {
+        "canonical": "0.0795774715459477*x0*x1/x2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "mom = q*h/(4*pi*m)"
+      },
+      "hashes": {
+        "behavior_sha256": "be1eb0e5b9d4ea977b3fc2446663f4ee142d5ad77b1102ac96e7ffed198e7ea8",
+        "expression_sha256": "d9d7d6c8b9941c0d51a64f02c472469c43573529ce1bae7cde0f605ef7270338"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_34_29a",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 115377686,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_34_29a",
+        "family": "feynman",
+        "metadata_sha256": "b75d7d3cc7c5a97f3d4ad7d8f2246bdd8d3b0f9b7ffd416a2efe54214097ad8b",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_34_29a/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "h"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "m"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1*(x2 + 1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "E_n = mom*(1+chi)*B"
+      },
+      "hashes": {
+        "behavior_sha256": "38196351eedb97d10b6f8635d351aa79ab6e85f2d9a8211c5da78b23824f4b67",
+        "expression_sha256": "4fc79918f93714cd805d662c0882975bc87ab02bc5cf348dd686b06d6eead27d"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "product",
+        "strategy_id": "oracle-product-v1"
+      },
+      "problem_id": "pmlb-feynman_II_37_1",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2871878307,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_37_1",
+        "family": "feynman",
+        "metadata_sha256": "2d2eab1a3ef6996f6b362c655c6e9595e23e01307d1467ce2f2d2e370ff31c70",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_37_1/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "product",
+        "operators": [
+          "add",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "mom"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "B"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "chi"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "0.0795774715459477*x0/x1**2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "flux = Pwr/(4*pi*r**2)"
+      },
+      "hashes": {
+        "behavior_sha256": "074f496896682701f81ad5ed2f391cf305d9ff1224533cfb193b439d18126490",
+        "expression_sha256": "f9b171f3d90b55d536442ed8f3ea755affa549740110d515303d93af0cb4f562"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_3_24",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 3349776885,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_3_24",
+        "family": "feynman",
+        "metadata_sha256": "031786d0db2148d6a92e414c0391374df3671c3f391353b12d360032bb8fcf42",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_3_24/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "Pwr"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "r"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "0.0795774715459477*x0/(x1*x2**2)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "Ef = q1*r/(4*pi*epsilon*r**3)"
+      },
+      "hashes": {
+        "behavior_sha256": "e99b8e9d46bc74301585c0824262874e46b1e223ec91caeae436c165c8905d1f",
+        "expression_sha256": "2bc16225d7069e2b2a5bfe2ff60f60673e8a9afb3dac76ccddc277ca664ff5f0"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_I_12_4",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2117485718,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_12_4",
+        "family": "feynman",
+        "metadata_sha256": "72011df1b2d95e7d83134c568c6e573c6c236eb3b6b8db01fe6aae99ebd04950",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_12_4/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "q1"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "epsilon"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "r"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*(x1**2 + x2**2 + x3**2)/2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "K = 1/2*m*(v**2+u**2+w**2)"
+      },
+      "hashes": {
+        "behavior_sha256": "be962ac86f5657b4d042a8d437f98a58f177e63544692898c7a4261a6c49efbb",
+        "expression_sha256": "be142a55686a97f0a328eb3cf36731b8804c7e2ec8aa2983af6f1ca3b200811a"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_I_13_4",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ],
+            "x3": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ],
+            "x3": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ],
+            "x3": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 180729264,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_13_4",
+        "family": "feynman",
+        "metadata_sha256": "f5d178d25a1e7f67d586ef63eb67d1c0552aef7a36d3dbca3f5b719cf798ec1b",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_13_4/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "ratio",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 4
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "m"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "v"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "u"
+        },
+        {
+          "canonical_name": "x3",
+          "source_name": "w"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0/x1",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "Volt = q/C"
+      },
+      "hashes": {
+        "behavior_sha256": "3d4dd2b21c10a13e944c634b304d910658f0315b87ab13cbc43caab5ca9985d0",
+        "expression_sha256": "60308cd223eedbdd1340c6f0a301eaf1d156db1d096adaf197ca274df0a02636"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_I_25_13",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1286850734,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_25_13",
+        "family": "feynman",
+        "metadata_sha256": "16e0f7da9eccd1903d09bf493b7a3d085d6f49ccba02ec754e74992a4ea1d6ea",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_25_13/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "C"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x1*x2/(x0 - 1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "E_n = 1/(gamma-1)*pr*V"
+      },
+      "hashes": {
+        "behavior_sha256": "868a1aca3ca3ebd8b48dca804df6cc381a6947e6d25cbac02e82174669f2a5e1",
+        "expression_sha256": "319003bd7b958ac055f23969f557d09946793bb1ed78e67e177d8d913bc23e43"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "rational",
+        "strategy_id": "oracle-rational-v1"
+      },
+      "problem_id": "pmlb-feynman_I_39_11",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              2.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              2.6,
+              4.4
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              2.3,
+              4.7
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2441463132,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_39_11",
+        "family": "feynman",
+        "metadata_sha256": "596a5f0cedc71a2c857bc7897c4b6f246ba0297b8cc5e2bf21270f1c407a358d",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_39_11/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "rational",
+        "operators": [
+          "divide",
+          "multiply",
+          "subtract"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "gamma"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "pr"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "V"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "0.398942280401433*exp(-x0**2/2)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "f = exp(-theta**2/2)/sqrt(2*pi)"
+      },
+      "hashes": {
+        "behavior_sha256": "8a2f07b2814be4da1bead64e5b9f649130d43db8e6c996a2e73144e1e32e89ab",
+        "expression_sha256": "7ab1ad9b48e3800b51807a00b0814af1e5c8b5389d629cd8e14404d4041c19de"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "exp_log",
+        "strategy_id": "oracle-exp_log-v1"
+      },
+      "problem_id": "pmlb-feynman_I_6_2a",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              3.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.4,
+              2.6
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.2,
+              2.8
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 98080210,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_6_2a",
+        "family": "feynman",
+        "metadata_sha256": "e136f4bb26c7ea71436dfb0d3806717b451a4b60b6befdd83e011b61b840e780",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_6_2a/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "exp_log",
+        "operators": [
+          "divide",
+          "exp",
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 1
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "theta"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "(5.0*x0**2 - 1.0*x0*x1 + 10.0)/(0.5*x0**2 + 1.0)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "y' = 10 - (x * y)/(1+0.5 * x**2)"
+      },
+      "hashes": {
+        "behavior_sha256": "20903282eecad1a6c6b98be0256cd43f9a72bba2395489966af345ca7e951f73",
+        "expression_sha256": "57b41d59a18296394b4f2d4d67cc8c018013fca2e17f0b70f83ee51622543c0e"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "rational",
+        "strategy_id": "oracle-rational-v1"
+      },
+      "problem_id": "pmlb-strogatz_bacres2",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              5.492696925050305,
+              16.324290141964465
+            ],
+            "x1": [
+              10.485459503146817,
+              54.36865770688398
+            ]
+          },
+          "train": {
+            "x0": [
+              7.659015568433138,
+              14.157971498581635
+            ],
+            "x1": [
+              19.262099143894247,
+              45.592018066136546
+            ]
+          },
+          "validation": {
+            "x0": [
+              6.575856246741722,
+              15.24113082027305
+            ],
+            "x1": [
+              14.87377932352053,
+              49.98033788651026
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2379807266,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_bacres2",
+        "family": "strogatz",
+        "metadata_sha256": "28aa78aeafd890d58822a3f93a8c025484d5835b748dddc5b0f3cdf356293f0a",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_bacres2/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "rational",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "power",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "(x0**2 - cos(x1))/x0",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "y' = x - cos(y)/x"
+      },
+      "hashes": {
+        "behavior_sha256": "1bb94c398fa5ed1d83735a1547bb8e439dde63cfb16a2420b47cba4a9cd31828",
+        "expression_sha256": "c89de066ff64013cbd6deb64fd8c5c0657cd4286d034c74301ff8568d6f5e5ea"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-strogatz_glider2",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              0.2130026398665928,
+              5.350340776910149
+            ],
+            "x1": [
+              -0.28946979447914956,
+              28.369301502882507
+            ]
+          },
+          "train": {
+            "x0": [
+              1.240470267275304,
+              4.322873149501437
+            ],
+            "x1": [
+              5.4422844649931825,
+              22.637547243410175
+            ]
+          },
+          "validation": {
+            "x0": [
+              0.7267364535709486,
+              4.836606963205793
+            ],
+            "x1": [
+              2.5764073352570147,
+              25.503424373146345
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 233241511,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_glider2",
+        "family": "strogatz",
+        "metadata_sha256": "553ec8ea95ce96788e2cf5a10991df1adb36eee28e4dc719ca80f2688ed41175",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_glider2/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "cos",
+          "divide",
+          "power",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*(-x0 - 2*x1 + 3)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "x' = 3  * x - 2  * x * y - x**2"
+      },
+      "hashes": {
+        "behavior_sha256": "07d39e2bdbbb64dd1fc30445ab08d4f2703d3394aa1df4c115d4fe18b4901be6",
+        "expression_sha256": "a70f5caa40f45e50b166f348ac63cb4dfdf42810379b32ef23ac261d36a71cd8"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ode_polynomial",
+        "strategy_id": "oracle-ode_polynomial-v1"
+      },
+      "problem_id": "pmlb-strogatz_lv1",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.863600062236896e-05,
+              3.0049999999999955
+            ],
+            "x1": [
+              0.00020111507909600888,
+              2.566527628124998
+            ]
+          },
+          "train": {
+            "x0": [
+              0.6010149088004969,
+              2.404003727200121
+            ],
+            "x1": [
+              0.5134664176882765,
+              2.0532623255158176
+            ]
+          },
+          "validation": {
+            "x0": [
+              0.3005167724005595,
+              2.704501863600058
+            ],
+            "x1": [
+              0.2568337663836864,
+              2.3098949768204076
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 140323845,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_lv1",
+        "family": "strogatz",
+        "metadata_sha256": "9bd99db75419e74266f32449b0c574d3f89ef9a56c1e7f0baef088d43a951612",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_lv1/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "ode_polynomial",
+        "operators": [
+          "add",
+          "multiply",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "(0.1*sin(x1)**2 + 1.0*cos(x1)**2)*sin(x0)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "y' = (cos(y)**2 + 0.1 *  sin(y)**2) * sin(x)"
+      },
+      "hashes": {
+        "behavior_sha256": "ede452b9e8f3ea9ccdebb7f46f9c904046b9f26406f11030ac387a12ef129601",
+        "expression_sha256": "3185e0407c877a3599870a1ffc97e29dfa3c917f7c8e0042abe3fe8831d60ab3"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-strogatz_shearflow2",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              -4.349911083059457,
+              3.5995725952727966
+            ],
+            "x1": [
+              -2.736460552281733,
+              2.1013292597255226
+            ]
+          },
+          "train": {
+            "x0": [
+              -2.760014347393006,
+              2.0096758596063458
+            ],
+            "x1": [
+              -1.7689025898802817,
+              1.1337712973240714
+            ]
+          },
+          "validation": {
+            "x0": [
+              -3.5549627152262318,
+              2.8046242274395716
+            ],
+            "x1": [
+              -2.2526815710810073,
+              1.617550278524797
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2726221741,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_shearflow2",
+        "family": "strogatz",
+        "metadata_sha256": "b01112fca23ae1e8102c6c283f4640fe0e3b3b44059116036a7150d7171af45f",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_shearflow2/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "development",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "add",
+          "cos",
+          "multiply",
+          "power",
+          "sin"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "0.159154943091895*x0*x1",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "L = n*(h/(2*pi))"
+      },
+      "hashes": {
+        "behavior_sha256": "d335c4c7efde8a40e542d7bdbb8b303d610827d7127510d8d4dbc2f168cb503f",
+        "expression_sha256": "a4ee3b6847b7fcae9cf9d52060e68265178dd0283435bc780bf2f314fbe8b35e"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "product",
+        "strategy_id": "oracle-product-v1"
+      },
+      "problem_id": "pmlb-feynman_III_12_43",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 929413759,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_III_12_43",
+        "family": "feynman",
+        "metadata_sha256": "2feb0a34f73607ee2166075819d7ecfa3c4cea728a0f33c983cf1dd2c5e99972",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_III_12_43/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "product",
+        "operators": [
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "n"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "h"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "6.28318530717959*x0/(x1*x2)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "k = 2*pi*alpha/(n*d)"
+      },
+      "hashes": {
+        "behavior_sha256": "57d00332a95deb6cf31bf726682d4c7d3a39eea1e41f45ba6c91e6eb96ed113c",
+        "expression_sha256": "8069cff1b85eaf431857720f7b91af17f9d57095dac0c972d543078734fe54a7"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_III_15_27",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1388690985,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_III_15_27",
+        "family": "feynman",
+        "metadata_sha256": "6af5e4375b9d92bb7bb1a799204f754f4a59e8bebd6c548fed56497195f642a5",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_III_15_27/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "alpha"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "n"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "d"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "-x0*x1*x2/x3",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "j = -rho_c_0*q*A_vec/m"
+      },
+      "hashes": {
+        "behavior_sha256": "1fe15998690763aed643ddae3c0757d6b4ee22090b61f25a2ba00abf668cad33",
+        "expression_sha256": "61ee3620ef3ad0a12092db22b2d77880dbf55b32b207db3265d4c2460afa5114"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_III_21_20",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ],
+            "x3": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ],
+            "x3": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ],
+            "x3": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2954759947,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_III_21_20",
+        "family": "feynman",
+        "metadata_sha256": "32ef8c094fb875ab31ca5e30f40671322afe1e23e8a5264caaae5cda763e7c8e",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_III_21_20/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 4
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "rho_c_0"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "A_vec"
+        },
+        {
+          "canonical_name": "x3",
+          "source_name": "m"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "12.5663706143592*x0*x1/x2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "omega = 2*mom*B/(h/(2*pi))"
+      },
+      "hashes": {
+        "behavior_sha256": "37a49cf5b07e8f4218c5bd1f5856b381294994a54590086e3d914b08f0b086a9",
+        "expression_sha256": "134e623fcb360c44eedecacbe624b70d2d848d94b30361a77f4835cb43e12f11"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_III_7_38",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2427421487,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_III_7_38",
+        "family": "feynman",
+        "metadata_sha256": "d7109e5eecc1fff0f3a4735c3e8f87d2a826d1edd13009349dbbe9537b6a59bb",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_III_7_38/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "mom"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "B"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "h"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "-(2*x0*x1 + 3)/(x0*x1 - 3)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "theta = 1+n*alpha/(1-(n*alpha/3))"
+      },
+      "hashes": {
+        "behavior_sha256": "7cff5dea061e0e4c77f35407889eefebff157dc6bfd8241656519028ac074236",
+        "expression_sha256": "66027124657d33c477a346abdb52a7c0b777190503e8ea725f77a49a030a52ac"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "exp_log",
+        "strategy_id": "oracle-exp_log-v1"
+      },
+      "problem_id": "pmlb-feynman_II_11_28",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              0.0,
+              1.0
+            ],
+            "x1": [
+              0.0,
+              1.0
+            ]
+          },
+          "train": {
+            "x0": [
+              0.2,
+              0.8
+            ],
+            "x1": [
+              0.2,
+              0.8
+            ]
+          },
+          "validation": {
+            "x0": [
+              0.09999999999999998,
+              0.9
+            ],
+            "x1": [
+              0.09999999999999998,
+              0.9
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 3377970378,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_11_28",
+        "family": "feynman",
+        "metadata_sha256": "2a3008c89cf0a105561b543f7d5c4f84c9a813c4870a816ff8388a425b273ed7",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_11_28/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "exp_log",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "subtract"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "n"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "alpha"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0/sqrt(-x1**2/x2**2 + 1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "rho_c = rho_c_0/sqrt(1-v**2/c**2)"
+      },
+      "hashes": {
+        "behavior_sha256": "22f8aba72b16ce781046549750264af1abc9ef123e6fe4242f68a80c6b639e86",
+        "expression_sha256": "1a9eb0693c5549beb9c194612c6d927647301d0a03ecaf01fc177d83eed705fa"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-feynman_II_13_23",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              2.0
+            ],
+            "x2": [
+              3.0,
+              10.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.2,
+              1.8
+            ],
+            "x2": [
+              4.4,
+              8.6
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.1,
+              1.9
+            ],
+            "x2": [
+              3.6999999999999997,
+              9.3
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1854803706,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_13_23",
+        "family": "feynman",
+        "metadata_sha256": "1e9410d175ab8f7197bcb555985a51fb9eef4459c23162089a30985714f211b8",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_13_23/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "add",
+          "divide",
+          "power",
+          "sqrt"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "rho_c_0"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "v"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "c"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1/sqrt(-x1**2/x2**2 + 1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "j = rho_c_0*v/sqrt(1-v**2/c**2)"
+      },
+      "hashes": {
+        "behavior_sha256": "94f52db2def276c9d55fd8ab624e688a8534ac53f9f2b3e37d100266a8631a8c",
+        "expression_sha256": "cd1ed827d890f17cfca6b472781374edc54808f9562bbc2fc31a3dbc9383d019"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-feynman_II_13_34",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              2.0
+            ],
+            "x2": [
+              3.0,
+              10.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.2,
+              1.8
+            ],
+            "x2": [
+              4.4,
+              8.6
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.1,
+              1.9
+            ],
+            "x2": [
+              3.6999999999999997,
+              9.3
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 4217763227,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_13_34",
+        "family": "feynman",
+        "metadata_sha256": "9b31bd0e80726d7712eec5a4a5774df0dc7f6fe540765cebf28d6faa2aaf0d1b",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_13_34/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "power",
+          "sqrt"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "rho_c_0"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "v"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "c"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1*x2**2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "flux = epsilon*c*Ef**2"
+      },
+      "hashes": {
+        "behavior_sha256": "4907c13adbbbbc7d05e21e5e408e6b13f292eb5c1f90e9f2a9f2eb0472d357f5",
+        "expression_sha256": "115e51473e968cc8ec461a103eaffe401ca5f0f2fd5e9c23264671ee7e5693a9"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-feynman_II_27_16",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 3541802775,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_27_16",
+        "family": "feynman",
+        "metadata_sha256": "659fcdacd7d8a1fd492d1612e4b04dc2a175a0f9a7beb8036f0286deca6e3757",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_27_16/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "epsilon"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "c"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "Ef"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1**2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "E_den = epsilon*Ef**2"
+      },
+      "hashes": {
+        "behavior_sha256": "224960ca2098e525c2d8efa0ff28888ff77e77d7b273f0636149e0d2503b60a8",
+        "expression_sha256": "7b07f2a1c84e49deafeb8966262373081fa4c7904d0fd4f690d07944ab758809"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "product",
+        "strategy_id": "oracle-product-v1"
+      },
+      "problem_id": "pmlb-feynman_II_27_18",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 92323787,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_27_18",
+        "family": "feynman",
+        "metadata_sha256": "cb058b75d12a0b517b00dc8f96371ad8f3c82849a85484f7f6181826622e3f5d",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_27_18/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "product",
+        "operators": [
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "epsilon"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "Ef"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1*x2/(2*x3)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "omega = g_*q*B/(2*m)"
+      },
+      "hashes": {
+        "behavior_sha256": "9a5619dae347c9427b9d2f6134abd109e5d5ccf0d7bdcef3e668ecb260e3269f",
+        "expression_sha256": "370026586d0b6cac35d6dea6e299e1830ef413da82d1ac6d588491be7277d0cc"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_34_11",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ],
+            "x3": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ],
+            "x3": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ],
+            "x3": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 295131080,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_34_11",
+        "family": "feynman",
+        "metadata_sha256": "11b30320c8dd99e096618fafab306258356d4041053a8b83a01a90a296d27cf2",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_34_11/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 4
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "g_"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "B"
+        },
+        {
+          "canonical_name": "x3",
+          "source_name": "m"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "0.159154943091895*x0*x1/x2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "I = q*v/(2*pi*r)"
+      },
+      "hashes": {
+        "behavior_sha256": "72b41497f8d06be015e7ebe8a1ab7b558fecac29b3eff4142b36f6897b59c9be",
+        "expression_sha256": "5fd679bdd9fef3ec74140e27681840ca5cc1570c09af7608ef3126ad5baa29fe"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_34_2a",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 479715476,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_34_2a",
+        "family": "feynman",
+        "metadata_sha256": "2885d6be0fc5ed134f73a7104cace3391cd95d4526912f271f504b433a878b1d",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_34_2a/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "v"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "r"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0/(2*(x1 + 1))",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "mu_S = Y/(2*(1+sigma))"
+      },
+      "hashes": {
+        "behavior_sha256": "58d92d1eafbf136f654916646885d579b94972f70e7856ec3f4901919f1fb87f",
+        "expression_sha256": "5754fd8a63c3eb5f5cbd8b8f671a3c881251815c07dc574d1558e7a43478c33f"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "rational",
+        "strategy_id": "oracle-rational-v1"
+      },
+      "problem_id": "pmlb-feynman_II_38_14",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 4182904394,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_38_14",
+        "family": "feynman",
+        "metadata_sha256": "bd5a5c3c041b45bd4c848d28c5b2a6f820526fdb19fb62cf62e8b8ceea1a0b95",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_38_14/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "rational",
+        "operators": [
+          "add",
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "Y"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "sigma"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1*x3/x2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "F = Y*A*x/d"
+      },
+      "hashes": {
+        "behavior_sha256": "48a9cebd65fe1959ae390a6bdd3efab3f3eb8572e1082f57e0343349e6162732",
+        "expression_sha256": "96a59aa0901036b821afd9955220ee14261da7d9297250a7a390180fdfc7c1ed"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_38_3",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ],
+            "x3": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ],
+            "x3": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ],
+            "x3": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 231105337,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_38_3",
+        "family": "feynman",
+        "metadata_sha256": "35d302f40663d5d4a8a5dbb1ab99110304c402136fed1ba638a0a3c44f27edda",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_38_3/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 4
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "Y"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "A"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "d"
+        },
+        {
+          "canonical_name": "x3",
+          "source_name": "x"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "0.0795774715459477*x0/(x1*x2)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "Volt = q/(4*pi*epsilon*r)"
+      },
+      "hashes": {
+        "behavior_sha256": "3c5bb7de8974b924c51c8bdb170e6535065a4169dd0577139cdadee22476af24",
+        "expression_sha256": "cc293581e6ecff4e5b4961f166040379c5170797de9852af4c9f2a8db55a140f"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_4_23",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 722947940,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_4_23",
+        "family": "feynman",
+        "metadata_sha256": "dd0026c208c5bfd5caa21263b9cca16477109e2ab76401eb73adc84251f4b099",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_4_23/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "epsilon"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "r"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1**2/2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "E_den = epsilon*Ef**2/2"
+      },
+      "hashes": {
+        "behavior_sha256": "c8b284e3b9b42daf9a40c082c84f2164b75b637bad897fe0d0ab3f2e76e6b47e",
+        "expression_sha256": "f41f9c1a2476b0e6886020484036c72dca9fdd1a86a03de98bf3423ecfd9ef36"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_8_31",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1533199170,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_8_31",
+        "family": "feynman",
+        "metadata_sha256": "8f009b7cb71ea59b4cc45d7904276135b70435aa0a1bd9489b3e0402dd542f7c",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_8_31/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "epsilon"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "Ef"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "0.0477464829275686*x0**2/(x1*x2)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Replaced pi with its frozen IEEE-754 numeric value."
+        ],
+        "original": "E_n = 3/5*q**2/(4*pi*epsilon*d)"
+      },
+      "hashes": {
+        "behavior_sha256": "52555e9c5bbb71cdefe0c57441383bfc9690be0153ec85b1842d549f905e34cd",
+        "expression_sha256": "ab56e54c087d09b0d8b39c4dff735fd88d32fd7faf1c5894cfa3e9385d2b327d"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_II_8_7",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 3906716040,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_II_8_7",
+        "family": "feynman",
+        "metadata_sha256": "c46f24f1ec0f4c773b64bdc6223e4781cefcbeaced9fefb8818256d5e8474b00",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_II_8_7/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply",
+          "power"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "epsilon"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "d"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "F = mu*Nn"
+      },
+      "hashes": {
+        "behavior_sha256": "864e3260e4c7129b93bb151ca44d3b248c4807f8931d955c9b4e299a0d2ce310",
+        "expression_sha256": "7abef70a96ca488b70d1ceeffbe597674d2840732bd691b3e76d598c38d71c93"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "product",
+        "strategy_id": "oracle-product-v1"
+      },
+      "problem_id": "pmlb-feynman_I_12_1",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 506822301,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_12_1",
+        "family": "feynman",
+        "metadata_sha256": "c5e937476a34cd3db043badd43d5aeeebe27962c542f218a180e7188bd209460",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_12_1/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "product",
+        "operators": [
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "mu"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "Nn"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1*x2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "U = m*g*z"
+      },
+      "hashes": {
+        "behavior_sha256": "5ecf7daef1634605c784eb605475878efaaa647752d1f454ad12d599c05ee266",
+        "expression_sha256": "af29414f9e58d37e700b1f1729966546ac04ec588a52a645eabe0d836fd6f8c2"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "product",
+        "strategy_id": "oracle-product-v1"
+      },
+      "problem_id": "pmlb-feynman_I_14_3",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 3103244958,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_14_3",
+        "family": "feynman",
+        "metadata_sha256": "7b3ede8facd1faf63cf41ead38806f33a57c6cd98fe9661e9916a6cd3b1b21d8",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_14_3/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "product",
+        "operators": [
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 3
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "m"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "g"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "z"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*x1*x2/x3",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "omega = q*v*B/p"
+      },
+      "hashes": {
+        "behavior_sha256": "a157ce14071a7bdc3eb64b0c7939d41bf16032c0721be80894c6245898d1133a",
+        "expression_sha256": "5a562f07bb443644eaee11d3a5944b9b52177fa7ae9c213917feb0034bc3c26f"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_I_34_8",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ],
+            "x2": [
+              1.0,
+              5.0
+            ],
+            "x3": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ],
+            "x2": [
+              1.8,
+              4.2
+            ],
+            "x3": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ],
+            "x2": [
+              1.4,
+              4.6
+            ],
+            "x3": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1458501634,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_34_8",
+        "family": "feynman",
+        "metadata_sha256": "4e52012a82a1f0444b02f043d3018c936136b57712be58ca7b6318d6a96f40f6",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_34_8/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 4
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "q"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "v"
+        },
+        {
+          "canonical_name": "x2",
+          "source_name": "B"
+        },
+        {
+          "canonical_name": "x3",
+          "source_name": "p"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "3*x0*x1/2",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "E_n = 3/2*pr*V"
+      },
+      "hashes": {
+        "behavior_sha256": "58e092b36532a874d1fa54c156359225e6aef3ac07558ec3016828d4d037f4db",
+        "expression_sha256": "b1cd61fae6b372ec2c9e85b856b2d31e2443d7de32b7cc0dbe85a483797eb747"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-feynman_I_39_1",
+      "sampling": {
+        "domain_source": "declared_metadata_ranges",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.0,
+              5.0
+            ],
+            "x1": [
+              1.0,
+              5.0
+            ]
+          },
+          "train": {
+            "x0": [
+              1.8,
+              4.2
+            ],
+            "x1": [
+              1.8,
+              4.2
+            ]
+          },
+          "validation": {
+            "x0": [
+              1.4,
+              4.6
+            ],
+            "x1": [
+              1.4,
+              4.6
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1737585398,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "feynman_I_39_1",
+        "family": "feynman",
+        "metadata_sha256": "0d54d9a7fbfb25e62d0bbbe865299c576059b82ad83ba969004db4bb05232c22",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/feynman_I_39_1/metadata.yaml",
+        "official_source_url": "https://space.mit.edu/home/tegmark/aifeynman.html",
+        "paper_url": "https://arxiv.org/abs/1905.11481",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "ratio",
+        "operators": [
+          "divide",
+          "multiply"
+        ],
+        "source_family": "feynman",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "pr"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "V"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "(-0.5*x0**3 + 10.0*x0**2 - 1.0*x0*x1 - 1.0*x0 + 20.0)/(0.5*x0**2 + 1.0)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "x' = 20 - x - (x * y)/(1+0.5 * x**2)"
+      },
+      "hashes": {
+        "behavior_sha256": "8560d30a520f7297c6e8f45e3afca5849d230219127828dfa147a9bf1380002b",
+        "expression_sha256": "054b82d6d6e8461d43e14bd10a09bd2164a27c44815f1e5621427d8b2010b068"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "rational",
+        "strategy_id": "oracle-rational-v1"
+      },
+      "problem_id": "pmlb-strogatz_bacres1",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              5.492696925050305,
+              16.324290141964465
+            ],
+            "x1": [
+              10.485459503146817,
+              54.36865770688398
+            ]
+          },
+          "train": {
+            "x0": [
+              7.659015568433138,
+              14.157971498581635
+            ],
+            "x1": [
+              19.262099143894247,
+              45.592018066136546
+            ]
+          },
+          "validation": {
+            "x0": [
+              6.575856246741722,
+              15.24113082027305
+            ],
+            "x1": [
+              14.87377932352053,
+              49.98033788651026
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1114564101,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_bacres1",
+        "family": "strogatz",
+        "metadata_sha256": "639a5626b1db52780f9a767485ddc2ab775f3eaf196ba2bf62d42ddbb026ff9d",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_bacres1/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "rational",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "power",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "-1.0*sin(x0) + 0.5*sin(x0 - x1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "x' = 0.5 * sin(x - y) - sin(x)"
+      },
+      "hashes": {
+        "behavior_sha256": "83632fec27cca9edd57a3c6354fa16e4767fbb072419e90332ae6e907c753410",
+        "expression_sha256": "a1f0a1637ee9f858fc06be2f3fe051a5b12b8a5b914b7f3c4f727bb252ca4dc9"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-strogatz_barmag1",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              4.264327121524651,
+              5.983620036129105
+            ],
+            "x1": [
+              0.24571935791023608,
+              6.64965438967743
+            ]
+          },
+          "train": {
+            "x0": [
+              4.6081857044455425,
+              5.639761453208214
+            ],
+            "x1": [
+              1.5265063642636747,
+              5.368867383323991
+            ]
+          },
+          "validation": {
+            "x0": [
+              4.436256412985097,
+              5.81169074466866
+            ],
+            "x1": [
+              0.8861128610869553,
+              6.00926088650071
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 3692179478,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_barmag1",
+        "family": "strogatz",
+        "metadata_sha256": "0fdf094e45eba79042cd6bca5edc77c3622327a600c504f56dd7970a8eeefdf6",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_barmag1/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "add",
+          "multiply",
+          "sin",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "-(1.0*sin(x1) + 0.5*sin(x0 - x1))",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "y' = 0.5 * sin(y - x) - sin(y)"
+      },
+      "hashes": {
+        "behavior_sha256": "059fa6ddf8247dc651f437dc99878e77fe512b67ef2bcbf7f112e7efe2065355",
+        "expression_sha256": "aa4609fa2d272ccad5c6d5eee07687e9dd6912e19d8ddf893d376d27ce68ac8c"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-strogatz_barmag2",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              4.264327121524651,
+              5.983620036129105
+            ],
+            "x1": [
+              0.24571935791023608,
+              6.64965438967743
+            ]
+          },
+          "train": {
+            "x0": [
+              4.6081857044455425,
+              5.639761453208214
+            ],
+            "x1": [
+              1.5265063642636747,
+              5.368867383323991
+            ]
+          },
+          "validation": {
+            "x0": [
+              4.436256412985097,
+              5.81169074466866
+            ],
+            "x1": [
+              0.8861128610869553,
+              6.00926088650071
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1345695893,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_barmag2",
+        "family": "strogatz",
+        "metadata_sha256": "7a872343ed2856bf3feee345f9ff24656e6bc3d8c4547e9febf8697c4ae0be78",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_barmag2/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "add",
+          "multiply",
+          "sin",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "-(0.05*x0**2 + 1.0*sin(x1))",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "x' = -0.05 * x**2 - sin(y)"
+      },
+      "hashes": {
+        "behavior_sha256": "4d4a1a0e1519a8c9545a9b875db69fb7df9e3e23733caa2b3a85a9132fe1dc8a",
+        "expression_sha256": "61568da9f2534f29550935ebfe73a669e51e440bbdde006a0ed261c8fc7ab3a3"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-strogatz_glider1",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              0.2130026398665928,
+              5.350340776910149
+            ],
+            "x1": [
+              -0.28946979447914956,
+              28.369301502882507
+            ]
+          },
+          "train": {
+            "x0": [
+              1.240470267275304,
+              4.322873149501437
+            ],
+            "x1": [
+              5.4422844649931825,
+              22.637547243410175
+            ]
+          },
+          "validation": {
+            "x0": [
+              0.7267364535709486,
+              4.836606963205793
+            ],
+            "x1": [
+              2.5764073352570147,
+              25.503424373146345
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 676908569,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_glider1",
+        "family": "strogatz",
+        "metadata_sha256": "e4a4d1ffc3a9a57a2d0d143cf40093069f7b7be3184d645ff5b76d4816cad560",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_glider1/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "add",
+          "multiply",
+          "power",
+          "sin"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x1*(-x0 - x1 + 2)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "y' = 2 * y - x * y - y**2"
+      },
+      "hashes": {
+        "behavior_sha256": "0a55fdfd0544476ef49b1d8ca412f671a4554381eda24f22c73aaa5ce89cd66a",
+        "expression_sha256": "3aa0db4eca769f41754f16f65abdb6820ffc518a4ba647353af8b4a763a67488"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ode_polynomial",
+        "strategy_id": "oracle-ode_polynomial-v1"
+      },
+      "problem_id": "pmlb-strogatz_lv2",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              1.863600062236896e-05,
+              3.0049999999999955
+            ],
+            "x1": [
+              0.00020111507909600888,
+              2.566527628124998
+            ]
+          },
+          "train": {
+            "x0": [
+              0.6010149088004969,
+              2.404003727200121
+            ],
+            "x1": [
+              0.5134664176882765,
+              2.0532623255158176
+            ]
+          },
+          "validation": {
+            "x0": [
+              0.3005167724005595,
+              2.704501863600058
+            ],
+            "x1": [
+              0.2568337663836864,
+              2.3098949768204076
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 958270559,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_lv2",
+        "family": "strogatz",
+        "metadata_sha256": "814e2b568dcf2a362e60b20bab646277dd3aee7ca0c15cebd4efd13dc3229afe",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_lv2/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "ode_polynomial",
+        "operators": [
+          "add",
+          "multiply",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "x0*(-x0**2 + 3*x0 - x1 + 4)/(x0 + 1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "x' = x  * ( 4 - x - (y)/(1+x) )"
+      },
+      "hashes": {
+        "behavior_sha256": "c3f38afe2bf44622f43f6a84a691686f2af05df8a5d1a7502d91eb1b9c1a45a3",
+        "expression_sha256": "e19b7d5c5b758ad6ffd20ae78e1d55367f30ee6f224edd20b0475a3fa7925d8b"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "rational",
+        "strategy_id": "oracle-rational-v1"
+      },
+      "problem_id": "pmlb-strogatz_predprey1",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              0.005305921083273696,
+              5.753688790054192
+            ],
+            "x1": [
+              2.2334389744552094,
+              11.50738743044096
+            ]
+          },
+          "train": {
+            "x0": [
+              1.1549824948774574,
+              4.604012216260008
+            ],
+            "x1": [
+              4.08822866565236,
+              9.65259773924381
+            ]
+          },
+          "validation": {
+            "x0": [
+              0.5801442079803651,
+              5.178850503157101
+            ],
+            "x1": [
+              3.160833820053784,
+              10.579992584842387
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1601718828,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_predprey1",
+        "family": "strogatz",
+        "metadata_sha256": "69dd4df0a5f353616596766f9c9de1fbc3dd54292c07a816ae07a5bbe94d26ad",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_predprey1/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "rational",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "power",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "1.0*x1*(-0.075*x0*x1 + 1.0*x0 - 0.075*x1)/(x0 + 1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "y' = y * ( (x)/(1+x) - 0.075 * y )"
+      },
+      "hashes": {
+        "behavior_sha256": "67f9680483c4593e25cedb58d7e5f103676f63d3d7daea305c2740409cbfbb80",
+        "expression_sha256": "47b11318f3ac105bf37c844a87c3d82b2a6f99202eb98f4f4db904e14cad7e3d"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "rational",
+        "strategy_id": "oracle-rational-v1"
+      },
+      "problem_id": "pmlb-strogatz_predprey2",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              0.005305921083273696,
+              5.753688790054192
+            ],
+            "x1": [
+              2.2334389744552094,
+              11.50738743044096
+            ]
+          },
+          "train": {
+            "x0": [
+              1.1549824948774574,
+              4.604012216260008
+            ],
+            "x1": [
+              4.08822866565236,
+              9.65259773924381
+            ]
+          },
+          "validation": {
+            "x0": [
+              0.5801442079803651,
+              5.178850503157101
+            ],
+            "x1": [
+              3.160833820053784,
+              10.579992584842387
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 622434772,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_predprey2",
+        "family": "strogatz",
+        "metadata_sha256": "d4144617015bb4eaa6bc57988dcb94a1bf4a76cd93b82c61dc164ee65173ffc5",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_predprey2/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "rational",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "subtract"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "cos(x0)*cos(x1)/sin(x1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Rewrote cot(z) as cos(z)/sin(z)."
+        ],
+        "original": "x' = cot(y) * cos(x)"
+      },
+      "hashes": {
+        "behavior_sha256": "2836cb63718b7af45a8ff4df7169284f0e6f520bc4999dcdf9a787d62e595ceb",
+        "expression_sha256": "15bb14672a1e73962172247d4f044a73bf32520105b184f981eebaab61ec2e00"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "separable",
+        "strategy_id": "oracle-separable-v1"
+      },
+      "problem_id": "pmlb-strogatz_shearflow1",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              -4.349911083059457,
+              3.5995725952727966
+            ],
+            "x1": [
+              -2.736460552281733,
+              2.1013292597255226
+            ]
+          },
+          "train": {
+            "x0": [
+              -2.760014347393006,
+              2.0096758596063458
+            ],
+            "x1": [
+              -1.7689025898802817,
+              1.1337712973240714
+            ]
+          },
+          "validation": {
+            "x0": [
+              -3.5549627152262318,
+              2.8046242274395716
+            ],
+            "x1": [
+              -2.2526815710810073,
+              1.617550278524797
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 2798113772,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_shearflow1",
+        "family": "strogatz",
+        "metadata_sha256": "259db508fb450e52dea42b85ca4c4492eae9e4a7ddea25383f9462e7f588b185",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_shearflow1/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "discriminative",
+        "executor_family": "separable",
+        "operators": [
+          "cos",
+          "divide",
+          "multiply",
+          "sin"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "10*(-x0**3/3 + x0/3 + x1)",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names."
+        ],
+        "original": "x' = 10 *  (y - (1)/(3) * (x**3-x))"
+      },
+      "hashes": {
+        "behavior_sha256": "4fce807f1d644cfad05878d99c314791443b958cbe59a3105bd340e1de39a56e",
+        "expression_sha256": "fe16f662b3cf9e76d46caeb6f3976d6a9e0e81e279c1e2969ec5d7428b0e01c5"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "ratio",
+        "strategy_id": "oracle-ratio-v1"
+      },
+      "problem_id": "pmlb-strogatz_vdp1",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              -1.1937659947092596,
+              1.8832889283455425
+            ],
+            "x1": [
+              -0.19696303669364823,
+              0.9043721665512274
+            ]
+          },
+          "train": {
+            "x0": [
+              -0.578355010098299,
+              1.267877943734582
+            ],
+            "x1": [
+              0.02330400395532689,
+              0.6841051259022524
+            ]
+          },
+          "validation": {
+            "x0": [
+              -0.8860605024037794,
+              1.5755834360400622
+            ],
+            "x1": [
+              -0.08682951636916075,
+              0.7942386462267399
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 1762903471,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_vdp1",
+        "family": "strogatz",
+        "metadata_sha256": "f8cb7bb01a7fa406c7f0c107266ea2991f99cdb99a62c05fb5ee717e51f08804",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_vdp1/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "ratio",
+        "operators": [
+          "add",
+          "divide",
+          "multiply",
+          "power"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 2
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        },
+        {
+          "canonical_name": "x1",
+          "source_name": "y"
+        }
+      ]
+    },
+    {
+      "equation": {
+        "canonical": "-x0/10",
+        "normalization_notes": [
+          "Renamed source variables to canonical xN names.",
+          "Dropped unused source features: y."
+        ],
+        "original": "y' = -(1)/(10) * x"
+      },
+      "hashes": {
+        "behavior_sha256": "ad4fe6632f4becccbb9017c29d665688c92196edafc2e76f92dab3dd54eb1598",
+        "expression_sha256": "d0520e7b9993cb35bde4c179de2f07aa611c767dd2631496828a50501594aaf6"
+      },
+      "license": {
+        "name": "MIT",
+        "redistribution_note": "Generated samples only; no committed PMLB data rows are redistributed.",
+        "url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE"
+      },
+      "oracle": {
+        "calibration_status": "passed",
+        "family": "rational",
+        "strategy_id": "oracle-rational-v1"
+      },
+      "problem_id": "pmlb-strogatz_vdp2",
+      "sampling": {
+        "domain_source": "committed_data_quantile_0.005_0.995",
+        "domains": {
+          "hidden": {
+            "x0": [
+              -1.1937659947092596,
+              1.8832889283455425
+            ]
+          },
+          "train": {
+            "x0": [
+              -0.578355010098299,
+              1.267877943734582
+            ]
+          },
+          "validation": {
+            "x0": [
+              -0.8860605024037794,
+              1.5755834360400622
+            ]
+          }
+        },
+        "row_counts": {
+          "hidden": 192,
+          "train": 96,
+          "validation": 96
+        },
+        "sampler": "uniform",
+        "seed": 3814282962,
+        "target_noise": 0.0,
+        "train_domain_fraction": 0.6,
+        "validation_domain_fraction": 0.8
+      },
+      "source": {
+        "dataset_name": "strogatz_vdp2",
+        "family": "strogatz",
+        "metadata_sha256": "be45b294a9eb184a2fe5eafcadbb606d8fed5288e255d1615964f58c966e549d",
+        "metadata_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets/strogatz_vdp2/metadata.yaml",
+        "official_source_url": "https://github.com/lacava/ode-strogatz",
+        "paper_url": "https://doi.org/10.1016/j.engappai.2016.07.004",
+        "repository_url": "https://github.com/EpistasisLab/pmlb",
+        "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+      },
+      "split": "evaluation",
+      "tags": {
+        "difficulty": "anchor",
+        "executor_family": "rational",
+        "operators": [
+          "divide"
+        ],
+        "source_family": "strogatz",
+        "variable_count": 1
+      },
+      "variables": [
+        {
+          "canonical_name": "x0",
+          "source_name": "x"
+        }
+      ]
+    }
+  ],
+  "selection": {
+    "contract_version": "egab.external_symbolic_selection.v1",
+    "development_count": 12,
+    "evaluation_count": 30,
+    "seed": 20260711
+  },
+  "source_repository": {
+    "commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68",
+    "license": "MIT",
+    "license_url": "https://github.com/EpistasisLab/pmlb/blob/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/LICENSE",
+    "url": "https://github.com/EpistasisLab/pmlb"
+  }
+}

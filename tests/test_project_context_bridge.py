@@ -260,6 +260,124 @@ def test_compile_reviewed_memo_writes_policy_ir_contract() -> None:
         assert "not endpoint superiority" in preferred_route
 
 
+def write_v2_compile_fixture(task_root: Path, *, include_incumbent: bool = True) -> None:
+    (task_root / "task_context.json").write_text(
+        json.dumps(
+            {
+                "task_objective": "Choose a bounded route under equal budget.",
+                "benchmark": "public development benchmark",
+                "metric": "public validation loss, lower is better",
+                "budget": "two bounded rounds",
+                "allowed_edits": ["candidate.json"],
+                "forbidden_edits": ["evaluator", "private data"],
+                "success_rule": "lower public validation loss under equal budget",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (task_root / "evidence_registry.json").write_text(
+        json.dumps([{"evidence_id": "E001", "title": "Reviewed route evidence"}], indent=2)
+        + "\n",
+        encoding="utf-8",
+    )
+    incumbent = "- E001: Retain route alpha when an alternative lacks decisive public evidence.\n" if include_incumbent else ""
+    (task_root / "reviewed_memo_v2.md").write_text(
+        "# Reviewed Memo v2\n\n"
+        "## Recommended route candidates\n\n"
+        "- E001: Compare route alpha and route beta under the bounded public contract.\n"
+        f"{incumbent}"
+        "- E001: Pivot to route beta only after a declared public trigger.\n\n"
+        "## Route evidence\n\n"
+        "- E001: The retained evidence supports bounded route comparison.\n\n"
+        "## Metric evidence\n\n"
+        "- E001: Select the route with lower public validation loss under equal budget.\n\n"
+        "## Failure-mode evidence\n\n"
+        "- E001: Reject a route when its prerequisite is absent.\n"
+        "- E001: Do not expand scope after invalid output.\n\n"
+        "## Open risks and uncertainties\n\n"
+        "- E001: Public evidence may remain unresolved.\n\n"
+        "## Claim-boundary evidence\n\n"
+        "- E001: Evidence supports route priority only, not endpoint superiority.\n",
+        encoding="utf-8",
+    )
+
+
+def test_compile_reviewed_memo_emits_explicit_grounded_v2_protocol(tmp_path: Path) -> None:
+    write_v2_compile_fixture(tmp_path)
+
+    run(
+        [
+            "python3",
+            str(COMPILE_MEMO_SCRIPT),
+            str(tmp_path),
+            "--policy-version",
+            "v2",
+            "--overwrite",
+        ]
+    )
+
+    policy = json.loads((tmp_path / "policy_ir.json").read_text(encoding="utf-8"))
+    brief = (tmp_path / "agent_brief.md").read_text(encoding="utf-8")
+    assert policy["contract_version"] == "egab.policy_ir.v2"
+    assert [row["route_id"] for row in policy["route_clusters"]] == [
+        "route-001",
+        "route-002",
+        "route-003",
+    ]
+    protocol = policy["decision_protocol"]
+    rules = [
+        protocol["candidate_rule"],
+        *protocol["ordered_guards"],
+        protocol["selection_rule"],
+        protocol["incumbent_rule"],
+        protocol["pivot_rule"],
+        protocol["uncertainty_rule"],
+    ]
+    assert {rule["rule_id"] for rule in rules} == {
+        "candidate-001",
+        "guard-001",
+        "guard-002",
+        "select-001",
+        "retain-001",
+        "pivot-001",
+        "uncertain-001",
+    }
+    assert all(rule["evidence_ids"] == ["E001"] for rule in rules)
+    assert policy["avoid_list"] == ["E001: Do not expand scope after invalid output."]
+    assert brief.index("## Decision Protocol") < brief.index("## Task objective")
+    for rule in rules:
+        instruction = rule.get("instruction") or rule["check"]
+        assert brief.count(f"`{rule['rule_id']}`") == 1
+        assert brief.count(instruction) == 1
+    route_sections = brief.split("## Preferred route", 1)[1].split("## Metric and baseline contract", 1)[0]
+    assert protocol["selection_rule"]["instruction"] not in route_sections
+    assert protocol["pivot_rule"]["instruction"] not in route_sections
+    assert protocol["ordered_guards"][0]["check"] not in route_sections
+
+
+def test_compile_reviewed_memo_v2_rejects_missing_grounded_incumbent(tmp_path: Path) -> None:
+    write_v2_compile_fixture(tmp_path, include_incumbent=False)
+
+    completed = subprocess.run(
+        [
+            "python3",
+            str(COMPILE_MEMO_SCRIPT),
+            str(tmp_path),
+            "--policy-version",
+            "v2",
+            "--overwrite",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    assert completed.returncode != 0
+    assert "missing grounded incumbent_rule" in completed.stderr
+
+
 def test_compile_reviewed_memo_preserves_evidence_ids_and_claim_boundary_in_brief() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         task_root = Path(tmpdir)

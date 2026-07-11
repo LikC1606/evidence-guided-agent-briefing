@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from collections.abc import Sequence
 from pathlib import Path
 
 
 POLICY_IR_CONTRACT_VERSION = "egab.policy_ir.v1"
+POLICY_IR_V2_CONTRACT_VERSION = "egab.policy_ir.v2"
 EVIDENCE_ID_PATTERN = re.compile(r"\bE(?:\d[A-Za-z0-9_-]*|_[A-Za-z0-9_-]+)\b")
 LM_ROUTE_FAMILY_TRIGGERS = [
     "language model",
@@ -415,11 +417,214 @@ def build_policy_ir(
     }
 
 
+def grounded_items(items: list[str], accepted_ids: set[str]) -> list[tuple[str, list[str]]]:
+    grounded: list[tuple[str, list[str]]] = []
+    for item in items:
+        ids = [value for value in evidence_ids(item) if value in accepted_ids]
+        if ids:
+            grounded.append((item, ids))
+    return grounded
+
+
+def require_grounded_rule(
+    field: str,
+    items: list[str],
+    accepted_ids: set[str],
+    keywords: Sequence[str] = (),
+) -> tuple[str, list[str]]:
+    candidates = grounded_items(items, accepted_ids)
+    if keywords:
+        candidates = [
+            row for row in candidates if any(word in row[0].lower() for word in keywords)
+        ]
+    if not candidates:
+        raise ValueError(f"missing grounded {field}")
+    return candidates[0]
+
+
+def guard_failure_action(text: str) -> str:
+    lowered = text.lower()
+    if "abstain" in lowered:
+        return "abstain"
+    if "retain" in lowered or "preserve" in lowered:
+        return "retain_incumbent"
+    if any(word in lowered for word in ["do not", "invalid", "absent", "reject"]):
+        return "reject_candidate"
+    return "require_exception"
+
+
+def build_decision_protocol(
+    *,
+    routes: list[str],
+    failure_modes: list[str],
+    open_risks: list[str],
+    metric_evidence: list[str],
+    claim_boundaries: list[str],
+    accepted_ids: set[str],
+) -> tuple[dict, list[str]]:
+    candidate_text, candidate_ids = require_grounded_rule(
+        "candidate_rule", routes, accepted_ids
+    )
+    selection_text, selection_ids = require_grounded_rule(
+        "selection_rule", metric_evidence, accepted_ids
+    )
+    incumbent_text, incumbent_ids = require_grounded_rule(
+        "incumbent_rule", routes, accepted_ids, ("retain", "keep")
+    )
+    pivot_text, pivot_ids = require_grounded_rule(
+        "pivot_rule", [*routes, *failure_modes], accepted_ids, ("pivot", "switch")
+    )
+    uncertainty_text, uncertainty_ids = require_grounded_rule(
+        "uncertainty_rule", [*open_risks, *claim_boundaries], accepted_ids
+    )
+    avoid_items = [
+        item
+        for item in [*routes, *failure_modes, *claim_boundaries]
+        if "do not" in item.lower() or "avoid" in item.lower()
+    ]
+    guard_sources = unique_values([*failure_modes, *avoid_items])
+    grounded_guards = grounded_items(guard_sources, accepted_ids)
+    if not grounded_guards:
+        raise ValueError("missing grounded ordered_guards")
+    protocol = {
+        "candidate_rule": {
+            "rule_id": "candidate-001",
+            "instruction": candidate_text,
+            "evidence_ids": candidate_ids,
+        },
+        "ordered_guards": [
+            {
+                "rule_id": f"guard-{index:03d}",
+                "check": text,
+                "on_fail": guard_failure_action(text),
+                "evidence_ids": ids,
+            }
+            for index, (text, ids) in enumerate(grounded_guards, start=1)
+        ],
+        "selection_rule": {
+            "rule_id": "select-001",
+            "instruction": selection_text,
+            "evidence_ids": selection_ids,
+        },
+        "incumbent_rule": {
+            "rule_id": "retain-001",
+            "instruction": incumbent_text,
+            "evidence_ids": incumbent_ids,
+        },
+        "pivot_rule": {
+            "rule_id": "pivot-001",
+            "instruction": pivot_text,
+            "evidence_ids": pivot_ids,
+        },
+        "uncertainty_rule": {
+            "rule_id": "uncertain-001",
+            "instruction": uncertainty_text,
+            "evidence_ids": uncertainty_ids,
+        },
+    }
+    grounded_avoid = [
+        text for text, _ in grounded_items(unique_values(avoid_items), accepted_ids)
+    ]
+    return protocol, grounded_avoid
+
+
+def render_decision_protocol(protocol: dict) -> list[str]:
+    rows = ["## Decision Protocol", ""]
+    ordered = [
+        ("Candidate", protocol["candidate_rule"]),
+        *[("Guard", guard) for guard in protocol["ordered_guards"]],
+        ("Selection", protocol["selection_rule"]),
+        ("Incumbent", protocol["incumbent_rule"]),
+        ("Pivot", protocol["pivot_rule"]),
+        ("Uncertainty", protocol["uncertainty_rule"]),
+    ]
+    for label, rule in ordered:
+        text_key = "check" if label == "Guard" else "instruction"
+        rows.append(f"- **{label} `{rule['rule_id']}`:** {rule[text_key]}")
+        rows.append(f"  - Evidence IDs: {', '.join(rule['evidence_ids'])}")
+        if label == "Guard":
+            rows.append(f"  - On fail: `{rule['on_fail']}`")
+    return [*rows, ""]
+
+
+def render_v2_routes(
+    routes: list[dict],
+    protocol: dict,
+    edit_surfaces: list[str],
+    forbidden_surfaces: list[str],
+) -> list[str]:
+    rule_refs: dict[str, str] = {}
+    for rule in [
+        protocol["candidate_rule"],
+        *protocol["ordered_guards"],
+        protocol["selection_rule"],
+        protocol["incumbent_rule"],
+        protocol["pivot_rule"],
+        protocol["uncertainty_rule"],
+    ]:
+        text = str(rule.get("instruction") or rule.get("check"))
+        rule_refs[text] = str(rule["rule_id"])
+    lines: list[str] = []
+    for route in routes:
+        route_text = str(route.get("route", ""))
+        route_id = str(route["route_id"])
+        if route_text in rule_refs:
+            lines.append(f"- `{route_id}`: Control statement declared in the Decision Protocol.")
+        else:
+            lines.append(f"- `{route_id}`: {route_text}")
+        lines.append(
+            f"  - Supporting evidence IDs: {', '.join(route['supporting_evidence_ids'])}"
+        )
+        if edit_surfaces:
+            lines.append(f"  - Allowed edit surface: {', '.join(edit_surfaces)}")
+        if forbidden_surfaces:
+            lines.append(f"  - Do not edit: {', '.join(forbidden_surfaces)}")
+    return lines
+
+
+def build_policy_ir_v2(
+    *,
+    base_policy: dict,
+    protocol: dict,
+    grounded_avoid: list[str],
+    accepted_ids: list[str],
+) -> dict:
+    policy = dict(base_policy)
+    policy["contract_version"] = POLICY_IR_V2_CONTRACT_VERSION
+    policy["route_clusters"] = [
+        {**route, "route_id": f"route-{index:03d}"}
+        for index, route in enumerate(base_policy["route_clusters"], start=1)
+    ]
+    policy["decision_protocol"] = protocol
+    policy["avoid_list"] = grounded_avoid
+    existing_ids = {
+        card.get("evidence_id")
+        for card in policy["evidence_cards"]
+        if isinstance(card, dict)
+    }
+    policy["evidence_cards"] = [
+        *policy["evidence_cards"],
+        *[
+            {
+                "evidence_id": evidence_id,
+                "source": "evidence_registry",
+                "evidence_type": "accepted_registry_evidence",
+                "summary": "Accepted evidence referenced by the reviewed decision protocol.",
+            }
+            for evidence_id in accepted_ids
+            if evidence_id not in existing_ids
+        ],
+    ]
+    policy["pivot_rules"] = [protocol["pivot_rule"]["instruction"]]
+    return policy
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile reviewed memo and task context into agent_brief.md.")
     parser.add_argument("task_root", type=Path)
     parser.add_argument("--memo", default="reviewed_memo_v2.md")
     parser.add_argument("--output", default="agent_brief.md")
+    parser.add_argument("--policy-version", choices=["v1", "v2"], default="v1")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
@@ -432,11 +637,14 @@ def main() -> int:
 
     routes = bullets(section(memo, "Recommended route candidates"))
     route_evidence = bullets(section(memo, "Route evidence"))
-    failures = bullets(section(memo, "Failure-mode evidence")) + bullets(section(memo, "Open risks and uncertainties"))
+    failure_modes = bullets(section(memo, "Failure-mode evidence"))
+    open_risks = bullets(section(memo, "Open risks and uncertainties"))
+    failures = failure_modes + open_risks
     metric = bullets(section(memo, "Metric evidence"))
     baseline = bullets(section(memo, "Baseline evidence"))
     claim_boundary = bullets(section(memo, "Claim-boundary evidence"))
     memo_evidence_ids = evidence_ids(memo) or evidence_ids_from_registry(registry)
+    accepted_registry_ids = evidence_ids_from_registry(registry)
 
     task_objective = context.get("task_objective") or "Not specified in task_context.json; follow the reviewed memo objective."
     task_context_map = {
@@ -459,7 +667,90 @@ def main() -> int:
     risk_controls = route_risk_controls(failures)
     claim_boundaries = route_claim_boundaries(claim_boundary)
 
-    lines = [
+    base_policy = build_policy_ir(
+        task_root=task_root,
+        memo_name=args.memo,
+        output_name=args.output,
+        task_objective=str(task_objective),
+        context=context,
+        routes=routes,
+        route_evidence=route_evidence,
+        fallback_evidence_ids=memo_evidence_ids,
+        failures=failures,
+        claim_boundary=claim_boundary,
+        route_taxonomy=route_taxonomy_metadata(str(task_objective), context, memo),
+    )
+
+    if args.policy_version == "v2":
+        if not accepted_registry_ids:
+            raise ValueError("missing accepted evidence registry")
+        protocol, grounded_avoid = build_decision_protocol(
+            routes=routes,
+            failure_modes=failure_modes,
+            open_risks=open_risks,
+            metric_evidence=metric,
+            claim_boundaries=claim_boundary,
+            accepted_ids=set(accepted_registry_ids),
+        )
+        policy_ir = build_policy_ir_v2(
+            base_policy=base_policy,
+            protocol=protocol,
+            grounded_avoid=grounded_avoid,
+            accepted_ids=accepted_registry_ids,
+        )
+        route_clusters = policy_ir["route_clusters"]
+        lines = [
+            "# Agent Brief",
+            "",
+            "This brief is compiled from reviewed evidence and task context.",
+            "Machine-readable route policy: `policy_ir.json`.",
+            "",
+            *render_decision_protocol(protocol),
+            "## Task objective",
+            "",
+            f"- {task_objective}",
+            "",
+            "## Task context",
+            "",
+        ]
+        for key in ["benchmark", "metric", "budget", "task_regime", "allowed_edits", "forbidden_edits", "resource_limits", "success_rule"]:
+            value = task_context_map.get(key)
+            rendered = json.dumps(value, ensure_ascii=False) if isinstance(value, (list, dict)) else str(value)
+            lines.append(f"- `{key}`: {rendered}")
+        lines.extend(
+            [
+                "",
+                "## Preferred route",
+                "",
+                *render_v2_routes(route_clusters[:1], protocol, edit_surfaces, forbidden_surfaces),
+                "",
+                "## Evidence-to-context fit",
+                "",
+                f"- Evidence IDs: {', '.join(accepted_registry_ids)}",
+                *render_list(route_evidence[:6], "No route evidence summarized."),
+                "",
+                "## Allowed alternatives",
+                "",
+                *render_v2_routes(route_clusters[1:4], protocol, edit_surfaces, forbidden_surfaces),
+                "",
+                "## Metric and baseline contract",
+                "",
+                "- Apply the selection rule declared in the Decision Protocol.",
+                *render_list(baseline[:6], "Preserve the task-context baseline contract."),
+                "",
+                "## Known failure modes and risk controls",
+                "",
+                "- Apply the ordered guards declared in the Decision Protocol.",
+                "",
+                "## Claim restrictions",
+                "",
+                *render_list(claim_boundary[:6], "Evidence supports route priority only, not endpoint superiority."),
+            ]
+        )
+    else:
+        policy_ir = base_policy
+
+        lines = [
         "# Agent Brief",
         "",
         "This brief is compiled from the reviewed memo and task context. It is an execution guide, not a literature survey.",
@@ -471,12 +762,12 @@ def main() -> int:
         "",
         "## Task context",
         "",
-    ]
-    for key in ["benchmark", "metric", "budget", "task_regime", "allowed_edits", "forbidden_edits", "resource_limits", "success_rule"]:
-        value = task_context_map.get(key)
-        rendered = json.dumps(value, ensure_ascii=False) if isinstance(value, (list, dict)) else str(value)
-        lines.append(f"- `{key}`: {rendered}")
-    lines.extend(
+        ]
+        for key in ["benchmark", "metric", "budget", "task_regime", "allowed_edits", "forbidden_edits", "resource_limits", "success_rule"]:
+            value = task_context_map.get(key)
+            rendered = json.dumps(value, ensure_ascii=False) if isinstance(value, (list, dict)) else str(value)
+            lines.append(f"- `{key}`: {rendered}")
+        lines.extend(
         [
             "",
             "## Preferred route",
@@ -540,24 +831,11 @@ def main() -> int:
             "- If a candidate fails, diagnose whether to refine, repair, pivot, or abandon the route.",
             "- Do not treat searched evidence or reviewed memo text as endpoint proof; endpoint claims require comparable downstream runs.",
         ]
-    )
+        )
     output = task_root / args.output
     if output.exists() and not args.overwrite:
         raise SystemExit(f"Refusing to overwrite {output}; use --overwrite")
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    policy_ir = build_policy_ir(
-        task_root=task_root,
-        memo_name=args.memo,
-        output_name=args.output,
-        task_objective=str(task_objective),
-        context=context,
-        routes=routes,
-        route_evidence=route_evidence,
-        fallback_evidence_ids=memo_evidence_ids,
-        failures=failures,
-        claim_boundary=claim_boundary,
-        route_taxonomy=route_taxonomy_metadata(str(task_objective), context, memo),
-    )
     (task_root / "policy_ir.json").write_text(json.dumps(policy_ir, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Wrote: {output}")
     print(f"Wrote: {task_root / 'policy_ir.json'}")

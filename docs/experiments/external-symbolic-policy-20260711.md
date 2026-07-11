@@ -226,3 +226,50 @@ The dry run at `D:\My work\egab_runs\external_symbolic_policy_20260711\dry_run_v
 The immutable `pilot_c1` tree remained at `1,492` files with aggregate path-and-content SHA-256 `8d561fda186113abc5e8389ac82014adfa132a11b9f2eef505789eeaed9bc05c` before and after package generation. `campaign_status: not_launched`. A counted v2 development campaign still requires a separate explicit frozen decision; evaluation remains untouched.
 
 The counted-v2 prelaunch audit then found that the generic paper analyzer required four-round trajectories while the frozen development matrix contains two rounds. No job had been launched. The analyzer now accepts an explicit contiguous round contract, reports neutral `auc` fields for any round count, and preserves the existing `auc4` aliases for the default four-round paper contract. The v2 development analysis command is frozen with `--rounds 1 2`; changing the matrix to four rounds was rejected because it would alter the approved development intervention and double its compute cost.
+
+## Counted decision protocol v2 development result
+
+The single `pilot_v2_c1` campaign ran from execution commit `eac886151bde3b404c2142e489bb4f0e405d9f93` against task package v3. Its frozen matrix contained exactly eight jobs across two frameworks, two counted arms, one repetition, and two rounds. The execution contract remained local Codex `gpt-5.4` with `medium` reasoning, a `900 s` per-job timeout, and zero retries or prompt repairs.
+
+### Integrity and completion
+
+- Final statuses: `7 complete`, `1 missing_metrics`; all eight jobs reached a terminal state.
+- Per-job audits: `7/8 ok`; analysis remained allowed because the only top-level audit violation was the counted missing metrics artifact.
+- Access records checked: `3,890`; hidden/private and model-contract violations: `0`.
+- Invalid submissions: `0`; model observed: only `gpt-5.4`; reasoning effort: only `medium`.
+- Decision traces: `5 compliant`, `2 noncompliant`, `1 missing`.
+- The missing job was `deepscientist__verified_policy_brief__rep000__r002`. DeepScientist returned code `1` after `179.53 s` when a Windows `PermissionError [WinError 5]` prevented atomic replacement of an evidence-packet `index.json`. It wrote no strategy, ledger, trace, or metrics. The cell remains missing and was not retried or repaired.
+
+### Frozen two-round endpoint analysis
+
+Only AutoResearch has a complete paired two-round contrast. Its free-text AUC2 is `13` and verified-policy AUC2 is `9`, a delta of `-4` (`-30.77%`). Mean paired AUC2 delta is `-0.333`; the hierarchical 95% interval is `[-1.083, 0.5]`, and paired randomization gives `p=0.569`. Final solved count is `7` for free text and `5` for verified policy.
+
+DeepScientist round 1 is also directionally negative: free text solved `5`, verified policy solved `4`. Its full AUC2 contrast is unavailable because the counted verified-policy round-2 cell is missing.
+
+The AutoResearch losses concentrate on `p000-p003`: free text solved all four from round 1 with ratio or polynomial families, while verified policy selected product or exp-log routes and solved none. Verified policy also delayed `p005`, but helped on `p006`, `p008`, and `p010`; the treatment is heterogeneous rather than uniformly harmful.
+
+### Mechanism finding
+
+Policy adoption was `97.22%`, but high compliance did not rescue endpoint performance. The 11 compliant paired units have mean AUC2 delta `-0.364`; the single noncompliant paired unit has delta `0`. The v2 route trace is structurally checkable but not semantically bound to the submitted strategy: for example, `route-003` represents product, ratio, or rational families in different decisions. Six DeepScientist free-text pivots and one AutoResearch verified-policy pivot retained the same opaque route ID and were flagged as `pivot_retained_incumbent`.
+
+This identifies a general mechanism gap rather than a task-specific rule omission. The policy says to diagnose structure and prefer narrow routes, but its trace does not freeze a route-to-strategy-family mapping or a checkable public diagnostic predicate. Consequently, an agent can narrate a compliant narrow-route decision while submitting the wrong family.
+
+### Promotion decision
+
+The campaign fails completion, positive endpoint, bootstrap, randomization, cross-framework, runtime, trace-contract, and compliance gates. Median wall time is `472.41 s` across all terminal jobs and `487.55 s` across complete jobs, above the frozen `120 s` gate. It passes only invalid-submission, hidden-access, and model-contract gates.
+
+The durable decision is `no_go / stop_evaluation_campaign`. The 30-problem evaluation split remains unlaunched and uninspected. No `pilot_v2_c1` cell may be retried, repaired, or selectively reused.
+
+### Durable v2 artifacts
+
+- `planned_jobs.json`: `6de0c8ed26784210e788f05074af109003fce560eb18685c53cdbbabcee93430`.
+- `campaign_state.json`: `c28acefa186ebb4f457ef3a034eb7df17c3b7225be38edb74d9c6534ed678ab0`.
+- `prelaunch_manifest.json`: `68222571e9bd6faf92ca4e8c6681e0d9534c40c074369df802ce06157fadfa47`.
+- `frozen_experiment_decision.json`: `cbc0a8db056dd22b727f44631db12ba3bafe3dceb2144052c81029b972d9e0fd`.
+- `campaign_audit.json`: `395c9c46caef60115f4587975c811c3fc2994e5a0dbc70ec141513d052156475`.
+- `analysis_rows.json`: `88fbba6ea165c51fe11e71b5b2d947ae6711c94b5096b58d278087b6f1de5a25`.
+- `analysis_v2/symbolic_analysis.json`: `3158e0f59f41ce42a7f81f66b0cbed47a16ddf4dd1f4e4dbc4093368dae38863`.
+- `failure_analysis_v2.json`: `445f1f289c2e229bc9db370fb36efed71804bfb554dc4f4c79358197bc936f6c`.
+- `decision.json`: `fc20df615f684e2f38a81e4a42dbab81284906292b14c6f5cce8263ec23cf372`.
+
+The next valid research step is a new idea-stage design, not another run. It must bind each declared route directly to the submitted strategy family and parameters, make public diagnostics checkable rather than narrative, and repair the independent DeepScientist Windows atomic-write failure in an uncounted infrastructure test before any future counted campaign.

@@ -12,6 +12,7 @@
     "supporting_comparison",
     "arm_summaries",
     "cost",
+    "mechanism_metrics",
     "failures",
     "promotion_gate",
     "claim_boundaries",
@@ -47,6 +48,36 @@
     "supporting_comparison": {"type": "object"},
     "arm_summaries": {"type": "object"},
     "cost": {"type": "object"},
+    "mechanism_metrics": {
+      "type": "object",
+      "required": [
+        "audited_cell_count",
+        "valid_decision_trace_rate",
+        "policy_adoption_rate_by_arm",
+        "guard_violation_count",
+        "unsupported_pivot_count",
+        "incumbent_retention_rate_under_uncertainty",
+        "exception_rate",
+        "route_decision_changes_by_round",
+        "endpoint_delta_by_verified_compliance",
+        "trace_contract_failure_count",
+        "compliance_violation_count"
+      ],
+      "properties": {
+        "audited_cell_count": {"type": "integer", "minimum": 0},
+        "valid_decision_trace_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "policy_adoption_rate_by_arm": {"type": "object"},
+        "guard_violation_count": {"type": "integer", "minimum": 0},
+        "unsupported_pivot_count": {"type": "integer", "minimum": 0},
+        "incumbent_retention_rate_under_uncertainty": {},
+        "exception_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "route_decision_changes_by_round": {"type": "object"},
+        "endpoint_delta_by_verified_compliance": {"type": "object"},
+        "trace_contract_failure_count": {"type": "integer", "minimum": 0},
+        "compliance_violation_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
     "failures": {"type": "object"},
     "promotion_gate": {
       "type": "object",

@@ -1,4 +1,5 @@
 import csv
+import copy
 import json
 import subprocess
 import sys
@@ -40,6 +41,45 @@ def _known_effect_rows() -> list[dict]:
                             "solved": round_index >= 2,
                         }
                     )
+    audits: dict[tuple[str, int, str, int], dict] = {}
+    for row in rows:
+        key = (row["framework"], row["repetition"], row["arm"], row["round"])
+        if key in audits:
+            continue
+        selected = "route-a"
+        if row["arm"] == "VERIFIED_POLICY_BRIEF" and row["round"] >= 2:
+            selected = "route-b"
+        verified = row["arm"] == "VERIFIED_POLICY_BRIEF"
+        audits[key] = {
+            "decision_trace_status": "compliant",
+            "trace_valid": True,
+            "checked_decision_count": 2,
+            "required_decision_count": 2,
+            "violation_codes": [],
+            "violations": [],
+            "rule_adoption_count": 2 if verified else 0,
+            "policy_adoption_rate": 1.0 if verified else None,
+            "guard_violation_count": 0,
+            "unsupported_pivot_count": 0,
+            "uncertainty_decision_count": 0,
+            "incumbent_retention_under_uncertainty_count": 0,
+            "incumbent_retention_rate_under_uncertainty": None,
+            "exception_count": 0,
+            "exception_rate": 0.0,
+            "decision_records": [
+                {
+                    "unit_id": problem,
+                    "selected_route_id": selected,
+                    "action": "select" if row["round"] == 1 else "retain",
+                    "compliant": True,
+                    "uncertain": False,
+                }
+                for problem in ["p000", "p001"]
+            ],
+        }
+    for row in rows:
+        key = (row["framework"], row["repetition"], row["arm"], row["round"])
+        row["decision_trace"] = copy.deepcopy(audits[key])
     return rows
 
 
@@ -67,6 +107,60 @@ def test_analysis_computes_auc4_primary_and_secondary_pairs() -> None:
     assert primary["bootstrap_ci95"][0] > 0
     assert primary["randomization_p_value"] < 0.05
     assert report["supporting_comparison"]["control_arm"] == "NO_BRIEF"
+
+
+def test_analysis_reports_decision_mechanisms_and_compliance_strata() -> None:
+    report = analyze_rows(
+        _known_effect_rows(), bootstrap_samples=100, randomization_samples=100, seed=11
+    )
+
+    mechanism = report["mechanism_metrics"]
+    assert mechanism["audited_cell_count"] == 48
+    assert mechanism["valid_decision_trace_rate"] == 1.0
+    assert mechanism["policy_adoption_rate_by_arm"]["VERIFIED_POLICY_BRIEF"] == 1.0
+    assert mechanism["guard_violation_count"] == 0
+    assert mechanism["unsupported_pivot_count"] == 0
+    assert mechanism["exception_rate"] == 0.0
+    assert mechanism["route_decision_changes_by_round"] == {"2": 12}
+    assert mechanism["endpoint_delta_by_verified_compliance"]["compliant"]["paired_units"] == 12
+    assert mechanism["endpoint_delta_by_verified_compliance"]["compliant"]["mean_auc4_delta"] > 0
+    assert mechanism["endpoint_delta_by_verified_compliance"]["noncompliant"] == {
+        "paired_units": 0,
+        "mean_auc4_delta": None,
+    }
+    assert report["promotion_gate"]["criteria"]["zero_decision_trace_contract_failures"] is True
+    assert report["promotion_gate"]["criteria"]["zero_decision_compliance_violations"] is True
+
+
+def test_positive_endpoint_effect_fails_gate_on_one_noncompliant_decision() -> None:
+    rows = _known_effect_rows()
+    for row in rows:
+        if (
+            row["framework"] == "deepscientist"
+            and row["repetition"] == 0
+            and row["arm"] == "VERIFIED_POLICY_BRIEF"
+            and row["round"] == 1
+        ):
+            trace = row["decision_trace"]
+            trace["decision_trace_status"] = "noncompliant"
+            trace["guard_violation_count"] = 1
+            trace["violation_codes"] = ["selected_failed_guard_without_exception"]
+            trace["violations"] = [
+                {"code": "selected_failed_guard_without_exception", "unit_id": "p000"}
+            ]
+            trace["decision_records"][0]["compliant"] = False
+            trace["rule_adoption_count"] = 1
+            trace["policy_adoption_rate"] = 0.5
+
+    report = analyze_rows(rows, bootstrap_samples=100, randomization_samples=100, seed=12)
+
+    assert report["primary_comparison"]["auc4_delta"] > 0
+    assert report["mechanism_metrics"]["compliance_violation_count"] == 1
+    assert report["mechanism_metrics"]["endpoint_delta_by_verified_compliance"][
+        "noncompliant"
+    ]["paired_units"] == 1
+    assert report["promotion_gate"]["criteria"]["zero_decision_compliance_violations"] is False
+    assert report["promotion_gate"]["passed"] is False
 
 
 def test_analysis_keeps_missing_cells_in_completion_table() -> None:

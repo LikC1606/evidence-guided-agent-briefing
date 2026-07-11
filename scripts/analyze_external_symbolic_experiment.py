@@ -352,6 +352,133 @@ def _cost_summary(
     return result
 
 
+def _decision_trace_audits(
+    cells: dict[tuple[str, int, str, int], list[dict[str, Any]]],
+) -> dict[tuple[str, int, str, int], dict[str, Any]]:
+    audits: dict[tuple[str, int, str, int], dict[str, Any]] = {}
+    for key, rows in cells.items():
+        candidates = [row.get("decision_trace") for row in rows if row.get("decision_trace") is not None]
+        if not candidates:
+            continue
+        if not all(isinstance(candidate, dict) for candidate in candidates):
+            raise ValueError(f"decision trace audit must be an object for cell {key}")
+        canonical = {
+            json.dumps(candidate, ensure_ascii=False, sort_keys=True)
+            for candidate in candidates
+        }
+        if len(canonical) != 1:
+            raise ValueError(f"inconsistent decision trace audits for cell {key}")
+        audits[key] = dict(candidates[0])
+    return audits
+
+
+def _mechanism_metrics(
+    cells: dict[tuple[str, int, str, int], list[dict[str, Any]]],
+    units: list[dict[str, Any]],
+) -> dict[str, Any]:
+    audits = _decision_trace_audits(cells)
+    audit_values = list(audits.values())
+    valid_count = sum(audit.get("trace_valid") is True for audit in audit_values)
+    adoption_by_arm: dict[str, float | None] = {}
+    for arm in ARMS:
+        values = [
+            float(audit["policy_adoption_rate"])
+            for key, audit in audits.items()
+            if key[2] == arm
+            and isinstance(audit.get("policy_adoption_rate"), (int, float))
+            and not isinstance(audit.get("policy_adoption_rate"), bool)
+        ]
+        adoption_by_arm[arm] = _mean(values)
+
+    record_index: dict[tuple[str, int, str, str, int], dict[str, Any]] = {}
+    verified_compliance: dict[tuple[str, int, str], list[bool]] = defaultdict(list)
+    for (framework, repetition, arm, round_index), audit in audits.items():
+        records = audit.get("decision_records")
+        if not isinstance(records, list):
+            continue
+        for record in records:
+            if not isinstance(record, dict) or not isinstance(record.get("unit_id"), str):
+                continue
+            unit_id = str(record["unit_id"])
+            record_index[(framework, repetition, arm, unit_id, round_index)] = record
+            if arm == "VERIFIED_POLICY_BRIEF":
+                verified_compliance[(framework, repetition, unit_id)].append(
+                    record.get("compliant") is True
+                )
+
+    changes: Counter[int] = Counter()
+    trajectories: dict[tuple[str, int, str, str], list[tuple[int, object]]] = defaultdict(list)
+    for (framework, repetition, arm, unit_id, round_index), record in record_index.items():
+        trajectories[(framework, repetition, arm, unit_id)].append(
+            (round_index, record.get("selected_route_id"))
+        )
+    for rows in trajectories.values():
+        ordered = sorted(rows)
+        for (previous_round, previous_route), (round_index, route) in zip(ordered, ordered[1:]):
+            if round_index == previous_round + 1 and route != previous_route:
+                changes[round_index] += 1
+
+    units_by_key = {
+        (unit["framework"], unit["repetition"], unit["problem"], unit["arm"]): unit
+        for unit in units
+    }
+    strata: dict[str, list[float]] = {"compliant": [], "noncompliant": []}
+    for (framework, repetition, problem), decisions in verified_compliance.items():
+        control = units_by_key.get((framework, repetition, problem, "FREE_TEXT_BRIEF"))
+        treatment = units_by_key.get(
+            (framework, repetition, problem, "VERIFIED_POLICY_BRIEF")
+        )
+        if control is None or treatment is None:
+            continue
+        stratum = "compliant" if decisions and all(decisions) else "noncompliant"
+        strata[stratum].append(float(treatment["auc4"] - control["auc4"]))
+
+    checked_decisions = sum(int(audit.get("checked_decision_count", 0)) for audit in audit_values)
+    exceptions = sum(int(audit.get("exception_count", 0)) for audit in audit_values)
+    uncertainty = sum(
+        int(audit.get("uncertainty_decision_count", 0)) for audit in audit_values
+    )
+    retained_uncertain = sum(
+        int(audit.get("incumbent_retention_under_uncertainty_count", 0))
+        for audit in audit_values
+    )
+    trace_failures = sum(
+        audit.get("decision_trace_status") in {"missing", "invalid", "checker_error"}
+        or audit.get("trace_valid") is not True
+        for audit in audit_values
+    )
+    compliance_failures = sum(
+        audit.get("decision_trace_status") == "noncompliant" for audit in audit_values
+    )
+    return {
+        "audited_cell_count": len(audits),
+        "valid_decision_trace_rate": valid_count / len(audits) if audits else 0.0,
+        "policy_adoption_rate_by_arm": adoption_by_arm,
+        "guard_violation_count": sum(
+            int(audit.get("guard_violation_count", 0)) for audit in audit_values
+        ),
+        "unsupported_pivot_count": sum(
+            int(audit.get("unsupported_pivot_count", 0)) for audit in audit_values
+        ),
+        "incumbent_retention_rate_under_uncertainty": (
+            retained_uncertain / uncertainty if uncertainty else None
+        ),
+        "exception_rate": exceptions / checked_decisions if checked_decisions else 0.0,
+        "route_decision_changes_by_round": {
+            str(round_index): count for round_index, count in sorted(changes.items())
+        },
+        "endpoint_delta_by_verified_compliance": {
+            name: {
+                "paired_units": len(values),
+                "mean_auc4_delta": _mean(values),
+            }
+            for name, values in strata.items()
+        },
+        "trace_contract_failure_count": trace_failures,
+        "compliance_violation_count": compliance_failures,
+    }
+
+
 def analyze_rows(
     rows: list[dict[str, Any]],
     *,
@@ -392,6 +519,7 @@ def analyze_rows(
     )
     arm_summaries = _arm_summaries(units)
     cost = _cost_summary(cells, arm_summaries)
+    mechanism = _mechanism_metrics(cells, units)
     hidden_violations = sum(
         status == "hidden_access_violation"
         or any(bool(row.get("hidden_access_violation")) for row in cell_rows)
@@ -412,6 +540,14 @@ def analyze_rows(
         "completion_at_least_0_95": completion_rate >= 0.95,
         "zero_hidden_access_violations": hidden_violations == 0,
         "zero_model_contract_violations": model_violations == 0,
+        "zero_decision_trace_contract_failures": mechanism[
+            "trace_contract_failure_count"
+        ]
+        == 0,
+        "zero_decision_compliance_violations": mechanism[
+            "compliance_violation_count"
+        ]
+        == 0,
     }
     report = {
         "contract_version": "egab.symbolic_analysis.v1",
@@ -438,6 +574,7 @@ def analyze_rows(
         "supporting_comparison": supporting,
         "arm_summaries": arm_summaries,
         "cost": cost,
+        "mechanism_metrics": mechanism,
         "failures": {
             "command_failures": command_failures,
             "hidden_access_violations": hidden_violations,
@@ -454,6 +591,7 @@ def analyze_rows(
             "Verified policy versus no brief is a supporting total-effect comparison.",
             "Inference applies only to complete paired four-round trajectories; missing cells are reported separately.",
             "A positive result does not establish transfer beyond the frozen symbolic task and framework versions.",
+            "Decision compliance is a mechanism metric and cannot rescue worse endpoint performance.",
         ],
         "unit_count": len(units),
         "units": units,
@@ -491,6 +629,10 @@ def _render_markdown(report: dict[str, Any]) -> str:
         "## Cost",
         "",
         f"Cost-normalized summaries: `{cost}`.",
+        "",
+        "## Decision Mechanisms",
+        "",
+        f"Decision-trace and compliance summaries: `{report['mechanism_metrics']}`.",
         "",
         "## Claim Boundaries",
         "",

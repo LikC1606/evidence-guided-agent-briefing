@@ -21,5 +21,9 @@
   "suite_problem_counts": {
     "pilot": 12,
     "paper": 30
+  },
+  "suite_semantic_aliases": {
+    "pilot": "development",
+    "paper": "evaluation"
   }
 }

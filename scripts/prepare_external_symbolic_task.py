@@ -16,6 +16,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.build_external_symbolic_suite import build_suites
+from scripts.external_symbolic_catalog import CATALOG_VERSION
 from scripts.generate_arm_artifacts import generate_arm_artifacts
 from scripts.symbolic_strategy_contract import fallback_strategy
 from scripts.verify_policy_ir_artifacts import verify_task_root
@@ -50,6 +51,48 @@ def _sha256_file(path: Path) -> str:
 def _write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _load_json(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"expected JSON object: {path}")
+    return payload
+
+
+def _validate_production_audit(
+    catalog: dict[str, Any], selection_audit: Path | None
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    if selection_audit is None or not selection_audit.is_file():
+        raise ValueError("production task requires a passed selection audit")
+    audit = _load_json(selection_audit)
+    gates = audit.get("gates")
+    if (
+        audit.get("contract_version") != "egab.external_symbolic_selection_audit.v1"
+        or audit.get("status") != "passed"
+        or not isinstance(gates, dict)
+        or not gates
+        or not all(value is True for value in gates.values())
+    ):
+        raise ValueError("production task requires a passed selection audit with all gates true")
+    source_commit = catalog.get("source_repository", {}).get("commit")
+    if audit.get("source_commit") != source_commit:
+        raise ValueError("passed selection audit source commit does not match catalog")
+    catalog_ids = sorted(row["problem_id"] for row in catalog.get("problems", []))
+    if sorted(audit.get("selected_problem_ids", [])) != catalog_ids:
+        raise ValueError("passed selection audit problem identities do not match catalog")
+    provenance = {
+        "contract_version": "egab.symbolic_benchmark_provenance.v1",
+        "catalog_version": catalog.get("catalog_version"),
+        "catalog_sha256": "",
+        "selection_audit_sha256": _sha256_file(selection_audit),
+        "selection_status": audit["status"],
+        "source_commit": source_commit,
+        "development_count": sum(row.get("split") == "development" for row in catalog["problems"]),
+        "evaluation_count": sum(row.get("split") == "evaluation" for row in catalog["problems"]),
+        "suite_aliases": {"pilot": "development", "paper": "evaluation"},
+    }
+    return audit, provenance
 
 
 def _formula_ids(manifest_path: Path) -> list[str]:
@@ -91,6 +134,7 @@ def prepare_task(
     output_root: Path,
     *,
     policy_source: Path,
+    selection_audit: Path | None = None,
     seed: int = 20260711,
     pilot_count: int = 12,
     paper_count: int = 30,
@@ -98,20 +142,36 @@ def prepare_task(
     source_catalog = source_catalog.expanduser().resolve()
     output_root = output_root.expanduser().resolve()
     policy_source = policy_source.expanduser().resolve()
+    selection_audit = selection_audit.expanduser().resolve() if selection_audit is not None else None
     for name in REQUIRED_POLICY_FILES:
         if not (policy_source / name).is_file():
             raise FileNotFoundError(f"required policy source artifact is missing: {name}")
+
+    catalog_payload = _load_json(source_catalog)
+    production_requested = (
+        catalog_payload.get("catalog_version") == CATALOG_VERSION
+        or (pilot_count, paper_count) == (12, 30)
+    )
+    benchmark_provenance: dict[str, Any] | None = None
+    if production_requested:
+        _, benchmark_provenance = _validate_production_audit(catalog_payload, selection_audit)
+        benchmark_provenance["catalog_sha256"] = _sha256_file(source_catalog)
 
     task_root = output_root / "external_symbolic_task"
     if task_root.exists():
         raise FileExistsError(f"task root already exists: {task_root}")
     task_root.mkdir(parents=True)
     build_suites(source_catalog, task_root / "suites", pilot_count, paper_count, seed)
+    provenance_path: Path | None = None
+    if benchmark_provenance is not None:
+        provenance_path = task_root / "benchmark_provenance.json"
+        _write_json(provenance_path, benchmark_provenance)
 
     template_root = ROOT / "templates" / "external_symbolic_discovery"
     shutil.copy2(template_root / "program.md", task_root / "program.md")
     context = json.loads((template_root / "task_context.json").read_text(encoding="utf-8"))
     context["suite_problem_counts"] = {"pilot": pilot_count, "paper": paper_count}
+    context["suite_semantic_aliases"] = {"pilot": "development", "paper": "evaluation"}
     _write_json(task_root / "task_context.json", context)
 
     pilot_ids = _formula_ids(task_root / "suites" / "pilot" / "public" / "manifest.json")
@@ -155,6 +215,7 @@ def prepare_task(
         "verification_status": post_verification["status"],
         "evidence_fingerprint": free_manifest["evidence_fingerprint"],
         "frozen_artifact_hashes": str(hash_path),
+        "benchmark_provenance": str(provenance_path) if provenance_path is not None else None,
     }
 
 
@@ -163,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source-catalog", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--policy-source", type=Path, required=True)
+    parser.add_argument("--selection-audit", type=Path)
     parser.add_argument("--seed", type=int, default=20260711)
     parser.add_argument("--pilot-count", type=int, default=12)
     parser.add_argument("--paper-count", type=int, default=30)
@@ -173,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         args.source_catalog,
         args.output_root,
         policy_source=args.policy_source,
+        selection_audit=args.selection_audit,
         seed=args.seed,
         pilot_count=args.pilot_count,
         paper_count=args.paper_count,

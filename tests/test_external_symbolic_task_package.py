@@ -11,6 +11,37 @@ from scripts.prepare_external_symbolic_task import prepare_task
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = Path(__file__).parent / "fixtures" / "external_symbolic_source_catalog.json"
 POLICY_SOURCE = ROOT / "examples" / "minimal" / "task"
+PRODUCTION_CATALOG = ROOT / "benchmarks" / "external_symbolic_policy" / "source_catalog.json"
+PASSED_SELECTION_AUDIT = ROOT / "benchmarks" / "external_symbolic_policy" / "selection_audit.json"
+EXPECTED_COMMIT = "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_prepare_production_task_requires_passed_selection_audit(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="passed selection audit"):
+        prepare_task(PRODUCTION_CATALOG, tmp_path, policy_source=POLICY_SOURCE, selection_audit=None)
+
+    assert not (tmp_path / "external_symbolic_task").exists()
+
+
+def test_prepare_task_freezes_catalog_and_selection_hashes(tmp_path: Path) -> None:
+    result = prepare_task(
+        PRODUCTION_CATALOG,
+        tmp_path,
+        policy_source=POLICY_SOURCE,
+        selection_audit=PASSED_SELECTION_AUDIT,
+    )
+
+    provenance = json.loads(
+        (Path(result["task_root"]) / "benchmark_provenance.json").read_text(encoding="utf-8")
+    )
+    assert provenance["catalog_sha256"] == sha256(PRODUCTION_CATALOG)
+    assert provenance["selection_audit_sha256"] == sha256(PASSED_SELECTION_AUDIT)
+    assert provenance["source_commit"] == EXPECTED_COMMIT
+    assert provenance["selection_status"] == "passed"
 
 
 def test_prepare_task_builds_canonical_isolated_arms(tmp_path: Path) -> None:

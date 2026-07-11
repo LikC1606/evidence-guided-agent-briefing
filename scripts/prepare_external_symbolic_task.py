@@ -33,6 +33,7 @@ FROZEN_SCRIPTS = [
     "external_symbolic_executor.py",
     "external_symbolic_scorer.py",
     "build_symbolic_public_feedback.py",
+    "symbolic_feature_library.py",
     "symbolic_strategy_contract.py",
 ]
 FROZEN_SCHEMAS = ["symbolic_strategy.schema.json", "symbolic_metrics.schema.json"]

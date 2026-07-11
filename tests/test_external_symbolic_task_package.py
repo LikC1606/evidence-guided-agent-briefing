@@ -59,6 +59,7 @@ def test_prepare_task_copies_frozen_runtime_and_hashes_every_file(tmp_path: Path
         "external_symbolic_executor.py",
         "external_symbolic_scorer.py",
         "build_symbolic_public_feedback.py",
+        "symbolic_feature_library.py",
         "symbolic_strategy_contract.py",
     }
     assert expected_runtime == {

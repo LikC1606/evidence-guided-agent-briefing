@@ -9,11 +9,12 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 import sympy
 
+from scripts.symbolic_feature_library import feature_specs
 from scripts.symbolic_strategy_contract import fallback_strategy, validate_strategy
 
 
@@ -172,66 +173,6 @@ def normalized_mse(labels: np.ndarray, predictions: np.ndarray) -> float:
     return value if math.isfinite(value) else 1_000_000.0
 
 
-def _feature_specs(family: str, row: dict[str, Any], variables: list[str]) -> list[str]:
-    specs = ["1", *variables]
-    pairs = [tuple(pair) for pair in row.get("interactions", [])]
-    if not pairs:
-        pairs = [(left, right) for index, left in enumerate(variables) for right in variables[index + 1 :]]
-
-    if family in {"polynomial", "ode_polynomial"}:
-        specs.extend(f"({name})**2" for name in variables)
-        specs.extend(f"({name})**3" for name in variables)
-    if family in {"product", "separable", "ode_polynomial"}:
-        specs.extend(f"({left})*({right})" for left, right in pairs)
-    if family == "ratio":
-        specs.extend(f"({left})/(1 + abs({right}))" for left in variables for right in variables if left != right)
-    if family == "rational":
-        for denominator in variables:
-            specs.append(f"1/(1 + ({denominator})**2)")
-            specs.extend(
-                f"({numerator})/(1 + ({denominator})**2)" for numerator in variables if numerator != denominator
-            )
-    if family == "exp_log":
-        for name in variables:
-            specs.extend(f"exp(({scale})*({name}))" for scale in [0.25, 0.5, 1.0, 2.0])
-            specs.extend([f"log(1 + abs({name}))", f"sqrt(abs({name}))"])
-    if family == "trigonometric":
-        for name in variables:
-            specs.extend([f"sin({name})", f"cos({name})"])
-        specs.extend(f"sin(({left})*({right}))" for left, right in pairs)
-        specs.extend(f"cos(({left})*({right}))" for left, right in pairs)
-    if family == "separable":
-        for name in variables:
-            specs.extend([f"sqrt(abs({name}))", f"log(1 + abs({name}))", f"sin({name})", f"cos({name})"])
-
-    structure = str(row.get("structure", ""))
-    if structure in {"multiplicative", "separable_product"}:
-        specs.extend(f"({left})*({right})" for left, right in pairs)
-    if structure == "separable_ratio":
-        for denominator in variables:
-            specs.append(f"1/(1 + ({denominator})**2)")
-            specs.extend(
-                f"({numerator})/(1 + ({denominator})**2)" for numerator in variables if numerator != denominator
-            )
-    if structure == "low_order_dynamics":
-        specs.extend(f"({name})**2" for name in variables)
-        specs.extend(f"({name})**3" for name in variables)
-        specs.extend(f"({left})*({right})" for left, right in pairs)
-
-    transform_templates: dict[str, Callable[[str], str]] = {
-        "sqrt": lambda name: f"sqrt(abs({name}))",
-        "log": lambda name: f"log(1 + abs({name}))",
-        "exp": lambda name: f"exp({name})",
-        "sin": lambda name: f"sin({name})",
-        "cos": lambda name: f"cos({name})",
-        "abs": lambda name: f"abs({name})",
-    }
-    for transform in row.get("unary_transforms", []):
-        if transform in transform_templates:
-            specs.extend(transform_templates[transform](name) for name in variables)
-    return list(dict.fromkeys(specs))
-
-
 def _build_features(
     specs: list[str], variables: list[str], train_inputs: np.ndarray, validation_inputs: np.ndarray
 ) -> list[Feature]:
@@ -263,7 +204,7 @@ def _fit_family(
 ) -> tuple[str, float]:
     if train.labels is None or validation.labels is None:
         raise ValueError("family fitting requires public labels")
-    specs = _feature_specs(family, row, train.variables)
+    specs = feature_specs(family, row, train.variables)
     features = _build_features(specs, train.variables, train.inputs, validation.inputs)
     selected: list[Feature] = []
     remaining = list(features)

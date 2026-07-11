@@ -9,11 +9,65 @@ from scripts.build_external_symbolic_suite import build_suites, read_catalog
 
 
 CATALOG = Path(__file__).parent / "fixtures" / "external_symbolic_source_catalog.json"
+PRODUCTION_CATALOG = Path(__file__).parents[1] / "benchmarks" / "external_symbolic_policy" / "source_catalog.json"
+EXPECTED_COMMIT = "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68"
+EXPECTED_DEVELOPMENT_IDS = [
+    "pmlb-feynman_II_34_29a",
+    "pmlb-feynman_II_37_1",
+    "pmlb-feynman_II_3_24",
+    "pmlb-feynman_I_12_4",
+    "pmlb-feynman_I_13_4",
+    "pmlb-feynman_I_25_13",
+    "pmlb-feynman_I_39_11",
+    "pmlb-feynman_I_6_2a",
+    "pmlb-strogatz_bacres2",
+    "pmlb-strogatz_glider2",
+    "pmlb-strogatz_lv1",
+    "pmlb-strogatz_shearflow2",
+]
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_production_catalog_uses_explicit_split_without_random_reassignment(tmp_path: Path) -> None:
+    build_suites(PRODUCTION_CATALOG, tmp_path, pilot_count=12, paper_count=30, seed=999)
+
+    audit = read_json(tmp_path / "private" / "suite_audit.json")
+
+    assert audit["development_problem_ids"] == EXPECTED_DEVELOPMENT_IDS
+    production = read_json(PRODUCTION_CATALOG)
+    assert audit["evaluation_problem_ids"] == [
+        row["problem_id"] for row in production["problems"] if row["split"] == "evaluation"
+    ]
+
+
+def test_private_metadata_preserves_exact_source_contract(tmp_path: Path) -> None:
+    build_suites(PRODUCTION_CATALOG, tmp_path, pilot_count=12, paper_count=30, seed=20260711)
+
+    metadata = read_json(tmp_path / "pilot" / "private" / "problems" / "p000" / "source_metadata.json")
+
+    assert metadata["source"]["source_commit"] == EXPECTED_COMMIT
+    assert metadata["source"]["metadata_url"].endswith("metadata.yaml")
+    assert metadata["license"]["redistribution_note"]
+
+
+def test_production_public_suite_contains_no_source_or_oracle_fields(tmp_path: Path) -> None:
+    build_suites(PRODUCTION_CATALOG, tmp_path, pilot_count=12, paper_count=30, seed=20260711)
+    public = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in (tmp_path / "paper" / "public").rglob("*")
+        if path.is_file()
+    ).lower()
+
+    for forbidden in ["pmlb", "feynman", "strogatz", "metadata.yaml", "canonical", "oracle", "source_family"]:
+        assert forbidden not in public
 
 
 def test_build_suites_is_deterministic_and_disjoint(tmp_path: Path) -> None:

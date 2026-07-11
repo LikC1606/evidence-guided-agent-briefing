@@ -17,6 +17,8 @@ from typing import Any
 import numpy as np
 import sympy
 
+from scripts.external_symbolic_catalog import CATALOG_VERSION, validate_catalog_payload
+
 
 PUBLIC_SAMPLE_COUNTS = {"train": 96, "validation": 96, "hidden": 192}
 ALLOWED_FUNCTIONS = {
@@ -111,8 +113,33 @@ def _validate_ranges(row: dict[str, Any], variables: list[str], field: str) -> N
             raise ValueError(f"{field}.{variable} bounds must be finite and increasing")
 
 
-def read_catalog(path: Path) -> list[dict[str, Any]]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
+def _production_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    errors = validate_catalog_payload(payload, require_production_counts=True)
+    if errors:
+        raise ValueError("production source catalog is invalid: " + "; ".join(errors))
+    rows: list[dict[str, Any]] = []
+    for original in payload["problems"]:
+        variables = [row["canonical_name"] for row in original["variables"]]
+        domains = original["sampling"]["domains"]
+        rows.append(
+            {
+                "source_id": original["problem_id"],
+                "source_url": original["source"]["metadata_url"],
+                "category": original["tags"]["executor_family"],
+                "variables": variables,
+                "true_expression": original["equation"]["canonical"],
+                "train_ranges": copy.deepcopy(domains["train"]),
+                "validation_ranges": copy.deepcopy(domains["validation"]),
+                "hidden_ranges": copy.deepcopy(domains["hidden"]),
+                "expression_hash": original["hashes"]["expression_sha256"],
+                "split": original["split"],
+                "_production_contract": copy.deepcopy(original),
+            }
+        )
+    return rows
+
+
+def _legacy_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
     rows = payload.get("problems", []) if isinstance(payload, dict) else []
     if not isinstance(rows, list) or not rows:
         raise ValueError("source catalog must contain problems")
@@ -158,6 +185,31 @@ def read_catalog(path: Path) -> list[dict[str, Any]]:
         row["expression_hash"] = expression_hash
         validated.append(row)
     return validated
+
+
+def read_catalog(path: Path) -> list[dict[str, Any]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("source catalog must be a JSON object")
+    if payload.get("catalog_version") == CATALOG_VERSION:
+        return _production_rows(payload)
+    return _legacy_rows(payload)
+
+
+def split_catalog_rows(
+    payload: dict[str, Any],
+    rows: list[dict[str, Any]],
+    pilot_count: int,
+    paper_count: int,
+    seed: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    if payload.get("catalog_version") == CATALOG_VERSION:
+        development = [copy.deepcopy(row) for row in rows if row["split"] == "development"]
+        evaluation = [copy.deepcopy(row) for row in rows if row["split"] == "evaluation"]
+        if (len(development), len(evaluation)) != (pilot_count, paper_count):
+            raise ValueError("explicit catalog split does not match requested counts")
+        return development, evaluation
+    return choose_disjoint(rows, pilot_count, paper_count, seed)
 
 
 def choose_disjoint(
@@ -266,9 +318,23 @@ def _write_suite(root: Path, suite: str, rows: list[dict[str, Any]], seed: int) 
             _write_public_split(public_problem / filename, formula_id, split, variables, inputs, values)
             if split == "hidden":
                 _write_hidden_labels(private_problem / "hidden_labels.csv", formula_id, values)
-        _write_json(
-            private_problem / "source_metadata.json",
-            {
+        production_contract = row.get("_production_contract")
+        if isinstance(production_contract, dict):
+            source_metadata = copy.deepcopy(production_contract)
+            source_metadata.update(
+                {
+                    "formula_id": formula_id,
+                    "source_id": row["source_id"],
+                    "source_url": row["source_url"],
+                    "category": row["category"],
+                    "true_expression": row["true_expression"],
+                    "expression_hash": row["expression_hash"],
+                    "solve_nmse_threshold": 1e-6,
+                    "complexity_threshold": 120,
+                }
+            )
+        else:
+            source_metadata = {
                 "formula_id": formula_id,
                 "source_id": row["source_id"],
                 "source_url": row["source_url"],
@@ -278,8 +344,8 @@ def _write_suite(root: Path, suite: str, rows: list[dict[str, Any]], seed: int) 
                 "expression_hash": row["expression_hash"],
                 "solve_nmse_threshold": 1e-6,
                 "complexity_threshold": 120,
-            },
-        )
+            }
+        _write_json(private_problem / "source_metadata.json", source_metadata)
         public_problems.append(
             {
                 "formula_id": formula_id,
@@ -326,8 +392,11 @@ def build_suites(
     output_root = output_root.expanduser().resolve()
     if output_root.exists() and any(output_root.iterdir()):
         raise FileExistsError(f"output root is not empty: {output_root}")
+    payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("source catalog must be a JSON object")
     rows = read_catalog(catalog_path)
-    pilot_rows, paper_rows = choose_disjoint(rows, pilot_count, paper_count, seed)
+    pilot_rows, paper_rows = split_catalog_rows(payload, rows, pilot_count, paper_count, seed)
     output_root.mkdir(parents=True, exist_ok=True)
     _write_suite(output_root, "pilot", pilot_rows, seed)
     _write_suite(output_root, "paper", paper_rows, seed)
@@ -343,6 +412,9 @@ def build_suites(
         "seed": seed,
         "pilot_count": len(pilot_rows),
         "paper_count": len(paper_rows),
+        "suite_aliases": {"pilot": "development", "paper": "evaluation"},
+        "development_problem_ids": [row["source_id"] for row in pilot_rows],
+        "evaluation_problem_ids": [row["source_id"] for row in paper_rows],
         "pilot_source_ids": [row["source_id"] for row in pilot_rows],
         "paper_source_ids": [row["source_id"] for row in paper_rows],
         "pilot_expression_hashes": [row["expression_hash"] for row in pilot_rows],

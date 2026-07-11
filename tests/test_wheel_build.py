@@ -21,6 +21,12 @@ def test_wheel_build_includes_external_symbolic_assets() -> None:
         "templates/external_symbolic_discovery/program.md",
         "templates/external_symbolic_discovery/task_context.json",
         "templates/deepscientist_skills/egab-symbolic-experiment/SKILL.md",
+        "schemas/policy_ir.v2.schema.json",
+        "schemas/decision_trace.schema.json",
+        "benchmarks/external_symbolic_policy/policy_source_v2/policy_ir.json",
+        "benchmarks/external_symbolic_policy/policy_source_v2/agent_brief.md",
+        "examples/minimal/task_v2/policy_ir.json",
+        "examples/minimal/task_v2/arm_artifacts/VERIFIED_POLICY_BRIEF/policy_ir.json",
     }
     assert required.issubset(REQUIRED_SUFFIXES)
 

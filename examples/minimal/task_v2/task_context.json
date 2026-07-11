@@ -1,0 +1,10 @@
+{
+  "task_objective": "Choose a bounded optimization route under an equal evaluation budget.",
+  "benchmark": "synthetic public development benchmark",
+  "metric": "public validation loss, lower is better",
+  "budget": "two bounded rounds",
+  "task_regime": "small reversible engineering experiment",
+  "allowed_edits": ["candidate.json"],
+  "forbidden_edits": ["evaluator", "private data", "run budget"],
+  "success_rule": "lower public validation loss under an unchanged budget"
+}

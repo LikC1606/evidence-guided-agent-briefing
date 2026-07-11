@@ -260,7 +260,12 @@ def test_compile_reviewed_memo_writes_policy_ir_contract() -> None:
         assert "not endpoint superiority" in preferred_route
 
 
-def write_v2_compile_fixture(task_root: Path, *, include_incumbent: bool = True) -> None:
+def write_v2_compile_fixture(
+    task_root: Path,
+    *,
+    include_incumbent: bool = True,
+    grounded_uncertainty: bool = True,
+) -> None:
     (task_root / "task_context.json").write_text(
         json.dumps(
             {
@@ -283,6 +288,11 @@ def write_v2_compile_fixture(task_root: Path, *, include_incumbent: bool = True)
         encoding="utf-8",
     )
     incumbent = "- E001: Retain route alpha when an alternative lacks decisive public evidence.\n" if include_incumbent else ""
+    uncertainty = (
+        "- E001: Public evidence may remain unresolved.\n"
+        if grounded_uncertainty
+        else "- Public evidence may remain unresolved.\n"
+    )
     (task_root / "reviewed_memo_v2.md").write_text(
         "# Reviewed Memo v2\n\n"
         "## Recommended route candidates\n\n"
@@ -297,7 +307,7 @@ def write_v2_compile_fixture(task_root: Path, *, include_incumbent: bool = True)
         "- E001: Reject a route when its prerequisite is absent.\n"
         "- E001: Do not expand scope after invalid output.\n\n"
         "## Open risks and uncertainties\n\n"
-        "- E001: Public evidence may remain unresolved.\n\n"
+        f"{uncertainty}\n"
         "## Claim-boundary evidence\n\n"
         "- E001: Evidence supports route priority only, not endpoint superiority.\n",
         encoding="utf-8",
@@ -376,6 +386,65 @@ def test_compile_reviewed_memo_v2_rejects_missing_grounded_incumbent(tmp_path: P
 
     assert completed.returncode != 0
     assert "missing grounded incumbent_rule" in completed.stderr
+
+
+def test_v2_claim_boundary_uncertainty_is_not_rendered_twice(tmp_path: Path) -> None:
+    write_v2_compile_fixture(tmp_path, grounded_uncertainty=False)
+
+    run(
+        [
+            "python3",
+            str(COMPILE_MEMO_SCRIPT),
+            str(tmp_path),
+            "--policy-version",
+            "v2",
+            "--overwrite",
+        ]
+    )
+
+    policy = json.loads((tmp_path / "policy_ir.json").read_text(encoding="utf-8"))
+    brief = (tmp_path / "agent_brief.md").read_text(encoding="utf-8")
+    uncertainty = policy["decision_protocol"]["uncertainty_rule"]
+    assert brief.count(uncertainty["instruction"]) == 1
+
+
+def test_v2_role_instructions_remain_unique_when_one_statement_supports_two_roles(
+    tmp_path: Path,
+) -> None:
+    write_v2_compile_fixture(tmp_path)
+    memo_path = tmp_path / "reviewed_memo_v2.md"
+    memo = memo_path.read_text(encoding="utf-8")
+    memo = memo.replace(
+        "- E001: Retain route alpha when an alternative lacks decisive public evidence.\n"
+        "- E001: Pivot to route beta only after a declared public trigger.\n",
+        "- E001: Retain route alpha without decisive alternative evidence and pivot to route beta only after a declared public trigger.\n",
+    )
+    memo_path.write_text(memo, encoding="utf-8")
+
+    run(
+        [
+            "python3",
+            str(COMPILE_MEMO_SCRIPT),
+            str(tmp_path),
+            "--policy-version",
+            "v2",
+            "--overwrite",
+        ]
+    )
+
+    policy = json.loads((tmp_path / "policy_ir.json").read_text(encoding="utf-8"))
+    protocol = policy["decision_protocol"]
+    texts = [
+        protocol["candidate_rule"]["instruction"],
+        *[guard["check"] for guard in protocol["ordered_guards"]],
+        protocol["selection_rule"]["instruction"],
+        protocol["incumbent_rule"]["instruction"],
+        protocol["pivot_rule"]["instruction"],
+        protocol["uncertainty_rule"]["instruction"],
+    ]
+    brief = (tmp_path / "agent_brief.md").read_text(encoding="utf-8")
+    assert len(texts) == len(set(texts))
+    assert all(brief.count(text) == 1 for text in texts)
 
 
 def test_compile_reviewed_memo_preserves_evidence_ids_and_claim_boundary_in_brief() -> None:

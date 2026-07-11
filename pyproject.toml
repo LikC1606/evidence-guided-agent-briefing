@@ -56,6 +56,10 @@ include-package-data = true
   "benchmarks/external_symbolic_policy/policy_source/*.json",
   "benchmarks/external_symbolic_policy/policy_source/*.md",
 ]
+"benchmarks/external_symbolic_policy/policy_source_v2" = [
+  "benchmarks/external_symbolic_policy/policy_source_v2/*.json",
+  "benchmarks/external_symbolic_policy/policy_source_v2/*.md",
+]
 "templates/external_symbolic_discovery" = [
   "templates/external_symbolic_discovery/*.md",
   "templates/external_symbolic_discovery/*.json",
@@ -88,6 +92,17 @@ include-package-data = true
   "examples/minimal/expected/diagnostic/*.md",
 ]
 "examples/minimal/task" = ["examples/minimal/task/*.md", "examples/minimal/task/*.json"]
+"examples/minimal/task_v2" = ["examples/minimal/task_v2/*.md", "examples/minimal/task_v2/*.json"]
+"examples/minimal/task_v2/arm_artifacts" = ["examples/minimal/task_v2/arm_artifacts/*.csv"]
+"examples/minimal/task_v2/arm_artifacts/NO_BRIEF" = ["examples/minimal/task_v2/arm_artifacts/NO_BRIEF/*.json"]
+"examples/minimal/task_v2/arm_artifacts/FREE_TEXT_BRIEF" = [
+  "examples/minimal/task_v2/arm_artifacts/FREE_TEXT_BRIEF/*.md",
+  "examples/minimal/task_v2/arm_artifacts/FREE_TEXT_BRIEF/*.json",
+]
+"examples/minimal/task_v2/arm_artifacts/VERIFIED_POLICY_BRIEF" = [
+  "examples/minimal/task_v2/arm_artifacts/VERIFIED_POLICY_BRIEF/*.md",
+  "examples/minimal/task_v2/arm_artifacts/VERIFIED_POLICY_BRIEF/*.json",
+]
 "examples/minimal/task/retrieval" = ["examples/minimal/task/retrieval/*.json", "examples/minimal/task/retrieval/*.jsonl"]
 "examples/minimal/task/retrieval/nonpaper_sources" = ["examples/minimal/task/retrieval/nonpaper_sources/*.json"]
 "examples/minimal/task/arm_artifacts" = ["examples/minimal/task/arm_artifacts/*.csv"]

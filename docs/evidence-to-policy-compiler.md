@@ -91,6 +91,14 @@ If a model performs the review, the paper should call it proxy review or model-a
 
 Field-level semantics are defined in `docs/policy-ir-semantics.md`.
 
+The historical `egab.policy_ir.v1` contract remains readable and is the default compiler output. Explicit `--policy-version v2` adds a required domain-neutral decision protocol: candidate rule, ordered guards, selection rule, incumbent rule, pivot rule, and uncertainty rule. Every rule has a stable ID and accepted evidence IDs; compilation fails rather than inventing an ungrounded rule.
+
+### `decision_trace.json`
+
+Every counted v2 arm writes `egab.decision_trace.v1` for the same task-declared decision units. The trace records candidates, guard outcomes, selected route, select/retain/pivot/abstain action, public observations, evidence IDs, and explicit exceptions. Verified-policy IDs resolve against policy IR; prose and no-brief arms use local public reasoning structure.
+
+Trace compliance is audit-only. Invalid or noncompliant traces remain mechanism failures, while a separately valid task submission retains its endpoint metrics. The system does not repair prompts, synthesize missing traces, retry cells, or use compliance as endpoint evidence.
+
 ### `agent_brief.md`
 
 `agent_brief.md` is the downstream-agent surface. It translates `policy_ir.json` into compact execution guidance:
@@ -137,6 +145,8 @@ The compiler should preserve these invariants:
 - `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF` should share the same evidence fingerprint.
 - `VERIFIED_POLICY_BRIEF` must mount both `agent_brief.md` and `policy_ir.json`.
 - Any abstention must be explicit when no strong route is available.
+- All counted v2 arms must receive the same decision-trace output contract.
+- A compliance gain cannot pass promotion when endpoint performance is worse.
 
 ## Threat Model
 

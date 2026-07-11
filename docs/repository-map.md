@@ -77,6 +77,8 @@
 ## Contracts
 
 - `schemas/policy_ir.schema.json`
+- `schemas/policy_ir.v2.schema.json`: explicit evidence-grounded decision protocol contract; v1 remains unchanged.
+- `schemas/decision_trace.schema.json`: shared decision trace for all counted v2 arms.
 - `schemas/route_trajectory.schema.json`
 - `schemas/process_metrics_by_arm.schema.json`
 - `schemas/endpoint_metrics_by_arm.schema.json`
@@ -103,6 +105,8 @@
 - `benchmarks/external_symbolic_policy/selection_audit.json`: frozen calibration outputs, exclusions, split checks, and all predeclared selection gates.
 - `benchmarks/external_symbolic_policy/source_manifest.json`: source commit plus catalog, selection, configuration, and source-audit hashes.
 - `benchmarks/external_symbolic_policy/policy_source/`: primary-source evidence registry, reviewed prose, policy IR, verified brief, and source-status records used to regenerate treatment arms.
+- `benchmarks/external_symbolic_policy/policy_source_v2/`: new v2 compiler output from the same reviewed source; it does not replace the immutable v1 source.
+- `examples/minimal/task_v2/`: compact v2 policy, brief, and three-arm artifact fixture.
 - `configs/external_symbolic_catalog_selection.json`: frozen selection, balance, runtime, and calibration thresholds.
 
 The synthetic smoke fixtures exercise package and runner plumbing only. The CLI suite value `pilot` selects the 12-problem development split, while `paper` selects the untouched 30-problem evaluation split. Development results may gate evaluation launch but may not alter evaluation tasks or thresholds.

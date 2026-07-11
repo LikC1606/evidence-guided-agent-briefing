@@ -1,0 +1,20 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "artifact_bundle_hash": "sha256:de063cd80a461c9eb62f26b5e77d3702a3a5c5a5970dcf6d990d66a635a10668",
+  "decision_trace_contract_version": "egab.decision_trace.v1",
+  "decision_trace_required": true,
+  "evidence_content_rule": "Same retained evidence content as verified arm, with route-policy structure removed.",
+  "evidence_fingerprint": "8c2913cebcbaff51d17fb70ac706b8de1e6f01ab9159eee4f747dbc4a30cbee2",
+  "mount_files": [
+    "agent_brief.md",
+    "policy_ir.json"
+  ],
+  "mounted_token_count": 1866,
+  "policy_contract_version": "egab.policy_ir.v2",
+  "policy_ir_mounted": true,
+  "policy_token_count": 1210,
+  "token_count": 656,
+  "token_count_basis": "primary_human_readable_brief",
+  "verification_required": "policy_ir.json and agent_brief.md must pass EGAB verification before downstream execution.",
+  "verified_policy_mounted": true
+}

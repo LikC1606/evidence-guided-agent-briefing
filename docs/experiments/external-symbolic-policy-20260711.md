@@ -196,3 +196,9 @@ The structured policy explicitly prioritizes ratio before broader rational searc
 - `decision.json`: `31d275d865047a4dc86375dc023cb6caa88307dcf086e767dc8a7d59ee962b97`.
 
 The durable decision is `no_go / stop_evaluation_campaign`. No `pilot_c1` cell may be retried, repaired, or selectively reused. Any revised treatment must be versioned as a new general EGAB policy design and evaluated in a newly predeclared whole development campaign. This pilot remains negative development evidence and is not evaluation evidence.
+
+## Decision protocol v2 implementation boundary
+
+The approved v2 treatment adds a compact evidence-grounded decision protocol and the same `egab.decision_trace.v1` reporting contract to every counted arm. It adds no supervisor, critic, retry, prompt repair, hidden predicate engine, or task-specific core route logic. Trace compliance is audited independently from endpoint scoring and is an additional promotion gate, not evidence of endpoint improvement.
+
+The v1 policy source and `pilot_c1` remain immutable. V2 uses a new policy source, package identity, schema hashes, and future run root. No v2 counted development campaign has been launched, and the untouched 30-problem evaluation split remains unlaunched and uninspected for v2 treatment decisions.

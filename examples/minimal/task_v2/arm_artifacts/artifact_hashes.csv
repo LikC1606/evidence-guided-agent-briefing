@@ -1,0 +1,4 @@
+arm,mounted_artifacts,expected_artifact_hash
+NO_BRIEF,NONE,NO_ARTIFACTS
+FREE_TEXT_BRIEF,free_text_brief.md,sha256:266b486eceeec54903f0311f9e7ca8b64b47a87c3fd881c2d78ef6b0afe7e157
+VERIFIED_POLICY_BRIEF,agent_brief.md;policy_ir.json,sha256:de063cd80a461c9eb62f26b5e77d3702a3a5c5a5970dcf6d990d66a635a10668

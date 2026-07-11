@@ -1,0 +1,14 @@
+[
+  {
+    "reason": "Benchmark-level source metadata identifies candidate equations and is reserved for private provenance, not treatment construction.",
+    "source_class": "equation-level benchmark metadata"
+  },
+  {
+    "reason": "Infrastructure smoke artifacts are not scientific evidence and cannot define policy routes.",
+    "source_class": "local smoke and fixture results"
+  },
+  {
+    "reason": "Prior local campaign outcomes would create treatment leakage and post-outcome adaptation.",
+    "source_class": "historical local experiment outputs"
+  }
+]

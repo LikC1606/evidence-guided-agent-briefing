@@ -6,6 +6,7 @@ EGAB converts task context, researcher insight, literature-derived priors, retri
 
 - `agent_brief.md`: concise execution guidance for the downstream agent.
 - `policy_ir.json`: machine-checkable route policy with evidence IDs, risks, pivot rules, and claim boundaries.
+- `decision_trace.json`: shared, auditable decision structure emitted by every counted v2 arm.
 - arm-isolated mounts: matched `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF` experiment inputs.
 
 ## Why It Exists
@@ -53,6 +54,17 @@ Primary experiment arms:
 
 Optional diagnostic arms include `SEARCH_ONLY` and `IRRELEVANT_BRIEF`.
 
+### Decision Protocol v2
+
+`egab.policy_ir.v1` remains the default compiler output and is never upgraded in place. Explicit v2 compilation adds an evidence-grounded decision protocol and a shared `egab.decision_trace.v1` output contract:
+
+```bash
+python scripts/compile_reviewed_memo_to_brief.py <task_root> --policy-version v2 --overwrite
+egab decision-audit --trace decision_trace.json --run-contract run_contract.json --policy-ir policy_ir.json
+```
+
+Trace compliance is deterministic audit evidence. Missing or noncompliant traces do not rewrite a strategy, trigger a retry, or suppress valid endpoint scoring. Compliance is a mechanism metric and cannot substitute for endpoint improvement.
+
 ## External Symbolic Policy Experiment
 
 The frozen external-symbolic experiment tests whether a verified route policy improves four-round symbolic discovery. The primary contrast is `VERIFIED_POLICY_BRIEF` versus evidence-matched `FREE_TEXT_BRIEF`; `VERIFIED_POLICY_BRIEF` versus `NO_BRIEF` is a supporting total-effect comparison. Policy artifacts and task hashes are frozen before any downstream endpoint run.
@@ -77,6 +89,7 @@ The registered workflow provides smoke, pilot, and paper matrix contracts, but r
 - arm isolation and artifact hashes;
 - valid-run curation before endpoint aggregation;
 - separation between process evidence and endpoint evidence.
+- decision-trace validity and policy compliance without automatic repair.
 
 ## Current Evidence Boundary
 

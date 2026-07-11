@@ -1,0 +1,190 @@
+{
+  "abstention": {
+    "no_strong_route_available": false,
+    "reason": ""
+  },
+  "avoid_list": [
+    "E_SYN_1: Do not expand scope after an invalid candidate."
+  ],
+  "claim_boundaries": [
+    "E_SYN_1: Synthetic evidence supports engineering validation only, not endpoint superiority."
+  ],
+  "contract_version": "egab.policy_ir.v2",
+  "decision_protocol": {
+    "candidate_rule": {
+      "evidence_ids": [
+        "E_SYN_1"
+      ],
+      "instruction": "Candidate rule grounded in reviewed evidence: E_SYN_1: Compare the bounded schedule route with the incumbent under equal budget.",
+      "rule_id": "candidate-001"
+    },
+    "incumbent_rule": {
+      "evidence_ids": [
+        "E_SYN_1"
+      ],
+      "instruction": "Incumbent rule grounded in reviewed evidence: E_SYN_1: Retain the incumbent when the alternative lacks decisive public evidence.",
+      "rule_id": "retain-001"
+    },
+    "ordered_guards": [
+      {
+        "check": "Guard check grounded in reviewed evidence: E_SYN_1: Reject a route when its declared prerequisite is absent.",
+        "evidence_ids": [
+          "E_SYN_1"
+        ],
+        "on_fail": "reject_candidate",
+        "rule_id": "guard-001"
+      },
+      {
+        "check": "Guard check grounded in reviewed evidence: E_SYN_1: Do not expand scope after an invalid candidate.",
+        "evidence_ids": [
+          "E_SYN_1"
+        ],
+        "on_fail": "reject_candidate",
+        "rule_id": "guard-002"
+      }
+    ],
+    "pivot_rule": {
+      "evidence_ids": [
+        "E_SYN_1"
+      ],
+      "instruction": "Pivot rule grounded in reviewed evidence: E_SYN_1: Pivot only after a declared public validation trigger.",
+      "rule_id": "pivot-001"
+    },
+    "selection_rule": {
+      "evidence_ids": [
+        "E_SYN_1"
+      ],
+      "instruction": "Selection rule grounded in reviewed evidence: E_SYN_1: Select only on lower public validation loss under equal budget.",
+      "rule_id": "select-001"
+    },
+    "uncertainty_rule": {
+      "evidence_ids": [
+        "E_SYN_1"
+      ],
+      "instruction": "Uncertainty rule grounded in reviewed evidence: E_SYN_1: Public evidence may remain unresolved after the bounded check.",
+      "rule_id": "uncertain-001"
+    }
+  },
+  "evidence_cards": [
+    {
+      "evidence_id": "E_SYN_1",
+      "evidence_type": "reviewed_route_evidence",
+      "source": "reviewed_memo",
+      "summary": "E_SYN_1: Synthetic evidence supports a bounded reversible route comparison."
+    }
+  ],
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md",
+    "policy_ir": "policy_ir.json"
+  },
+  "known_failure_modes": [
+    "E_SYN_1: Reject a route when its declared prerequisite is absent.",
+    "E_SYN_1: Do not expand scope after an invalid candidate.",
+    "E_SYN_1: Public evidence may remain unresolved after the bounded check."
+  ],
+  "pivot_rules": [
+    "Pivot rule grounded in reviewed evidence: E_SYN_1: Pivot only after a declared public validation trigger."
+  ],
+  "review_actions": {
+    "review_surface": "reviewed_memo_v2",
+    "reviewed_memo": "reviewed_memo_v2.md",
+    "task_context": "task_context.json"
+  },
+  "route_clusters": [
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 1",
+      "rank": 1,
+      "route": "E_SYN_1: Compare the bounded schedule route with the incumbent under equal budget.",
+      "route_id": "route-001",
+      "score": 100.0,
+      "supporting_evidence_ids": [
+        "E_SYN_1"
+      ]
+    },
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 2",
+      "rank": 2,
+      "route": "E_SYN_1: Retain the incumbent when the alternative lacks decisive public evidence.",
+      "route_id": "route-002",
+      "score": 90.0,
+      "supporting_evidence_ids": [
+        "E_SYN_1"
+      ]
+    },
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 3",
+      "rank": 3,
+      "route": "E_SYN_1: Pivot only after a declared public validation trigger.",
+      "route_id": "route-003",
+      "score": 80.0,
+      "supporting_evidence_ids": [
+        "E_SYN_1"
+      ]
+    }
+  ],
+  "route_taxonomy": {
+    "lm_domain_pack_used": false,
+    "mode": "dynamic_task_derived",
+    "route_families": {
+      "reviewed_memo_route": "Reviewed memo route"
+    },
+    "task_anchor_terms": [
+      "e_syn_1",
+      "evidence",
+      "public",
+      "bounded",
+      "validation",
+      "equal",
+      "after",
+      "incumbent",
+      "loss",
+      "lower",
+      "only",
+      "synthetic",
+      "baseline",
+      "candidate",
+      "choose",
+      "declared",
+      "engineering",
+      "evaluation",
+      "optimization",
+      "reversible",
+      "supports",
+      "when",
+      "absent",
+      "alternative",
+      "better",
+      "candidates",
+      "check",
+      "claim-boundary",
+      "compare",
+      "comparison",
+      "decisive",
+      "development"
+    ]
+  },
+  "source": "reviewed_memo",
+  "task": "Choose a bounded optimization route under an equal evaluation budget.",
+  "task_context": {
+    "allowed_edits": [
+      "candidate.json"
+    ],
+    "benchmark": "synthetic public development benchmark",
+    "budget": "two bounded rounds",
+    "forbidden_edits": [
+      "evaluator",
+      "private data",
+      "run budget"
+    ],
+    "metric": "public validation loss, lower is better",
+    "success_rule": "lower public validation loss under an unchanged budget",
+    "task_objective": "Choose a bounded optimization route under an equal evaluation budget.",
+    "task_regime": "small reversible engineering experiment"
+  }
+}

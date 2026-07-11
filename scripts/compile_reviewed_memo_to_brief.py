@@ -489,13 +489,13 @@ def build_decision_protocol(
     protocol = {
         "candidate_rule": {
             "rule_id": "candidate-001",
-            "instruction": candidate_text,
+            "instruction": f"Candidate rule grounded in reviewed evidence: {candidate_text}",
             "evidence_ids": candidate_ids,
         },
         "ordered_guards": [
             {
                 "rule_id": f"guard-{index:03d}",
-                "check": text,
+                "check": f"Guard check grounded in reviewed evidence: {text}",
                 "on_fail": guard_failure_action(text),
                 "evidence_ids": ids,
             }
@@ -503,22 +503,22 @@ def build_decision_protocol(
         ],
         "selection_rule": {
             "rule_id": "select-001",
-            "instruction": selection_text,
+            "instruction": f"Selection rule grounded in reviewed evidence: {selection_text}",
             "evidence_ids": selection_ids,
         },
         "incumbent_rule": {
             "rule_id": "retain-001",
-            "instruction": incumbent_text,
+            "instruction": f"Incumbent rule grounded in reviewed evidence: {incumbent_text}",
             "evidence_ids": incumbent_ids,
         },
         "pivot_rule": {
             "rule_id": "pivot-001",
-            "instruction": pivot_text,
+            "instruction": f"Pivot rule grounded in reviewed evidence: {pivot_text}",
             "evidence_ids": pivot_ids,
         },
         "uncertainty_rule": {
             "rule_id": "uncertain-001",
-            "instruction": uncertainty_text,
+            "instruction": f"Uncertainty rule grounded in reviewed evidence: {uncertainty_text}",
             "evidence_ids": uncertainty_ids,
         },
     }
@@ -699,6 +699,22 @@ def main() -> int:
             accepted_ids=accepted_registry_ids,
         )
         route_clusters = policy_ir["route_clusters"]
+        rendered_protocol_text = {
+            str(rule.get("instruction") or rule.get("check"))
+            for rule in [
+                protocol["candidate_rule"],
+                *protocol["ordered_guards"],
+                protocol["selection_rule"],
+                protocol["incumbent_rule"],
+                protocol["pivot_rule"],
+                protocol["uncertainty_rule"],
+            ]
+        }
+        remaining_claim_boundaries = [
+            item
+            for item in claim_boundary
+            if not any(item in instruction for instruction in rendered_protocol_text)
+        ]
         lines = [
             "# Agent Brief",
             "",
@@ -744,7 +760,10 @@ def main() -> int:
                 "",
                 "## Claim restrictions",
                 "",
-                *render_list(claim_boundary[:6], "Evidence supports route priority only, not endpoint superiority."),
+                *render_list(
+                    remaining_claim_boundaries[:6],
+                    "Apply the claim boundary declared in the Decision Protocol.",
+                ),
             ]
         )
     else:

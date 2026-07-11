@@ -42,6 +42,12 @@ def test_repository_manifest_checker_exists_and_accepts_current_repo() -> None:
         "scripts/analyze_external_symbolic_experiment.py",
         "templates/external_symbolic_discovery/program.md",
         "templates/deepscientist_skills/egab-symbolic-experiment/SKILL.md",
+        "schemas/policy_ir.v2.schema.json",
+        "schemas/decision_trace.schema.json",
+        "scripts/decision_protocol.py",
+        "benchmarks/external_symbolic_policy/policy_source_v2/policy_ir.json",
+        "benchmarks/external_symbolic_policy/policy_source_v2/agent_brief.md",
+        "examples/minimal/task_v2/policy_ir.json",
     ]:
         assert required in script_text
     result = subprocess.run(

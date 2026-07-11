@@ -1,0 +1,26 @@
+[
+  {
+    "evidence_id": "E_AIF_2019",
+    "evidence_type": "primary_paper",
+    "source": "Udrescu and Tegmark (2019)",
+    "source_url": "https://arxiv.org/abs/1905.11481",
+    "summary": "Functions of practical interest can expose symmetry, separability, compositionality, and related simplifying structure; AI Feynman uses these properties in a recursive symbolic-regression procedure.",
+    "title": "AI Feynman: a Physics-Inspired Method for Symbolic Regression"
+  },
+  {
+    "evidence_id": "E_SINDY_2016",
+    "evidence_type": "primary_paper",
+    "source": "Brunton, Proctor, and Kutz (2016)",
+    "source_url": "https://doi.org/10.1073/pnas.1517384113",
+    "summary": "Sparse identification of nonlinear dynamics represents derivatives in a candidate function library and selects a small set of active terms to recover parsimonious governing equations.",
+    "title": "Discovering governing equations from data by sparse identification of nonlinear dynamical systems"
+  },
+  {
+    "evidence_id": "E_SRBENCH_2021",
+    "evidence_type": "primary_paper",
+    "source": "La Cava et al. (2021)",
+    "source_url": "https://arxiv.org/abs/2107.14351",
+    "summary": "Reproducible symbolic-regression assessment should cover diverse problems and evaluate both predictive error and expression complexity; performance varies across methods and problem regimes.",
+    "title": "Contemporary Symbolic Regression Methods and their Relative Performance"
+  }
+]

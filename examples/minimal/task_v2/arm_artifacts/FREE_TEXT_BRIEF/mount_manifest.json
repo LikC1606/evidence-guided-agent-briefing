@@ -1,0 +1,16 @@
+{
+  "arm": "FREE_TEXT_BRIEF",
+  "artifact_bundle_hash": "sha256:266b486eceeec54903f0311f9e7ca8b64b47a87c3fd881c2d78ef6b0afe7e157",
+  "decision_trace_contract_version": "egab.decision_trace.v1",
+  "decision_trace_required": true,
+  "evidence_content_rule": "Same retained evidence content as verified arm, with route-policy structure removed.",
+  "evidence_fingerprint": "8c2913cebcbaff51d17fb70ac706b8de1e6f01ab9159eee4f747dbc4a30cbee2",
+  "mount_files": [
+    "free_text_brief.md"
+  ],
+  "policy_contract_version": "egab.policy_ir.v2",
+  "policy_ir_mounted": false,
+  "token_count": 651,
+  "token_count_basis": "primary_human_readable_brief",
+  "verified_policy_mounted": false
+}

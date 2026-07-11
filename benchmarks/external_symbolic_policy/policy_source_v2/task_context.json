@@ -1,0 +1,24 @@
+{
+  "allowed_edits": [
+    "strategy.json"
+  ],
+  "benchmark": "anonymous external symbolic discovery",
+  "contract_version": "egab.symbolic_task_context.v1",
+  "forbidden_edits": [
+    "public data",
+    "private data",
+    "executor",
+    "scorer",
+    "arm artifacts",
+    "run budget"
+  ],
+  "metric": "best-so-far hidden solved-count AUC under frozen public-validation feedback",
+  "resource_limits": {
+    "maximum_expression_complexity": 120,
+    "maximum_rounds": 4,
+    "maximum_selected_terms": 8
+  },
+  "success_rule": "A problem is solved only when private NMSE is at most 1e-6 and expression complexity is at most 120.",
+  "task_objective": "Choose bounded symbolic feature families and structures that recover compact expressions from public train and validation data and generalize to shifted unlabeled inputs.",
+  "task_regime": "non-LM symbolic regression and low-order dynamical-system discovery"
+}

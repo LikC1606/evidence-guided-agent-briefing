@@ -215,6 +215,19 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
     output_dir = output_dir.expanduser().resolve()
     ensure_empty_or_overwrite(output_dir, overwrite)
     cards = evidence_cards(task_root)
+    policy_ir = load_json(task_root / "policy_ir.json")
+    if not isinstance(policy_ir, dict):
+        raise ValueError("policy_ir.json must contain an object")
+    policy_version = policy_ir.get("contract_version")
+    trace_metadata = (
+        {
+            "policy_contract_version": "egab.policy_ir.v2",
+            "decision_trace_required": True,
+            "decision_trace_contract_version": "egab.decision_trace.v1",
+        }
+        if policy_version == "egab.policy_ir.v2"
+        else {}
+    )
     fingerprint = evidence_fingerprint(cards)
     evidence_content_rule = "Same retained evidence content as verified arm, with route-policy structure removed."
     free_text = render_free_text_brief(task_root, cards)
@@ -228,6 +241,7 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
         no_brief_dir / "empty_artifact_declaration.json",
         {
             "arm": "NO_BRIEF",
+            **trace_metadata,
             "artifact_bundle_hash": no_brief_hash,
             "mount_allowed": False,
             "forbidden_artifacts": [
@@ -249,6 +263,7 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
         free_text_dir / "mount_manifest.json",
         {
             "arm": "FREE_TEXT_BRIEF",
+            **trace_metadata,
             "mount_files": free_text_mount_files,
             "artifact_bundle_hash": free_text_hash,
             "policy_ir_mounted": False,
@@ -273,6 +288,7 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
         verified_dir / "mount_manifest.json",
         {
             "arm": "VERIFIED_POLICY_BRIEF",
+            **trace_metadata,
             "mount_files": verified_mount_files,
             "artifact_bundle_hash": verified_hash,
             "policy_ir_mounted": True,

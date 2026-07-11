@@ -18,6 +18,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.build_symbolic_public_feedback import build_public_feedback
+from scripts.decision_protocol import audit_decision_trace
 from scripts.external_symbolic_executor import execute_strategy
 from scripts.external_symbolic_scorer import score_submission
 from scripts.run_autoresearch_symbolic_round import AutoResearchRound, run_autoresearch_round
@@ -712,6 +713,58 @@ def _freeze_agent_outputs(workspace: Path, frozen_root: Path) -> dict[str, Path]
     return copied
 
 
+def _audit_frozen_decision_trace(
+    job: SymbolicJob,
+    workspace: Path,
+    frozen_outputs: dict[str, Path],
+    strategy: dict[str, Any],
+    formula_ids: list[str],
+    strategy_errors: list[str],
+) -> dict[str, Any]:
+    contract = json.loads((workspace / "run_contract.json").read_text(encoding="utf-8"))
+    trace_contract = contract.get("decision_trace_contract")
+    if not isinstance(trace_contract, dict):
+        return {
+            "decision_trace_status": "not_required",
+            "action_binding_status": "not_required",
+        }
+
+    trace_path = frozen_outputs.get("decision_trace.json")
+    trace: object | None = None
+    if trace_path is not None:
+        try:
+            trace = json.loads(trace_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            trace = "__invalid_json__"
+
+    policy = None
+    policy_path = workspace / "egab_mount" / "policy_ir.json"
+    if job.arm == "VERIFIED_POLICY_BRIEF" and policy_path.is_file():
+        try:
+            loaded_policy = json.loads(policy_path.read_text(encoding="utf-8"))
+            policy = loaded_policy if isinstance(loaded_policy, dict) else None
+        except json.JSONDecodeError:
+            policy = None
+
+    trace_version = str(trace_contract.get("contract_version", ""))
+    expected_bindings = (
+        extract_action_bindings(strategy, formula_ids)
+        if trace_version == "egab.decision_trace.v2" and not strategy_errors
+        else None
+    )
+    report = audit_decision_trace(
+        trace,
+        decision_unit_ids=list(contract.get("decision_unit_ids", [])),
+        expected_arm=job.arm,
+        expected_round=job.round_index,
+        policy_ir=policy,
+        expected_trace_version=trace_version,
+        expected_action_bindings=expected_bindings,
+    )
+    _atomic_write_json(workspace.parent / "frozen" / "decision_trace_audit.json", report)
+    return report
+
+
 def execute_counted_job(
     job: SymbolicJob,
     task_root: Path,
@@ -761,6 +814,15 @@ def execute_counted_job(
     if not strategy_errors:
         strategy_errors.extend(validate_strategy(loaded_strategy, formula_ids))
 
+    trace_report = _audit_frozen_decision_trace(
+        job,
+        workspace,
+        frozen_outputs,
+        loaded_strategy,
+        formula_ids,
+        strategy_errors,
+    )
+
     submission = execute_strategy(workspace / "public", loaded_strategy)
     feedback = build_public_feedback(workspace / "public", loaded_strategy, submission)
     _atomic_write_json(workspace / "public_feedback.json", feedback)
@@ -780,6 +842,8 @@ def execute_counted_job(
         "status": status,
         "submission_sha256": _sha256_file(frozen_submission),
         "metrics_path": str(metrics_path),
+        "decision_trace_status": trace_report["decision_trace_status"],
+        "action_binding_status": trace_report["action_binding_status"],
     }
     _atomic_write_json(job_root / "job_status.json", result)
     return result

@@ -28,6 +28,8 @@ from scripts.run_external_symbolic_matrix import (
 from scripts.run_autoresearch_symbolic_round import AutoResearchRound
 from scripts.run_deepscientist_symbolic_round import DeepScientistRound
 from scripts.prepare_external_symbolic_task import prepare_task
+from scripts.symbolic_action_binding import extract_action_bindings
+from scripts.symbolic_strategy_contract import fallback_strategy
 from tests.test_verify_policy_ir_artifacts import write_valid_v2_bundle
 
 
@@ -65,6 +67,46 @@ def _prepare_v3_task(tmp_path: Path) -> Path:
         action_binding=True,
     )
     return Path(package["task_root"])
+
+
+def _write_v3_framework_outputs(current_job, workspace: Path, *, mismatch: bool) -> None:
+    manifest = json.loads(
+        (workspace / "public" / "manifest.json").read_text(encoding="utf-8")
+    )
+    formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+    strategy = fallback_strategy(formula_ids, current_job.round_index)
+    bindings = extract_action_bindings(strategy, formula_ids)
+    (workspace / "strategy.json").write_text(json.dumps(strategy), encoding="utf-8")
+    (workspace / "round_ledger.md").write_text("submitted\n", encoding="utf-8")
+    (workspace / "decision_trace.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.decision_trace.v2",
+                "arm": current_job.arm,
+                "round": current_job.round_index,
+                "decisions": [
+                    {
+                        "unit_id": formula_id,
+                        "incumbent_route_id": None,
+                        "candidate_route_ids": ["local-route"],
+                        "guard_checks": [],
+                        "selected_route_id": "local-route",
+                        "selected_action_id": (
+                            "sha256:" + "0" * 64
+                            if mismatch and index == 0
+                            else bindings[formula_id]
+                        ),
+                        "action": "select",
+                        "action_observation": "Selected from public data.",
+                        "evidence_ids": [],
+                        "exception": None,
+                    }
+                    for index, formula_id in enumerate(formula_ids)
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
 
 
 def _write_identity_package(task_root: Path) -> dict[str, object]:
@@ -490,6 +532,70 @@ def test_v2_missing_trace_does_not_block_scoring_or_create_synthetic_trace(
     assert (job_root / "frozen" / "round_ledger.md").is_file()
     assert not (job_root / "frozen" / "decision_trace.json").exists()
     assert not (job_root / "workspace" / "decision_trace.json").exists()
+
+
+def test_v3_action_mismatch_is_audited_without_blocking_endpoint_scoring(
+    tmp_path: Path,
+) -> None:
+    task_root = _prepare_v3_task(tmp_path)
+    job = next(
+        job
+        for job in planned_jobs("pilot")
+        if job.framework == "autoresearch"
+        and job.arm == "FREE_TEXT_BRIEF"
+        and job.round_index == 1
+    )
+
+    def fake_framework_runner(current_job, workspace):
+        _write_v3_framework_outputs(current_job, workspace, mismatch=True)
+        return {"status": "ok", "model_violations": [], "hidden_access_violations": []}
+
+    run_root = tmp_path / "runs-v3-mismatch"
+    result = execute_counted_job(job, task_root, run_root, fake_framework_runner)
+
+    job_root = run_root / job.job_id
+    assert result["status"] == COMPLETE
+    assert result["action_binding_status"] == "mismatch"
+    assert (job_root / "private_results" / "metrics.json").is_file()
+    audit = json.loads(
+        (job_root / "frozen" / "decision_trace_audit.json").read_text(encoding="utf-8")
+    )
+    assert audit["action_binding_status"] == "mismatch"
+
+
+def test_v3_binding_audit_uses_frozen_strategy_after_workspace_mutation(
+    tmp_path: Path, monkeypatch
+) -> None:
+    task_root = _prepare_v3_task(tmp_path)
+    job = next(
+        job
+        for job in planned_jobs("pilot")
+        if job.framework == "autoresearch"
+        and job.arm == "FREE_TEXT_BRIEF"
+        and job.round_index == 1
+    )
+    original_freeze = matrix_module._freeze_agent_outputs
+
+    def freeze_then_mutate(workspace: Path, frozen_root: Path):
+        copied = original_freeze(workspace, frozen_root)
+        strategy = json.loads((workspace / "strategy.json").read_text(encoding="utf-8"))
+        strategy["formula_strategies"][0]["family"] = "linear"
+        strategy["formula_strategies"][0]["max_terms"] = 1
+        (workspace / "strategy.json").write_text(json.dumps(strategy), encoding="utf-8")
+        return copied
+
+    monkeypatch.setattr(matrix_module, "_freeze_agent_outputs", freeze_then_mutate)
+
+    def fake_framework_runner(current_job, workspace):
+        _write_v3_framework_outputs(current_job, workspace, mismatch=False)
+        return {"status": "ok", "model_violations": [], "hidden_access_violations": []}
+
+    result = execute_counted_job(
+        job, task_root, tmp_path / "runs-v3-frozen", fake_framework_runner
+    )
+
+    assert result["status"] == COMPLETE
+    assert result["action_binding_status"] == "bound"
 
 
 def test_execute_cli_runs_complete_smoke_through_framework_adapters(

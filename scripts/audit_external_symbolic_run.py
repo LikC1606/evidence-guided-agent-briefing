@@ -17,6 +17,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.decision_protocol import audit_decision_trace
+from scripts.symbolic_action_binding import extract_action_bindings
 from scripts.symbolic_strategy_contract import validate_strategy
 
 
@@ -710,16 +711,26 @@ def _not_required_trace_report() -> dict[str, Any]:
         "exception_count": 0,
         "exception_rate": 0.0,
         "decision_records": [],
+        "action_binding_status": "not_required",
+        "action_binding_checked_count": 0,
+        "action_binding_match_count": 0,
+        "action_binding_rate": None,
+        "action_binding_violation_codes": [],
+        "action_binding_violations": [],
     }
 
 
 def _audit_decision_trace(
-    run_root: Path, workspace: Path, contract: dict[str, Any]
+    run_root: Path,
+    workspace: Path,
+    contract: dict[str, Any],
+    violations: list[str],
 ) -> dict[str, Any]:
     trace_contract = contract.get("decision_trace_contract")
     if not (
         isinstance(trace_contract, dict)
-        and trace_contract.get("contract_version") == "egab.decision_trace.v1"
+        and trace_contract.get("contract_version")
+        in {"egab.decision_trace.v1", "egab.decision_trace.v2"}
     ):
         return _not_required_trace_report()
     trace_path = run_root / "frozen" / "decision_trace.json"
@@ -735,13 +746,42 @@ def _audit_decision_trace(
         if policy_path.is_file():
             loaded = _load_json(policy_path)
             policy_ir = loaded if isinstance(loaded, dict) else None
-    return audit_decision_trace(
+    trace_version = str(trace_contract["contract_version"])
+    expected_bindings = None
+    if trace_version == "egab.decision_trace.v2":
+        manifest_relative = contract.get("public_manifest")
+        frozen_strategy_path = run_root / "frozen" / "strategy.json"
+        if isinstance(manifest_relative, str) and frozen_strategy_path.is_file():
+            try:
+                manifest_path = (workspace / manifest_relative).resolve()
+                manifest_path.relative_to(workspace.resolve())
+                manifest = _load_json(manifest_path)
+                formula_ids = [str(row["formula_id"]) for row in manifest["problems"]]
+                strategy = _load_json(frozen_strategy_path)
+                if isinstance(strategy, dict) and not validate_strategy(strategy, formula_ids):
+                    expected_bindings = extract_action_bindings(strategy, formula_ids)
+            except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+                expected_bindings = None
+    report = audit_decision_trace(
         trace,
         decision_unit_ids=list(contract.get("decision_unit_ids", [])),
         expected_arm=str(contract.get("arm", "")),
         expected_round=int(contract.get("round", 0)),
         policy_ir=policy_ir,
+        expected_trace_version=trace_version,
+        expected_action_bindings=expected_bindings,
     )
+    frozen_report_path = run_root / "frozen" / "decision_trace_audit.json"
+    if frozen_report_path.is_file():
+        try:
+            frozen_report = _load_json(frozen_report_path)
+        except json.JSONDecodeError:
+            frozen_report = None
+        if frozen_report != report:
+            violations.append("frozen decision trace audit differs from recomputed audit")
+    elif trace_version == "egab.decision_trace.v2":
+        violations.append("frozen decision trace audit missing")
+    return report
 
 
 def _render_markdown(report: dict[str, Any]) -> str:
@@ -768,6 +808,8 @@ def _render_markdown(report: dict[str, Any]) -> str:
             f"- Status: `{report['decision_trace']['decision_trace_status']}`",
             f"- Checked decisions: `{report['decision_trace']['checked_decision_count']}`",
             f"- Violation codes: `{report['decision_trace']['violation_codes']}`",
+            f"- Action binding: `{report['decision_trace']['action_binding_status']}`",
+            f"- Bound actions: `{report['decision_trace']['action_binding_match_count']}` / `{report['decision_trace']['action_binding_checked_count']}`",
         ]
     )
     lines.extend(["", "## Warnings", ""])
@@ -809,7 +851,7 @@ def audit_run(
     strategy = _audit_strategy(run_root, workspace, contract, violations, warnings)
     completion_status, metrics_summary = _audit_metrics(run_root, violations, warnings)
     try:
-        decision_trace = _audit_decision_trace(run_root, workspace, contract)
+        decision_trace = _audit_decision_trace(run_root, workspace, contract, violations)
     except Exception as error:
         violations.append(f"decision trace checker failure: {type(error).__name__}")
         decision_trace = {

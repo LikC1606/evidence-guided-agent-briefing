@@ -57,6 +57,22 @@ The frozen policy source uses only the AI Feynman, SINDy, and SRBench primary pu
 
 No counted development or evaluation job has run against the production catalog. These preparation and calibration records establish benchmark readiness only; they provide no evidence of an EGAB effect.
 
+## Production task package v2 preflight
+
+The production package was generated once from clean execution commit `a1b60262933ed39d428f2305f8dcaf9d1d2bdb13` at `D:\My work\egab_runs\external_symbolic_policy_20260711\task_package_v2\external_symbolic_task` with seed `20260711`.
+
+- Frozen artifact manifest: `241/241` declared files present with matching SHA-256 values; manifest SHA-256 `93a92d94c60fc7dc8a80b15342a4b435801ced8e7c04d9fd3ad82e9f101c7a80`.
+- Benchmark provenance SHA-256: `10924e3ea046e28f4d41a41008b07d99e1b532df39027ed15ac9f3d0ce5c8cef`.
+- Policy-source manifest SHA-256: `b2c905a1952ff4fcc5c3343bf55e222c9b18153ab396369f49d90f090a056b42`.
+- No-launch planned-jobs SHA-256: `92434f3f459930092f8760dd01576c205e52ac7829ef8745c8749a66360eb926`.
+- Public package audit: 128 public files checked, zero source-ID, source-URL, target-expression, dataset-name, or PMLB provenance markers; development/evaluation counts are exactly `12/30`.
+- Policy audit: status `ok`, `3/3` evidence IDs aligned, five route clusters, equal evidence fingerprints, and a `0.28%` free-text/verified human-readable token difference.
+- Arm-isolation audit: `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF` all pass their mount contracts.
+- Campaign-identity preflight: exactly eight planned development jobs across two frameworks, two arms, and two rounds; catalog, selection-audit, source-commit, and policy-source identities match the package.
+- Execution contract remains local Codex `gpt-5.4` with `medium` reasoning for development jobs; fallback models and cell-level retries remain forbidden.
+
+This was a no-launch preflight. No `campaign_state.json`, job workspace, `job_status.json`, framework session, or model call was created. The package and planned-job records are readiness artifacts, not scientific results.
+
 ## Canary evidence
 
 The compatible execution home passed direct `gpt-5.4` preflights. Canary analysis separated intermittent request stalls from a deterministic post-completion CLI hang.

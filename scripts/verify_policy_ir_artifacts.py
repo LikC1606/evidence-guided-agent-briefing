@@ -291,6 +291,18 @@ def evidence_pool_audit(task_root: Path, warnings: list[str]) -> tuple[dict[str,
     fingerprints_match = bool(free_fingerprint and verified_fingerprint and free_fingerprint == verified_fingerprint)
     if free_fingerprint and verified_fingerprint and not fingerprints_match:
         errors.append("FREE_TEXT_BRIEF and VERIFIED_POLICY_BRIEF evidence fingerprint mismatch")
+    free_tokens = free_text.get("token_count")
+    verified_tokens = verified.get("token_count")
+    token_difference_ratio: float | None = None
+    if free_tokens is not None or verified_tokens is not None:
+        if type(free_tokens) is not int or free_tokens <= 0:
+            errors.append("FREE_TEXT_BRIEF mount_manifest.json must include a positive integer token_count")
+        if type(verified_tokens) is not int or verified_tokens <= 0:
+            errors.append("VERIFIED_POLICY_BRIEF mount_manifest.json must include a positive integer token_count")
+        if type(free_tokens) is int and type(verified_tokens) is int and verified_tokens > 0:
+            token_difference_ratio = abs(free_tokens - verified_tokens) / verified_tokens
+            if token_difference_ratio > 0.05:
+                errors.append("FREE_TEXT_BRIEF and VERIFIED_POLICY_BRIEF token counts differ by more than 5%")
     return {
         "present": True,
         "free_text_arm": "FREE_TEXT_BRIEF",
@@ -298,6 +310,9 @@ def evidence_pool_audit(task_root: Path, warnings: list[str]) -> tuple[dict[str,
         "free_text_fingerprint": free_fingerprint,
         "verified_policy_fingerprint": verified_fingerprint,
         "fingerprints_match": fingerprints_match,
+        "free_text_token_count": free_tokens,
+        "verified_policy_token_count": verified_tokens,
+        "token_difference_ratio": token_difference_ratio,
         "errors": errors,
     }, errors
 

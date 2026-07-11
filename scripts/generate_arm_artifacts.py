@@ -7,6 +7,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -107,6 +108,20 @@ def evidence_fingerprint(cards: list[dict[str, Any]]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def approximate_token_count(text: str) -> int:
+    return len(re.findall(r"\w+|[^\w\s]", text, flags=re.UNICODE))
+
+
+def assert_matched_arm_tokens(
+    free_text: str, verified_text: str, tolerance: float = 0.05
+) -> tuple[int, int]:
+    free_count = approximate_token_count(free_text)
+    verified_count = approximate_token_count(verified_text)
+    if verified_count == 0 or abs(free_count - verified_count) / verified_count > tolerance:
+        raise ValueError("FREE_TEXT_BRIEF and VERIFIED_POLICY_BRIEF token counts differ by more than 5%")
+    return free_count, verified_count
+
+
 def parse_diagnostic_arms(value: str) -> list[str]:
     requested = {item.strip().upper() for item in value.split(",") if item.strip()}
     unknown = sorted(requested - set(DIAGNOSTIC_ARMS))
@@ -123,26 +138,26 @@ def reviewed_memo_excerpt(task_root: Path) -> str:
 
 
 def render_free_text_brief(task_root: Path, cards: list[dict[str, Any]]) -> str:
-    return "\n".join(
-        [
-            "# Free-Text Evidence Brief",
-            "",
-            "This arm receives prose evidence content only. It must not mount any verifier-gated route policy artifact.",
-            "",
-            "## Evidence Summary",
-            "",
-            *evidence_lines_from_cards(cards),
-            "",
-            "## Reviewed Memo Content",
-            "",
-            reviewed_memo_excerpt(task_root),
-            "",
-            "## Use Boundary",
-            "",
-            "- Treat this as background context, not as a machine-checked policy.",
-            "- Do not infer that endpoint superiority has already been shown.",
-        ]
-    )
+    path = task_root / "agent_brief.md"
+    if not path.is_file():
+        raise FileNotFoundError(f"required prose-matching source is missing: {path}")
+    lines = ["# Free-Text Evidence Brief", ""]
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped == "# Agent Brief":
+            continue
+        if "policy_ir.json" in stripped:
+            lines.extend(["This prose arm has no machine-readable route policy artifact mounted.", ""])
+            continue
+        if stripped.startswith("#"):
+            lines.extend([stripped.lstrip("#").strip() + ":", ""])
+            continue
+        match = re.match(r"^-\s+(.+)$", stripped)
+        if match:
+            lines.extend([match.group(1).strip() + ";", ""])
+            continue
+        lines.extend([stripped, ""])
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def render_search_only_brief(cards: list[dict[str, Any]]) -> str:
@@ -202,6 +217,10 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
     cards = evidence_cards(task_root)
     fingerprint = evidence_fingerprint(cards)
     evidence_content_rule = "Same retained evidence content as verified arm, with route-policy structure removed."
+    free_text = render_free_text_brief(task_root, cards)
+    verified_text = (task_root / "agent_brief.md").read_text(encoding="utf-8")
+    free_token_count, verified_token_count = assert_matched_arm_tokens(free_text, verified_text)
+    policy_token_count = approximate_token_count((task_root / "policy_ir.json").read_text(encoding="utf-8"))
 
     no_brief_dir = output_dir / "NO_BRIEF"
     no_brief_hash = artifact_bundle_hash(no_brief_dir, [])
@@ -223,7 +242,7 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
     )
 
     free_text_dir = output_dir / "FREE_TEXT_BRIEF"
-    write_text(free_text_dir / "free_text_brief.md", render_free_text_brief(task_root, cards))
+    write_text(free_text_dir / "free_text_brief.md", free_text)
     free_text_mount_files = ["free_text_brief.md"]
     free_text_hash = artifact_bundle_hash(free_text_dir, free_text_mount_files)
     write_json(
@@ -236,6 +255,8 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
             "verified_policy_mounted": False,
             "evidence_content_rule": evidence_content_rule,
             "evidence_fingerprint": fingerprint,
+            "token_count": free_token_count,
+            "token_count_basis": "primary_human_readable_brief",
         },
     )
 
@@ -259,6 +280,10 @@ def generate_arm_artifacts(task_root: Path, output_dir: Path, overwrite: bool, d
             "verification_required": "policy_ir.json and agent_brief.md must pass EGAB verification before downstream execution.",
             "evidence_content_rule": evidence_content_rule,
             "evidence_fingerprint": fingerprint,
+            "token_count": verified_token_count,
+            "token_count_basis": "primary_human_readable_brief",
+            "policy_token_count": policy_token_count,
+            "mounted_token_count": verified_token_count + policy_token_count,
         },
     )
     hash_rows = [

@@ -242,6 +242,35 @@ def test_verify_policy_ir_artifacts_rejects_mismatched_arm_evidence_fingerprints
         assert any("evidence fingerprint" in error.lower() for error in result["errors"])
 
 
+def test_verify_policy_ir_artifacts_rejects_mismatched_arm_token_counts() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+        write_valid_bundle(root)
+        generated = subprocess.run(
+            [sys.executable, str(CLI), "arm-artifacts", str(root), "--overwrite"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert generated.returncode == 0, generated.stderr
+        manifest_path = root / "arm_artifacts" / "FREE_TEXT_BRIEF" / "mount_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["token_count"] = 1
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+        completed = subprocess.run(
+            ["python3", str(SCRIPT), str(root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
+        assert completed.returncode == 1
+        result = json.loads(completed.stdout)
+        assert result["evidence_pool_status"] == "failed"
+        assert any("token counts differ" in error.lower() for error in result["errors"])
+
+
 def test_verify_policy_ir_artifacts_rejects_malformed_free_text_mount_manifest() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         root = Path(tmpdir)

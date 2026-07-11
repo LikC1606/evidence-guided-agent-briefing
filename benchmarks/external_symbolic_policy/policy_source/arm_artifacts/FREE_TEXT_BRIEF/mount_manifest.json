@@ -1,0 +1,13 @@
+{
+  "arm": "FREE_TEXT_BRIEF",
+  "artifact_bundle_hash": "sha256:7b24d77b2309f75570ceb0ec5d2c57bdb5a95ecc919bf14a6ef4df3e545e7b7b",
+  "evidence_content_rule": "Same retained evidence content as verified arm, with route-policy structure removed.",
+  "evidence_fingerprint": "d0c935569141d540b5653453f2580d23cc4ef0df51fad854fde4ec50d51bb98d",
+  "mount_files": [
+    "free_text_brief.md"
+  ],
+  "policy_ir_mounted": false,
+  "token_count": 1780,
+  "token_count_basis": "primary_human_readable_brief",
+  "verified_policy_mounted": false
+}

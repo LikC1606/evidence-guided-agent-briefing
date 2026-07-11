@@ -53,6 +53,10 @@ def test_arm_artifact_generator_writes_three_isolated_arms(tmp_path: Path) -> No
     assert no_brief["artifact_bundle_hash"] == "NO_ARTIFACTS"
     assert verified_manifest["evidence_fingerprint"] == free_manifest["evidence_fingerprint"]
     assert verified_manifest["evidence_content_rule"] == free_manifest["evidence_content_rule"]
+    assert free_manifest["token_count"] > 0
+    assert verified_manifest["token_count"] > 0
+    assert abs(free_manifest["token_count"] - verified_manifest["token_count"]) / verified_manifest["token_count"] <= 0.05
+    assert verified_manifest["policy_token_count"] > 0
     assert "agent_brief.md" in verified_manifest["mount_files"]
     assert "policy_ir.json" in verified_manifest["mount_files"]
     assert payload["artifact_hashes_csv"] == str((arm_root / "artifact_hashes.csv").resolve())

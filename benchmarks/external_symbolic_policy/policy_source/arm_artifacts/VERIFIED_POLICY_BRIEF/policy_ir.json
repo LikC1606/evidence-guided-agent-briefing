@@ -1,0 +1,198 @@
+{
+  "abstention": {
+    "no_strong_route_available": false,
+    "reason": ""
+  },
+  "avoid_list": [
+    "Do not change evaluator, data, seeds, metric parser, or budget unless explicitly allowed.",
+    "Do not treat reviewed memo evidence as endpoint proof.",
+    "Do not follow routes whose assumptions conflict with task_context.json."
+  ],
+  "claim_boundaries": [
+    "E_AIF_2019, E_SINDY_2016, and E_SRBENCH_2021 support route design principles, not endpoint superiority for EGAB.",
+    "No source establishes that the verified policy arm will outperform evidence-matched prose on this benchmark; only the predeclared comparable experiment can establish an endpoint effect.",
+    "Do not infer selected formula identities, true expressions, private calibration outcomes, or hidden labels from this evidence package."
+  ],
+  "contract_version": "egab.policy_ir.v1",
+  "evidence_cards": [
+    {
+      "evidence_id": "E_AIF_2019",
+      "evidence_type": "reviewed_route_evidence",
+      "source": "reviewed_memo",
+      "summary": "E_AIF_2019 supports looking for symmetry, separability, compositionality, and related simplifying structure before broad symbolic search."
+    },
+    {
+      "evidence_id": "E_SINDY_2016",
+      "evidence_type": "reviewed_route_evidence",
+      "source": "reviewed_memo",
+      "summary": "E_SINDY_2016 supports sparse selection from a bounded candidate library for parsimonious low-order dynamics."
+    },
+    {
+      "evidence_id": "E_SRBENCH_2021",
+      "evidence_type": "reviewed_route_evidence",
+      "source": "reviewed_memo",
+      "summary": "E_SRBENCH_2021 supports evaluating symbolic methods across diverse problem regimes with both error and complexity in view rather than assuming one method dominates."
+    },
+    {
+      "evidence_id": "E_AIF_2019",
+      "evidence_type": "reviewed_route_evidence",
+      "source": "reviewed_memo",
+      "summary": "E_AIF_2019 and E_SINDY_2016 support the general principle of matching a structured candidate library to observable function structure; the mapping to the frozen executor families is an engineering operationalization for this task."
+    },
+    {
+      "evidence_id": "E_SINDY_2016",
+      "evidence_type": "reviewed_route_evidence",
+      "source": "reviewed_memo",
+      "summary": "E_AIF_2019 and E_SINDY_2016 support the general principle of matching a structured candidate library to observable function structure; the mapping to the frozen executor families is an engineering operationalization for this task."
+    }
+  ],
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md",
+    "policy_ir": "policy_ir.json"
+  },
+  "known_failure_modes": [
+    "E_AIF_2019: A broad search can waste budget when exploitable structure has not been diagnosed; prefer a narrow structural hypothesis first.",
+    "E_SINDY_2016: An overbroad or poorly matched candidate library can obscure a sparse governing model; keep selected terms small and interpretable.",
+    "E_SRBENCH_2021: Performance differs across problem regimes, so a family that succeeds on some formulas should not be copied to all formulas.",
+    "A low training error with weak public validation indicates extrapolation or structural mismatch; pivot the affected formula rather than increasing every formula's search scope.",
+    "Invalid or non-finite expressions indicate a domain-sensitive feature mismatch; move to a safer family or remove the risky transform on the next round.",
+    "The papers motivate structural diagnostics and sparse libraries but do not prove that any frozen executor family will solve a particular anonymous formula.",
+    "Public validation can still favor a spurious approximation under domain shift; preserve narrow alternatives and use round-to-round feedback conservatively."
+  ],
+  "pivot_rules": [
+    "Start with the first reviewed route only if its assumptions match the task context and resource limits.",
+    "If the preferred route is invalid, crashes, or loses under equal-budget validation, pivot to the next reviewed route candidate.",
+    "If no reviewed route candidate is available, repair the memo or run explicitly exploratory execution."
+  ],
+  "review_actions": {
+    "review_surface": "reviewed_memo_v2",
+    "reviewed_memo": "reviewed_memo_v2.md",
+    "task_context": "task_context.json"
+  },
+  "route_clusters": [
+    {
+      "evidence_count": 3,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 1",
+      "rank": 1,
+      "route": "E_AIF_2019, E_SINDY_2016, and E_SRBENCH_2021: First diagnose each formula from public data, then assign the narrowest plausible polynomial, product, ratio, rational, trigonometric, separable, exp_log, or ode_polynomial family; use public validation rather than training fit to choose among plausible structures.",
+      "score": 100.0,
+      "supporting_evidence_ids": [
+        "E_AIF_2019",
+        "E_SINDY_2016",
+        "E_SRBENCH_2021"
+      ]
+    },
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 2",
+      "rank": 2,
+      "route": "E_SINDY_2016: For low-order additive or dynamical patterns, start with polynomial or ode_polynomial, identity transforms, fitted constants, and a small term budget; use product only when interactions are visibly necessary.",
+      "score": 90.0,
+      "supporting_evidence_ids": [
+        "E_SINDY_2016"
+      ]
+    },
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 3",
+      "rank": 3,
+      "route": "E_AIF_2019: For multiplicative or quotient structure, compare product and ratio before broader rational search; use rational only when shifted-denominator behavior is supported by public validation.",
+      "score": 80.0,
+      "supporting_evidence_ids": [
+        "E_AIF_2019"
+      ]
+    },
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 4",
+      "rank": 4,
+      "route": "E_AIF_2019: For periodic, composed, or factorized residual structure, compare trigonometric, separable, and exp_log routes, preferring the narrowest family whose public validation error improves.",
+      "score": 70.0,
+      "supporting_evidence_ids": [
+        "E_AIF_2019"
+      ]
+    },
+    {
+      "evidence_count": 1,
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 5",
+      "rank": 5,
+      "route": "E_SRBENCH_2021: After round-one public validation feedback, retain improving assignments, pivot non-improving formulas to the next structurally distinct family, and avoid making a universal-family assumption across diverse formulas.",
+      "score": 60.0,
+      "supporting_evidence_ids": [
+        "E_SRBENCH_2021"
+      ]
+    }
+  ],
+  "route_taxonomy": {
+    "lm_domain_pack_used": false,
+    "mode": "dynamic_task_derived",
+    "route_families": {
+      "reviewed_memo_route": "Reviewed memo route"
+    },
+    "task_anchor_terms": [
+      "public",
+      "validation",
+      "e_aif_2019",
+      "evidence",
+      "that",
+      "e_sindy_2016",
+      "e_srbench_2021",
+      "family",
+      "formula",
+      "only",
+      "symbolic",
+      "feedback",
+      "frozen",
+      "private",
+      "structure",
+      "complexity",
+      "expressions",
+      "formulas",
+      "low-order",
+      "polynomial",
+      "search",
+      "when",
+      "across",
+      "anonymous",
+      "best-so-far",
+      "bounded",
+      "candidate",
+      "choose",
+      "compact",
+      "compare",
+      "error",
+      "executor"
+    ]
+  },
+  "source": "reviewed_memo",
+  "task": "Choose bounded symbolic feature families and structures that recover compact expressions from public train and validation data and generalize to shifted unlabeled inputs.",
+  "task_context": {
+    "allowed_edits": [
+      "strategy.json"
+    ],
+    "benchmark": "anonymous external symbolic discovery",
+    "contract_version": "egab.symbolic_task_context.v1",
+    "forbidden_edits": [
+      "public data",
+      "private data",
+      "executor",
+      "scorer",
+      "arm artifacts",
+      "run budget"
+    ],
+    "metric": "best-so-far hidden solved-count AUC under frozen public-validation feedback",
+    "resource_limits": {
+      "maximum_expression_complexity": 120,
+      "maximum_rounds": 4,
+      "maximum_selected_terms": 8
+    },
+    "success_rule": "A problem is solved only when private NMSE is at most 1e-6 and expression complexity is at most 120.",
+    "task_objective": "Choose bounded symbolic feature families and structures that recover compact expressions from public train and validation data and generalize to shifted unlabeled inputs.",
+    "task_regime": "non-LM symbolic regression and low-order dynamical-system discovery"
+  }
+}

@@ -122,11 +122,27 @@ def _frame(prefix: str, variables: list[str], inputs: np.ndarray, labels: np.nda
 
 def _family_preference(candidate: dict[str, Any]) -> dict[str, int]:
     source_family = candidate["source"]["family"]
-    ordered = (
-        ["ode_polynomial", "rational", "trigonometric", "separable", "polynomial", "product", "ratio", "exp_log", "linear"]
-        if source_family == "strogatz"
-        else ["separable", "product", "ratio", "rational", "exp_log", "trigonometric", "polynomial", "linear", "ode_polynomial"]
-    )
+    operators = set(candidate.get("source_tags", {}).get("operators", []))
+    if source_family == "strogatz":
+        if operators & {"sin", "cos"}:
+            ordered = ["separable", "trigonometric", "ode_polynomial", "rational", "ratio"]
+        elif "divide" in operators:
+            ordered = ["rational", "ratio", "separable", "ode_polynomial", "polynomial"]
+        else:
+            ordered = ["ode_polynomial", "polynomial", "product", "separable", "ratio"]
+        ordered.extend(["exp_log", "trigonometric", "linear"])
+    elif operators & {"sin", "cos"}:
+        ordered = ["trigonometric", "separable", "exp_log", "ratio", "rational", "product", "polynomial"]
+    elif operators & {"exp", "log", "sqrt"}:
+        ordered = ["exp_log", "separable", "rational", "ratio", "product", "polynomial", "trigonometric"]
+    elif "divide" in operators:
+        ordered = ["ratio", "rational", "separable", "product", "polynomial", "exp_log", "trigonometric"]
+    elif operators & {"multiply", "power"}:
+        ordered = ["product", "polynomial", "separable", "ratio", "rational", "exp_log", "trigonometric"]
+    else:
+        ordered = ["linear", "polynomial", "product", "separable", "ratio", "rational", "exp_log", "trigonometric"]
+    ordered = list(dict.fromkeys(ordered))
+    ordered.extend(family for family in FAMILY_ORDER if family not in ordered)
     return {family: index for index, family in enumerate(ordered)}
 
 
@@ -204,8 +220,8 @@ def _calibrate_candidate(candidate: dict[str, Any], config: dict[str, Any], seed
     oracle = min(
         solved,
         key=lambda result: (
-            result["complexity"],
             preference.get(str(result["family"]), len(preference)),
+            result["complexity"],
             result["hidden_nmse"],
             result["family"],
         ),

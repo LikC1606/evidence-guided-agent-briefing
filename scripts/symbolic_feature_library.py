@@ -62,6 +62,8 @@ def unary_inner_specs(variables: list[str], pairs: list[tuple[str, str]] | None 
 def _unary_terms(variable: str) -> list[str]:
     return [
         variable,
+        f"({variable})**2",
+        f"({variable})**3",
         f"sqrt(abs({variable}))",
         f"log(1+abs({variable}))",
         f"sin({variable})",
@@ -84,8 +86,13 @@ def _bounded(base: list[str], candidates: list[str]) -> list[str]:
 
 
 def _rational_specs(variables: list[str], pairs: list[tuple[str, str]]) -> list[str]:
-    numerators = ["1", *(f"({variable})" for variable in variables)]
-    numerators.extend(f"({left})*({right})" for left, right in pairs)
+    simple_numerators = ["1", *(f"({variable})" for variable in variables)]
+    simple_numerators.extend(f"({left})*({right})" for left, right in pairs)
+    nonlinear_numerators = [
+        numerator
+        for numerator in monomial_specs(variables, max_total_degree=3)
+        if numerator not in simple_numerators and numerator not in variables
+    ]
     specs: list[str] = []
     for power in [1, 2]:
         for scale in SCALE_GRID:
@@ -93,7 +100,11 @@ def _rational_specs(variables: list[str], pairs: list[tuple[str, str]]) -> list[
                 for denominator in variables:
                     denominator_term = _factor(denominator, power)
                     denominator_text = f"1{sign}({scale})*{denominator_term}"
-                    specs.extend(f"({numerator})/({denominator_text})" for numerator in numerators)
+                    specs.extend(f"({numerator})/({denominator_text})" for numerator in simple_numerators)
+                    if sign == "+" and scale in {0.5, 1.0}:
+                        specs.extend(
+                            f"({numerator})/({denominator_text})" for numerator in nonlinear_numerators
+                        )
     return specs
 
 

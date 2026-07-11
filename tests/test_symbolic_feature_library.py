@@ -45,6 +45,8 @@ def test_rational_uses_frozen_scale_grid_and_bounded_denominators() -> None:
 
     assert SCALE_GRID == (0.25, 0.5, 1.0, 2.0)
     assert "((x0)*(x1))/(1+(0.5)*(x0)**2)" in specs
+    assert "((x0)**3)/(1+(0.5)*(x0)**2)" in specs
+    assert "((x0)*(x1)**2)/(1+(1.0)*(x0))" in specs
     assert "((x0))/(1-(1.0)*(x1))" in specs
 
 
@@ -54,6 +56,8 @@ def test_separable_contains_standard_strogatz_trigonometric_forms() -> None:
     assert "(cos(x0))*(cos(x1))/(sin(x1))" in specs
     assert "(sin(x0))*(cos(x1))**2" in specs
     assert "(sin(x0))*(sin(x1))**2" in specs
+    assert "(x0)**2" in specs
+    assert "sin(x1)" in specs
 
 
 def test_requested_unary_transforms_remain_available_for_other_families() -> None:

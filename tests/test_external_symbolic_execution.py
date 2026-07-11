@@ -24,7 +24,14 @@ def build_pilot(tmp_path: Path) -> tuple[Path, Path, list[str]]:
     return public, private, formula_ids
 
 
-def write_single_problem_public(public: Path, variables: list[str], inputs: np.ndarray, labels: np.ndarray) -> None:
+def write_single_problem_public(
+    public: Path,
+    variables: list[str],
+    inputs: np.ndarray,
+    labels: np.ndarray,
+    validation_inputs: np.ndarray | None = None,
+    validation_labels: np.ndarray | None = None,
+) -> None:
     problem = public / "problems" / "p000"
     problem.mkdir(parents=True)
     (public / "manifest.json").write_text(
@@ -39,11 +46,13 @@ def write_single_problem_public(public: Path, variables: list[str], inputs: np.n
         encoding="utf-8",
     )
     for split in ["train", "validation"]:
+        split_inputs = validation_inputs if split == "validation" and validation_inputs is not None else inputs
+        split_labels = validation_labels if split == "validation" and validation_labels is not None else labels
         with (problem / f"{split}.csv").open("w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=["row_id", *variables, "y"], lineterminator="\n")
             writer.writeheader()
-            for index, row in enumerate(inputs):
-                payload = {"row_id": f"p000-{split}-{index:03d}", "y": labels[index]}
+            for index, row in enumerate(split_inputs):
+                payload = {"row_id": f"p000-{split}-{index:03d}", "y": split_labels[index]}
                 payload.update({name: row[column] for column, name in enumerate(variables)})
                 writer.writerow(payload)
 
@@ -157,6 +166,48 @@ def test_executor_uses_structure_to_open_interaction_basis(tmp_path: Path) -> No
 
     assert additive_feedback["per_problem"][0]["public_validation_nmse"] > 0.1
     assert multiplicative_feedback["per_problem"][0]["public_validation_nmse"] < 1e-12
+
+
+def test_executor_recovers_sparse_polynomial_on_shifted_domain(tmp_path: Path) -> None:
+    train_rng = np.random.default_rng(10819290132731433815)
+    validation_rng = np.random.default_rng(27780329720797947)
+    inputs = np.column_stack(
+        [
+            train_rng.uniform(0.6010149088004969, 2.404003727200121, 96),
+            train_rng.uniform(0.5134664176882765, 2.0532623255158176, 96),
+        ]
+    )
+    validation_inputs = np.column_stack(
+        [
+            validation_rng.uniform(0.3005167724005595, 2.704501863600058, 96),
+            validation_rng.uniform(0.2568337663836864, 2.3098949768204076, 96),
+        ]
+    )
+    labels = inputs[:, 0] * (-inputs[:, 0] - 2.0 * inputs[:, 1] + 3.0)
+    validation_labels = validation_inputs[:, 0] * (
+        -validation_inputs[:, 0] - 2.0 * validation_inputs[:, 1] + 3.0
+    )
+    public = tmp_path / "public"
+    write_single_problem_public(
+        public,
+        ["x0", "x1"],
+        inputs,
+        labels,
+        validation_inputs,
+        validation_labels,
+    )
+    strategy = fallback_strategy(["p000"], round_index=1)
+    strategy["formula_strategies"][0].update(
+        {
+            "family": "polynomial",
+            "structure": "additive",
+            "max_terms": 8,
+        }
+    )
+
+    feedback = build_public_feedback(public, strategy, execute_strategy(public, strategy))
+
+    assert feedback["per_problem"][0]["public_validation_nmse"] < 1e-12
 
 
 def test_executor_respects_disabled_constant_fitting(tmp_path: Path) -> None:

@@ -127,6 +127,19 @@ def test_calibration_labels_oracle_and_wrong_family(tmp_path: Path) -> None:
     assert row["plausible_wrong_family"]["solved"] is False
 
 
+def test_strogatz_polynomial_prefers_dynamics_oracle_over_broader_family(tmp_path: Path) -> None:
+    source_audit = {
+        "contract_version": "egab.external_symbolic_source_audit.v1",
+        "source_commit": SOURCE_COMMIT,
+        "candidates": [source_candidate(1, family="strogatz", expression="x0**2 + x0*x1 + x1")],
+        "excluded": [],
+    }
+
+    report = calibrate_candidates(source_audit, tmp_path / "work", seed=20260711)
+
+    assert report["candidates"][0]["oracle"]["family"] == "ode_polynomial"
+
+
 def test_selection_is_deterministic_and_exactly_12_30() -> None:
     calibration = {
         "contract_version": "egab.external_symbolic_calibration.v1",

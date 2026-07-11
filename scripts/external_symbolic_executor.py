@@ -196,6 +196,35 @@ def _render_expression(coefficients: np.ndarray, features: list[Feature]) -> str
     return " + ".join(terms) if terms else "0"
 
 
+def _sparse_projection_fit(
+    train: PublicFrame,
+    validation: PublicFrame,
+    features: list[Feature],
+    max_terms: int,
+) -> tuple[str, float]:
+    train_matrix = np.column_stack([feature.train_values for feature in features])
+    scales = np.linalg.norm(train_matrix, axis=0)
+    safe_scales = np.where(scales > 1e-14, scales, 1.0)
+    normalized_matrix = train_matrix / safe_scales
+    normalized_coefficients, *_ = np.linalg.lstsq(normalized_matrix, train.labels, rcond=None)
+    ranked = sorted(
+        range(len(features)),
+        key=lambda index: (-abs(float(normalized_coefficients[index])), features[index].expression),
+    )
+    best_expression = "0"
+    best_nmse = float("inf")
+    for term_count in range(1, max_terms + 1):
+        selected = [features[index] for index in ranked[:term_count]]
+        selected_train = np.column_stack([feature.train_values for feature in selected])
+        selected_validation = np.column_stack([feature.validation_values for feature in selected])
+        coefficients, *_ = np.linalg.lstsq(selected_train, train.labels, rcond=None)
+        score = normalized_mse(validation.labels, selected_validation @ coefficients)
+        if score < best_nmse:
+            best_nmse = score
+            best_expression = _render_expression(coefficients, selected)
+    return best_expression, best_nmse
+
+
 def _fit_family(
     train: PublicFrame,
     validation: PublicFrame,
@@ -211,6 +240,10 @@ def _fit_family(
     best_expression = "0"
     best_nmse = float("inf")
     max_terms = min(int(row["max_terms"]), len(features))
+    if row["fit_constants"]:
+        best_expression, best_nmse = _sparse_projection_fit(train, validation, features, max_terms)
+        if best_nmse <= 1e-14:
+            return best_expression, best_nmse
     for _ in range(max_terms):
         options: list[tuple[float, str, Feature, np.ndarray]] = []
         for feature in remaining:

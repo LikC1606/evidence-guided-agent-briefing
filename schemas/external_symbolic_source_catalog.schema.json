@@ -109,6 +109,8 @@
             "seed": {"type": "integer"},
             "target_noise": {"type": "number", "minimum": 0},
             "domain_source": {"type": "string", "minLength": 1},
+            "train_domain_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "validation_domain_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
             "row_counts": {
               "type": "object",
               "additionalProperties": false,

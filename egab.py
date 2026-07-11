@@ -62,6 +62,8 @@ COMMANDS = {
     "retrieval-quality": "scripts/evaluate_retrieval_quality_gate.py",
     "pipeline-gate": "scripts/run_pipeline_gate.py",
     "batch-gate": "scripts/run_batch_pipeline_gate.py",
+    "symbolic-catalog-audit": "scripts/external_symbolic_sources.py",
+    "symbolic-catalog-calibrate": "scripts/calibrate_external_symbolic_catalog.py",
     "symbolic-prepare": "scripts/prepare_external_symbolic_task.py",
     "symbolic-run": "scripts/run_external_symbolic_matrix.py",
     "symbolic-audit": "scripts/audit_external_symbolic_run.py",

@@ -120,6 +120,8 @@ def test_cli_lists_commands() -> None:
 
 def test_cli_registers_external_symbolic_commands() -> None:
     expected = {
+        "symbolic-catalog-audit": "scripts/external_symbolic_sources.py",
+        "symbolic-catalog-calibrate": "scripts/calibrate_external_symbolic_catalog.py",
         "symbolic-prepare": "scripts/prepare_external_symbolic_task.py",
         "symbolic-run": "scripts/run_external_symbolic_matrix.py",
         "symbolic-audit": "scripts/audit_external_symbolic_run.py",
@@ -135,6 +137,8 @@ def test_cli_registers_external_symbolic_commands() -> None:
 
 def test_external_symbolic_command_help_entrypoints_execute() -> None:
     for command in [
+        "symbolic-catalog-audit",
+        "symbolic-catalog-calibrate",
         "symbolic-prepare",
         "symbolic-run",
         "symbolic-audit",

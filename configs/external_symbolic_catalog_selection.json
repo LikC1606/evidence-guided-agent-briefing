@@ -1,0 +1,40 @@
+{
+  "balance": {
+    "maximum_split_percentage_point_gap": 15.0
+  },
+  "calibration": {
+    "family_discriminative_rate_min": 0.6,
+    "linear_fallback_solved_rate_max": 0.3,
+    "linear_fallback_solved_rate_min": 0.1,
+    "minimum_oracle_families": 4,
+    "minimum_problems_per_oracle_family": 5,
+    "single_fixed_family_solved_rate_max": 0.7,
+    "solve_nmse_max": 1e-06
+  },
+  "contract_version": "egab.external_symbolic_selection.v1",
+  "limits": {
+    "max_ast_complexity": 120,
+    "max_features": 256,
+    "max_terms": 8,
+    "max_variables": 4
+  },
+  "runtime_seconds": {
+    "all_42_max": 30.0,
+    "problem_max": 2.0,
+    "problem_median_max": 0.5
+  },
+  "sampling": {
+    "hidden_rows": 192,
+    "target_noise": 0.0,
+    "train_rows": 96,
+    "validation_rows": 96
+  },
+  "seed": 20260711,
+  "source_commit": "7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68",
+  "target_counts": {
+    "development": 12,
+    "evaluation": 30,
+    "feynman": 28,
+    "strogatz": 14
+  }
+}

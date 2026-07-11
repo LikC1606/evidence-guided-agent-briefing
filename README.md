@@ -65,6 +65,12 @@ egab decision-audit --trace decision_trace.json --run-contract run_contract.json
 
 Trace compliance is deterministic audit evidence. Missing or noncompliant traces do not rewrite a strategy, trigger a retry, or suppress valid endpoint scoring. Compliance is a mechanism metric and cannot substitute for endpoint improvement.
 
+### Action Binding v3
+
+Opt-in v3 task packages use `egab.decision_trace.v2` and keep two identities separate. A policy route ID records the evidence-backed route declared by the agent. A submitted action ID is a canonical SHA-256 fingerprint of the concrete task action extracted by a task adapter. The runner recomputes action IDs from frozen output and audits them independently from endpoint scoring.
+
+Action binding proves trace-to-submission consistency. It does not prove that a submitted action is scientifically consistent with the prose meaning of a policy route. Legacy v1/v2 packages remain on their existing trace path, and v3 never repairs a trace, retries a cell, or suppresses metrics for a separately valid submission.
+
 ## External Symbolic Policy Experiment
 
 The frozen external-symbolic experiment tests whether a verified route policy improves four-round symbolic discovery. The primary contrast is `VERIFIED_POLICY_BRIEF` versus evidence-matched `FREE_TEXT_BRIEF`; `VERIFIED_POLICY_BRIEF` versus `NO_BRIEF` is a supporting total-effect comparison. Policy artifacts and task hashes are frozen before any downstream endpoint run.
@@ -90,6 +96,7 @@ The registered workflow provides smoke, pilot, and paper matrix contracts, but r
 - valid-run curation before endpoint aggregation;
 - separation between process evidence and endpoint evidence.
 - decision-trace validity and policy compliance without automatic repair.
+- action-binding consistency between traces and frozen submissions.
 
 ## Current Evidence Boundary
 

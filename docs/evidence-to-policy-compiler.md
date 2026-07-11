@@ -99,6 +99,10 @@ Every counted v2 arm writes `egab.decision_trace.v1` for the same task-declared 
 
 Trace compliance is audit-only. Invalid or noncompliant traces remain mechanism failures, while a separately valid task submission retains its endpoint metrics. The system does not repair prompts, synthesize missing traces, retry cells, or use compliance as endpoint evidence.
 
+Opt-in action-bound packages use `egab.decision_trace.v2`. Each decision retains its policy route ID and adds `selected_action_id`, a canonical SHA-256 identity for the concrete action submitted for that unit. A public task helper computes the same identity for the agent, while the outer runner independently recomputes it from the frozen submission through a task adapter. The domain-neutral checker receives only `unit_id -> action_id`; it does not import task semantics.
+
+Policy route adoption and action binding are separate mechanism measurements. Binding establishes consistency between the trace and final output, not scientific agreement between an action and the prose meaning of a policy route. Missing, invalid, or mismatched bindings remain audit failures and cannot rewrite endpoint status or metrics.
+
 ### `agent_brief.md`
 
 `agent_brief.md` is the downstream-agent surface. It translates `policy_ir.json` into compact execution guidance:
@@ -146,6 +150,7 @@ The compiler should preserve these invariants:
 - `VERIFIED_POLICY_BRIEF` must mount both `agent_brief.md` and `policy_ir.json`.
 - Any abstention must be explicit when no strong route is available.
 - All counted v2 arms must receive the same decision-trace output contract.
+- Every arm in an action-bound comparison must receive the same adapter, binding version, source artifact, and decision-trace schema identities.
 - A compliance gain cannot pass promotion when endpoint performance is worse.
 
 ## Threat Model

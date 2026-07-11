@@ -273,3 +273,13 @@ The durable decision is `no_go / stop_evaluation_campaign`. The 30-problem evalu
 - `decision.json`: `fc20df615f684e2f38a81e4a42dbab81284906292b14c6f5cce8263ec23cf372`.
 
 The next valid research step is a new idea-stage design, not another run. It must bind each declared route directly to the submitted strategy family and parameters, make public diagnostics checkable rather than narrative, and repair the independent DeepScientist Windows atomic-write failure in an uncounted infrastructure test before any future counted campaign.
+
+## Post-campaign action-binding v3 development boundary
+
+The v3 engineering response is opt-in and leaves the immutable v1/v2 packages and `pilot_v2_c1` campaign unchanged. It separates the evidence-backed policy route ID from a canonical submitted action ID, uses a public task helper for agent-authored traces, and independently recomputes the expected ID from frozen `strategy.json`. The generic checker receives only action IDs; symbolic field interpretation remains in the task adapter.
+
+Action binding is audit-only. A mismatch does not rewrite the strategy, synthesize a trace, trigger a retry, or suppress endpoint scoring for a separately valid submission. It proves trace-to-submission consistency but does not prove semantic agreement between a policy route and a strategy family.
+
+The DeepScientist Windows atomic replacement issue was repaired only in the uncounted local source copy with focused transient-lock and cleanup tests. No missing counted cell was rerun. No v3 campaign has been created or launched, and the 30-problem evaluation split remains untouched. `campaign_status: not_launched`.
+
+The action-binding implementation used RED/GREEN tests for canonical hashing, symbolic normalization, trace v2, package identity, both framework prompts, adapter preflight, frozen-output recomputation, and independent run auditing. The focused implementation set finished with `148 passed, 3 failed`; all three failures are the pre-existing Windows failures caused by hard-coded POSIX `venv/bin` paths. The complete repository suite finished with `501 passed, 13 failed`; the 13 failures exactly match the previously recorded Windows/POSIX platform-assumption set. The repository manifest check passed with `136` required paths. The wheel check passed with `306` packaged files, `39` required suffixes, and no missing suffixes. These are uncounted engineering results, not endpoint evidence.

@@ -44,7 +44,10 @@ def test_repository_manifest_checker_exists_and_accepts_current_repo() -> None:
         "templates/deepscientist_skills/egab-symbolic-experiment/SKILL.md",
         "schemas/policy_ir.v2.schema.json",
         "schemas/decision_trace.schema.json",
+        "schemas/decision_trace.v2.schema.json",
         "scripts/decision_protocol.py",
+        "scripts/action_binding.py",
+        "scripts/symbolic_action_binding.py",
         "benchmarks/external_symbolic_policy/policy_source_v2/policy_ir.json",
         "benchmarks/external_symbolic_policy/policy_source_v2/agent_brief.md",
         "examples/minimal/task_v2/policy_ir.json",
@@ -59,6 +62,13 @@ def test_repository_manifest_checker_exists_and_accepts_current_repo() -> None:
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Repository manifest check passed" in result.stdout
+
+
+def test_generic_action_binding_has_no_symbolic_task_vocabulary() -> None:
+    text = (ROOT / "scripts" / "action_binding.py").read_text(encoding="utf-8").lower()
+
+    for forbidden in ["formula", "family", "strategy", "symbolic", "max_terms"]:
+        assert forbidden not in text
 
 
 def test_repository_manifest_checker_reports_missing_required_file(tmp_path: Path) -> None:

@@ -50,6 +50,8 @@
 - `scripts/curate_valid_runs.py`: matched-run curation for paper-facing claims.
 - `scripts/diagnose_egab_failures.py`: heuristic failure diagnosis.
 - `scripts/validate_egab_contracts.py`: versioned artifact contract validator.
+- `scripts/action_binding.py`: domain-neutral canonical action IDs and trace-to-submission binding audit.
+- `scripts/symbolic_action_binding.py`: external-symbolic strategy adapter and public fingerprint helper.
 - `scripts/generate_experiment_protocol.py`: standard three-arm structure-vs-prose protocol generator with optional diagnostic-arm recording.
 - `scripts/generate_arm_artifacts.py`: isolated core-arm and optional diagnostic-arm mount artifact generator.
 - `scripts/check_artifact_contract.py`: pre-run arm exposure checker for no-brief, free-text, verified-policy, search-only, and irrelevant-brief artifacts.
@@ -79,6 +81,7 @@
 - `schemas/policy_ir.schema.json`
 - `schemas/policy_ir.v2.schema.json`: explicit evidence-grounded decision protocol contract; v1 remains unchanged.
 - `schemas/decision_trace.schema.json`: shared decision trace for all counted v2 arms.
+- `schemas/decision_trace.v2.schema.json`: opt-in action-bound trace with a required submitted action ID.
 - `schemas/route_trajectory.schema.json`
 - `schemas/process_metrics_by_arm.schema.json`
 - `schemas/endpoint_metrics_by_arm.schema.json`

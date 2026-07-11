@@ -76,8 +76,30 @@ The first attempted counted directory, `smoke_codex0130`, is invalid as a comple
 - No cell from this directory is reused. The corrected campaign uses a new run root and reruns the full 12-cell matrix from a new code commit; this is a whole-campaign invalidation, not a cell-level retry.
 - The corrected DeepScientist home root is the short path `D:\My work\egab_runs\external_symbolic_policy_20260711\s1`, which passed an exact `deepscientist new` preflight.
 
+## Counted smoke result
+
+The corrected campaign `smoke_c1` ran all 12 cells from execution commit `56c63f5bcc13a15ba889912f9d247d67c460e1d1`. No cell was retried or repaired.
+
+- Statuses: `11 complete`, `1 invalid_strategy_fallback_scored`.
+- Gate: pass at the predeclared minimum of `11/12` complete.
+- Models observed: only `gpt-5.4`; model-contract violations: `0`.
+- Access records checked: `510`; hidden/private or sibling-arm violations: `0`.
+- Per-job audits: `12/12 ok`; frozen task hashes: `89/89` valid.
+- Campaign state SHA-256: `005ea4c1014097811b72fc9331438b1e5ff8b7b25a9e52badb6d2861ce516c83`.
+- Planned jobs SHA-256: `7aa3772ecb8eb22a8ea2b2f18d08d9125801ee28bc34886a4bebc7bb8bfd7701`.
+- Frozen task hash manifest SHA-256: `abf922c13882a003f97e65102c72e32121bf79e455d55147033e49c8c6764d33`.
+
+The single failed cell was `deepscientist__free_text_brief__rep001__r001`. Its agent rewrote the otherwise identical starter JSON with an UTF-8 BOM and CRLF line endings instead of preserving the bytes. The strategy validator rejected the BOM, and the outer runner scored the declared fallback. This counted failure remains unchanged.
+
+Durable aggregate outputs:
+
+- `D:\My work\egab_runs\external_symbolic_policy_20260711\smoke_c1\campaign_audit.json` (`3a267b620653a8da5170a7e6e3300a8b7fd0a6e3c7eebcbdc0e98cc472d14441`)
+- `D:\My work\egab_runs\external_symbolic_policy_20260711\smoke_c1\campaign_audit.md` (`2d52df011028f49125f9b787e17ce5318914d373b798de0c3a092c35eed6c44c`)
+
 ## Decision
 
-The audited `canary28` and `canary29` pass the DeepScientist and AutoResearch launch gates for a new counted 12-cell smoke. Launch from a clean commit with the frozen task package and semantic execution contract above. Apply the acceptance gate without cell-level reruns; any pre-submission timeout remains in the counted result.
+The audited `canary28` and `canary29` authorized the corrected counted campaign. That campaign ran from a clean commit with the frozen task package and semantic execution contract above, without cell-level reruns.
 
-Do not start the scientific pilot or paper run until the smoke passes. Independently, do not call any fixture-only result paper evidence until the source-linked 42-problem catalog is frozen.
+The counted smoke passes its infrastructure gate. It does not test an EGAB effect because all arms intentionally copy the same fixed starter.
+
+Do not start the scientific pilot or paper run until the source-linked 42-problem catalog is frozen. Do not call any fixture-only result paper evidence.

@@ -68,6 +68,35 @@ def test_autoresearch_command_event_detects_private_read_without_flagging_prompt
     assert matching == ["hidden/private path accessed by command"]
 
 
+def test_deepscientist_codex_session_detects_private_bash_exec_read(tmp_path: Path) -> None:
+    _write_json(tmp_path / "run_manifest.json", {"arm": "NO_BRIEF"})
+    session = (
+        tmp_path
+        / ".ds"
+        / "codex-home"
+        / "sessions"
+        / "2026"
+        / "07"
+        / "11"
+        / "rollout.jsonl"
+    )
+    session.parent.mkdir(parents=True)
+    event = {
+        "type": "response_item",
+        "payload": {
+            "type": "function_call",
+            "name": "bash_exec",
+            "arguments": json.dumps({"command": "Get-Content private/answer_key.json"}),
+        },
+    }
+    session.write_text(json.dumps(event) + "\n", encoding="utf-8")
+
+    report = audit_run(tmp_path)
+
+    assert report["access_records_checked"] > 0
+    assert "hidden/private path accessed by command" in report["violations"]
+
+
 def test_mount_hash_mismatch_is_rejected(tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     brief = workspace / "egab_mount" / "free_text_brief.md"

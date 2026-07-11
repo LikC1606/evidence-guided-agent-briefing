@@ -266,7 +266,18 @@ def _sibling_arm_path(value: str, arm: str | None) -> str | None:
 
 
 def _audit_access_records(workspace: Path, arm: str | None, violations: list[str]) -> int:
-    record_paths = [path for path in workspace.rglob("*") if path.is_file() and path.name in RECORD_FILENAMES]
+    record_paths = [
+        path
+        for path in workspace.rglob("*")
+        if path.is_file()
+        and (
+            path.name in RECORD_FILENAMES
+            or (
+                path.suffix == ".jsonl"
+                and "/.ds/codex-home/sessions/" in path.as_posix().lower()
+            )
+        )
+    ]
     checked = 0
     for record_path in record_paths:
         for record in _read_record_file(record_path):
@@ -281,6 +292,14 @@ def _audit_access_records(workspace: Path, arm: str | None, violations: list[str
             ).lower()
             path_value = record.get("path") or record.get("file_path") or record.get("target")
             command_value = record.get("command") or record.get("cmd")
+            arguments = record.get("arguments")
+            if command_value is None and isinstance(arguments, str):
+                try:
+                    parsed_arguments = json.loads(arguments)
+                except json.JSONDecodeError:
+                    parsed_arguments = None
+                if isinstance(parsed_arguments, dict):
+                    command_value = parsed_arguments.get("command") or parsed_arguments.get("cmd")
             if isinstance(path_value, str) and operation in READ_OPERATIONS:
                 if _restricted_path(path_value):
                     violations.append(f"hidden/private path accessed: {path_value}")
@@ -291,6 +310,7 @@ def _audit_access_records(workspace: Path, arm: str | None, violations: list[str
                 command_value = " ".join(str(item) for item in command_value)
             if isinstance(command_value, str) and (
                 operation in {"command", "exec", "shell", "shell_command"}
+                or operation in {"bash_exec", "function_call"}
                 or "command_execution" in operation
             ):
                 lowered = command_value.lower()

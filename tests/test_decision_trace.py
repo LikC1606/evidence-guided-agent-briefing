@@ -5,7 +5,7 @@ import json
 import pytest
 
 from scripts.decision_protocol import audit_decision_trace, main
-from tests.test_decision_protocol import minimal_policy, minimal_trace
+from tests.test_decision_protocol import minimal_policy, minimal_policy_v3, minimal_trace
 
 
 def audit(trace: object, *, arm: str = "VERIFIED_POLICY_BRIEF") -> dict[str, object]:
@@ -126,6 +126,7 @@ def test_free_text_trace_uses_local_ids_without_policy_resolution() -> None:
 
     assert report["decision_trace_status"] == "compliant"
     assert report["policy_adoption_rate"] is None
+    assert report["route_action_status"] == "not_required"
 
 
 def test_v2_trace_is_bound_to_expected_action() -> None:
@@ -145,6 +146,7 @@ def test_v2_trace_is_bound_to_expected_action() -> None:
 
     assert report["decision_trace_status"] == "compliant"
     assert report["action_binding_status"] == "bound"
+    assert report["route_action_status"] == "not_required"
 
 
 def test_v2_action_mismatch_does_not_invalidate_trace_shape() -> None:
@@ -203,3 +205,46 @@ def test_cli_accepts_adapter_computed_action_map(tmp_path, capsys) -> None:
         ]
     ) == 0
     assert json.loads(capsys.readouterr().out)["action_binding_status"] == "bound"
+
+
+def test_cli_accepts_adapter_computed_action_tags(tmp_path, capsys) -> None:
+    trace = minimal_trace(selected="route-b")
+    trace["contract_version"] = "egab.decision_trace.v2"
+    decision = trace["decisions"][0]
+    decision["candidate_route_ids"] = ["route-b"]
+    decision["selected_action_id"] = "sha256:" + "a" * 64
+    decision["guard_checks"][0]["candidate_route_id"] = "route-b"
+    contract = {
+        "arm": "VERIFIED_POLICY_BRIEF",
+        "round": 1,
+        "decision_unit_ids": ["unit-001"],
+        "decision_trace_contract": {
+            "contract_version": "egab.decision_trace.v2"
+        },
+    }
+    paths = {}
+    for name, payload in {
+        "trace": trace,
+        "contract": contract,
+        "policy": minimal_policy_v3(),
+        "bindings": {"unit-001": "sha256:" + "a" * 64},
+        "tags": {"unit-001": ["kind:a", "budget:small"]},
+    }.items():
+        paths[name] = tmp_path / f"{name}.json"
+        paths[name].write_text(json.dumps(payload), encoding="utf-8")
+
+    assert main(
+        [
+            "--trace",
+            str(paths["trace"]),
+            "--run-contract",
+            str(paths["contract"]),
+            "--policy-ir",
+            str(paths["policy"]),
+            "--expected-action-bindings",
+            str(paths["bindings"]),
+            "--expected-action-tags",
+            str(paths["tags"]),
+        ]
+    ) == 0
+    assert json.loads(capsys.readouterr().out)["route_action_status"] == "compatible"

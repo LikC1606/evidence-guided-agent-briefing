@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+import scripts.decision_protocol as decision_protocol
 from scripts.decision_protocol import audit_decision_trace, validate_policy_ir_v2
 
 
@@ -36,6 +37,22 @@ def minimal_policy() -> dict[str, object]:
     }
 
 
+def minimal_policy_v3() -> dict[str, object]:
+    policy = deepcopy(minimal_policy())
+    policy["contract_version"] = "egab.policy_ir.v3"
+    routes = policy["route_clusters"]
+    assert isinstance(routes, list) and isinstance(routes[1], dict)
+    routes[1]["action_constraints"] = {
+        "contract_version": "egab.route_action_constraints.v1",
+        "adapter_id": "example.tags.v1",
+        "require_any": ["kind:a", "kind:deferred"],
+        "require_all": ["budget:small"],
+        "forbid": ["kind:forbidden"],
+        "exception_required_for_any": ["kind:deferred"],
+    }
+    return policy
+
+
 def minimal_trace(*, selected: str | None = "route-a", action: str = "select") -> dict[str, object]:
     return {
         "contract_version": "egab.decision_trace.v1",
@@ -64,6 +81,37 @@ def minimal_trace(*, selected: str | None = "route-a", action: str = "select") -
     }
 
 
+def minimal_v3_trace(*, selected: str = "route-b") -> dict[str, object]:
+    trace = minimal_trace(selected=selected)
+    trace["contract_version"] = "egab.decision_trace.v2"
+    decision = trace["decisions"][0]
+    assert isinstance(decision, dict)
+    decision["candidate_route_ids"] = [selected]
+    decision["selected_action_id"] = "sha256:" + "a" * 64
+    checks = decision["guard_checks"]
+    assert isinstance(checks, list) and isinstance(checks[0], dict)
+    checks[0]["candidate_route_id"] = selected
+    return trace
+
+
+def audit_v3(
+    trace: object,
+    *,
+    tags: set[str],
+    arm: str = "VERIFIED_POLICY_BRIEF",
+) -> dict[str, object]:
+    return audit_decision_trace(
+        trace,
+        decision_unit_ids=["unit-001"],
+        expected_arm=arm,
+        expected_round=1,
+        policy_ir=minimal_policy_v3() if arm == "VERIFIED_POLICY_BRIEF" else None,
+        expected_trace_version="egab.decision_trace.v2",
+        expected_action_bindings={"unit-001": "sha256:" + "a" * 64},
+        expected_action_tags={"unit-001": tags},
+    )
+
+
 def audit(trace: object) -> dict[str, object]:
     return audit_decision_trace(
         trace,
@@ -76,6 +124,69 @@ def audit(trace: object) -> dict[str, object]:
 
 def test_validate_policy_ir_v2_accepts_domain_neutral_policy() -> None:
     assert validate_policy_ir_v2(minimal_policy()) == []
+
+
+def test_validate_policy_ir_v3_accepts_selectable_route_constraints() -> None:
+    assert decision_protocol.validate_policy_ir_v3(minimal_policy_v3()) == []
+
+
+def test_validate_policy_ir_v3_requires_selectable_route() -> None:
+    policy = minimal_policy_v3()
+    routes = policy["route_clusters"]
+    assert isinstance(routes, list) and isinstance(routes[1], dict)
+    del routes[1]["action_constraints"]
+
+    codes = {
+        row["code"] for row in decision_protocol.validate_policy_ir_v3(policy)
+    }
+
+    assert codes == {"missing_selectable_route"}
+
+
+def test_v3_route_action_tags_are_audited_with_decision_trace() -> None:
+    report = audit_v3(minimal_v3_trace(), tags={"kind:a", "budget:small"})
+
+    assert report["decision_trace_status"] == "compliant"
+    assert report["route_action_status"] == "compatible"
+    assert report["route_action_compatibility_rate"] == 1.0
+
+
+def test_v3_control_route_is_not_selectable() -> None:
+    report = audit_v3(
+        minimal_v3_trace(selected="route-a"),
+        tags={"kind:a", "budget:small"},
+    )
+
+    assert report["decision_trace_status"] == "noncompliant"
+    assert "unselectable_route" in report["violation_codes"]
+
+
+def test_v3_deferred_action_requires_exception() -> None:
+    report = audit_v3(
+        minimal_v3_trace(),
+        tags={"kind:deferred", "budget:small"},
+    )
+
+    assert report["decision_trace_status"] == "noncompliant"
+    assert report["route_action_status"] == "exception_required"
+    assert "route_action_exception_required" in report["violation_codes"]
+
+
+def test_v3_grounded_exception_allows_deferred_action() -> None:
+    trace = minimal_v3_trace()
+    decision = trace["decisions"][0]
+    assert isinstance(decision, dict)
+    decision["exception"] = {
+        "rule_ids": ["guard-001"],
+        "rationale": "A public observation supports this bounded exception.",
+        "evidence_ids": ["E001"],
+    }
+
+    report = audit_v3(trace, tags={"kind:deferred", "budget:small"})
+
+    assert report["decision_trace_status"] == "compliant"
+    assert report["route_action_status"] == "compatible"
+    assert report["route_action_exception_count"] == 1
 
 
 def test_validate_policy_ir_v2_rejects_duplicate_and_unresolved_ids() -> None:

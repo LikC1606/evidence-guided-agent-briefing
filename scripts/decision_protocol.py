@@ -13,9 +13,14 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.action_binding import audit_action_bindings
+from scripts.route_action_constraints import (
+    audit_route_actions,
+    validate_route_action_policy,
+)
 
 
 POLICY_IR_V2 = "egab.policy_ir.v2"
+POLICY_IR_V3 = "egab.policy_ir.v3"
 DECISION_TRACE_V1 = "egab.decision_trace.v1"
 DECISION_TRACE_V2 = "egab.decision_trace.v2"
 RULE_FIELDS = [
@@ -143,15 +148,44 @@ def validate_policy_ir_v2(policy_ir: object) -> list[dict[str, object]]:
     return findings
 
 
+def validate_policy_ir_v3(policy_ir: object) -> list[dict[str, object]]:
+    if not isinstance(policy_ir, dict):
+        return [violation("invalid_policy_root", "policy IR must be an object")]
+
+    policy_v2 = dict(policy_ir)
+    policy_v2["contract_version"] = POLICY_IR_V2
+    findings = validate_policy_ir_v2(policy_v2)
+    if policy_ir.get("contract_version") != POLICY_IR_V3:
+        findings.append(
+            violation("invalid_policy_version", f"policy IR must use {POLICY_IR_V3}")
+        )
+
+    selectable, constraint_findings = validate_route_action_policy(policy_ir)
+    findings.extend(constraint_findings)
+    if not selectable:
+        findings.append(
+            violation(
+                "missing_selectable_route",
+                "policy IR v3 must contain at least one constrained route",
+            )
+        )
+    return findings
+
+
 def _empty_report(
     status: str,
     required_count: int,
     findings: list[dict[str, object]],
     binding_report: dict[str, object] | None = None,
+    route_action_report: dict[str, object] | None = None,
 ) -> dict[str, object]:
     binding = binding_report or audit_action_bindings([], [], None, required=False)
+    route_action = route_action_report or audit_route_actions(
+        [], [], None, None, required=False
+    )
     binding_findings = list(binding["action_binding_violations"])
-    combined_findings = [*findings, *binding_findings]
+    route_findings = list(route_action["route_action_violations"])
+    combined_findings = [*findings, *binding_findings, *route_findings]
     return {
         "decision_trace_status": status,
         "trace_valid": False,
@@ -172,6 +206,7 @@ def _empty_report(
         "exception_rate": 0.0,
         "decision_records": [],
         **binding,
+        **route_action,
     }
 
 
@@ -184,13 +219,26 @@ def audit_decision_trace(
     policy_ir: dict[str, object] | None = None,
     expected_trace_version: str = DECISION_TRACE_V1,
     expected_action_bindings: dict[str, str] | None = None,
+    expected_action_tags: dict[str, set[str]] | None = None,
 ) -> dict[str, object]:
     required_units = list(decision_unit_ids)
+    route_action_required = (
+        expected_arm == "VERIFIED_POLICY_BRIEF"
+        and isinstance(policy_ir, dict)
+        and policy_ir.get("contract_version") == POLICY_IR_V3
+    )
     if expected_trace_version not in {DECISION_TRACE_V1, DECISION_TRACE_V2}:
         return _empty_report(
             "invalid",
             len(required_units),
             [violation("invalid_expected_trace_version", "unsupported trace version")],
+            route_action_report=audit_route_actions(
+                None,
+                required_units,
+                policy_ir,
+                expected_action_tags,
+                required=route_action_required,
+            ),
         )
     binding_required = expected_trace_version == DECISION_TRACE_V2
     if trace is None:
@@ -204,6 +252,13 @@ def audit_decision_trace(
                 expected_action_bindings,
                 required=binding_required,
             ),
+            audit_route_actions(
+                None,
+                required_units,
+                policy_ir,
+                expected_action_tags,
+                required=route_action_required,
+            ),
         )
     if not isinstance(trace, dict):
         return _empty_report(
@@ -215,6 +270,13 @@ def audit_decision_trace(
                 required_units,
                 expected_action_bindings,
                 required=binding_required,
+            ),
+            audit_route_actions(
+                trace,
+                required_units,
+                policy_ir,
+                expected_action_tags,
+                required=route_action_required,
             ),
         )
 
@@ -244,6 +306,13 @@ def audit_decision_trace(
                 expected_action_bindings,
                 required=binding_required,
             ),
+            audit_route_actions(
+                decisions,
+                required_units,
+                policy_ir,
+                expected_action_tags,
+                required=route_action_required,
+            ),
         )
     assert isinstance(decisions, list)
 
@@ -255,7 +324,11 @@ def audit_decision_trace(
         if not isinstance(policy_ir, dict):
             findings.append(violation("missing_verified_policy", "verified trace requires policy IR"))
         else:
-            policy_findings = validate_policy_ir_v2(policy_ir)
+            policy_findings = (
+                validate_policy_ir_v3(policy_ir)
+                if policy_ir.get("contract_version") == POLICY_IR_V3
+                else validate_policy_ir_v2(policy_ir)
+            )
             if policy_findings:
                 findings.append(violation("invalid_verified_policy", "verified policy IR is invalid"))
             policy_rules = {
@@ -273,7 +346,12 @@ def audit_decision_trace(
             policy_routes = {
                 str(route["route_id"])
                 for route in routes
-                if isinstance(route, dict) and isinstance(route.get("route_id"), str)
+                if isinstance(route, dict)
+                and isinstance(route.get("route_id"), str)
+                and (
+                    policy_ir.get("contract_version") != POLICY_IR_V3
+                    or "action_constraints" in route
+                )
             } if isinstance(routes, list) else set()
 
     unit_values = [row.get("unit_id") for row in decisions if isinstance(row, dict)]
@@ -422,6 +500,14 @@ def audit_decision_trace(
         required=binding_required,
     )
     findings.extend(binding["action_binding_violations"])
+    route_action = audit_route_actions(
+        decisions,
+        required_units,
+        policy_ir,
+        expected_action_tags,
+        required=route_action_required,
+    )
+    findings.extend(route_action["route_action_violations"])
     codes = list(dict.fromkeys(str(row["code"]) for row in findings))
     compliant_count = sum(bool(record["compliant"]) for record in records)
     checked_count = len(decisions)
@@ -444,6 +530,7 @@ def audit_decision_trace(
         "exception_rate": exception_count / checked_count if checked_count else 0.0,
         "decision_records": records,
         **binding,
+        **route_action,
     }
 
 
@@ -457,6 +544,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-contract", type=Path, required=True)
     parser.add_argument("--policy-ir", type=Path)
     parser.add_argument("--expected-action-bindings", type=Path)
+    parser.add_argument("--expected-action-tags", type=Path)
     args = parser.parse_args(argv)
     contract = _load_json(args.run_contract)
     if not isinstance(contract, dict):
@@ -473,6 +561,26 @@ def main(argv: list[str] | None = None) -> int:
         or not all(isinstance(key, str) and isinstance(value, str) for key, value in bindings.items())
     ):
         raise ValueError("expected action bindings must be a string-to-string object")
+    tag_values = (
+        _load_json(args.expected_action_tags)
+        if args.expected_action_tags and args.expected_action_tags.is_file()
+        else None
+    )
+    if tag_values is not None and (
+        not isinstance(tag_values, dict)
+        or not all(
+            isinstance(key, str)
+            and isinstance(value, list)
+            and all(isinstance(tag, str) and tag for tag in value)
+            for key, value in tag_values.items()
+        )
+    ):
+        raise ValueError("expected action tags must map strings to string arrays")
+    tags = (
+        {key: set(value) for key, value in tag_values.items()}
+        if isinstance(tag_values, dict)
+        else None
+    )
     trace_contract = contract.get("decision_trace_contract")
     expected_trace_version = (
         str(trace_contract.get("contract_version"))
@@ -487,6 +595,7 @@ def main(argv: list[str] | None = None) -> int:
         policy_ir=policy if isinstance(policy, dict) else None,
         expected_trace_version=expected_trace_version,
         expected_action_bindings=bindings if isinstance(bindings, dict) else None,
+        expected_action_tags=tags,
     )
     print(json.dumps(report, ensure_ascii=False, sort_keys=True))
     return 0 if report["decision_trace_status"] == "compliant" else 1

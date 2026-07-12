@@ -7,6 +7,7 @@ from scripts.generate_prior_arm_artifacts import (
     artifact_bundle_sha256,
     generate_bayesian_prior_arms,
     generate_prior_arms,
+    generate_theory_aligned_prior_arms,
 )
 from test_task_prior_freeze import make_bayesian_task_prior, make_task_prior
 
@@ -132,3 +133,55 @@ def test_bayesian_arm_overwrite_removes_stale_files(tmp_path: Path) -> None:
     generate_bayesian_prior_arms(task_prior, output, overwrite=True)
 
     assert not stale.exists()
+
+
+def test_theory_aligned_arms_add_isolated_permutation_diagnostic(tmp_path: Path) -> None:
+    task_prior = make_bayesian_task_prior(
+        tmp_path / "task_prior", theory_aligned=True
+    )
+    package = freeze_task_prior(task_prior)
+    output = tmp_path / "arms"
+
+    arms = generate_theory_aligned_prior_arms(
+        task_prior, output, permutation_seed=29
+    )
+
+    assert set(arms) == {
+        "NO_PRIOR",
+        "EVIDENCE_ONLY",
+        "UNIFORM_PRIOR",
+        "EGAB_PRIOR",
+        "PERMUTED_PRIOR",
+    }
+    assert not (output / "EVIDENCE_ONLY" / "prior.json").exists()
+    uniform = json.loads((output / "UNIFORM_PRIOR" / "prior.json").read_text())
+    egab = json.loads((output / "EGAB_PRIOR" / "prior.json").read_text())
+    permuted = json.loads((output / "PERMUTED_PRIOR" / "prior.json").read_text())
+    assert [row["prior_probability"] for row in uniform["routes"]] == [0.5, 0.5]
+    assert uniform["prior_strength"] == 0.0
+    assert [row["route_log_evidence"] for row in uniform["routes"]] == [0.0, 0.0]
+    assert sorted(row["prior_probability"] for row in permuted["routes"]) == sorted(
+        row["prior_probability"] for row in egab["routes"]
+    )
+    assert permuted["prior_entropy"] == egab["prior_entropy"]
+    assert permuted["prior_strength"] == egab["prior_strength"]
+    assert [row["title"] for row in permuted["routes"]] == [
+        row["title"] for row in egab["routes"]
+    ]
+    egab_top = max(egab["routes"], key=lambda row: row["prior_probability"])["route_id"]
+    permuted_top = max(permuted["routes"], key=lambda row: row["prior_probability"])[
+        "route_id"
+    ]
+    assert permuted_top != egab_top
+    assert arms["PERMUTED_PRIOR"]["diagnostic_only"] is True
+    assert arms["PERMUTED_PRIOR"]["permutation_seed"] == 29
+    assert arms["PERMUTED_PRIOR"]["permutation_mapping"]
+    assert {
+        arms[arm]["evidence_snapshot_sha256"]
+        for arm in (
+            "EVIDENCE_ONLY",
+            "UNIFORM_PRIOR",
+            "EGAB_PRIOR",
+            "PERMUTED_PRIOR",
+        )
+    } == {package["evidence_snapshot_sha256"]}

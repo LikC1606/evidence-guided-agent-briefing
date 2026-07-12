@@ -29,6 +29,7 @@ from scripts.freeze_task_prior import freeze_task_prior
 from scripts.generate_prior_arm_artifacts import (
     generate_bayesian_prior_arms,
     generate_prior_arms,
+    generate_theory_aligned_prior_arms,
 )
 from scripts.parse_task_prior_sources import parse_sources
 from scripts.prior_compiler_prompts import (
@@ -347,6 +348,13 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
         return {"status": "ok", "file_count": len(manifest["files"])}
 
     def arms_stage() -> dict[str, object]:
+        if args.prior_mode == "theory-aligned-prior":
+            arms = generate_theory_aligned_prior_arms(
+                output,
+                output / "arm_artifacts",
+                permutation_seed=args.permutation_seed,
+            )
+            return {"status": "ok", "arms": list(arms)}
         generator = (
             generate_bayesian_prior_arms
             if args.prior_mode in {"bayesian-prior", "theory-aligned-prior"}
@@ -401,6 +409,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         choices=["soft-prior", "bayesian-prior", "theory-aligned-prior"],
         default="soft-prior",
     )
+    parser.add_argument("--permutation-seed", type=int, default=0)
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
 

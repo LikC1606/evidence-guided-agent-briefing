@@ -340,6 +340,14 @@ def _is_transient(relative: str) -> bool:
     return "__pycache__" in path.parts and path.suffix == ".pyc"
 
 
+def _is_framework_runtime(job: TaskPriorAgentRound, relative: str) -> bool:
+    if job.framework != "deepscientist":
+        return False
+    return relative == "artifacts/_index.jsonl" or re.fullmatch(
+        r"artifacts/runs/run-[A-Za-z0-9_-]+\.json", relative
+    ) is not None
+
+
 def validate_round_outputs(
     job: TaskPriorAgentRound,
     before: dict[str, str],
@@ -364,8 +372,12 @@ def validate_round_outputs(
     all_paths = set(before) | set(after)
     allowed_changes = edit_surface | RUNTIME_OUTPUTS
     transient_files: list[str] = []
+    framework_runtime_files: list[str] = []
     for relative in sorted(all_paths):
         if before.get(relative) == after.get(relative) or relative in allowed_changes:
+            continue
+        if _is_framework_runtime(job, relative):
+            framework_runtime_files.append(relative)
             continue
         if relative not in before and relative in after and _is_transient(relative):
             transient_files.append(relative)
@@ -390,6 +402,7 @@ def validate_round_outputs(
         "model_violations": model_violations,
         "prior_usage_trace_status": trace_status,
         "transient_files": transient_files,
+        "framework_runtime_files": framework_runtime_files,
     }
 
 
@@ -519,6 +532,19 @@ def _session_delta_bytes(workspace: Path, baseline: dict[str, int]) -> bytes:
     return b"".join(chunks)
 
 
+def _all_session_bytes(workspace: Path) -> bytes:
+    sessions = workspace / ".ds" / "codex-home" / "sessions"
+    if not sessions.is_dir():
+        return b""
+    chunks: list[bytes] = []
+    for path in sorted(sessions.rglob("*.jsonl")):
+        try:
+            chunks.append(path.read_bytes())
+        except OSError:
+            continue
+    return b"".join(chunks)
+
+
 def _prepare_deepscientist(job: TaskPriorAgentRound, environment: dict[str, str]) -> dict[str, Any]:
     if None in {job.python, job.deepscientist_home, job.quest_id}:
         raise ValueError("DeepScientist round paths are incomplete")
@@ -586,11 +612,11 @@ def run_agent_round(job: TaskPriorAgentRound) -> dict[str, Any]:
             raise ValueError("AutoResearch checkout is required")
         provenance = inspect_autoresearch_checkout(job.autoresearch_root)
 
-    before = capture_workspace_state(job.workspace)
     command, environment = build_command(job)
     setup: dict[str, Any] | None = None
     if job.framework == "deepscientist":
         setup = _prepare_deepscientist(job, environment)
+    before = capture_workspace_state(job.workspace)
     session_baseline = (
         _session_file_sizes(job.workspace) if job.framework == "deepscientist" else {}
     )
@@ -613,9 +639,10 @@ def run_agent_round(job: TaskPriorAgentRound) -> dict[str, Any]:
     else:
         stdout_path = job.workspace / "deepscientist_stdout.log"
         stderr_path = job.workspace / "deepscientist_stderr.log"
-        (job.workspace / "deepscientist_session.jsonl").write_bytes(
-            _session_delta_bytes(job.workspace, session_baseline)
-        )
+        session_bytes = _session_delta_bytes(job.workspace, session_baseline)
+        if not session_bytes:
+            session_bytes = _all_session_bytes(job.workspace)
+        (job.workspace / "deepscientist_session.jsonl").write_bytes(session_bytes)
     stdout_path.write_text(captured.stdout, encoding="utf-8")
     stderr_path.write_text(captured.stderr, encoding="utf-8")
     report = validate_round_outputs(

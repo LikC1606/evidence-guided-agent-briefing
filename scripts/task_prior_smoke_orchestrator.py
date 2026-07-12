@@ -220,6 +220,16 @@ def freeze_round_outputs(
     ):
         if (root / relative).is_file():
             names.append(relative)
+    artifact_index = root / "artifacts" / "_index.jsonl"
+    if artifact_index.is_file():
+        names.append("artifacts/_index.jsonl")
+    artifact_runs = root / "artifacts" / "runs"
+    if artifact_runs.is_dir():
+        names.extend(
+            path.relative_to(root).as_posix()
+            for path in sorted(artifact_runs.glob("run-*.json"))
+            if path.is_file()
+        )
     records = []
     for relative in names:
         source = root.joinpath(*PurePosixPath(relative).parts)

@@ -177,6 +177,29 @@ def test_output_audit_rejects_actual_web_search_event(tmp_path: Path) -> None:
     assert "network_search_used" in report["errors"]
 
 
+def test_deepscientist_audit_accepts_only_framework_run_artifacts(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    before = capture_workspace_state(job.workspace)
+    (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+    (job.workspace / "artifacts" / "runs").mkdir(parents=True)
+    (job.workspace / "artifacts" / "_index.jsonl").write_text("{}\n", encoding="utf-8")
+    (job.workspace / "artifacts" / "runs" / "run-deadbeef.json").write_text(
+        "{}\n", encoding="utf-8"
+    )
+
+    report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
+
+    assert report["status"] == "ok"
+    assert report["framework_runtime_files"] == [
+        "artifacts/_index.jsonl",
+        "artifacts/runs/run-deadbeef.json",
+    ]
+
+    (job.workspace / "artifacts" / "unexpected.txt").write_text("bad\n", encoding="utf-8")
+    report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
+    assert "immutable_workspace_modified:artifacts/unexpected.txt" in report["errors"]
+
+
 def test_output_audit_accepts_method_ledger_and_optional_usage_trace(tmp_path: Path) -> None:
     job = make_job(tmp_path, framework="autoresearch")
     before = capture_workspace_state(job.workspace)

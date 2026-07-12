@@ -11,8 +11,10 @@ from typing import Any
 
 if __package__ in {None, ""}:
     from route_action_constraints import validate_route_action_policy
+    from task_prior_adapters import validate_prior_use_trace
 else:
     from scripts.route_action_constraints import validate_route_action_policy
+    from scripts.task_prior_adapters import validate_prior_use_trace
 
 
 POLICY_IR_VERSION = "egab.policy_ir.v1"
@@ -29,6 +31,7 @@ PROCESS_METRICS_BY_ARM_VERSION = "egab.process_metrics_by_arm.v1"
 ENDPOINT_METRICS_BY_ARM_VERSION = "egab.endpoint_metrics_by_arm.v1"
 MATCHED_ARM_COMPARISON_VERSION = "egab.matched_arm_comparison.v1"
 EXPERIMENT_REPORT_VERSION = "egab.experiment_report.v1"
+PRIOR_USE_TRACE_VERSION = "egab.prior_use_trace.v1"
 FAILURE_TYPES = {
     "retrieval_mismatch",
     "weak_route_compilation",
@@ -120,6 +123,18 @@ def read_csv(path: Path, errors: list[str]) -> list[dict[str, str]]:
     except Exception as exc:
         errors.append(f"cannot parse CSV {path}: {exc}")
         return []
+
+
+def validate_prior_use_trace_artifact(path: Path) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    payload = read_json(path, errors)
+    if payload is None:
+        return None, errors
+    report = validate_prior_use_trace(payload, endpoint_status="complete")
+    if report["trace_status"] != "valid":
+        errors.extend(str(item) for item in report.get("trace_errors", ["invalid prior-use trace"]))
+    version = payload.get("contract_version") if isinstance(payload, dict) else None
+    return str(version) if version else None, errors
 
 
 def require_type(errors: list[str], path: str, value: Any, expected_type: type | tuple[type, ...]) -> bool:
@@ -747,6 +762,12 @@ def validate(args: argparse.Namespace) -> dict[str, Any]:
         errors.extend(artifact_errors)
         if version:
             validated["experiment_report"] = version
+    prior_use_trace = getattr(args, "prior_use_trace", None)
+    if prior_use_trace:
+        version, artifact_errors = validate_prior_use_trace_artifact(prior_use_trace)
+        errors.extend(artifact_errors)
+        if version:
+            validated["prior_use_trace"] = version
     if not validated and not errors:
         errors.append("no artifacts supplied")
     return {"status": "ok" if not errors else "failed", "validated": validated, "errors": errors}
@@ -764,6 +785,7 @@ def main() -> int:
     parser.add_argument("--endpoint-metrics-by-arm", type=Path)
     parser.add_argument("--matched-arm-comparison", type=Path)
     parser.add_argument("--experiment-report", type=Path)
+    parser.add_argument("--prior-use-trace", type=Path)
     args = parser.parse_args()
     result = validate(args)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))

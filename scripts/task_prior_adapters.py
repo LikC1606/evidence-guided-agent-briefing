@@ -40,6 +40,7 @@ ALLOWED_ARMS = {
     "SOFT_PRIOR",
     "UNIFORM_PRIOR",
     "EGAB_PRIOR",
+    "PERMUTED_PRIOR",
 }
 
 
@@ -61,10 +62,14 @@ def mount_prior_arm(
         raise ValueError(f"unsupported framework: {framework}")
     manifest_path = arm_root / "mount_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if not isinstance(manifest, dict) or manifest.get("contract_version") != "egab.prior_arm.v1":
+    if not isinstance(manifest, dict) or manifest.get("contract_version") not in {
+        "egab.prior_arm.v1", "egab.prior_arm.v2"
+    }:
         raise ValueError("invalid mount manifest contract")
     arm = manifest.get("arm")
-    if arm not in {"EVIDENCE_ONLY", "SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR"}:
+    if arm not in {
+        "EVIDENCE_ONLY", "SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"
+    }:
         raise ValueError(f"arm is not mountable through an EGAB adapter: {arm}")
     mount_files = manifest.get("mount_files")
     if not isinstance(mount_files, list) or not all(isinstance(item, str) for item in mount_files):
@@ -118,7 +123,7 @@ def mount_prior_arm(
             if arm == "EVIDENCE_ONLY"
             else (
                 BAYESIAN_STARTUP_INSTRUCTION
-                if arm in {"UNIFORM_PRIOR", "EGAB_PRIOR"}
+                if arm in {"UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"}
                 else COMMON_STARTUP_INSTRUCTION
             )
         ),

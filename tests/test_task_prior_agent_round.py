@@ -46,7 +46,7 @@ def make_workspace(tmp_path: Path, arm: str = "SOFT_PRIOR") -> Path:
         prior = workspace / "egab_prior"
         prior.mkdir()
         (prior / "evidence.json").write_text("{}\n", encoding="utf-8")
-        if arm in {"SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR"}:
+        if arm in {"SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"}:
             (prior / "prior.md").write_text("# Advisory prior\n", encoding="utf-8")
             (prior / "prior.json").write_text("{}\n", encoding="utf-8")
     return workspace
@@ -97,7 +97,7 @@ def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> N
         assert "bounded previews" in prompt
 
 
-@pytest.mark.parametrize("arm", ["UNIFORM_PRIOR", "EGAB_PRIOR"])
+@pytest.mark.parametrize("arm", ["UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"])
 def test_bayesian_prompt_describes_frozen_prior_without_egab_update(
     tmp_path: Path, arm: str
 ) -> None:
@@ -324,6 +324,7 @@ def test_output_audit_accepts_method_ledger_and_optional_usage_trace(
         ("SOFT_PRIOR", True),
         ("UNIFORM_PRIOR", True),
         ("EGAB_PRIOR", True),
+        ("PERMUTED_PRIOR", True),
         ("NO_PRIOR", False),
         ("EVIDENCE_ONLY", False),
     ],

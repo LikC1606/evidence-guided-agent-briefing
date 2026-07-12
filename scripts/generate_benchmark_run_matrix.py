@@ -17,6 +17,7 @@ PRIMARY_ARMS = ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
 DIAGNOSTIC_ARMS = ["SEARCH_ONLY", "IRRELEVANT_BRIEF"]
 SOFT_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
 BAYESIAN_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
+THEORY_ALIGNED_PRIOR_ARMS = [*BAYESIAN_PRIOR_ARMS, "PERMUTED_PRIOR"]
 
 SOFT_PRIOR_MOUNT_RULES = {
     "NO_PRIOR": {
@@ -106,6 +107,11 @@ BAYESIAN_PRIOR_ARM_CONTRACTS = {
         "must_not_mount": [],
         "purpose": "Tests frozen task-matched evidence-conditioned probability mass.",
     },
+    "PERMUTED_PRIOR": {
+        "must_mount": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "must_not_mount": [],
+        "purpose": "Diagnostic control with frozen prior mass permuted across routes.",
+    },
 }
 
 CSV_FIELDS = [
@@ -150,7 +156,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--diagnostic-arms", default="")
     parser.add_argument(
         "--prior-mode",
-        choices=["legacy-policy", "soft-prior", "bayesian-prior"],
+        choices=["legacy-policy", "soft-prior", "bayesian-prior", "theory-aligned-prior"],
         default="legacy-policy",
     )
     parser.add_argument("--overwrite", action="store_true")
@@ -171,7 +177,11 @@ def parse_diagnostic_arms(value: str) -> list[str]:
 
 
 def arm_list(diagnostic_arms: str, prior_mode: str = "legacy-policy") -> list[str]:
-    if prior_mode == "bayesian-prior":
+    if prior_mode == "theory-aligned-prior":
+        if diagnostic_arms.strip():
+            raise ValueError("diagnostic arms are fixed in theory-aligned-prior mode")
+        return list(THEORY_ALIGNED_PRIOR_ARMS)
+    if prior_mode in {"bayesian-prior", "theory-aligned-prior"}:
         if diagnostic_arms.strip():
             raise ValueError("diagnostic legacy-policy arms are not available in bayesian-prior mode")
         return list(BAYESIAN_PRIOR_ARMS)
@@ -280,7 +290,7 @@ def write_workspaces(runs: list[dict[str, Any]], overwrite: bool) -> None:
 def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
     prior_mode = getattr(args, "prior_mode", "legacy-policy")
     arms = arm_list(args.diagnostic_arms, prior_mode)
-    if prior_mode == "bayesian-prior":
+    if prior_mode in {"bayesian-prior", "theory-aligned-prior"}:
         arm_contracts = BAYESIAN_PRIOR_ARM_CONTRACTS
     elif prior_mode == "soft-prior":
         arm_contracts = SOFT_PRIOR_ARM_CONTRACTS
@@ -310,7 +320,7 @@ def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
             "EVIDENCE_ONLY and SOFT_PRIOR must use the same evidence snapshot",
             "EVIDENCE_ONLY must not mount prior.md or prior.json",
         ]
-    return {
+    result = {
         "contract_version": CONTRACT_VERSION,
         "status": "ok",
         "prior_mode": prior_mode,
@@ -346,6 +356,10 @@ def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
         "validity_controls": validity_controls,
         "runs": runs,
     }
+    if prior_mode == "theory-aligned-prior":
+        result["primary_arms"] = list(BAYESIAN_PRIOR_ARMS)
+        result["diagnostic_arms"] = ["PERMUTED_PRIOR"]
+    return result
 
 
 def write_csv(path: Path, runs: list[dict[str, Any]]) -> None:

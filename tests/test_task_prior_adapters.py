@@ -10,6 +10,7 @@ from scripts.freeze_task_prior import freeze_task_prior
 from scripts.generate_prior_arm_artifacts import (
     generate_bayesian_prior_arms,
     generate_prior_arms,
+    generate_theory_aligned_prior_arms,
 )
 from scripts.task_prior_adapters import (
     BAYESIAN_STARTUP_INSTRUCTION,
@@ -39,10 +40,10 @@ def make_arms(tmp_path: Path) -> Path:
 
 
 def make_bayesian_arms(tmp_path: Path) -> Path:
-    task_prior = make_bayesian_task_prior(tmp_path / "task_prior")
+    task_prior = make_bayesian_task_prior(tmp_path / "task_prior", theory_aligned=True)
     freeze_task_prior(task_prior)
     arm_root = tmp_path / "arms"
-    generate_bayesian_prior_arms(task_prior, arm_root)
+    generate_theory_aligned_prior_arms(task_prior, arm_root, permutation_seed=7)
     return arm_root
 
 
@@ -71,7 +72,7 @@ def test_evidence_only_mount_has_no_prior_and_uses_neutral_instruction(tmp_path:
     assert not (mount_root / "prior.json").exists()
 
 
-@pytest.mark.parametrize("arm", ["UNIFORM_PRIOR", "EGAB_PRIOR"])
+@pytest.mark.parametrize("arm", ["UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"])
 def test_bayesian_prior_arms_mount_identically_for_both_frameworks(
     tmp_path: Path, arm: str
 ) -> None:

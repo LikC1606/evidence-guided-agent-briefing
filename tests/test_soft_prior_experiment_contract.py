@@ -143,6 +143,25 @@ def test_bayesian_protocol_registers_four_arms_and_two_primary_contrasts() -> No
     assert "selected_route_prior_mass" in protocol["mechanism_metrics"]
 
 
+def test_theory_aligned_protocol_separates_primary_and_diagnostic_arms() -> None:
+    args = parse_args(
+        [
+            *bayesian_protocol_args()[:-1],
+            "theory-aligned-prior",
+        ]
+    )
+
+    protocol = build_protocol(args)
+
+    assert protocol["primary_arms"] == [
+        "NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"
+    ]
+    assert protocol["diagnostic_arms"] == ["PERMUTED_PRIOR"]
+    assert protocol["diagnostic_comparisons"] == [
+        {"control_arm": "PERMUTED_PRIOR", "treatment_arm": "EGAB_PRIOR"}
+    ]
+
+
 def test_validator_accepts_generated_bayesian_protocol(tmp_path: Path) -> None:
     path = tmp_path / "protocol.json"
     path.write_text(json.dumps(build_protocol(parse_args(bayesian_protocol_args()))))
@@ -229,6 +248,27 @@ def test_bayesian_run_matrix_uses_four_arm_mount_contracts(tmp_path: Path) -> No
         "prior.json",
     ]
     assert by_arm["EGAB_PRIOR"]["must_mount"] == by_arm["UNIFORM_PRIOR"]["must_mount"]
+
+
+def test_theory_aligned_matrix_adds_diagnostic_arm(tmp_path: Path) -> None:
+    args = Namespace(
+        benchmark="fixture", task="fixture-task", seeds=[11], budget="2 rounds",
+        model_backend="gpt-5.4", agent="same downstream agent",
+        frameworks=["deepscientist"], rounds=2, control_model="gpt-5.6",
+        evaluator="frozen evaluator", allowed_edit_surface="method.py",
+        starting_state="pinned fixture", diagnostic_arms="",
+        prior_mode="theory-aligned-prior",
+    )
+
+    matrix = build_matrix(args, tmp_path)
+
+    assert matrix["arms"] == [
+        "NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"
+    ]
+    assert matrix["primary_arms"] == [
+        "NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"
+    ]
+    assert matrix["diagnostic_arms"] == ["PERMUTED_PRIOR"]
 
 
 def test_curation_rejects_prior_leakage_into_evidence_only() -> None:
@@ -362,6 +402,27 @@ def test_bayesian_curation_rejects_rows_missing_block_identity() -> None:
         for row in excluded
         if row["exclude_reason"] == "missing_block_identity"
     } == {"NO_PRIOR", "EVIDENCE_ONLY"}
+
+
+def test_diagnostic_arm_is_not_required_for_primary_block_completeness() -> None:
+    arms = [
+        "NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"
+    ]
+    rows = [
+        valid_row("NO_PRIOR"),
+        valid_row("EVIDENCE_ONLY", "a" * 64),
+        valid_row("UNIFORM_PRIOR", "a" * 64),
+        valid_row("EGAB_PRIOR", "a" * 64),
+    ]
+
+    valid, excluded = curate(
+        rows, table_name="fixture", allowed_root="campaign", arms=arms,
+        claim_tier="confirmatory", policy_required_arms=set(),
+        require_arm_artifact_contract=False,
+    )
+
+    assert {row["arm"] for row in valid} == set(arms[:-1])
+    assert excluded == []
 
 
 def test_soft_prior_curation_rejects_rows_missing_block_identity() -> None:

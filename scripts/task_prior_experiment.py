@@ -20,6 +20,7 @@ SNAPSHOT_CONTRACT = "egab.task_snapshot_manifest.v1"
 SNAPSHOT_SPEC_CONTRACT = "egab.task_snapshot_spec.v1"
 SOFT_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
 BAYESIAN_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
+THEORY_ALIGNED_PRIOR_ARMS = [*BAYESIAN_PRIOR_ARMS, "PERMUTED_PRIOR"]
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -408,6 +409,7 @@ def build_run_matrix(
     if not isinstance(arms, list) or tuple(arms) not in {
         tuple(SOFT_PRIOR_ARMS),
         tuple(BAYESIAN_PRIOR_ARMS),
+        tuple(THEORY_ALIGNED_PRIOR_ARMS),
     }:
         raise ValueError("task-prior experiment arms are not canonical")
     if not isinstance(frameworks, list) or not all(isinstance(item, str) for item in frameworks):
@@ -438,11 +440,14 @@ def build_run_matrix(
         arm_packages = packages.get(task_id)
         if arm_packages is None or set(arm_packages) != set(arms):
             raise ValueError(f"arm package manifests are incomplete for {task_id}")
-        snapshot_arms = (
-            ["EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
-            if arms == BAYESIAN_PRIOR_ARMS
-            else ["EVIDENCE_ONLY", "SOFT_PRIOR"]
-        )
+        if arms == THEORY_ALIGNED_PRIOR_ARMS:
+            snapshot_arms = [
+                "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"
+            ]
+        elif arms == BAYESIAN_PRIOR_ARMS:
+            snapshot_arms = ["EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
+        else:
+            snapshot_arms = ["EVIDENCE_ONLY", "SOFT_PRIOR"]
         evidence_hashes = {
             _require_sha256(
                 arm_packages[arm].get("evidence_snapshot_sha256"),

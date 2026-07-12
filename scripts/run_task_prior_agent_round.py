@@ -29,6 +29,7 @@ ALLOWED_ARMS = {
     "SOFT_PRIOR",
     "UNIFORM_PRIOR",
     "EGAB_PRIOR",
+    "PERMUTED_PRIOR",
 }
 ALLOWED_FRAMEWORKS = {"deepscientist", "autoresearch"}
 DEEPSCIENTIST_STAGE_SKILL = "optimize"
@@ -309,7 +310,7 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "Read `egab_prior/evidence.json` and source files as needed. No compiled advisory "
             "artifact is available in this arm; work directly from the mounted evidence."
         )
-    elif job.arm in {"UNIFORM_PRIOR", "EGAB_PRIOR"}:
+    elif job.arm in {"UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"}:
         arm_instruction = (
             "Read the frozen pre-run prior in `egab_prior/prior.json` and `prior.md` before "
             "the first substantive decision. Treat route probabilities as initial task beliefs, "
@@ -460,7 +461,9 @@ def _prior_use_trace_status(job: TaskPriorAgentRound) -> str:
     }
     if any(payload.get(key) != value for key, value in required.items()):
         return "contract_mismatch"
-    expected_prior_read = job.arm in {"SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR"}
+    expected_prior_read = job.arm in {
+        "SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"
+    }
     if payload.get("prior_read") is not expected_prior_read:
         return "malformed"
     if job.round_index == 1 and payload.get("route_switch_after_feedback") is not False:

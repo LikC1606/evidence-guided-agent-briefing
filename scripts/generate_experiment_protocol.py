@@ -122,7 +122,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--allowed-edit-surface", default="same editable files")
     parser.add_argument(
         "--prior-mode",
-        choices=["legacy-policy", "soft-prior", "bayesian-prior"],
+        choices=["legacy-policy", "soft-prior", "bayesian-prior", "theory-aligned-prior"],
         default="legacy-policy",
     )
     parser.add_argument(
@@ -256,7 +256,7 @@ def build_protocol(args: argparse.Namespace) -> dict[str, Any]:
             "Proxy review is not independent human validation.",
         ],
     }
-    if prior_mode == "bayesian-prior":
+    if prior_mode in {"bayesian-prior", "theory-aligned-prior"}:
         if diagnostic_arms:
             raise ValueError("diagnostic legacy-policy arms are not available in bayesian-prior mode")
         primary_comparisons = [
@@ -273,7 +273,7 @@ def build_protocol(args: argparse.Namespace) -> dict[str, Any]:
         ]
         protocol.update(
             {
-                "prior_mode": "bayesian-prior",
+                "prior_mode": prior_mode,
                 "arms": [
                     {
                         "name": "NO_PRIOR",
@@ -327,6 +327,24 @@ def build_protocol(args: argparse.Namespace) -> dict[str, Any]:
         )
         protocol.pop("primary_process_metrics", None)
         protocol.pop("evidence_pool_control", None)
+        if prior_mode == "theory-aligned-prior":
+            protocol["arms"].append(
+                {
+                    "name": "PERMUTED_PRIOR",
+                    "artifact_contract": "The same frozen probability multiset is permuted across the identical route menu.",
+                    "diagnostic_only": True,
+                }
+            )
+            protocol["primary_arms"] = [
+                "NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"
+            ]
+            protocol["diagnostic_arms"] = ["PERMUTED_PRIOR"]
+            protocol["diagnostic_comparisons"] = [
+                {"control_arm": "PERMUTED_PRIOR", "treatment_arm": "EGAB_PRIOR"}
+            ]
+            protocol["evidence_snapshot_control"]["required_equal_arms"].append(
+                "PERMUTED_PRIOR"
+            )
         return protocol
     if prior_mode == "soft-prior":
         if diagnostic_arms:

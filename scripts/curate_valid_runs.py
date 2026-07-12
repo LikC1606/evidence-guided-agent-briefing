@@ -151,6 +151,10 @@ BAYESIAN_PRIOR_ARM_CONTRACTS = {
         "required": ["evidence.json", "sources", "prior.md", "prior.json"],
         "forbidden": [],
     },
+    "PERMUTED_PRIOR": {
+        "required": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "forbidden": [],
+    },
 }
 ARM_CONTRACTS = {
     **STANDARD_ARM_CONTRACTS,
@@ -445,10 +449,15 @@ def curate(
         by_block.setdefault(_block_key(row), {})[str(row.get("arm", ""))] = row
 
     valid: list[dict[str, Any]] = []
+    completeness_arms = (
+        [arm for arm in arms if arm != "PERMUTED_PRIOR"]
+        if "PERMUTED_PRIOR" in arms
+        else arms
+    )
     matched_blocks = {
         block
         for block, block_rows in by_block.items()
-        if all(arm in block_rows for arm in arms)
+        if all(arm in block_rows for arm in completeness_arms)
     }
     for row in prelim:
         if _block_key(row) not in matched_blocks:

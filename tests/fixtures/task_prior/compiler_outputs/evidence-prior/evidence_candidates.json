@@ -1,0 +1,17 @@
+{
+  "evidence": [
+    {
+      "evidence_id": "E-001",
+      "source_id": "S001",
+      "evidence_kind": "fact",
+      "claim": "Feature scaling improves the fixed validation score.",
+      "quote": "Feature scaling improves the fixed validation score.",
+      "locator": {"artifact": "parsed.md"},
+      "task_relation": "The fixture task uses the same fixed validation score.",
+      "route_implication": "Test feature scaling after baseline reproduction.",
+      "limitations": ["The fixture does not establish transfer to another benchmark."],
+      "confidence": "high",
+      "review_status": "accepted"
+    }
+  ]
+}

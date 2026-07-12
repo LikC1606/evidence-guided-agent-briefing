@@ -1,0 +1,20 @@
+[
+  {
+    "candidate_id": "C1",
+    "source_type": "scholarly",
+    "bucket": "method",
+    "provider": "fixture",
+    "title": "Fixture method paper",
+    "url": "FIXTURE_PAGE_URI",
+    "pdf_url": ""
+  },
+  {
+    "candidate_id": "C2",
+    "source_type": "implementation",
+    "bucket": "implementation",
+    "provider": "fixture",
+    "title": "Fixture official implementation",
+    "url": "FIXTURE_REPO_URI",
+    "pdf_url": ""
+  }
+]

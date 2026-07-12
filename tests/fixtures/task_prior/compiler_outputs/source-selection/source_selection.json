@@ -1,0 +1,18 @@
+{
+  "selected": [
+    {
+      "candidate_id": "C1",
+      "source_id": "S001",
+      "acquisition_kind": "page",
+      "retain_reason": "Direct method evidence",
+      "include_paths": []
+    },
+    {
+      "candidate_id": "C2",
+      "source_id": "S002",
+      "acquisition_kind": "repository",
+      "retain_reason": "Official implementation",
+      "include_paths": ["README.md"]
+    }
+  ]
+}

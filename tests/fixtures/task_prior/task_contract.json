@@ -1,0 +1,15 @@
+{
+  "contract_version": "egab.task_prior_task_contract.v1",
+  "task_objective": "Improve the fixed validation score",
+  "benchmark": "offline-fixture",
+  "primary_metrics": ["score"],
+  "secondary_metrics": [],
+  "allowed_edits": ["preprocessing configuration"],
+  "forbidden_edits": ["evaluator", "validation labels"],
+  "budget": "2 candidate runs",
+  "known_baseline": "official fixture baseline",
+  "reproduction_target": "match score within declared tolerance",
+  "task_visible_local_files": [],
+  "source_constraints": ["local fixture sources only"],
+  "forbidden_inputs": ["current-run endpoint", "hidden evaluator state"]
+}

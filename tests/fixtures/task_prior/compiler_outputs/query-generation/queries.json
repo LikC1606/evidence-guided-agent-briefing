@@ -1,0 +1,11 @@
+{
+  "contract_version": "egab.task_prior_queries.v1",
+  "queries": [
+    {"query_id": "Q1", "bucket": "benchmark", "query": "offline-fixture benchmark dataset provenance", "success_signal": "Find benchmark provenance"},
+    {"query_id": "Q2", "bucket": "baseline", "query": "offline-fixture official baseline", "success_signal": "Find baseline implementation"},
+    {"query_id": "Q3", "bucket": "method", "query": "offline-fixture feature scaling method", "success_signal": "Find direct method evidence"},
+    {"query_id": "Q4", "bucket": "implementation", "query": "offline-fixture feature scaling official repository", "success_signal": "Find implementation guidance"},
+    {"query_id": "Q5", "bucket": "failure", "query": "offline-fixture feature scaling limitation failure", "success_signal": "Find negative evidence"},
+    {"query_id": "Q6", "bucket": "recent", "query": "offline-fixture feature scaling recent update", "success_signal": "Find updates from the latest two years"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "task_objective": "Improve the fixed validation score",
+  "routes": [
+    {
+      "route_id": "R1",
+      "role": "baseline",
+      "title": "Reproduce the fixed baseline",
+      "priority": 1,
+      "hypothesis": "The baseline is reproducible under the fixed seed.",
+      "mechanism": "Use the official command without changing the method.",
+      "evidence_ids": ["E-001"],
+      "assumptions": ["The fixture repository is available."],
+      "first_experiment": {"change": "Run the baseline command", "fixed_conditions": ["seed", "validation split"], "metrics": ["score"]},
+      "success_signal": "The score matches the declared baseline tolerance.",
+      "failure_signal": "The score falls outside the tolerance.",
+      "pivot": "Inspect environment and preprocessing differences.",
+      "estimated_cost": "low",
+      "confidence": "high",
+      "advisory": true
+    },
+    {
+      "route_id": "R2",
+      "role": "candidate",
+      "title": "Test feature scaling",
+      "priority": 2,
+      "hypothesis": "Feature scaling improves the fixed validation score.",
+      "mechanism": "Normalize feature magnitude before optimization.",
+      "evidence_ids": ["E-001"],
+      "assumptions": ["The editable preprocessing surface exists."],
+      "first_experiment": {"change": "Enable feature scaling only", "fixed_conditions": ["seed", "optimizer", "budget"], "metrics": ["score"]},
+      "success_signal": "Score improves over the reproduced baseline.",
+      "failure_signal": "Score is unchanged or worse.",
+      "pivot": "Revert scaling and inspect optimizer sensitivity.",
+      "estimated_cost": "low",
+      "confidence": "medium",
+      "advisory": true
+    }
+  ],
+  "uncertainties": ["The source does not establish transfer beyond the fixture benchmark."]
+}

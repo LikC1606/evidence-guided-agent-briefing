@@ -13,6 +13,39 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+TASK_PRIOR_COMMANDS = [
+    "task-prior",
+    "task-prior-freeze",
+    "task-prior-arms",
+    "task-prior-mount-deepscientist",
+    "task-prior-mount-autoresearch",
+]
+
+
+def assert_task_prior_cli_help(egab: Path) -> None:
+    for command in TASK_PRIOR_COMMANDS:
+        completed = subprocess.run(
+            [str(egab), command, "--help"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert completed.returncode == 0, completed.stderr + completed.stdout
+        assert "usage:" in completed.stdout.lower(), command
+
+
+def test_source_cli_exposes_task_prior_help() -> None:
+    for command in TASK_PRIOR_COMMANDS:
+        completed = subprocess.run(
+            [sys.executable, str(ROOT / "egab.py"), command, "--help"],
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert completed.returncode == 0, completed.stderr + completed.stdout
+        assert "usage:" in completed.stdout.lower(), command
+
 
 def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
     env_dir = tmp_path / "venv"
@@ -36,6 +69,7 @@ def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
     )
     assert version.returncode == 0, version.stderr
     assert "egab 0.1.0" in version.stdout
+    assert_task_prior_cli_help(egab)
 
     doctor = subprocess.run(
         [str(egab), "doctor"],
@@ -95,6 +129,13 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
         "scripts/symbolic_route_action.py",
         "benchmarks/external_symbolic_policy/policy_source_v2/policy_ir.json",
         "examples/minimal/task_v2/policy_ir.json",
+        "configs/task_prior_defaults.json",
+        "schemas/prior_use_trace.schema.json",
+        "schemas/soft_prior.schema.json",
+        "schemas/task_prior_evidence.schema.json",
+        "schemas/task_prior_manifest.schema.json",
+        "schemas/task_prior_queries.schema.json",
+        "schemas/task_prior_task_contract.schema.json",
     ]
     for required_file in required_data_files:
         assert any(name.endswith(required_file) for name in names)
@@ -128,6 +169,7 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
     )
     assert version.returncode == 0, version.stderr
     assert "egab 0.1.0" in version.stdout
+    assert_task_prior_cli_help(egab)
 
     doctor = subprocess.run(
         [str(egab), "doctor"],

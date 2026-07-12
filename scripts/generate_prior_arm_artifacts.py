@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import shutil
@@ -108,3 +109,35 @@ def generate_prior_arms(
         atomic_write_json(arm_root / "mount_manifest.json", manifest)
         manifests[arm] = manifest
     return manifests
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task_prior", type=Path)
+    parser.add_argument("output_root", type=Path)
+    parser.add_argument("--overwrite", action="store_true")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    task_prior = args.task_prior.expanduser().resolve()
+    output_root = args.output_root.expanduser().resolve()
+    manifests = generate_prior_arms(task_prior, output_root, overwrite=args.overwrite)
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "task_prior": str(task_prior),
+                "output_root": str(output_root),
+                "arms": list(manifests),
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

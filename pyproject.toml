@@ -1,7 +1,7 @@
 [project]
 name = "evidence-guided-agent-briefing"
 version = "0.1.0"
-description = "Evidence-to-policy briefing layer for autonomous research agents."
+description = "Task-local evidence and advisory-prior layer for autonomous research agents."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6,<7", "pypdf>=5,<6"]
@@ -10,6 +10,7 @@ authors = [{ name = "EGAB Contributors" }]
 keywords = [
   "autonomous research agents",
   "evidence-guided briefing",
+  "task-local soft priors",
   "agent evaluation",
   "reproducibility",
   "ablation study",

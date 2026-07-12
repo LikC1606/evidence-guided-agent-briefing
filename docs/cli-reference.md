@@ -65,7 +65,33 @@ Use `make release-check` as the local acceptance gate before sharing or publishi
 
 `scripts/public_clone_mirror.sh` is available for public GitHub clone failures only; do not use it for private repositories.
 
-## Paper-Facing Experiment Chain
+## Task-Local Soft Prior
+
+Inspect the complete first-task pipeline and its release-facing subcommands:
+
+```bash
+python egab.py task-prior --help
+python egab.py task-prior-freeze --help
+python egab.py task-prior-arms --help
+python egab.py task-prior-mount-deepscientist --help
+python egab.py task-prior-mount-autoresearch --help
+```
+
+An offline or production run starts from a validated task contract:
+
+```bash
+python egab.py task-prior \
+  --task-contract task_contract.json \
+  --output artifacts/task-prior \
+  --overwrite
+
+python egab.py task-prior-freeze artifacts/task-prior --overwrite
+python egab.py task-prior-arms artifacts/task-prior artifacts/task-prior-arms --overwrite
+```
+
+The main pipeline already freezes the package and creates all three arms. The separate freeze and arm commands support inspection and controlled regeneration. `EVIDENCE_ONLY` and `SOFT_PRIOR` must retain the same evidence snapshot hash. Mount commands copy only one isolated arm into a DeepScientist or AutoResearch workspace; they never expose search artifacts or sibling arms.
+
+## Historical Policy Experiment Chain
 
 Use three arms: `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`.
 

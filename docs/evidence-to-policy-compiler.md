@@ -8,7 +8,26 @@ EGAB reframes evidence-guided briefing as a compiler problem. The input is not o
 
 This formulation separates prior construction from downstream execution. It allows the same autonomous research agent to be evaluated under different starting-prior conditions while holding the task, budget, seeds, and evaluator fixed.
 
-## Problem Definition
+## Current Mainline: Task-Local Advisory Prior
+
+For every first-time task, EGAB validates a task contract, generates six task-specific queries, searches scholarly and implementation providers, and downloads retained papers, repositories, and documentation into a local package. Downloaded content is untrusted data and is never executed by the compiler.
+
+An independently configured local Codex Prior Compiler proposes query, source-selection, evidence, and route structures. Deterministic code owns source URLs, exact quotes and locators, hashes, schema checks, leakage checks, rendering, and package freezing. This audit verifies provenance and reproducibility, not scientific truth.
+
+The package is frozen once before downstream execution:
+
+- `evidence.json` and `sources/` contain the full task-local evidence snapshot.
+- `prior.json` and `prior.md` contain advisory routes grounded in accepted evidence IDs.
+- `.compiler/` records compiler outputs for replay and provenance.
+- current-run endpoints, hidden evaluator state, and post-run feedback are forbidden prior inputs.
+
+The primary matched comparison is `EVIDENCE_ONLY` versus `SOFT_PRIOR`. Both arms receive the same `evidence_snapshot_sha256`; only `SOFT_PRIOR` receives the advisory compilation. `NO_PRIOR` is the cold-start secondary control. The same arm bytes are mounted into DeepScientist and AutoResearch through thin adapters. Priors do not enforce routes, repair decisions, trigger retries, or update between rounds.
+
+Missing or malformed prior-use traces limit mechanism analysis but do not invalidate an otherwise completed endpoint.
+
+## Historical Policy Compiler Definition
+
+The following V1-V4 policy path remains supported as a legacy experiment. Its verified-policy artifacts and negative or mixed findings are preserved rather than rewritten into the new advisory-prior claim.
 
 Given:
 
@@ -166,7 +185,7 @@ The main experimental threats are:
 
 EGAB addresses these with arm manifests, evidence fingerprints, artifact hashes, verifier audits, and valid-run curation.
 
-## Evaluation Hypotheses
+## Evaluation Hypotheses (Legacy V1-V4)
 
 ### H1: Policy improves controllability
 
@@ -188,7 +207,7 @@ Process metrics may show clearer signal than endpoint scores, especially in shor
 
 Any endpoint superiority claim must be based on matched-seed, equal-budget comparisons.
 
-## Recommended Ablations
+## Recommended Ablations (Legacy V1-V4)
 
 Minimum paper-facing ablation:
 
@@ -231,9 +250,9 @@ Secondary endpoint metrics:
 
 ## Paper-Facing Contribution Statement
 
-EGAB contributes an Evidence-to-Policy Compiler that turns reviewed insight and evidence into verified execution policy for research agents. The compiler enables controlled ablations between no brief, free-text brief, and verified-policy brief conditions, while providing artifact isolation and valid-run curation to prevent contaminated endpoint comparisons.
+EGAB contributes a task-local evidence and advisory-prior layer that downloads first-task sources, verifies their provenance, and freezes source-grounded route advice before autonomous research begins. Its primary ablation compares identical downloaded evidence with and without compilation, while artifact isolation and valid-run curation prevent contaminated endpoint comparisons.
 
-More precisely, EGAB operationalizes human/literature insight as an auditable starting prior for autonomous research search. The primary evidence should therefore include route adoption, invalid-proposal reduction, pivot behavior, artifact isolation, and claim-boundary compliance. Endpoint metrics should be reported as downstream consequences under matched experimental conditions.
+More precisely, `EVIDENCE_ONLY` measures the value of task-local information and `SOFT_PRIOR` measures the incremental value of compiling that information into an advisory initialization. Endpoint and warm-start metrics remain primary; prior-use traces are mechanism evidence only. The V1-V4 verified-policy path remains historical evidence about stronger route-control interventions.
 
 ## Executable Route Compilation
 

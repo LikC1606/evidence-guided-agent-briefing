@@ -4,11 +4,11 @@ This note locks the paper story before GPU-heavy experiments. It should guide ed
 
 ## One-Sentence Thesis
 
-EGAB makes the pre-run human/literature insight prior in autonomous research-agent search explicit, auditable, and experimentally comparable.
+EGAB turns first-task scholarly and implementation sources into a frozen, source-grounded advisory prior whose incremental value can be measured beyond the same downloaded evidence.
 
 ## Stable Research Question
 
-If a DeepScientist-style autonomous research agent is a budget-limited sequential search process, can a pre-execution insight prior be constructed, mounted, isolated from controls, and tested for warm-start efficiency under matched task, budget, evaluator, and downstream-agent conditions?
+For a first-time task, does compiling downloaded task-local evidence into an advisory initialization improve DeepScientist or AutoResearch search beyond providing the identical evidence alone, under matched task, seed, budget, evaluator, starting state, and execution-model conditions?
 
 ## Problem
 
@@ -18,18 +18,18 @@ Because of that entanglement, an endpoint improvement is hard to attribute. It m
 
 ## Method
 
-EGAB is a pre-execution prior-construction layer. It reads task context and retained evidence, builds a reviewable memo, and compiles the reviewed memo into two agent-facing artifacts:
+EGAB is a pre-execution task-local evidence and prior layer. It searches for and downloads relevant papers, repositories, and documentation, audits exact source provenance, and uses an independent local Codex Prior Compiler to produce:
 
-- `agent_brief.md`: a compact operational brief for the downstream agent.
-- `policy_ir.json`: a structured, machine-checkable record of routes, evidence IDs, risks, pivot rules, avoid lists, abstention states, and claim boundaries.
+- `evidence.json` plus `sources/`: the frozen evidence snapshot shared by both evidence-bearing arms.
+- `prior.md` plus `prior.json`: advisory routes with hypotheses, mechanisms, first experiments, success/failure signals, and pivots.
 
-The downstream agent, benchmark package, evaluator, model/backend, budget, and allowed edit surface remain fixed. EGAB manipulates only the information visible before the first autonomous action.
+The downstream agent, benchmark package, evaluator, model/backend, budget, allowed edit surface, and starting code/data state remain fixed. The prior is frozen once before the first autonomous action and cannot ingest current-run endpoints. It advises rather than enforces: no automatic repair, retry, route blocking, or per-round EGAB update is part of the intervention.
+
+V1-V4 verified-policy experiments remain a historical path. Their negative and mixed results bound stronger machine-checkable route control; they are not the mainline intervention and must not be relabeled as soft-prior evidence.
 
 ## Evaluation Logic
 
-The primary evaluation is warm-start efficiency, not universal final-score superiority.
-
-Each task first uses `NO_BRIEF` cold-start calibration to define a fixed `baseline@K` or benchmark-defined target. EGAB arms are then compared on whether they reach the same target in fewer rounds, less wall-clock time, or lower cost.
+The primary comparison is `EVIDENCE_ONLY` versus `SOFT_PRIOR`, which isolates compilation while holding downloaded information byte-identical. `NO_PRIOR` versus `EVIDENCE_ONLY` measures retrieval value, and `NO_PRIOR` versus `SOFT_PRIOR` is a secondary total-effect comparison. Warm-start efficiency is central, but benchmark-native endpoint performance remains a required paper result.
 
 Primary metrics:
 
@@ -37,15 +37,16 @@ Primary metrics:
 - `cost_to_target`
 - `time_to_valid_submission`
 - `AUC_over_budget`
+- benchmark-native final endpoint
 
 Mechanism metrics:
 
-- brief-read rate
-- evidence-use rate
-- route-adoption rate
-- invalid-proposal rate
-- evaluator-pass rate
-- contamination check
+- prior-read rate
+- evidence-access rate
+- initial-route adoption and modification rates
+- route deviation and route switches after feedback
+- invalid-experiment rate
+- contamination and evidence-snapshot checks
 
 Endpoint metrics remain secondary and benchmark-native.
 
@@ -66,9 +67,9 @@ Direct DeepScientist claims require the corresponding task-family package or off
 The paper should make four bounded contributions.
 
 1. It identifies the pre-run insight prior as an under-studied variable in autonomous research-agent search.
-2. It introduces EGAB, an evidence-to-policy compiler that turns reviewed human/literature insight into auditable agent artifacts.
-3. It defines an artifact-isolated ablation protocol separating no brief, retrieval-only context, prose briefing, structured policy briefing, and irrelevant briefing.
-4. It provides a warm-start evaluation package with mechanism metrics, endpoint metrics, valid-run curation, and clear direct/proxy claim boundaries.
+2. It introduces a reproducible first-task acquisition and provenance pipeline plus an independent advisory Prior Compiler.
+3. It defines an artifact-isolated `NO_PRIOR`/`EVIDENCE_ONLY`/`SOFT_PRIOR` protocol that separates retrieval value from compilation value.
+4. It provides framework-neutral DeepScientist and AutoResearch mounts, endpoint/mechanism metrics, valid-run curation, and explicit leakage boundaries.
 
 Contribution 4 should be strengthened to empirical endpoint claims only after matched GPU runs complete.
 
@@ -109,7 +110,7 @@ The abstract should:
 
 - define insight prior;
 - say EGAB is pre-execution and non-invasive;
-- name `agent_brief.md` and `policy_ir.json`;
+- name `evidence.json`, `prior.md`, and the frozen source package;
 - describe the ablation arms;
 - name warm-start metrics;
 - name the three DeepScientist task families;
@@ -125,4 +126,4 @@ The abstract should not:
 
 Use this conservative verdict until all GPU runs are complete:
 
-> EGAB operationalizes human/literature insight as an auditable pre-run prior for autonomous research agents. The current evidence and planned DeepScientist task-family validation support evaluating EGAB primarily through warm-start efficiency, artifact compliance, and process-control metrics, with endpoint gains treated as task-dependent outcomes.
+> EGAB operationalizes first-task literature and implementation evidence as a frozen advisory prior for autonomous research agents. Its primary test compares the prior against byte-identical evidence without compilation; current evidence supports the reproducible acquisition, provenance, isolation, and mounting pipeline, while endpoint gains remain task-dependent and require matched completed runs.

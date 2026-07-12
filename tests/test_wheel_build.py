@@ -5,6 +5,32 @@ from scripts.check_wheel_build import REQUIRED_SUFFIXES, check_wheel_build
 
 ROOT = Path(__file__).resolve().parents[1]
 
+TASK_PRIOR_RUNTIME_FILES = {
+    "configs/task_prior_defaults.json",
+    "schemas/prior_use_trace.schema.json",
+    "schemas/soft_prior.schema.json",
+    "schemas/task_prior_evidence.schema.json",
+    "schemas/task_prior_manifest.schema.json",
+    "schemas/task_prior_queries.schema.json",
+    "schemas/task_prior_task_contract.schema.json",
+    "scripts/acquire_task_prior_sources.py",
+    "scripts/audit_task_prior_evidence.py",
+    "scripts/build_evidence_registry.py",
+    "scripts/compile_soft_prior.py",
+    "scripts/discover_task_prior_sources.py",
+    "scripts/freeze_task_prior.py",
+    "scripts/generate_prior_arm_artifacts.py",
+    "scripts/mount_autoresearch_prior.py",
+    "scripts/mount_deepscientist_prior.py",
+    "scripts/parse_task_prior_sources.py",
+    "scripts/prior_compiler_prompts.py",
+    "scripts/run_prior_compiler_codex.py",
+    "scripts/run_task_prior_pipeline.py",
+    "scripts/select_task_prior_sources.py",
+    "scripts/task_prior_adapters.py",
+    "scripts/task_prior_contracts.py",
+}
+
 
 def test_wheel_build_includes_external_symbolic_assets() -> None:
     required = {
@@ -33,6 +59,7 @@ def test_wheel_build_includes_external_symbolic_assets() -> None:
         "benchmarks/external_symbolic_policy/policy_source_v2/agent_brief.md",
         "examples/minimal/task_v2/policy_ir.json",
         "examples/minimal/task_v2/arm_artifacts/VERIFIED_POLICY_BRIEF/policy_ir.json",
+        *TASK_PRIOR_RUNTIME_FILES,
     }
     assert required.issubset(REQUIRED_SUFFIXES)
 

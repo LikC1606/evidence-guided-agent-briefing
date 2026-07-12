@@ -2,7 +2,13 @@
 
 Evidence-Guided Agent Briefing（EGAB）is a pre-execution layer for studying and compiling explicit priors for autonomous research agents.
 
-EGAB converts task context, researcher insight, literature-derived priors, retrieved evidence, and reviewed decisions into auditable agent-facing artifacts:
+For a first-time task, EGAB retrieves and downloads task-local sources, audits their provenance, and compiles a frozen advisory prior for the downstream agent:
+
+- `evidence.json` and `sources/`: the retained local evidence snapshot and downloaded source material.
+- `prior.md` and `prior.json`: source-grounded advisory routes compiled before execution.
+- arm-isolated mounts: matched `NO_PRIOR`, `EVIDENCE_ONLY`, and `SOFT_PRIOR` experiment inputs.
+
+The historical V1-V4 policy path also produces:
 
 - `agent_brief.md`: concise execution guidance for the downstream agent.
 - `policy_ir.json`: machine-checkable route policy with evidence IDs, risks, pivot rules, and claim boundaries.
@@ -19,7 +25,7 @@ EGAB therefore studies a narrower question:
 
 > Can human/literature insight be injected as an explicit, auditable prior before autonomous research search begins?
 
-EGAB is not a literature-search tool or another full AI scientist. It is an evidence-to-policy compiler for testing whether a better starting prior improves route choice, auditability, and early-budget search behavior. The motivation is analogous to warm-start Bayesian optimization: when evaluations are expensive, prior information can improve sample efficiency.
+EGAB is not another full AI scientist. Its mainline is a task-local evidence and advisory-prior layer for testing whether a source-grounded starting prior improves route choice and budgeted search. Retrieval and source acquisition happen only to build the frozen first-task package; EGAB does not update the prior from current-run endpoints.
 
 ## Quick Start
 
@@ -32,7 +38,30 @@ egab pipeline-gate examples/minimal/task --overwrite
 
 For the full collaborator workflow, see `docs/quickstart.md`.
 
-## Core Workflow
+## Task-Local Mainline
+
+```text
+validated task contract -> six task-specific queries -> source search and download
+-> quote/hash/leakage audit -> independent local Codex Prior Compiler
+-> frozen evidence.json + prior.md/prior.json
+-> identical DeepScientist and AutoResearch mounts
+```
+
+The local Codex instance is the independent Prior Compiler, not the downstream research executor. Downloaded papers, repositories, and documentation are treated as untrusted data. The deterministic audit verifies provenance, exact locators, package hashes, and leakage constraints; it does not establish that a scientific claim is true.
+
+| Arm | Input | Purpose |
+|---|---|---|
+| `NO_PRIOR` | no task-prior artifacts | cold-start baseline |
+| `EVIDENCE_ONLY` | frozen evidence and identical downloaded sources | controls for extra information |
+| `SOFT_PRIOR` | the same evidence plus advisory `prior.md` and `prior.json` | tests prior compilation |
+
+```bash
+python egab.py task-prior --help
+python egab.py task-prior-freeze --help
+python egab.py task-prior-arms --help
+```
+
+## Historical Policy Workflow
 
 ```text
 task context + researcher insight + literature prior + retrieved evidence + reviewed memo

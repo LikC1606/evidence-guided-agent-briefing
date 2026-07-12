@@ -72,6 +72,17 @@
 - `scripts/route_action_constraints.py`: domain-neutral set-constraint validation and route-action auditing over opaque tags.
 - `scripts/symbolic_route_action.py`: external-symbolic adapter vocabulary, action description, route compilation, and public helper CLI.
 
+### Task-local soft-prior mainline
+
+- `scripts/run_task_prior_pipeline.py`: first-task orchestration from task contract through frozen package and three arm projections.
+- `scripts/discover_task_prior_sources.py`, `scripts/select_task_prior_sources.py`, `scripts/acquire_task_prior_sources.py`, and `scripts/parse_task_prior_sources.py`: provider search, bounded selection, local acquisition, and untrusted-content parsing.
+- `scripts/run_prior_compiler_codex.py` and `scripts/prior_compiler_prompts.py`: isolated local Codex Prior Compiler boundary and replayable stage prompts.
+- `scripts/audit_task_prior_evidence.py`, `scripts/compile_soft_prior.py`, and `scripts/freeze_task_prior.py`: provenance audit, advisory compilation, deterministic rendering, and package manifest.
+- `scripts/generate_prior_arm_artifacts.py`: isolated `NO_PRIOR`, `EVIDENCE_ONLY`, and `SOFT_PRIOR` projections.
+- `scripts/task_prior_adapters.py`, `scripts/mount_deepscientist_prior.py`, and `scripts/mount_autoresearch_prior.py`: byte-identical framework mounts and optional usage-trace validation.
+- `configs/task_prior_defaults.json`: bounded retrieval and Prior Compiler defaults.
+- `schemas/task_prior_manifest.schema.json` and the other `schemas/task_prior_*.schema.json`, `schemas/soft_prior.schema.json`, and `schemas/prior_use_trace.schema.json`: task-local package contracts.
+
 ## Config and repair guidance
 
 - `configs/repair_templates.json`: default missing-check repair guidance for batch gate outputs.

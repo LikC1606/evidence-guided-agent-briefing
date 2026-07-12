@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -168,3 +169,34 @@ def verify_task_prior(root: Path) -> dict[str, object]:
         "evidence_snapshot_sha256": manifest.get("evidence_snapshot_sha256", ""),
         "file_count": len(actual),
     }
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task_prior", type=Path)
+    parser.add_argument("--overwrite", action="store_true")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    root = args.task_prior.expanduser().resolve()
+    manifest = freeze_task_prior(root, overwrite=args.overwrite)
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "task_prior": str(root),
+                "manifest": str(root / "manifest.json"),
+                "evidence_snapshot_sha256": manifest["evidence_snapshot_sha256"],
+                "file_count": len(manifest["files"]),
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

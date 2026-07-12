@@ -36,6 +36,7 @@ def test_query_prompt_requires_six_task_specific_buckets(tmp_path: Path) -> None
     assert "one exact public project identifier or 2 to 7 discriminative terms" in prompt
     assert "Put detailed acceptance criteria only in success_signal" in prompt
     assert "implementation query must first use the exact benchmark or project identifier" in prompt
+    assert "copy its owner/repository identifier exactly into the implementation query" in prompt
 
 
 def test_source_selection_prompt_forbids_endpoint_and_requires_structured_output(

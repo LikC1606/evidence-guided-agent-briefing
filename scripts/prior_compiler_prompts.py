@@ -40,8 +40,10 @@ from the contract. The query is provider-facing search syntax, not a prose speci
 one exact public project identifier or 2 to 7 discriminative terms. Put detailed acceptance criteria only in success_signal.
 Prefer established task, method, dataset, and metric names over generic words such as fixed,
 budget, official, or reproducible. The implementation query must first use the exact benchmark or project identifier
-when the contract provides one; use broader implementation terms only when no public identifier
-exists. Do not browse, download, execute code, or write any other file.
+when the contract provides one. When source_constraints contains an official repository URL,
+copy its owner/repository identifier exactly into the implementation query. Use broader
+implementation terms only when no public identifier exists. Do not browse, download, execute
+code, or write any other file.
 """
 
 

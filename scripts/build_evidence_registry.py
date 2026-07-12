@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 REQUIRED_FIELDS = [
+    "evidence_id",
     "paper_id",
     "citation",
     "question_ids",
@@ -28,6 +29,7 @@ REQUIRED_FIELDS = [
     "recency_flag",
     "source_type",
     "confidence",
+    "review_status",
 ]
 
 
@@ -68,20 +70,32 @@ def parse_card(path: Path) -> dict[str, object]:
     return entry
 
 
+def validate_entries(entries: list[dict[str, object]]) -> list[str]:
+    errors: list[str] = []
+    ids = [str(entry.get("evidence_id", "")) for entry in entries]
+    if any(not value for value in ids):
+        errors.append("every retained card requires evidence_id")
+    if len(ids) != len(set(ids)):
+        errors.append("duplicate evidence_id")
+    if any(entry.get("review_status") != "accepted" for entry in entries):
+        errors.append("registry accepts only review_status=accepted cards")
+    return errors
+
+
 def render_summary(entries: list[dict[str, object]]) -> str:
     lines = [
         "# Evidence Registry",
         "",
         "Generated from `evidence_cards/*.md`.",
         "",
-        "| paper_id | primary_bucket | question_ids | supports_claims | confidence |",
-        "| --- | --- | --- | --- | --- |",
+        "| evidence_id | paper_id | primary_bucket | question_ids | supports_claims | confidence |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for entry in entries:
         question_ids = ", ".join(entry["question_ids"])
         supports_claims = ", ".join(entry["supports_claims"])
         lines.append(
-            f"| {entry['paper_id']} | {entry['primary_bucket']} | {question_ids} | {supports_claims} | {entry['confidence']} |"
+            f"| {entry['evidence_id']} | {entry['paper_id']} | {entry['primary_bucket']} | {question_ids} | {supports_claims} | {entry['confidence']} |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -98,6 +112,9 @@ def main() -> int:
         raise SystemExit(f"Missing evidence_cards directory: {cards_dir}")
 
     entries = [parse_card(path) for path in sorted(cards_dir.glob("*.md")) if path.name != "README.md"]
+    errors = validate_entries(entries)
+    if errors:
+        raise SystemExit("; ".join(errors))
 
     registry_path = task_root / "evidence_registry.json"
     registry_path.write_text(json.dumps(entries, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")

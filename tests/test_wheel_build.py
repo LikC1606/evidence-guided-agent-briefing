@@ -42,7 +42,8 @@ def test_wheel_build_includes_external_symbolic_assets() -> None:
     assert report["missing_required_suffixes"] == []
 
 
-def test_symbolic_source_dependency_is_declared() -> None:
+def test_runtime_dependencies_are_declared() -> None:
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
-    assert 'dependencies = ["PyYAML>=6,<7"]' in pyproject
+    assert '"PyYAML>=6,<7"' in pyproject
+    assert '"pypdf>=5,<6"' in pyproject

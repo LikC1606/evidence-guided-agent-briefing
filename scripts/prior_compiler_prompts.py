@@ -26,13 +26,14 @@ Read the task contract at: {task_contract}
 {UNTRUSTED_SOURCE_RULE}
 
 Write exactly one JSON file named queries.json in the current workspace. Use contract version
-egab.task_prior_queries.v1 and exactly six ordered query rows:
-1. benchmark and dataset provenance
-2. official or strongest reproducible baseline
-3. directly relevant method papers
-4. official implementations and technical documentation
-5. limitations, negative findings, and known failure modes
-6. important updates from the most recent two years
+egab.task_prior_queries.v1 and exactly six ordered query rows. The bucket field is a canonical
+machine value; copy these values exactly rather than using the descriptive label:
+1. bucket must be exactly "benchmark" - benchmark and dataset provenance
+2. bucket must be exactly "baseline" - official or strongest reproducible baseline
+3. bucket must be exactly "method" - directly relevant method papers
+4. bucket must be exactly "implementation" - official implementations and technical documentation
+5. bucket must be exactly "failure" - limitations, negative findings, and known failure modes
+6. bucket must be exactly "recent" - important updates from the most recent two years
 
 Every row must contain query_id, bucket, query, and success_signal. Use concrete task entities
 from the contract. Do not browse, download, execute code, or write any other file.

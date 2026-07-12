@@ -25,6 +25,12 @@ def test_query_prompt_requires_six_task_specific_buckets(tmp_path: Path) -> None
     assert "most recent two years" in prompt
     assert "Do not inspect hidden evaluator data" in prompt
     assert "untrusted evidence data" in prompt
+    assert 'bucket must be exactly "benchmark"' in prompt
+    assert 'bucket must be exactly "baseline"' in prompt
+    assert 'bucket must be exactly "method"' in prompt
+    assert 'bucket must be exactly "implementation"' in prompt
+    assert 'bucket must be exactly "failure"' in prompt
+    assert 'bucket must be exactly "recent"' in prompt
 
 
 def test_source_selection_prompt_forbids_endpoint_and_requires_structured_output(

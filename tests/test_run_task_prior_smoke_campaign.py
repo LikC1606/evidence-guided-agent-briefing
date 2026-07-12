@@ -3,9 +3,11 @@ from pathlib import Path
 
 import pytest
 
+import scripts.run_task_prior_smoke_campaign as smoke_campaign
 from scripts.run_task_prior_smoke_campaign import (
     CampaignResources,
     _validate_smoke_matrix,
+    run_campaign,
     run_smoke_cell,
 )
 
@@ -86,7 +88,13 @@ def test_smoke_cell_runs_two_rounds_once_and_freezes_remote_metrics(tmp_path: Pa
     assert report["status"] == "complete"
     assert agent_calls == [1, 2]
     assert remote_calls == [(1, False), (2, True)]
-    cell = resources.campaign_root / job["job_id"]
+    cells = list(resources.campaign_root.iterdir())
+    assert len(cells) == 1
+    cell = cells[0]
+    assert cell.name.startswith("cell-")
+    assert len(cell.name) <= 24
+    assert job["job_id"] not in str(cell)
+    assert json.loads((cell / "cell_manifest.json").read_text())["job"]["job_id"] == job["job_id"]
     assert (cell / "rounds" / "round_001" / "evaluation" / "metrics.json").is_file()
     assert (cell / "rounds" / "round_002" / "evaluation" / "metrics.json").is_file()
     assert json.loads((cell / "workspace" / "previous_metrics.json").read_text())["score"] == 0.1
@@ -114,3 +122,39 @@ def test_matrix_validation_rejects_non_two_round_rows() -> None:
 
     with pytest.raises(ValueError, match="exactly two rounds"):
         _validate_smoke_matrix(matrix)
+
+
+def test_campaign_records_controller_traceback_and_compact_cell_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    matrix_path = tmp_path / "matrix.json"
+    job = {"job_id": "smoke__very-long-task-name__deepscientist__seed101__soft_prior"}
+    write_json(matrix_path, {"jobs": [job]})
+    resources = CampaignResources(
+        run_root=tmp_path / "run",
+        campaign_root=tmp_path / "campaign",
+        remote_experiment_root="/workspace/air/egab_runs/frozen",
+        codex_binary=tmp_path / "codex.exe",
+        execution_codex_home=tmp_path / "codex-home",
+        python=tmp_path / "python.exe",
+        deepscientist_src=tmp_path / "DeepScientist" / "src",
+        deepscientist_home_root=tmp_path / "ds-homes",
+        deepscientist_home_template=tmp_path / "ds-template",
+        autoresearch_root=tmp_path / "autoresearch",
+    )
+
+    monkeypatch.setattr(smoke_campaign, "_validate_smoke_matrix", lambda matrix: matrix["jobs"])
+    monkeypatch.setattr(smoke_campaign, "_verify_campaign_inputs", lambda jobs, resources: {})
+    monkeypatch.setattr(
+        smoke_campaign,
+        "run_smoke_cell",
+        lambda row, resources: (_ for _ in ()).throw(FileNotFoundError("path failure")),
+    )
+
+    summary = run_campaign(matrix_path, resources)
+
+    report = summary["reports"][0]
+    assert report["failure_stage"] == "controller_exception"
+    assert report["cell_directory"].startswith("cell-")
+    assert len(report["cell_directory"]) <= 24
+    assert "FileNotFoundError: path failure" in report["traceback"]

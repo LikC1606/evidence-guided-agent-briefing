@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import traceback
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -45,6 +46,11 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _cell_directory_name(row: dict[str, Any]) -> str:
+    job_id = str(row["job_id"])
+    return f"cell-{hashlib.sha256(job_id.encode('utf-8')).hexdigest()[:16]}"
 
 
 @dataclass(frozen=True)
@@ -193,7 +199,8 @@ def run_smoke_cell(
     agent_runner: Callable[..., dict[str, Any]] = run_agent_round,
     remote_runner: Callable[..., dict[str, Any]] = run_remote_round,
 ) -> dict[str, Any]:
-    cell_root = resources.campaign_root / str(row["job_id"])
+    cell_directory = _cell_directory_name(row)
+    cell_root = resources.campaign_root / cell_directory
     task_id = str(row["task_id"])
     seed = resources.run_root / "local_snapshots" / task_id / "agent_seed"
     arm = str(row["arm"])
@@ -222,6 +229,8 @@ def run_smoke_cell(
         if agent_report.get("status") != "ok":
             report = {
                 "status": "failed",
+                "job_id": row["job_id"],
+                "cell_directory": cell_directory,
                 "failure_stage": "agent",
                 "round": round_index,
                 "agent": agent_report,
@@ -252,6 +261,8 @@ def run_smoke_cell(
         if remote_report.get("status") != "ok":
             report = {
                 "status": "failed",
+                "job_id": row["job_id"],
+                "cell_directory": cell_directory,
                 "failure_stage": "evaluation",
                 "round": round_index,
                 "agent": agent_report,
@@ -282,6 +293,7 @@ def run_smoke_cell(
     report = {
         "status": "complete",
         "job_id": row["job_id"],
+        "cell_directory": cell_directory,
         "automatic_retry": False,
         "rounds": round_reports,
     }
@@ -322,9 +334,11 @@ def run_campaign(matrix_path: Path, resources: CampaignResources) -> dict[str, A
             result = {
                 "status": "failed",
                 "job_id": row.get("job_id"),
+                "cell_directory": _cell_directory_name(row),
                 "failure_stage": "controller_exception",
                 "error_type": type(exc).__name__,
                 "error": str(exc),
+                "traceback": traceback.format_exc(),
             }
         reports.append(result)
         with events.open("a", encoding="utf-8") as stream:

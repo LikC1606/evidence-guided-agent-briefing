@@ -20,6 +20,8 @@ def test_evidence_and_soft_prior_arms_share_evidence_snapshot_not_bundle_hash(
     assert evidence["artifact_bundle_sha256"] != soft["artifact_bundle_sha256"]
     assert not (tmp_path / "arms" / "EVIDENCE_ONLY" / "prior.md").exists()
     assert (tmp_path / "arms" / "SOFT_PRIOR" / "prior.md").is_file()
+    assert not (tmp_path / "arms" / "EVIDENCE_ONLY" / "task_contract.json").exists()
+    assert not (tmp_path / "arms" / "SOFT_PRIOR" / "task_contract.json").exists()
     assert evidence["mount_files"] == sorted(evidence["mount_files"])
     assert all(not path.startswith("search/") for path in evidence["mount_files"])
 

@@ -21,6 +21,9 @@ def make_workspace(tmp_path: Path, arm: str = "SOFT_PRIOR") -> Path:
     workspace = tmp_path / "workspace"
     workspace.mkdir(parents=True)
     (workspace / "program.md").write_text("# Improve the method\n", encoding="utf-8")
+    (workspace / "task_contract.json").write_text(
+        '{"contract_version":"fixture.task.v1"}\n', encoding="utf-8"
+    )
     (workspace / "method.py").write_text("VALUE = 1\n", encoding="utf-8")
     (workspace / "run_contract.json").write_text(
         json.dumps(
@@ -75,6 +78,7 @@ def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> N
     assert "prior.md" in soft and "advisory" in soft.lower()
     assert "absent" in no_prior.lower()
     for prompt in (evidence, soft, no_prior):
+        assert "task_contract.json" in prompt
         assert "Do not run or inspect the evaluator" in prompt
         assert "prior_usage_trace.json" in prompt
         assert "one tool call at a time" in prompt

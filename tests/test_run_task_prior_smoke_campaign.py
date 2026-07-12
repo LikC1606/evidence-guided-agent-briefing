@@ -23,6 +23,7 @@ def test_smoke_cell_runs_two_rounds_once_and_freezes_remote_metrics(tmp_path: Pa
     (seed / "repo").mkdir(parents=True)
     (seed / "repo" / "method.py").write_text("VALUE = 1\n", encoding="utf-8")
     (seed / "program.md").write_text("# Task\n", encoding="utf-8")
+    write_json(seed / "task_contract.json", {"contract_version": "fixture.task.v1"})
     job = {
         "job_id": "smoke__walt__autoresearch__seed101__no_prior",
         "phase": "smoke",

@@ -141,6 +141,8 @@ def prepare_cell_workspace(
     seed = agent_seed.expanduser().resolve()
     if not (seed / "program.md").is_file():
         raise FileNotFoundError("agent seed program is missing")
+    if not (seed / "task_contract.json").is_file():
+        raise FileNotFoundError("agent seed task contract is missing")
     if (seed / "egab_prior").exists():
         raise ValueError("seed contains an EGAB prior mount")
     workspace = cell / "workspace"

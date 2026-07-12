@@ -223,7 +223,7 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
         [
             f"Execute exactly one bounded research round for task `{job.task_id}`.",
             f"Framework: {job.framework}. Arm: {job.arm}. Round: {job.round_index}.",
-            "Read `run_contract.json` and `program.md` first.",
+            "Read `run_contract.json`, `task_contract.json`, and `program.md` first.",
             arm_instruction,
             "If `previous_metrics.json` exists, use it only as same-cell public feedback.",
             "Use one tool call at a time. Keep file reads to bounded previews; do not print whole "

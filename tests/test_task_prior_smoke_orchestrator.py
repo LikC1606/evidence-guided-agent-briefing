@@ -22,6 +22,7 @@ def agent_seed(tmp_path: Path) -> Path:
     (root / "repo" / "base.py").write_text("BASE = 1\n", encoding="utf-8")
     (root / "method.py").write_text("VALUE = 1\n", encoding="utf-8")
     (root / "program.md").write_text("# Task\n", encoding="utf-8")
+    write_json(root / "task_contract.json", {"contract_version": "fixture.task.v1"})
     return root
 
 
@@ -91,6 +92,10 @@ def test_prepare_cells_preserves_task_tree_and_isolates_prior_arms(tmp_path: Pat
         (workspace / "repo" / "base.py").read_bytes() for workspace in workspaces.values()
     }
     assert len(base_hashes) == 1
+    task_contracts = {
+        (workspace / "task_contract.json").read_bytes() for workspace in workspaces.values()
+    }
+    assert len(task_contracts) == 1
     assert not (workspaces["NO_PRIOR"] / "egab_prior").exists()
     assert (workspaces["EVIDENCE_ONLY"] / "egab_prior" / "evidence.json").is_file()
     assert not (workspaces["EVIDENCE_ONLY"] / "egab_prior" / "prior.md").exists()
@@ -152,4 +157,14 @@ def test_no_prior_rejects_seed_with_prior_mount(tmp_path: Path) -> None:
     import pytest
 
     with pytest.raises(ValueError, match="seed contains an EGAB prior mount"):
+        prepare_cell_workspace(job("NO_PRIOR"), seed, None, tmp_path / "cell")
+
+
+def test_prepare_cell_requires_common_task_contract(tmp_path: Path) -> None:
+    seed = agent_seed(tmp_path)
+    (seed / "task_contract.json").unlink()
+
+    import pytest
+
+    with pytest.raises(FileNotFoundError, match="task contract"):
         prepare_cell_workspace(job("NO_PRIOR"), seed, None, tmp_path / "cell")

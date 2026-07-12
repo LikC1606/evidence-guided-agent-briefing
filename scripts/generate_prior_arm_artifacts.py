@@ -16,9 +16,8 @@ from scripts.task_prior_contracts import atomic_write_json
 
 ARM_FILES = {
     "NO_PRIOR": (),
-    "EVIDENCE_ONLY": ("task_contract.json", "evidence.json", "sources"),
+    "EVIDENCE_ONLY": ("evidence.json", "sources"),
     "SOFT_PRIOR": (
-        "task_contract.json",
         "evidence.json",
         "sources",
         "prior.md",

@@ -15,6 +15,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def venv_executable(env_dir: Path, name: str) -> Path:
+    if os.name == "nt":
+        return env_dir / "Scripts" / f"{name}.exe"
+    return env_dir / "bin" / name
+
+
+def venv_bin_dir(env_dir: Path) -> Path:
+    return env_dir / ("Scripts" if os.name == "nt" else "bin")
+
+
 def run_command(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         command,
@@ -72,10 +82,10 @@ def check_wheel_install() -> dict[str, object]:
             return payload
 
         venv.EnvBuilder(with_pip=True).create(env_dir)
-        python = env_dir / "bin" / "python"
-        egab = env_dir / "bin" / "egab"
+        python = venv_executable(env_dir, "python")
+        egab = venv_executable(env_dir, "egab")
         isolated_env = dict(os.environ)
-        isolated_env["PATH"] = f"{env_dir / 'bin'}{os.pathsep}{isolated_env.get('PATH', '')}"
+        isolated_env["PATH"] = f"{venv_bin_dir(env_dir)}{os.pathsep}{isolated_env.get('PATH', '')}"
         isolated_env.pop("PYTHONPATH", None)
         install = run_cli_check("pip_install_wheel", [str(python), "-m", "pip", "install", "--no-deps", str(wheels[0])], env=isolated_env)
         checks = [

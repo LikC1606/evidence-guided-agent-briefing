@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
+from urllib.request import url2pathname
 
 try:
     from scripts.config_validation import (
@@ -567,7 +568,7 @@ def installed_project_root() -> str | None:
     parsed = urlparse(url)
     if parsed.scheme != "file":
         return None
-    return str(Path(unquote(parsed.path)).resolve())
+    return str(Path(url2pathname(unquote(parsed.path))).resolve())
 
 
 def installed_root_matches_current_repo(installed_root: str | None) -> bool | None:

@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from literature_status_utils import review_status as parse_review_status
+from platform_tools import find_bash
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,11 @@ def task_slug_from_root(task_root: Path) -> str:
 def ensure_initialized(task_root: Path, dry_run: bool) -> int:
     if task_root.exists() and (task_root / "storm").is_dir():
         return 0
-    return run(["bash", str(SCRIPTS / "init_task_bootstrap.sh"), task_slug_from_root(task_root), str(task_root.parent)], dry_run)
+    bash = find_bash()
+    if bash is None:
+        print("Unable to initialize task: bash is not installed.", file=sys.stderr)
+        return 127
+    return run([bash, str(SCRIPTS / "init_task_bootstrap.sh"), task_slug_from_root(task_root), str(task_root.parent)], dry_run)
 
 
 def memo_path(task_root: Path, explicit: str) -> Path | None:

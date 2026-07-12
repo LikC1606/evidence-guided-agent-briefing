@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import subprocess
+import shutil
 from pathlib import Path
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +35,7 @@ def test_makefile_exposes_standard_developer_targets() -> None:
         assert f"{target}:" in text
 
 
+@pytest.mark.skipif(shutil.which("make") is None, reason="make is not installed")
 def test_make_doctor_runs_cli_health_check() -> None:
     result = subprocess.run(
         ["make", "doctor"],
@@ -87,6 +91,7 @@ def test_make_clean_removes_python_build_outputs() -> None:
     assert "*.egg-info" in text
 
 
+@pytest.mark.skipif(shutil.which("make") is None, reason="make is not installed")
 def test_make_self_test_prints_human_readable_summary() -> None:
     result = subprocess.run(
         ["make", "self-test"],

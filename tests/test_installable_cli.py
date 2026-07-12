@@ -13,6 +13,12 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+def venv_executable(env_dir: Path, name: str) -> Path:
+    if os.name == "nt":
+        return env_dir / "Scripts" / f"{name}.exe"
+    return env_dir / "bin" / name
+
 TASK_PRIOR_COMMANDS = [
     "task-prior",
     "task-prior-freeze",
@@ -49,9 +55,9 @@ def test_source_cli_exposes_task_prior_help() -> None:
 
 def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
     env_dir = tmp_path / "venv"
-    venv.EnvBuilder(with_pip=True).create(env_dir)
-    python = env_dir / "bin" / "python"
-    egab = env_dir / "bin" / "egab"
+    venv.EnvBuilder(with_pip=True, system_site_packages=True).create(env_dir)
+    python = venv_executable(env_dir, "python")
+    egab = venv_executable(env_dir, "egab")
 
     install = subprocess.run(
         [str(python), "-m", "pip", "install", "--no-build-isolation", "-e", str(ROOT)],
@@ -96,8 +102,8 @@ def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
     env_dir = tmp_path / "venv"
     dist_dir = tmp_path / "dist"
     venv.EnvBuilder(with_pip=True).create(env_dir)
-    python = env_dir / "bin" / "python"
-    egab = env_dir / "bin" / "egab"
+    python = venv_executable(env_dir, "python")
+    egab = venv_executable(env_dir, "egab")
 
     env = dict(os.environ)
     env["PYTHONPATH"] = ""
@@ -205,5 +211,7 @@ def test_wheel_install_check_uses_isolated_installed_console() -> None:
     doctor_check = next(check for check in payload["checks"] if check["name"] == "egab_doctor")
     doctor_payload = json.loads(doctor_check["stdout"])
     console_path = doctor_payload["environment"]["console_path"]
-    assert console_path.endswith("/venv/bin/egab")
+    normalized_console = console_path.replace("\\", "/")
+    expected_suffix = "/venv/Scripts/egab.exe" if os.name == "nt" else "/venv/bin/egab"
+    assert normalized_console.lower().endswith(expected_suffix.lower())
     assert "autoresearch/.venv/bin/egab" not in console_path

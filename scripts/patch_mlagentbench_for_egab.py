@@ -298,8 +298,8 @@ def check_repo(repo_root: Path) -> tuple[list[str], dict[str, list[str]]]:
     by_file: dict[str, list[str]] = {}
     findings: list[str] = []
     checks = {
-        str(RUNNER_REL): RUNNER_MARKERS,
-        str(LLM_REL): LLM_MARKERS,
+        RUNNER_REL.as_posix(): RUNNER_MARKERS,
+        LLM_REL.as_posix(): LLM_MARKERS,
     }
     for rel_text, markers in checks.items():
         path = repo_root / rel_text
@@ -339,7 +339,7 @@ def patch_repo(repo_root: Path) -> tuple[list[str], list[str]]:
             continue
         if updated != original:
             path.write_text(updated, encoding="utf-8")
-            patched_files.append(str(rel_path))
+            patched_files.append(rel_path.as_posix())
     return patched_files, findings
 
 

@@ -87,6 +87,12 @@ EXPERIMENT_PROTOCOL_REQUIRED = {
     "claim_boundaries",
 }
 EXPERIMENT_PROTOCOL_ARMS = {"NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
+SOFT_PRIOR_PROTOCOL_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+SOFT_PRIOR_PROTOCOL_REQUIRED = (
+    EXPERIMENT_PROTOCOL_REQUIRED
+    - {"evidence_pool_control", "primary_process_metrics"}
+    | {"evidence_snapshot_control", "mechanism_metrics"}
+)
 EXPERIMENT_PROTOCOL_DIAGNOSTIC_ARMS = {"IRRELEVANT_BRIEF", "SEARCH_ONLY"}
 DIAGNOSTIC_FORBIDDEN_MOUNTS = {
     "IRRELEVANT_BRIEF": {"agent_brief.md", "policy_ir.json", "evidence_registry.json"},
@@ -343,7 +349,12 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
     if not isinstance(payload, dict):
         errors.append("experiment_protocol root must be object")
         return None, errors
-    missing = sorted(EXPERIMENT_PROTOCOL_REQUIRED - set(payload))
+    prior_mode = payload.get("prior_mode", "legacy-policy")
+    soft_prior = prior_mode == "soft-prior"
+    if prior_mode not in {"legacy-policy", "soft-prior"}:
+        errors.append("experiment_protocol.prior_mode must be legacy-policy or soft-prior")
+    required = SOFT_PRIOR_PROTOCOL_REQUIRED if soft_prior else EXPERIMENT_PROTOCOL_REQUIRED
+    missing = sorted(required - set(payload))
     if missing:
         errors.append(f"experiment_protocol missing required fields: {', '.join(missing)}")
     if payload.get("contract_version") != EXPERIMENT_PROTOCOL_VERSION:
@@ -353,8 +364,14 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
         errors.append("experiment_protocol.arms must be list")
     else:
         names = {str(row.get("name")) for row in arms if isinstance(row, dict)}
-        if names != EXPERIMENT_PROTOCOL_ARMS:
-            errors.append("experiment_protocol.arms must contain exactly NO_BRIEF, FREE_TEXT_BRIEF, VERIFIED_POLICY_BRIEF")
+        expected_arms = SOFT_PRIOR_PROTOCOL_ARMS if soft_prior else EXPERIMENT_PROTOCOL_ARMS
+        if names != expected_arms:
+            expected = ", ".join(
+                ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
+                if soft_prior
+                else ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
+            )
+            errors.append(f"experiment_protocol.arms must contain exactly {expected}")
         for index, arm in enumerate(arms):
             if not isinstance(arm, dict):
                 errors.append(f"experiment_protocol.arms[{index}] must be object")
@@ -365,28 +382,57 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
     if not isinstance(primary_comparison, dict):
         errors.append("experiment_protocol.primary_comparison must be object")
     else:
-        if primary_comparison.get("control_arm") != "FREE_TEXT_BRIEF":
-            errors.append("experiment_protocol.primary_comparison.control_arm must be FREE_TEXT_BRIEF")
-        if primary_comparison.get("treatment_arm") != "VERIFIED_POLICY_BRIEF":
-            errors.append("experiment_protocol.primary_comparison.treatment_arm must be VERIFIED_POLICY_BRIEF")
+        expected_control = "EVIDENCE_ONLY" if soft_prior else "FREE_TEXT_BRIEF"
+        expected_treatment = "SOFT_PRIOR" if soft_prior else "VERIFIED_POLICY_BRIEF"
+        if primary_comparison.get("control_arm") != expected_control:
+            errors.append(
+                f"experiment_protocol.primary_comparison.control_arm must be {expected_control}"
+            )
+        if primary_comparison.get("treatment_arm") != expected_treatment:
+            errors.append(
+                f"experiment_protocol.primary_comparison.treatment_arm must be {expected_treatment}"
+            )
         rationale = primary_comparison.get("rationale")
         if not isinstance(rationale, str) or not rationale.strip():
             errors.append("experiment_protocol.primary_comparison.rationale must be non-empty string")
-    evidence_pool_control = payload.get("evidence_pool_control")
-    if not isinstance(evidence_pool_control, dict):
-        errors.append("experiment_protocol.evidence_pool_control must be object")
+    if soft_prior:
+        snapshot_control = payload.get("evidence_snapshot_control")
+        if not isinstance(snapshot_control, dict):
+            errors.append("experiment_protocol.evidence_snapshot_control must be object")
+        else:
+            if snapshot_control.get("required_equal_arms") != ["EVIDENCE_ONLY", "SOFT_PRIOR"]:
+                errors.append(
+                    "experiment_protocol.evidence_snapshot_control.required_equal_arms must be EVIDENCE_ONLY, SOFT_PRIOR"
+                )
+            if snapshot_control.get("field") != "evidence_snapshot_sha256":
+                errors.append(
+                    "experiment_protocol.evidence_snapshot_control.field must be evidence_snapshot_sha256"
+                )
+            if snapshot_control.get("require_matching_snapshot") is not True:
+                errors.append(
+                    "experiment_protocol.evidence_snapshot_control.require_matching_snapshot must be true"
+                )
+            purpose = snapshot_control.get("purpose")
+            if not isinstance(purpose, str) or not purpose.strip():
+                errors.append(
+                    "experiment_protocol.evidence_snapshot_control.purpose must be non-empty string"
+                )
     else:
-        if evidence_pool_control.get("source") != "same_retained_evidence_registry":
-            errors.append("experiment_protocol.evidence_pool_control.source must be same_retained_evidence_registry")
-        if evidence_pool_control.get("free_text_arm") != "FREE_TEXT_BRIEF":
-            errors.append("experiment_protocol.evidence_pool_control.free_text_arm must be FREE_TEXT_BRIEF")
-        if evidence_pool_control.get("verified_policy_arm") != "VERIFIED_POLICY_BRIEF":
-            errors.append("experiment_protocol.evidence_pool_control.verified_policy_arm must be VERIFIED_POLICY_BRIEF")
-        if evidence_pool_control.get("require_matching_evidence_fingerprint") is not True:
-            errors.append("experiment_protocol.evidence_pool_control.require_matching_evidence_fingerprint must be true")
-        purpose = evidence_pool_control.get("purpose")
-        if not isinstance(purpose, str) or not purpose.strip():
-            errors.append("experiment_protocol.evidence_pool_control.purpose must be non-empty string")
+        evidence_pool_control = payload.get("evidence_pool_control")
+        if not isinstance(evidence_pool_control, dict):
+            errors.append("experiment_protocol.evidence_pool_control must be object")
+        else:
+            if evidence_pool_control.get("source") != "same_retained_evidence_registry":
+                errors.append("experiment_protocol.evidence_pool_control.source must be same_retained_evidence_registry")
+            if evidence_pool_control.get("free_text_arm") != "FREE_TEXT_BRIEF":
+                errors.append("experiment_protocol.evidence_pool_control.free_text_arm must be FREE_TEXT_BRIEF")
+            if evidence_pool_control.get("verified_policy_arm") != "VERIFIED_POLICY_BRIEF":
+                errors.append("experiment_protocol.evidence_pool_control.verified_policy_arm must be VERIFIED_POLICY_BRIEF")
+            if evidence_pool_control.get("require_matching_evidence_fingerprint") is not True:
+                errors.append("experiment_protocol.evidence_pool_control.require_matching_evidence_fingerprint must be true")
+            purpose = evidence_pool_control.get("purpose")
+            if not isinstance(purpose, str) or not purpose.strip():
+                errors.append("experiment_protocol.evidence_pool_control.purpose must be non-empty string")
     secondary_comparisons = payload.get("secondary_comparisons")
     if secondary_comparisons is not None and not isinstance(secondary_comparisons, list):
         errors.append("experiment_protocol.secondary_comparisons must be list")
@@ -442,7 +488,8 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
                         f"experiment_protocol.diagnostic_comparisons[{index}].claim_scope must be mechanism diagnostic, not primary endpoint superiority"
                     )
     require_type(errors, "experiment_protocol.matched_factors", payload.get("matched_factors"), dict)
-    for field in ["primary_process_metrics", "endpoint_metrics", "inclusion_criteria", "exclusion_criteria", "claim_boundaries"]:
+    metric_field = "mechanism_metrics" if soft_prior else "primary_process_metrics"
+    for field in [metric_field, "endpoint_metrics", "inclusion_criteria", "exclusion_criteria", "claim_boundaries"]:
         value = payload.get(field)
         if require_type(errors, f"experiment_protocol.{field}", value, list) and not value:
             errors.append(f"experiment_protocol.{field} must not be empty")

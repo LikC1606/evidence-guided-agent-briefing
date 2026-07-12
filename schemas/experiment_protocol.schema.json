@@ -9,11 +9,9 @@
     "objective",
     "arms",
     "primary_comparison",
-    "evidence_pool_control",
     "matched_factors",
     "model_contract",
     "frameworks",
-    "primary_process_metrics",
     "endpoint_metrics",
     "inclusion_criteria",
     "exclusion_criteria",
@@ -21,6 +19,7 @@
   ],
   "properties": {
     "contract_version": {"const": "egab.experiment_protocol.v1"},
+    "prior_mode": {"enum": ["legacy-policy", "soft-prior"]},
     "experiment_name": {"type": "string", "minLength": 1},
     "objective": {"type": "string", "minLength": 1},
     "arms": {
@@ -30,7 +29,7 @@
         "type": "object",
         "required": ["name", "artifact_contract"],
         "properties": {
-          "name": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]},
+          "name": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF", "NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]},
           "artifact_contract": {"type": "string", "minLength": 1}
         },
         "additionalProperties": true
@@ -54,8 +53,8 @@
       "type": "object",
       "required": ["control_arm", "treatment_arm", "rationale"],
       "properties": {
-        "control_arm": {"const": "FREE_TEXT_BRIEF"},
-        "treatment_arm": {"const": "VERIFIED_POLICY_BRIEF"},
+        "control_arm": {"enum": ["FREE_TEXT_BRIEF", "EVIDENCE_ONLY"]},
+        "treatment_arm": {"enum": ["VERIFIED_POLICY_BRIEF", "SOFT_PRIOR"]},
         "rationale": {"type": "string", "minLength": 1}
       },
       "additionalProperties": true
@@ -72,14 +71,27 @@
       },
       "additionalProperties": true
     },
+    "evidence_snapshot_control": {
+      "type": "object",
+      "required": ["required_equal_arms", "field", "require_matching_snapshot", "purpose"],
+      "properties": {
+        "required_equal_arms": {
+          "const": ["EVIDENCE_ONLY", "SOFT_PRIOR"]
+        },
+        "field": {"const": "evidence_snapshot_sha256"},
+        "require_matching_snapshot": {"const": true},
+        "purpose": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
     "secondary_comparisons": {
       "type": "array",
       "items": {
         "type": "object",
         "required": ["control_arm", "treatment_arm", "purpose"],
         "properties": {
-          "control_arm": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]},
-          "treatment_arm": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]},
+          "control_arm": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF", "NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]},
+          "treatment_arm": {"enum": ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF", "NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]},
           "purpose": {"type": "string", "minLength": 1}
         },
         "additionalProperties": true
@@ -145,10 +157,25 @@
       "uniqueItems": true
     },
     "primary_process_metrics": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "mechanism_metrics": {"type": "array", "items": {"type": "string"}, "minItems": 1},
     "endpoint_metrics": {"type": "array", "items": {"type": "string"}, "minItems": 1},
     "inclusion_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1},
     "exclusion_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1},
     "claim_boundaries": {"type": "array", "items": {"type": "string"}, "minItems": 1}
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"prior_mode": {"const": "soft-prior"}},
+        "required": ["prior_mode"]
+      },
+      "then": {
+        "required": ["evidence_snapshot_control", "mechanism_metrics"]
+      },
+      "else": {
+        "required": ["evidence_pool_control", "primary_process_metrics"]
+      }
+    }
+  ],
   "additionalProperties": true
 }

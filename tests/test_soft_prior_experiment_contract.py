@@ -1,9 +1,11 @@
 from argparse import Namespace
+import json
 from pathlib import Path
 
 from scripts.curate_valid_runs import artifact_contract_errors, curate
 from scripts.generate_benchmark_run_matrix import build_matrix
 from scripts.generate_experiment_protocol import build_protocol, parse_args
+from scripts.validate_egab_contracts import validate_experiment_protocol
 
 
 def test_soft_prior_protocol_uses_three_new_arms_and_shared_evidence_snapshot() -> None:
@@ -50,6 +52,37 @@ def test_soft_prior_protocol_uses_three_new_arms_and_shared_evidence_snapshot() 
     ]
     assert "benchmark_native_final_endpoint" in protocol["endpoint_metrics"]
     assert "prior_read_rate" in protocol["mechanism_metrics"]
+
+
+def test_validator_accepts_generated_soft_prior_protocol(tmp_path: Path) -> None:
+    args = parse_args(
+        [
+            "task-root",
+            "--experiment-name",
+            "soft-prior-validation",
+            "--objective",
+            "Improve score",
+            "--seed",
+            "11",
+            "--budget",
+            "8 rounds",
+            "--task",
+            "fixture-task",
+            "--metric",
+            "score",
+            "--framework",
+            "deepscientist",
+            "--prior-mode",
+            "soft-prior",
+        ]
+    )
+    path = tmp_path / "protocol.json"
+    path.write_text(json.dumps(build_protocol(args)), encoding="utf-8")
+
+    version, errors = validate_experiment_protocol(path)
+
+    assert version == "egab.experiment_protocol.v1"
+    assert errors == []
 
 
 def test_soft_prior_run_matrix_uses_new_arm_mount_contracts(tmp_path: Path) -> None:

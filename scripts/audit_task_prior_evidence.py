@@ -103,6 +103,11 @@ def _safe_artifact(source_root: Path, value: object) -> Path | None:
     return path if path.is_file() else None
 
 
+def _read_text_preserving_newlines(path: Path) -> str:
+    with path.open("r", encoding="utf-8", errors="replace", newline="") as handle:
+        return handle.read()
+
+
 def _violation(
     violations: list[dict[str, object]],
     code: str,
@@ -213,7 +218,7 @@ def audit_evidence_candidates(
             if artifact_path is None:
                 _violation(violations, "missing_source", evidence_id=evidence_id, source_id=source_id)
                 continue
-            text = artifact_path.read_text(encoding="utf-8", errors="replace")
+            text = _read_text_preserving_newlines(artifact_path)
             occurrences = _all_occurrences(text, quote)
             if not occurrences:
                 _violation(violations, "fabricated_quote", evidence_id=evidence_id, source_id=source_id)

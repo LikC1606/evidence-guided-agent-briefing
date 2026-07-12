@@ -76,7 +76,8 @@ def test_audit_recomputes_exact_quote_offsets(tmp_path: Path) -> None:
 
     assert report["status"] == "ok"
     locator = snapshot["evidence"][0]["locator"]
-    assert text[locator["character_start"] : locator["character_end"]] == (
+    artifact_text = (tmp_path / "sources" / "S001" / "parsed.md").read_bytes().decode("utf-8")
+    assert artifact_text[locator["character_start"] : locator["character_end"]] == (
         "Exact source sentence."
     )
     assert locator["page"] == 2
@@ -93,7 +94,34 @@ def test_page_locator_disambiguates_repeated_quote(tmp_path: Path) -> None:
 
     assert report["status"] == "ok"
     locator = snapshot["evidence"][0]["locator"]
-    assert locator["character_start"] == text.rfind("Repeated sentence.")
+    artifact_text = (tmp_path / "sources" / "S001" / "parsed.md").read_bytes().decode("utf-8")
+    assert locator["character_start"] == artifact_text.rfind("Repeated sentence.")
+
+
+def test_audit_preserves_crlf_for_multiline_exact_quotes(tmp_path: Path) -> None:
+    source = tmp_path / "sources" / "S001"
+    source.mkdir(parents=True)
+    content = b"First source line.\r\nSecond source line.\r\n"
+    (source / "parsed.md").write_bytes(content)
+    (source / "source.json").write_text(
+        json.dumps(
+            {
+                "source_id": "S001",
+                "status": "retained",
+                "artifact": "parsed.md",
+                "sha256": hashlib.sha256(content).hexdigest(),
+            }
+        ),
+        encoding="utf-8",
+    )
+    candidate = evidence_candidate(
+        "E-001", "S001", "First source line.\r\nSecond source line."
+    )
+
+    report, snapshot = audit_evidence_candidates(tmp_path, [candidate])
+
+    assert report["status"] == "ok"
+    assert snapshot["evidence"][0]["quote"] == candidate["quote"]
 
 
 def test_audit_rejects_fabricated_quote_and_metadata_high_confidence(tmp_path: Path) -> None:

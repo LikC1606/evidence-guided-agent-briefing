@@ -71,6 +71,18 @@ def valid_mechanism_row(
     }
 
 
+def expected_mechanism_priors() -> list[dict[str, object]]:
+    return [
+        {
+            "task_id": "T1",
+            "arm": arm,
+            "prior_canonical_sha256": canonical_sha256(valid_prior(arm)),
+            "artifact_bundle_sha256": "b" * 64,
+        }
+        for arm in ("UNIFORM_PRIOR", "EGAB_PRIOR")
+    ]
+
+
 def endpoint_payload(mechanism_rows: object) -> dict[str, object]:
     trajectories = []
     for arm in ("NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"):
@@ -97,6 +109,7 @@ def endpoint_payload(mechanism_rows: object) -> dict[str, object]:
         ],
         "trajectories": trajectories,
         "mechanism_rows": mechanism_rows,
+        "expected_mechanism_priors": expected_mechanism_priors(),
     }
 
 
@@ -392,6 +405,7 @@ def test_mechanism_analysis_uses_only_frozen_prior_and_valid_trace() -> None:
             prior=prior,
             seed=22,
             trace={"trace_status": "valid", "initial_route_id": "R2"},
+            framework="deepscientist",
         ),
         valid_mechanism_row(prior=prior, seed=33, trace={"trace_status": "missing"}),
     ]
@@ -424,6 +438,7 @@ def test_mechanism_analysis_uses_only_frozen_prior_and_valid_trace() -> None:
             ],
             "trajectories": trajectories,
             "mechanism_rows": mechanism_rows,
+            "expected_mechanism_priors": expected_mechanism_priors(),
         }
     )
 
@@ -445,6 +460,88 @@ def test_mechanism_analysis_uses_only_frozen_prior_and_valid_trace() -> None:
         "reason": "route_outcomes missing",
         "outcome_count": 0,
         "invalid_outcome_row_count": 0,
+    }
+    assert mechanism["action_metrics_source"] == (
+        "preregistered_frozen_prior_hashes_and_valid_trace_only"
+    )
+    assert mechanism["route_level_prior_calibration_source"] == (
+        "preregistered_frozen_prior_hashes_and_route_outcomes_only"
+    )
+
+
+@pytest.mark.parametrize(
+    ("expected", "trust_reason"),
+    [
+        (None, "expected_mechanism_priors missing"),
+        ([], "expected_mechanism_priors must be a non-empty list"),
+        (
+            [
+                {
+                    "task_id": "T1",
+                    "arm": "EGAB_PRIOR",
+                    "prior_canonical_sha256": "A" * 64,
+                    "artifact_bundle_sha256": "b" * 64,
+                }
+            ],
+            "expected mechanism hashes must be lowercase sha256",
+        ),
+        (
+            [
+                expected_mechanism_priors()[1],
+                dict(expected_mechanism_priors()[1]),
+            ],
+            "duplicate expected mechanism prior: ('T1', 'EGAB_PRIOR')",
+        ),
+    ],
+)
+def test_invalid_expected_mechanism_priors_do_not_abort_endpoint(
+    expected: object, trust_reason: str
+) -> None:
+    payload = endpoint_payload([valid_mechanism_row()])
+    payload["expected_mechanism_priors"] = expected
+
+    report = analyze_payload(payload)
+
+    assert report["status"] == "ok"
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["status"] == "not_available"
+    assert mechanism["reason"] == "mechanism trust contract unavailable"
+    assert mechanism["trust_reason"] == trust_reason
+    assert mechanism["accepted_row_count"] == 0
+    assert mechanism["invalid_reasons"] == {
+        "invalid_expected_mechanism_priors": 1
+    }
+
+
+def test_mechanism_rows_must_match_preregistered_frozen_hashes() -> None:
+    alternate_prior = valid_prior()
+    alternate_prior["routes"][0]["prior_probability"] = 0.6
+    alternate_prior["routes"][1]["prior_probability"] = 0.4
+    alternate_bundle = valid_mechanism_row(
+        artifact_bundle_sha256="c" * 64,
+        trace={
+            "trace_status": "valid",
+            "initial_route_id": "R1",
+            "artifact_bundle_sha256": "c" * 64,
+        },
+    )
+
+    report = analyze_payload(
+        endpoint_payload(
+            [
+                valid_mechanism_row(prior=alternate_prior),
+                alternate_bundle,
+                valid_mechanism_row(task_id="T2"),
+            ]
+        )
+    )
+
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["status"] == "not_available"
+    assert mechanism["accepted_row_count"] == 0
+    assert mechanism["invalid_reasons"] == {
+        "mechanism_hash_mismatch": 2,
+        "mechanism_hash_not_preregistered": 1,
     }
 
 

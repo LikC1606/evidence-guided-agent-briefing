@@ -364,7 +364,7 @@ def test_bayesian_curation_rejects_rows_missing_block_identity() -> None:
     } == {"NO_PRIOR", "EVIDENCE_ONLY"}
 
 
-def test_legacy_soft_prior_curation_allows_missing_block_identity() -> None:
+def test_soft_prior_curation_rejects_rows_missing_block_identity() -> None:
     rows = [
         valid_row("NO_PRIOR"),
         valid_row("EVIDENCE_ONLY", "a" * 64),
@@ -384,7 +384,32 @@ def test_legacy_soft_prior_curation_allows_missing_block_identity() -> None:
         require_arm_artifact_contract=False,
     )
 
-    assert len(valid) == 3
+    assert valid == []
+    assert {
+        row["arm"]
+        for row in excluded
+        if row["exclude_reason"] == "missing_block_identity"
+    } == {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+
+
+def test_standard_curation_does_not_require_task_prior_block_identity() -> None:
+    arms = ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
+    rows = [valid_row(arm) for arm in arms]
+    for row in rows:
+        del row["task_id"]
+        del row["framework"]
+
+    valid, excluded = curate(
+        rows,
+        table_name="fixture",
+        allowed_root="campaign",
+        arms=arms,
+        claim_tier="confirmatory",
+        policy_required_arms=set(),
+        require_arm_artifact_contract=False,
+    )
+
+    assert [row["arm"] for row in valid] == arms
     assert excluded == []
 
 

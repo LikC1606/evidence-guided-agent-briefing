@@ -375,7 +375,10 @@ def curate(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     allowed_arms = set(arms)
     bayesian_arms = {"NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"}
-    is_bayesian_curation = bayesian_arms.issubset(allowed_arms)
+    soft_prior_arms = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+    is_task_prior_curation = bayesian_arms.issubset(
+        allowed_arms
+    ) or soft_prior_arms.issubset(allowed_arms)
     prelim: list[dict[str, Any]] = []
     excluded: list[dict[str, Any]] = []
     for row in rows:
@@ -383,7 +386,7 @@ def curate(
         reasons = exclusion_reasons(
             row, allowed_root, allowed_arms, policy_required_arms, preflight_ok
         )
-        if is_bayesian_curation and any(
+        if is_task_prior_curation and any(
             not str(row.get(field, "")).strip() for field in ("task_id", "framework")
         ):
             reasons.append("missing_block_identity")

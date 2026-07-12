@@ -375,7 +375,38 @@ def _mechanism_counts(
     }
 
 
-def _mechanism_analysis(rows: object) -> dict[str, object]:
+def _expected_mechanism_prior_map(
+    value: object,
+) -> dict[tuple[str, str], dict[str, str]]:
+    if value is None:
+        raise ValueError("expected_mechanism_priors missing")
+    if not isinstance(value, list) or not value:
+        raise ValueError("expected_mechanism_priors must be a non-empty list")
+    expected: dict[tuple[str, str], dict[str, str]] = {}
+    for row in value:
+        if not isinstance(row, dict):
+            raise ValueError("expected mechanism prior must be an object")
+        task_id = str(row.get("task_id") or "")
+        arm = str(row.get("arm") or "")
+        prior_hash = row.get("prior_canonical_sha256")
+        bundle_hash = row.get("artifact_bundle_sha256")
+        if not task_id or arm not in MECHANISM_PRIOR_KINDS:
+            raise ValueError("expected mechanism prior identity is invalid")
+        if not _is_sha256(prior_hash) or not _is_sha256(bundle_hash):
+            raise ValueError("expected mechanism hashes must be lowercase sha256")
+        key = (task_id, arm)
+        if key in expected:
+            raise ValueError(f"duplicate expected mechanism prior: {key}")
+        expected[key] = {
+            "prior_canonical_sha256": str(prior_hash),
+            "artifact_bundle_sha256": str(bundle_hash),
+        }
+    return expected
+
+
+def _mechanism_analysis(
+    rows: object, expected_mechanism_priors: object
+) -> dict[str, object]:
     if rows is None or rows == []:
         return {
             "status": "not_available",
@@ -396,6 +427,20 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
                 accepted_row_count=0,
                 missing_row_count=0,
                 invalid_reasons={"mechanism_rows_not_list": 1},
+            ),
+        }
+    try:
+        expected_priors = _expected_mechanism_prior_map(expected_mechanism_priors)
+    except ValueError as exc:
+        return {
+            "status": "not_available",
+            "reason": "mechanism trust contract unavailable",
+            "trust_reason": str(exc),
+            **_mechanism_counts(
+                input_row_count=len(rows),
+                accepted_row_count=0,
+                missing_row_count=0,
+                invalid_reasons={"invalid_expected_mechanism_priors": 1},
             ),
         }
     grouped: dict[str, list[dict[str, object]]] = {}
@@ -452,6 +497,18 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
             != row.get("artifact_bundle_sha256")
         ):
             reject("invalid_mechanism_contract")
+            continue
+        expected = expected_priors.get((str(row.get("task_id") or ""), arm))
+        if expected is None:
+            reject("mechanism_hash_not_preregistered")
+            continue
+        if (
+            row.get("prior_canonical_sha256")
+            != expected["prior_canonical_sha256"]
+            or row.get("artifact_bundle_sha256")
+            != expected["artifact_bundle_sha256"]
+        ):
+            reject("mechanism_hash_mismatch")
             continue
         grouped.setdefault(arm, []).append(row)
 
@@ -539,9 +596,11 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
             if has_usable_observations
             else {"reason": "no usable mechanism observations"}
         ),
-        "action_metrics_source": "frozen_prior_and_valid_trace_only",
+        "action_metrics_source": (
+            "preregistered_frozen_prior_hashes_and_valid_trace_only"
+        ),
         "route_level_prior_calibration_source": (
-            "frozen_prior_and_route_outcomes_only"
+            "preregistered_frozen_prior_hashes_and_route_outcomes_only"
         ),
         "endpoint_conditioning": "none",
         "route_selection_brier_score_definition": (
@@ -654,7 +713,10 @@ def analyze_payload(payload: dict[str, object]) -> dict[str, object]:
         "trajectory_summaries": summaries,
         "primary_comparisons": primary_comparisons,
         "supporting_comparisons": [supporting],
-        "mechanism_analysis": _mechanism_analysis(payload.get("mechanism_rows")),
+        "mechanism_analysis": _mechanism_analysis(
+            payload.get("mechanism_rows"),
+            payload.get("expected_mechanism_priors"),
+        ),
     }
 
 

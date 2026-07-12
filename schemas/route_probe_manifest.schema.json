@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.route_probe_manifest.schema.v1",
+  "title": "EGAB Frozen Route Probe Manifest",
+  "type": "object",
+  "required": [
+    "contract_version", "task_id", "probe_seeds", "probe_budget",
+    "evaluator_sha256", "prior_canonical_sha256", "artifact_bundle_sha256",
+    "automatic_retry", "probe_outputs_may_enter_prior",
+    "probe_outputs_may_enter_downstream_context", "jobs"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.route_probe_manifest.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "probe_seeds": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "integer"}
+    },
+    "probe_budget": {"type": "integer", "minimum": 1},
+    "evaluator_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "prior_canonical_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact_bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "automatic_retry": {"const": false},
+    "probe_outputs_may_enter_prior": {"const": false},
+    "probe_outputs_may_enter_downstream_context": {"const": false},
+    "jobs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "job_id", "task_id", "route_id", "seed", "budget",
+          "automatic_retry", "downstream_mount_allowed", "mounted_artifacts", "status"
+        ],
+        "properties": {
+          "job_id": {"type": "string", "minLength": 1},
+          "task_id": {"type": "string", "minLength": 1},
+          "route_id": {"type": "string", "minLength": 1},
+          "seed": {"type": "integer"},
+          "budget": {"type": "integer", "minimum": 1},
+          "automatic_retry": {"const": false},
+          "downstream_mount_allowed": {"const": false},
+          "mounted_artifacts": {"type": "array", "maxItems": 0},
+          "status": {"const": "planned"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

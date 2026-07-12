@@ -621,7 +621,9 @@ def github_query(query: str) -> str:
         base = compact_provider_query(query, max_chars=220 - len(language), max_terms=10)
     else:
         base = compact_provider_query(query, max_chars=220 - len(language), max_terms=10)
-    if not re.search(r"transformer|nanogpt|language model|optimizer|attention", base, re.I):
+    if len(base.split()) > 1 and not re.search(
+        r"transformer|nanogpt|language model|optimizer|attention", base, re.I
+    ):
         base = f"transformer training {base}".strip()
     return (base + language)[:256]
 

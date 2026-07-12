@@ -633,6 +633,32 @@ def test_malformed_nested_mechanism_data_is_counted_not_raised() -> None:
     assert mechanism["invalid_reasons"] == {"invalid_prior_routes": 1}
 
 
+def test_overflowing_mechanism_numbers_do_not_abort_endpoint() -> None:
+    huge = 10**1000
+    overflowing_prior = valid_prior()
+    overflowing_prior["routes"][0]["prior_probability"] = huge
+
+    report = analyze_payload(
+        endpoint_payload(
+            [
+                valid_mechanism_row(prior=overflowing_prior),
+                valid_mechanism_row(
+                    route_outcomes={"R1": huge, "R2": 0},
+                ),
+            ]
+        )
+    )
+
+    assert report["status"] == "ok"
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["invalid_reasons"]["invalid_prior_routes"] == 1
+    calibration = mechanism["by_arm"]["EGAB_PRIOR"][
+        "route_level_prior_calibration"
+    ]
+    assert calibration["status"] == "not_available"
+    assert calibration["invalid_outcome_row_count"] == 1
+
+
 def test_forged_mechanism_contracts_are_counted_not_raised() -> None:
     forged_probability = valid_prior()
     forged_probability["routes"][0]["prior_probability"] = 1.2

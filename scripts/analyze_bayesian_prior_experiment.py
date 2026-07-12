@@ -25,7 +25,10 @@ MECHANISM_PRIOR_KINDS = {
 def _finite(value: object, field: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{field} must be numeric")
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{field} must be finite") from exc
     if not math.isfinite(number):
         raise ValueError(f"{field} must be finite")
     return number
@@ -294,8 +297,13 @@ def _prior_canonical_sha256(prior: dict[str, object]) -> str:
 def _binary_outcome(value: object) -> float | None:
     if isinstance(value, bool):
         return float(value)
-    if isinstance(value, (int, float)) and math.isfinite(float(value)):
-        number = float(value)
+    if isinstance(value, (int, float)):
+        try:
+            number = float(value)
+        except OverflowError:
+            return None
+        if not math.isfinite(number):
+            return None
         if number in {0.0, 1.0}:
             return number
     return None

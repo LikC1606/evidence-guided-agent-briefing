@@ -6,7 +6,7 @@ For a first-time task, EGAB retrieves and downloads task-local sources, audits t
 
 - `evidence.json` and `sources/`: the retained local evidence snapshot and downloaded source material.
 - `prior.md` and `prior.json`: source-grounded route probabilities compiled before execution.
-- arm-isolated mounts: matched `NO_PRIOR`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, and `EGAB_PRIOR` experiment inputs.
+- arm-isolated mounts: four matched confirmatory inputs plus diagnostic `PERMUTED_PRIOR`.
 
 The historical V1-V4 policy path also produces:
 
@@ -43,12 +43,12 @@ For the full collaborator workflow, see `docs/quickstart.md`.
 ```text
 validated task contract -> task-specific queries -> source search and download
 -> quote/hash/leakage audit -> independent local Codex Prior Compiler
--> deterministic evidence-to-probability transform
+-> reliability-weighted generalized Bayesian transform with uniform shrinkage
 -> frozen evidence.json + prior.md/prior.json
--> isolated DeepScientist and AutoResearch experiment mounts
+-> isolated DeepScientist and AutoResearch experiment mounts + route probes
 ```
 
-The local Codex instance proposes bounded evidence-to-route assessments. A deterministic compiler converts them into a categorical distribution, shrinks weak evidence toward uniform, and caps prior strength. Downloaded papers, repositories, and documentation are treated as untrusted data. The audit verifies provenance, exact locators, package hashes, probability validity, and leakage constraints; it does not establish that a scientific claim is true.
+The local Codex instance proposes bounded task relevance, source reliability, applicability, and directional support assessments. A deterministic compiler computes reliability-weighted route evidence, applies a Gibbs transform, and shrinks weak, sparse, or conflicting evidence toward uniform. Downloaded papers, repositories, and documentation are treated as untrusted data. The audit verifies provenance, exact locators, package hashes, probability validity, and leakage constraints; it does not establish that a scientific claim is true.
 
 | Arm | Input | Purpose |
 |---|---|---|
@@ -56,10 +56,11 @@ The local Codex instance proposes bounded evidence-to-route assessments. A deter
 | `EVIDENCE_ONLY` | frozen evidence and identical downloaded sources | controls for extra information |
 | `UNIFORM_PRIOR` | the same evidence and route descriptions with uniform probabilities | controls for route vocabulary and prior format |
 | `EGAB_PRIOR` | the same evidence and routes with evidence-conditioned probabilities | tests the informative Bayesian prior |
+| `PERMUTED_PRIOR` | the same probability multiset assigned to different routes | diagnostic-only test of route matching |
 
 The primary endpoint is normalized early best-so-far AUC under a fixed search budget. Both `EGAB_PRIOR` versus `EVIDENCE_ONLY` and `EGAB_PRIOR` versus `UNIFORM_PRIOR` are required: the first controls for retrieved information, while the second isolates the effect of informative probability mass.
 
-The prior is frozen before round 1. EGAB never updates it from current-run endpoints, samples downstream actions, enforces a route, retries a failed cell, or repairs outputs after seeing treatment results. Prior-use traces are mechanism measurements; missing traces do not silently remove an otherwise valid endpoint.
+The prior is frozen before round 1. EGAB never updates it from current-run endpoints, samples downstream actions, enforces a route, retries a failed cell, or repairs outputs after seeing treatment results. Separate equal-budget route probes estimate a bounded outcome vector `r`; they are analysis-only and cannot enter prior construction or counted-agent context. The preregistered diagnostic is `sum_z (q_z - u_z) r_z`. Missing probes or prior-use traces do not silently remove an otherwise valid endpoint.
 
 ```bash
 python egab.py task-prior --help
@@ -67,14 +68,14 @@ python egab.py task-prior-freeze --help
 python egab.py task-prior-arms --help
 ```
 
-Use the explicit Bayesian mode for paper experiments; the CLI default remains the legacy compatibility mode:
+Use the explicit theory-aligned mode for paper experiments; the CLI default remains the legacy compatibility mode:
 
 ```bash
-python egab.py task-prior --task-contract path/to/task_contract.json --output path/to/task_prior --prior-mode bayesian-prior
-python egab.py task-prior-arms path/to/task_prior path/to/arms --mode bayesian-prior
+python egab.py task-prior --task-contract path/to/task_contract.json --output path/to/task_prior --prior-mode theory-aligned-prior --permutation-seed 11
+python egab.py task-prior-arms path/to/task_prior path/to/arms --mode theory-aligned-prior --permutation-seed 11
 ```
 
-The legacy `soft-prior` mode and its `SOFT_PRIOR` arm remain available as compatibility surfaces. They are not the paper mainline and must not be mixed into the four-arm Bayesian analysis.
+The v1 `bayesian-prior` mode and legacy `soft-prior`/`SOFT_PRIOR` mode remain compatibility surfaces. They are not the paper mainline and must not be mixed into the v2 confirmatory analysis.
 
 ## Historical Policy Workflow
 

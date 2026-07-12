@@ -30,6 +30,11 @@ TASK_PRIOR_RUNTIME_FILES = {
     "scripts/select_task_prior_sources.py",
     "scripts/task_prior_adapters.py",
     "scripts/task_prior_contracts.py",
+    "schemas/bayesian_prior.v2.schema.json",
+    "schemas/route_probe_manifest.schema.json",
+    "scripts/theory_aligned_prior.py",
+    "scripts/generate_route_probe_matrix.py",
+    "scripts/theory_alignment.py",
 }
 
 

@@ -1,4 +1,5 @@
 import json
+import hashlib
 import os
 import shutil
 import subprocess
@@ -8,6 +9,9 @@ from pathlib import Path
 import pytest
 
 from scripts.analyze_bayesian_prior_experiment import summarize_trajectory
+from scripts.generate_route_probe_matrix import build_route_probe_matrix
+from scripts.task_prior_contracts import canonical_json_bytes
+from scripts.theory_alignment import theory_alignment
 from scripts.freeze_task_prior import verify_task_prior
 from scripts.task_prior_adapters import mount_prior_arm
 
@@ -332,3 +336,56 @@ def test_bayesian_fixture_rehearses_frozen_four_arm_experiment(tmp_path: Path) -
         "early_best_so_far_auc"
     ]
     assert snapshot_frozen_package_bytes(output, manifest) == frozen_package_bytes
+
+
+def test_theory_aligned_fixture_rehearses_five_arms_and_isolated_probes(tmp_path: Path) -> None:
+    replay, _ = prepare_bayesian_compiler_replay(tmp_path)
+    run = run_fixture_pipeline(
+        tmp_path / "run",
+        prior_mode="theory-aligned-prior",
+        compiler_replay_dir=replay,
+    )
+    output = Path(str(run["output_root"]))
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    frozen_bytes = snapshot_frozen_package_bytes(output, manifest)
+    prior = json.loads(frozen_bytes["prior.json"])
+    arms_root = output / "arm_artifacts"
+
+    assert prior["contract_version"] == "egab.bayesian_prior.v2"
+    assert {path.name for path in arms_root.iterdir()} == {
+        "NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"
+    }
+    for arm in ("UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"):
+        for framework in ("deepscientist", "autoresearch"):
+            mounted = mount_prior_arm(
+                arms_root / arm, tmp_path / "mounts" / framework / arm, framework=framework
+            )
+            assert mounted["arm"] == arm
+    prior_hash = hashlib.sha256(canonical_json_bytes(prior).rstrip(b"\n")).hexdigest()
+    egab_manifest = json.loads(
+        (arms_root / "EGAB_PRIOR" / "mount_manifest.json").read_text(encoding="utf-8")
+    )
+    probes = build_route_probe_matrix(
+        prior, task_id="fixture", seeds=[101, 202], budget=2,
+        evaluator_sha256="a" * 64, prior_canonical_sha256=prior_hash,
+        artifact_bundle_sha256=egab_manifest["artifact_bundle_sha256"],
+    )
+    assert len(probes["jobs"]) == len(prior["routes"]) * 2
+    assert all(job["downstream_mount_allowed"] is False for job in probes["jobs"])
+    probabilities = {
+        route["route_id"]: route["prior_probability"] for route in prior["routes"]
+    }
+    aligned = theory_alignment(
+        probabilities,
+        {route_id: probability for route_id, probability in probabilities.items()},
+        early_horizon=3,
+    )
+    anti_aligned = theory_alignment(
+        probabilities,
+        dict(zip(probabilities, reversed(list(probabilities.values())), strict=True)),
+        early_horizon=3,
+    )
+    assert aligned["alignment"] >= anti_aligned["alignment"]
+    for arm_root in arms_root.iterdir():
+        assert_no_current_run_outcome_leakage(arm_root)
+    assert snapshot_frozen_package_bytes(output, manifest) == frozen_bytes

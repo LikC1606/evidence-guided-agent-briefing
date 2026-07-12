@@ -1,127 +1,75 @@
 # Venue-Readiness Roadmap
 
-This document turns the current advisor-style review into an executable roadmap for making EGAB defensible as an NLP/agent paper.
+## Core Positioning
 
-## 1. Core Positioning
+EGAB is a pre-execution Bayesian-prior layer for autonomous research agents. It fixes the downstream agent and studies whether source-grounded prior mass improves finite-budget search. It is not a retrieval benchmark, prompt optimizer, online Bayesian optimizer, or replacement AI scientist.
 
-EGAB should be positioned as an **insight-prior and evidence-to-policy compiler for autonomous research agents**.
+The paper mainline is:
 
-The paper should start from the following research gap: AI-scientist systems increasingly automate research loops, but their initial research prior is rarely isolated as an experimental factor. Existing systems may use literature, memory, feedback, or human goals, yet these signals are usually embedded inside a full agent architecture.
+```text
+source reliability -> evidence-weighted route scores -> frozen generalized Bayesian prior
+-> downstream route adoption -> finite-budget early-search effect
+```
 
-The central claim is therefore not that EGAB retrieves more papers or writes a better prompt. The central claim is:
+## Contributions
 
-> EGAB converts task context, researcher insight, literature priors, retrieved evidence, and review actions into a machine-checkable route policy that can initialize, constrain, and audit downstream research-agent search.
+1. A controlled first-task prior interface that separates pre-run knowledge from online agent adaptation.
+2. A reliability-weighted Gibbs prior with explicit shrinkage under sparse, uncertain, or conflicting evidence.
+3. Artifact-isolated evidence-only, uniform-prior, informative-prior, and permuted-prior controls.
+4. A theory-to-system test linking frozen prior alignment to predicted and observed early-search lift.
 
-This positioning separates EGAB from survey-generation systems, paper summarizers, ordinary long-context prompting, and full AI-scientist systems. EGAB is not the autonomous scientist itself; it studies the missing pre-run channel that gives such a scientist a controlled starting prior.
+The `lambda=1`, `T=1`, `n0=2`, and `alpha_max=0.8` defaults are frozen engineering choices. They require ablation and must not be presented as universally optimal constants.
 
-## 2. Contribution Boundary
+## Main Experiment
 
-The paper should emphasize four contributions:
-
-1. **Controlled insight-prior interface**: researcher insight and systematic literature priors are isolated as a pre-run variable for autonomous research agents.
-2. **Evidence-to-policy compilation**: heterogeneous insight, evidence, and review actions are compiled into `policy_ir.json`.
-3. **Verified agent briefing**: `agent_brief.md` is derived from the reviewed memo and checked for consistency with the policy IR.
-4. **Mechanism-level route audit**: downstream behavior is evaluated through route adoption, invalid proposals, repeated failures, pivot latency, time-to-best, and endpoint metrics.
-
-The Bayesian-optimization analogy should be used as motivation rather than as an algorithmic claim. The defensible statement is: when sequential evaluations are expensive, a better starting prior can improve early sample efficiency; EGAB tests whether an analogous effect appears in textual autonomous research-agent trajectories.
-
-The paper should de-emphasize tool integration details such as MinerU, Docling, MCP servers, STORM, Beaver, or GeAR. These can appear as optional retrieval infrastructure, not as the main contribution.
-
-## 3. Required Main Experiment
-
-The strongest next experiment is the three-arm structure test:
-
-| Arm | Input to downstream agent | Purpose |
-|---|---|---|
-| `NO_BRIEF` | no EGAB artifact | baseline agent search |
-| `FREE_TEXT_BRIEF` | prose evidence summary with similar evidence content | controls for giving the agent more background text |
-| `VERIFIED_POLICY_BRIEF` | `agent_brief.md` backed by verified `policy_ir.json` | tests whether structured policy adds value beyond prose |
-
-All arms must match:
-
-- task and evaluator;
-- downstream agent;
-- model/backend;
-- seed set;
-- budget;
-- launcher;
-- data split;
-- allowed edit surface.
-
-## 4. Primary Metrics
-
-Endpoint score alone is not enough. The primary evidence should be mechanism-level:
-
-| Metric | Why it matters |
+| Arm | Role |
 |---|---|
-| frontier adoption rate | whether the agent follows evidence-backed route priorities |
-| invalid proposal rate | whether policy constraints reduce infeasible edits |
-| repeated failed-route rate | whether pivot rules reduce wasted search |
-| pivot latency | how quickly the agent moves away from failing routes |
-| time-to-best | whether better priors improve early search |
-| AUC-over-rounds | whether early advantages persist across budget horizons |
-| best@10/20/50/100 | comparable endpoint summary by budget horizon |
+| `NO_PRIOR` | cold-start reference |
+| `EVIDENCE_ONLY` | controls for downloaded information |
+| `UNIFORM_PRIOR` | controls for the same route menu and artifact format |
+| `EGAB_PRIOR` | tests task-matched reliability-weighted prior mass |
+| `PERMUTED_PRIOR` | diagnostic-only control that breaks route matching |
 
-The paper can claim endpoint improvement only when endpoint metrics improve under matched seeds and equal budgets. If endpoint scores are mixed but process metrics improve, the claim should remain workflow-control and auditability.
+The confirmatory contrasts are `EGAB_PRIOR - EVIDENCE_ONLY` and `EGAB_PRIOR - UNIFORM_PRIOR`. `EGAB_PRIOR - PERMUTED_PRIOR` is diagnostic and does not enter primary block completeness or primary multiple-testing correction.
 
-## 5. Minimum Evidence Package
+All comparisons match task, framework, model/backend, seed, budget, evaluator, editable surface, starting state, and frozen evidence hash. Automatic retries, online EGAB updates, hidden repair, and treatment-driven task selection are forbidden.
 
-Before writing a venue-facing paper, EGAB should have:
+## Theory Measurements
 
-- at least one full three-arm experiment with matched seeds and equal budgets;
-- one non-LM or non-nanoGPT task showing task-adaptive route taxonomy;
-- `policy_ir.json` validation for all verified-policy runs;
-- route trajectory logs sufficient to compute process metrics;
-- valid-run curation with explicit exclusion reasons;
-- a table separating endpoint metrics from process metrics;
-- a limitation statement that proxy review is not independent human validation.
+After prior and bundle hashes are frozen, isolated route probes run every route with equal positive budgets and preregistered seeds. Probe failures receive zero clipped normalized utility and are not retried. Probe outputs cannot enter prior construction or downstream context.
 
-## 6. Reviewer-Risk Controls
+For prior `q`, uniform distribution `u`, and route outcome vector `r`, report:
 
-Expected reviewer concerns and required responses:
+```text
+alignment = sum_z (q_z - u_z) * r_z
+```
 
-| Reviewer concern | Required control |
+Report alignment, predicted early-AUC lift, observed paired `EGAB_PRIOR - UNIFORM_PRIOR` lift, sign concordance, and exploratory cross-task rank correlation. Missing probes make this mechanism diagnostic unavailable but do not invalidate endpoint ITT.
+
+## Evidence Threshold
+
+Before a venue-facing claim, require:
+
+- three preregistered tasks and both DeepScientist and AutoResearch;
+- at least 34 complete confirmatory task-framework-seed blocks, preferably 36;
+- matched budgets and hashes with no post-hoc recompilation;
+- benchmark-native endpoints plus normalized early best-so-far AUC;
+- treatment-read traces reported as mechanism limitations, never endpoint exclusion criteria;
+- sensitivity analysis for shrinkage strength and route-probe assumptions.
+
+## Reviewer Risks
+
+| Concern | Required response |
 |---|---|
-| "This is just prompt engineering." | show verified `policy_ir.json`, schema checks, and policy/brief consistency verification |
-| "More text explains the gain." | include `FREE_TEXT_BRIEF` with comparable evidence content |
-| "This is just another AI Scientist." | state that EGAB fixes the downstream agent and studies the pre-run prior interface rather than replacing the full research loop |
-| "Endpoint gains are stochastic." | report matched seeds, AUC-over-rounds, time-to-best, and process metrics |
-| "Human-in-the-loop is overstated." | call model review `proxy review`; reserve human claim for real human edits/scores |
-| "Route taxonomy is benchmark-specific." | show dynamic route-family scoring or a second task family |
-| "Retrieval quality is unclear." | report retained/rejected evidence and retrieval-quality gates |
+| More information explains the gain | `EVIDENCE_ONLY` uses the identical evidence snapshot |
+| Route descriptions explain the gain | `UNIFORM_PRIOR` uses the identical route menu |
+| Any probability vector helps | `PERMUTED_PRIOR` preserves the probability multiset |
+| The Bayesian story is metaphorical | connect `q`, route-probe `r`, alignment, predicted lift, and observed lift |
+| EGAB secretly controls search | show advisory prompts, zero retries, no online update, and allowed deviation |
+| Results are cherry-picked | preregister tasks, hashes, seeds, budgets, exclusions, and analysis before launch |
 
-## 7. Go / No-Go Criteria
+## Go / No-Go
 
-Proceed to paper drafting if:
+Proceed to full paper drafting when both primary contrasts are estimable on the target block count, the informative prior is non-negative on aggregate early AUC, and theory diagnostics show interpretable alignment-effect correspondence. Mixed task effects are acceptable when preregistered heterogeneity explains them.
 
-- `VERIFIED_POLICY_BRIEF` improves at least two process metrics over `FREE_TEXT_BRIEF`;
-- endpoint metrics are non-negative or explainably mixed;
-- all comparisons use matched seeds and equal budgets;
-- route-audit logs show the downstream agent actually used or responded to the brief.
-
-Downgrade claims if:
-
-- endpoint improves but process metrics do not;
-- `FREE_TEXT_BRIEF` matches or beats verified policy;
-- the downstream agent ignores the mounted brief;
-- retrieval evidence is generic or poorly matched.
-
-Do not claim:
-
-- universal endpoint improvement;
-- independent human validation from proxy review;
-- causal benefit from retrieval alone;
-- superiority from unmatched or exploratory comparisons.
-
-## 8. Immediate Next Work
-
-For a complete external benchmark selection matrix and two-day execution plan, see `docs/research-agent-benchmark-plan.md`.
-
-1. Freeze one `experiment_protocol.json` for the three-arm structure test.
-2. Generate matched `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF` artifacts from the same retained evidence.
-3. Generate arm-level process tables with `scripts/aggregate_process_metrics.py` from `route_trajectory_summary.json`.
-4. Generate valid-run endpoint tables with `scripts/aggregate_endpoint_metrics.py` from `main_valid_runs.csv`.
-5. Generate paired treatment-control deltas with `scripts/compare_matched_arms.py` for matched seeds.
-6. Package the artifact chain with `scripts/generate_experiment_report.py`.
-7. Run a small matched-seed pilot before spending large GPU/API budget.
-8. Promote only the metrics that pass the pre-registered go/no-go criteria.
+Downgrade or stop the main claim when the informative prior underperforms uniform across tasks, route adoption is absent, probe alignment is systematically unrelated to observed lift, or integrity controls fail. Historical `SOFT_PRIOR` and verified-policy results remain labeled compatibility evidence only.

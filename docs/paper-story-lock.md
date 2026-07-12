@@ -4,11 +4,11 @@ This note locks the paper story before GPU-heavy experiments. It should guide ed
 
 ## One-Sentence Thesis
 
-EGAB turns first-task scholarly and implementation sources into a frozen, source-grounded advisory prior whose incremental value can be measured beyond the same downloaded evidence.
+EGAB turns first-task scholarly and implementation sources into a frozen reliability-weighted generalized Bayesian prior whose finite-budget value can be measured beyond identical evidence and an identical route menu.
 
 ## Stable Research Question
 
-For a first-time task, does compiling downloaded task-local evidence into an advisory initialization improve DeepScientist or AutoResearch search beyond providing the identical evidence alone, under matched task, seed, budget, evaluator, starting state, and execution-model conditions?
+For a first-time task, does a source-reliability-weighted prior over research routes improve DeepScientist or AutoResearch early search beyond identical evidence and a uniform prior over the same routes?
 
 ## Problem
 
@@ -21,15 +21,17 @@ Because of that entanglement, an endpoint improvement is hard to attribute. It m
 EGAB is a pre-execution task-local evidence and prior layer. It searches for and downloads relevant papers, repositories, and documentation, audits exact source provenance, and uses an independent local Codex Prior Compiler to produce:
 
 - `evidence.json` plus `sources/`: the frozen evidence snapshot shared by both evidence-bearing arms.
-- `prior.md` plus `prior.json`: advisory routes with hypotheses, mechanisms, first experiments, success/failure signals, and pivots.
+- `prior.md` plus `prior.json`: advisory routes and a frozen v2 categorical prior computed from task relevance, source reliability, applicability, and directional support.
 
 The downstream agent, benchmark package, evaluator, model/backend, budget, allowed edit surface, and starting code/data state remain fixed. The prior is frozen once before the first autonomous action and cannot ingest current-run endpoints. It advises rather than enforces: no automatic repair, retry, route blocking, or per-round EGAB update is part of the intervention.
 
-V1-V4 verified-policy experiments remain a historical path. Their negative and mixed results bound stronger machine-checkable route control; they are not the mainline intervention and must not be relabeled as soft-prior evidence.
+V1 Bayesian, soft-prior, and V1-V4 verified-policy experiments remain compatibility or historical evidence. They must not be relabeled as v2 confirmatory evidence.
 
 ## Evaluation Logic
 
-The primary comparison is `EVIDENCE_ONLY` versus `SOFT_PRIOR`, which isolates compilation while holding downloaded information byte-identical. `NO_PRIOR` versus `EVIDENCE_ONLY` measures retrieval value, and `NO_PRIOR` versus `SOFT_PRIOR` is a secondary total-effect comparison. Warm-start efficiency is central, but benchmark-native endpoint performance remains a required paper result.
+The four confirmatory arms are `NO_PRIOR`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, and `EGAB_PRIOR`. The required primary comparisons are `EGAB_PRIOR - EVIDENCE_ONLY` and `EGAB_PRIOR - UNIFORM_PRIOR`. Diagnostic-only `PERMUTED_PRIOR` preserves the probability multiset while breaking route matching. It is excluded from primary block completeness and multiple-testing correction.
+
+Equal-budget route probes estimate bounded route outcomes `r` after all prior hashes are frozen. The theory diagnostic is `alignment = sum_z (q_z - u_z) r_z`; probe outputs never enter prior construction or counted-agent prompts. Warm-start efficiency is primary, while benchmark-native endpoints remain required.
 
 Primary metrics:
 
@@ -68,8 +70,8 @@ The paper should make four bounded contributions.
 
 1. It identifies the pre-run insight prior as an under-studied variable in autonomous research-agent search.
 2. It introduces a reproducible first-task acquisition and provenance pipeline plus an independent advisory Prior Compiler.
-3. It defines an artifact-isolated `NO_PRIOR`/`EVIDENCE_ONLY`/`SOFT_PRIOR` protocol that separates retrieval value from compilation value.
-4. It provides framework-neutral DeepScientist and AutoResearch mounts, endpoint/mechanism metrics, valid-run curation, and explicit leakage boundaries.
+3. It defines artifact-isolated evidence-only, uniform, informative, and permuted controls that separate retrieval, route-menu, and route-matching effects.
+4. It links frozen prior alignment to predicted and observed early-search effects through treatment-blind route probes.
 
 Contribution 4 should be strengthened to empirical endpoint claims only after matched GPU runs complete.
 
@@ -126,4 +128,4 @@ The abstract should not:
 
 Use this conservative verdict until all GPU runs are complete:
 
-> EGAB operationalizes first-task literature and implementation evidence as a frozen advisory prior for autonomous research agents. Its primary test compares the prior against byte-identical evidence without compilation; current evidence supports the reproducible acquisition, provenance, isolation, and mounting pipeline, while endpoint gains remain task-dependent and require matched completed runs.
+> EGAB operationalizes first-task literature and implementation evidence as a frozen reliability-weighted generalized Bayesian prior for autonomous research agents. Its primary tests compare informative mass against identical evidence and a uniform prior over identical routes; route probes test whether prior alignment predicts early-search lift, while endpoint gains remain task-dependent and require matched completed runs.

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import stat
 from pathlib import Path
 
 from scripts.freeze_task_prior import verify_task_prior
@@ -64,6 +65,12 @@ def _mount_files(arm_root: Path) -> list[str]:
     )
 
 
+def _make_tree_writable(root: Path) -> None:
+    for path in root.rglob("*"):
+        if path.is_file():
+            path.chmod(stat.S_IWRITE)
+
+
 def generate_prior_arms(
     task_prior: Path,
     output_root: Path,
@@ -79,6 +86,7 @@ def generate_prior_arms(
     if output_root.exists():
         if not overwrite:
             raise FileExistsError(f"arm output already exists: {output_root}")
+        _make_tree_writable(output_root)
         shutil.rmtree(output_root)
     output_root.mkdir(parents=True)
     package_manifest = task_prior / "manifest.json"

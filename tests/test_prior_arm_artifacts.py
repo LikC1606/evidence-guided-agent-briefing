@@ -1,3 +1,4 @@
+import stat
 from pathlib import Path
 
 from scripts.freeze_task_prior import freeze_task_prior
@@ -57,3 +58,18 @@ def test_evidence_arms_exclude_mutable_git_metadata(tmp_path: Path) -> None:
         assert all("/.git/" not in f"/{path}" for path in arms[arm]["mount_files"])
         assert not (tmp_path / "arms" / arm / "sources" / "S001" / "repo" / ".git").exists()
         assert (tmp_path / "arms" / arm / "sources" / "S001" / "repo" / "README.md").is_file()
+
+
+def test_overwrite_removes_read_only_previous_arm_files(tmp_path: Path) -> None:
+    task_prior = make_task_prior(tmp_path / "task_prior")
+    freeze_task_prior(task_prior)
+    output = tmp_path / "arms"
+    generate_prior_arms(task_prior, output)
+    stale = output / "EVIDENCE_ONLY" / "stale.idx"
+    stale.write_text("stale\n", encoding="utf-8")
+    stale.chmod(stat.S_IREAD)
+
+    arms = generate_prior_arms(task_prior, output, overwrite=True)
+
+    assert not stale.exists()
+    assert set(arms) == {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}

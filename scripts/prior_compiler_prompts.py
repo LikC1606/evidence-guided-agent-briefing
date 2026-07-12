@@ -66,7 +66,9 @@ cannot be the sole support for an implementation recommendation.
 
 Each selection must contain candidate_id, source_id, acquisition_kind, retain_reason, and
 include_paths. acquisition_kind must be exactly one of "paper", "repository", "page", or "metadata_only";
-do not use synonyms such as pdf or webpage. Do not replace candidate URLs,
+do not use synonyms such as pdf or webpage. source_id must use the canonical form "S001", "S002", "S003"
+and so on, with exactly the letter S followed by three decimal digits. Assign source IDs sequentially in selected-list order
+starting at S001; do not use descriptive source IDs. Do not replace candidate URLs,
 PDF URLs, titles, provider fields, or other provider
 metadata; refer to candidates only by candidate_id. Do not download sources or write another file.
 """

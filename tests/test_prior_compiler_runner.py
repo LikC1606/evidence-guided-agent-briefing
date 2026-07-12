@@ -72,6 +72,8 @@ def test_evidence_prompt_treats_sources_as_untrusted_and_declares_outputs(tmp_pa
     assert "assumptions, first_experiment, success_signal, failure_signal, pivot" in prompt
     assert "estimated_cost, confidence, and advisory" in prompt
     assert "change, fixed_conditions, and metrics" in prompt
+    assert "priority must be a unique positive integer starting at 1" in prompt
+    assert 'estimated_cost must be exactly "low", "medium", or "high"' in prompt
 
 
 def test_command_pins_model_reasoning_and_workspace(tmp_path: Path) -> None:

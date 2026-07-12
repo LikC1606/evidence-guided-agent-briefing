@@ -99,6 +99,8 @@ Write exactly two JSON files in the current workspace:
   assumptions, first_experiment, success_signal, failure_signal, pivot,
   estimated_cost, confidence, and advisory.
   first_experiment must contain change, fixed_conditions, and metrics. advisory must be true.
+  priority must be a unique positive integer starting at 1 and increasing in recommended order.
+  estimated_cost must be exactly "low", "medium", or "high"; put cost explanations elsewhere.
 
 Every source_id must exactly match a source_id in a local sources/*/source.json record.
 TASK_CONTRACT is not an evidence source_id. Emit evidence only when the source record has status

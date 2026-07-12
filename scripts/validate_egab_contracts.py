@@ -88,11 +88,18 @@ EXPERIMENT_PROTOCOL_REQUIRED = {
 }
 EXPERIMENT_PROTOCOL_ARMS = {"NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"}
 SOFT_PRIOR_PROTOCOL_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+BAYESIAN_PRIOR_PROTOCOL_ARMS = {
+    "NO_PRIOR",
+    "EVIDENCE_ONLY",
+    "UNIFORM_PRIOR",
+    "EGAB_PRIOR",
+}
 SOFT_PRIOR_PROTOCOL_REQUIRED = (
     EXPERIMENT_PROTOCOL_REQUIRED
     - {"evidence_pool_control", "primary_process_metrics"}
     | {"evidence_snapshot_control", "mechanism_metrics"}
 )
+BAYESIAN_PRIOR_PROTOCOL_REQUIRED = SOFT_PRIOR_PROTOCOL_REQUIRED | {"primary_comparisons"}
 EXPERIMENT_PROTOCOL_DIAGNOSTIC_ARMS = {"IRRELEVANT_BRIEF", "SEARCH_ONLY"}
 DIAGNOSTIC_FORBIDDEN_MOUNTS = {
     "IRRELEVANT_BRIEF": {"agent_brief.md", "policy_ir.json", "evidence_registry.json"},
@@ -351,9 +358,16 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
         return None, errors
     prior_mode = payload.get("prior_mode", "legacy-policy")
     soft_prior = prior_mode == "soft-prior"
-    if prior_mode not in {"legacy-policy", "soft-prior"}:
-        errors.append("experiment_protocol.prior_mode must be legacy-policy or soft-prior")
-    required = SOFT_PRIOR_PROTOCOL_REQUIRED if soft_prior else EXPERIMENT_PROTOCOL_REQUIRED
+    bayesian_prior = prior_mode == "bayesian-prior"
+    if prior_mode not in {"legacy-policy", "soft-prior", "bayesian-prior"}:
+        errors.append(
+            "experiment_protocol.prior_mode must be legacy-policy, soft-prior, or bayesian-prior"
+        )
+    required = (
+        BAYESIAN_PRIOR_PROTOCOL_REQUIRED
+        if bayesian_prior
+        else (SOFT_PRIOR_PROTOCOL_REQUIRED if soft_prior else EXPERIMENT_PROTOCOL_REQUIRED)
+    )
     missing = sorted(required - set(payload))
     if missing:
         errors.append(f"experiment_protocol missing required fields: {', '.join(missing)}")
@@ -364,12 +378,20 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
         errors.append("experiment_protocol.arms must be list")
     else:
         names = {str(row.get("name")) for row in arms if isinstance(row, dict)}
-        expected_arms = SOFT_PRIOR_PROTOCOL_ARMS if soft_prior else EXPERIMENT_PROTOCOL_ARMS
+        expected_arms = (
+            BAYESIAN_PRIOR_PROTOCOL_ARMS
+            if bayesian_prior
+            else (SOFT_PRIOR_PROTOCOL_ARMS if soft_prior else EXPERIMENT_PROTOCOL_ARMS)
+        )
         if names != expected_arms:
             expected = ", ".join(
-                ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
-                if soft_prior
-                else ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
+                ["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
+                if bayesian_prior
+                else (
+                    ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
+                    if soft_prior
+                    else ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
+                )
             )
             errors.append(f"experiment_protocol.arms must contain exactly {expected}")
         for index, arm in enumerate(arms):
@@ -382,8 +404,16 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
     if not isinstance(primary_comparison, dict):
         errors.append("experiment_protocol.primary_comparison must be object")
     else:
-        expected_control = "EVIDENCE_ONLY" if soft_prior else "FREE_TEXT_BRIEF"
-        expected_treatment = "SOFT_PRIOR" if soft_prior else "VERIFIED_POLICY_BRIEF"
+        expected_control = (
+            "UNIFORM_PRIOR"
+            if bayesian_prior
+            else ("EVIDENCE_ONLY" if soft_prior else "FREE_TEXT_BRIEF")
+        )
+        expected_treatment = (
+            "EGAB_PRIOR"
+            if bayesian_prior
+            else ("SOFT_PRIOR" if soft_prior else "VERIFIED_POLICY_BRIEF")
+        )
         if primary_comparison.get("control_arm") != expected_control:
             errors.append(
                 f"experiment_protocol.primary_comparison.control_arm must be {expected_control}"
@@ -395,7 +425,50 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
         rationale = primary_comparison.get("rationale")
         if not isinstance(rationale, str) or not rationale.strip():
             errors.append("experiment_protocol.primary_comparison.rationale must be non-empty string")
-    if soft_prior:
+    if bayesian_prior:
+        comparisons = payload.get("primary_comparisons")
+        if not isinstance(comparisons, list):
+            errors.append("experiment_protocol.primary_comparisons must be list")
+        else:
+            pairs = {
+                (row.get("control_arm"), row.get("treatment_arm"))
+                for row in comparisons
+                if isinstance(row, dict)
+            }
+            expected_pairs = {
+                ("EVIDENCE_ONLY", "EGAB_PRIOR"),
+                ("UNIFORM_PRIOR", "EGAB_PRIOR"),
+            }
+            if pairs != expected_pairs:
+                errors.append("experiment_protocol.primary_comparisons must contain both Bayesian contrasts")
+            for index, comparison in enumerate(comparisons):
+                if not isinstance(comparison, dict) or not isinstance(
+                    comparison.get("rationale"), str
+                ) or not comparison.get("rationale", "").strip():
+                    errors.append(
+                        f"experiment_protocol.primary_comparisons[{index}].rationale must be non-empty string"
+                    )
+        snapshot_control = payload.get("evidence_snapshot_control")
+        if not isinstance(snapshot_control, dict):
+            errors.append("experiment_protocol.evidence_snapshot_control must be object")
+        else:
+            if snapshot_control.get("required_equal_arms") != [
+                "EVIDENCE_ONLY",
+                "UNIFORM_PRIOR",
+                "EGAB_PRIOR",
+            ]:
+                errors.append(
+                    "experiment_protocol.evidence_snapshot_control.required_equal_arms must be EVIDENCE_ONLY, UNIFORM_PRIOR, EGAB_PRIOR"
+                )
+            if snapshot_control.get("field") != "evidence_snapshot_sha256":
+                errors.append(
+                    "experiment_protocol.evidence_snapshot_control.field must be evidence_snapshot_sha256"
+                )
+            if snapshot_control.get("require_matching_snapshot") is not True:
+                errors.append(
+                    "experiment_protocol.evidence_snapshot_control.require_matching_snapshot must be true"
+                )
+    elif soft_prior:
         snapshot_control = payload.get("evidence_snapshot_control")
         if not isinstance(snapshot_control, dict):
             errors.append("experiment_protocol.evidence_snapshot_control must be object")
@@ -488,7 +561,11 @@ def validate_experiment_protocol(path: Path) -> tuple[str | None, list[str]]:
                         f"experiment_protocol.diagnostic_comparisons[{index}].claim_scope must be mechanism diagnostic, not primary endpoint superiority"
                     )
     require_type(errors, "experiment_protocol.matched_factors", payload.get("matched_factors"), dict)
-    metric_field = "mechanism_metrics" if soft_prior else "primary_process_metrics"
+    metric_field = (
+        "mechanism_metrics"
+        if soft_prior or bayesian_prior
+        else "primary_process_metrics"
+    )
     for field in [metric_field, "endpoint_metrics", "inclusion_criteria", "exclusion_criteria", "claim_boundaries"]:
         value = payload.get(field)
         if require_type(errors, f"experiment_protocol.{field}", value, list) and not value:

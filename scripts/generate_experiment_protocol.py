@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the standard three-arm EGAB structure-vs-prose experiment protocol."""
+"""Generate matched EGAB experiment protocols for registered prior modes."""
 
 from __future__ import annotations
 
@@ -45,6 +45,26 @@ SOFT_PRIOR_MECHANISM_METRICS = [
     "route_modification_rate",
     "route_deviation_rate",
     "route_switches_after_feedback",
+]
+
+BAYESIAN_PRIOR_ENDPOINT_METRICS = [
+    "normalized_early_best_so_far_auc",
+    "best_at_1",
+    "best_at_3",
+    "best_at_5",
+    "best_at_10",
+    "rounds_to_target",
+    "benchmark_native_final_endpoint",
+    "invalid_experiment_rate",
+]
+
+BAYESIAN_PRIOR_MECHANISM_METRICS = [
+    "prior_read_rate",
+    "initial_route_adoption_rate",
+    "selected_route_prior_mass",
+    "top_prior_route_adoption_rate",
+    "prior_action_rank_correlation",
+    "route_level_prior_calibration",
 ]
 
 DIAGNOSTIC_ARM_CONTRACTS = {
@@ -102,7 +122,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--allowed-edit-surface", default="same editable files")
     parser.add_argument(
         "--prior-mode",
-        choices=["legacy-policy", "soft-prior"],
+        choices=["legacy-policy", "soft-prior", "bayesian-prior"],
         default="legacy-policy",
     )
     parser.add_argument(
@@ -236,6 +256,78 @@ def build_protocol(args: argparse.Namespace) -> dict[str, Any]:
             "Proxy review is not independent human validation.",
         ],
     }
+    if prior_mode == "bayesian-prior":
+        if diagnostic_arms:
+            raise ValueError("diagnostic legacy-policy arms are not available in bayesian-prior mode")
+        primary_comparisons = [
+            {
+                "control_arm": "EVIDENCE_ONLY",
+                "treatment_arm": "EGAB_PRIOR",
+                "rationale": "Test frozen prior compilation beyond identical downloaded evidence.",
+            },
+            {
+                "control_arm": "UNIFORM_PRIOR",
+                "treatment_arm": "EGAB_PRIOR",
+                "rationale": "Isolate task-matched probability mass beyond an identical route menu.",
+            },
+        ]
+        protocol.update(
+            {
+                "prior_mode": "bayesian-prior",
+                "arms": [
+                    {
+                        "name": "NO_PRIOR",
+                        "artifact_contract": "No task-prior evidence, routes, or probabilities are mounted.",
+                    },
+                    {
+                        "name": "EVIDENCE_ONLY",
+                        "artifact_contract": "Frozen task-local evidence is mounted without compiled routes or probabilities.",
+                    },
+                    {
+                        "name": "UNIFORM_PRIOR",
+                        "artifact_contract": "The frozen route menu is mounted with uniform probabilities.",
+                    },
+                    {
+                        "name": "EGAB_PRIOR",
+                        "artifact_contract": "The same route menu is mounted with frozen task-matched evidence-conditioned probabilities.",
+                    },
+                ],
+                "primary_comparison": primary_comparisons[1],
+                "primary_comparisons": primary_comparisons,
+                "evidence_snapshot_control": {
+                    "required_equal_arms": [
+                        "EVIDENCE_ONLY",
+                        "UNIFORM_PRIOR",
+                        "EGAB_PRIOR",
+                    ],
+                    "field": "evidence_snapshot_sha256",
+                    "require_matching_snapshot": True,
+                    "purpose": "Ensure all nonempty arms use the identical pre-run evidence snapshot.",
+                },
+                "secondary_comparisons": [
+                    {
+                        "control_arm": "NO_PRIOR",
+                        "treatment_arm": "EVIDENCE_ONLY",
+                        "purpose": "Estimate the effect of downloaded evidence alone.",
+                    },
+                    {
+                        "control_arm": "NO_PRIOR",
+                        "treatment_arm": "EGAB_PRIOR",
+                        "purpose": "Report the total frozen-prior intervention effect.",
+                    },
+                ],
+                "endpoint_metrics": BAYESIAN_PRIOR_ENDPOINT_METRICS,
+                "mechanism_metrics": BAYESIAN_PRIOR_MECHANISM_METRICS,
+                "claim_boundaries": [
+                    "The Bayesian mechanism requires both evidence-only and uniform-prior controls.",
+                    "The prior is frozen before execution and EGAB performs no online update.",
+                    "Missing usage traces limit mechanism analysis but do not invalidate endpoints.",
+                ],
+            }
+        )
+        protocol.pop("primary_process_metrics", None)
+        protocol.pop("evidence_pool_control", None)
+        return protocol
     if prior_mode == "soft-prior":
         if diagnostic_arms:
             raise ValueError("diagnostic legacy-policy arms are not available in soft-prior mode")

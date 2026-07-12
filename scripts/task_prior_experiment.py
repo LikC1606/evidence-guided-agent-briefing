@@ -18,6 +18,8 @@ from typing import Any
 RUN_MATRIX_CONTRACT = "egab.task_prior_run_matrix.v1"
 SNAPSHOT_CONTRACT = "egab.task_snapshot_manifest.v1"
 SNAPSHOT_SPEC_CONTRACT = "egab.task_snapshot_spec.v1"
+SOFT_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
+BAYESIAN_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -403,7 +405,10 @@ def build_run_matrix(
     integrity = contract.get("integrity")
     if not isinstance(experiment, str) or not experiment:
         raise ValueError("experiment_name is required")
-    if arms != ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]:
+    if not isinstance(arms, list) or tuple(arms) not in {
+        tuple(SOFT_PRIOR_ARMS),
+        tuple(BAYESIAN_PRIOR_ARMS),
+    }:
         raise ValueError("task-prior experiment arms are not canonical")
     if not isinstance(frameworks, list) or not all(isinstance(item, str) for item in frameworks):
         raise ValueError("framework list is invalid")
@@ -433,15 +438,19 @@ def build_run_matrix(
         arm_packages = packages.get(task_id)
         if arm_packages is None or set(arm_packages) != set(arms):
             raise ValueError(f"arm package manifests are incomplete for {task_id}")
-        evidence_hash = _require_sha256(
-            arm_packages["EVIDENCE_ONLY"].get("evidence_snapshot_sha256"),
-            f"{task_id} evidence snapshot",
+        snapshot_arms = (
+            ["EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
+            if arms == BAYESIAN_PRIOR_ARMS
+            else ["EVIDENCE_ONLY", "SOFT_PRIOR"]
         )
-        soft_hash = _require_sha256(
-            arm_packages["SOFT_PRIOR"].get("evidence_snapshot_sha256"),
-            f"{task_id} soft-prior evidence snapshot",
-        )
-        if evidence_hash != soft_hash:
+        evidence_hashes = {
+            _require_sha256(
+                arm_packages[arm].get("evidence_snapshot_sha256"),
+                f"{task_id} {arm} evidence snapshot",
+            )
+            for arm in snapshot_arms
+        }
+        if len(evidence_hashes) != 1:
             raise ValueError(f"evidence snapshot mismatch for {task_id}")
         for arm in arms:
             _require_sha256(

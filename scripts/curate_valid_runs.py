@@ -105,10 +105,21 @@ SOFT_PRIOR_ARM_CONTRACTS = {
         "forbidden": [],
     },
 }
+BAYESIAN_PRIOR_ARM_CONTRACTS = {
+    "UNIFORM_PRIOR": {
+        "required": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "forbidden": [],
+    },
+    "EGAB_PRIOR": {
+        "required": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "forbidden": [],
+    },
+}
 ARM_CONTRACTS = {
     **STANDARD_ARM_CONTRACTS,
     **DIAGNOSTIC_ARM_CONTRACTS,
     **SOFT_PRIOR_ARM_CONTRACTS,
+    **BAYESIAN_PRIOR_ARM_CONTRACTS,
 }
 
 
@@ -295,7 +306,12 @@ def curate(
         else:
             prelim.append(row)
 
-    snapshot_arms = {"EVIDENCE_ONLY", "SOFT_PRIOR"}
+    bayesian_snapshot_arms = {"EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"}
+    snapshot_arms = (
+        bayesian_snapshot_arms
+        if bayesian_snapshot_arms.issubset(allowed_arms)
+        else {"EVIDENCE_ONLY", "SOFT_PRIOR"}
+    )
     if snapshot_arms.issubset(allowed_arms):
         rows_by_seed: dict[str, dict[str, dict[str, Any]]] = {}
         for row in prelim:

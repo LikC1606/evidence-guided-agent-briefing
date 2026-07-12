@@ -16,6 +16,7 @@ CONTRACT_VERSION = "egab.benchmark_run_matrix.v1"
 PRIMARY_ARMS = ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
 DIAGNOSTIC_ARMS = ["SEARCH_ONLY", "IRRELEVANT_BRIEF"]
 SOFT_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
+BAYESIAN_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
 
 SOFT_PRIOR_MOUNT_RULES = {
     "NO_PRIOR": {
@@ -84,6 +85,29 @@ SOFT_PRIOR_ARM_CONTRACTS = {
     },
 }
 
+BAYESIAN_PRIOR_ARM_CONTRACTS = {
+    "NO_PRIOR": {
+        "must_mount": [],
+        "must_not_mount": ["evidence.json", "prior.md", "prior.json", "sources"],
+        "purpose": "Baseline autonomous agent without task-prior artifacts.",
+    },
+    "EVIDENCE_ONLY": {
+        "must_mount": ["evidence.json", "sources"],
+        "must_not_mount": ["prior.md", "prior.json"],
+        "purpose": "Controls for frozen evidence without a route distribution.",
+    },
+    "UNIFORM_PRIOR": {
+        "must_mount": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "must_not_mount": [],
+        "purpose": "Controls for the same route menu with uniform probability mass.",
+    },
+    "EGAB_PRIOR": {
+        "must_mount": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "must_not_mount": [],
+        "purpose": "Tests frozen task-matched evidence-conditioned probability mass.",
+    },
+}
+
 CSV_FIELDS = [
     "run_id",
     "benchmark",
@@ -126,7 +150,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--diagnostic-arms", default="")
     parser.add_argument(
         "--prior-mode",
-        choices=["legacy-policy", "soft-prior"],
+        choices=["legacy-policy", "soft-prior", "bayesian-prior"],
         default="legacy-policy",
     )
     parser.add_argument("--overwrite", action="store_true")
@@ -147,6 +171,10 @@ def parse_diagnostic_arms(value: str) -> list[str]:
 
 
 def arm_list(diagnostic_arms: str, prior_mode: str = "legacy-policy") -> list[str]:
+    if prior_mode == "bayesian-prior":
+        if diagnostic_arms.strip():
+            raise ValueError("diagnostic legacy-policy arms are not available in bayesian-prior mode")
+        return list(BAYESIAN_PRIOR_ARMS)
     if prior_mode == "soft-prior":
         if diagnostic_arms.strip():
             raise ValueError("diagnostic legacy-policy arms are not available in soft-prior mode")
@@ -252,7 +280,12 @@ def write_workspaces(runs: list[dict[str, Any]], overwrite: bool) -> None:
 def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
     prior_mode = getattr(args, "prior_mode", "legacy-policy")
     arms = arm_list(args.diagnostic_arms, prior_mode)
-    arm_contracts = SOFT_PRIOR_ARM_CONTRACTS if prior_mode == "soft-prior" else ARM_CONTRACTS
+    if prior_mode == "bayesian-prior":
+        arm_contracts = BAYESIAN_PRIOR_ARM_CONTRACTS
+    elif prior_mode == "soft-prior":
+        arm_contracts = SOFT_PRIOR_ARM_CONTRACTS
+    else:
+        arm_contracts = ARM_CONTRACTS
     runs = build_runs(args, output_dir, arms, arm_contracts)
     frameworks = getattr(args, "frameworks", None) or ["generic"]
     rounds = getattr(args, "rounds", 1)
@@ -262,7 +295,15 @@ def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
         "FREE_TEXT_BRIEF and VERIFIED_POLICY_BRIEF should use the same evidence fingerprint",
         "VERIFIED_POLICY_BRIEF must pass policy verification before downstream launch",
     ]
-    if prior_mode == "soft-prior":
+    if prior_mode == "bayesian-prior":
+        validity_controls = [
+            "all arms share matched seed, framework, execution model, budget, evaluator, and editable surface",
+            "all arms share the same starting code and data state",
+            "EVIDENCE_ONLY, UNIFORM_PRIOR, and EGAB_PRIOR use the same evidence snapshot",
+            "UNIFORM_PRIOR and EGAB_PRIOR use identical route descriptions",
+            "EVIDENCE_ONLY must not mount prior.md or prior.json",
+        ]
+    elif prior_mode == "soft-prior":
         validity_controls = [
             "all arms share matched seed, framework, execution model, budget, evaluator, and editable surface",
             "all arms share the same starting code and data state",
@@ -286,7 +327,7 @@ def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
                     "evidence_snapshot_sha256",
                 ]
             }
-            if prior_mode == "soft-prior"
+            if prior_mode in {"soft-prior", "bayesian-prior"}
             else {}
         ),
         "arms": arms,

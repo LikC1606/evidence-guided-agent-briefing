@@ -96,6 +96,51 @@ def snapshots(contract: dict[str, object]) -> dict[str, dict[str, object]]:
     return {task["task_id"]: snapshot(task["task_id"]) for task in contract["tasks"]}
 
 
+def bayesian_contract() -> dict[str, object]:
+    contract = copy.deepcopy(experiment_contract())
+    contract["experiment_name"] = "frozen-bayesian-prior-pilot"
+    contract["arms"] = [
+        "NO_PRIOR",
+        "EVIDENCE_ONLY",
+        "UNIFORM_PRIOR",
+        "EGAB_PRIOR",
+    ]
+    contract["smoke"] = {"seed": 101, "rounds": 2, "cell_count": 24}
+    contract["confirmatory"] = {"cell_count": 120}
+    return contract
+
+
+def bayesian_packages(contract: dict[str, object]) -> dict[str, dict[str, object]]:
+    result = packages(contract)
+    for task_packages in result.values():
+        soft = task_packages.pop("SOFT_PRIOR")
+        task_packages["UNIFORM_PRIOR"] = {
+            "artifact_bundle_sha256": "9" * 64,
+            "evidence_snapshot_sha256": soft["evidence_snapshot_sha256"],
+        }
+        task_packages["EGAB_PRIOR"] = soft
+    return result
+
+
+def test_bayesian_matrix_uses_four_matched_arms() -> None:
+    contract = bayesian_contract()
+
+    matrix = build_run_matrix(
+        contract, snapshots(contract), bayesian_packages(contract), phase="smoke"
+    )
+
+    assert matrix["cell_count"] == 24
+    assert matrix["agent_round_count"] == 48
+    blocks: dict[tuple[str, str, int], list[dict[str, object]]] = {}
+    for job in matrix["jobs"]:
+        key = (job["task_id"], job["framework"], job["seed"])
+        blocks.setdefault(key, []).append(job)
+    assert len(blocks) == 6
+    for jobs in blocks.values():
+        assert [job["order_index"] for job in jobs] == [0, 1, 2, 3]
+        assert {job["arm"] for job in jobs} == set(contract["arms"])
+
+
 def test_smoke_matrix_is_preregistered_as_18_two_round_cells() -> None:
     contract = experiment_contract()
     first = build_run_matrix(contract, snapshots(contract), packages(contract), phase="smoke")

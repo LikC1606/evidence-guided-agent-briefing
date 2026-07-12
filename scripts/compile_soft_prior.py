@@ -7,10 +7,13 @@ import copy
 import json
 
 from scripts.bayesian_prior import build_bayesian_prior_fields
+from scripts.theory_aligned_prior import build_theory_aligned_prior_fields
 from scripts.task_prior_contracts import (
     BAYESIAN_PRIOR_CONTRACT,
+    BAYESIAN_PRIOR_V2_CONTRACT,
     evidence_snapshot_sha256,
     validate_bayesian_prior,
+    validate_bayesian_prior_v2,
     validate_evidence_snapshot,
     validate_soft_prior,
 )
@@ -80,6 +83,43 @@ def compile_bayesian_prior(
     return prior
 
 
+def compile_theory_aligned_prior(
+    task_contract: dict[str, object],
+    evidence_snapshot: dict[str, object],
+    candidate: dict[str, object],
+) -> dict[str, object]:
+    evidence_errors = validate_evidence_snapshot(evidence_snapshot)
+    if evidence_errors:
+        raise ValueError("; ".join(evidence_errors))
+    routes = candidate.get("routes")
+    assessments = candidate.get("route_evidence_assessments")
+    if not isinstance(routes, list) or not all(isinstance(row, dict) for row in routes):
+        raise ValueError("theory-aligned prior candidate requires routes")
+    if not isinstance(assessments, list) or not all(
+        isinstance(row, dict) for row in assessments
+    ):
+        raise ValueError("theory-aligned prior candidate requires route_evidence_assessments")
+    ordered_routes = sorted(copy.deepcopy(routes), key=lambda row: row.get("priority", 0))
+    fields = build_theory_aligned_prior_fields(
+        ordered_routes, copy.deepcopy(assessments)
+    )
+    prior = {
+        "contract_version": BAYESIAN_PRIOR_V2_CONTRACT,
+        "task_objective": task_contract.get("task_objective", ""),
+        "task_contract": copy.deepcopy(task_contract),
+        "evidence_snapshot_sha256": evidence_snapshot_sha256(evidence_snapshot),
+        **fields,
+        "uncertainties": copy.deepcopy(candidate.get("uncertainties", [])),
+    }
+    evidence_rows = evidence_snapshot["evidence"]
+    assert isinstance(evidence_rows, list)
+    accepted = {str(row["evidence_id"]) for row in evidence_rows if isinstance(row, dict)}
+    errors = validate_bayesian_prior_v2(prior, accepted)
+    if errors:
+        raise ValueError("; ".join(errors))
+    return prior
+
+
 def _format_contract_value(value: object) -> str:
     if isinstance(value, list):
         return ", ".join(str(item) for item in value) if value else "none"
@@ -125,7 +165,10 @@ def render_prior_markdown(
         "## Task Contract",
         "",
     ]
-    if prior.get("contract_version") == BAYESIAN_PRIOR_CONTRACT:
+    if prior.get("contract_version") in {
+        BAYESIAN_PRIOR_CONTRACT,
+        BAYESIAN_PRIOR_V2_CONTRACT,
+    }:
         lines[5:5] = [
             "> Generated once before task-local execution and frozen unchanged.",
             "> EGAB does not update these probabilities from current-run outcomes.",
@@ -166,7 +209,15 @@ def render_prior_markdown(
                         f"- Prior log score: `{float(route['prior_log_score']):.6f}`",
                     ]
                     if prior.get("contract_version") == BAYESIAN_PRIOR_CONTRACT
-                    else []
+                    else (
+                        [
+                            f"- Raw Gibbs probability: `{float(route['raw_gibbs_probability']):.6f}`",
+                            f"- Final prior probability: `{float(route['prior_probability']):.6f}`",
+                            f"- Route log evidence: `{float(route['route_log_evidence']):.6f}`",
+                        ]
+                        if prior.get("contract_version") == BAYESIAN_PRIOR_V2_CONTRACT
+                        else []
+                    )
                 ),
                 f"- Hypothesis: {route['hypothesis']}",
                 f"- Mechanism: {route['mechanism']}",

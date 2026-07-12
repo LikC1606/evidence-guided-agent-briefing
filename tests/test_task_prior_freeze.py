@@ -7,6 +7,7 @@ import pytest
 from scripts.compile_soft_prior import (
     compile_bayesian_prior,
     compile_soft_prior,
+    compile_theory_aligned_prior,
     render_prior_markdown,
 )
 from scripts.freeze_task_prior import freeze_task_prior, verify_task_prior
@@ -134,7 +135,7 @@ def make_task_prior(root: Path) -> Path:
     return root
 
 
-def make_bayesian_task_prior(root: Path) -> Path:
+def make_bayesian_task_prior(root: Path, *, theory_aligned: bool = False) -> Path:
     root = make_task_prior(root)
     contract = json.loads((root / "task_contract.json").read_text(encoding="utf-8"))
     evidence = json.loads((root / "evidence.json").read_text(encoding="utf-8"))
@@ -169,7 +170,8 @@ def make_bayesian_task_prior(root: Path) -> Path:
             ("R2", "E-002", 0.25),
         )
     ]
-    prior = compile_bayesian_prior(
+    compiler = compile_theory_aligned_prior if theory_aligned else compile_bayesian_prior
+    prior = compiler(
         contract,
         evidence,
         {
@@ -207,6 +209,19 @@ def test_freeze_accepts_bayesian_prior_and_deterministic_markdown(tmp_path: Path
 
     assert manifest["contract_version"] == "egab.task_prior_manifest.v1"
     assert report["status"] == "ok"
+    assert verify_task_prior(task_prior)["status"] == "ok"
+
+
+def test_freeze_accepts_theory_aligned_prior_and_binds_evidence_hash(tmp_path: Path) -> None:
+    task_prior = make_bayesian_task_prior(
+        tmp_path / "task_prior", theory_aligned=True
+    )
+
+    manifest = freeze_task_prior(task_prior)
+    prior = json.loads((task_prior / "prior.json").read_text(encoding="utf-8"))
+
+    assert prior["contract_version"] == "egab.bayesian_prior.v2"
+    assert manifest["evidence_snapshot_sha256"] == prior["evidence_snapshot_sha256"]
     assert verify_task_prior(task_prior)["status"] == "ok"
 
 

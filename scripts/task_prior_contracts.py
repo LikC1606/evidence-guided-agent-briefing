@@ -15,6 +15,7 @@ QUERY_CONTRACT = "egab.task_prior_queries.v1"
 EVIDENCE_CONTRACT = "egab.task_prior_evidence.v1"
 SOFT_PRIOR_CONTRACT = "egab.soft_prior.v1"
 BAYESIAN_PRIOR_CONTRACT = "egab.bayesian_prior.v1"
+BAYESIAN_PRIOR_V2_CONTRACT = "egab.bayesian_prior.v2"
 MANIFEST_CONTRACT = "egab.task_prior_manifest.v1"
 PRIOR_TRACE_CONTRACT = "egab.prior_use_trace.v2"
 QUERY_BUCKETS = ["benchmark", "baseline", "method", "implementation", "failure", "recent"]
@@ -251,4 +252,112 @@ def validate_bayesian_prior(
         errors.append("prior_kind must be evidence_conditioned or uniform")
     if not isinstance(payload.get("prior_transform"), dict):
         errors.append("prior_transform must be an object")
+    return errors
+
+
+def validate_bayesian_prior_v2(
+    payload: object, accepted_evidence_ids: set[str]
+) -> list[str]:
+    if (
+        not isinstance(payload, dict)
+        or payload.get("contract_version") != BAYESIAN_PRIOR_V2_CONTRACT
+    ):
+        return ["invalid Bayesian prior v2 contract"]
+    legacy_shape = {**payload, "contract_version": SOFT_PRIOR_CONTRACT}
+    errors = validate_soft_prior(legacy_shape, accepted_evidence_ids)
+    snapshot_hash = payload.get("evidence_snapshot_sha256")
+    if (
+        not isinstance(snapshot_hash, str)
+        or len(snapshot_hash) != 64
+        or any(character not in "0123456789abcdef" for character in snapshot_hash)
+    ):
+        errors.append("evidence_snapshot_sha256 must be a lowercase sha256 digest")
+
+    routes = payload.get("routes")
+    if not isinstance(routes, list) or len(routes) < 2:
+        errors.append("Bayesian prior v2 requires at least two routes")
+        return errors
+    probabilities: list[float] = []
+    raw_probabilities: list[float] = []
+    finite_route_fields = (
+        "reliability_weight_sum",
+        "weighted_directional_sum",
+        "route_log_evidence",
+        "effective_evidence",
+        "directional_certainty_sum",
+        "agreement",
+        "raw_gibbs_probability",
+        "prior_probability",
+    )
+    nonnegative_fields = {
+        "reliability_weight_sum",
+        "effective_evidence",
+        "directional_certainty_sum",
+        "agreement",
+        "raw_gibbs_probability",
+        "prior_probability",
+    }
+    for route in routes:
+        if not isinstance(route, dict):
+            errors.append("every Bayesian prior v2 route must be an object")
+            continue
+        route_id = str(route.get("route_id", ""))
+        if route.get("role") not in {"candidate", "fallback"}:
+            errors.append(f"Bayesian route {route_id} must be candidate or fallback")
+        for field in finite_route_fields:
+            value = route.get(field)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(float(value))
+            ):
+                errors.append(f"route {route_id} {field} must be finite")
+            elif field in nonnegative_fields and float(value) < 0.0:
+                errors.append(f"route {route_id} {field} must be non-negative")
+        probability = route.get("prior_probability")
+        raw_probability = route.get("raw_gibbs_probability")
+        if isinstance(probability, (int, float)) and not isinstance(probability, bool):
+            probabilities.append(float(probability))
+        if isinstance(raw_probability, (int, float)) and not isinstance(raw_probability, bool):
+            raw_probabilities.append(float(raw_probability))
+    if len(probabilities) == len(routes) and not math.isclose(
+        sum(probabilities), 1.0, abs_tol=1e-9
+    ):
+        errors.append("route prior_probability values must sum to one")
+    if len(raw_probabilities) == len(routes) and not math.isclose(
+        sum(raw_probabilities), 1.0, abs_tol=1e-9
+    ):
+        errors.append("route raw_gibbs_probability values must sum to one")
+
+    for field in ("prior_strength", "coverage", "evidence_amount", "certainty", "agreement"):
+        value = payload.get(field)
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+            or not 0.0 <= float(value) <= 1.0
+        ):
+            errors.append(f"{field} must be finite and in [0, 1]")
+    entropy = payload.get("prior_entropy")
+    if (
+        isinstance(entropy, bool)
+        or not isinstance(entropy, (int, float))
+        or not math.isfinite(float(entropy))
+        or float(entropy) < 0.0
+    ):
+        errors.append("prior_entropy must be finite and non-negative")
+    transform = payload.get("prior_transform")
+    expected_transform_fields = {
+        "name",
+        "neutral_pseudocount",
+        "temperature",
+        "effective_evidence_target",
+        "maximum_strength",
+    }
+    if not isinstance(transform, dict) or set(transform) != expected_transform_fields:
+        errors.append("prior_transform must contain the exact v2 transform fields")
+    elif transform.get("name") != "reliability_weighted_gibbs_with_uniform_shrinkage":
+        errors.append("invalid v2 prior_transform name")
+    if payload.get("prior_kind") not in {"evidence_conditioned", "uniform"}:
+        errors.append("prior_kind must be evidence_conditioned or uniform")
     return errors

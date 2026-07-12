@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.bayesian_prior.schema.v2",
+  "title": "EGAB Theory-Aligned Frozen Generalized Bayesian Prior",
+  "type": "object",
+  "required": [
+    "contract_version", "task_objective", "task_contract",
+    "evidence_snapshot_sha256", "prior_kind", "prior_strength",
+    "prior_entropy", "coverage", "evidence_amount", "certainty",
+    "agreement", "prior_transform", "routes", "uncertainties"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.bayesian_prior.v2"},
+    "task_objective": {"type": "string", "minLength": 1},
+    "task_contract": {"$ref": "task_prior_task_contract.schema.json"},
+    "evidence_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "prior_kind": {"enum": ["evidence_conditioned", "uniform"]},
+    "prior_strength": {"type": "number", "minimum": 0, "maximum": 1},
+    "prior_entropy": {"type": "number", "minimum": 0},
+    "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+    "evidence_amount": {"type": "number", "minimum": 0, "maximum": 1},
+    "certainty": {"type": "number", "minimum": 0, "maximum": 1},
+    "agreement": {"type": "number", "minimum": 0, "maximum": 1},
+    "prior_transform": {
+      "type": "object",
+      "required": ["name", "neutral_pseudocount", "temperature", "effective_evidence_target", "maximum_strength"],
+      "properties": {
+        "name": {"const": "reliability_weighted_gibbs_with_uniform_shrinkage"},
+        "neutral_pseudocount": {"type": "number", "exclusiveMinimum": 0},
+        "temperature": {"type": "number", "exclusiveMinimum": 0},
+        "effective_evidence_target": {"type": "number", "exclusiveMinimum": 0},
+        "maximum_strength": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "route_id", "role", "evidence_ids", "reliability_weight_sum",
+          "weighted_directional_sum", "route_log_evidence", "effective_evidence",
+          "directional_certainty_sum", "agreement", "raw_gibbs_probability",
+          "prior_probability"
+        ],
+        "properties": {
+          "route_id": {"type": "string", "minLength": 1},
+          "role": {"enum": ["candidate", "fallback"]},
+          "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "reliability_weight_sum": {"type": "number", "minimum": 0},
+          "weighted_directional_sum": {"type": "number"},
+          "route_log_evidence": {"type": "number"},
+          "effective_evidence": {"type": "number", "minimum": 0},
+          "directional_certainty_sum": {"type": "number", "minimum": 0},
+          "agreement": {"type": "number", "minimum": 0, "maximum": 1},
+          "raw_gibbs_probability": {"type": "number", "minimum": 0, "maximum": 1},
+          "prior_probability": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "uncertainties": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "additionalProperties": false
+}

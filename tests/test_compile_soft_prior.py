@@ -6,9 +6,13 @@ import pytest
 from scripts.compile_soft_prior import (
     compile_bayesian_prior,
     compile_soft_prior,
+    compile_theory_aligned_prior,
     render_prior_markdown,
 )
-from scripts.task_prior_contracts import validate_bayesian_prior
+from scripts.task_prior_contracts import (
+    validate_bayesian_prior,
+    validate_bayesian_prior_v2,
+)
 
 
 def task_contract() -> dict[str, object]:
@@ -207,6 +211,49 @@ def test_compile_bayesian_prior_rejects_unresolved_evidence() -> None:
 
     with pytest.raises(ValueError, match="unresolved evidence"):
         compile_bayesian_prior(task_contract(), evidence_snapshot(), candidate)
+
+
+def test_compile_theory_aligned_prior_exposes_transform_and_intermediates() -> None:
+    evidence = evidence_snapshot()
+
+    prior = compile_theory_aligned_prior(task_contract(), evidence, bayesian_candidate())
+    markdown = render_prior_markdown(prior, evidence)
+
+    assert prior["contract_version"] == "egab.bayesian_prior.v2"
+    assert (
+        prior["prior_transform"]["name"]
+        == "reliability_weighted_gibbs_with_uniform_shrinkage"
+    )
+    assert prior["evidence_snapshot_sha256"]
+    assert all("effective_evidence" in row for row in prior["routes"])
+    assert "Raw Gibbs probability:" in markdown
+    assert "Final prior probability:" in markdown
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected"),
+    [
+        (lambda prior: prior["routes"][0].pop("effective_evidence"), "effective_evidence"),
+        (
+            lambda prior: prior["routes"][0].__setitem__("effective_evidence", math.inf),
+            "effective_evidence",
+        ),
+        (lambda prior: prior["routes"][0].__setitem__("prior_probability", 0.1), "sum to one"),
+        (lambda prior: prior.__setitem__("evidence_snapshot_sha256", "bad"), "sha256"),
+    ],
+)
+def test_validate_theory_aligned_prior_rejects_invalid_contract(
+    mutation, expected: str
+) -> None:
+    prior = compile_theory_aligned_prior(
+        task_contract(), evidence_snapshot(), bayesian_candidate()
+    )
+    broken = copy.deepcopy(prior)
+    mutation(broken)
+
+    errors = validate_bayesian_prior_v2(broken, {"E-1", "E-2"})
+
+    assert any(expected in error for error in errors)
 
 
 @pytest.mark.parametrize(

@@ -12,11 +12,13 @@ from scripts.audit_task_prior_evidence import audit_evidence_candidates
 from scripts.compile_soft_prior import render_prior_markdown
 from scripts.task_prior_contracts import (
     BAYESIAN_PRIOR_CONTRACT,
+    BAYESIAN_PRIOR_V2_CONTRACT,
     MANIFEST_CONTRACT,
     SOFT_PRIOR_CONTRACT,
     atomic_write_json,
     evidence_snapshot_sha256,
     validate_bayesian_prior,
+    validate_bayesian_prior_v2,
     validate_evidence_snapshot,
     validate_query_plan,
     validate_soft_prior,
@@ -94,6 +96,8 @@ def _validate_package_contract(root: Path) -> tuple[dict[str, object], dict[str,
         prior_errors = validate_soft_prior(prior, accepted)
     elif prior.get("contract_version") == BAYESIAN_PRIOR_CONTRACT:
         prior_errors = validate_bayesian_prior(prior, accepted)
+    elif prior.get("contract_version") == BAYESIAN_PRIOR_V2_CONTRACT:
+        prior_errors = validate_bayesian_prior_v2(prior, accepted)
     else:
         prior_errors = ["unsupported prior contract"]
     if prior_errors:

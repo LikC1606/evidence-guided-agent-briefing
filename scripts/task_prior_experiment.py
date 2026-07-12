@@ -298,6 +298,74 @@ def materialize_snapshot(spec: dict[str, object], output_root: Path) -> dict[str
         raise
 
 
+def verify_agent_snapshot(
+    spec: dict[str, object], agent_root: Path, manifest: dict[str, object]
+) -> dict[str, str]:
+    """Recompute agent-visible snapshot hashes after transfer or copying."""
+    validate_snapshot_manifest(manifest)
+    if spec.get("contract_version") != SNAPSHOT_SPEC_CONTRACT:
+        raise ValueError("unsupported snapshot spec contract")
+    if spec.get("task_id") != manifest.get("task_id"):
+        raise ValueError("snapshot spec and manifest task mismatch")
+    root = agent_root.expanduser().resolve()
+    repo = root / "repo"
+    if not repo.is_dir():
+        raise ValueError("agent snapshot repository is missing")
+    entries = spec.get("agent_files", [])
+    if not isinstance(entries, list):
+        raise ValueError("agent snapshot entries must be a list")
+    injected_paths = {
+        PurePosixPath(str(entry.get("destination"))).as_posix()
+        for entry in entries
+        if isinstance(entry, dict)
+        and PurePosixPath(str(entry.get("destination"))).parts[:1] == ("repo",)
+    }
+    code_rows, data_rows = _repo_rows(repo, spec.get("repo_data_paths", []))
+    code_rows = [row for row in code_rows if row["path"] not in injected_paths]
+    data_rows = [row for row in data_rows if row["path"] not in injected_paths]
+    instruction_rows: list[dict[str, object]] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("agent snapshot entry must be an object")
+        destination, relative = _safe_destination(root, entry.get("destination"))
+        if not destination.is_file():
+            raise ValueError(f"agent snapshot file is missing: {relative}")
+        row = _file_row(destination, relative)
+        group = entry.get("group")
+        if group == "code":
+            code_rows.append(row)
+        elif group == "data":
+            data_rows.append(row)
+        elif group == "instruction":
+            instruction_rows.append(row)
+        else:
+            raise ValueError(f"unsupported agent snapshot group: {group}")
+
+    actual_files = sorted(
+        path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()
+    )
+    if actual_files != manifest.get("agent_visible_files"):
+        raise ValueError("agent-visible file inventory mismatch")
+    code_hash = _bundle_sha256(code_rows)
+    data_hash = _bundle_sha256(data_rows)
+    instruction_hash = _bundle_sha256(instruction_rows)
+    if code_hash != manifest.get("starting_code_sha256"):
+        raise ValueError(
+            "starting code hash mismatch: "
+            f"expected {manifest.get('starting_code_sha256')}, got {code_hash}"
+        )
+    if data_hash != manifest.get("starting_data_sha256"):
+        raise ValueError("starting data hash mismatch")
+    if instruction_hash != manifest.get("instruction_sha256"):
+        raise ValueError("instruction hash mismatch")
+    return {
+        "status": "ok",
+        "starting_code_sha256": code_hash,
+        "starting_data_sha256": data_hash,
+        "instruction_sha256": instruction_hash,
+    }
+
+
 def _arm_order(experiment: str, task_id: str, framework: str, seed: int, arms: list[str]) -> list[str]:
     def key(arm: str) -> str:
         value = f"{experiment}|{task_id}|{framework}|{seed}|{arm}"

@@ -1,0 +1,261 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import scripts.run_task_prior_agent_round as round_module
+from scripts.run_task_prior_agent_round import (
+    CapturedProcessResult,
+    TaskPriorAgentRound,
+    build_command,
+    capture_workspace_state,
+    configure_deepscientist_home,
+    install_deepscientist_skill,
+    render_prompt,
+    run_agent_round,
+    validate_round_outputs,
+)
+
+
+def make_workspace(tmp_path: Path, arm: str = "SOFT_PRIOR") -> Path:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir(parents=True)
+    (workspace / "program.md").write_text("# Improve the method\n", encoding="utf-8")
+    (workspace / "method.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (workspace / "run_contract.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.task_prior_agent_round.v1",
+                "task_id": "fixture-task",
+                "arm": arm,
+                "round": 1,
+                "allowed_edit_surface": ["method.py"],
+                "prior_mount": "egab_prior" if arm != "NO_PRIOR" else None,
+            }
+        ),
+        encoding="utf-8",
+    )
+    if arm != "NO_PRIOR":
+        prior = workspace / "egab_prior"
+        prior.mkdir()
+        (prior / "evidence.json").write_text("{}\n", encoding="utf-8")
+        if arm == "SOFT_PRIOR":
+            (prior / "prior.md").write_text("# Advisory prior\n", encoding="utf-8")
+            (prior / "prior.json").write_text("{}\n", encoding="utf-8")
+    return workspace
+
+
+def make_job(tmp_path: Path, *, framework: str, arm: str = "SOFT_PRIOR") -> TaskPriorAgentRound:
+    return TaskPriorAgentRound(
+        framework=framework,
+        workspace=make_workspace(tmp_path, arm),
+        task_id="fixture-task",
+        arm=arm,
+        round_index=1,
+        codex_binary=Path("codex.exe"),
+        execution_codex_home=tmp_path / "codex-home",
+        model="gpt-5.4",
+        reasoning_effort="medium",
+        python=Path("python.exe"),
+        deepscientist_src=tmp_path / "deepscientist-src",
+        deepscientist_home=tmp_path / "ds-home",
+        quest_id="fixture-quest",
+        deepscientist_home_template=tmp_path / "ds-template",
+        autoresearch_root=tmp_path / "autoresearch",
+    )
+
+
+def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> None:
+    evidence = render_prompt(make_job(tmp_path / "e", framework="autoresearch", arm="EVIDENCE_ONLY"))
+    soft = render_prompt(make_job(tmp_path / "s", framework="autoresearch", arm="SOFT_PRIOR"))
+    no_prior = render_prompt(make_job(tmp_path / "n", framework="autoresearch", arm="NO_PRIOR"))
+
+    assert "evidence.json" in evidence
+    assert "prior.md" not in evidence
+    assert "prior.md" in soft and "advisory" in soft.lower()
+    assert "absent" in no_prior.lower()
+    for prompt in (evidence, soft, no_prior):
+        assert "Do not run or inspect the evaluator" in prompt
+        assert "prior_usage_trace.json" in prompt
+
+
+def test_autoresearch_command_strips_ssh_credentials_and_disables_history(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("DS_JUMP_PASSWORD", "jump-secret")
+    monkeypatch.setenv("DS_TARGET_PASSWORD", "target-secret")
+    job = make_job(tmp_path, framework="autoresearch")
+
+    command, environment = build_command(job)
+
+    assert "--ephemeral" in command
+    assert "--model" in command and "gpt-5.4" in command
+    assert 'model_reasoning_effort="medium"' in command
+    assert environment["CODEX_HOME"] == str(job.execution_codex_home.resolve())
+    assert "DS_JUMP_PASSWORD" not in environment
+    assert "DS_TARGET_PASSWORD" not in environment
+
+
+def test_deepscientist_command_uses_isolated_home_and_local_codex(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+
+    command, environment = build_command(job)
+
+    assert command[:4] == ["python.exe", "-m", "deepscientist.cli", "--home"]
+    assert str(job.deepscientist_home.resolve()) in command
+    assert str(job.codex_binary) in command
+    assert environment["CODEX_HOME"] == str(job.execution_codex_home.resolve())
+
+
+def test_deepscientist_home_disables_runner_retries_and_secret_passthrough(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    config = job.deepscientist_home_template / "config"
+    config.mkdir(parents=True)
+    (config / "config.yaml").write_text("home: template\n", encoding="utf-8")
+    (config / "runners.yaml").write_text(
+        "codex:\n  enabled: true\n  retry_on_failure: true\n  retry_max_attempts: 7\n"
+        "  mcp_env_passthrough:\n  - DS_JUMP_PASSWORD\n  - DS_TARGET_PASSWORD\n",
+        encoding="utf-8",
+    )
+
+    report = configure_deepscientist_home(job)
+    payload = __import__("yaml").safe_load(
+        (job.deepscientist_home / "config" / "runners.yaml").read_text(encoding="utf-8")
+    )
+
+    assert report["status"] == "ok"
+    assert payload["codex"]["retry_on_failure"] is False
+    assert payload["codex"]["retry_max_attempts"] == 1
+    assert payload["codex"]["mcp_env_passthrough"] == []
+    assert payload["codex"]["model"] == "gpt-5.4"
+    assert payload["codex"]["model_reasoning_effort"] == "medium"
+    assert payload["codex"]["approval_policy"] == "never"
+    assert payload["codex"]["sandbox_mode"] == "workspace-write"
+
+
+def test_deepscientist_skill_install_is_hash_verified(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    job.deepscientist_src.mkdir()
+
+    report = install_deepscientist_skill(job)
+
+    target = job.deepscientist_src / "skills" / "egab-task-prior-experiment" / "SKILL.md"
+    assert report["status"] == "ok"
+    assert target.is_file()
+    assert len(report["sha256"]) == 64
+
+
+def test_output_audit_rejects_immutable_workspace_modification(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="autoresearch")
+    before = capture_workspace_state(job.workspace)
+    (job.workspace / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
+    (job.workspace / "program.md").write_text("# Tampered\n", encoding="utf-8")
+    (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+
+    report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
+
+    assert report["status"] == "failed"
+    assert "immutable_workspace_modified:program.md" in report["errors"]
+
+
+def test_output_audit_rejects_actual_web_search_event(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    before = capture_workspace_state(job.workspace)
+    (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+
+    report = validate_round_outputs(
+        job,
+        before,
+        return_code=0,
+        stdout='{"type":"web_search","query":"outside evidence"}\n',
+        stderr="",
+    )
+
+    assert report["status"] == "failed"
+    assert "network_search_used" in report["errors"]
+
+
+def test_output_audit_accepts_method_ledger_and_optional_usage_trace(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="autoresearch")
+    before = capture_workspace_state(job.workspace)
+    (job.workspace / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
+    (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+    (job.workspace / "prior_usage_trace.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.prior_usage_trace.v1",
+                "task_id": job.task_id,
+                "arm": job.arm,
+                "round": job.round_index,
+                "prior_read": True,
+                "evidence_ids": ["E001"],
+                "route_ids": ["R001"],
+                "deviation": None,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
+
+    assert report["status"] == "ok"
+    assert report["prior_usage_trace_status"] == "ok"
+    assert report["errors"] == []
+
+
+def test_output_audit_classifies_python_cache_as_transient(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="autoresearch")
+    before = capture_workspace_state(job.workspace)
+    (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+    cache = job.workspace / "repo" / "__pycache__" / "method.cpython-312.pyc"
+    cache.parent.mkdir(parents=True)
+    cache.write_bytes(b"cache")
+
+    report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
+
+    assert report["status"] == "ok"
+    assert report["transient_files"] == ["repo/__pycache__/method.cpython-312.pyc"]
+
+
+def test_deepscientist_completion_probe_ignores_stale_session_marker(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    session = workspace / ".ds" / "codex-home" / "sessions" / "old.jsonl"
+    session.parent.mkdir(parents=True)
+    session.write_bytes(b'{"type":"task_complete"}\n')
+    baseline = round_module._session_file_sizes(workspace)
+
+    assert round_module._session_task_complete(workspace, baseline) is False
+
+    session.write_bytes(session.read_bytes() + b'{"type":"task_complete"}\n')
+    assert round_module._session_task_complete(workspace, baseline) is True
+    assert round_module._session_delta_bytes(workspace, baseline) == b'{"type":"task_complete"}\n'
+
+
+def test_run_autoresearch_round_records_logs_and_usage(tmp_path: Path, monkeypatch) -> None:
+    job = make_job(tmp_path, framework="autoresearch")
+    monkeypatch.setattr(
+        round_module,
+        "inspect_model_home",
+        lambda *args: {"status": "ok", "model": "gpt-5.4"},
+    )
+    monkeypatch.setattr(
+        round_module,
+        "inspect_autoresearch_checkout",
+        lambda root: {"status": "ok", "commit_sha": "a" * 40, "remote": "official"},
+    )
+
+    def fake_run(command, *, cwd, env, timeout, completion_probe=None):
+        (cwd / "method.py").write_text("VALUE = 3\n", encoding="utf-8")
+        (cwd / "round_ledger.md").write_text("# Round\n", encoding="utf-8")
+        return CapturedProcessResult(0, '{"usage":{"input_tokens":10,"output_tokens":4}}\n', "", False)
+
+    monkeypatch.setattr(round_module, "_run_captured", fake_run)
+
+    report = run_agent_round(job)
+
+    assert report["status"] == "ok"
+    assert report["usage"] == {"input_tokens": 10, "output_tokens": 4}
+    assert (job.workspace / "autoresearch_stdout.jsonl").is_file()
+    assert (job.workspace / "agent_round_status.json").is_file()

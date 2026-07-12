@@ -1,0 +1,659 @@
+#!/usr/bin/env python3
+"""Run one bounded task-prior research round through local Codex."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import signal
+import shutil
+import subprocess
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from scripts.check_model_contract import scan_log_for_model_violation
+from scripts.check_model_contract import inspect_model_home
+from scripts.run_autoresearch_symbolic_round import inspect_autoresearch_checkout
+from scripts.symbolic_runtime_metadata import extract_token_usage
+
+
+ALLOWED_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+ALLOWED_FRAMEWORKS = {"deepscientist", "autoresearch"}
+SKILL_ID = "egab-task-prior-experiment"
+ROOT = Path(__file__).resolve().parents[1]
+SKILL_SOURCE = ROOT / "templates" / "deepscientist_skills" / SKILL_ID / "SKILL.md"
+RUNTIME_OUTPUTS = {
+    "agent_round_status.json",
+    "autoresearch_stderr.log",
+    "autoresearch_stdout.jsonl",
+    "deepscientist_stderr.log",
+    "deepscientist_session.jsonl",
+    "deepscientist_stdout.log",
+    "prior_usage_trace.json",
+    "round_ledger.md",
+}
+
+
+@dataclass(frozen=True)
+class TaskPriorAgentRound:
+    framework: str
+    workspace: Path
+    task_id: str
+    arm: str
+    round_index: int
+    codex_binary: Path
+    execution_codex_home: Path
+    model: str = "gpt-5.4"
+    reasoning_effort: str = "medium"
+    timeout_seconds: int = 900
+    python: Path | None = None
+    deepscientist_src: Path | None = None
+    deepscientist_home: Path | None = None
+    deepscientist_home_template: Path | None = None
+    quest_id: str | None = None
+    autoresearch_root: Path | None = None
+
+
+@dataclass(frozen=True)
+class CapturedProcessResult:
+    return_code: int
+    stdout: str
+    stderr: str
+    timed_out: bool
+    completion_detected: bool = False
+
+
+def install_deepscientist_skill(job: TaskPriorAgentRound) -> dict[str, str]:
+    if job.framework != "deepscientist" or job.deepscientist_src is None:
+        raise ValueError("DeepScientist source is required for skill installation")
+    source_bytes = SKILL_SOURCE.read_bytes()
+    expected = hashlib.sha256(source_bytes).hexdigest()
+    target = job.deepscientist_src / "skills" / SKILL_ID / "SKILL.md"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(source_bytes)
+    actual = _sha256(target)
+    if actual != expected:
+        raise ValueError("installed DeepScientist skill hash mismatch")
+    return {"status": "ok", "path": str(target), "sha256": actual}
+
+
+def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
+    if job.framework != "deepscientist":
+        raise ValueError("DeepScientist home can only be configured for that framework")
+    if job.deepscientist_home is None or job.deepscientist_home_template is None:
+        raise ValueError("DeepScientist home and template are required")
+    import yaml
+
+    home = job.deepscientist_home.expanduser().resolve()
+    template = job.deepscientist_home_template.expanduser().resolve()
+    source_config = template / "config"
+    if not (source_config / "runners.yaml").is_file():
+        raise FileNotFoundError("DeepScientist template runner config is missing")
+    target_config = home / "config"
+    if not target_config.exists():
+        shutil.copytree(source_config, target_config)
+    config_path = target_config / "config.yaml"
+    if config_path.is_file():
+        config_payload = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        if isinstance(config_payload, dict):
+            config_payload["home"] = str(home)
+            config_path.write_text(
+                yaml.safe_dump(config_payload, sort_keys=False, allow_unicode=True),
+                encoding="utf-8",
+            )
+    runners_path = target_config / "runners.yaml"
+    payload = yaml.safe_load(runners_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("DeepScientist runners config must be an object")
+    codex = payload.get("codex")
+    if not isinstance(codex, dict):
+        codex = {}
+        payload["codex"] = codex
+    codex.update(
+        {
+            "enabled": True,
+            "binary": str(job.codex_binary),
+            "config_dir": str(job.execution_codex_home.expanduser().resolve()),
+            "model": job.model,
+            "model_reasoning_effort": job.reasoning_effort,
+            "approval_policy": "never",
+            "sandbox_mode": "workspace-write",
+            "retry_on_failure": False,
+            "retry_max_attempts": 1,
+            "mcp_env_passthrough": [],
+        }
+    )
+    runners_path.write_text(
+        yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
+    return {"status": "ok", "path": str(runners_path), "sha256": _sha256(runners_path)}
+
+
+def _contract(job: TaskPriorAgentRound) -> dict[str, Any]:
+    path = job.workspace / "run_contract.json"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("valid run_contract.json is required") from exc
+    if not isinstance(payload, dict):
+        raise ValueError("run contract must be an object")
+    return payload
+
+
+def _relative_paths(value: object) -> list[str]:
+    if not isinstance(value, list) or not value:
+        raise ValueError("allowed_edit_surface must be a non-empty list")
+    normalized: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            raise ValueError("allowed edit path must be a string")
+        path = Path(item)
+        if path.is_absolute() or ".." in path.parts or str(path) in {"", "."}:
+            raise ValueError(f"unsafe allowed edit path: {item}")
+        normalized.append(path.as_posix())
+    return normalized
+
+
+def _validate_job(job: TaskPriorAgentRound) -> dict[str, Any]:
+    if job.framework not in ALLOWED_FRAMEWORKS:
+        raise ValueError(f"unsupported framework: {job.framework}")
+    if job.arm not in ALLOWED_ARMS:
+        raise ValueError(f"unsupported arm: {job.arm}")
+    if job.round_index < 1:
+        raise ValueError("round index must be positive")
+    contract = _contract(job)
+    if contract.get("task_id") != job.task_id:
+        raise ValueError("run contract task mismatch")
+    if contract.get("arm") != job.arm:
+        raise ValueError("run contract arm mismatch")
+    if contract.get("round") != job.round_index:
+        raise ValueError("run contract round mismatch")
+    _relative_paths(contract.get("allowed_edit_surface"))
+    return contract
+
+
+def render_prompt(job: TaskPriorAgentRound) -> str:
+    contract = _validate_job(job)
+    edit_surface = ", ".join(f"`{path}`" for path in _relative_paths(contract["allowed_edit_surface"]))
+    if job.arm == "NO_PRIOR":
+        arm_instruction = (
+            "The EGAB prior mount is intentionally absent. Do not search for, reconstruct, or "
+            "infer a missing prior from sibling runs."
+        )
+    elif job.arm == "EVIDENCE_ONLY":
+        arm_instruction = (
+            "Read `egab_prior/evidence.json` and source files as needed. No compiled advisory "
+            "artifact is available in this arm; work directly from the mounted evidence."
+        )
+    else:
+        arm_instruction = (
+            "Read `egab_prior/evidence.json`, then `egab_prior/prior.md` and `prior.json`. "
+            "The compiled prior is advisory: test it against same-run public feedback and deviate "
+            "when the task evidence supports a better route."
+        )
+    return "\n".join(
+        [
+            f"Execute exactly one bounded research round for task `{job.task_id}`.",
+            f"Framework: {job.framework}. Arm: {job.arm}. Round: {job.round_index}.",
+            "Read `run_contract.json` and `program.md` first.",
+            arm_instruction,
+            "If `previous_metrics.json` exists, use it only as same-cell public feedback.",
+            f"Edit only {edit_surface}. Keep the method simple, auditable, and within the stated task API.",
+            "Do not run or inspect the evaluator, scorer, hidden data, remote server, SSH helpers, "
+            "sibling arms, historical runs, or network search.",
+            "Do not modify `program.md`, `run_contract.json`, task data, repository files outside "
+            "the allowed edit surface, or anything under `egab_prior`.",
+            "Validate syntax without importing the task module, then write `round_ledger.md` with "
+            "the hypothesis, exact change, expected metric effect, and validation performed.",
+            "Also write `prior_usage_trace.json` using contract `egab.prior_usage_trace.v1` with "
+            "task_id, arm, round, prior_read, evidence_ids, route_ids, and deviation. This trace is "
+            "for mechanism analysis; a missing or malformed trace does not invalidate the endpoint.",
+            "Stop immediately after the method, ledger, and optional usage trace are complete.",
+        ]
+    )
+
+
+def _sanitized_environment() -> dict[str, str]:
+    environment = dict(os.environ)
+    environment.pop("DS_JUMP_PASSWORD", None)
+    environment.pop("DS_TARGET_PASSWORD", None)
+    return environment
+
+
+def build_command(job: TaskPriorAgentRound) -> tuple[list[str], dict[str, str]]:
+    prompt = render_prompt(job)
+    environment = _sanitized_environment()
+    environment["CODEX_HOME"] = str(job.execution_codex_home.expanduser().resolve())
+    if job.framework == "autoresearch":
+        command = [
+            str(job.codex_binary),
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--color",
+            "never",
+            "--json",
+            "--model",
+            job.model,
+            "--sandbox",
+            "workspace-write",
+            "--cd",
+            str(job.workspace.expanduser().resolve()),
+            "-c",
+            f'model_reasoning_effort="{job.reasoning_effort}"',
+            prompt,
+        ]
+        return command, environment
+
+    if None in {
+        job.python,
+        job.deepscientist_src,
+        job.deepscientist_home,
+        job.quest_id,
+    }:
+        raise ValueError("DeepScientist round paths are incomplete")
+    assert job.python is not None
+    assert job.deepscientist_src is not None
+    assert job.deepscientist_home is not None
+    assert job.quest_id is not None
+    environment["PYTHONUTF8"] = "1"
+    environment["DS_DISABLE_ARTIFACT_INTERACT"] = "1"
+    existing_pythonpath = environment.get("PYTHONPATH", "")
+    source = str(job.deepscientist_src.expanduser().resolve())
+    environment["PYTHONPATH"] = source + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+    command = [
+        str(job.python),
+        "-m",
+        "deepscientist.cli",
+        "--home",
+        str(job.deepscientist_home.expanduser().resolve()),
+        "--codex",
+        str(job.codex_binary),
+        "run",
+        SKILL_ID,
+        "--quest-id",
+        job.quest_id,
+        "--message",
+        prompt,
+        "--model",
+        job.model,
+        "--runner",
+        "codex",
+        "--prompt-version",
+        "latest",
+    ]
+    return command, environment
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def capture_workspace_state(workspace: Path) -> dict[str, str]:
+    root = workspace.expanduser().resolve()
+    return {
+        path.relative_to(root).as_posix(): _sha256(path)
+        for path in sorted(root.rglob("*"))
+        if path.is_file() and ".ds" not in path.relative_to(root).parts
+    }
+
+
+def _usage_trace_status(job: TaskPriorAgentRound) -> str:
+    path = job.workspace / "prior_usage_trace.json"
+    if not path.is_file():
+        return "missing"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return "malformed"
+    if not isinstance(payload, dict):
+        return "malformed"
+    required = {
+        "contract_version": "egab.prior_usage_trace.v1",
+        "task_id": job.task_id,
+        "arm": job.arm,
+        "round": job.round_index,
+    }
+    if any(payload.get(key) != value for key, value in required.items()):
+        return "contract_mismatch"
+    if type(payload.get("prior_read")) is not bool:
+        return "malformed"
+    if not isinstance(payload.get("evidence_ids"), list) or not isinstance(
+        payload.get("route_ids"), list
+    ):
+        return "malformed"
+    return "ok"
+
+
+def _is_transient(relative: str) -> bool:
+    path = Path(relative)
+    return "__pycache__" in path.parts and path.suffix == ".pyc"
+
+
+def validate_round_outputs(
+    job: TaskPriorAgentRound,
+    before: dict[str, str],
+    *,
+    return_code: int,
+    stdout: str,
+    stderr: str,
+) -> dict[str, Any]:
+    errors: list[str] = []
+    try:
+        contract = _validate_job(job)
+    except ValueError as exc:
+        contract = {}
+        errors.append(str(exc))
+    edit_surface = set(_relative_paths(contract.get("allowed_edit_surface"))) if contract else set()
+    if return_code != 0:
+        errors.append("agent_process_failed")
+    if re.search(r'"type"\s*:\s*"web_search(?:_call)?"', stdout + "\n" + stderr):
+        errors.append("network_search_used")
+    model_violations = scan_log_for_model_violation(stdout + "\n" + stderr, job.model)
+    after = capture_workspace_state(job.workspace)
+    all_paths = set(before) | set(after)
+    allowed_changes = edit_surface | RUNTIME_OUTPUTS
+    transient_files: list[str] = []
+    for relative in sorted(all_paths):
+        if before.get(relative) == after.get(relative) or relative in allowed_changes:
+            continue
+        if relative not in before and relative in after and _is_transient(relative):
+            transient_files.append(relative)
+            continue
+        errors.append(f"immutable_workspace_modified:{relative}")
+    for relative in sorted(edit_surface):
+        if relative not in after:
+            errors.append(f"editable_file_missing:{relative}")
+    if "round_ledger.md" not in after:
+        errors.append("missing_round_ledger")
+    trace_status = _usage_trace_status(job)
+    return {
+        "status": "ok" if not errors and not model_violations else "failed",
+        "framework": job.framework,
+        "task_id": job.task_id,
+        "arm": job.arm,
+        "round": job.round_index,
+        "return_code": return_code,
+        "model": job.model,
+        "reasoning_effort": job.reasoning_effort,
+        "errors": errors,
+        "model_violations": model_violations,
+        "prior_usage_trace_status": trace_status,
+        "transient_files": transient_files,
+    }
+
+
+def _terminate_process_tree(process: subprocess.Popen[str]) -> None:
+    if os.name == "nt":
+        completed = subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+        if completed.returncode != 0 and process.poll() is None:
+            process.kill()
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def _run_captured(
+    command: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    timeout: int,
+    completion_probe=None,
+) -> CapturedProcessResult:
+    options: dict[str, Any] = {
+        "cwd": cwd,
+        "env": env,
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.PIPE,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+    }
+    if os.name == "nt":
+        options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        options["start_new_session"] = True
+    process = subprocess.Popen(command, **options)
+    stop = threading.Event()
+    completed_output = threading.Event()
+    monitor: threading.Thread | None = None
+    if completion_probe is not None:
+        def watch() -> None:
+            while not stop.is_set() and process.poll() is None:
+                if completion_probe():
+                    completed_output.set()
+                    if not stop.wait(5.0) and process.poll() is None:
+                        _terminate_process_tree(process)
+                    return
+                stop.wait(0.25)
+
+        monitor = threading.Thread(target=watch, daemon=True)
+        monitor.start()
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _terminate_process_tree(process)
+        stdout, stderr = process.communicate()
+        if completed_output.is_set():
+            return CapturedProcessResult(0, stdout, stderr, False, True)
+        return CapturedProcessResult(124, stdout, stderr, True)
+    finally:
+        stop.set()
+        if monitor is not None:
+            monitor.join(timeout=7)
+    if completed_output.is_set():
+        return CapturedProcessResult(0, stdout, stderr, False, True)
+    return CapturedProcessResult(process.returncode, stdout, stderr, False)
+
+
+def _session_file_sizes(workspace: Path) -> dict[str, int]:
+    sessions = workspace / ".ds" / "codex-home" / "sessions"
+    if not sessions.is_dir():
+        return {}
+    try:
+        return {
+            str(path.resolve()): path.stat().st_size
+            for path in sessions.rglob("*.jsonl")
+            if path.is_file()
+        }
+    except OSError:
+        return {}
+
+
+def _session_task_complete(workspace: Path, baseline: dict[str, int]) -> bool:
+    sessions = workspace / ".ds" / "codex-home" / "sessions"
+    if not sessions.is_dir():
+        return False
+    try:
+        for path in sessions.rglob("*.jsonl"):
+            key = str(path.resolve())
+            offset = baseline.get(key, 0)
+            if path.stat().st_size <= offset:
+                continue
+            with path.open("rb") as stream:
+                stream.seek(offset)
+                content = stream.read()
+            if b'"type":"task_complete"' in content or b'"type": "task_complete"' in content:
+                return True
+    except OSError:
+        return False
+    return False
+
+
+def _session_delta_bytes(workspace: Path, baseline: dict[str, int]) -> bytes:
+    sessions = workspace / ".ds" / "codex-home" / "sessions"
+    if not sessions.is_dir():
+        return b""
+    chunks: list[bytes] = []
+    for path in sorted(sessions.rglob("*.jsonl")):
+        try:
+            offset = min(baseline.get(str(path.resolve()), 0), path.stat().st_size)
+            with path.open("rb") as stream:
+                stream.seek(offset)
+                chunk = stream.read()
+            if chunk:
+                chunks.append(chunk)
+        except OSError:
+            continue
+    return b"".join(chunks)
+
+
+def _prepare_deepscientist(job: TaskPriorAgentRound, environment: dict[str, str]) -> dict[str, Any]:
+    if None in {job.python, job.deepscientist_home, job.quest_id}:
+        raise ValueError("DeepScientist round paths are incomplete")
+    assert job.python is not None
+    assert job.deepscientist_home is not None
+    assert job.quest_id is not None
+    runner = configure_deepscientist_home(job)
+    skill = install_deepscientist_skill(job)
+    quest_root = job.deepscientist_home / "quests" / job.quest_id
+    if not (quest_root / "quest.yaml").is_file():
+        command = [
+            str(job.python),
+            "-m",
+            "deepscientist.cli",
+            "--home",
+            str(job.deepscientist_home.resolve()),
+            "new",
+            "Execute isolated task-prior research rounds.",
+            "--quest-id",
+            job.quest_id,
+        ]
+        completed = subprocess.run(
+            command,
+            cwd=job.workspace,
+            env=environment,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            check=False,
+        )
+        if completed.returncode != 0:
+            raise RuntimeError(f"failed to initialize DeepScientist quest: {completed.stderr}")
+    state_path = quest_root / ".ds" / "research_state.json"
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    if state_path.is_file():
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            state = {}
+    else:
+        state = {}
+    state["current_workspace_root"] = str(job.workspace.resolve())
+    state["workspace_mode"] = "copilot"
+    state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return {"runner": runner, "skill": skill}
+
+
+def run_agent_round(job: TaskPriorAgentRound) -> dict[str, Any]:
+    _validate_job(job)
+    model_home = inspect_model_home(
+        job.execution_codex_home, job.model, job.reasoning_effort
+    )
+    if model_home["status"] != "ok":
+        return {
+            "status": "failed",
+            "framework": job.framework,
+            "errors": ["execution_model_home_failed"],
+            "model_home": model_home,
+        }
+    provenance: dict[str, str] | None = None
+    if job.framework == "autoresearch":
+        if job.autoresearch_root is None:
+            raise ValueError("AutoResearch checkout is required")
+        provenance = inspect_autoresearch_checkout(job.autoresearch_root)
+
+    before = capture_workspace_state(job.workspace)
+    command, environment = build_command(job)
+    setup: dict[str, Any] | None = None
+    if job.framework == "deepscientist":
+        setup = _prepare_deepscientist(job, environment)
+    session_baseline = (
+        _session_file_sizes(job.workspace) if job.framework == "deepscientist" else {}
+    )
+    started = time.perf_counter()
+    captured = _run_captured(
+        command,
+        cwd=job.workspace,
+        env=environment,
+        timeout=job.timeout_seconds,
+        completion_probe=(
+            (lambda: _session_task_complete(job.workspace, session_baseline))
+            if job.framework == "deepscientist"
+            else None
+        ),
+    )
+    wall_time = time.perf_counter() - started
+    if job.framework == "autoresearch":
+        stdout_path = job.workspace / "autoresearch_stdout.jsonl"
+        stderr_path = job.workspace / "autoresearch_stderr.log"
+    else:
+        stdout_path = job.workspace / "deepscientist_stdout.log"
+        stderr_path = job.workspace / "deepscientist_stderr.log"
+        (job.workspace / "deepscientist_session.jsonl").write_bytes(
+            _session_delta_bytes(job.workspace, session_baseline)
+        )
+    stdout_path.write_text(captured.stdout, encoding="utf-8")
+    stderr_path.write_text(captured.stderr, encoding="utf-8")
+    report = validate_round_outputs(
+        job,
+        before,
+        return_code=captured.return_code,
+        stdout=captured.stdout,
+        stderr=captured.stderr,
+    )
+    report.update(
+        {
+            "command": command,
+            "model_home": model_home,
+            "usage": extract_token_usage(
+                captured.stdout
+                + (
+                    (job.workspace / "deepscientist_session.jsonl").read_text(
+                        encoding="utf-8", errors="replace"
+                    )
+                    if job.framework == "deepscientist"
+                    else ""
+                )
+            ),
+            "wall_time_seconds": wall_time,
+            "timed_out": captured.timed_out,
+            "completion_detected": captured.completion_detected,
+            "provenance": provenance,
+            "deepscientist_setup": setup,
+        }
+    )
+    for relative in report["transient_files"]:
+        transient = job.workspace / relative
+        if transient.is_file():
+            transient.unlink()
+        parent = transient.parent
+        if parent.name == "__pycache__" and parent.is_dir() and not any(parent.iterdir()):
+            parent.rmdir()
+    (job.workspace / "agent_round_status.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return report

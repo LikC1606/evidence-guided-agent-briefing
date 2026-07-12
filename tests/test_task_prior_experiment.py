@@ -9,6 +9,7 @@ import pytest
 from scripts.task_prior_experiment import (
     build_run_matrix,
     materialize_snapshot,
+    verify_agent_snapshot,
     validate_snapshot_manifest,
 )
 
@@ -195,6 +196,8 @@ def test_materialize_snapshot_uses_pinned_git_tree_and_fixture_allowlist(
     fixtures.mkdir()
     starter = fixtures / "method.py"
     starter.write_text("def method(): return 1\n", encoding="utf-8")
+    injected = fixtures / "injected.py"
+    injected.write_text("INJECTED = True\n", encoding="utf-8")
     program = fixtures / "program.md"
     program.write_text("# Task\n", encoding="utf-8")
     scorer = fixtures / "scorer.py"
@@ -214,6 +217,7 @@ def test_materialize_snapshot_uses_pinned_git_tree_and_fixture_allowlist(
         "copy_repo_to_owner": True,
         "agent_files": [
             {"source": str(starter), "destination": "method.py", "group": "code"},
+            {"source": str(injected), "destination": "repo/injected.py", "group": "code"},
             {"source": str(program), "destination": "program.md", "group": "instruction"},
         ],
         "owner_files": [
@@ -244,3 +248,9 @@ def test_materialize_snapshot_uses_pinned_git_tree_and_fixture_allowlist(
     ):
         assert len(manifest[key]) == 64
     validate_snapshot_manifest(manifest)
+    verification = verify_agent_snapshot(spec, output / "agent_seed", manifest)
+    assert verification["status"] == "ok"
+
+    (output / "agent_seed" / "repo" / "tracked.py").write_text("tampered\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="starting code hash mismatch"):
+        verify_agent_snapshot(spec, output / "agent_seed", manifest)

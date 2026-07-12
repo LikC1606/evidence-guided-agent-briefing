@@ -147,7 +147,7 @@ def test_task_prior_schemas_are_valid_json_with_expected_contracts() -> None:
         "task_prior_evidence.schema.json": "egab.task_prior_evidence.v1",
         "soft_prior.schema.json": "egab.soft_prior.v1",
         "task_prior_manifest.schema.json": "egab.task_prior_manifest.v1",
-        "prior_use_trace.schema.json": "egab.prior_use_trace.v1",
+        "prior_use_trace.schema.json": "egab.prior_use_trace.v2",
     }
     for name, contract in expected.items():
         schema = json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))

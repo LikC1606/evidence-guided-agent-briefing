@@ -20,6 +20,7 @@ from scripts.check_model_contract import scan_log_for_model_violation
 from scripts.check_model_contract import inspect_model_home
 from scripts.run_autoresearch_symbolic_round import inspect_autoresearch_checkout
 from scripts.symbolic_runtime_metadata import extract_token_usage
+from scripts.task_prior_adapters import validate_prior_use_trace
 
 
 ALLOWED_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
@@ -32,7 +33,7 @@ RUNTIME_OUTPUTS = {
     "deepscientist_stderr.log",
     "deepscientist_session.jsonl",
     "deepscientist_stdout.log",
-    "prior_usage_trace.json",
+    "prior_use_trace.json",
     "round_ledger.md",
 }
 DEEPSCIENTIST_RUNTIME_FILES = {"CHECKLIST.md", "PLAN.md", "SUMMARY.md", "plan.md", "status.md"}
@@ -311,8 +312,10 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "the allowed edit surface, or anything under `egab_prior`.",
             "Validate syntax without importing the task module, then write `round_ledger.md` with "
             "the hypothesis, exact change, expected metric effect, and validation performed.",
-            "Also write `prior_usage_trace.json` using contract `egab.prior_usage_trace.v1` with "
-            "task_id, arm, round, prior_read, evidence_ids, route_ids, and deviation. This trace is "
+            "Also write `prior_use_trace.json` using contract `egab.prior_use_trace.v2` with "
+            "task_id, arm, round, artifact_bundle_sha256, prior_read, initial_route_id, decision, "
+            "evidence_ids_used, deviation_reason, and route_switch_after_feedback. Copy the task, "
+            "arm, round, and bundle hash from `run_contract.json`. This trace is "
             "for mechanism analysis; a missing or malformed trace does not invalidate the endpoint.",
             "Stop immediately after the method, ledger, and optional usage trace are complete.",
         ]
@@ -409,31 +412,31 @@ def capture_workspace_state(workspace: Path) -> dict[str, str]:
     }
 
 
-def _usage_trace_status(job: TaskPriorAgentRound) -> str:
-    path = job.workspace / "prior_usage_trace.json"
+def _prior_use_trace_status(job: TaskPriorAgentRound) -> str:
+    path = job.workspace / "prior_use_trace.json"
     if not path.is_file():
         return "missing"
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return "malformed"
-    if not isinstance(payload, dict):
-        return "malformed"
+    report = validate_prior_use_trace(payload, endpoint_status="complete")
+    if report["trace_status"] != "valid":
+        return str(report["trace_status"])
+    contract = _contract(job)
     required = {
-        "contract_version": "egab.prior_usage_trace.v1",
         "task_id": job.task_id,
         "arm": job.arm,
         "round": job.round_index,
+        "artifact_bundle_sha256": contract.get("artifact_bundle_sha256"),
     }
     if any(payload.get(key) != value for key, value in required.items()):
         return "contract_mismatch"
-    if type(payload.get("prior_read")) is not bool:
+    if job.arm != "SOFT_PRIOR" and payload.get("prior_read") is not False:
         return "malformed"
-    if not isinstance(payload.get("evidence_ids"), list) or not isinstance(
-        payload.get("route_ids"), list
-    ):
+    if job.round_index == 1 and payload.get("route_switch_after_feedback") is not False:
         return "malformed"
-    return "ok"
+    return "valid"
 
 
 def _is_transient(relative: str) -> bool:
@@ -490,7 +493,7 @@ def validate_round_outputs(
             errors.append(f"editable_file_missing:{relative}")
     if "round_ledger.md" not in after:
         errors.append("missing_round_ledger")
-    trace_status = _usage_trace_status(job)
+    trace_status = _prior_use_trace_status(job)
     return {
         "status": "ok" if not errors and not model_violations else "failed",
         "framework": job.framework,
@@ -502,7 +505,7 @@ def validate_round_outputs(
         "reasoning_effort": job.reasoning_effort,
         "errors": errors,
         "model_violations": model_violations,
-        "prior_usage_trace_status": trace_status,
+        "prior_use_trace_status": trace_status,
         "transient_files": transient_files,
         "framework_runtime_files": framework_runtime_files,
     }

@@ -113,7 +113,7 @@ def test_round_transition_and_freeze_are_append_only(tmp_path: Path) -> None:
     workspace = prepare_cell_workspace(job("NO_PRIOR"), agent_seed(tmp_path), None, cell)
     (workspace / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
     (workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
-    (workspace / "prior_usage_trace.json").write_text("{}\n", encoding="utf-8")
+    (workspace / "prior_use_trace.json").write_text("{}\n", encoding="utf-8")
     (workspace / "agent_round_status.json").write_text("{}\n", encoding="utf-8")
     (workspace / "autoresearch_stdout.jsonl").write_text("{}\n", encoding="utf-8")
     (workspace / "autoresearch_stderr.log").write_text("", encoding="utf-8")
@@ -135,6 +135,7 @@ def test_round_transition_and_freeze_are_append_only(tmp_path: Path) -> None:
     assert json.loads((workspace / "run_contract.json").read_text())["round"] == 2
     assert (workspace / "previous_metrics.json").is_file()
     assert (workspace / "previous_round_ledger.md").read_text() == "# Round 1\n"
+    assert (workspace / "previous_prior_use_trace.json").is_file()
     assert not (workspace / "round_ledger.md").exists()
     assert (frozen / "method.py").read_text() == "VALUE = 2\n"
 

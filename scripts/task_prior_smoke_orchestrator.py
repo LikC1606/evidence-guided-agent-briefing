@@ -185,9 +185,9 @@ def prepare_round(
         if not ledger.is_file():
             raise FileNotFoundError("previous round ledger is missing")
         shutil.copy2(ledger, root / "previous_round_ledger.md")
-        trace = root / "prior_usage_trace.json"
+        trace = root / "prior_use_trace.json"
         if trace.is_file():
-            shutil.copy2(trace, root / "previous_prior_usage_trace.json")
+            shutil.copy2(trace, root / "previous_prior_use_trace.json")
         ledger.unlink()
         if trace.is_file():
             trace.unlink()
@@ -209,7 +209,7 @@ def freeze_round_outputs(
     names = [
         *(_safe_relative(path) for path in allowed_edit_surface),
         "round_ledger.md",
-        "prior_usage_trace.json",
+        "prior_use_trace.json",
         "agent_round_status.json",
         "run_contract.json",
     ]
@@ -236,7 +236,7 @@ def freeze_round_outputs(
     for relative in names:
         source = root.joinpath(*PurePosixPath(relative).parts)
         if not source.is_file():
-            if relative == "prior_usage_trace.json":
+            if relative == "prior_use_trace.json":
                 continue
             raise FileNotFoundError(f"round output is missing: {relative}")
         destination = frozen.joinpath(*PurePosixPath(relative).parts)

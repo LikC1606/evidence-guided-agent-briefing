@@ -34,6 +34,7 @@ def make_workspace(tmp_path: Path, arm: str = "SOFT_PRIOR") -> Path:
                 "round": 1,
                 "allowed_edit_surface": ["method.py"],
                 "prior_mount": "egab_prior" if arm != "NO_PRIOR" else None,
+                "artifact_bundle_sha256": "a" * 64,
                 "starting_code_sha256": "a" * 64,
             }
         ),
@@ -81,7 +82,7 @@ def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> N
     for prompt in (evidence, soft, no_prior):
         assert "task_contract.json" in prompt
         assert "Do not run or inspect the evaluator" in prompt
-        assert "prior_usage_trace.json" in prompt
+        assert "prior_use_trace.json" in prompt
         assert "one tool call at a time" in prompt
         assert "bounded previews" in prompt
 
@@ -259,17 +260,20 @@ def test_output_audit_accepts_method_ledger_and_optional_usage_trace(tmp_path: P
     before = capture_workspace_state(job.workspace)
     (job.workspace / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
     (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
-    (job.workspace / "prior_usage_trace.json").write_text(
+    (job.workspace / "prior_use_trace.json").write_text(
         json.dumps(
             {
-                "contract_version": "egab.prior_usage_trace.v1",
+                "contract_version": "egab.prior_use_trace.v2",
                 "task_id": job.task_id,
                 "arm": job.arm,
                 "round": job.round_index,
+                "artifact_bundle_sha256": "a" * 64,
                 "prior_read": True,
-                "evidence_ids": ["E001"],
-                "route_ids": ["R001"],
-                "deviation": None,
+                "initial_route_id": "R001",
+                "decision": "modified",
+                "evidence_ids_used": ["E001"],
+                "deviation_reason": None,
+                "route_switch_after_feedback": False,
             }
         ),
         encoding="utf-8",
@@ -278,7 +282,7 @@ def test_output_audit_accepts_method_ledger_and_optional_usage_trace(tmp_path: P
     report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
 
     assert report["status"] == "ok"
-    assert report["prior_usage_trace_status"] == "ok"
+    assert report["prior_use_trace_status"] == "valid"
     assert report["errors"] == []
 
 

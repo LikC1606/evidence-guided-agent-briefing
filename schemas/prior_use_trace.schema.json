@@ -1,17 +1,33 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "egab.prior_use_trace.schema.v1",
+  "$id": "egab.prior_use_trace.schema.v2",
   "title": "EGAB Optional Prior-Use Trace",
   "type": "object",
-  "required": ["contract_version", "prior_package_sha256", "prior_read", "decision", "evidence_ids_used"],
+  "required": [
+    "contract_version",
+    "task_id",
+    "arm",
+    "round",
+    "artifact_bundle_sha256",
+    "prior_read",
+    "initial_route_id",
+    "decision",
+    "evidence_ids_used",
+    "deviation_reason",
+    "route_switch_after_feedback"
+  ],
   "properties": {
-    "contract_version": {"const": "egab.prior_use_trace.v1"},
-    "prior_package_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "contract_version": {"const": "egab.prior_use_trace.v2"},
+    "task_id": {"type": "string", "minLength": 1},
+    "arm": {"enum": ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]},
+    "round": {"type": "integer", "minimum": 1},
+    "artifact_bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "prior_read": {"type": "boolean"},
     "initial_route_id": {"type": ["string", "null"]},
     "decision": {"enum": ["adopted", "modified", "merged", "deviated", "independent_route"]},
     "evidence_ids_used": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "deviation_reason": {"type": ["string", "null"]}
+    "deviation_reason": {"type": ["string", "null"]},
+    "route_switch_after_feedback": {"type": "boolean"}
   },
   "additionalProperties": false
 }

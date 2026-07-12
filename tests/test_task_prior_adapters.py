@@ -73,13 +73,17 @@ def test_missing_or_malformed_usage_trace_does_not_invalidate_endpoint() -> None
 
 def test_valid_usage_trace_preserves_advisory_decision() -> None:
     trace = {
-        "contract_version": "egab.prior_use_trace.v1",
-        "prior_package_sha256": "a" * 64,
+        "contract_version": "egab.prior_use_trace.v2",
+        "task_id": "fixture-task",
+        "arm": "SOFT_PRIOR",
+        "round": 2,
+        "artifact_bundle_sha256": "a" * 64,
         "prior_read": True,
         "initial_route_id": "R1",
         "decision": "deviated",
         "evidence_ids_used": ["E-001"],
         "deviation_reason": "Observed feedback contradicted the initial route.",
+        "route_switch_after_feedback": True,
     }
     report = validate_prior_use_trace(trace, endpoint_status="complete")
     assert report["trace_status"] == "valid"
@@ -109,17 +113,21 @@ def test_generic_contract_validator_accepts_valid_prior_trace(tmp_path: Path) ->
     path.write_text(
         json.dumps(
             {
-                "contract_version": "egab.prior_use_trace.v1",
-                "prior_package_sha256": "a" * 64,
+                "contract_version": "egab.prior_use_trace.v2",
+                "task_id": "fixture-task",
+                "arm": "SOFT_PRIOR",
+                "round": 1,
+                "artifact_bundle_sha256": "a" * 64,
                 "prior_read": True,
                 "initial_route_id": "R1",
                 "decision": "adopted",
                 "evidence_ids_used": ["E-001"],
                 "deviation_reason": None,
+                "route_switch_after_feedback": False,
             }
         ),
         encoding="utf-8",
     )
     version, errors = validate_prior_use_trace_artifact(path)
-    assert version == "egab.prior_use_trace.v1"
+    assert version == "egab.prior_use_trace.v2"
     assert errors == []

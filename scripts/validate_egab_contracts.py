@@ -31,7 +31,7 @@ PROCESS_METRICS_BY_ARM_VERSION = "egab.process_metrics_by_arm.v1"
 ENDPOINT_METRICS_BY_ARM_VERSION = "egab.endpoint_metrics_by_arm.v1"
 MATCHED_ARM_COMPARISON_VERSION = "egab.matched_arm_comparison.v1"
 EXPERIMENT_REPORT_VERSION = "egab.experiment_report.v1"
-PRIOR_USE_TRACE_VERSION = "egab.prior_use_trace.v1"
+PRIOR_USE_TRACE_VERSION = "egab.prior_use_trace.v2"
 FAILURE_TYPES = {
     "retrieval_mismatch",
     "weak_route_compilation",

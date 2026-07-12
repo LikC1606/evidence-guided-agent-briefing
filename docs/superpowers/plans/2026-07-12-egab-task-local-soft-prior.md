@@ -204,7 +204,7 @@ QUERY_CONTRACT = "egab.task_prior_queries.v1"
 EVIDENCE_CONTRACT = "egab.task_prior_evidence.v1"
 SOFT_PRIOR_CONTRACT = "egab.soft_prior.v1"
 MANIFEST_CONTRACT = "egab.task_prior_manifest.v1"
-PRIOR_TRACE_CONTRACT = "egab.prior_use_trace.v1"
+PRIOR_TRACE_CONTRACT = "egab.prior_use_trace.v2"
 QUERY_BUCKETS = ["benchmark", "baseline", "method", "implementation", "failure", "recent"]
 
 

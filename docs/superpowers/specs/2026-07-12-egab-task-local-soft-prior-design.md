@@ -353,12 +353,17 @@ record:
 
 ```json
 {
-  "prior_package_sha256": "<sha256>",
+  "contract_version": "egab.prior_use_trace.v2",
+  "task_id": "<task-id>",
+  "arm": "SOFT_PRIOR",
+  "round": 2,
+  "artifact_bundle_sha256": "<sha256>",
   "prior_read": true,
   "initial_route_id": "R2",
   "decision": "adopted",
   "evidence_ids_used": ["E-002", "E-006"],
-  "deviation_reason": null
+  "deviation_reason": null,
+  "route_switch_after_feedback": false
 }
 ```
 

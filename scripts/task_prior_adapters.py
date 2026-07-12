@@ -26,6 +26,7 @@ EVIDENCE_ONLY_STARTUP_INSTRUCTION = (
     "Use it as reference material. No EGAB route recommendation is mounted."
 )
 ALLOWED_DECISIONS = {"adopted", "modified", "merged", "deviated", "independent_route"}
+ALLOWED_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
 
 
 def _make_tree_writable(root: Path) -> None:
@@ -118,11 +119,19 @@ def validate_prior_use_trace(trace: object, *, endpoint_status: str) -> dict[str
     if not isinstance(trace, dict):
         errors.append("trace must be an object")
     else:
-        if trace.get("contract_version") != "egab.prior_use_trace.v1":
+        if trace.get("contract_version") != "egab.prior_use_trace.v2":
             errors.append("invalid contract_version")
-        package_hash = trace.get("prior_package_sha256")
-        if not isinstance(package_hash, str) or re.fullmatch(r"[0-9a-f]{64}", package_hash) is None:
-            errors.append("invalid prior_package_sha256")
+        task_id = trace.get("task_id")
+        if not isinstance(task_id, str) or not task_id:
+            errors.append("task_id must be a non-empty string")
+        if trace.get("arm") not in ALLOWED_ARMS:
+            errors.append("invalid arm")
+        round_index = trace.get("round")
+        if type(round_index) is not int or round_index < 1:
+            errors.append("round must be a positive integer")
+        bundle_hash = trace.get("artifact_bundle_sha256")
+        if not isinstance(bundle_hash, str) or re.fullmatch(r"[0-9a-f]{64}", bundle_hash) is None:
+            errors.append("invalid artifact_bundle_sha256")
         if not isinstance(trace.get("prior_read"), bool):
             errors.append("prior_read must be bool")
         if trace.get("decision") not in ALLOWED_DECISIONS:
@@ -138,15 +147,22 @@ def validate_prior_use_trace(trace: object, *, endpoint_status: str) -> dict[str
         deviation_reason = trace.get("deviation_reason")
         if deviation_reason is not None and not isinstance(deviation_reason, str):
             errors.append("deviation_reason must be string or null")
+        if type(trace.get("route_switch_after_feedback")) is not bool:
+            errors.append("route_switch_after_feedback must be bool")
     if errors:
         return {**result, "trace_status": "malformed", "trace_errors": errors}
     assert isinstance(trace, dict)
     return {
         **result,
         "trace_status": "valid",
+        "task_id": trace["task_id"],
+        "arm": trace["arm"],
+        "round": trace["round"],
+        "artifact_bundle_sha256": trace["artifact_bundle_sha256"],
         "decision": trace["decision"],
         "prior_read": trace["prior_read"],
         "initial_route_id": trace.get("initial_route_id"),
         "evidence_ids_used": trace["evidence_ids_used"],
         "deviation_reason": trace.get("deviation_reason"),
+        "route_switch_after_feedback": trace["route_switch_after_feedback"],
     }

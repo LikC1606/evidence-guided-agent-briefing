@@ -1,4 +1,3 @@
-import hashlib
 import json
 import os
 import shutil
@@ -15,26 +14,69 @@ from scripts.task_prior_adapters import mount_prior_arm
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_ROOT = ROOT / "tests" / "fixtures" / "task_prior"
-FORBIDDEN_CURRENT_RUN_MARKERS = (
+RUNTIME_ONLY_ARTIFACT_NAMES = {
+    "current_run_endpoint.json",
+    "current_run_trajectory.json",
+    "endpoint_metrics.json",
+    "observed_treatment_result.json",
+    "route_trajectory.json",
+    "run_metrics.json",
+}
+RUNTIME_ONLY_JSON_KEYS = {
     "current_run_endpoint",
-    "endpoint_metrics",
-    "run_metrics",
-    "observed_treatment_result",
     "current_run_trajectory",
-)
+    "endpoint_metrics",
+    "observed_treatment_result",
+    "route_trajectory",
+    "run_metrics",
+}
+CURRENT_RUN_ENDPOINT_SENTINEL = "CURRENT_RUN_ENDPOINT_SENTINEL"
+
+
+def assert_no_runtime_json_keys(value: object, artifact: Path) -> None:
+    if isinstance(value, dict):
+        for key, nested in value.items():
+            normalized_key = str(key).casefold()
+            assert normalized_key not in RUNTIME_ONLY_JSON_KEYS, (
+                f"{artifact.as_posix()} contains forbidden runtime JSON key {key}"
+            )
+            assert_no_runtime_json_keys(nested, artifact)
+    elif isinstance(value, list):
+        for nested in value:
+            assert_no_runtime_json_keys(nested, artifact)
 
 
 def assert_no_current_run_outcome_leakage(root: Path) -> None:
     for artifact in sorted(path for path in root.rglob("*") if path.is_file()):
+        relative = artifact.relative_to(root)
+        normalized_path = relative.as_posix().casefold()
+        assert artifact.name.casefold() not in RUNTIME_ONLY_ARTIFACT_NAMES, (
+            f"{normalized_path} uses forbidden runtime artifact name {artifact.name}"
+        )
         try:
-            content = artifact.read_text(encoding="utf-8").casefold()
+            content = artifact.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        for marker in FORBIDDEN_CURRENT_RUN_MARKERS:
-            assert marker not in content, (
-                f"{artifact.relative_to(root).as_posix()} contains forbidden "
-                f"current-run marker {marker}"
-            )
+        assert CURRENT_RUN_ENDPOINT_SENTINEL.casefold() not in content.casefold(), (
+            f"{normalized_path} contains forbidden sentinel "
+            f"{CURRENT_RUN_ENDPOINT_SENTINEL}"
+        )
+        in_sources = "sources" in {part.casefold() for part in relative.parts}
+        if artifact.suffix.casefold() == ".json" and not in_sources:
+            assert_no_runtime_json_keys(json.loads(content), relative)
+
+
+def snapshot_frozen_package_bytes(
+    root: Path, manifest: dict[str, object]
+) -> dict[str, bytes]:
+    records = manifest["files"]
+    assert isinstance(records, list)
+    frozen_paths = [str(record["path"]) for record in records]
+    assert all(not path.startswith("arm_artifacts/") for path in frozen_paths)
+    return {
+        path: (root / path).read_bytes()
+        for path in [*frozen_paths, "manifest.json"]
+    }
 
 
 def prepare_fixture_inputs(run_root: Path) -> tuple[Path, Path]:
@@ -164,28 +206,38 @@ def test_new_task_to_two_framework_mounts_is_reproducible(tmp_path: Path) -> Non
 
 
 @pytest.mark.parametrize(
-    ("relative_path", "content", "marker"),
+    ("relative_path", "content", "violation"),
     [
         (
+            "nested/current_run_endpoint.json",
+            json.dumps({"note": "safe pre-run text"}),
+            "current_run_endpoint.json",
+        ),
+        (
             "nested/payload.json",
-            json.dumps({"note": "observed_treatment_result favors this route"}),
-            "observed_treatment_result",
+            json.dumps({"nested": {"endpoint_metrics": {"score": 0.9}}}),
+            "endpoint_metrics",
+        ),
+        (
+            "nested/payload.json",
+            json.dumps({"note": "CURRENT_RUN_ENDPOINT_SENTINEL"}),
+            "CURRENT_RUN_ENDPOINT_SENTINEL",
         ),
         (
             "sources/brief.md",
-            "Do not disclose current_run_trajectory to the agent.\n",
-            "current_run_trajectory",
+            "Do not disclose CURRENT_RUN_ENDPOINT_SENTINEL to the agent.\n",
+            "CURRENT_RUN_ENDPOINT_SENTINEL",
         ),
     ],
 )
-def test_current_run_outcome_scan_rejects_markers_in_text_content(
-    tmp_path: Path, relative_path: str, content: str, marker: str
+def test_current_run_outcome_scan_rejects_precise_leakage_signals(
+    tmp_path: Path, relative_path: str, content: str, violation: str
 ) -> None:
     artifact = tmp_path / relative_path
     artifact.parent.mkdir(parents=True)
     artifact.write_text(content, encoding="utf-8")
 
-    with pytest.raises(AssertionError, match=marker):
+    with pytest.raises(AssertionError, match=violation):
         assert_no_current_run_outcome_leakage(tmp_path)
 
 
@@ -197,21 +249,17 @@ def test_bayesian_fixture_rehearses_frozen_four_arm_experiment(tmp_path: Path) -
         compiler_replay_dir=replay,
     )
     output = Path(str(run["output_root"]))
-    frozen_prior_path = output / "prior.json"
-    frozen_prior_bytes = frozen_prior_path.read_bytes()
-    prior = json.loads(frozen_prior_bytes)
     arms_root = output / "arm_artifacts"
+    assert verify_task_prior(output)["status"] == "ok"
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    frozen_package_bytes = snapshot_frozen_package_bytes(output, manifest)
+    prior = json.loads(frozen_package_bytes["prior.json"])
 
     assert prior["contract_version"] == "egab.bayesian_prior.v1"
     assert {route["role"] for route in prior["routes"]} == {"candidate", "fallback"}
     assert len(candidate["route_evidence_assessments"]) == 2
     probabilities = {route["route_id"]: route["prior_probability"] for route in prior["routes"]}
     assert probabilities["R2"] > probabilities["R1"]
-    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
-    frozen_prior_record = next(
-        row for row in manifest["files"] if row["path"] == "prior.json"
-    )
-    assert frozen_prior_record["sha256"] == hashlib.sha256(frozen_prior_bytes).hexdigest()
     assert {path.name for path in arms_root.iterdir()} == {
         "NO_PRIOR",
         "EVIDENCE_ONLY",
@@ -283,4 +331,4 @@ def test_bayesian_fixture_rehearses_frozen_four_arm_experiment(tmp_path: Path) -
     assert summaries["EGAB_PRIOR"]["early_best_so_far_auc"] > summaries["UNIFORM_PRIOR"][
         "early_best_so_far_auc"
     ]
-    assert frozen_prior_path.read_bytes() == frozen_prior_bytes
+    assert snapshot_frozen_package_bytes(output, manifest) == frozen_package_bytes

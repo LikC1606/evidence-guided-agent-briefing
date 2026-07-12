@@ -190,6 +190,9 @@ def _comparison_summary(
                 "standardized_paired_effect_size": standardized_paired_effect_size(
                     task_differences
                 ),
+                "bootstrap_ci95": list(
+                    bootstrap_mean_ci(task_differences, seed=analysis_seed)
+                ),
                 "paired_differences": task_differences,
             }
         )
@@ -261,27 +264,146 @@ def _route_probabilities(prior: dict[str, object]) -> dict[str, float]:
     return probabilities
 
 
+def _binary_outcome(value: object) -> float | None:
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)) and math.isfinite(float(value)):
+        number = float(value)
+        if number in {0.0, 1.0}:
+            return number
+    return None
+
+
+def _route_level_prior_calibration(
+    rows: list[dict[str, object]],
+) -> dict[str, object]:
+    outcome_errors: list[float] = []
+    outcome_row_count = 0
+    invalid_outcome_row_count = 0
+    rows_with_outcomes = 0
+    for row in rows:
+        if "route_outcomes" not in row:
+            continue
+        rows_with_outcomes += 1
+        outcomes = row.get("route_outcomes")
+        if not isinstance(outcomes, dict) or not outcomes:
+            invalid_outcome_row_count += 1
+            continue
+        probabilities = _route_probabilities(row["prior"])
+        row_errors: list[float] = []
+        for route_id, raw_outcome in outcomes.items():
+            outcome = _binary_outcome(raw_outcome)
+            if route_id not in probabilities or outcome is None:
+                row_errors = []
+                break
+            row_errors.append((probabilities[route_id] - outcome) ** 2)
+        if not row_errors:
+            invalid_outcome_row_count += 1
+            continue
+        outcome_errors.extend(row_errors)
+        outcome_row_count += 1
+    if not outcome_errors:
+        return {
+            "status": "not_available",
+            "reason": (
+                "route_outcomes missing"
+                if rows_with_outcomes == 0
+                else "no valid route outcomes"
+            ),
+            "outcome_count": 0,
+            "invalid_outcome_row_count": invalid_outcome_row_count,
+        }
+    return {
+        "status": "available",
+        "metric": "mean_route_outcome_brier_score",
+        "mean_route_outcome_brier_score": mean(outcome_errors),
+        "outcome_count": len(outcome_errors),
+        "route_outcome_row_count": outcome_row_count,
+        "invalid_outcome_row_count": invalid_outcome_row_count,
+    }
+
+
+def _mechanism_counts(
+    *,
+    input_row_count: int,
+    accepted_row_count: int,
+    missing_row_count: int,
+    invalid_reasons: dict[str, int],
+) -> dict[str, object]:
+    return {
+        "input_row_count": input_row_count,
+        "accepted_row_count": accepted_row_count,
+        "missing_row_count": missing_row_count,
+        "invalid_row_count": sum(invalid_reasons.values()),
+        "invalid_reasons": dict(sorted(invalid_reasons.items())),
+    }
+
+
 def _mechanism_analysis(rows: object) -> dict[str, object]:
     if rows is None or rows == []:
         return {
             "status": "not_available",
             "reason": "mechanism_rows missing",
+            **_mechanism_counts(
+                input_row_count=0,
+                accepted_row_count=0,
+                missing_row_count=0,
+                invalid_reasons={},
+            ),
         }
     if not isinstance(rows, list):
-        raise ValueError("mechanism_rows must be a list")
+        return {
+            "status": "not_available",
+            "reason": "mechanism_rows must be a list",
+            **_mechanism_counts(
+                input_row_count=0,
+                accepted_row_count=0,
+                missing_row_count=0,
+                invalid_reasons={"mechanism_rows_not_list": 1},
+            ),
+        }
     grouped: dict[str, list[dict[str, object]]] = {}
     required = {"arm", "task_id", "framework", "seed", "prior", "trace"}
+    missing_row_count = 0
+    invalid_reasons: dict[str, int] = {}
+
+    def reject(reason: str) -> None:
+        invalid_reasons[reason] = invalid_reasons.get(reason, 0) + 1
+
     for row in rows:
+        if row is None:
+            missing_row_count += 1
+            continue
         if not isinstance(row, dict) or not required.issubset(row):
-            raise ValueError("mechanism row is incomplete")
+            reject("incomplete_row")
+            continue
         arm = str(row.get("arm") or "")
         if (
             not arm
             or not isinstance(row.get("prior"), dict)
             or not isinstance(row.get("trace"), dict)
         ):
-            raise ValueError("mechanism row has invalid arm, prior, or trace")
+            reject("invalid_prior_or_trace")
+            continue
+        try:
+            _route_probabilities(row["prior"])
+        except (TypeError, ValueError):
+            reject("invalid_prior_routes")
+            continue
         grouped.setdefault(arm, []).append(row)
+
+    counts = _mechanism_counts(
+        input_row_count=len(rows),
+        accepted_row_count=sum(len(arm_rows) for arm_rows in grouped.values()),
+        missing_row_count=missing_row_count,
+        invalid_reasons=invalid_reasons,
+    )
+    if not grouped:
+        return {
+            "status": "not_available",
+            "reason": "no valid mechanism rows",
+            **counts,
+        }
 
     by_arm: dict[str, dict[str, object]] = {}
     for arm, arm_rows in sorted(grouped.items()):
@@ -340,16 +462,21 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
                 prior_values, action_values
             ),
             "route_selection_brier_score": mean(brier_scores) if brier_scores else None,
-        }
+            "route_level_prior_calibration": _route_level_prior_calibration(arm_rows),
+    }
     return {
         "status": "available",
-        "source": "frozen_prior_and_valid_trace_only",
+        "action_metrics_source": "frozen_prior_and_valid_trace_only",
+        "route_level_prior_calibration_source": (
+            "frozen_prior_and_route_outcomes_only"
+        ),
         "endpoint_conditioning": "none",
         "route_selection_brier_score_definition": (
             "mean multiclass Brier score between frozen route probabilities and "
             "the one-hot initial route action; lower is better"
         ),
         "by_arm": by_arm,
+        **counts,
     }
 
 

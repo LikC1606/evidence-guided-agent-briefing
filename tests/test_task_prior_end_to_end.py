@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from scripts.analyze_bayesian_prior_experiment import summarize_trajectory
 from scripts.freeze_task_prior import verify_task_prior
 from scripts.task_prior_adapters import mount_prior_arm
@@ -13,6 +15,26 @@ from scripts.task_prior_adapters import mount_prior_arm
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_ROOT = ROOT / "tests" / "fixtures" / "task_prior"
+FORBIDDEN_CURRENT_RUN_MARKERS = (
+    "current_run_endpoint",
+    "endpoint_metrics",
+    "run_metrics",
+    "observed_treatment_result",
+    "current_run_trajectory",
+)
+
+
+def assert_no_current_run_outcome_leakage(root: Path) -> None:
+    for artifact in sorted(path for path in root.rglob("*") if path.is_file()):
+        try:
+            content = artifact.read_text(encoding="utf-8").casefold()
+        except UnicodeDecodeError:
+            continue
+        for marker in FORBIDDEN_CURRENT_RUN_MARKERS:
+            assert marker not in content, (
+                f"{artifact.relative_to(root).as_posix()} contains forbidden "
+                f"current-run marker {marker}"
+            )
 
 
 def prepare_fixture_inputs(run_root: Path) -> tuple[Path, Path]:
@@ -141,6 +163,32 @@ def test_new_task_to_two_framework_mounts_is_reproducible(tmp_path: Path) -> Non
     assert not (Path(ds["mount_root"]) / "search").exists()
 
 
+@pytest.mark.parametrize(
+    ("relative_path", "content", "marker"),
+    [
+        (
+            "nested/payload.json",
+            json.dumps({"note": "observed_treatment_result favors this route"}),
+            "observed_treatment_result",
+        ),
+        (
+            "sources/brief.md",
+            "Do not disclose current_run_trajectory to the agent.\n",
+            "current_run_trajectory",
+        ),
+    ],
+)
+def test_current_run_outcome_scan_rejects_markers_in_text_content(
+    tmp_path: Path, relative_path: str, content: str, marker: str
+) -> None:
+    artifact = tmp_path / relative_path
+    artifact.parent.mkdir(parents=True)
+    artifact.write_text(content, encoding="utf-8")
+
+    with pytest.raises(AssertionError, match=marker):
+        assert_no_current_run_outcome_leakage(tmp_path)
+
+
 def test_bayesian_fixture_rehearses_frozen_four_arm_experiment(tmp_path: Path) -> None:
     replay, candidate = prepare_bayesian_compiler_replay(tmp_path)
     run = run_fixture_pipeline(
@@ -218,29 +266,8 @@ def test_bayesian_fixture_rehearses_frozen_four_arm_experiment(tmp_path: Path) -
     )
     assert no_prior_manifest["mount_files"] == []
 
-    leakage_terms = ("endpoint", "metric", "result", "trajectory")
-    leakage_fields = {
-        "current_run_endpoint",
-        "endpoint_metrics",
-        "run_metrics",
-        "results",
-        "trajectory",
-        "trajectories",
-    }
     for arm_root in arms_root.iterdir():
-        for artifact in arm_root.rglob("*"):
-            if artifact.is_file():
-                assert not any(term in artifact.name.lower() for term in leakage_terms)
-                if artifact.suffix == ".json":
-                    payload = json.loads(artifact.read_text(encoding="utf-8"))
-                    pending = [payload]
-                    while pending:
-                        value = pending.pop()
-                        if isinstance(value, dict):
-                            assert leakage_fields.isdisjoint(value)
-                            pending.extend(value.values())
-                        elif isinstance(value, list):
-                            pending.extend(value)
+        assert_no_current_run_outcome_leakage(arm_root)
 
     synthetic_trajectories = {
         "NO_PRIOR": [0.0, 0.1, 0.15, 0.2],

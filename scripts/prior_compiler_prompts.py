@@ -66,6 +66,11 @@ and 8 to 15 retained sources overall when the candidate pool supports those boun
 benchmark, baseline, method, implementation, failure, and recent buckets. Secondary summaries
 cannot be the sole support for an implementation recommendation.
 
+When the candidate pool contains publisher and preprint versions of the same work, select the candidate with a direct open-access PDF
+or another stable full-text snapshot. Do not select both versions solely to duplicate the same evidence.
+Prefer evidence that can be acquired and parsed locally over a canonical landing page with no
+usable full text.
+
 Each selection must contain candidate_id, source_id, acquisition_kind, retain_reason, and
 include_paths. acquisition_kind must be exactly one of "paper", "repository", "page", or "metadata_only";
 do not use synonyms such as pdf or webpage. source_id must use the canonical form "S001", "S002", "S003"

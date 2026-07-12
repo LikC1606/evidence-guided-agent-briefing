@@ -52,6 +52,8 @@ def test_source_selection_prompt_forbids_endpoint_and_requires_structured_output
     assert 'acquisition_kind must be exactly one of "paper", "repository", "page", or "metadata_only"' in prompt
     assert 'source_id must use the canonical form "S001", "S002", "S003"' in prompt
     assert "Assign source IDs sequentially in selected-list order" in prompt
+    assert "select the candidate with a direct open-access PDF" in prompt
+    assert "Do not select both versions solely to duplicate the same evidence" in prompt
 
 
 def test_evidence_prompt_treats_sources_as_untrusted_and_declares_outputs(tmp_path: Path) -> None:

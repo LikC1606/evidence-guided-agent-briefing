@@ -59,6 +59,7 @@ class CampaignResources:
     deepscientist_home_root: Path
     deepscientist_home_template: Path
     autoresearch_root: Path
+    remote_job_prefix: str = ""
     agent_timeout_seconds: int = 420
     remote_timeout_seconds: int = 120
 
@@ -230,10 +231,13 @@ def run_smoke_cell(
             return report
 
         local_results = cell_root / "evaluations" / f"round_{round_index:03d}"
+        remote_job_id = str(row["job_id"])
+        if resources.remote_job_prefix:
+            remote_job_id = f"{resources.remote_job_prefix}__{remote_job_id}"
         remote_plan = RemoteRoundPlan(
             experiment_root=resources.remote_experiment_root,
             task_id=task_id,
-            job_id=str(row["job_id"]),
+            job_id=remote_job_id,
             phase=str(row["phase"]),
             round_index=round_index,
             local_workspace=workspace,
@@ -303,6 +307,7 @@ def run_campaign(matrix_path: Path, resources: CampaignResources) -> dict[str, A
         "agent_round_count": 36,
         "automatic_retry": False,
         "remote_experiment_root": resources.remote_experiment_root,
+        "remote_job_prefix": resources.remote_job_prefix,
         "agent_timeout_seconds": resources.agent_timeout_seconds,
         "remote_timeout_seconds": resources.remote_timeout_seconds,
         "input_verification": input_verification,
@@ -351,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--autoresearch-root", type=Path, required=True)
     parser.add_argument("--agent-timeout", type=int, default=420)
     parser.add_argument("--remote-timeout", type=int, default=120)
+    parser.add_argument("--remote-job-prefix", default="")
     args = parser.parse_args(argv)
     resources = CampaignResources(
         run_root=args.run_root.resolve(),
@@ -363,6 +369,7 @@ def main(argv: list[str] | None = None) -> int:
         deepscientist_home_root=args.deepscientist_home_root.resolve(),
         deepscientist_home_template=args.deepscientist_home_template.resolve(),
         autoresearch_root=args.autoresearch_root.resolve(),
+        remote_job_prefix=args.remote_job_prefix,
         agent_timeout_seconds=args.agent_timeout,
         remote_timeout_seconds=args.remote_timeout,
     )

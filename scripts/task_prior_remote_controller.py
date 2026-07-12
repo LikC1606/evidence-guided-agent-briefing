@@ -246,8 +246,10 @@ def _load_metrics(local_results: Path) -> dict[str, Any]:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError("valid metrics.json was not returned") from exc
-    if not isinstance(payload, dict) or payload.get("status") != "ok":
-        raise ValueError("remote evaluator did not return status ok")
+    if not isinstance(payload, dict) or not payload:
+        raise ValueError("remote evaluator returned empty metrics")
+    if "status" in payload and payload.get("status") != "ok":
+        raise ValueError("remote evaluator returned a non-ok status")
     _validate_finite(payload)
     return payload
 

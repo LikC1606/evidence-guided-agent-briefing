@@ -10,6 +10,7 @@ from scripts.task_prior_remote_controller import (
     build_owner_readonly_command,
     build_reuse_command,
     _run,
+    _load_metrics,
     upload_declared_edits,
 )
 
@@ -104,6 +105,16 @@ def test_remote_command_timeout_returns_failure_instead_of_hanging() -> None:
 
     assert result["return_code"] == 124
     assert "timed out" in result["stderr"]
+
+
+def test_metrics_without_status_are_valid_for_native_evaluators(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "metrics.json").write_text(
+        '{"primary_metric": 0.25, "valid_count": 6}\n', encoding="utf-8"
+    )
+
+    assert _load_metrics(results)["primary_metric"] == 0.25
 
 
 def test_remote_plan_rejects_unsafe_identifiers_and_paths(tmp_path: Path) -> None:

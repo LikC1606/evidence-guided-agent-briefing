@@ -312,6 +312,79 @@ def test_analysis_payload_emits_both_preregistered_primary_comparisons() -> None
         "supporting_only_not_bayesian_mechanism_evidence"
     )
     assert report["mechanism_analysis"]["status"] == "not_available"
+    assert report["theory_alignment_analysis"]["status"] == "not_available"
+
+
+def test_analysis_joins_trusted_route_probes_to_observed_uniform_effect() -> None:
+    payload = endpoint_payload(None)
+    for row in payload["trajectories"]:
+        row["scores"] = [0.7 if row["arm"] == "EGAB_PRIOR" else 0.5]
+    probe_prior = {
+        "contract_version": "egab.bayesian_prior.v2",
+        "routes": [
+            {"route_id": "R1", "prior_probability": 0.75},
+            {"route_id": "R2", "prior_probability": 0.25},
+        ],
+    }
+    prior_hash = canonical_sha256(probe_prior)
+    payload["route_probe_rows"] = [
+        {
+            "task_id": "T1",
+            "prior": probe_prior,
+            "prior_canonical_sha256": prior_hash,
+            "artifact_bundle_sha256": "d" * 64,
+            "route_outcomes": {"R1": 0.8, "R2": 0.2},
+        }
+    ]
+    payload["expected_route_probes"] = [
+        {
+            "task_id": "T1",
+            "prior_canonical_sha256": prior_hash,
+            "artifact_bundle_sha256": "d" * 64,
+        }
+    ]
+
+    report = analyze_payload(payload)
+    theory = report["theory_alignment_analysis"]
+
+    assert theory["status"] == "available"
+    assert theory["per_task"][0]["alignment"] == pytest.approx(0.15)
+    assert theory["per_task"][0]["observed_egab_minus_uniform"] == pytest.approx(0.2)
+    assert theory["per_task"][0]["sign_concordant"] is True
+    assert theory["sign_concordance_rate"] == 1.0
+
+
+def test_probe_hash_mismatch_does_not_invalidate_endpoint_analysis() -> None:
+    payload = endpoint_payload(None)
+    probe_prior = {
+        "contract_version": "egab.bayesian_prior.v2",
+        "routes": [
+            {"route_id": "R1", "prior_probability": 0.5},
+            {"route_id": "R2", "prior_probability": 0.5},
+        ],
+    }
+    payload["route_probe_rows"] = [
+        {
+            "task_id": "T1", "prior": probe_prior,
+            "prior_canonical_sha256": canonical_sha256(probe_prior),
+            "artifact_bundle_sha256": "d" * 64,
+            "route_outcomes": {"R1": 0.8, "R2": 0.2},
+        }
+    ]
+    payload["expected_route_probes"] = [
+        {
+            "task_id": "T1", "prior_canonical_sha256": "f" * 64,
+            "artifact_bundle_sha256": "d" * 64,
+        }
+    ]
+
+    report = analyze_payload(payload)
+
+    assert report["status"] == "ok"
+    assert report["theory_alignment_analysis"]["status"] == "not_available"
+    assert report["theory_alignment_analysis"]["invalid_reasons"] == {
+        "probe_hash_mismatch": 1
+    }
 
 
 def test_analysis_reports_per_task_paired_effects() -> None:

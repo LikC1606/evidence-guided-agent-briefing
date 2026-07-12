@@ -13,6 +13,8 @@ from pathlib import Path
 from statistics import mean, stdev
 from typing import Any
 
+from scripts.theory_alignment import theory_alignment
+
 
 BLOCK_FIELDS = ("task_id", "framework", "seed")
 EXPECTED_ARMS = ("NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR")
@@ -662,6 +664,125 @@ def _validate_trajectory_coverage(
             raise ValueError(f"trajectory arm coverage differs in block: {key}")
 
 
+def _theory_alignment_analysis(
+    rows: object,
+    expected_rows: object,
+    contracts: dict[str, object],
+    uniform_comparison: dict[str, object],
+) -> dict[str, object]:
+    if rows is None or rows == []:
+        return {
+            "status": "not_available",
+            "reason": "route_probe_rows missing",
+            "accepted_row_count": 0,
+            "invalid_reasons": {},
+        }
+    if not isinstance(rows, list) or not isinstance(expected_rows, list):
+        return {
+            "status": "not_available",
+            "reason": "route probe trust contract unavailable",
+            "accepted_row_count": 0,
+            "invalid_reasons": {"invalid_probe_contract": 1},
+        }
+    expected: dict[str, tuple[str, str]] = {}
+    for row in expected_rows:
+        if not isinstance(row, dict):
+            continue
+        task_id = str(row.get("task_id") or "")
+        prior_hash = row.get("prior_canonical_sha256")
+        bundle_hash = row.get("artifact_bundle_sha256")
+        if task_id and _is_sha256(prior_hash) and _is_sha256(bundle_hash):
+            expected[task_id] = (str(prior_hash), str(bundle_hash))
+    observed_by_task = {
+        str(row["task_id"]): float(row["mean_delta"])
+        for row in uniform_comparison.get("per_task", [])
+        if isinstance(row, dict)
+    }
+    invalid_reasons: dict[str, int] = {}
+    per_task: list[dict[str, object]] = []
+
+    def reject(reason: str) -> None:
+        invalid_reasons[reason] = invalid_reasons.get(reason, 0) + 1
+
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            reject("invalid_probe_row")
+            continue
+        task_id = str(row.get("task_id") or "")
+        prior = row.get("prior")
+        outcomes = row.get("route_outcomes")
+        contract = contracts.get(task_id)
+        if (
+            not task_id
+            or task_id in seen
+            or not isinstance(prior, dict)
+            or prior.get("contract_version") != "egab.bayesian_prior.v2"
+            or not isinstance(outcomes, dict)
+            or not isinstance(contract, dict)
+        ):
+            reject("invalid_probe_row")
+            continue
+        seen.add(task_id)
+        expected_hashes = expected.get(task_id)
+        try:
+            canonical_hash = _prior_canonical_sha256(prior)
+        except (TypeError, ValueError):
+            reject("invalid_probe_row")
+            continue
+        if (
+            expected_hashes is None
+            or row.get("prior_canonical_sha256") != canonical_hash
+            or row.get("prior_canonical_sha256") != expected_hashes[0]
+            or row.get("artifact_bundle_sha256") != expected_hashes[1]
+        ):
+            reject("probe_hash_mismatch")
+            continue
+        try:
+            diagnostic = theory_alignment(
+                _route_probabilities(prior),
+                {str(key): _finite(value, "route outcome") for key, value in outcomes.items()},
+                early_horizon=int(contract.get("early_horizon", 0)),
+            )
+        except (TypeError, ValueError):
+            reject("invalid_probe_outcomes")
+            continue
+        observed = observed_by_task.get(task_id)
+        if observed is None:
+            reject("missing_observed_uniform_effect")
+            continue
+        observed_sign = 0 if math.isclose(observed, 0.0, abs_tol=1e-15) else (1 if observed > 0 else -1)
+        per_task.append(
+            {
+                "task_id": task_id,
+                **diagnostic,
+                "observed_egab_minus_uniform": observed,
+                "observed_lift_sign": observed_sign,
+                "sign_concordant": observed_sign == diagnostic["predicted_lift_sign"],
+            }
+        )
+    if not per_task:
+        return {
+            "status": "not_available",
+            "reason": "no trusted complete route probes",
+            "accepted_row_count": 0,
+            "invalid_reasons": dict(sorted(invalid_reasons.items())),
+        }
+    predicted = [float(row["predicted_early_auc_lift"]) for row in per_task]
+    observed = [float(row["observed_egab_minus_uniform"]) for row in per_task]
+    return {
+        "status": "available",
+        "per_task": sorted(per_task, key=lambda row: str(row["task_id"])),
+        "accepted_row_count": len(per_task),
+        "invalid_reasons": dict(sorted(invalid_reasons.items())),
+        "sign_concordance_rate": mean(
+            float(row["sign_concordant"]) for row in per_task
+        ),
+        "exploratory_cross_task_rank_correlation": _rank_correlation(predicted, observed),
+        "endpoint_conditioning": "none",
+    }
+
+
 def analyze_payload(payload: dict[str, object]) -> dict[str, object]:
     contracts = payload.get("metric_contracts")
     trajectories = payload.get("trajectories")
@@ -715,6 +836,9 @@ def analyze_payload(payload: dict[str, object]) -> dict[str, object]:
         analysis_seed=analysis_seed,
     )
     supporting["evidential_role"] = "supporting_only_not_bayesian_mechanism_evidence"
+    uniform_comparison = next(
+        row for row in primary_comparisons if row["control_arm"] == "UNIFORM_PRIOR"
+    )
     return {
         "contract_version": "egab.bayesian_prior_analysis.v1",
         "status": "ok",
@@ -724,6 +848,12 @@ def analyze_payload(payload: dict[str, object]) -> dict[str, object]:
         "mechanism_analysis": _mechanism_analysis(
             payload.get("mechanism_rows"),
             payload.get("expected_mechanism_priors"),
+        ),
+        "theory_alignment_analysis": _theory_alignment_analysis(
+            payload.get("route_probe_rows"),
+            payload.get("expected_route_probes"),
+            contracts,
+            uniform_comparison,
         ),
     }
 

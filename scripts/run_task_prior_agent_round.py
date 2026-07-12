@@ -123,6 +123,7 @@ def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
             "model_reasoning_effort": job.reasoning_effort,
             "approval_policy": "never",
             "sandbox_mode": "workspace-write",
+            "mcp_tool_timeout_sec": 60,
             "retry_on_failure": False,
             "retry_max_attempts": 1,
             "mcp_env_passthrough": [],
@@ -203,6 +204,8 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "Read `run_contract.json` and `program.md` first.",
             arm_instruction,
             "If `previous_metrics.json` exists, use it only as same-cell public feedback.",
+            "Use one tool call at a time. Keep file reads to bounded previews; do not print whole "
+            "catalogs, datasets, or large source trees.",
             f"Edit only {edit_surface}. Keep the method simple, auditable, and within the stated task API.",
             "Do not run or inspect the evaluator, scorer, hidden data, remote server, SSH helpers, "
             "sibling arms, historical runs, or network search.",
@@ -545,6 +548,25 @@ def _all_session_bytes(workspace: Path) -> bytes:
     return b"".join(chunks)
 
 
+def _round_outputs_present(
+    job: TaskPriorAgentRound, before: dict[str, str]
+) -> bool:
+    try:
+        contract = _validate_job(job)
+        edit_surface = _relative_paths(contract.get("allowed_edit_surface"))
+    except ValueError:
+        return False
+    if not all((job.workspace / relative).is_file() for relative in edit_surface):
+        return False
+    ledger = job.workspace / "round_ledger.md"
+    if not ledger.is_file():
+        return False
+    try:
+        return before.get("round_ledger.md") != _sha256(ledger)
+    except OSError:
+        return False
+
+
 def _prepare_deepscientist(job: TaskPriorAgentRound, environment: dict[str, str]) -> dict[str, Any]:
     if None in {job.python, job.deepscientist_home, job.quest_id}:
         raise ValueError("DeepScientist round paths are incomplete")
@@ -627,9 +649,12 @@ def run_agent_round(job: TaskPriorAgentRound) -> dict[str, Any]:
         env=environment,
         timeout=job.timeout_seconds,
         completion_probe=(
-            (lambda: _session_task_complete(job.workspace, session_baseline))
+            (
+                lambda: _round_outputs_present(job, before)
+                or _session_task_complete(job.workspace, session_baseline)
+            )
             if job.framework == "deepscientist"
-            else None
+            else (lambda: _round_outputs_present(job, before))
         ),
     )
     wall_time = time.perf_counter() - started

@@ -77,6 +77,8 @@ def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> N
     for prompt in (evidence, soft, no_prior):
         assert "Do not run or inspect the evaluator" in prompt
         assert "prior_usage_trace.json" in prompt
+        assert "one tool call at a time" in prompt
+        assert "bounded previews" in prompt
 
 
 def test_autoresearch_command_strips_ssh_credentials_and_disables_history(
@@ -133,6 +135,7 @@ def test_deepscientist_home_disables_runner_retries_and_secret_passthrough(
     assert payload["codex"]["model_reasoning_effort"] == "medium"
     assert payload["codex"]["approval_policy"] == "never"
     assert payload["codex"]["sandbox_mode"] == "workspace-write"
+    assert payload["codex"]["mcp_tool_timeout_sec"] == 60
 
 
 def test_deepscientist_skill_install_is_hash_verified(tmp_path: Path) -> None:
@@ -254,6 +257,16 @@ def test_deepscientist_completion_probe_ignores_stale_session_marker(tmp_path: P
     session.write_bytes(session.read_bytes() + b'{"type":"task_complete"}\n')
     assert round_module._session_task_complete(workspace, baseline) is True
     assert round_module._session_delta_bytes(workspace, baseline) == b'{"type":"task_complete"}\n'
+
+
+def test_round_output_probe_accepts_new_ledger_without_task_complete(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    before = capture_workspace_state(job.workspace)
+
+    assert round_module._round_outputs_present(job, before) is False
+
+    (job.workspace / "round_ledger.md").write_text("# Complete\n", encoding="utf-8")
+    assert round_module._round_outputs_present(job, before) is True
 
 
 def test_run_autoresearch_round_records_logs_and_usage(tmp_path: Path, monkeypatch) -> None:

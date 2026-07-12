@@ -239,3 +239,30 @@ def test_selection_rejects_unsafe_include_path_and_bad_url_scheme() -> None:
         "invalid include_path for S001: ../secret",
         "unsupported URL scheme for C1: ssh",
     ]
+
+
+def test_selection_rejects_source_id_that_can_escape_source_root() -> None:
+    errors = normalize_selection(
+        [
+            {
+                "candidate_id": "C1",
+                "source_type": "scholarly",
+                "bucket": "method",
+                "url": "https://example.org/paper",
+                "pdf_url": "",
+            }
+        ],
+        {
+            "selected": [
+                {
+                    "candidate_id": "C1",
+                    "source_id": "../escape",
+                    "acquisition_kind": "page",
+                    "retain_reason": "method",
+                    "include_paths": [],
+                }
+            ]
+        },
+        max_sources=15,
+    )
+    assert errors == ["invalid source_id: ../escape"]

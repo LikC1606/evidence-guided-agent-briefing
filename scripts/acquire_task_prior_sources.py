@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import shutil
 import stat
 import subprocess
@@ -135,6 +136,8 @@ def acquire_sources(
         source_id = str(selection.get("source_id", ""))
         if not source_id:
             raise ValueError("selected source requires source_id")
+        if re.fullmatch(r"S[0-9]+", source_id) is None:
+            raise ValueError(f"invalid source_id: {source_id}")
         source_root = sources_root / source_id
         source_root.mkdir()
         record = {

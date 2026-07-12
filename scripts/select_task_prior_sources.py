@@ -69,6 +69,8 @@ def normalize_selection(
             continue
         if not source_id:
             errors.append(f"missing source_id for {candidate_id}")
+        elif re.fullmatch(r"S[0-9]+", source_id) is None:
+            errors.append(f"invalid source_id: {source_id}")
         acquisition_kind = row.get("acquisition_kind")
         if acquisition_kind not in ACQUISITION_KINDS:
             errors.append(f"invalid acquisition_kind for {source_id}: {acquisition_kind}")

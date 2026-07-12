@@ -4,6 +4,7 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
 from pypdf import PdfWriter
 
 from scripts.acquire_task_prior_sources import acquire_sources
@@ -216,3 +217,19 @@ def test_pdf_parse_failure_keeps_original_and_records_error(tmp_path: Path) -> N
     assert parsed[0]["status"] == "parse_failed"
     assert isinstance(parsed[0]["parse_error_class"], str)
     assert parsed[0]["parse_error_class"]
+
+
+def test_acquisition_rejects_source_id_outside_canonical_namespace(tmp_path: Path) -> None:
+    selected = [
+        {
+            "source_id": "../escape",
+            "candidate_id": "C1",
+            "acquisition_kind": "metadata_only",
+            "url": "https://example.org",
+            "pdf_url": "",
+            "retain_reason": "metadata",
+            "include_paths": [],
+        }
+    ]
+    with pytest.raises(ValueError, match="invalid source_id"):
+        acquire_sources(selected, tmp_path / "task_prior", max_repository_bytes=1024)

@@ -4,7 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from scripts.compile_soft_prior import compile_soft_prior, render_prior_markdown
+from scripts.compile_soft_prior import (
+    compile_bayesian_prior,
+    compile_soft_prior,
+    render_prior_markdown,
+)
 from scripts.freeze_task_prior import freeze_task_prior, verify_task_prior
 
 
@@ -130,6 +134,56 @@ def make_task_prior(root: Path) -> Path:
     return root
 
 
+def make_bayesian_task_prior(root: Path) -> Path:
+    root = make_task_prior(root)
+    contract = json.loads((root / "task_contract.json").read_text(encoding="utf-8"))
+    evidence = json.loads((root / "evidence.json").read_text(encoding="utf-8"))
+    second_evidence = {**evidence["evidence"][0], "evidence_id": "E-002"}
+    evidence["evidence"].append(second_evidence)
+    candidate_routes = []
+    for route_id, evidence_id, role in (
+        ("R1", "E-001", "candidate"),
+        ("R2", "E-002", "fallback"),
+    ):
+        candidate_routes.append(
+            {
+                **route(),
+                "route_id": route_id,
+                "role": role,
+                "title": f"Route {route_id}",
+                "priority": len(candidate_routes) + 1,
+                "evidence_ids": [evidence_id],
+            }
+        )
+    assessments = [
+        {
+            "evidence_id": evidence_id,
+            "route_id": route_id,
+            "task_relevance": 1.0,
+            "source_reliability": 1.0,
+            "applicability": 1.0,
+            "directional_support": direction,
+        }
+        for route_id, evidence_id, direction in (
+            ("R1", "E-001", 1.0),
+            ("R2", "E-002", 0.25),
+        )
+    ]
+    prior = compile_bayesian_prior(
+        contract,
+        evidence,
+        {
+            "routes": candidate_routes,
+            "route_evidence_assessments": assessments,
+            "uncertainties": [],
+        },
+    )
+    (root / "evidence.json").write_text(json.dumps(evidence), encoding="utf-8")
+    (root / "prior.json").write_text(json.dumps(prior), encoding="utf-8")
+    (root / "prior.md").write_text(render_prior_markdown(prior, evidence), encoding="utf-8")
+    return root
+
+
 def test_manifest_covers_every_other_package_file_and_not_itself(tmp_path: Path) -> None:
     task_prior = make_task_prior(tmp_path / "task_prior")
 
@@ -143,6 +197,16 @@ def test_manifest_covers_every_other_package_file_and_not_itself(tmp_path: Path)
     }
     assert declared == actual
     assert "manifest.json" not in declared
+
+
+def test_freeze_accepts_bayesian_prior_and_deterministic_markdown(tmp_path: Path) -> None:
+    task_prior = make_bayesian_task_prior(tmp_path / "task_prior")
+
+    manifest = freeze_task_prior(task_prior)
+    report = verify_task_prior(task_prior)
+
+    assert manifest["contract_version"] == "egab.task_prior_manifest.v1"
+    assert report["status"] == "ok"
     assert verify_task_prior(task_prior)["status"] == "ok"
 
 

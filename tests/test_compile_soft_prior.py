@@ -1,6 +1,14 @@
+import copy
+import math
+
 import pytest
 
-from scripts.compile_soft_prior import compile_soft_prior, render_prior_markdown
+from scripts.compile_soft_prior import (
+    compile_bayesian_prior,
+    compile_soft_prior,
+    render_prior_markdown,
+)
+from scripts.task_prior_contracts import validate_bayesian_prior
 
 
 def task_contract() -> dict[str, object]:
@@ -147,3 +155,75 @@ def test_render_rejects_evidence_snapshot_different_from_compiled_prior() -> Non
     changed = {**evidence, "sources": [{**evidence["sources"][0], "sha256": "b" * 64}]}
     with pytest.raises(ValueError, match="evidence snapshot hash mismatch"):
         render_prior_markdown(prior, changed)
+
+
+def bayesian_candidate() -> dict[str, object]:
+    return {
+        "routes": [
+            route("R1", 1, "candidate", ["E-1"]),
+            route("R2", 2, "fallback", ["E-2"]),
+        ],
+        "route_evidence_assessments": [
+            {
+                "evidence_id": "E-1",
+                "route_id": "R1",
+                "task_relevance": 1.0,
+                "source_reliability": 1.0,
+                "applicability": 1.0,
+                "directional_support": 1.0,
+            },
+            {
+                "evidence_id": "E-2",
+                "route_id": "R2",
+                "task_relevance": 0.6,
+                "source_reliability": 0.8,
+                "applicability": 0.5,
+                "directional_support": -0.5,
+            },
+        ],
+        "uncertainties": ["Transfer remains uncertain."],
+    }
+
+
+def test_compile_bayesian_prior_normalizes_and_renders_probabilities() -> None:
+    evidence = evidence_snapshot()
+
+    prior = compile_bayesian_prior(task_contract(), evidence, bayesian_candidate())
+    markdown = render_prior_markdown(prior, evidence)
+
+    assert prior["contract_version"] == "egab.bayesian_prior.v1"
+    assert prior["prior_kind"] == "evidence_conditioned"
+    assert sum(row["prior_probability"] for row in prior["routes"]) == pytest.approx(1.0)
+    assert [row["role"] for row in prior["routes"]] == ["candidate", "fallback"]
+    assert "Prior kind: `evidence_conditioned`" in markdown
+    assert "Prior probability:" in markdown
+    assert "Generated once before task-local execution" in markdown
+
+
+def test_compile_bayesian_prior_rejects_unresolved_evidence() -> None:
+    candidate = bayesian_candidate()
+    candidate["routes"][0]["evidence_ids"] = ["E-404"]
+    candidate["route_evidence_assessments"][0]["evidence_id"] = "E-404"
+
+    with pytest.raises(ValueError, match="unresolved evidence"):
+        compile_bayesian_prior(task_contract(), evidence_snapshot(), candidate)
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected"),
+    [
+        (lambda prior: prior["routes"][0].__setitem__("prior_probability", math.inf), "finite"),
+        (lambda prior: prior["routes"][0].__setitem__("prior_probability", 0.25), "sum to one"),
+        (lambda prior: prior.__setitem__("prior_strength", 1.1), "prior_strength"),
+    ],
+)
+def test_validate_bayesian_prior_rejects_invalid_probability_contract(
+    mutation, expected: str
+) -> None:
+    prior = compile_bayesian_prior(task_contract(), evidence_snapshot(), bayesian_candidate())
+    broken = copy.deepcopy(prior)
+    mutation(broken)
+
+    errors = validate_bayesian_prior(broken, {"E-1", "E-2"})
+
+    assert any(expected in error for error in errors)

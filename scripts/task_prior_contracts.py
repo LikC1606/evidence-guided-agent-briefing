@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 
@@ -13,6 +14,7 @@ TASK_CONTRACT = "egab.task_prior_task_contract.v1"
 QUERY_CONTRACT = "egab.task_prior_queries.v1"
 EVIDENCE_CONTRACT = "egab.task_prior_evidence.v1"
 SOFT_PRIOR_CONTRACT = "egab.soft_prior.v1"
+BAYESIAN_PRIOR_CONTRACT = "egab.bayesian_prior.v1"
 MANIFEST_CONTRACT = "egab.task_prior_manifest.v1"
 PRIOR_TRACE_CONTRACT = "egab.prior_use_trace.v2"
 QUERY_BUCKETS = ["benchmark", "baseline", "method", "implementation", "failure", "recent"]
@@ -187,4 +189,66 @@ def validate_soft_prior(payload: object, accepted_evidence_ids: set[str]) -> lis
             errors.append(f"route {route_id} requires assumptions list")
     if not _nonempty_string_list(payload.get("uncertainties"), allow_empty=True):
         errors.append("uncertainties must be a list of non-empty strings")
+    return errors
+
+
+def validate_bayesian_prior(
+    payload: object, accepted_evidence_ids: set[str]
+) -> list[str]:
+    if not isinstance(payload, dict) or payload.get("contract_version") != BAYESIAN_PRIOR_CONTRACT:
+        return ["invalid Bayesian prior contract"]
+    legacy_shape = {**payload, "contract_version": SOFT_PRIOR_CONTRACT}
+    errors = validate_soft_prior(legacy_shape, accepted_evidence_ids)
+    routes = payload.get("routes")
+    if not isinstance(routes, list) or len(routes) < 2:
+        errors.append("Bayesian prior requires at least two routes")
+        return errors
+    probabilities: list[float] = []
+    for route in routes:
+        if not isinstance(route, dict):
+            continue
+        route_id = str(route.get("route_id", ""))
+        if route.get("role") not in {"candidate", "fallback"}:
+            errors.append(f"Bayesian route {route_id} must be candidate or fallback")
+        probability = route.get("prior_probability")
+        if (
+            isinstance(probability, bool)
+            or not isinstance(probability, (int, float))
+            or not math.isfinite(float(probability))
+            or not 0.0 < float(probability) < 1.0
+        ):
+            errors.append(f"route {route_id} prior_probability must be finite and in (0, 1)")
+        else:
+            probabilities.append(float(probability))
+        log_score = route.get("prior_log_score")
+        if (
+            isinstance(log_score, bool)
+            or not isinstance(log_score, (int, float))
+            or not math.isfinite(float(log_score))
+        ):
+            errors.append(f"route {route_id} prior_log_score must be finite")
+    if len(probabilities) == len(routes) and not math.isclose(
+        sum(probabilities), 1.0, abs_tol=1e-9
+    ):
+        errors.append("route prior_probability values must sum to one")
+    strength = payload.get("prior_strength")
+    if (
+        isinstance(strength, bool)
+        or not isinstance(strength, (int, float))
+        or not math.isfinite(float(strength))
+        or not 0.0 <= float(strength) <= 1.0
+    ):
+        errors.append("prior_strength must be finite and in [0, 1]")
+    entropy = payload.get("prior_entropy")
+    if (
+        isinstance(entropy, bool)
+        or not isinstance(entropy, (int, float))
+        or not math.isfinite(float(entropy))
+        or float(entropy) < 0.0
+    ):
+        errors.append("prior_entropy must be finite and non-negative")
+    if payload.get("prior_kind") not in {"evidence_conditioned", "uniform"}:
+        errors.append("prior_kind must be evidence_conditioned or uniform")
+    if not isinstance(payload.get("prior_transform"), dict):
+        errors.append("prior_transform must be an object")
     return errors

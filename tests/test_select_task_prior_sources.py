@@ -208,6 +208,47 @@ def test_selection_is_bounded_and_inherits_candidate_metadata() -> None:
     assert result[0]["provider"] == "openalex"
 
 
+def test_selection_prefers_arxiv_duplicate_for_local_full_text() -> None:
+    candidates = [
+        {
+            "candidate_id": "C1",
+            "source_type": "scholarly",
+            "bucket": "method",
+            "provider": "openalex",
+            "title": "A Direct Method Paper",
+            "url": "https://doi.org/10.1000/example",
+            "pdf_url": "https://publisher.example/paper.pdf",
+        },
+        {
+            "candidate_id": "C2",
+            "source_type": "scholarly",
+            "bucket": "method",
+            "provider": "openalex",
+            "title": "A direct method paper",
+            "url": "https://arxiv.org/abs/2401.00001",
+            "pdf_url": "https://arxiv.org/pdf/2401.00001",
+        },
+    ]
+    proposal = {
+        "selected": [
+            {
+                "candidate_id": "C1",
+                "source_id": "S001",
+                "acquisition_kind": "paper",
+                "retain_reason": "direct method evidence",
+                "include_paths": [],
+            }
+        ]
+    }
+
+    result = normalize_selection(candidates, proposal, max_sources=15)
+
+    assert isinstance(result, list)
+    assert result[0]["candidate_id"] == "C2"
+    assert result[0]["pdf_url"] == "https://arxiv.org/pdf/2401.00001"
+    assert result[0]["source_id"] == "S001"
+
+
 def test_selection_rejects_unknown_candidate_and_duplicate_source_id() -> None:
     errors = normalize_selection(
         [

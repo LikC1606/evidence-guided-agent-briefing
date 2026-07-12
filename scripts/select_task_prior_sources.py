@@ -22,6 +22,35 @@ def _safe_relative_path(value: object) -> bool:
     return all(part not in {"", ".", ".."} for part in path.parts)
 
 
+def _normalized_title(candidate: dict[str, object]) -> str:
+    return re.sub(r"\W+", " ", str(candidate.get("title", "")).casefold()).strip()
+
+
+def _is_arxiv_full_text(candidate: dict[str, object]) -> bool:
+    parsed = urlsplit(str(candidate.get("pdf_url", "")))
+    return parsed.netloc.casefold().endswith("arxiv.org") and parsed.path.startswith("/pdf/")
+
+
+def _prefer_arxiv_duplicate(
+    candidate: dict[str, object],
+    candidates: list[dict[str, object]],
+    selected_candidate_ids: set[str],
+) -> dict[str, object]:
+    if _is_arxiv_full_text(candidate):
+        return candidate
+    title = _normalized_title(candidate)
+    if not title:
+        return candidate
+    alternatives = [
+        row
+        for row in candidates
+        if _normalized_title(row) == title
+        and _is_arxiv_full_text(row)
+        and str(row.get("candidate_id", "")) not in selected_candidate_ids
+    ]
+    return min(alternatives, key=lambda row: str(row.get("candidate_id", "")), default=candidate)
+
+
 def normalize_selection(
     candidates: list[dict[str, object]],
     proposal: object,
@@ -52,6 +81,7 @@ def normalize_selection(
 
     source_ids = [str(row.get("source_id", "")) for row in rows]
     selected_candidate_ids = [str(row.get("candidate_id", "")) for row in rows]
+    selected_candidate_id_set = set(selected_candidate_ids)
     for source_id in sorted({value for value in source_ids if source_ids.count(value) > 1 and value}):
         errors.append(f"duplicate source_id: {source_id}")
     for candidate_id in sorted(
@@ -74,6 +104,11 @@ def normalize_selection(
         acquisition_kind = row.get("acquisition_kind")
         if acquisition_kind not in ACQUISITION_KINDS:
             errors.append(f"invalid acquisition_kind for {source_id}: {acquisition_kind}")
+        elif acquisition_kind == "paper":
+            candidate = _prefer_arxiv_duplicate(
+                candidate, candidates, selected_candidate_id_set
+            )
+            candidate_id = str(candidate.get("candidate_id", candidate_id))
         retain_reason = row.get("retain_reason")
         if not isinstance(retain_reason, str) or not retain_reason.strip():
             errors.append(f"missing retain_reason for {source_id}")

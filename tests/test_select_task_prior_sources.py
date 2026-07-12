@@ -141,8 +141,9 @@ def test_production_provider_mapping_reuses_all_existing_providers() -> None:
 def test_github_query_preserves_exact_public_project_identifier() -> None:
     query = github_query("opt_for_pinns")
 
-    assert query == "opt_for_pinns language:Python"
+    assert query == "opt_for_pinns"
     assert "transformer" not in query.casefold()
+    assert "language:" not in query.casefold()
 
 
 def test_selection_is_bounded_and_inherits_candidate_metadata() -> None:

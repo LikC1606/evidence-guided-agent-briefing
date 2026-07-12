@@ -249,6 +249,8 @@ def valid_row(arm: str, snapshot: str = "") -> dict[str, object]:
     return {
         "run_root": "results/campaign",
         "run_dir": f"results/campaign/{arm.lower()}",
+        "task_id": "T1",
+        "framework": "deepscientist",
         "arm": arm,
         "seed_base": "11",
         "status": "complete",
@@ -332,6 +334,89 @@ def test_bayesian_curation_rejects_any_nonempty_arm_snapshot_mismatch() -> None:
         for row in excluded
         if row["exclude_reason"] == "evidence_snapshot_mismatch"
     } == {"EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"}
+
+
+def test_bayesian_curation_rejects_rows_missing_block_identity() -> None:
+    rows = [
+        valid_row("NO_PRIOR"),
+        valid_row("EVIDENCE_ONLY", "a" * 64),
+        valid_row("UNIFORM_PRIOR", "a" * 64),
+        valid_row("EGAB_PRIOR", "a" * 64),
+    ]
+    del rows[0]["task_id"]
+    del rows[1]["framework"]
+
+    valid, excluded = curate(
+        rows,
+        table_name="fixture",
+        allowed_root="campaign",
+        arms=["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"],
+        claim_tier="confirmatory",
+        policy_required_arms=set(),
+        require_arm_artifact_contract=False,
+    )
+
+    assert valid == []
+    assert {
+        row["arm"]
+        for row in excluded
+        if row["exclude_reason"] == "missing_block_identity"
+    } == {"NO_PRIOR", "EVIDENCE_ONLY"}
+
+
+def test_legacy_soft_prior_curation_allows_missing_block_identity() -> None:
+    rows = [
+        valid_row("NO_PRIOR"),
+        valid_row("EVIDENCE_ONLY", "a" * 64),
+        valid_row("SOFT_PRIOR", "a" * 64),
+    ]
+    for row in rows:
+        del row["task_id"]
+        del row["framework"]
+
+    valid, excluded = curate(
+        rows,
+        table_name="fixture",
+        allowed_root="campaign",
+        arms=["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"],
+        claim_tier="confirmatory",
+        policy_required_arms=set(),
+        require_arm_artifact_contract=False,
+    )
+
+    assert len(valid) == 3
+    assert excluded == []
+
+
+def test_curation_excludes_all_duplicate_arms_before_snapshot_matching() -> None:
+    rows = [
+        valid_row("NO_PRIOR"),
+        valid_row("EVIDENCE_ONLY", "a" * 64),
+        valid_row("EVIDENCE_ONLY", "b" * 64),
+        valid_row("UNIFORM_PRIOR", "b" * 64),
+        valid_row("EGAB_PRIOR", "b" * 64),
+    ]
+
+    valid, excluded = curate(
+        rows,
+        table_name="fixture",
+        allowed_root="campaign",
+        arms=["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"],
+        claim_tier="confirmatory",
+        policy_required_arms=set(),
+        require_arm_artifact_contract=False,
+    )
+
+    assert valid == []
+    duplicate_rows = [
+        row
+        for row in excluded
+        if row["exclude_reason"] == "duplicate_arm_in_block"
+    ]
+    assert [row["evidence_snapshot_sha256"] for row in duplicate_rows] == [
+        "a" * 64,
+        "b" * 64,
+    ]
 
 
 def test_curation_does_not_complete_blocks_across_task_or_framework() -> None:

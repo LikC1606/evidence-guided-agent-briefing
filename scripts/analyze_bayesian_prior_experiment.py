@@ -4,15 +4,22 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import random
+import re
 from pathlib import Path
 from statistics import mean, stdev
 from typing import Any
 
 
 BLOCK_FIELDS = ("task_id", "framework", "seed")
+EXPECTED_ARMS = ("NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR")
+MECHANISM_PRIOR_KINDS = {
+    "UNIFORM_PRIOR": "uniform",
+    "EGAB_PRIOR": "evidence_conditioned",
+}
 
 
 def _finite(value: object, field: str) -> float:
@@ -249,6 +256,8 @@ def _route_probabilities(prior: dict[str, object]) -> dict[str, float]:
     routes = prior.get("routes")
     if not isinstance(routes, list):
         raise ValueError("mechanism prior routes must be a list")
+    if len(routes) < 2:
+        raise ValueError("mechanism prior must contain at least two routes")
     probabilities: dict[str, float] = {}
     for route in routes:
         if not isinstance(route, dict):
@@ -258,10 +267,28 @@ def _route_probabilities(prior: dict[str, object]) -> dict[str, float]:
             raise ValueError(
                 "mechanism prior route_id values must be present and unique"
             )
-        probabilities[route_id] = _finite(
+        probability = _finite(
             route.get("prior_probability"), "prior_probability"
         )
+        if not 0.0 <= probability <= 1.0:
+            raise ValueError("mechanism prior probabilities must be in [0, 1]")
+        probabilities[route_id] = probability
+    if not math.isclose(
+        sum(probabilities.values()), 1.0, rel_tol=0.0, abs_tol=1e-9
+    ):
+        raise ValueError("mechanism prior probabilities must sum to 1")
     return probabilities
+
+
+def _is_sha256(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _prior_canonical_sha256(prior: dict[str, object]) -> str:
+    encoded = json.dumps(
+        prior, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def _binary_outcome(value: object) -> float | None:
@@ -372,7 +399,16 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
             ),
         }
     grouped: dict[str, list[dict[str, object]]] = {}
-    required = {"arm", "task_id", "framework", "seed", "prior", "trace"}
+    required = {
+        "arm",
+        "task_id",
+        "framework",
+        "seed",
+        "prior",
+        "prior_canonical_sha256",
+        "artifact_bundle_sha256",
+        "trace",
+    }
     missing_row_count = 0
     invalid_reasons: dict[str, int] = {}
 
@@ -388,7 +424,7 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
             continue
         arm = str(row.get("arm") or "")
         if (
-            not arm
+            arm not in MECHANISM_PRIOR_KINDS
             or not isinstance(row.get("prior"), dict)
             or not isinstance(row.get("trace"), dict)
         ):
@@ -398,6 +434,24 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
             _route_probabilities(row["prior"])
         except (TypeError, ValueError):
             reject("invalid_prior_routes")
+            continue
+        prior = row["prior"]
+        trace = row["trace"]
+        try:
+            canonical_sha256 = _prior_canonical_sha256(prior)
+        except (TypeError, ValueError):
+            reject("invalid_mechanism_contract")
+            continue
+        if (
+            prior.get("contract_version") != "egab.bayesian_prior.v1"
+            or prior.get("prior_kind") != MECHANISM_PRIOR_KINDS[arm]
+            or not _is_sha256(prior.get("evidence_snapshot_sha256"))
+            or row.get("prior_canonical_sha256") != canonical_sha256
+            or not _is_sha256(row.get("artifact_bundle_sha256"))
+            or trace.get("artifact_bundle_sha256")
+            != row.get("artifact_bundle_sha256")
+        ):
+            reject("invalid_mechanism_contract")
             continue
         grouped.setdefault(arm, []).append(row)
 
@@ -499,11 +553,54 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
     }
 
 
+def _validate_trajectory_coverage(
+    expected_blocks: object, trajectories: list[object]
+) -> None:
+    if not isinstance(expected_blocks, list) or not expected_blocks:
+        raise ValueError("analysis input requires non-empty expected_blocks list")
+    expected: set[tuple[object, ...]] = set()
+    for block in expected_blocks:
+        if not isinstance(block, dict) or not all(
+            field in block for field in BLOCK_FIELDS
+        ):
+            raise ValueError("expected block requires task_id, framework, and seed")
+        key = tuple(block[field] for field in BLOCK_FIELDS)
+        if not str(key[0]).strip() or not str(key[1]).strip() or key[2] in (None, ""):
+            raise ValueError("expected block identity must be complete")
+        try:
+            duplicate = key in expected
+        except TypeError as exc:
+            raise ValueError("expected block identity must be scalar") from exc
+        if duplicate:
+            raise ValueError(f"duplicate expected block: {key}")
+        expected.add(key)
+
+    observed: dict[tuple[object, ...], set[str]] = {}
+    for row in trajectories:
+        if not isinstance(row, dict):
+            raise ValueError("trajectory row must be an object")
+        key = tuple(row.get(field) for field in BLOCK_FIELDS)
+        if key not in expected:
+            raise ValueError(f"trajectory block coverage differs from expected_blocks: {key}")
+        arm = str(row.get("arm") or "")
+        block_arms = observed.setdefault(key, set())
+        if arm in block_arms:
+            raise ValueError(f"duplicate trajectory arm in block: {key} {arm}")
+        block_arms.add(arm)
+    if set(observed) != expected:
+        raise ValueError("trajectory block coverage differs from expected_blocks")
+    required_arms = set(EXPECTED_ARMS)
+    for key, arms in observed.items():
+        if arms != required_arms:
+            raise ValueError(f"trajectory arm coverage differs in block: {key}")
+
+
 def analyze_payload(payload: dict[str, object]) -> dict[str, object]:
     contracts = payload.get("metric_contracts")
     trajectories = payload.get("trajectories")
     if not isinstance(contracts, dict) or not isinstance(trajectories, list):
         raise ValueError("analysis input requires metric_contracts and trajectories")
+    _validate_trajectory_coverage(payload.get("expected_blocks"), trajectories)
     summaries: list[dict[str, object]] = []
     for row in trajectories:
         if not isinstance(row, dict):

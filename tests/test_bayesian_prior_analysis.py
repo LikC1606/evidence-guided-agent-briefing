@@ -1,3 +1,6 @@
+import hashlib
+import json
+
 import pytest
 
 from scripts.analyze_bayesian_prior_experiment import (
@@ -8,6 +11,64 @@ from scripts.analyze_bayesian_prior_experiment import (
     selected_route_prior_mass,
     summarize_trajectory,
 )
+
+
+def canonical_sha256(payload: dict[str, object]) -> str:
+    encoded = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def valid_prior(arm: str = "EGAB_PRIOR") -> dict[str, object]:
+    probabilities = (0.5, 0.5) if arm == "UNIFORM_PRIOR" else (0.75, 0.25)
+    return {
+        "contract_version": "egab.bayesian_prior.v1",
+        "prior_kind": "uniform" if arm == "UNIFORM_PRIOR" else "evidence_conditioned",
+        "evidence_snapshot_sha256": "e" * 64,
+        "routes": [
+            {"route_id": "R1", "prior_probability": probabilities[0]},
+            {"route_id": "R2", "prior_probability": probabilities[1]},
+        ],
+    }
+
+
+def valid_mechanism_row(
+    *,
+    arm: str = "EGAB_PRIOR",
+    prior: object | None = None,
+    trace: object | None = None,
+    seed: int = 11,
+    **extra: object,
+) -> dict[str, object]:
+    prior_payload = valid_prior(arm) if prior is None else prior
+    bundle_hash = "b" * 64
+    trace_payload = (
+        {
+            "trace_status": "valid",
+            "initial_route_id": "R1",
+            "artifact_bundle_sha256": bundle_hash,
+        }
+        if trace is None
+        else trace
+    )
+    if isinstance(trace_payload, dict):
+        trace_payload = {"artifact_bundle_sha256": bundle_hash, **trace_payload}
+    return {
+        "arm": arm,
+        "task_id": "T1",
+        "framework": "autoresearch",
+        "seed": seed,
+        "prior": prior_payload,
+        "prior_canonical_sha256": (
+            canonical_sha256(prior_payload)
+            if isinstance(prior_payload, dict)
+            else "0" * 64
+        ),
+        "artifact_bundle_sha256": bundle_hash,
+        "trace": trace_payload,
+        **extra,
+    }
 
 
 def endpoint_payload(mechanism_rows: object) -> dict[str, object]:
@@ -31,9 +92,62 @@ def endpoint_payload(mechanism_rows: object) -> dict[str, object]:
                 "early_horizon": 1,
             }
         },
+        "expected_blocks": [
+            {"task_id": "T1", "framework": "autoresearch", "seed": 11}
+        ],
         "trajectories": trajectories,
         "mechanism_rows": mechanism_rows,
     }
+
+
+def test_analysis_payload_requires_unique_preregistered_expected_blocks() -> None:
+    missing = endpoint_payload(None)
+    del missing["expected_blocks"]
+    with pytest.raises(ValueError, match="expected_blocks"):
+        analyze_payload(missing)
+
+    duplicate = endpoint_payload(None)
+    duplicate["expected_blocks"] = [
+        *duplicate["expected_blocks"],
+        dict(duplicate["expected_blocks"][0]),
+    ]
+    with pytest.raises(ValueError, match="expected block"):
+        analyze_payload(duplicate)
+
+
+def test_analysis_payload_rejects_an_entire_missing_expected_block() -> None:
+    payload = endpoint_payload(None)
+    payload["expected_blocks"].append(
+        {"task_id": "T1", "framework": "autoresearch", "seed": 22}
+    )
+
+    with pytest.raises(ValueError, match="trajectory block coverage"):
+        analyze_payload(payload)
+
+
+def test_analysis_payload_rejects_extra_missing_and_duplicate_trajectory_arms() -> None:
+    extra = endpoint_payload(None)
+    extra["trajectories"].append(
+        {
+            "task_id": "T1",
+            "framework": "autoresearch",
+            "seed": 22,
+            "arm": "NO_PRIOR",
+            "scores": [0.5],
+        }
+    )
+    with pytest.raises(ValueError, match="trajectory block coverage"):
+        analyze_payload(extra)
+
+    missing_arm = endpoint_payload(None)
+    missing_arm["trajectories"].pop()
+    with pytest.raises(ValueError, match="trajectory arm coverage"):
+        analyze_payload(missing_arm)
+
+    duplicate_arm = endpoint_payload(None)
+    duplicate_arm["trajectories"].append(dict(duplicate_arm["trajectories"][0]))
+    with pytest.raises(ValueError, match="duplicate trajectory arm"):
+        analyze_payload(duplicate_arm)
 
 
 def test_normalized_utility_handles_both_metric_directions() -> None:
@@ -150,6 +264,10 @@ def test_analysis_payload_emits_both_preregistered_primary_comparisons() -> None
                     "early_horizon": 3,
                 }
             },
+            "expected_blocks": [
+                {"task_id": "T1", "framework": "autoresearch", "seed": seed}
+                for seed in (11, 22)
+            ],
             "trajectories": trajectories,
             "analysis_seed": 7,
         }
@@ -234,6 +352,11 @@ def test_analysis_reports_per_task_paired_effects() -> None:
                 }
                 for task_id in ("T1", "T2")
             },
+            "expected_blocks": [
+                {"task_id": task_id, "framework": "autoresearch", "seed": seed}
+                for task_id in ("T1", "T2")
+                for seed in (11, 22)
+            ],
             "trajectories": trajectories,
             "analysis_seed": 7,
         }
@@ -262,37 +385,15 @@ def test_analysis_reports_per_task_paired_effects() -> None:
 
 
 def test_mechanism_analysis_uses_only_frozen_prior_and_valid_trace() -> None:
-    prior = {
-        "routes": [
-            {"route_id": "R1", "prior_probability": 0.75},
-            {"route_id": "R2", "prior_probability": 0.25},
-        ]
-    }
+    prior = valid_prior()
     mechanism_rows = [
-        {
-            "arm": "EGAB_PRIOR",
-            "task_id": "T1",
-            "framework": "autoresearch",
-            "seed": 11,
-            "prior": prior,
-            "trace": {"trace_status": "valid", "initial_route_id": "R1"},
-        },
-        {
-            "arm": "EGAB_PRIOR",
-            "task_id": "T1",
-            "framework": "autoresearch",
-            "seed": 22,
-            "prior": prior,
-            "trace": {"trace_status": "valid", "initial_route_id": "R2"},
-        },
-        {
-            "arm": "EGAB_PRIOR",
-            "task_id": "T1",
-            "framework": "autoresearch",
-            "seed": 33,
-            "prior": prior,
-            "trace": {"trace_status": "missing"},
-        },
+        valid_mechanism_row(prior=prior, seed=11),
+        valid_mechanism_row(
+            prior=prior,
+            seed=22,
+            trace={"trace_status": "valid", "initial_route_id": "R2"},
+        ),
+        valid_mechanism_row(prior=prior, seed=33, trace={"trace_status": "missing"}),
     ]
     trajectories = []
     for seed in (11, 22):
@@ -317,6 +418,10 @@ def test_mechanism_analysis_uses_only_frozen_prior_and_valid_trace() -> None:
                     "early_horizon": 1,
                 }
             },
+            "expected_blocks": [
+                {"task_id": "T1", "framework": "autoresearch", "seed": seed}
+                for seed in (11, 22)
+            ],
             "trajectories": trajectories,
             "mechanism_rows": mechanism_rows,
         }
@@ -344,27 +449,13 @@ def test_mechanism_analysis_uses_only_frozen_prior_and_valid_trace() -> None:
 
 
 def test_route_level_calibration_uses_improvement_outcomes_not_actions() -> None:
-    prior = {
-        "routes": [
-            {"route_id": "R1", "prior_probability": 0.75},
-            {"route_id": "R2", "prior_probability": 0.25},
-        ]
-    }
+    prior = valid_prior()
     report = analyze_payload(
         endpoint_payload(
             [
-                {
-                    "arm": "EGAB_PRIOR",
-                    "task_id": "T1",
-                    "framework": "autoresearch",
-                    "seed": 11,
-                    "prior": prior,
-                    "trace": {
-                        "trace_status": "valid",
-                        "initial_route_id": "R1",
-                    },
-                    "route_outcomes": {"R1": True, "R2": 0},
-                }
+                valid_mechanism_row(
+                    prior=prior, route_outcomes={"R1": True, "R2": 0}
+                )
             ]
         )
     )
@@ -397,18 +488,7 @@ def test_missing_and_incomplete_mechanism_rows_do_not_abort_endpoint() -> None:
 
 def test_invalid_prior_and_trace_do_not_abort_endpoint() -> None:
     report = analyze_payload(
-        endpoint_payload(
-            [
-                {
-                    "arm": "EGAB_PRIOR",
-                    "task_id": "T1",
-                    "framework": "autoresearch",
-                    "seed": 11,
-                    "prior": "invalid",
-                    "trace": [],
-                }
-            ]
-        )
+        endpoint_payload([valid_mechanism_row(prior="invalid", trace=[])])
     )
 
     assert report["status"] == "ok"
@@ -444,17 +524,7 @@ def test_malformed_nested_mechanism_data_is_counted_not_raised() -> None:
     report = analyze_payload(
         endpoint_payload(
             [
-                {
-                    "arm": "EGAB_PRIOR",
-                    "task_id": "T1",
-                    "framework": "autoresearch",
-                    "seed": 11,
-                    "prior": {"routes": [None]},
-                    "trace": {
-                        "trace_status": "valid",
-                        "initial_route_id": "R1",
-                    },
-                }
+                valid_mechanism_row(prior={"routes": [None]})
             ]
         )
     )
@@ -466,28 +536,93 @@ def test_malformed_nested_mechanism_data_is_counted_not_raised() -> None:
     assert mechanism["invalid_reasons"] == {"invalid_prior_routes": 1}
 
 
-def test_malformed_route_outcomes_are_excluded_from_calibration() -> None:
-    prior = {
-        "routes": [
-            {"route_id": "R1", "prior_probability": 0.75},
-            {"route_id": "R2", "prior_probability": 0.25},
-        ]
-    }
+def test_forged_mechanism_contracts_are_counted_not_raised() -> None:
+    forged_probability = valid_prior()
+    forged_probability["routes"][0]["prior_probability"] = 1.2
+    forged_probability["routes"][1]["prior_probability"] = -0.2
+
+    wrong_kind = valid_prior("UNIFORM_PRIOR")
+    wrong_kind["prior_kind"] = "evidence_conditioned"
+
+    forged_hash = valid_mechanism_row()
+    forged_hash["prior_canonical_sha256"] = "0" * 64
+
+    bundle_mismatch = valid_mechanism_row()
+    bundle_mismatch["trace"]["artifact_bundle_sha256"] = "c" * 64
+
     report = analyze_payload(
         endpoint_payload(
             [
-                {
-                    "arm": "EGAB_PRIOR",
-                    "task_id": "T1",
-                    "framework": "autoresearch",
-                    "seed": 11,
-                    "prior": prior,
-                    "trace": {
-                        "trace_status": "valid",
-                        "initial_route_id": "R1",
-                    },
-                    "route_outcomes": {"R1": "improved", "R2": 0},
-                }
+                valid_mechanism_row(prior=forged_probability),
+                valid_mechanism_row(arm="UNIFORM_PRIOR", prior=wrong_kind),
+                forged_hash,
+                bundle_mismatch,
+            ]
+        )
+    )
+
+    assert report["status"] == "ok"
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["status"] == "not_available"
+    assert mechanism["accepted_row_count"] == 0
+    assert mechanism["invalid_row_count"] == 4
+
+
+def test_mechanism_prior_requires_version_snapshot_routes_and_probability_sum() -> None:
+    one_route = valid_prior()
+    one_route["routes"] = one_route["routes"][:1]
+
+    bad_sum = valid_prior()
+    bad_sum["routes"][0]["prior_probability"] = 0.6
+    bad_sum["routes"][1]["prior_probability"] = 0.3
+
+    wrong_version = valid_prior()
+    wrong_version["contract_version"] = "egab.bayesian_prior.v0"
+
+    bad_snapshot = valid_prior()
+    bad_snapshot["evidence_snapshot_sha256"] = "not-a-sha256"
+
+    report = analyze_payload(
+        endpoint_payload(
+            [
+                valid_mechanism_row(prior=one_route),
+                valid_mechanism_row(prior=bad_sum),
+                valid_mechanism_row(prior=wrong_version),
+                valid_mechanism_row(prior=bad_snapshot),
+            ]
+        )
+    )
+
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["status"] == "not_available"
+    assert mechanism["accepted_row_count"] == 0
+    assert mechanism["invalid_row_count"] == 4
+
+
+def test_mechanism_analysis_accepts_only_bayesian_prior_arms() -> None:
+    report = analyze_payload(
+        endpoint_payload(
+            [
+                valid_mechanism_row(arm="UNIFORM_PRIOR"),
+                valid_mechanism_row(arm="EVIDENCE_ONLY"),
+            ]
+        )
+    )
+
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["accepted_row_count"] == 1
+    assert mechanism["invalid_row_count"] == 1
+    assert set(mechanism["by_arm"]) == {"UNIFORM_PRIOR"}
+
+
+def test_malformed_route_outcomes_are_excluded_from_calibration() -> None:
+    prior = valid_prior()
+    report = analyze_payload(
+        endpoint_payload(
+            [
+                valid_mechanism_row(
+                    prior=prior, route_outcomes={"R1": "improved", "R2": 0}
+                )
             ]
         )
     )
@@ -505,24 +640,11 @@ def test_malformed_route_outcomes_are_excluded_from_calibration() -> None:
 
 
 def test_partial_route_outcomes_cannot_selectively_enter_calibration() -> None:
-    prior = {
-        "routes": [
-            {"route_id": "R1", "prior_probability": 0.75},
-            {"route_id": "R2", "prior_probability": 0.25},
-        ]
-    }
+    prior = valid_prior()
     report = analyze_payload(
         endpoint_payload(
             [
-                {
-                    "arm": "EGAB_PRIOR",
-                    "task_id": "T1",
-                    "framework": "autoresearch",
-                    "seed": 11,
-                    "prior": prior,
-                    "trace": {"trace_status": "valid", "initial_route_id": "R1"},
-                    "route_outcomes": {"R1": True},
-                }
+                valid_mechanism_row(prior=prior, route_outcomes={"R1": True})
             ]
         )
     )
@@ -536,23 +658,11 @@ def test_partial_route_outcomes_cannot_selectively_enter_calibration() -> None:
 
 
 def test_mechanism_analysis_is_not_available_without_usable_observations() -> None:
-    prior = {
-        "routes": [
-            {"route_id": "R1", "prior_probability": 0.75},
-            {"route_id": "R2", "prior_probability": 0.25},
-        ]
-    }
+    prior = valid_prior()
     report = analyze_payload(
         endpoint_payload(
             [
-                {
-                    "arm": "EGAB_PRIOR",
-                    "task_id": "T1",
-                    "framework": "autoresearch",
-                    "seed": 11,
-                    "prior": prior,
-                    "trace": {"trace_status": "missing"},
-                }
+                valid_mechanism_row(prior=prior, trace={"trace_status": "missing"})
             ]
         )
     )

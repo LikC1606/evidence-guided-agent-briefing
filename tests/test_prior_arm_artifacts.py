@@ -41,3 +41,19 @@ def test_no_prior_declares_no_mounted_files(tmp_path: Path) -> None:
     arms = generate_prior_arms(task_prior, tmp_path / "arms")
     assert arms["NO_PRIOR"]["mount_files"] == []
     assert (tmp_path / "arms" / "NO_PRIOR" / "empty_artifact_declaration.json").is_file()
+
+
+def test_evidence_arms_exclude_mutable_git_metadata(tmp_path: Path) -> None:
+    task_prior = make_task_prior(tmp_path / "task_prior")
+    git_config = task_prior / "sources" / "S001" / "repo" / ".git" / "config"
+    git_config.parent.mkdir(parents=True)
+    git_config.write_text("[branch \"main\"]\n\tvscode-merge-base = origin/main\n", encoding="utf-8")
+    (git_config.parent.parent / "README.md").write_text("stable source\n", encoding="utf-8")
+    freeze_task_prior(task_prior)
+
+    arms = generate_prior_arms(task_prior, tmp_path / "arms")
+
+    for arm in ("EVIDENCE_ONLY", "SOFT_PRIOR"):
+        assert all("/.git/" not in f"/{path}" for path in arms[arm]["mount_files"])
+        assert not (tmp_path / "arms" / arm / "sources" / "S001" / "repo" / ".git").exists()
+        assert (tmp_path / "arms" / arm / "sources" / "S001" / "repo" / "README.md").is_file()

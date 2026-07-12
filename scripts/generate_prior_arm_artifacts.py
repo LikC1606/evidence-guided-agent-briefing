@@ -49,7 +49,7 @@ def _copy_projection(task_prior: Path, arm_root: Path, names: tuple[str, ...]) -
         source = task_prior / name
         target = arm_root / name
         if source.is_dir():
-            shutil.copytree(source, target)
+            shutil.copytree(source, target, ignore=shutil.ignore_patterns(".git"))
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)

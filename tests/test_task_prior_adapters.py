@@ -7,15 +7,19 @@ import pytest
 
 import scripts.task_prior_adapters as adapters
 from scripts.freeze_task_prior import freeze_task_prior
-from scripts.generate_prior_arm_artifacts import generate_prior_arms
+from scripts.generate_prior_arm_artifacts import (
+    generate_bayesian_prior_arms,
+    generate_prior_arms,
+)
 from scripts.task_prior_adapters import (
+    BAYESIAN_STARTUP_INSTRUCTION,
     COMMON_STARTUP_INSTRUCTION,
     EVIDENCE_ONLY_STARTUP_INSTRUCTION,
     mount_prior_arm,
     validate_prior_use_trace,
 )
 from scripts.validate_egab_contracts import validate_prior_use_trace_artifact
-from test_task_prior_freeze import make_task_prior
+from test_task_prior_freeze import make_bayesian_task_prior, make_task_prior
 
 
 def tree_hash(root: Path) -> str:
@@ -31,6 +35,14 @@ def make_arms(tmp_path: Path) -> Path:
     freeze_task_prior(task_prior)
     arm_root = tmp_path / "arms"
     generate_prior_arms(task_prior, arm_root)
+    return arm_root
+
+
+def make_bayesian_arms(tmp_path: Path) -> Path:
+    task_prior = make_bayesian_task_prior(tmp_path / "task_prior")
+    freeze_task_prior(task_prior)
+    arm_root = tmp_path / "arms"
+    generate_bayesian_prior_arms(task_prior, arm_root)
     return arm_root
 
 
@@ -57,6 +69,22 @@ def test_evidence_only_mount_has_no_prior_and_uses_neutral_instruction(tmp_path:
     assert mounted["startup_instruction"] == EVIDENCE_ONLY_STARTUP_INSTRUCTION
     assert not (mount_root / "prior.md").exists()
     assert not (mount_root / "prior.json").exists()
+
+
+@pytest.mark.parametrize("arm", ["UNIFORM_PRIOR", "EGAB_PRIOR"])
+def test_bayesian_prior_arms_mount_identically_for_both_frameworks(
+    tmp_path: Path, arm: str
+) -> None:
+    arm_root = make_bayesian_arms(tmp_path) / arm
+
+    ds = mount_prior_arm(arm_root, tmp_path / "ds", framework="deepscientist")
+    ar = mount_prior_arm(arm_root, tmp_path / "ar", framework="autoresearch")
+
+    assert tree_hash(Path(ds["mount_root"])) == tree_hash(Path(ar["mount_root"]))
+    assert ds["startup_instruction"] == ar["startup_instruction"]
+    assert ds["startup_instruction"] == BAYESIAN_STARTUP_INSTRUCTION
+    assert "frozen pre-run prior" in ds["startup_instruction"]
+    assert "will not update" in ds["startup_instruction"]
 
 
 def test_missing_or_malformed_usage_trace_does_not_invalidate_endpoint() -> None:
@@ -89,6 +117,24 @@ def test_valid_usage_trace_preserves_advisory_decision() -> None:
     assert report["trace_status"] == "valid"
     assert report["decision"] == "deviated"
     assert report["endpoint_valid"] is True
+
+
+def test_valid_usage_trace_accepts_bayesian_treatment_arm() -> None:
+    trace = {
+        "contract_version": "egab.prior_use_trace.v2",
+        "task_id": "fixture-task",
+        "arm": "EGAB_PRIOR",
+        "round": 1,
+        "artifact_bundle_sha256": "a" * 64,
+        "prior_read": True,
+        "initial_route_id": "R1",
+        "decision": "adopted",
+        "evidence_ids_used": ["E-001"],
+        "deviation_reason": None,
+        "route_switch_after_feedback": False,
+    }
+
+    assert validate_prior_use_trace(trace, endpoint_status="complete")["trace_status"] == "valid"
 
 
 def test_mount_rejects_copy_that_changes_core_content(

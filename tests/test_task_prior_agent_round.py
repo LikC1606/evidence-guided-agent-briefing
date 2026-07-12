@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 import scripts.run_task_prior_agent_round as round_module
 from scripts.run_task_prior_agent_round import (
     CapturedProcessResult,
@@ -44,7 +46,7 @@ def make_workspace(tmp_path: Path, arm: str = "SOFT_PRIOR") -> Path:
         prior = workspace / "egab_prior"
         prior.mkdir()
         (prior / "evidence.json").write_text("{}\n", encoding="utf-8")
-        if arm == "SOFT_PRIOR":
+        if arm in {"SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR"}:
             (prior / "prior.md").write_text("# Advisory prior\n", encoding="utf-8")
             (prior / "prior.json").write_text("{}\n", encoding="utf-8")
     return workspace
@@ -85,6 +87,18 @@ def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> N
         assert "prior_use_trace.json" in prompt
         assert "one tool call at a time" in prompt
         assert "bounded previews" in prompt
+
+
+@pytest.mark.parametrize("arm", ["UNIFORM_PRIOR", "EGAB_PRIOR"])
+def test_bayesian_prompt_describes_frozen_prior_without_egab_update(
+    tmp_path: Path, arm: str
+) -> None:
+    prompt = render_prompt(make_job(tmp_path, framework="autoresearch", arm=arm))
+
+    assert "frozen pre-run prior" in prompt
+    assert "initial task beliefs" in prompt
+    assert "EGAB will not update" in prompt
+    assert "subsequent adaptation belongs to the research agent" in prompt
 
 
 def test_autoresearch_command_strips_ssh_credentials_and_disables_history(

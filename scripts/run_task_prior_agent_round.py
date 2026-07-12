@@ -23,7 +23,13 @@ from scripts.symbolic_runtime_metadata import extract_token_usage
 from scripts.task_prior_adapters import validate_prior_use_trace
 
 
-ALLOWED_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+ALLOWED_ARMS = {
+    "NO_PRIOR",
+    "EVIDENCE_ONLY",
+    "SOFT_PRIOR",
+    "UNIFORM_PRIOR",
+    "EGAB_PRIOR",
+}
 ALLOWED_FRAMEWORKS = {"deepscientist", "autoresearch"}
 DEEPSCIENTIST_STAGE_SKILL = "optimize"
 RUNTIME_OUTPUTS = {
@@ -289,6 +295,13 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
         arm_instruction = (
             "Read `egab_prior/evidence.json` and source files as needed. No compiled advisory "
             "artifact is available in this arm; work directly from the mounted evidence."
+        )
+    elif job.arm in {"UNIFORM_PRIOR", "EGAB_PRIOR"}:
+        arm_instruction = (
+            "Read the frozen pre-run prior in `egab_prior/prior.json` and `prior.md` before "
+            "the first substantive decision. Treat route probabilities as initial task beliefs, "
+            "not endpoint evidence or mandatory actions. EGAB will not update these probabilities; "
+            "subsequent adaptation belongs to the research agent."
         )
     else:
         arm_instruction = (

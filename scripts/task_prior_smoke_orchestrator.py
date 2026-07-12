@@ -12,7 +12,13 @@ from typing import Any
 from scripts.generate_prior_arm_artifacts import artifact_bundle_sha256
 
 
-ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+ARMS = {
+    "NO_PRIOR",
+    "EVIDENCE_ONLY",
+    "SOFT_PRIOR",
+    "UNIFORM_PRIOR",
+    "EGAB_PRIOR",
+}
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 FORBIDDEN_MOUNT_PARTS = {".git", ".compiler", "search"}
 

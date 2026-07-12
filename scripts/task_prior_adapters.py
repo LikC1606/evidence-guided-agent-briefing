@@ -25,8 +25,22 @@ EVIDENCE_ONLY_STARTUP_INSTRUCTION = (
     "Task-local evidence is available under egab_prior/evidence.json and egab_prior/sources.\n"
     "Use it as reference material. No EGAB route recommendation is mounted."
 )
+BAYESIAN_STARTUP_INSTRUCTION = (
+    "Read the frozen pre-run prior in egab_prior/prior.json and prior.md before the first "
+    "substantive decision.\n"
+    "Treat route probabilities as initial task beliefs, not endpoint evidence or mandatory "
+    "actions.\n"
+    "EGAB will not update these probabilities; subsequent adaptation belongs to the research "
+    "agent."
+)
 ALLOWED_DECISIONS = {"adopted", "modified", "merged", "deviated", "independent_route"}
-ALLOWED_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+ALLOWED_ARMS = {
+    "NO_PRIOR",
+    "EVIDENCE_ONLY",
+    "SOFT_PRIOR",
+    "UNIFORM_PRIOR",
+    "EGAB_PRIOR",
+}
 
 
 def _make_tree_writable(root: Path) -> None:
@@ -50,7 +64,7 @@ def mount_prior_arm(
     if not isinstance(manifest, dict) or manifest.get("contract_version") != "egab.prior_arm.v1":
         raise ValueError("invalid mount manifest contract")
     arm = manifest.get("arm")
-    if arm not in {"EVIDENCE_ONLY", "SOFT_PRIOR"}:
+    if arm not in {"EVIDENCE_ONLY", "SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR"}:
         raise ValueError(f"arm is not mountable through an EGAB adapter: {arm}")
     mount_files = manifest.get("mount_files")
     if not isinstance(mount_files, list) or not all(isinstance(item, str) for item in mount_files):
@@ -100,9 +114,13 @@ def mount_prior_arm(
         "evidence_snapshot_sha256": manifest["evidence_snapshot_sha256"],
         "source_package_manifest_sha256": manifest["source_package_manifest_sha256"],
         "startup_instruction": (
-            COMMON_STARTUP_INSTRUCTION
-            if arm == "SOFT_PRIOR"
-            else EVIDENCE_ONLY_STARTUP_INSTRUCTION
+            EVIDENCE_ONLY_STARTUP_INSTRUCTION
+            if arm == "EVIDENCE_ONLY"
+            else (
+                BAYESIAN_STARTUP_INSTRUCTION
+                if arm in {"UNIFORM_PRIOR", "EGAB_PRIOR"}
+                else COMMON_STARTUP_INSTRUCTION
+            )
         ),
     }
 

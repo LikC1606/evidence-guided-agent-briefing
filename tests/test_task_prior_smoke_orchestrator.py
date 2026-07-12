@@ -34,7 +34,7 @@ def arm_root(tmp_path: Path, arm: str) -> Path | None:
     (root / "sources" / "S001").mkdir(parents=True)
     (root / "sources" / "S001" / "source.json").write_text("{}\n", encoding="utf-8")
     files = ["evidence.json", "sources/S001/source.json"]
-    if arm == "SOFT_PRIOR":
+    if arm in {"SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR"}:
         (root / "prior.md").write_text("# Prior\n", encoding="utf-8")
         write_json(root / "prior.json", {"routes": []})
         files += ["prior.md", "prior.json"]
@@ -106,6 +106,21 @@ def test_prepare_cells_preserves_task_tree_and_isolates_prior_arms(tmp_path: Pat
         assert contract["round"] == 1
         assert contract["automatic_retry"] is False
         assert contract["allowed_edit_surface"] == ["method.py"]
+
+
+def test_prepare_cells_accepts_four_bayesian_experiment_arms(tmp_path: Path) -> None:
+    seed = agent_seed(tmp_path)
+    workspaces = {}
+    for arm in ("NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"):
+        root = arm_root(tmp_path, arm)
+        workspaces[arm] = prepare_cell_workspace(
+            job(arm, root), seed, root, tmp_path / "cells" / arm
+        )
+
+    assert not (workspaces["NO_PRIOR"] / "egab_prior").exists()
+    assert not (workspaces["EVIDENCE_ONLY"] / "egab_prior" / "prior.json").exists()
+    assert (workspaces["UNIFORM_PRIOR"] / "egab_prior" / "prior.json").is_file()
+    assert (workspaces["EGAB_PRIOR"] / "egab_prior" / "prior.json").is_file()
 
 
 def test_round_transition_and_freeze_are_append_only(tmp_path: Path) -> None:

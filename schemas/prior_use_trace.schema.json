@@ -19,7 +19,15 @@
   "properties": {
     "contract_version": {"const": "egab.prior_use_trace.v2"},
     "task_id": {"type": "string", "minLength": 1},
-    "arm": {"enum": ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]},
+    "arm": {
+      "enum": [
+        "NO_PRIOR",
+        "EVIDENCE_ONLY",
+        "SOFT_PRIOR",
+        "UNIFORM_PRIOR",
+        "EGAB_PRIOR"
+      ]
+    },
     "round": {"type": "integer", "minimum": 1},
     "artifact_bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "prior_read": {"type": "boolean"},

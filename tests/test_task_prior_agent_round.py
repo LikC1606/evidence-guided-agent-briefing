@@ -10,7 +10,7 @@ from scripts.run_task_prior_agent_round import (
     build_command,
     capture_workspace_state,
     configure_deepscientist_home,
-    install_deepscientist_skill,
+    configure_deepscientist_quest,
     render_prompt,
     run_agent_round,
     validate_round_outputs,
@@ -34,6 +34,7 @@ def make_workspace(tmp_path: Path, arm: str = "SOFT_PRIOR") -> Path:
                 "round": 1,
                 "allowed_edit_surface": ["method.py"],
                 "prior_mount": "egab_prior" if arm != "NO_PRIOR" else None,
+                "starting_code_sha256": "a" * 64,
             }
         ),
         encoding="utf-8",
@@ -110,6 +111,8 @@ def test_deepscientist_command_uses_isolated_home_and_local_codex(tmp_path: Path
     assert command[:4] == ["python.exe", "-m", "deepscientist.cli", "--home"]
     assert str(job.deepscientist_home.resolve()) in command
     assert str(job.codex_binary) in command
+    assert command[command.index("run") + 1] == "optimize"
+    assert "egab-task-prior-experiment" not in command
     assert environment["CODEX_HOME"] == str(job.execution_codex_home.resolve())
 
 
@@ -151,16 +154,42 @@ def test_deepscientist_home_disables_runner_retries_and_secret_passthrough(
     assert profile["features"]["shell_tool"] is False
 
 
-def test_deepscientist_skill_install_is_hash_verified(tmp_path: Path) -> None:
+def test_deepscientist_quest_uses_native_optimize_with_external_baseline_waiver(
+    tmp_path: Path,
+) -> None:
     job = make_job(tmp_path, framework="deepscientist")
-    job.deepscientist_src.mkdir()
+    quest_root = job.deepscientist_home / "quests" / job.quest_id
+    quest_root.mkdir(parents=True)
+    (quest_root / "quest.yaml").write_text(
+        "quest_id: fixture-quest\nactive_anchor: baseline\nbaseline_gate: pending\n",
+        encoding="utf-8",
+    )
 
-    report = install_deepscientist_skill(job)
+    report = configure_deepscientist_quest(job, quest_root)
+    quest = __import__("yaml").safe_load(
+        (quest_root / "quest.yaml").read_text(encoding="utf-8")
+    )
+    state = json.loads(
+        (quest_root / ".ds" / "research_state.json").read_text(encoding="utf-8")
+    )
 
-    target = job.deepscientist_src / "skills" / "egab-task-prior-experiment" / "SKILL.md"
     assert report["status"] == "ok"
-    assert target.is_file()
-    assert len(report["sha256"]) == 64
+    assert report["stage_skill"] == "optimize"
+    assert quest["active_anchor"] == "optimize"
+    assert quest["baseline_gate"] == "waived"
+    assert quest["confirmed_baseline_ref"] is None
+    assert quest["startup_contract"]["external_baseline_ref"] == (
+        "controller-frozen-starting-code:" + "a" * 64
+    )
+    assert "owner-only" in quest["startup_contract"]["baseline_waiver_reason"]
+    assert quest["startup_contract"]["workspace_mode"] == "autonomous"
+    assert quest["startup_contract"]["decision_policy"] == "autonomous"
+    assert quest["startup_contract"]["need_research_paper"] is False
+    assert state["current_workspace_root"] == str(job.workspace.resolve())
+    assert state["workspace_mode"] == "autonomous"
+    assert not (
+        job.deepscientist_src / "skills" / "egab-task-prior-experiment" / "SKILL.md"
+    ).exists()
 
 
 def test_output_audit_rejects_immutable_workspace_modification(tmp_path: Path) -> None:
@@ -193,13 +222,19 @@ def test_output_audit_rejects_actual_web_search_event(tmp_path: Path) -> None:
     assert "network_search_used" in report["errors"]
 
 
-def test_deepscientist_audit_accepts_only_framework_run_artifacts(tmp_path: Path) -> None:
+def test_deepscientist_audit_accepts_native_framework_state_only(tmp_path: Path) -> None:
     job = make_job(tmp_path, framework="deepscientist")
     before = capture_workspace_state(job.workspace)
     (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+    (job.workspace / "PLAN.md").write_text("# Native plan\n", encoding="utf-8")
+    (job.workspace / "CHECKLIST.md").write_text("# Native checklist\n", encoding="utf-8")
     (job.workspace / "artifacts" / "runs").mkdir(parents=True)
+    (job.workspace / "artifacts" / "optimize").mkdir(parents=True)
     (job.workspace / "artifacts" / "_index.jsonl").write_text("{}\n", encoding="utf-8")
     (job.workspace / "artifacts" / "runs" / "run-deadbeef.json").write_text(
+        "{}\n", encoding="utf-8"
+    )
+    (job.workspace / "artifacts" / "optimize" / "frontier.json").write_text(
         "{}\n", encoding="utf-8"
     )
 
@@ -207,7 +242,10 @@ def test_deepscientist_audit_accepts_only_framework_run_artifacts(tmp_path: Path
 
     assert report["status"] == "ok"
     assert report["framework_runtime_files"] == [
+        "CHECKLIST.md",
+        "PLAN.md",
         "artifacts/_index.jsonl",
+        "artifacts/optimize/frontier.json",
         "artifacts/runs/run-deadbeef.json",
     ]
 

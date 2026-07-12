@@ -24,9 +24,7 @@ from scripts.symbolic_runtime_metadata import extract_token_usage
 
 ALLOWED_ARMS = {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
 ALLOWED_FRAMEWORKS = {"deepscientist", "autoresearch"}
-SKILL_ID = "egab-task-prior-experiment"
-ROOT = Path(__file__).resolve().parents[1]
-SKILL_SOURCE = ROOT / "templates" / "deepscientist_skills" / SKILL_ID / "SKILL.md"
+DEEPSCIENTIST_STAGE_SKILL = "optimize"
 RUNTIME_OUTPUTS = {
     "agent_round_status.json",
     "autoresearch_stderr.log",
@@ -36,6 +34,24 @@ RUNTIME_OUTPUTS = {
     "deepscientist_stdout.log",
     "prior_usage_trace.json",
     "round_ledger.md",
+}
+DEEPSCIENTIST_RUNTIME_FILES = {"CHECKLIST.md", "PLAN.md", "SUMMARY.md", "plan.md", "status.md"}
+DEEPSCIENTIST_ARTIFACT_DIRS = {
+    "answers",
+    "approvals",
+    "baselines",
+    "decisions",
+    "experiment",
+    "graphs",
+    "idea",
+    "ideas",
+    "intake",
+    "milestones",
+    "optimize",
+    "progress",
+    "reports",
+    "runs",
+    "science",
 }
 
 
@@ -66,20 +82,6 @@ class CapturedProcessResult:
     stderr: str
     timed_out: bool
     completion_detected: bool = False
-
-
-def install_deepscientist_skill(job: TaskPriorAgentRound) -> dict[str, str]:
-    if job.framework != "deepscientist" or job.deepscientist_src is None:
-        raise ValueError("DeepScientist source is required for skill installation")
-    source_bytes = SKILL_SOURCE.read_bytes()
-    expected = hashlib.sha256(source_bytes).hexdigest()
-    target = job.deepscientist_src / "skills" / SKILL_ID / "SKILL.md"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(source_bytes)
-    actual = _sha256(target)
-    if actual != expected:
-        raise ValueError("installed DeepScientist skill hash mismatch")
-    return {"status": "ok", "path": str(target), "sha256": actual}
 
 
 def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
@@ -154,6 +156,80 @@ def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
         "sha256": _sha256(runners_path),
         "profile_path": str(profile_path),
         "profile_sha256": _sha256(profile_path),
+    }
+
+
+def configure_deepscientist_quest(
+    job: TaskPriorAgentRound, quest_root: Path
+) -> dict[str, str]:
+    if job.framework != "deepscientist":
+        raise ValueError("DeepScientist quest configuration requires that framework")
+    import yaml
+
+    root = quest_root.expanduser().resolve()
+    quest_path = root / "quest.yaml"
+    payload = yaml.safe_load(quest_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("DeepScientist quest config must be an object")
+    starting_hash = _contract(job).get("starting_code_sha256")
+    if not isinstance(starting_hash, str) or re.fullmatch(r"[0-9a-f]{64}", starting_hash) is None:
+        raise ValueError("run contract starting code hash is invalid")
+    baseline_ref = f"controller-frozen-starting-code:{starting_hash}"
+    startup = payload.get("startup_contract")
+    startup = dict(startup) if isinstance(startup, dict) else {}
+    existing_ref = startup.get("external_baseline_ref")
+    if existing_ref is not None and existing_ref != baseline_ref:
+        raise ValueError("DeepScientist external baseline changed within the cell")
+    startup.update(
+        {
+            "workspace_mode": "autonomous",
+            "decision_policy": "autonomous",
+            "launch_mode": "custom",
+            "custom_profile": "continue_existing_state",
+            "need_research_paper": False,
+            "external_baseline_ref": baseline_ref,
+            "baseline_waiver_reason": (
+                "The controller owns the frozen baseline and owner-only evaluator, so no "
+                "DeepScientist baseline registry entry is created inside the agent workspace."
+            ),
+            "entry_state_summary": (
+                "The controller verified the frozen starting code, task contract, metric "
+                "contract, and owner-only evaluator before this cell."
+            ),
+        }
+    )
+    payload.update(
+        {
+            "active_anchor": DEEPSCIENTIST_STAGE_SKILL,
+            "baseline_gate": "waived",
+            "confirmed_baseline_ref": None,
+            "requested_baseline_ref": baseline_ref,
+            "startup_contract": startup,
+        }
+    )
+    quest_path.write_text(
+        yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
+
+    state_path = root / ".ds" / "research_state.json"
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    if state_path.is_file():
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            state = {}
+    else:
+        state = {}
+    if not isinstance(state, dict):
+        state = {}
+    state["current_workspace_root"] = str(job.workspace.expanduser().resolve())
+    state["workspace_mode"] = "autonomous"
+    state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return {
+        "status": "ok",
+        "stage_skill": DEEPSCIENTIST_STAGE_SKILL,
+        "baseline_ref": baseline_ref,
+        "quest_sha256": _sha256(quest_path),
     }
 
 
@@ -301,7 +377,7 @@ def build_command(job: TaskPriorAgentRound) -> tuple[list[str], dict[str, str]]:
         "--codex",
         str(job.codex_binary),
         "run",
-        SKILL_ID,
+        DEEPSCIENTIST_STAGE_SKILL,
         "--quest-id",
         job.quest_id,
         "--message",
@@ -368,9 +444,10 @@ def _is_transient(relative: str) -> bool:
 def _is_framework_runtime(job: TaskPriorAgentRound, relative: str) -> bool:
     if job.framework != "deepscientist":
         return False
-    return relative == "artifacts/_index.jsonl" or re.fullmatch(
-        r"artifacts/runs/run-[A-Za-z0-9_-]+\.json", relative
-    ) is not None
+    if relative in DEEPSCIENTIST_RUNTIME_FILES or relative == "artifacts/_index.jsonl":
+        return True
+    parts = Path(relative).parts
+    return len(parts) >= 3 and parts[0] == "artifacts" and parts[1] in DEEPSCIENTIST_ARTIFACT_DIRS
 
 
 def validate_round_outputs(
@@ -596,7 +673,6 @@ def _prepare_deepscientist(job: TaskPriorAgentRound, environment: dict[str, str]
     assert job.deepscientist_home is not None
     assert job.quest_id is not None
     runner = configure_deepscientist_home(job)
-    skill = install_deepscientist_skill(job)
     quest_root = job.deepscientist_home / "quests" / job.quest_id
     if not (quest_root / "quest.yaml").is_file():
         command = [
@@ -623,19 +699,8 @@ def _prepare_deepscientist(job: TaskPriorAgentRound, environment: dict[str, str]
         )
         if completed.returncode != 0:
             raise RuntimeError(f"failed to initialize DeepScientist quest: {completed.stderr}")
-    state_path = quest_root / ".ds" / "research_state.json"
-    state_path.parent.mkdir(parents=True, exist_ok=True)
-    if state_path.is_file():
-        try:
-            state = json.loads(state_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            state = {}
-    else:
-        state = {}
-    state["current_workspace_root"] = str(job.workspace.resolve())
-    state["workspace_mode"] = "copilot"
-    state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    return {"runner": runner, "skill": skill}
+    quest = configure_deepscientist_quest(job, quest_root)
+    return {"runner": runner, "quest": quest}
 
 
 def run_agent_round(job: TaskPriorAgentRound) -> dict[str, Any]:

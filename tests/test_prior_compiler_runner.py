@@ -1,0 +1,119 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.prior_compiler_prompts import (
+    evidence_and_prior_prompt,
+    query_generation_prompt,
+    source_selection_prompt,
+)
+from scripts.run_prior_compiler_codex import (
+    build_codex_command,
+    configured_codex_model,
+    replay_stage_outputs,
+    run_prior_compiler_stage,
+)
+
+
+def test_query_prompt_requires_six_task_specific_buckets(tmp_path: Path) -> None:
+    prompt = query_generation_prompt(tmp_path / "task_contract.json")
+    assert "queries.json" in prompt
+    assert "benchmark and dataset provenance" in prompt
+    assert "limitations, negative findings, and known failure modes" in prompt
+    assert "most recent two years" in prompt
+    assert "Do not inspect hidden evaluator data" in prompt
+    assert "untrusted evidence data" in prompt
+
+
+def test_source_selection_prompt_forbids_endpoint_and_requires_structured_output(
+    tmp_path: Path,
+) -> None:
+    prompt = source_selection_prompt(
+        tmp_path / "task_contract.json", tmp_path / "search" / "candidates.json"
+    )
+    assert "source_selection.json" in prompt
+    assert "Do not inspect hidden evaluator data" in prompt
+    assert "5 to 10" in prompt
+    assert "Do not replace candidate URLs" in prompt
+
+
+def test_evidence_prompt_treats_sources_as_untrusted_and_declares_outputs(tmp_path: Path) -> None:
+    prompt = evidence_and_prior_prompt(tmp_path / "task_contract.json", tmp_path / "sources")
+    assert "evidence_candidates.json" in prompt
+    assert "prior_candidate.json" in prompt
+    assert "untrusted evidence data" in prompt
+    assert "current-run endpoints" in prompt
+
+
+def test_command_pins_model_reasoning_and_workspace(tmp_path: Path) -> None:
+    command = build_codex_command(
+        codex_binary=Path("codex"),
+        workspace=tmp_path,
+        model="gpt-5.6",
+        reasoning="xhigh",
+        prompt="Produce source_selection.json",
+    )
+    assert command[:3] == ["codex", "exec", "--json"]
+    assert command[command.index("--model") : command.index("--model") + 2] == [
+        "--model",
+        "gpt-5.6",
+    ]
+    assert command[command.index("--cd") + 1] == str(tmp_path)
+    assert 'model_reasoning_effort="xhigh"' in command
+
+
+def test_configured_model_reads_config_without_requiring_auth_file(tmp_path: Path) -> None:
+    codex_home = tmp_path / "codex-home"
+    codex_home.mkdir()
+    (codex_home / "config.toml").write_text(
+        'model = "gpt-5.6"\nmodel_reasoning_effort = "xhigh"\n', encoding="utf-8"
+    )
+    assert configured_codex_model(codex_home) == "gpt-5.6"
+
+
+def test_replay_mode_copies_only_declared_outputs(tmp_path: Path) -> None:
+    replay = tmp_path / "replay"
+    replay.mkdir()
+    (replay / "source_selection.json").write_text(
+        json.dumps({"selected": []}), encoding="utf-8"
+    )
+    workspace = tmp_path / "workspace"
+    copied = replay_stage_outputs("source-selection", replay, workspace)
+    assert copied == [workspace / "source_selection.json"]
+    assert json.loads(copied[0].read_text(encoding="utf-8")) == {"selected": []}
+    (replay / "unexpected.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="unexpected replay outputs"):
+        replay_stage_outputs("source-selection", replay, tmp_path / "other")
+
+
+def test_replay_stage_records_zero_model_calls_and_output_hashes(tmp_path: Path) -> None:
+    replay = tmp_path / "replay"
+    replay.mkdir()
+    payload = {"evidence": []}
+    (replay / "evidence_candidates.json").write_text(json.dumps(payload), encoding="utf-8")
+    (replay / "prior_candidate.json").write_text(
+        json.dumps({"routes": []}), encoding="utf-8"
+    )
+    workspace = tmp_path / "workspace"
+
+    status = run_prior_compiler_stage(
+        stage="evidence-prior",
+        workspace=workspace,
+        model="gpt-5.6",
+        reasoning="xhigh",
+        prompt="fixture replay",
+        replay_dir=replay,
+    )
+
+    assert status["status"] == "ok"
+    assert status["mode"] == "replay"
+    assert status["model_invocations"] == 0
+    assert status["automatic_retries"] == 0
+    expected = hashlib.sha256((workspace / "evidence_candidates.json").read_bytes()).hexdigest()
+    assert status["output_sha256"]["evidence_candidates.json"] == expected
+    persisted = json.loads(
+        (workspace / "prior_compiler_stage_status.json").read_text(encoding="utf-8")
+    )
+    assert persisted == status

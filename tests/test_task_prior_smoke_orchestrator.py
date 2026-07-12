@@ -112,11 +112,17 @@ def test_round_transition_and_freeze_are_append_only(tmp_path: Path) -> None:
     (workspace / "agent_round_status.json").write_text("{}\n", encoding="utf-8")
     (workspace / "autoresearch_stdout.jsonl").write_text("{}\n", encoding="utf-8")
     (workspace / "autoresearch_stderr.log").write_text("", encoding="utf-8")
+    session = workspace / ".ds" / "codex-home" / "sessions" / "round.jsonl"
+    session.parent.mkdir(parents=True)
+    session.write_text('{"type":"token_count"}\n', encoding="utf-8")
 
     frozen = freeze_round_outputs(workspace, cell, 1, ["method.py"])
     assert (frozen / "method.py").read_text() == "VALUE = 2\n"
     assert (frozen / "autoresearch_stdout.jsonl").is_file()
     assert (frozen / "autoresearch_stderr.log").is_file()
+    assert (frozen / "agent_sessions" / "round.jsonl").read_text(encoding="utf-8") == (
+        '{"type":"token_count"}\n'
+    )
     metrics = tmp_path / "metrics.json"
     metrics.write_text('{"score": 0.5}\n', encoding="utf-8")
     prepare_round(workspace, job("NO_PRIOR"), 2, previous_metrics=metrics)

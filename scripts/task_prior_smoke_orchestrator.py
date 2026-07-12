@@ -241,6 +241,16 @@ def freeze_round_outputs(
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
         records.append({"path": relative, "sha256": _sha256(destination)})
+    sessions = root / ".ds" / "codex-home" / "sessions"
+    if sessions.is_dir():
+        for source in sorted(sessions.rglob("*.jsonl")):
+            relative = Path("agent_sessions") / source.relative_to(sessions)
+            destination = frozen / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+            records.append(
+                {"path": relative.as_posix(), "sha256": _sha256(destination)}
+            )
     _write_json(
         frozen / "freeze_manifest.json",
         {"contract_version": "egab.task_prior_round_freeze.v1", "files": records},

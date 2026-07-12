@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.task_prior_queries.schema.v1",
+  "title": "EGAB Task-Prior Query Plan",
+  "type": "object",
+  "required": ["contract_version", "queries"],
+  "properties": {
+    "contract_version": {"const": "egab.task_prior_queries.v1"},
+    "queries": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {"$ref": "#/$defs/query", "properties": {"bucket": {"const": "benchmark"}}},
+        {"$ref": "#/$defs/query", "properties": {"bucket": {"const": "baseline"}}},
+        {"$ref": "#/$defs/query", "properties": {"bucket": {"const": "method"}}},
+        {"$ref": "#/$defs/query", "properties": {"bucket": {"const": "implementation"}}},
+        {"$ref": "#/$defs/query", "properties": {"bucket": {"const": "failure"}}},
+        {"$ref": "#/$defs/query", "properties": {"bucket": {"const": "recent"}}}
+      ],
+      "items": false
+    }
+  },
+  "$defs": {
+    "query": {
+      "type": "object",
+      "required": ["query_id", "bucket", "query", "success_signal"],
+      "properties": {
+        "query_id": {"type": "string", "minLength": 1},
+        "bucket": {"enum": ["benchmark", "baseline", "method", "implementation", "failure", "recent"]},
+        "query": {"type": "string", "minLength": 1},
+        "success_signal": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

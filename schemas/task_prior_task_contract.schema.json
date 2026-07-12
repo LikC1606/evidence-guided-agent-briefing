@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.task_prior_task_contract.schema.v1",
+  "title": "EGAB Task-Prior Task Contract",
+  "type": "object",
+  "required": [
+    "contract_version", "task_objective", "benchmark", "primary_metrics",
+    "secondary_metrics", "allowed_edits", "forbidden_edits", "budget",
+    "known_baseline", "reproduction_target", "task_visible_local_files",
+    "source_constraints", "forbidden_inputs"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.task_prior_task_contract.v1"},
+    "task_objective": {"type": "string", "minLength": 1},
+    "benchmark": {"type": "string", "minLength": 1},
+    "primary_metrics": {"$ref": "#/$defs/nonEmptyStringArray"},
+    "secondary_metrics": {"$ref": "#/$defs/stringArray"},
+    "allowed_edits": {"$ref": "#/$defs/nonEmptyStringArray"},
+    "forbidden_edits": {"$ref": "#/$defs/nonEmptyStringArray"},
+    "budget": {"type": "string", "minLength": 1},
+    "known_baseline": {"type": "string", "minLength": 1},
+    "reproduction_target": {"type": "string", "minLength": 1},
+    "task_visible_local_files": {"$ref": "#/$defs/stringArray"},
+    "source_constraints": {"$ref": "#/$defs/stringArray"},
+    "forbidden_inputs": {"$ref": "#/$defs/nonEmptyStringArray"}
+  },
+  "$defs": {
+    "stringArray": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "nonEmptyStringArray": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "additionalProperties": false
+}

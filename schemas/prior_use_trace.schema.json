@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_use_trace.schema.v1",
+  "title": "EGAB Optional Prior-Use Trace",
+  "type": "object",
+  "required": ["contract_version", "prior_package_sha256", "prior_read", "decision", "evidence_ids_used"],
+  "properties": {
+    "contract_version": {"const": "egab.prior_use_trace.v1"},
+    "prior_package_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "prior_read": {"type": "boolean"},
+    "initial_route_id": {"type": ["string", "null"]},
+    "decision": {"enum": ["adopted", "modified", "merged", "deviated", "independent_route"]},
+    "evidence_ids_used": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "deviation_reason": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}

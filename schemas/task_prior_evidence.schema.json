@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.task_prior_evidence.schema.v1",
+  "title": "EGAB Task-Prior Evidence Snapshot",
+  "type": "object",
+  "required": ["contract_version", "sources", "evidence"],
+  "properties": {
+    "contract_version": {"const": "egab.task_prior_evidence.v1"},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": ["source_id", "status", "sha256"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["retained", "metadata_only", "implementation_missing", "parse_failed"]},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "evidence_id", "source_id", "evidence_kind", "claim", "quote", "locator",
+        "task_relation", "route_implication", "limitations", "confidence", "review_status"
+      ],
+      "properties": {
+        "evidence_id": {"type": "string", "minLength": 1},
+        "source_id": {"type": "string", "minLength": 1},
+        "evidence_kind": {"enum": ["fact", "inference", "proposal"]},
+        "claim": {"type": "string", "minLength": 1},
+        "quote": {"type": "string"},
+        "locator": {"type": "object", "minProperties": 1},
+        "task_relation": {"type": "string", "minLength": 1},
+        "route_implication": {"type": "string", "minLength": 1},
+        "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "confidence": {"enum": ["low", "medium", "high"]},
+        "review_status": {"const": "accepted"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

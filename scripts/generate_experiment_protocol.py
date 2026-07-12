@@ -28,6 +28,25 @@ ENDPOINT_METRICS = [
     "best_at_100",
 ]
 
+SOFT_PRIOR_ENDPOINT_METRICS = [
+    "benchmark_native_final_endpoint",
+    "auc_over_rounds",
+    "rounds_to_target",
+    "time_to_first_valid_experiment",
+    "invalid_experiment_rate",
+    "token_overhead",
+    "wall_time_overhead",
+]
+
+SOFT_PRIOR_MECHANISM_METRICS = [
+    "prior_read_rate",
+    "evidence_access_rate",
+    "initial_route_adoption_rate",
+    "route_modification_rate",
+    "route_deviation_rate",
+    "route_switches_after_feedback",
+]
+
 DIAGNOSTIC_ARM_CONTRACTS = {
     "IRRELEVANT_BRIEF": {
         "artifact_contract": "Plausible but task-irrelevant negative-control brief only.",
@@ -82,6 +101,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--evaluator", default="same evaluator and metric parser")
     parser.add_argument("--allowed-edit-surface", default="same editable files")
     parser.add_argument(
+        "--prior-mode",
+        choices=["legacy-policy", "soft-prior"],
+        default="legacy-policy",
+    )
+    parser.add_argument(
         "--diagnostic-arms",
         default="",
         help="Comma-separated optional diagnostic arms to record: IRRELEVANT_BRIEF,SEARCH_ONLY.",
@@ -115,6 +139,7 @@ def diagnostic_comparison_rows(arms: list[str]) -> list[dict[str, Any]]:
 
 def build_protocol(args: argparse.Namespace) -> dict[str, Any]:
     diagnostic_arms = parse_diagnostic_arms(args.diagnostic_arms)
+    prior_mode = getattr(args, "prior_mode", "legacy-policy")
     protocol = {
         "contract_version": "egab.experiment_protocol.v1",
         "experiment_name": args.experiment_name,
@@ -211,6 +236,62 @@ def build_protocol(args: argparse.Namespace) -> dict[str, Any]:
             "Proxy review is not independent human validation.",
         ],
     }
+    if prior_mode == "soft-prior":
+        if diagnostic_arms:
+            raise ValueError("diagnostic legacy-policy arms are not available in soft-prior mode")
+        protocol.update(
+            {
+                "prior_mode": "soft-prior",
+                "arms": [
+                    {
+                        "name": "NO_PRIOR",
+                        "artifact_contract": "No task-prior evidence or compiled prior is mounted.",
+                    },
+                    {
+                        "name": "EVIDENCE_ONLY",
+                        "artifact_contract": "Frozen task-local evidence and sources are mounted without a compiled prior.",
+                    },
+                    {
+                        "name": "SOFT_PRIOR",
+                        "artifact_contract": "The same frozen evidence plus its advisory compiled prior are mounted.",
+                    },
+                ],
+                "primary_comparison": {
+                    "control_arm": "EVIDENCE_ONLY",
+                    "treatment_arm": "SOFT_PRIOR",
+                    "rationale": "Isolate advisory prior compilation beyond identical downloaded evidence.",
+                },
+                "evidence_snapshot_control": {
+                    "required_equal_arms": ["EVIDENCE_ONLY", "SOFT_PRIOR"],
+                    "field": "evidence_snapshot_sha256",
+                    "require_matching_snapshot": True,
+                    "purpose": "Ensure the primary contrast changes compilation, not retrieved information.",
+                },
+                "secondary_comparisons": [
+                    {
+                        "control_arm": "NO_PRIOR",
+                        "treatment_arm": "EVIDENCE_ONLY",
+                        "purpose": "Estimate the effect of downloaded task-local evidence.",
+                    },
+                    {
+                        "control_arm": "NO_PRIOR",
+                        "treatment_arm": "SOFT_PRIOR",
+                        "purpose": "Report the total task-local evidence and advisory-prior effect.",
+                    },
+                ],
+                "endpoint_metrics": SOFT_PRIOR_ENDPOINT_METRICS,
+                "mechanism_metrics": SOFT_PRIOR_MECHANISM_METRICS,
+                "claim_boundaries": [
+                    "The primary comparison tests compilation beyond identical downloaded evidence.",
+                    "Endpoint claims require matched seeds, budgets, evaluators, starting states, and evidence snapshots.",
+                    "Missing or malformed prior-use traces limit mechanism analysis but do not invalidate completed endpoints.",
+                ],
+            }
+        )
+        protocol.pop("primary_process_metrics", None)
+        protocol.pop("evidence_pool_control", None)
+        return protocol
+    protocol["prior_mode"] = "legacy-policy"
     if diagnostic_arms:
         protocol["diagnostic_arms"] = diagnostic_arm_rows(diagnostic_arms)
         protocol["diagnostic_comparisons"] = diagnostic_comparison_rows(diagnostic_arms)

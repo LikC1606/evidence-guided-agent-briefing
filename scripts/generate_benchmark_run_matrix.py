@@ -15,6 +15,22 @@ from typing import Any
 CONTRACT_VERSION = "egab.benchmark_run_matrix.v1"
 PRIMARY_ARMS = ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
 DIAGNOSTIC_ARMS = ["SEARCH_ONLY", "IRRELEVANT_BRIEF"]
+SOFT_PRIOR_ARMS = ["NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"]
+
+SOFT_PRIOR_MOUNT_RULES = {
+    "NO_PRIOR": {
+        "required": [],
+        "forbidden": ["evidence.json", "prior.md", "prior.json", "sources"],
+    },
+    "EVIDENCE_ONLY": {
+        "required": ["evidence.json", "sources"],
+        "forbidden": ["prior.md", "prior.json"],
+    },
+    "SOFT_PRIOR": {
+        "required": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "forbidden": [],
+    },
+}
 
 ARM_CONTRACTS = {
     "NO_BRIEF": {
@@ -50,6 +66,24 @@ ARM_CONTRACTS = {
     },
 }
 
+SOFT_PRIOR_ARM_CONTRACTS = {
+    "NO_PRIOR": {
+        "must_mount": SOFT_PRIOR_MOUNT_RULES["NO_PRIOR"]["required"],
+        "must_not_mount": SOFT_PRIOR_MOUNT_RULES["NO_PRIOR"]["forbidden"],
+        "purpose": "Baseline autonomous agent without task-prior artifacts.",
+    },
+    "EVIDENCE_ONLY": {
+        "must_mount": SOFT_PRIOR_MOUNT_RULES["EVIDENCE_ONLY"]["required"],
+        "must_not_mount": SOFT_PRIOR_MOUNT_RULES["EVIDENCE_ONLY"]["forbidden"],
+        "purpose": "Controls for downloaded task-local evidence without prior compilation.",
+    },
+    "SOFT_PRIOR": {
+        "must_mount": SOFT_PRIOR_MOUNT_RULES["SOFT_PRIOR"]["required"],
+        "must_not_mount": SOFT_PRIOR_MOUNT_RULES["SOFT_PRIOR"]["forbidden"],
+        "purpose": "Tests the advisory prior compiled from the identical evidence snapshot.",
+    },
+}
+
 CSV_FIELDS = [
     "run_id",
     "benchmark",
@@ -62,6 +96,10 @@ CSV_FIELDS = [
     "model_backend",
     "execution_model",
     "control_model",
+    "evaluator",
+    "allowed_edit_surface",
+    "starting_state",
+    "evidence_snapshot_sha256",
     "arm_order_block",
     "workspace",
     "must_mount",
@@ -81,8 +119,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--framework", action="append", dest="frameworks")
     parser.add_argument("--rounds", type=int, default=1)
     parser.add_argument("--control-model", default="gpt-5.6")
+    parser.add_argument("--evaluator", default="same evaluator and metric parser")
+    parser.add_argument("--allowed-edit-surface", default="same editable files")
+    parser.add_argument("--starting-state", default="same starting code and data state")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--diagnostic-arms", default="")
+    parser.add_argument(
+        "--prior-mode",
+        choices=["legacy-policy", "soft-prior"],
+        default="legacy-policy",
+    )
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args()
 
@@ -100,7 +146,11 @@ def parse_diagnostic_arms(value: str) -> list[str]:
     return [arm for arm in DIAGNOSTIC_ARMS if arm in requested]
 
 
-def arm_list(diagnostic_arms: str) -> list[str]:
+def arm_list(diagnostic_arms: str, prior_mode: str = "legacy-policy") -> list[str]:
+    if prior_mode == "soft-prior":
+        if diagnostic_arms.strip():
+            raise ValueError("diagnostic legacy-policy arms are not available in soft-prior mode")
+        return list(SOFT_PRIOR_ARMS)
     return [*PRIMARY_ARMS, *parse_diagnostic_arms(diagnostic_arms)]
 
 
@@ -119,7 +169,12 @@ def workspace_path(
     return base / slugify(framework) / f"{arm.lower()}_seed{seed}" / f"round_{round_index:03d}"
 
 
-def build_runs(args: argparse.Namespace, output_dir: Path, arms: list[str]) -> list[dict[str, Any]]:
+def build_runs(
+    args: argparse.Namespace,
+    output_dir: Path,
+    arms: list[str],
+    arm_contracts: dict[str, dict[str, Any]] = ARM_CONTRACTS,
+) -> list[dict[str, Any]]:
     frameworks = getattr(args, "frameworks", None) or ["generic"]
     rounds = getattr(args, "rounds", 1)
     if type(rounds) is not int or rounds < 1:
@@ -141,7 +196,7 @@ def build_runs(args: argparse.Namespace, output_dir: Path, arms: list[str]) -> l
                     workspace = workspace_path(
                         output_dir, args.benchmark, args.task, arm, seed, framework, round_index
                     )
-                    contract = ARM_CONTRACTS[arm]
+                    contract = arm_contracts[arm]
                     if expanded:
                         run_id = (
                             f"{slugify(args.benchmark)}__{slugify(args.task)}__{slugify(framework)}__"
@@ -162,6 +217,14 @@ def build_runs(args: argparse.Namespace, output_dir: Path, arms: list[str]) -> l
                             "model_backend": args.model_backend,
                             "execution_model": args.model_backend,
                             "control_model": control_model,
+                            "evaluator": getattr(args, "evaluator", "same evaluator and metric parser"),
+                            "allowed_edit_surface": getattr(
+                                args, "allowed_edit_surface", "same editable files"
+                            ),
+                            "starting_state": getattr(
+                                args, "starting_state", "same starting code and data state"
+                            ),
+                            "evidence_snapshot_sha256": "",
                             "arm_order_block": arm_order_block,
                             "agent": args.agent,
                             "workspace": str(workspace),
@@ -187,13 +250,45 @@ def write_workspaces(runs: list[dict[str, Any]], overwrite: bool) -> None:
 
 
 def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
-    arms = arm_list(args.diagnostic_arms)
-    runs = build_runs(args, output_dir, arms)
+    prior_mode = getattr(args, "prior_mode", "legacy-policy")
+    arms = arm_list(args.diagnostic_arms, prior_mode)
+    arm_contracts = SOFT_PRIOR_ARM_CONTRACTS if prior_mode == "soft-prior" else ARM_CONTRACTS
+    runs = build_runs(args, output_dir, arms, arm_contracts)
     frameworks = getattr(args, "frameworks", None) or ["generic"]
     rounds = getattr(args, "rounds", 1)
+    validity_controls = [
+        "all arms share matched benchmark, task, seed set, budget, model backend, and agent",
+        "NO_BRIEF workspaces must not mount EGAB artifacts",
+        "FREE_TEXT_BRIEF and VERIFIED_POLICY_BRIEF should use the same evidence fingerprint",
+        "VERIFIED_POLICY_BRIEF must pass policy verification before downstream launch",
+    ]
+    if prior_mode == "soft-prior":
+        validity_controls = [
+            "all arms share matched seed, framework, execution model, budget, evaluator, and editable surface",
+            "all arms share the same starting code and data state",
+            "EVIDENCE_ONLY and SOFT_PRIOR must use the same evidence snapshot",
+            "EVIDENCE_ONLY must not mount prior.md or prior.json",
+        ]
     return {
         "contract_version": CONTRACT_VERSION,
         "status": "ok",
+        "prior_mode": prior_mode,
+        **(
+            {
+                "matched_run_fields": [
+                    "seed",
+                    "framework",
+                    "execution_model",
+                    "budget",
+                    "evaluator",
+                    "allowed_edit_surface",
+                    "starting_state",
+                    "evidence_snapshot_sha256",
+                ]
+            }
+            if prior_mode == "soft-prior"
+            else {}
+        ),
         "arms": arms,
         "matched_factors": {
             "benchmark": args.benchmark,
@@ -207,12 +302,7 @@ def build_matrix(args: argparse.Namespace, output_dir: Path) -> dict[str, Any]:
             "execution_model": args.model_backend,
             "control_model": getattr(args, "control_model", "gpt-5.6"),
         },
-        "validity_controls": [
-            "all arms share matched benchmark, task, seed set, budget, model backend, and agent",
-            "NO_BRIEF workspaces must not mount EGAB artifacts",
-            "FREE_TEXT_BRIEF and VERIFIED_POLICY_BRIEF should use the same evidence fingerprint",
-            "VERIFIED_POLICY_BRIEF must pass policy verification before downstream launch",
-        ],
+        "validity_controls": validity_controls,
         "runs": runs,
     }
 

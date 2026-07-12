@@ -36,6 +36,8 @@ OUTPUT_FIELDS = [
     "arm_artifact_contract_checked",
     "arm_artifact_contract_ok",
     "arm_artifact_contract_errors",
+    "evidence_snapshot_sha256",
+    "prior_use_trace_status",
 ]
 
 VALID_RUN_VERSION = "egab.valid_run_curation.v1"
@@ -52,6 +54,8 @@ EXCLUDED_FIELDS = [
     "arm_artifact_contract_checked",
     "arm_artifact_contract_ok",
     "arm_artifact_contract_errors",
+    "evidence_snapshot_sha256",
+    "prior_use_trace_status",
     "exclude_reason",
 ]
 
@@ -87,9 +91,24 @@ DIAGNOSTIC_ARM_CONTRACTS = {
         "forbidden": ["agent_brief.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "irrelevant_brief.md"],
     },
 }
+SOFT_PRIOR_ARM_CONTRACTS = {
+    "NO_PRIOR": {
+        "required": [],
+        "forbidden": ["evidence.json", "prior.md", "prior.json", "sources"],
+    },
+    "EVIDENCE_ONLY": {
+        "required": ["evidence.json", "sources"],
+        "forbidden": ["prior.md", "prior.json"],
+    },
+    "SOFT_PRIOR": {
+        "required": ["evidence.json", "sources", "prior.md", "prior.json"],
+        "forbidden": [],
+    },
+}
 ARM_CONTRACTS = {
     **STANDARD_ARM_CONTRACTS,
     **DIAGNOSTIC_ARM_CONTRACTS,
+    **SOFT_PRIOR_ARM_CONTRACTS,
 }
 
 
@@ -275,6 +294,32 @@ def curate(
             excluded.append({**row, "exclude_reason": ";".join(reasons)})
         else:
             prelim.append(row)
+
+    snapshot_arms = {"EVIDENCE_ONLY", "SOFT_PRIOR"}
+    if snapshot_arms.issubset(allowed_arms):
+        rows_by_seed: dict[str, dict[str, dict[str, Any]]] = {}
+        for row in prelim:
+            rows_by_seed.setdefault(str(row.get("seed_base", "")), {})[
+                str(row.get("arm", ""))
+            ] = row
+        mismatched_rows: set[int] = set()
+        for seed_rows in rows_by_seed.values():
+            if not snapshot_arms.issubset(seed_rows):
+                continue
+            hashes = {
+                str(seed_rows[arm].get("evidence_snapshot_sha256", "")).strip()
+                for arm in snapshot_arms
+            }
+            if "" not in hashes and len(hashes) > 1:
+                mismatched_rows.update(id(seed_rows[arm]) for arm in snapshot_arms)
+        if mismatched_rows:
+            retained: list[dict[str, Any]] = []
+            for row in prelim:
+                if id(row) in mismatched_rows:
+                    excluded.append({**row, "exclude_reason": "evidence_snapshot_mismatch"})
+                else:
+                    retained.append(row)
+            prelim = retained
 
     by_seed: dict[str, dict[str, dict[str, Any]]] = {}
     for row in prelim:

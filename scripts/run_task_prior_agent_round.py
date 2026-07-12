@@ -89,6 +89,21 @@ def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
         raise ValueError("DeepScientist home and template are required")
     import yaml
 
+    profile_name = "egab-task-prior"
+    execution_home = job.execution_codex_home.expanduser().resolve()
+    execution_home.mkdir(parents=True, exist_ok=True)
+    profile_path = execution_home / f"{profile_name}.config.toml"
+    profile_bytes = (
+        f'model = "{job.model}"\n'
+        f'model_reasoning_effort = "{job.reasoning_effort}"\n\n'
+        "[features]\n"
+        "shell_tool = false\n"
+    ).encode("ascii")
+    if profile_path.is_file() and profile_path.read_bytes() != profile_bytes:
+        raise ValueError("DeepScientist Codex profile contract mismatch")
+    if not profile_path.exists():
+        profile_path.write_bytes(profile_bytes)
+
     home = job.deepscientist_home.expanduser().resolve()
     template = job.deepscientist_home_template.expanduser().resolve()
     source_config = template / "config"
@@ -124,6 +139,7 @@ def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
             "approval_policy": "never",
             "sandbox_mode": "workspace-write",
             "mcp_tool_timeout_sec": 60,
+            "profile": profile_name,
             "retry_on_failure": False,
             "retry_max_attempts": 1,
             "mcp_env_passthrough": [],
@@ -132,7 +148,13 @@ def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
     runners_path.write_text(
         yaml.safe_dump(payload, sort_keys=False, allow_unicode=True), encoding="utf-8"
     )
-    return {"status": "ok", "path": str(runners_path), "sha256": _sha256(runners_path)}
+    return {
+        "status": "ok",
+        "path": str(runners_path),
+        "sha256": _sha256(runners_path),
+        "profile_path": str(profile_path),
+        "profile_sha256": _sha256(profile_path),
+    }
 
 
 def _contract(job: TaskPriorAgentRound) -> dict[str, Any]:

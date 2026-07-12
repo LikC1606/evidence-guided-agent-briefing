@@ -136,6 +136,15 @@ def test_deepscientist_home_disables_runner_retries_and_secret_passthrough(
     assert payload["codex"]["approval_policy"] == "never"
     assert payload["codex"]["sandbox_mode"] == "workspace-write"
     assert payload["codex"]["mcp_tool_timeout_sec"] == 60
+    assert payload["codex"]["profile"] == "egab-task-prior"
+    profile = __import__("tomllib").loads(
+        (job.execution_codex_home / "egab-task-prior.config.toml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert profile["model"] == "gpt-5.4"
+    assert profile["model_reasoning_effort"] == "medium"
+    assert profile["features"]["shell_tool"] is False
 
 
 def test_deepscientist_skill_install_is_hash_verified(tmp_path: Path) -> None:

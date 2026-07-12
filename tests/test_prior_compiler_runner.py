@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -77,6 +78,53 @@ def test_configured_model_reads_config_without_requiring_auth_file(tmp_path: Pat
         'model = "gpt-5.6"\nmodel_reasoning_effort = "xhigh"\n', encoding="utf-8"
     )
     assert configured_codex_model(codex_home) == "gpt-5.6"
+
+
+def test_real_compiler_decodes_codex_jsonl_as_utf8(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    codex_home = tmp_path / "codex-home"
+    codex_home.mkdir()
+    (codex_home / "config.toml").write_text('model = "gpt-5.6"\n', encoding="utf-8")
+    workspace = tmp_path / "workspace"
+    captured: dict[str, object] = {}
+
+    def fake_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        captured.update(kwargs)
+        workspace.mkdir(parents=True, exist_ok=True)
+        (workspace / "queries.json").write_text(
+            json.dumps(
+                {
+                    "contract_version": "egab.task_prior_queries.v1",
+                    "queries": [
+                        {
+                            "query_id": f"Q{index}",
+                            "bucket": bucket,
+                            "query": f"fixture {bucket}",
+                            "success_signal": f"Find {bucket}",
+                        }
+                        for index, bucket in enumerate(
+                            ["benchmark", "baseline", "method", "implementation", "failure", "recent"],
+                            start=1,
+                        )
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout='{"message":"Unicode output"}\n', stderr="")
+
+    monkeypatch.setattr("scripts.run_prior_compiler_codex.subprocess.run", fake_run)
+
+    run_prior_compiler_stage(
+        stage="query-generation",
+        workspace=workspace,
+        model="gpt-5.6",
+        reasoning="xhigh",
+        prompt="fixture",
+        codex_home=codex_home,
+    )
+
+    assert captured["encoding"] == "utf-8"
+    assert captured["errors"] == "replace"
 
 
 def test_replay_mode_copies_only_declared_outputs(tmp_path: Path) -> None:

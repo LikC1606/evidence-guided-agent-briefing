@@ -97,3 +97,18 @@ def test_task_prior_pipeline_accepts_explicit_bayesian_prior_mode() -> None:
     )
 
     assert args.prior_mode == "bayesian-prior"
+
+
+def test_task_prior_pipeline_accepts_explicit_theory_aligned_mode() -> None:
+    args = parse_args(
+        [
+            "--task-contract",
+            "task.json",
+            "--output",
+            "out",
+            "--prior-mode",
+            "theory-aligned-prior",
+        ]
+    )
+
+    assert args.prior_mode == "theory-aligned-prior"

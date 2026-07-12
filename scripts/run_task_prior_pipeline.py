@@ -17,6 +17,7 @@ from scripts.audit_task_prior_evidence import audit_evidence_candidates
 from scripts.compile_soft_prior import (
     compile_bayesian_prior,
     compile_soft_prior,
+    compile_theory_aligned_prior,
     render_prior_markdown,
 )
 from scripts.discover_task_prior_sources import (
@@ -318,11 +319,11 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
     def compile_prior_stage() -> dict[str, object]:
         candidate = _load_json(compiler_root / "evidence-prior" / "prior_candidate.json")
         assert isinstance(candidate, dict)
-        compiler = (
-            compile_bayesian_prior
-            if args.prior_mode == "bayesian-prior"
-            else compile_soft_prior
-        )
+        compiler = {
+            "soft-prior": compile_soft_prior,
+            "bayesian-prior": compile_bayesian_prior,
+            "theory-aligned-prior": compile_theory_aligned_prior,
+        }[args.prior_mode]
         prior = compiler(
             cast(dict[str, object], context["task_contract"]),
             cast(dict[str, object], context["evidence"]),
@@ -337,6 +338,7 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
             "route_count": len(prior["routes"]),
             "prior_contract_version": prior["contract_version"],
             "prior_kind": prior.get("prior_kind", "advisory_soft_prior"),
+            "prior_transform": prior.get("prior_transform", {}).get("name", ""),
         }
 
     def freeze_stage() -> dict[str, object]:
@@ -347,7 +349,7 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
     def arms_stage() -> dict[str, object]:
         generator = (
             generate_bayesian_prior_arms
-            if args.prior_mode == "bayesian-prior"
+            if args.prior_mode in {"bayesian-prior", "theory-aligned-prior"}
             else generate_prior_arms
         )
         arms = generator(output, output / "arm_artifacts")
@@ -396,7 +398,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--compiler-timeout", type=int, default=1800)
     parser.add_argument(
         "--prior-mode",
-        choices=["soft-prior", "bayesian-prior"],
+        choices=["soft-prior", "bayesian-prior", "theory-aligned-prior"],
         default="soft-prior",
     )
     parser.add_argument("--overwrite", action="store_true")

@@ -174,6 +174,6 @@ def evidence_and_prior_prompt(
 ) -> str:
     if prior_mode == "soft-prior":
         return _soft_evidence_and_prior_prompt(task_contract, sources)
-    if prior_mode == "bayesian-prior":
+    if prior_mode in {"bayesian-prior", "theory-aligned-prior"}:
         return _bayesian_evidence_and_prior_prompt(task_contract, sources)
     raise ValueError(f"unsupported prior mode: {prior_mode}")

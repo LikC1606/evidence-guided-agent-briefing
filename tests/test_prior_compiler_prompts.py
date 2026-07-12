@@ -32,6 +32,28 @@ def test_bayesian_prior_prompt_requests_bounded_evidence_route_assessments() -> 
     assert "current-run endpoints" in prompt
 
 
+def test_theory_aligned_prompt_requests_only_primitive_assessments() -> None:
+    prompt = evidence_and_prior_prompt(
+        Path("task.json"), Path("sources"), prior_mode="theory-aligned-prior"
+    )
+
+    for field in (
+        "task_relevance",
+        "source_reliability",
+        "applicability",
+        "directional_support",
+    ):
+        assert field in prompt
+    for derived in (
+        "prior_strength",
+        "prior_entropy",
+        "effective_evidence",
+        "route_outcome",
+    ):
+        assert derived not in prompt
+    assert "Do not output route probabilities" in prompt
+
+
 def test_prior_prompt_rejects_unknown_mode() -> None:
     with pytest.raises(ValueError, match="unsupported prior mode"):
         evidence_and_prior_prompt(

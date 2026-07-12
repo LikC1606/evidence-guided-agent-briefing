@@ -464,8 +464,18 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
             "route_selection_brier_score": mean(brier_scores) if brier_scores else None,
             "route_level_prior_calibration": _route_level_prior_calibration(arm_rows),
     }
+    has_usable_observations = any(
+        summary["route_selection_brier_score"] is not None
+        or summary["route_level_prior_calibration"]["status"] == "available"
+        for summary in by_arm.values()
+    )
     return {
-        "status": "available",
+        "status": "available" if has_usable_observations else "not_available",
+        **(
+            {}
+            if has_usable_observations
+            else {"reason": "no usable mechanism observations"}
+        ),
         "action_metrics_source": "frozen_prior_and_valid_trace_only",
         "route_level_prior_calibration_source": (
             "frozen_prior_and_route_outcomes_only"

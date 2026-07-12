@@ -502,3 +502,33 @@ def test_malformed_route_outcomes_are_excluded_from_calibration() -> None:
         "outcome_count": 0,
         "invalid_outcome_row_count": 1,
     }
+
+
+def test_mechanism_analysis_is_not_available_without_usable_observations() -> None:
+    prior = {
+        "routes": [
+            {"route_id": "R1", "prior_probability": 0.75},
+            {"route_id": "R2", "prior_probability": 0.25},
+        ]
+    }
+    report = analyze_payload(
+        endpoint_payload(
+            [
+                {
+                    "arm": "EGAB_PRIOR",
+                    "task_id": "T1",
+                    "framework": "autoresearch",
+                    "seed": 11,
+                    "prior": prior,
+                    "trace": {"trace_status": "missing"},
+                }
+            ]
+        )
+    )
+
+    assert report["status"] == "ok"
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["status"] == "not_available"
+    assert mechanism["reason"] == "no usable mechanism observations"
+    assert mechanism["accepted_row_count"] == 1
+    assert mechanism["by_arm"]["EGAB_PRIOR"]["missing_trace_count"] == 1

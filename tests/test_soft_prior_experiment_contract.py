@@ -2,7 +2,12 @@ from argparse import Namespace
 import json
 from pathlib import Path
 
-from scripts.curate_valid_runs import artifact_contract_errors, curate
+from scripts.curate_valid_runs import (
+    EXCLUDED_FIELDS,
+    OUTPUT_FIELDS,
+    artifact_contract_errors,
+    curate,
+)
 from scripts.generate_benchmark_run_matrix import build_matrix
 from scripts.generate_experiment_protocol import build_protocol, parse_args
 from scripts.validate_egab_contracts import validate_experiment_protocol
@@ -326,4 +331,88 @@ def test_bayesian_curation_rejects_any_nonempty_arm_snapshot_mismatch() -> None:
         row["arm"]
         for row in excluded
         if row["exclude_reason"] == "evidence_snapshot_mismatch"
+    } == {"EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"}
+
+
+def test_curation_does_not_complete_blocks_across_task_or_framework() -> None:
+    arms = ["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
+    rows = []
+    for arm in arms[:-1]:
+        rows.append(
+            {
+                **valid_row(arm, "a" * 64),
+                "task_id": "T1",
+                "framework": "deepscientist",
+            }
+        )
+    rows.append(
+        {
+            **valid_row("EGAB_PRIOR", "a" * 64),
+            "task_id": "T2",
+            "framework": "autoresearch",
+        }
+    )
+
+    valid, excluded = curate(
+        rows,
+        table_name="fixture",
+        allowed_root="campaign",
+        arms=arms,
+        claim_tier="confirmatory",
+        policy_required_arms=set(),
+        require_arm_artifact_contract=False,
+    )
+
+    assert valid == []
+    assert len(excluded) == 4
+
+
+def test_curation_outputs_preserve_task_and_framework_block_fields() -> None:
+    assert {"task_id", "framework"}.issubset(OUTPUT_FIELDS)
+    assert {"task_id", "framework"}.issubset(EXCLUDED_FIELDS)
+
+
+def test_curation_checks_snapshots_within_task_framework_seed_block() -> None:
+    arms = ["NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"]
+    rows = []
+    for arm, snapshot in {
+        "NO_PRIOR": "",
+        "EVIDENCE_ONLY": "a" * 64,
+        "UNIFORM_PRIOR": "b" * 64,
+        "EGAB_PRIOR": "a" * 64,
+    }.items():
+        rows.append(
+            {
+                **valid_row(arm, snapshot),
+                "task_id": "T1",
+                "framework": "deepscientist",
+            }
+        )
+    for arm in arms:
+        rows.append(
+            {
+                **valid_row(arm, "" if arm == "NO_PRIOR" else "c" * 64),
+                "task_id": "T2",
+                "framework": "autoresearch",
+            }
+        )
+
+    valid, excluded = curate(
+        rows,
+        table_name="fixture",
+        allowed_root="campaign",
+        arms=arms,
+        claim_tier="confirmatory",
+        policy_required_arms=set(),
+        require_arm_artifact_contract=False,
+    )
+
+    assert {(row["task_id"], row["framework"], row["arm"]) for row in valid} == {
+        ("T2", "autoresearch", arm) for arm in arms
+    }
+    assert {
+        row["arm"]
+        for row in excluded
+        if row.get("task_id") == "T1"
+        and row["exclude_reason"] == "evidence_snapshot_mismatch"
     } == {"EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"}

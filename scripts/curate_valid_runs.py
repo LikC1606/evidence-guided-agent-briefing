@@ -16,6 +16,8 @@ OUTPUT_FIELDS = [
     "include_reason",
     "run_root",
     "run_dir",
+    "task_id",
+    "framework",
     "arm",
     "seed_base",
     "status",
@@ -45,6 +47,8 @@ VALID_RUN_VERSION = "egab.valid_run_curation.v1"
 EXCLUDED_FIELDS = [
     "run_root",
     "run_dir",
+    "task_id",
+    "framework",
     "arm",
     "seed_base",
     "status",
@@ -70,25 +74,57 @@ SUMMARY_METRICS = [
 STANDARD_ARM_CONTRACTS = {
     "NO_BRIEF": {
         "required": [],
-        "forbidden": ["agent_brief.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "free_text_brief.md"],
+        "forbidden": [
+            "agent_brief.md",
+            "policy_ir.json",
+            "evidence_registry.json",
+            "memo_for_review.md",
+            "reviewed_memo_v2.md",
+            "free_text_brief.md",
+        ],
     },
     "FREE_TEXT_BRIEF": {
         "required": ["free_text_brief.md"],
-        "forbidden": ["agent_brief.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md"],
+        "forbidden": [
+            "agent_brief.md",
+            "policy_ir.json",
+            "evidence_registry.json",
+            "memo_for_review.md",
+            "reviewed_memo_v2.md",
+        ],
     },
     "VERIFIED_POLICY_BRIEF": {
         "required": ["agent_brief.md", "policy_ir.json"],
-        "forbidden": ["free_text_brief.md", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md"],
+        "forbidden": [
+            "free_text_brief.md",
+            "evidence_registry.json",
+            "memo_for_review.md",
+            "reviewed_memo_v2.md",
+        ],
     },
 }
 DIAGNOSTIC_ARM_CONTRACTS = {
     "IRRELEVANT_BRIEF": {
         "required": ["irrelevant_brief.md"],
-        "forbidden": ["agent_brief.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "search_only_brief.md"],
+        "forbidden": [
+            "agent_brief.md",
+            "policy_ir.json",
+            "evidence_registry.json",
+            "memo_for_review.md",
+            "reviewed_memo_v2.md",
+            "search_only_brief.md",
+        ],
     },
     "SEARCH_ONLY": {
         "required": ["search_only_brief.md"],
-        "forbidden": ["agent_brief.md", "policy_ir.json", "evidence_registry.json", "memo_for_review.md", "reviewed_memo_v2.md", "irrelevant_brief.md"],
+        "forbidden": [
+            "agent_brief.md",
+            "policy_ir.json",
+            "evidence_registry.json",
+            "memo_for_review.md",
+            "reviewed_memo_v2.md",
+            "irrelevant_brief.md",
+        ],
     },
 }
 SOFT_PRIOR_ARM_CONTRACTS = {
@@ -173,7 +209,14 @@ def artifact_basename(value: str) -> str:
 def artifact_contract_checked(row: dict[str, Any], require_contract: bool) -> bool:
     if require_contract and str(row.get("arm", "")) in ARM_CONTRACTS:
         return True
-    return any(str(row.get(field, "")).strip() for field in ("mounted_artifacts", "expected_artifact_hash", "mounted_artifact_hash"))
+    return any(
+        str(row.get(field, "")).strip()
+        for field in (
+            "mounted_artifacts",
+            "expected_artifact_hash",
+            "mounted_artifact_hash",
+        )
+    )
 
 
 def artifact_contract_errors(row: dict[str, Any], require_contract: bool) -> list[str]:
@@ -182,7 +225,10 @@ def artifact_contract_errors(row: dict[str, Any], require_contract: bool) -> lis
     if not checked:
         return []
     errors: list[str] = []
-    mounted = [artifact_basename(item) for item in split_artifacts(row.get("mounted_artifacts"))]
+    mounted = [
+        artifact_basename(item)
+        for item in split_artifacts(row.get("mounted_artifacts"))
+    ]
     contract = ARM_CONTRACTS.get(arm)
     if contract:
         if require_contract and not str(row.get("mounted_artifacts", "")).strip():
@@ -205,13 +251,17 @@ def artifact_contract_errors(row: dict[str, Any], require_contract: bool) -> lis
     return errors
 
 
-def annotate_artifact_contract(row: dict[str, Any], require_contract: bool) -> dict[str, Any]:
+def annotate_artifact_contract(
+    row: dict[str, Any], require_contract: bool
+) -> dict[str, Any]:
     checked = artifact_contract_checked(row, require_contract)
     errors = artifact_contract_errors(row, require_contract)
     return {
         **row,
         "arm_artifact_contract_checked": "true" if checked else "false",
-        "arm_artifact_contract_ok": "true" if checked and not errors else ("false" if checked else ""),
+        "arm_artifact_contract_ok": "true"
+        if checked and not errors
+        else ("false" if checked else ""),
         "arm_artifact_contract_errors": ";".join(errors),
     }
 
@@ -224,7 +274,11 @@ def load_preflight_report(path: Path | None) -> dict[str, Any]:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        return {"status": "invalid_json", "path": str(path.expanduser().resolve()), "error": str(exc)}
+        return {
+            "status": "invalid_json",
+            "path": str(path.expanduser().resolve()),
+            "error": str(exc),
+        }
     if not isinstance(payload, dict):
         return {"status": "invalid", "path": str(path.expanduser().resolve())}
     payload = dict(payload)
@@ -236,8 +290,14 @@ def preflight_verified(report: dict[str, Any]) -> bool:
     if not report:
         return True
     control = report.get("control") if isinstance(report.get("control"), dict) else {}
-    treatment = report.get("treatment") if isinstance(report.get("treatment"), dict) else {}
-    return report.get("status") == "ok" and control.get("status") == "ok" and treatment.get("status") == "ok"
+    treatment = (
+        report.get("treatment") if isinstance(report.get("treatment"), dict) else {}
+    )
+    return (
+        report.get("status") == "ok"
+        and control.get("status") == "ok"
+        and treatment.get("status") == "ok"
+    )
 
 
 def root_name(row: dict[str, Any]) -> str:
@@ -268,20 +328,37 @@ def exclusion_reasons(
         reasons.append("not_complete")
     if candidate_runs is None or max_runs is None or candidate_runs != max_runs:
         reasons.append("candidate_runs_not_equal_max_runs")
-    if route_rounds is not None and candidate_runs is not None and route_rounds != candidate_runs:
+    if (
+        route_rounds is not None
+        and candidate_runs is not None
+        and route_rounds != candidate_runs
+    ):
         reasons.append("route_rounds_not_equal_candidate_runs")
     if not as_bool(row.get("context_contract_ok")):
         reasons.append("context_contract_not_ok")
     if str(row.get("arm_artifact_contract_ok", "")).lower() == "false":
         reasons.append("arm_artifact_contract_not_ok")
-    if is_policy_required_for_arm(arm, policy_required_arms) and not as_bool(row.get("policy_ir_verified")):
+    if is_policy_required_for_arm(arm, policy_required_arms) and not as_bool(
+        row.get("policy_ir_verified")
+    ):
         reasons.append("policy_ir_not_verified")
     if is_policy_required_for_arm(arm, policy_required_arms) and not preflight_ok:
         reasons.append("preflight_not_verified")
-    lowered = " ".join([root_name(row).lower(), Path(str(row.get("run_dir", ""))).name.lower()])
-    if any(token in lowered for token in ["debug", "smoke", "stale", "retry", "probe", "tmp"]):
+    lowered = " ".join(
+        [root_name(row).lower(), Path(str(row.get("run_dir", ""))).name.lower()]
+    )
+    if any(
+        token in lowered
+        for token in ["debug", "smoke", "stale", "retry", "probe", "tmp"]
+    ):
         reasons.append("debug_or_stale_run")
     return reasons
+
+
+def _block_key(row: dict[str, Any]) -> tuple[str, str, str]:
+    return tuple(
+        str(row.get(field, "")) for field in ("task_id", "framework", "seed_base")
+    )
 
 
 def curate(
@@ -300,7 +377,9 @@ def curate(
     excluded: list[dict[str, Any]] = []
     for row in rows:
         row = annotate_artifact_contract(row, require_arm_artifact_contract)
-        reasons = exclusion_reasons(row, allowed_root, allowed_arms, policy_required_arms, preflight_ok)
+        reasons = exclusion_reasons(
+            row, allowed_root, allowed_arms, policy_required_arms, preflight_ok
+        )
         if reasons:
             excluded.append({**row, "exclude_reason": ";".join(reasons)})
         else:
@@ -313,38 +392,42 @@ def curate(
         else {"EVIDENCE_ONLY", "SOFT_PRIOR"}
     )
     if snapshot_arms.issubset(allowed_arms):
-        rows_by_seed: dict[str, dict[str, dict[str, Any]]] = {}
+        rows_by_block: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = {}
         for row in prelim:
-            rows_by_seed.setdefault(str(row.get("seed_base", "")), {})[
-                str(row.get("arm", ""))
-            ] = row
+            rows_by_block.setdefault(_block_key(row), {})[str(row.get("arm", ""))] = row
         mismatched_rows: set[int] = set()
-        for seed_rows in rows_by_seed.values():
-            if not snapshot_arms.issubset(seed_rows):
+        for block_rows in rows_by_block.values():
+            if not snapshot_arms.issubset(block_rows):
                 continue
             hashes = {
-                str(seed_rows[arm].get("evidence_snapshot_sha256", "")).strip()
+                str(block_rows[arm].get("evidence_snapshot_sha256", "")).strip()
                 for arm in snapshot_arms
             }
             if "" not in hashes and len(hashes) > 1:
-                mismatched_rows.update(id(seed_rows[arm]) for arm in snapshot_arms)
+                mismatched_rows.update(id(block_rows[arm]) for arm in snapshot_arms)
         if mismatched_rows:
             retained: list[dict[str, Any]] = []
             for row in prelim:
                 if id(row) in mismatched_rows:
-                    excluded.append({**row, "exclude_reason": "evidence_snapshot_mismatch"})
+                    excluded.append(
+                        {**row, "exclude_reason": "evidence_snapshot_mismatch"}
+                    )
                 else:
                     retained.append(row)
             prelim = retained
 
-    by_seed: dict[str, dict[str, dict[str, Any]]] = {}
+    by_block: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = {}
     for row in prelim:
-        by_seed.setdefault(str(row.get("seed_base", "")), {})[str(row.get("arm", ""))] = row
+        by_block.setdefault(_block_key(row), {})[str(row.get("arm", ""))] = row
 
     valid: list[dict[str, Any]] = []
-    matched_seeds = {seed for seed, seed_rows in by_seed.items() if all(arm in seed_rows for arm in arms)}
+    matched_blocks = {
+        block
+        for block, block_rows in by_block.items()
+        if all(arm in block_rows for arm in arms)
+    }
     for row in prelim:
-        if str(row.get("seed_base", "")) not in matched_seeds:
+        if _block_key(row) not in matched_blocks:
             excluded.append({**row, "exclude_reason": "unmatched_seed"})
             continue
         valid.append(
@@ -354,7 +437,12 @@ def curate(
                 "include_reason": f"matched_complete_{table_name}",
             }
         )
-    valid.sort(key=lambda row: (parse_int(row.get("seed_base")) or 0, arms.index(str(row.get("arm"))) if str(row.get("arm")) in arms else 999))
+    valid.sort(
+        key=lambda row: (
+            *_block_key(row),
+            arms.index(str(row.get("arm"))) if str(row.get("arm")) in arms else 999,
+        )
+    )
     return valid, excluded
 
 
@@ -382,7 +470,13 @@ def fmt(value: Any) -> str:
         return str(value)
 
 
-def write_markdown(path: Path, table_name: str, valid_rows: list[dict[str, Any]], summary: dict[str, Any], excluded_count: int) -> None:
+def write_markdown(
+    path: Path,
+    table_name: str,
+    valid_rows: list[dict[str, Any]],
+    summary: dict[str, Any],
+    excluded_count: int,
+) -> None:
     seeds = sorted({str(row.get("seed_base", "")) for row in valid_rows})
     arms = sorted({str(row.get("arm", "")) for row in valid_rows})
     lines = [
@@ -467,17 +561,26 @@ def write_outputs(
                 "claim_tier": claim_tier,
                 "included_rows": len(valid),
                 "excluded_rows": len(excluded),
-                "matched_seeds": sorted({str(row.get("seed_base", "")) for row in valid}),
+                "matched_seeds": sorted(
+                    {str(row.get("seed_base", "")) for row in valid}
+                ),
                 "arms": arms,
-                "preflight_report": str(preflight_report.expanduser().resolve()) if preflight_report else "",
+                "preflight_report": str(preflight_report.expanduser().resolve())
+                if preflight_report
+                else "",
                 "preflight_verified": preflight_ok,
                 "arm_artifact_contract_required": require_arm_artifact_contract,
                 "arm_summary": summary[table_name],
             }
         },
     }
-    paths["summary_json"].write_text(json.dumps(summary_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    write_markdown(paths["summary_md"], table_name, valid, summary[table_name], len(excluded))
+    paths["summary_json"].write_text(
+        json.dumps(summary_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    write_markdown(
+        paths["summary_md"], table_name, valid, summary[table_name], len(excluded)
+    )
     return paths
 
 
@@ -487,14 +590,32 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--table-name", required=True)
     parser.add_argument("--allowed-root", required=True)
-    parser.add_argument("--arms", required=True, help="Comma-separated arm names that must be present per matched seed.")
+    parser.add_argument(
+        "--arms",
+        required=True,
+        help="Comma-separated arm names that must be present per matched seed.",
+    )
     parser.add_argument("--claim-tier", default="primary_matched")
-    parser.add_argument("--policy-required-arms", default="", help="Comma-separated arms that require policy_ir_verified=true.")
-    parser.add_argument("--preflight-report", type=Path, help="Optional pre-execution isolation report generated by `egab preflight --output`.")
-    parser.add_argument("--require-arm-artifact-contract", action="store_true", help="Require standard arms to report valid mounted artifacts and matching artifact hashes.")
+    parser.add_argument(
+        "--policy-required-arms",
+        default="",
+        help="Comma-separated arms that require policy_ir_verified=true.",
+    )
+    parser.add_argument(
+        "--preflight-report",
+        type=Path,
+        help="Optional pre-execution isolation report generated by `egab preflight --output`.",
+    )
+    parser.add_argument(
+        "--require-arm-artifact-contract",
+        action="store_true",
+        help="Require standard arms to report valid mounted artifacts and matching artifact hashes.",
+    )
     args = parser.parse_args()
     arms = [item.strip() for item in args.arms.split(",") if item.strip()]
-    policy_required = {item.strip() for item in args.policy_required_arms.split(",") if item.strip()}
+    policy_required = {
+        item.strip() for item in args.policy_required_arms.split(",") if item.strip()
+    }
     paths = write_outputs(
         input_csv=args.input_csv,
         output_dir=args.output_dir,
@@ -506,7 +627,13 @@ def main() -> int:
         preflight_report=args.preflight_report,
         require_arm_artifact_contract=args.require_arm_artifact_contract,
     )
-    print(json.dumps({key: str(path) for key, path in paths.items()}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {key: str(path) for key, path in paths.items()},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return 0
 
 

@@ -8,7 +8,7 @@ import json
 import math
 import random
 from pathlib import Path
-from statistics import mean
+from statistics import mean, stdev
 from typing import Any
 
 
@@ -74,6 +74,21 @@ def paired_differences(
     treatment: str,
     control: str,
 ) -> list[float]:
+    return [
+        row["difference"]
+        for row in _paired_block_differences(
+            rows, metric=metric, treatment=treatment, control=control
+        )
+    ]
+
+
+def _paired_block_differences(
+    rows: list[dict[str, object]],
+    *,
+    metric: str,
+    treatment: str,
+    control: str,
+) -> list[dict[str, object]]:
     blocks: dict[tuple[object, ...], dict[str, dict[str, object]]] = {}
     for row in rows:
         arm = str(row.get("arm") or "")
@@ -86,15 +101,30 @@ def paired_differences(
         by_arm[arm] = row
     if not blocks:
         raise ValueError("no paired blocks found")
-    differences: list[float] = []
+    differences: list[dict[str, object]] = []
     for key in sorted(blocks, key=lambda value: tuple(str(item) for item in value)):
         by_arm = blocks[key]
         if set(by_arm) != {treatment, control}:
             raise ValueError(f"incomplete paired block: {key}")
         treatment_value = _finite(by_arm[treatment].get(metric), metric)
         control_value = _finite(by_arm[control].get(metric), metric)
-        differences.append(treatment_value - control_value)
+        differences.append(
+            {
+                **dict(zip(BLOCK_FIELDS, key, strict=True)),
+                "difference": treatment_value - control_value,
+            }
+        )
     return differences
+
+
+def standardized_paired_effect_size(values: list[float]) -> float | None:
+    checked = [_finite(value, "paired difference") for value in values]
+    if len(checked) < 2:
+        return None
+    standard_deviation = stdev(checked)
+    if math.isclose(standard_deviation, 0.0, abs_tol=1e-15):
+        return None
+    return mean(checked) / standard_deviation
 
 
 def bootstrap_mean_ci(
@@ -133,6 +163,196 @@ def selected_route_prior_mass(
     return None
 
 
+def _comparison_summary(
+    rows: list[dict[str, object]],
+    *,
+    treatment: str,
+    control: str,
+    metric: str,
+    analysis_seed: int,
+) -> dict[str, object]:
+    paired_rows = _paired_block_differences(
+        rows, metric=metric, treatment=treatment, control=control
+    )
+    differences = [float(row["difference"]) for row in paired_rows]
+    per_task = []
+    for task_id in sorted({str(row["task_id"]) for row in paired_rows}):
+        task_differences = [
+            float(row["difference"])
+            for row in paired_rows
+            if str(row["task_id"]) == task_id
+        ]
+        per_task.append(
+            {
+                "task_id": task_id,
+                "paired_block_count": len(task_differences),
+                "mean_delta": mean(task_differences),
+                "standardized_paired_effect_size": standardized_paired_effect_size(
+                    task_differences
+                ),
+                "paired_differences": task_differences,
+            }
+        )
+    return {
+        "control_arm": control,
+        "treatment_arm": treatment,
+        "metric": metric,
+        "paired_block_count": len(differences),
+        "mean_delta": mean(differences),
+        "standardized_paired_effect_size": standardized_paired_effect_size(differences),
+        "standardized_paired_effect_size_method": "cohen_dz",
+        "bootstrap_ci95": list(bootstrap_mean_ci(differences, seed=analysis_seed)),
+        "paired_differences": differences,
+        "per_task": per_task,
+        "pooled_scope": "exploratory",
+    }
+
+
+def _average_ranks(values: list[float]) -> list[float]:
+    ordered = sorted(range(len(values)), key=values.__getitem__)
+    ranks = [0.0] * len(values)
+    start = 0
+    while start < len(ordered):
+        end = start + 1
+        while end < len(ordered) and values[ordered[end]] == values[ordered[start]]:
+            end += 1
+        average_rank = (start + 1 + end) / 2.0
+        for index in ordered[start:end]:
+            ranks[index] = average_rank
+        start = end
+    return ranks
+
+
+def _rank_correlation(left: list[float], right: list[float]) -> float | None:
+    if len(left) != len(right) or len(left) < 2:
+        return None
+    left_ranks = _average_ranks(left)
+    right_ranks = _average_ranks(right)
+    left_mean = mean(left_ranks)
+    right_mean = mean(right_ranks)
+    numerator = sum(
+        (left_value - left_mean) * (right_value - right_mean)
+        for left_value, right_value in zip(left_ranks, right_ranks, strict=True)
+    )
+    left_scale = sum((value - left_mean) ** 2 for value in left_ranks)
+    right_scale = sum((value - right_mean) ** 2 for value in right_ranks)
+    denominator = math.sqrt(left_scale * right_scale)
+    if math.isclose(denominator, 0.0, abs_tol=1e-15):
+        return None
+    return numerator / denominator
+
+
+def _route_probabilities(prior: dict[str, object]) -> dict[str, float]:
+    routes = prior.get("routes")
+    if not isinstance(routes, list):
+        raise ValueError("mechanism prior routes must be a list")
+    probabilities: dict[str, float] = {}
+    for route in routes:
+        if not isinstance(route, dict):
+            raise ValueError("mechanism prior route must be an object")
+        route_id = str(route.get("route_id") or "")
+        if not route_id or route_id in probabilities:
+            raise ValueError(
+                "mechanism prior route_id values must be present and unique"
+            )
+        probabilities[route_id] = _finite(
+            route.get("prior_probability"), "prior_probability"
+        )
+    return probabilities
+
+
+def _mechanism_analysis(rows: object) -> dict[str, object]:
+    if rows is None or rows == []:
+        return {
+            "status": "not_available",
+            "reason": "mechanism_rows missing",
+        }
+    if not isinstance(rows, list):
+        raise ValueError("mechanism_rows must be a list")
+    grouped: dict[str, list[dict[str, object]]] = {}
+    required = {"arm", "task_id", "framework", "seed", "prior", "trace"}
+    for row in rows:
+        if not isinstance(row, dict) or not required.issubset(row):
+            raise ValueError("mechanism row is incomplete")
+        arm = str(row.get("arm") or "")
+        if (
+            not arm
+            or not isinstance(row.get("prior"), dict)
+            or not isinstance(row.get("trace"), dict)
+        ):
+            raise ValueError("mechanism row has invalid arm, prior, or trace")
+        grouped.setdefault(arm, []).append(row)
+
+    by_arm: dict[str, dict[str, object]] = {}
+    for arm, arm_rows in sorted(grouped.items()):
+        valid_rows = [
+            row for row in arm_rows if row["trace"].get("trace_status") == "valid"
+        ]
+        missing_count = sum(
+            row["trace"].get("trace_status") == "missing" for row in arm_rows
+        )
+        invalid_count = len(arm_rows) - len(valid_rows) - missing_count
+        adoption_counts: dict[str, int] = {}
+        selected_masses: list[float] = []
+        top_adoptions: list[float] = []
+        prior_values: list[float] = []
+        action_values: list[float] = []
+        brier_scores: list[float] = []
+        for row in valid_rows:
+            trace = row["trace"]
+            prior = row["prior"]
+            route_id = str(trace.get("initial_route_id") or "")
+            if route_id:
+                adoption_counts[route_id] = adoption_counts.get(route_id, 0) + 1
+            probabilities = _route_probabilities(prior)
+            if not probabilities or route_id not in probabilities:
+                continue
+            selected_masses.append(probabilities[route_id])
+            maximum = max(probabilities.values())
+            top_adoptions.append(float(probabilities[route_id] == maximum))
+            for candidate_id, probability in probabilities.items():
+                prior_values.append(probability)
+                action_values.append(float(candidate_id == route_id))
+            brier_scores.append(
+                sum(
+                    (probability - float(candidate_id == route_id)) ** 2
+                    for candidate_id, probability in probabilities.items()
+                )
+            )
+        adoption_total = sum(adoption_counts.values())
+        by_arm[arm] = {
+            "row_count": len(arm_rows),
+            "valid_trace_count": len(valid_rows),
+            "missing_trace_count": missing_count,
+            "invalid_trace_count": invalid_count,
+            "initial_route_adoption": {
+                route_id: {
+                    "count": count,
+                    "rate": count / adoption_total,
+                }
+                for route_id, count in sorted(adoption_counts.items())
+            },
+            "mean_selected_prior_mass": mean(selected_masses)
+            if selected_masses
+            else None,
+            "top_prior_adoption_rate": mean(top_adoptions) if top_adoptions else None,
+            "prior_action_rank_correlation": _rank_correlation(
+                prior_values, action_values
+            ),
+            "route_selection_brier_score": mean(brier_scores) if brier_scores else None,
+        }
+    return {
+        "status": "available",
+        "source": "frozen_prior_and_valid_trace_only",
+        "endpoint_conditioning": "none",
+        "route_selection_brier_score_definition": (
+            "mean multiclass Brier score between frozen route probabilities and "
+            "the one-hot initial route action; lower is better"
+        ),
+        "by_arm": by_arm,
+    }
+
+
 def analyze_payload(payload: dict[str, object]) -> dict[str, object]:
     contracts = payload.get("metric_contracts")
     trajectories = payload.get("trajectories")
@@ -166,33 +386,32 @@ def analyze_payload(payload: dict[str, object]) -> dict[str, object]:
             }
         )
 
-    comparisons = []
     analysis_seed = int(payload.get("analysis_seed", 20260712))
-    for control in ("EVIDENCE_ONLY", "UNIFORM_PRIOR"):
-        differences = paired_differences(
+    primary_comparisons = [
+        _comparison_summary(
             summaries,
             metric="early_best_so_far_auc",
             treatment="EGAB_PRIOR",
             control=control,
+            analysis_seed=analysis_seed,
         )
-        comparisons.append(
-            {
-                "control_arm": control,
-                "treatment_arm": "EGAB_PRIOR",
-                "metric": "early_best_so_far_auc",
-                "paired_block_count": len(differences),
-                "mean_delta": mean(differences),
-                "bootstrap_ci95": list(
-                    bootstrap_mean_ci(differences, seed=analysis_seed)
-                ),
-                "paired_differences": differences,
-            }
-        )
+        for control in ("EVIDENCE_ONLY", "UNIFORM_PRIOR")
+    ]
+    supporting = _comparison_summary(
+        summaries,
+        metric="early_best_so_far_auc",
+        treatment="EGAB_PRIOR",
+        control="NO_PRIOR",
+        analysis_seed=analysis_seed,
+    )
+    supporting["evidential_role"] = "supporting_only_not_bayesian_mechanism_evidence"
     return {
         "contract_version": "egab.bayesian_prior_analysis.v1",
         "status": "ok",
         "trajectory_summaries": summaries,
-        "primary_comparisons": comparisons,
+        "primary_comparisons": primary_comparisons,
+        "supporting_comparisons": [supporting],
+        "mechanism_analysis": _mechanism_analysis(payload.get("mechanism_rows")),
     }
 
 

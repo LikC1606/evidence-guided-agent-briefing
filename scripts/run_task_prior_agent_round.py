@@ -42,7 +42,13 @@ RUNTIME_OUTPUTS = {
     "prior_use_trace.json",
     "round_ledger.md",
 }
-DEEPSCIENTIST_RUNTIME_FILES = {"CHECKLIST.md", "PLAN.md", "SUMMARY.md", "plan.md", "status.md"}
+DEEPSCIENTIST_RUNTIME_FILES = {
+    "CHECKLIST.md",
+    "PLAN.md",
+    "SUMMARY.md",
+    "plan.md",
+    "status.md",
+}
 DEEPSCIENTIST_ARTIFACT_DIRS = {
     "answers",
     "approvals",
@@ -179,7 +185,10 @@ def configure_deepscientist_quest(
     if not isinstance(payload, dict):
         raise ValueError("DeepScientist quest config must be an object")
     starting_hash = _contract(job).get("starting_code_sha256")
-    if not isinstance(starting_hash, str) or re.fullmatch(r"[0-9a-f]{64}", starting_hash) is None:
+    if (
+        not isinstance(starting_hash, str)
+        or re.fullmatch(r"[0-9a-f]{64}", starting_hash) is None
+    ):
         raise ValueError("run contract starting code hash is invalid")
     baseline_ref = f"controller-frozen-starting-code:{starting_hash}"
     startup = payload.get("startup_contract")
@@ -231,7 +240,9 @@ def configure_deepscientist_quest(
         state = {}
     state["current_workspace_root"] = str(job.workspace.expanduser().resolve())
     state["workspace_mode"] = "autonomous"
-    state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    state_path.write_text(
+        json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return {
         "status": "ok",
         "stage_skill": DEEPSCIENTIST_STAGE_SKILL,
@@ -285,7 +296,9 @@ def _validate_job(job: TaskPriorAgentRound) -> dict[str, Any]:
 
 def render_prompt(job: TaskPriorAgentRound) -> str:
     contract = _validate_job(job)
-    edit_surface = ", ".join(f"`{path}`" for path in _relative_paths(contract["allowed_edit_surface"]))
+    edit_surface = ", ".join(
+        f"`{path}`" for path in _relative_paths(contract["allowed_edit_surface"])
+    )
     if job.arm == "NO_PRIOR":
         arm_instruction = (
             "The EGAB prior mount is intentionally absent. Do not search for, reconstruct, or "
@@ -383,7 +396,9 @@ def build_command(job: TaskPriorAgentRound) -> tuple[list[str], dict[str, str]]:
     environment["DS_DISABLE_ARTIFACT_INTERACT"] = "1"
     existing_pythonpath = environment.get("PYTHONPATH", "")
     source = str(job.deepscientist_src.expanduser().resolve())
-    environment["PYTHONPATH"] = source + (os.pathsep + existing_pythonpath if existing_pythonpath else "")
+    environment["PYTHONPATH"] = source + (
+        os.pathsep + existing_pythonpath if existing_pythonpath else ""
+    )
     command = [
         str(job.python),
         "-m",
@@ -445,7 +460,8 @@ def _prior_use_trace_status(job: TaskPriorAgentRound) -> str:
     }
     if any(payload.get(key) != value for key, value in required.items()):
         return "contract_mismatch"
-    if job.arm != "SOFT_PRIOR" and payload.get("prior_read") is not False:
+    expected_prior_read = job.arm in {"SOFT_PRIOR", "UNIFORM_PRIOR", "EGAB_PRIOR"}
+    if payload.get("prior_read") is not expected_prior_read:
         return "malformed"
     if job.round_index == 1 and payload.get("route_switch_after_feedback") is not False:
         return "malformed"
@@ -463,7 +479,11 @@ def _is_framework_runtime(job: TaskPriorAgentRound, relative: str) -> bool:
     if relative in DEEPSCIENTIST_RUNTIME_FILES or relative == "artifacts/_index.jsonl":
         return True
     parts = Path(relative).parts
-    return len(parts) >= 3 and parts[0] == "artifacts" and parts[1] in DEEPSCIENTIST_ARTIFACT_DIRS
+    return (
+        len(parts) >= 3
+        and parts[0] == "artifacts"
+        and parts[1] in DEEPSCIENTIST_ARTIFACT_DIRS
+    )
 
 
 def validate_round_outputs(
@@ -480,7 +500,11 @@ def validate_round_outputs(
     except ValueError as exc:
         contract = {}
         errors.append(str(exc))
-    edit_surface = set(_relative_paths(contract.get("allowed_edit_surface"))) if contract else set()
+    edit_surface = (
+        set(_relative_paths(contract.get("allowed_edit_surface")))
+        if contract
+        else set()
+    )
     if return_code != 0:
         errors.append("agent_process_failed")
     if re.search(r'"type"\s*:\s*"web_search(?:_call)?"', stdout + "\n" + stderr):
@@ -570,6 +594,7 @@ def _run_captured(
     completed_output = threading.Event()
     monitor: threading.Thread | None = None
     if completion_probe is not None:
+
         def watch() -> None:
             while not stop.is_set() and process.poll() is None:
                 if completion_probe():
@@ -625,7 +650,10 @@ def _session_task_complete(workspace: Path, baseline: dict[str, int]) -> bool:
             with path.open("rb") as stream:
                 stream.seek(offset)
                 content = stream.read()
-            if b'"type":"task_complete"' in content or b'"type": "task_complete"' in content:
+            if (
+                b'"type":"task_complete"' in content
+                or b'"type": "task_complete"' in content
+            ):
                 return True
     except OSError:
         return False
@@ -663,9 +691,7 @@ def _all_session_bytes(workspace: Path) -> bytes:
     return b"".join(chunks)
 
 
-def _round_outputs_present(
-    job: TaskPriorAgentRound, before: dict[str, str]
-) -> bool:
+def _round_outputs_present(job: TaskPriorAgentRound, before: dict[str, str]) -> bool:
     try:
         contract = _validate_job(job)
         edit_surface = _relative_paths(contract.get("allowed_edit_surface"))
@@ -682,7 +708,9 @@ def _round_outputs_present(
         return False
 
 
-def _prepare_deepscientist(job: TaskPriorAgentRound, environment: dict[str, str]) -> dict[str, Any]:
+def _prepare_deepscientist(
+    job: TaskPriorAgentRound, environment: dict[str, str]
+) -> dict[str, Any]:
     if None in {job.python, job.deepscientist_home, job.quest_id}:
         raise ValueError("DeepScientist round paths are incomplete")
     assert job.python is not None
@@ -714,7 +742,9 @@ def _prepare_deepscientist(job: TaskPriorAgentRound, environment: dict[str, str]
             check=False,
         )
         if completed.returncode != 0:
-            raise RuntimeError(f"failed to initialize DeepScientist quest: {completed.stderr}")
+            raise RuntimeError(
+                f"failed to initialize DeepScientist quest: {completed.stderr}"
+            )
     quest = configure_deepscientist_quest(job, quest_root)
     return {"runner": runner, "quest": quest}
 
@@ -806,7 +836,11 @@ def run_agent_round(job: TaskPriorAgentRound) -> dict[str, Any]:
         if transient.is_file():
             transient.unlink()
         parent = transient.parent
-        if parent.name == "__pycache__" and parent.is_dir() and not any(parent.iterdir()):
+        if (
+            parent.name == "__pycache__"
+            and parent.is_dir()
+            and not any(parent.iterdir())
+        ):
             parent.rmdir()
     (job.workspace / "agent_round_status.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"

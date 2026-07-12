@@ -66,6 +66,14 @@ def test_paired_differences_require_complete_unique_blocks() -> None:
             control="UNIFORM_PRIOR",
         )
 
+    with pytest.raises(ValueError, match="duplicate arm in paired block"):
+        paired_differences(
+            [*rows, dict(rows[-1])],
+            metric="early_best_so_far_auc",
+            treatment="EGAB_PRIOR",
+            control="UNIFORM_PRIOR",
+        )
+
 
 def test_bootstrap_interval_is_deterministic() -> None:
     first = bootstrap_mean_ci([0.1, 0.2, 0.3], seed=20260712, samples=200)
@@ -123,12 +131,172 @@ def test_analysis_payload_emits_both_preregistered_primary_comparisons() -> None
 
     assert report["status"] == "ok"
     comparisons = report["primary_comparisons"]
-    assert {
-        (row["control_arm"], row["treatment_arm"])
-        for row in comparisons
-    } == {
+    assert {(row["control_arm"], row["treatment_arm"]) for row in comparisons} == {
         ("EVIDENCE_ONLY", "EGAB_PRIOR"),
         ("UNIFORM_PRIOR", "EGAB_PRIOR"),
     }
     assert all(row["paired_block_count"] == 2 for row in comparisons)
     assert all(row["mean_delta"] > 0.0 for row in comparisons)
+    assert all(row["pooled_scope"] == "exploratory" for row in comparisons)
+    assert all(
+        row["standardized_paired_effect_size_method"] == "cohen_dz"
+        for row in comparisons
+    )
+    assert all(row["per_task"][0]["task_id"] == "T1" for row in comparisons)
+    assert all(
+        row["per_task"][0]["standardized_paired_effect_size"] is None
+        for row in comparisons
+    )
+    supporting = report["supporting_comparisons"]
+    assert [(row["control_arm"], row["treatment_arm"]) for row in supporting] == [
+        ("NO_PRIOR", "EGAB_PRIOR")
+    ]
+    assert supporting[0]["evidential_role"] == (
+        "supporting_only_not_bayesian_mechanism_evidence"
+    )
+    assert report["mechanism_analysis"]["status"] == "not_available"
+
+
+def test_analysis_reports_per_task_paired_effects() -> None:
+    trajectories = []
+    values = {
+        ("T1", 11): {
+            "NO_PRIOR": 0.0,
+            "EVIDENCE_ONLY": 0.2,
+            "UNIFORM_PRIOR": 0.1,
+            "EGAB_PRIOR": 0.4,
+        },
+        ("T1", 22): {
+            "NO_PRIOR": 0.1,
+            "EVIDENCE_ONLY": 0.3,
+            "UNIFORM_PRIOR": 0.2,
+            "EGAB_PRIOR": 0.6,
+        },
+        ("T2", 11): {
+            "NO_PRIOR": 0.3,
+            "EVIDENCE_ONLY": 0.5,
+            "UNIFORM_PRIOR": 0.4,
+            "EGAB_PRIOR": 0.6,
+        },
+        ("T2", 22): {
+            "NO_PRIOR": 0.2,
+            "EVIDENCE_ONLY": 0.4,
+            "UNIFORM_PRIOR": 0.3,
+            "EGAB_PRIOR": 0.7,
+        },
+    }
+    for (task_id, seed), by_arm in values.items():
+        for arm, score in by_arm.items():
+            trajectories.append(
+                {
+                    "task_id": task_id,
+                    "framework": "autoresearch",
+                    "seed": seed,
+                    "arm": arm,
+                    "scores": [score],
+                }
+            )
+
+    report = analyze_payload(
+        {
+            "metric_contracts": {
+                task_id: {
+                    "baseline": 0.0,
+                    "target": 1.0,
+                    "direction": "maximize",
+                    "early_horizon": 1,
+                }
+                for task_id in ("T1", "T2")
+            },
+            "trajectories": trajectories,
+            "analysis_seed": 7,
+        }
+    )
+
+    for comparison in [
+        *report["primary_comparisons"],
+        *report["supporting_comparisons"],
+    ]:
+        assert [row["task_id"] for row in comparison["per_task"]] == ["T1", "T2"]
+        assert all(row["paired_block_count"] == 2 for row in comparison["per_task"])
+        assert all(
+            row["standardized_paired_effect_size"] is not None
+            for row in comparison["per_task"]
+        )
+        assert comparison["standardized_paired_effect_size"] is not None
+
+
+def test_mechanism_analysis_uses_only_frozen_prior_and_valid_trace() -> None:
+    prior = {
+        "routes": [
+            {"route_id": "R1", "prior_probability": 0.75},
+            {"route_id": "R2", "prior_probability": 0.25},
+        ]
+    }
+    mechanism_rows = [
+        {
+            "arm": "EGAB_PRIOR",
+            "task_id": "T1",
+            "framework": "autoresearch",
+            "seed": 11,
+            "prior": prior,
+            "trace": {"trace_status": "valid", "initial_route_id": "R1"},
+        },
+        {
+            "arm": "EGAB_PRIOR",
+            "task_id": "T1",
+            "framework": "autoresearch",
+            "seed": 22,
+            "prior": prior,
+            "trace": {"trace_status": "valid", "initial_route_id": "R2"},
+        },
+        {
+            "arm": "EGAB_PRIOR",
+            "task_id": "T1",
+            "framework": "autoresearch",
+            "seed": 33,
+            "prior": prior,
+            "trace": {"trace_status": "missing"},
+        },
+    ]
+    trajectories = []
+    for seed in (11, 22):
+        for arm in ("NO_PRIOR", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR"):
+            trajectories.append(
+                {
+                    "task_id": "T1",
+                    "framework": "autoresearch",
+                    "seed": seed,
+                    "arm": arm,
+                    "scores": [0.5],
+                }
+            )
+
+    report = analyze_payload(
+        {
+            "metric_contracts": {
+                "T1": {
+                    "baseline": 0.0,
+                    "target": 1.0,
+                    "direction": "maximize",
+                    "early_horizon": 1,
+                }
+            },
+            "trajectories": trajectories,
+            "mechanism_rows": mechanism_rows,
+        }
+    )
+
+    mechanism = report["mechanism_analysis"]
+    assert mechanism["status"] == "available"
+    summary = mechanism["by_arm"]["EGAB_PRIOR"]
+    assert summary["valid_trace_count"] == 2
+    assert summary["missing_trace_count"] == 1
+    assert summary["initial_route_adoption"] == {
+        "R1": {"count": 1, "rate": 0.5},
+        "R2": {"count": 1, "rate": 0.5},
+    }
+    assert summary["mean_selected_prior_mass"] == pytest.approx(0.5)
+    assert summary["top_prior_adoption_rate"] == pytest.approx(0.5)
+    assert summary["prior_action_rank_correlation"] == pytest.approx(0.0)
+    assert summary["route_selection_brier_score"] == pytest.approx(0.625)

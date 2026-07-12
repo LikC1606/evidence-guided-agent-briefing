@@ -69,6 +69,14 @@ def test_evidence_must_be_declared_by_assessed_route() -> None:
         build_bayesian_prior_fields(routes(), broken)
 
 
+def test_duplicate_evidence_route_assessment_is_rejected() -> None:
+    duplicated = assessments()
+    duplicated.append(dict(duplicated[0]))
+
+    with pytest.raises(ValueError, match="duplicate evidence-to-route assessment pair"):
+        build_bayesian_prior_fields(routes(), duplicated)
+
+
 def test_at_least_two_actionable_routes_are_required() -> None:
     with pytest.raises(ValueError, match="at least two actionable routes"):
         build_bayesian_prior_fields(routes()[:1], assessments()[:1])

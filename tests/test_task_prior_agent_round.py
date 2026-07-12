@@ -52,7 +52,9 @@ def make_workspace(tmp_path: Path, arm: str = "SOFT_PRIOR") -> Path:
     return workspace
 
 
-def make_job(tmp_path: Path, *, framework: str, arm: str = "SOFT_PRIOR") -> TaskPriorAgentRound:
+def make_job(
+    tmp_path: Path, *, framework: str, arm: str = "SOFT_PRIOR"
+) -> TaskPriorAgentRound:
     return TaskPriorAgentRound(
         framework=framework,
         workspace=make_workspace(tmp_path, arm),
@@ -73,9 +75,15 @@ def make_job(tmp_path: Path, *, framework: str, arm: str = "SOFT_PRIOR") -> Task
 
 
 def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> None:
-    evidence = render_prompt(make_job(tmp_path / "e", framework="autoresearch", arm="EVIDENCE_ONLY"))
-    soft = render_prompt(make_job(tmp_path / "s", framework="autoresearch", arm="SOFT_PRIOR"))
-    no_prior = render_prompt(make_job(tmp_path / "n", framework="autoresearch", arm="NO_PRIOR"))
+    evidence = render_prompt(
+        make_job(tmp_path / "e", framework="autoresearch", arm="EVIDENCE_ONLY")
+    )
+    soft = render_prompt(
+        make_job(tmp_path / "s", framework="autoresearch", arm="SOFT_PRIOR")
+    )
+    no_prior = render_prompt(
+        make_job(tmp_path / "n", framework="autoresearch", arm="NO_PRIOR")
+    )
 
     assert "evidence.json" in evidence
     assert "prior.md" not in evidence
@@ -118,7 +126,9 @@ def test_autoresearch_command_strips_ssh_credentials_and_disables_history(
     assert "DS_TARGET_PASSWORD" not in environment
 
 
-def test_deepscientist_command_uses_isolated_home_and_local_codex(tmp_path: Path) -> None:
+def test_deepscientist_command_uses_isolated_home_and_local_codex(
+    tmp_path: Path,
+) -> None:
     job = make_job(tmp_path, framework="deepscientist")
 
     command, environment = build_command(job)
@@ -237,12 +247,16 @@ def test_output_audit_rejects_actual_web_search_event(tmp_path: Path) -> None:
     assert "network_search_used" in report["errors"]
 
 
-def test_deepscientist_audit_accepts_native_framework_state_only(tmp_path: Path) -> None:
+def test_deepscientist_audit_accepts_native_framework_state_only(
+    tmp_path: Path,
+) -> None:
     job = make_job(tmp_path, framework="deepscientist")
     before = capture_workspace_state(job.workspace)
     (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
     (job.workspace / "PLAN.md").write_text("# Native plan\n", encoding="utf-8")
-    (job.workspace / "CHECKLIST.md").write_text("# Native checklist\n", encoding="utf-8")
+    (job.workspace / "CHECKLIST.md").write_text(
+        "# Native checklist\n", encoding="utf-8"
+    )
     (job.workspace / "artifacts" / "runs").mkdir(parents=True)
     (job.workspace / "artifacts" / "optimize").mkdir(parents=True)
     (job.workspace / "artifacts" / "_index.jsonl").write_text("{}\n", encoding="utf-8")
@@ -264,12 +278,16 @@ def test_deepscientist_audit_accepts_native_framework_state_only(tmp_path: Path)
         "artifacts/runs/run-deadbeef.json",
     ]
 
-    (job.workspace / "artifacts" / "unexpected.txt").write_text("bad\n", encoding="utf-8")
+    (job.workspace / "artifacts" / "unexpected.txt").write_text(
+        "bad\n", encoding="utf-8"
+    )
     report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
     assert "immutable_workspace_modified:artifacts/unexpected.txt" in report["errors"]
 
 
-def test_output_audit_accepts_method_ledger_and_optional_usage_trace(tmp_path: Path) -> None:
+def test_output_audit_accepts_method_ledger_and_optional_usage_trace(
+    tmp_path: Path,
+) -> None:
     job = make_job(tmp_path, framework="autoresearch")
     before = capture_workspace_state(job.workspace)
     (job.workspace / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
@@ -300,6 +318,46 @@ def test_output_audit_accepts_method_ledger_and_optional_usage_trace(tmp_path: P
     assert report["errors"] == []
 
 
+@pytest.mark.parametrize(
+    ("arm", "prior_read"),
+    [
+        ("SOFT_PRIOR", True),
+        ("UNIFORM_PRIOR", True),
+        ("EGAB_PRIOR", True),
+        ("NO_PRIOR", False),
+        ("EVIDENCE_ONLY", False),
+    ],
+)
+def test_output_audit_accepts_arm_consistent_prior_read_trace(
+    tmp_path: Path, arm: str, prior_read: bool
+) -> None:
+    job = make_job(tmp_path, framework="autoresearch", arm=arm)
+    before = capture_workspace_state(job.workspace)
+    (job.workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+    (job.workspace / "prior_use_trace.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.prior_use_trace.v2",
+                "task_id": job.task_id,
+                "arm": arm,
+                "round": job.round_index,
+                "artifact_bundle_sha256": "a" * 64,
+                "prior_read": prior_read,
+                "initial_route_id": "R001",
+                "decision": "modified",
+                "evidence_ids_used": ["E001"],
+                "deviation_reason": None,
+                "route_switch_after_feedback": False,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
+
+    assert report["prior_use_trace_status"] == "valid"
+
+
 def test_output_audit_classifies_python_cache_as_transient(tmp_path: Path) -> None:
     job = make_job(tmp_path, framework="autoresearch")
     before = capture_workspace_state(job.workspace)
@@ -314,7 +372,9 @@ def test_output_audit_classifies_python_cache_as_transient(tmp_path: Path) -> No
     assert report["transient_files"] == ["repo/__pycache__/method.cpython-312.pyc"]
 
 
-def test_deepscientist_completion_probe_ignores_stale_session_marker(tmp_path: Path) -> None:
+def test_deepscientist_completion_probe_ignores_stale_session_marker(
+    tmp_path: Path,
+) -> None:
     workspace = tmp_path / "workspace"
     session = workspace / ".ds" / "codex-home" / "sessions" / "old.jsonl"
     session.parent.mkdir(parents=True)
@@ -325,10 +385,15 @@ def test_deepscientist_completion_probe_ignores_stale_session_marker(tmp_path: P
 
     session.write_bytes(session.read_bytes() + b'{"type":"task_complete"}\n')
     assert round_module._session_task_complete(workspace, baseline) is True
-    assert round_module._session_delta_bytes(workspace, baseline) == b'{"type":"task_complete"}\n'
+    assert (
+        round_module._session_delta_bytes(workspace, baseline)
+        == b'{"type":"task_complete"}\n'
+    )
 
 
-def test_round_output_probe_accepts_new_ledger_without_task_complete(tmp_path: Path) -> None:
+def test_round_output_probe_accepts_new_ledger_without_task_complete(
+    tmp_path: Path,
+) -> None:
     job = make_job(tmp_path, framework="deepscientist")
     before = capture_workspace_state(job.workspace)
 
@@ -338,7 +403,9 @@ def test_round_output_probe_accepts_new_ledger_without_task_complete(tmp_path: P
     assert round_module._round_outputs_present(job, before) is True
 
 
-def test_run_autoresearch_round_records_logs_and_usage(tmp_path: Path, monkeypatch) -> None:
+def test_run_autoresearch_round_records_logs_and_usage(
+    tmp_path: Path, monkeypatch
+) -> None:
     job = make_job(tmp_path, framework="autoresearch")
     monkeypatch.setattr(
         round_module,
@@ -354,7 +421,9 @@ def test_run_autoresearch_round_records_logs_and_usage(tmp_path: Path, monkeypat
     def fake_run(command, *, cwd, env, timeout, completion_probe=None):
         (cwd / "method.py").write_text("VALUE = 3\n", encoding="utf-8")
         (cwd / "round_ledger.md").write_text("# Round\n", encoding="utf-8")
-        return CapturedProcessResult(0, '{"usage":{"input_tokens":10,"output_tokens":4}}\n', "", False)
+        return CapturedProcessResult(
+            0, '{"usage":{"input_tokens":10,"output_tokens":4}}\n', "", False
+        )
 
     monkeypatch.setattr(round_module, "_run_captured", fake_run)
 

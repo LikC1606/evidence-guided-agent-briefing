@@ -30,7 +30,9 @@ def build_bayesian_prior_fields(
     temperature: float = 1.0,
     maximum_strength: float = 0.8,
 ) -> dict[str, object]:
-    actionable = [copy.deepcopy(row) for row in routes if row.get("role") in ACTIONABLE_ROLES]
+    actionable = [
+        copy.deepcopy(row) for row in routes if row.get("role") in ACTIONABLE_ROLES
+    ]
     if len(actionable) < 2:
         raise ValueError("Bayesian prior requires at least two actionable routes")
     route_ids = [str(row.get("route_id") or "") for row in actionable]
@@ -44,11 +46,14 @@ def build_bayesian_prior_fields(
         evidence_ids = route.get("evidence_ids")
         if not isinstance(evidence_ids, list):
             raise ValueError(f"route {route['route_id']} requires evidence_ids")
-        declared_pairs.update((str(route["route_id"]), str(item)) for item in evidence_ids)
+        declared_pairs.update(
+            (str(route["route_id"]), str(item)) for item in evidence_ids
+        )
 
     scores = {route_id: 0.0 for route_id in route_ids}
     contributions: list[float] = []
     used_evidence: set[str] = set()
+    assessed_pairs: set[tuple[str, str]] = set()
     for row in assessments:
         route_id = str(row.get("route_id") or "")
         evidence_id = str(row.get("evidence_id") or "")
@@ -58,6 +63,12 @@ def build_bayesian_prior_fields(
             raise ValueError(
                 f"unknown evidence-to-route assessment pair: {evidence_id} -> {route_id}"
             )
+        pair = (route_id, evidence_id)
+        if pair in assessed_pairs:
+            raise ValueError(
+                f"duplicate evidence-to-route assessment pair: {evidence_id} -> {route_id}"
+            )
+        assessed_pairs.add(pair)
         relevance = _bounded(row.get("task_relevance"), "task_relevance", 0.0, 1.0)
         reliability = _bounded(
             row.get("source_reliability"), "source_reliability", 0.0, 1.0
@@ -85,8 +96,7 @@ def build_bayesian_prior_fields(
     strength = min(maximum_strength, coverage * certainty)
     base = 1.0 / len(actionable)
     probabilities = [
-        (1.0 - strength) * base + strength * value
-        for value in evidence_probabilities
+        (1.0 - strength) * base + strength * value for value in evidence_probabilities
     ]
 
     for route, log_score, probability in zip(

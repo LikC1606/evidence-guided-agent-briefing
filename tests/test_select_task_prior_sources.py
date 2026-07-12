@@ -1,0 +1,241 @@
+import json
+from pathlib import Path
+
+from scripts.discover_task_prior_sources import (
+    discover_candidates,
+    production_provider_searchers,
+    write_discovery_artifacts,
+)
+from scripts.select_task_prior_sources import normalize_selection
+
+
+def query_plan() -> dict[str, object]:
+    buckets = ["benchmark", "baseline", "method", "implementation", "failure", "recent"]
+    return {
+        "contract_version": "egab.task_prior_queries.v1",
+        "queries": [
+            {
+                "query_id": f"Q{index}",
+                "bucket": bucket,
+                "query": f"fixed benchmark {bucket}",
+                "success_signal": f"Find {bucket}",
+            }
+            for index, bucket in enumerate(buckets, start=1)
+        ],
+    }
+
+
+def test_discovery_assigns_stable_ids_and_writes_all_query_attempts(tmp_path: Path) -> None:
+    def fake_provider(query: dict[str, str]) -> list[dict[str, object]]:
+        return [
+            {
+                "provider": "fixture",
+                "provider_rank": 1,
+                "title": f"Result for {query['query_id']}",
+                "url": f"https://example.org/{query['query_id']}",
+                "pdf_url": "",
+                "source_type": "scholarly",
+            }
+        ]
+
+    candidates, log = discover_candidates(
+        query_plan(),
+        provider_searchers={"fixture": fake_provider},
+        max_candidates=30,
+    )
+    assert [row["candidate_id"] for row in candidates] == [
+        f"C{index:03d}" for index in range(1, 7)
+    ]
+    assert [row["query_id"] for row in log] == [f"Q{index}" for index in range(1, 7)]
+    assert all(row["status"] == "ok" for row in log)
+
+    write_discovery_artifacts(tmp_path, query_plan(), candidates, log)
+    assert json.loads((tmp_path / "search" / "candidates.json").read_text(encoding="utf-8")) == candidates
+    log_rows = [
+        json.loads(line)
+        for line in (tmp_path / "search" / "retrieval_log.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert log_rows == log
+
+
+def test_discovery_deduplicates_doi_and_records_provider_failure() -> None:
+    def first_provider(query: dict[str, str]) -> list[dict[str, object]]:
+        return [
+            {
+                "provider_rank": 1,
+                "title": "Shared paper",
+                "doi": "10.1000/SHARED",
+                "url": "https://first.example/shared",
+                "pdf_url": "",
+                "source_type": "scholarly",
+            }
+        ]
+
+    def second_provider(query: dict[str, str]) -> list[dict[str, object]]:
+        if query["query_id"] == "Q2":
+            raise TimeoutError("fixture timeout")
+        return [
+            {
+                "provider_rank": 1,
+                "title": "Duplicate paper",
+                "doi": "https://doi.org/10.1000/shared",
+                "url": "https://second.example/shared",
+                "pdf_url": "",
+                "source_type": "scholarly",
+            }
+        ]
+
+    candidates, log = discover_candidates(
+        query_plan(),
+        provider_searchers={"first": first_provider, "second": second_provider},
+        max_candidates=30,
+    )
+    assert len(candidates) == 1
+    assert candidates[0]["provider"] == "first"
+    failed = [row for row in log if row["status"] == "failed"]
+    assert len(failed) == 1
+    assert failed[0] == {
+        "query_id": "Q2",
+        "provider": "second",
+        "status": "failed",
+        "result_count": 0,
+        "error_class": "TimeoutError",
+        "elapsed_seconds": failed[0]["elapsed_seconds"],
+    }
+    assert failed[0]["elapsed_seconds"] >= 0
+
+
+def test_production_provider_mapping_reuses_all_existing_providers() -> None:
+    assert list(production_provider_searchers(per_query=3, timeout=5, mailto="")) == [
+        "openalex",
+        "crossref",
+        "arxiv",
+        "semantic-scholar",
+        "github",
+    ]
+
+
+def test_selection_is_bounded_and_inherits_candidate_metadata() -> None:
+    candidates = [
+        {
+            "candidate_id": "C1",
+            "source_type": "scholarly",
+            "bucket": "benchmark",
+            "provider": "openalex",
+            "title": "Benchmark paper",
+            "url": "https://example.org/p1",
+            "pdf_url": "https://example.org/p1.pdf",
+        },
+        {
+            "candidate_id": "C2",
+            "source_type": "implementation",
+            "bucket": "implementation",
+            "provider": "github",
+            "title": "example/repo",
+            "url": "https://github.com/example/repo",
+            "pdf_url": "",
+        },
+        {
+            "candidate_id": "C3",
+            "source_type": "scholarly",
+            "bucket": "failure",
+            "provider": "crossref",
+            "title": "Failure paper",
+            "url": "https://example.org/p3",
+            "pdf_url": "https://example.org/p3.pdf",
+        },
+    ]
+    proposal = {
+        "selected": [
+            {
+                "candidate_id": "C1",
+                "source_id": "S001",
+                "acquisition_kind": "paper",
+                "retain_reason": "benchmark",
+                "include_paths": [],
+                "url": "https://model-invented.invalid",
+            },
+            {
+                "candidate_id": "C2",
+                "source_id": "S002",
+                "acquisition_kind": "repository",
+                "retain_reason": "implementation",
+                "include_paths": ["README.md", "src"],
+            },
+            {
+                "candidate_id": "C3",
+                "source_id": "S003",
+                "acquisition_kind": "paper",
+                "retain_reason": "failure",
+                "include_paths": [],
+            },
+        ]
+    }
+    result = normalize_selection(candidates, proposal, max_sources=15)
+    assert [row["source_id"] for row in result] == ["S001", "S002", "S003"]
+    assert result[0]["url"] == "https://example.org/p1"
+    assert result[0]["provider"] == "openalex"
+
+
+def test_selection_rejects_unknown_candidate_and_duplicate_source_id() -> None:
+    errors = normalize_selection(
+        [
+            {
+                "candidate_id": "C1",
+                "source_type": "scholarly",
+                "bucket": "method",
+                "url": "https://example.org",
+                "pdf_url": "",
+            }
+        ],
+        {
+            "selected": [
+                {
+                    "candidate_id": "C1",
+                    "source_id": "S001",
+                    "acquisition_kind": "page",
+                    "retain_reason": "one",
+                    "include_paths": [],
+                },
+                {
+                    "candidate_id": "C404",
+                    "source_id": "S001",
+                    "acquisition_kind": "page",
+                    "retain_reason": "two",
+                    "include_paths": [],
+                },
+            ]
+        },
+        max_sources=15,
+    )
+    assert errors == ["duplicate source_id: S001", "unknown candidate_id: C404"]
+
+
+def test_selection_rejects_unsafe_include_path_and_bad_url_scheme() -> None:
+    errors = normalize_selection(
+        [
+            {
+                "candidate_id": "C1",
+                "source_type": "implementation",
+                "bucket": "implementation",
+                "url": "ssh://private.example/repo",
+                "pdf_url": "",
+            }
+        ],
+        {
+            "selected": [
+                {
+                    "candidate_id": "C1",
+                    "source_id": "S001",
+                    "acquisition_kind": "repository",
+                    "retain_reason": "implementation",
+                    "include_paths": ["../secret"],
+                }
+            ]
+        },
+        max_sources=15,
+    )
+    assert errors == [
+        "invalid include_path for S001: ../secret",
+        "unsupported URL scheme for C1: ssh",
+    ]

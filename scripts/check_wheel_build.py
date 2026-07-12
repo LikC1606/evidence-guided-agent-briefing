@@ -25,6 +25,7 @@ REQUIRED_SUFFIXES = [
     "schemas/policy_ir.v3.schema.json",
     "schemas/decision_trace.schema.json",
     "schemas/decision_trace.v2.schema.json",
+    "schemas/bayesian_prior.schema.json",
     "schemas/prior_use_trace.schema.json",
     "schemas/soft_prior.schema.json",
     "schemas/task_prior_evidence.schema.json",

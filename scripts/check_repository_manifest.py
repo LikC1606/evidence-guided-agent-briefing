@@ -59,6 +59,7 @@ REQUIRED_PATHS = [
     "schemas/valid_run_curation.schema.json",
     "schemas/failure_diagnosis.schema.json",
     "schemas/experiment_protocol.schema.json",
+    "schemas/bayesian_prior.schema.json",
     "schemas/prior_use_trace.schema.json",
     "schemas/soft_prior.schema.json",
     "schemas/task_prior_evidence.schema.json",

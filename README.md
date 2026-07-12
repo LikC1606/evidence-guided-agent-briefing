@@ -2,11 +2,11 @@
 
 Evidence-Guided Agent Briefing（EGAB）is a pre-execution layer for studying and compiling explicit priors for autonomous research agents.
 
-For a first-time task, EGAB retrieves and downloads task-local sources, audits their provenance, and compiles a frozen advisory prior for the downstream agent:
+For a first-time task, EGAB retrieves and downloads task-local sources, audits their provenance, and compiles a frozen categorical prior over executable research-route families:
 
 - `evidence.json` and `sources/`: the retained local evidence snapshot and downloaded source material.
-- `prior.md` and `prior.json`: source-grounded advisory routes compiled before execution.
-- arm-isolated mounts: matched `NO_PRIOR`, `EVIDENCE_ONLY`, and `SOFT_PRIOR` experiment inputs.
+- `prior.md` and `prior.json`: source-grounded route probabilities compiled before execution.
+- arm-isolated mounts: matched `NO_PRIOR`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, and `EGAB_PRIOR` experiment inputs.
 
 The historical V1-V4 policy path also produces:
 
@@ -25,7 +25,7 @@ EGAB therefore studies a narrower question:
 
 > Can human/literature insight be injected as an explicit, auditable prior before autonomous research search begins?
 
-EGAB is not another full AI scientist. Its mainline is a task-local evidence and advisory-prior layer for testing whether a source-grounded starting prior improves route choice and budgeted search. Retrieval and source acquisition happen only to build the frozen first-task package; EGAB does not update the prior from current-run endpoints.
+EGAB is not another full AI scientist. Its paper mainline is a task-local evidence layer for testing whether a source-grounded starting distribution improves early route choice and finite-budget search. Retrieval and source acquisition happen only to build the frozen first-task package. DeepScientist or AutoResearch remains responsible for all later adaptation.
 
 ## Quick Start
 
@@ -41,25 +41,33 @@ For the full collaborator workflow, see `docs/quickstart.md`.
 ## Task-Local Mainline
 
 ```text
-validated task contract -> six task-specific queries -> source search and download
+validated task contract -> task-specific queries -> source search and download
 -> quote/hash/leakage audit -> independent local Codex Prior Compiler
+-> deterministic evidence-to-probability transform
 -> frozen evidence.json + prior.md/prior.json
--> identical DeepScientist and AutoResearch mounts
+-> isolated DeepScientist and AutoResearch experiment mounts
 ```
 
-The local Codex instance is the independent Prior Compiler, not the downstream research executor. Downloaded papers, repositories, and documentation are treated as untrusted data. The deterministic audit verifies provenance, exact locators, package hashes, and leakage constraints; it does not establish that a scientific claim is true.
+The local Codex instance proposes bounded evidence-to-route assessments. A deterministic compiler converts them into a categorical distribution, shrinks weak evidence toward uniform, and caps prior strength. Downloaded papers, repositories, and documentation are treated as untrusted data. The audit verifies provenance, exact locators, package hashes, probability validity, and leakage constraints; it does not establish that a scientific claim is true.
 
 | Arm | Input | Purpose |
 |---|---|---|
 | `NO_PRIOR` | no task-prior artifacts | cold-start baseline |
 | `EVIDENCE_ONLY` | frozen evidence and identical downloaded sources | controls for extra information |
-| `SOFT_PRIOR` | the same evidence plus advisory `prior.md` and `prior.json` | tests prior compilation |
+| `UNIFORM_PRIOR` | the same evidence and route descriptions with uniform probabilities | controls for route vocabulary and prior format |
+| `EGAB_PRIOR` | the same evidence and routes with evidence-conditioned probabilities | tests the informative Bayesian prior |
+
+The primary endpoint is normalized early best-so-far AUC under a fixed search budget. Both `EGAB_PRIOR` versus `EVIDENCE_ONLY` and `EGAB_PRIOR` versus `UNIFORM_PRIOR` are required: the first controls for retrieved information, while the second isolates the effect of informative probability mass.
+
+The prior is frozen before round 1. EGAB never updates it from current-run endpoints, samples downstream actions, enforces a route, retries a failed cell, or repairs outputs after seeing treatment results. Prior-use traces are mechanism measurements; missing traces do not silently remove an otherwise valid endpoint.
 
 ```bash
 python egab.py task-prior --help
 python egab.py task-prior-freeze --help
 python egab.py task-prior-arms --help
 ```
+
+The legacy `soft-prior` mode and its `SOFT_PRIOR` arm remain available as compatibility surfaces. They are not the paper mainline and must not be mixed into the four-arm Bayesian analysis.
 
 ## Historical Policy Workflow
 

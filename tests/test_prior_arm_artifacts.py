@@ -1,9 +1,14 @@
+import json
 import stat
 from pathlib import Path
 
 from scripts.freeze_task_prior import freeze_task_prior
-from scripts.generate_prior_arm_artifacts import artifact_bundle_sha256, generate_prior_arms
-from test_task_prior_freeze import make_task_prior
+from scripts.generate_prior_arm_artifacts import (
+    artifact_bundle_sha256,
+    generate_bayesian_prior_arms,
+    generate_prior_arms,
+)
+from test_task_prior_freeze import make_bayesian_task_prior, make_task_prior
 
 
 def test_evidence_and_soft_prior_arms_share_evidence_snapshot_not_bundle_hash(
@@ -75,3 +80,55 @@ def test_overwrite_removes_read_only_previous_arm_files(tmp_path: Path) -> None:
 
     assert not stale.exists()
     assert set(arms) == {"NO_PRIOR", "EVIDENCE_ONLY", "SOFT_PRIOR"}
+
+
+def test_bayesian_arms_isolate_uniform_and_evidence_conditioned_priors(
+    tmp_path: Path,
+) -> None:
+    task_prior = make_bayesian_task_prior(tmp_path / "task_prior")
+    package = freeze_task_prior(task_prior)
+    output = tmp_path / "arms"
+
+    arms = generate_bayesian_prior_arms(task_prior, output)
+
+    assert set(arms) == {
+        "NO_PRIOR",
+        "EVIDENCE_ONLY",
+        "UNIFORM_PRIOR",
+        "EGAB_PRIOR",
+    }
+    assert not (output / "EVIDENCE_ONLY" / "prior.json").exists()
+    uniform = json.loads((output / "UNIFORM_PRIOR" / "prior.json").read_text())
+    egab = json.loads((output / "EGAB_PRIOR" / "prior.json").read_text())
+    assert uniform["prior_kind"] == "uniform"
+    assert egab["prior_kind"] == "evidence_conditioned"
+    assert uniform["prior_strength"] == 0.0
+    assert [row["prior_probability"] for row in uniform["routes"]] == [0.5, 0.5]
+    assert [row["prior_probability"] for row in uniform["routes"]] != [
+        row["prior_probability"] for row in egab["routes"]
+    ]
+    for uniform_route, egab_route in zip(uniform["routes"], egab["routes"], strict=True):
+        ignored = {"prior_probability", "prior_log_score"}
+        assert {key: value for key, value in uniform_route.items() if key not in ignored} == {
+            key: value for key, value in egab_route.items() if key not in ignored
+        }
+    nonempty_hashes = {
+        arms[arm]["evidence_snapshot_sha256"]
+        for arm in ("EVIDENCE_ONLY", "UNIFORM_PRIOR", "EGAB_PRIOR")
+    }
+    assert nonempty_hashes == {package["evidence_snapshot_sha256"]}
+    assert arms["UNIFORM_PRIOR"]["prior_kind"] == "uniform"
+    assert arms["EGAB_PRIOR"]["prior_kind"] == "evidence_conditioned"
+
+
+def test_bayesian_arm_overwrite_removes_stale_files(tmp_path: Path) -> None:
+    task_prior = make_bayesian_task_prior(tmp_path / "task_prior")
+    freeze_task_prior(task_prior)
+    output = tmp_path / "arms"
+    generate_bayesian_prior_arms(task_prior, output)
+    stale = output / "UNIFORM_PRIOR" / "stale.txt"
+    stale.write_text("stale", encoding="utf-8")
+
+    generate_bayesian_prior_arms(task_prior, output, overwrite=True)
+
+    assert not stale.exists()

@@ -25,7 +25,10 @@ from scripts.discover_task_prior_sources import (
     write_discovery_artifacts,
 )
 from scripts.freeze_task_prior import freeze_task_prior
-from scripts.generate_prior_arm_artifacts import generate_prior_arms
+from scripts.generate_prior_arm_artifacts import (
+    generate_bayesian_prior_arms,
+    generate_prior_arms,
+)
 from scripts.parse_task_prior_sources import parse_sources
 from scripts.prior_compiler_prompts import (
     evidence_and_prior_prompt,
@@ -342,7 +345,12 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
         return {"status": "ok", "file_count": len(manifest["files"])}
 
     def arms_stage() -> dict[str, object]:
-        arms = generate_prior_arms(output, output / "arm_artifacts")
+        generator = (
+            generate_bayesian_prior_arms
+            if args.prior_mode == "bayesian-prior"
+            else generate_prior_arms
+        )
+        arms = generator(output, output / "arm_artifacts")
         return {"status": "ok", "arms": list(arms)}
 
     return dict(

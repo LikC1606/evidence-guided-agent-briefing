@@ -486,7 +486,7 @@ def test_malformed_route_outcomes_are_excluded_from_calibration() -> None:
                         "trace_status": "valid",
                         "initial_route_id": "R1",
                     },
-                    "route_outcomes": {"R1": "improved"},
+                    "route_outcomes": {"R1": "improved", "R2": 0},
                 }
             ]
         )
@@ -502,6 +502,37 @@ def test_malformed_route_outcomes_are_excluded_from_calibration() -> None:
         "outcome_count": 0,
         "invalid_outcome_row_count": 1,
     }
+
+
+def test_partial_route_outcomes_cannot_selectively_enter_calibration() -> None:
+    prior = {
+        "routes": [
+            {"route_id": "R1", "prior_probability": 0.75},
+            {"route_id": "R2", "prior_probability": 0.25},
+        ]
+    }
+    report = analyze_payload(
+        endpoint_payload(
+            [
+                {
+                    "arm": "EGAB_PRIOR",
+                    "task_id": "T1",
+                    "framework": "autoresearch",
+                    "seed": 11,
+                    "prior": prior,
+                    "trace": {"trace_status": "valid", "initial_route_id": "R1"},
+                    "route_outcomes": {"R1": True},
+                }
+            ]
+        )
+    )
+
+    calibration = report["mechanism_analysis"]["by_arm"]["EGAB_PRIOR"][
+        "route_level_prior_calibration"
+    ]
+    assert calibration["status"] == "not_available"
+    assert calibration["reason"] == "no complete route outcome rows"
+    assert calibration["invalid_outcome_row_count"] == 1
 
 
 def test_mechanism_analysis_is_not_available_without_usable_observations() -> None:

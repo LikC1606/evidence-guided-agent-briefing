@@ -280,6 +280,7 @@ def _route_level_prior_calibration(
     outcome_errors: list[float] = []
     outcome_row_count = 0
     invalid_outcome_row_count = 0
+    incomplete_outcome_row_count = 0
     rows_with_outcomes = 0
     for row in rows:
         if "route_outcomes" not in row:
@@ -290,6 +291,10 @@ def _route_level_prior_calibration(
             invalid_outcome_row_count += 1
             continue
         probabilities = _route_probabilities(row["prior"])
+        if set(outcomes) != set(probabilities):
+            invalid_outcome_row_count += 1
+            incomplete_outcome_row_count += 1
+            continue
         row_errors: list[float] = []
         for route_id, raw_outcome in outcomes.items():
             outcome = _binary_outcome(raw_outcome)
@@ -308,7 +313,11 @@ def _route_level_prior_calibration(
             "reason": (
                 "route_outcomes missing"
                 if rows_with_outcomes == 0
-                else "no valid route outcomes"
+                else (
+                    "no complete route outcome rows"
+                    if incomplete_outcome_row_count
+                    else "no valid route outcomes"
+                )
             ),
             "outcome_count": 0,
             "invalid_outcome_row_count": invalid_outcome_row_count,
@@ -463,7 +472,7 @@ def _mechanism_analysis(rows: object) -> dict[str, object]:
             ),
             "route_selection_brier_score": mean(brier_scores) if brier_scores else None,
             "route_level_prior_calibration": _route_level_prior_calibration(arm_rows),
-    }
+        }
     has_usable_observations = any(
         summary["route_selection_brier_score"] is not None
         or summary["route_level_prior_calibration"]["status"] == "available"

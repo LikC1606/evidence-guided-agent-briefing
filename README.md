@@ -67,6 +67,13 @@ python egab.py task-prior-freeze --help
 python egab.py task-prior-arms --help
 ```
 
+Use the explicit Bayesian mode for paper experiments; the CLI default remains the legacy compatibility mode:
+
+```bash
+python egab.py task-prior --task-contract path/to/task_contract.json --output path/to/task_prior --prior-mode bayesian-prior
+python egab.py task-prior-arms path/to/task_prior path/to/arms --mode bayesian-prior
+```
+
 The legacy `soft-prior` mode and its `SOFT_PRIOR` arm remain available as compatibility surfaces. They are not the paper mainline and must not be mixed into the four-arm Bayesian analysis.
 
 ## Historical Policy Workflow

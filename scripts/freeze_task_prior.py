@@ -35,6 +35,7 @@ def _package_files(root: Path) -> list[Path]:
             if path.is_file()
             and path.name != "manifest.json"
             and "arm_artifacts" not in path.relative_to(root).parts
+            and ".pipeline" not in path.relative_to(root).parts
         ),
         key=lambda path: path.relative_to(root).as_posix(),
     )

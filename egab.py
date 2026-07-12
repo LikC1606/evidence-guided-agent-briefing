@@ -34,6 +34,11 @@ DATA_ROOT = ROOT if (ROOT / "configs").is_dir() else Path(sys.prefix)
 
 COMMANDS = {
     "brief": "scripts/run_default_briefing_pipeline.py",
+    "task-prior": "scripts/run_task_prior_pipeline.py",
+    "task-prior-freeze": "scripts/freeze_task_prior.py",
+    "task-prior-arms": "scripts/generate_prior_arm_artifacts.py",
+    "task-prior-mount-deepscientist": "scripts/mount_deepscientist_prior.py",
+    "task-prior-mount-autoresearch": "scripts/mount_autoresearch_prior.py",
     "validate": "scripts/validate_egab_contracts.py",
     "verify": "scripts/verify_policy_ir_artifacts.py",
     "safety": "scripts/check_release_safety.py",

@@ -70,6 +70,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--skip-card-drafts", action="store_true")
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--task-prior", action="store_true", help="Run the task-local soft-prior pipeline.")
+    parser.add_argument("--task-contract", type=Path)
+    parser.add_argument("--candidates", type=Path)
+    parser.add_argument("--compiler-replay-dir", type=Path)
+    parser.add_argument("--codex-home", type=Path)
+    parser.add_argument("--codex-binary", type=Path)
     return parser.parse_args()
 
 
@@ -79,6 +85,30 @@ def main() -> int:
     project_root = args.project_root.expanduser().resolve()
     py = sys.executable
     overwrite_flag = ["--overwrite"] if args.overwrite else []
+
+    if args.task_prior:
+        if args.task_contract is None:
+            raise SystemExit("--task-contract is required with --task-prior")
+        command = [
+            py,
+            str(SCRIPTS / "run_task_prior_pipeline.py"),
+            "--task-contract",
+            str(args.task_contract),
+            "--output",
+            str(task_root),
+            "--provider",
+            args.provider,
+            *overwrite_flag,
+        ]
+        if args.candidates is not None:
+            command.extend(["--candidates", str(args.candidates)])
+        if args.compiler_replay_dir is not None:
+            command.extend(["--compiler-replay-dir", str(args.compiler_replay_dir)])
+        if args.codex_home is not None:
+            command.extend(["--codex-home", str(args.codex_home)])
+        if args.codex_binary is not None:
+            command.extend(["--codex-binary", str(args.codex_binary)])
+        return run(command, args.dry_run)
 
     steps: list[tuple[str, list[str], bool]] = [
         ("initialize", [], True),

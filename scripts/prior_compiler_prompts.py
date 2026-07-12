@@ -60,7 +60,9 @@ benchmark, baseline, method, implementation, failure, and recent buckets. Second
 cannot be the sole support for an implementation recommendation.
 
 Each selection must contain candidate_id, source_id, acquisition_kind, retain_reason, and
-include_paths. Do not replace candidate URLs, PDF URLs, titles, provider fields, or other provider
+include_paths. acquisition_kind must be exactly one of "paper", "repository", "page", or "metadata_only";
+do not use synonyms such as pdf or webpage. Do not replace candidate URLs,
+PDF URLs, titles, provider fields, or other provider
 metadata; refer to candidates only by candidate_id. Do not download sources or write another file.
 """
 

@@ -44,6 +44,7 @@ def test_source_selection_prompt_forbids_endpoint_and_requires_structured_output
     assert "Do not inspect hidden evaluator data" in prompt
     assert "5 to 10" in prompt
     assert "Do not replace candidate URLs" in prompt
+    assert 'acquisition_kind must be exactly one of "paper", "repository", "page", or "metadata_only"' in prompt
 
 
 def test_evidence_prompt_treats_sources_as_untrusted_and_declares_outputs(tmp_path: Path) -> None:

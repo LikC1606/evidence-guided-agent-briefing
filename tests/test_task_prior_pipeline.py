@@ -6,7 +6,7 @@ import pytest
 
 import egab
 from scripts.freeze_task_prior import freeze_task_prior
-from scripts.run_task_prior_pipeline import PIPELINE_STAGES, run_staged_pipeline
+from scripts.run_task_prior_pipeline import PIPELINE_STAGES, parse_args, run_staged_pipeline
 from test_task_prior_freeze import make_task_prior
 
 
@@ -76,3 +76,24 @@ def test_default_pipeline_exposes_opt_in_task_prior_mode() -> None:
     assert completed.returncode == 0
     assert "--task-prior" in completed.stdout
     assert "--task-contract" in completed.stdout
+
+
+def test_task_prior_pipeline_defaults_to_legacy_soft_prior() -> None:
+    args = parse_args(["--task-contract", "task.json", "--output", "out"])
+
+    assert args.prior_mode == "soft-prior"
+
+
+def test_task_prior_pipeline_accepts_explicit_bayesian_prior_mode() -> None:
+    args = parse_args(
+        [
+            "--task-contract",
+            "task.json",
+            "--output",
+            "out",
+            "--prior-mode",
+            "bayesian-prior",
+        ]
+    )
+
+    assert args.prior_mode == "bayesian-prior"

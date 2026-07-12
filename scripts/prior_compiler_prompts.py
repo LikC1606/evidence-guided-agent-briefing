@@ -81,7 +81,7 @@ metadata; refer to candidates only by candidate_id. Do not download sources or w
 """
 
 
-def evidence_and_prior_prompt(task_contract: Path, sources: Path) -> str:
+def _soft_evidence_and_prior_prompt(task_contract: Path, sources: Path) -> str:
     return f"""You are the independent EGAB Prior Compiler evidence-and-prior stage.
 
 Read the task contract at: {task_contract}
@@ -122,3 +122,58 @@ accepted evidence IDs, define one bounded first experiment, success/failure sign
 Do not use current-run endpoints, execute source code, run the downstream task, repair another
 output, or write any other file.
 """
+
+
+def _bayesian_evidence_and_prior_prompt(task_contract: Path, sources: Path) -> str:
+    return f"""You are the independent EGAB Prior Compiler evidence-and-prior stage.
+
+Read the task contract at: {task_contract}
+Read only retained local source snapshots under: {sources}
+{LEAKAGE_RULE}
+{UNTRUSTED_SOURCE_RULE}
+
+Write exactly two JSON files in the current workspace:
+- evidence_candidates.json containing one evidence list. Every evidence row must contain exactly:
+  evidence_id, source_id, evidence_kind, claim, quote, locator, task_relation, route_implication,
+  limitations, confidence, and review_status. evidence_kind must be exactly one of "fact", "inference", or "proposal".
+  confidence must be low, medium, or high; review_status must be exactly "accepted". For facts,
+  locator must be a JSON object such as {{"artifact": "parsed.md"}} and must name the retained
+  artifact relative to its source directory; quote must occur verbatim in that artifact.
+  limitations must be a JSON list of strings, using an empty list only when no limitation exists.
+  Never encode locator or limitations as a string.
+- prior_candidate.json must contain routes, route_evidence_assessments, and uncertainties.
+  Include two to four mechanism-distinct executable routes. Every route role must be exactly
+  candidate or fallback. Do not include baseline or deferred routes because the baseline is
+  controller-preverified and unavailable routes are not part of the actionable prior support.
+  Every route must contain exactly: route_id, role, title, priority, hypothesis, mechanism,
+  evidence_ids, assumptions, first_experiment, success_signal, failure_signal, pivot,
+  estimated_cost, confidence, and advisory. first_experiment must contain change,
+  fixed_conditions, and metrics. advisory must be true. priority must be unique and start at 1.
+- route_evidence_assessments must contain one row for every evidence-to-route relation used by
+  the prior. Every row must contain exactly evidence_id, route_id, task_relevance,
+  source_reliability, applicability, and directional_support. task_relevance,
+  source_reliability, and applicability must be finite numbers in [0, 1]. directional_support
+  must be a finite number in [-1, 1], where negative values are route-specific counterevidence.
+
+Every assessment evidence_id must occur in that route's evidence_ids and resolve to accepted
+retained evidence. Do not output route probabilities, posterior values, or normalized weights;
+the deterministic EGAB compiler calculates the frozen distribution. Do not use current-run endpoints,
+baseline trajectories, hidden evaluator state, or sibling experiment arms in any assessment.
+
+Clearly distinguish source facts, task inferences, and research proposals. Each route must define
+one bounded first experiment and be executable under the public task contract. Do not execute
+source code, run the downstream task, repair another output, or write any other file.
+"""
+
+
+def evidence_and_prior_prompt(
+    task_contract: Path,
+    sources: Path,
+    *,
+    prior_mode: str = "soft-prior",
+) -> str:
+    if prior_mode == "soft-prior":
+        return _soft_evidence_and_prior_prompt(task_contract, sources)
+    if prior_mode == "bayesian-prior":
+        return _bayesian_evidence_and_prior_prompt(task_contract, sources)
+    raise ValueError(f"unsupported prior mode: {prior_mode}")

@@ -14,7 +14,11 @@ from typing import Callable, cast
 
 from scripts.acquire_task_prior_sources import acquire_sources
 from scripts.audit_task_prior_evidence import audit_evidence_candidates
-from scripts.compile_soft_prior import compile_soft_prior, render_prior_markdown
+from scripts.compile_soft_prior import (
+    compile_bayesian_prior,
+    compile_soft_prior,
+    render_prior_markdown,
+)
 from scripts.discover_task_prior_sources import (
     discover_candidates,
     production_provider_searchers,
@@ -275,7 +279,11 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
             workspace=workspace,
             model=args.model,
             reasoning=args.reasoning,
-            prompt=evidence_and_prior_prompt(output / "task_contract.json", output / "sources"),
+            prompt=evidence_and_prior_prompt(
+                output / "task_contract.json",
+                output / "sources",
+                prior_mode=args.prior_mode,
+            ),
             replay_dir=_compiler_replay_dir(args.compiler_replay_dir, "evidence-prior"),
             codex_binary=args.codex_binary,
             codex_home=args.codex_home,
@@ -307,7 +315,12 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
     def compile_prior_stage() -> dict[str, object]:
         candidate = _load_json(compiler_root / "evidence-prior" / "prior_candidate.json")
         assert isinstance(candidate, dict)
-        prior = compile_soft_prior(
+        compiler = (
+            compile_bayesian_prior
+            if args.prior_mode == "bayesian-prior"
+            else compile_soft_prior
+        )
+        prior = compiler(
             cast(dict[str, object], context["task_contract"]),
             cast(dict[str, object], context["evidence"]),
             candidate,
@@ -316,7 +329,12 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
         markdown = render_prior_markdown(prior, cast(dict[str, object], context["evidence"]))
         (output / "prior.md").write_text(markdown, encoding="utf-8")
         context["prior"] = prior
-        return {"status": "ok", "route_count": len(prior["routes"])}
+        return {
+            "status": "ok",
+            "route_count": len(prior["routes"]),
+            "prior_contract_version": prior["contract_version"],
+            "prior_kind": prior.get("prior_kind", "advisory_soft_prior"),
+        }
 
     def freeze_stage() -> dict[str, object]:
         manifest = freeze_task_prior(output)
@@ -368,6 +386,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--model", default="gpt-5.6")
     parser.add_argument("--reasoning", default="xhigh")
     parser.add_argument("--compiler-timeout", type=int, default=1800)
+    parser.add_argument(
+        "--prior-mode",
+        choices=["soft-prior", "bayesian-prior"],
+        default="soft-prior",
+    )
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args(argv)
 

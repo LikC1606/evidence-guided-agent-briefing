@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -121,6 +122,39 @@ def test_repository_over_limit_uses_recorded_sparse_clone(tmp_path: Path) -> Non
     repo_root = tmp_path / "task_prior" / "sources" / "S001" / "repo"
     assert (repo_root / "README.md").is_file()
     assert not (repo_root / "large" / "unused.txt").exists()
+
+
+def test_completed_repository_move_survives_windows_cleanup_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    upstream = tmp_path / "upstream"
+    expected_commit = initialize_repository(upstream, {"README.md": "# Complete clone\n"})
+    original_move = shutil.move
+
+    def move_then_raise(source: str, destination: str) -> str:
+        result = original_move(source, destination)
+        raise PermissionError("simulated locked git pack after completed move")
+
+    monkeypatch.setattr("scripts.acquire_task_prior_sources.shutil.move", move_then_raise)
+    records = acquire_sources(
+        [
+            {
+                "source_id": "S001",
+                "candidate_id": "C1",
+                "acquisition_kind": "repository",
+                "url": upstream.as_uri(),
+                "pdf_url": "",
+                "retain_reason": "official implementation",
+                "include_paths": ["README.md"],
+            }
+        ],
+        tmp_path / "task_prior",
+        max_repository_bytes=10_000_000,
+    )
+
+    assert records[0]["status"] == "retained"
+    assert records[0]["commit_sha"] == expected_commit
+    assert (tmp_path / "task_prior" / "sources" / "S001" / "repo" / "README.md").is_file()
 
 
 def test_failed_acquisition_remains_visible_as_source_status(tmp_path: Path) -> None:

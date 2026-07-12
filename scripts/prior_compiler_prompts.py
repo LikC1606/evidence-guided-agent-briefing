@@ -87,8 +87,10 @@ Write exactly two JSON files in the current workspace:
   evidence_id, source_id, evidence_kind, claim, quote, locator, task_relation, route_implication,
   limitations, confidence, and review_status. evidence_kind must be exactly one of "fact", "inference", or "proposal".
   confidence must be low, medium, or high; review_status must be exactly "accepted". For facts,
-  locator must name the retained artifact relative to its source
-  directory and quote must occur verbatim in that artifact.
+  locator must be a JSON object such as {{"artifact": "parsed.md"}} and must name the retained
+  artifact relative to its source directory; quote must occur verbatim in that artifact.
+  limitations must be a JSON list of strings, using an empty list only when no limitation exists.
+  Never encode locator or limitations as a string.
 - prior_candidate.json must contain one routes list plus an uncertainties list. Do not split routes
   into baseline_route, candidate_routes, fallback_routes, or deferred_routes. Include one baseline
   route and two to four mechanism-distinct candidate routes when evidence supports them, with

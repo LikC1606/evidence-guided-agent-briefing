@@ -69,6 +69,16 @@ def _remove_verified_temporary_clone(path: Path, source_root: Path) -> None:
         shutil.rmtree(resolved)
 
 
+def _move_completed_repository_clone(temporary: Path, repo_root: Path, source_root: Path) -> None:
+    try:
+        shutil.move(str(temporary), str(repo_root))
+    except PermissionError:
+        if _run_git(["rev-parse", "--is-inside-work-tree"], cwd=repo_root) != "true":
+            raise
+        _run_git(["fsck", "--connectivity-only"], cwd=repo_root)
+        _remove_verified_temporary_clone(temporary, source_root)
+
+
 def _acquire_repository(
     selected: dict[str, object], source_root: Path, max_repository_bytes: int
 ) -> dict[str, object]:
@@ -91,7 +101,7 @@ def _acquire_repository(
         excluded_paths = [f"all paths except: {', '.join(include_paths)}"]
 
     repo_root = source_root / "repo"
-    shutil.move(str(temporary), str(repo_root))
+    _move_completed_repository_clone(temporary, repo_root, source_root)
     commit_sha = _run_git(["rev-parse", "HEAD"], cwd=repo_root)
     dirty = bool(_run_git(["status", "--porcelain"], cwd=repo_root))
     return {

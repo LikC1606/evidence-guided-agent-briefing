@@ -64,6 +64,9 @@ def test_evidence_prompt_treats_sources_as_untrusted_and_declares_outputs(tmp_pa
     assert "limitations, confidence, and review_status" in prompt
     assert 'evidence_kind must be exactly one of "fact", "inference", or "proposal"' in prompt
     assert 'review_status must be exactly "accepted"' in prompt
+    assert 'locator must be a JSON object such as {"artifact": "parsed.md"}' in prompt
+    assert "limitations must be a JSON list of strings" in prompt
+    assert "Never encode locator or limitations as a string" in prompt
     assert "prior_candidate.json must contain one routes list" in prompt
     assert "route_id, role, title, priority, hypothesis, mechanism, evidence_ids" in prompt
     assert "assumptions, first_experiment, success_signal, failure_signal, pivot" in prompt

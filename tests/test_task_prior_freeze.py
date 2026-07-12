@@ -1,0 +1,164 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.compile_soft_prior import compile_soft_prior, render_prior_markdown
+from scripts.freeze_task_prior import freeze_task_prior, verify_task_prior
+
+
+def task_contract() -> dict[str, object]:
+    return {
+        "contract_version": "egab.task_prior_task_contract.v1",
+        "task_objective": "Improve score",
+        "benchmark": "fixture",
+        "primary_metrics": ["score"],
+        "secondary_metrics": [],
+        "allowed_edits": ["model.py"],
+        "forbidden_edits": ["evaluator.py"],
+        "budget": "fixed",
+        "known_baseline": "official baseline",
+        "reproduction_target": "match within tolerance",
+        "task_visible_local_files": ["model.py"],
+        "source_constraints": ["public sources"],
+        "forbidden_inputs": ["current-run endpoints", "hidden evaluator state"],
+    }
+
+
+def route() -> dict[str, object]:
+    return {
+        "route_id": "R1",
+        "role": "baseline",
+        "title": "Reproduce baseline",
+        "priority": 1,
+        "hypothesis": "The baseline is reproducible.",
+        "mechanism": "Use the official setup.",
+        "evidence_ids": ["E-001"],
+        "assumptions": ["The code runs."],
+        "first_experiment": {
+            "change": "Run baseline",
+            "fixed_conditions": ["seed"],
+            "metrics": ["score"],
+        },
+        "success_signal": "Score matches tolerance.",
+        "failure_signal": "Score misses tolerance.",
+        "pivot": "Inspect implementation differences.",
+        "estimated_cost": "low",
+        "confidence": "high",
+        "advisory": True,
+    }
+
+
+def make_task_prior(root: Path) -> Path:
+    source = root / "sources" / "S001"
+    source.mkdir(parents=True)
+    parsed = source / "parsed.md"
+    parsed.write_text("Exact source text.\n", encoding="utf-8")
+    source_hash = hashlib.sha256(parsed.read_bytes()).hexdigest()
+    (source / "source.json").write_text(
+        json.dumps(
+            {
+                "source_id": "S001",
+                "status": "retained",
+                "artifact": "parsed.md",
+                "sha256": source_hash,
+                "acquisition_kind": "page",
+            }
+        ),
+        encoding="utf-8",
+    )
+    contract = task_contract()
+    evidence = {
+        "contract_version": "egab.task_prior_evidence.v1",
+        "sources": [
+            {
+                "source_id": "S001",
+                "status": "retained",
+                "artifact": "parsed.md",
+                "sha256": source_hash,
+                "acquisition_kind": "page",
+            }
+        ],
+        "evidence": [
+            {
+                "evidence_id": "E-001",
+                "source_id": "S001",
+                "evidence_kind": "fact",
+                "claim": "Exact claim",
+                "quote": "Exact source text.",
+                "locator": {
+                    "artifact": "parsed.md",
+                    "character_start": 0,
+                    "character_end": 18,
+                },
+                "task_relation": "Direct",
+                "route_implication": "Run baseline",
+                "limitations": [],
+                "confidence": "high",
+                "review_status": "accepted",
+            }
+        ],
+    }
+    prior = compile_soft_prior(
+        contract,
+        evidence,
+        {"routes": [route()], "uncertainties": []},
+    )
+    search = root / "search"
+    search.mkdir()
+    buckets = ["benchmark", "baseline", "method", "implementation", "failure", "recent"]
+    queries = {
+        "contract_version": "egab.task_prior_queries.v1",
+        "queries": [
+            {
+                "query_id": f"Q{index}",
+                "bucket": bucket,
+                "query": f"fixture {bucket}",
+                "success_signal": f"Find {bucket}",
+            }
+            for index, bucket in enumerate(buckets, start=1)
+        ],
+    }
+    (root / "task_contract.json").write_text(json.dumps(contract), encoding="utf-8")
+    (search / "queries.json").write_text(json.dumps(queries), encoding="utf-8")
+    (search / "candidates.json").write_text("[]\n", encoding="utf-8")
+    (search / "retrieval_log.jsonl").write_text("", encoding="utf-8")
+    (root / "evidence.json").write_text(json.dumps(evidence), encoding="utf-8")
+    (root / "prior.json").write_text(json.dumps(prior), encoding="utf-8")
+    (root / "prior.md").write_text(render_prior_markdown(prior, evidence), encoding="utf-8")
+    return root
+
+
+def test_manifest_covers_every_other_package_file_and_not_itself(tmp_path: Path) -> None:
+    task_prior = make_task_prior(tmp_path / "task_prior")
+
+    manifest = freeze_task_prior(task_prior)
+
+    declared = {row["path"] for row in manifest["files"]}
+    actual = {
+        path.relative_to(task_prior).as_posix()
+        for path in task_prior.rglob("*")
+        if path.is_file() and path.name != "manifest.json"
+    }
+    assert declared == actual
+    assert "manifest.json" not in declared
+    assert verify_task_prior(task_prior)["status"] == "ok"
+
+
+def test_verification_rejects_changed_frozen_file(tmp_path: Path) -> None:
+    task_prior = make_task_prior(tmp_path / "task_prior")
+    freeze_task_prior(task_prior)
+    (task_prior / "sources" / "S001" / "parsed.md").write_text("Changed.\n", encoding="utf-8")
+
+    report = verify_task_prior(task_prior)
+
+    assert report["status"] == "failed"
+    assert report["violation_codes"] == ["manifest_hash_mismatch"]
+
+
+def test_freeze_refuses_to_replace_existing_manifest_without_override(tmp_path: Path) -> None:
+    task_prior = make_task_prior(tmp_path / "task_prior")
+    freeze_task_prior(task_prior)
+    with pytest.raises(FileExistsError, match="manifest already exists"):
+        freeze_task_prior(task_prior)

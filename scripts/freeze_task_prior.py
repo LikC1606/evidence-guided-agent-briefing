@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Validate and freeze a task-local evidence package with a content manifest."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from scripts.audit_task_prior_evidence import audit_evidence_candidates
+from scripts.compile_soft_prior import render_prior_markdown
+from scripts.task_prior_contracts import (
+    MANIFEST_CONTRACT,
+    atomic_write_json,
+    evidence_snapshot_sha256,
+    validate_evidence_snapshot,
+    validate_query_plan,
+    validate_soft_prior,
+    validate_task_contract,
+)
+
+
+def _load_json(path: Path, expected_type: type = dict) -> object:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, expected_type):
+        raise ValueError(f"unexpected JSON type in {path}")
+    return payload
+
+
+def _package_files(root: Path) -> list[Path]:
+    return sorted(
+        (
+            path
+            for path in root.rglob("*")
+            if path.is_file()
+            and path.name != "manifest.json"
+            and "arm_artifacts" not in path.relative_to(root).parts
+        ),
+        key=lambda path: path.relative_to(root).as_posix(),
+    )
+
+
+def _validate_retrieval_log(path: Path) -> None:
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        payload = json.loads(line)
+        if not isinstance(payload, dict):
+            raise ValueError(f"retrieval log row {line_number} must be an object")
+
+
+def _validate_package_contract(root: Path) -> tuple[dict[str, object], dict[str, object]]:
+    contract = _load_json(root / "task_contract.json")
+    assert isinstance(contract, dict)
+    contract_errors = validate_task_contract(contract)
+    if contract_errors:
+        raise ValueError("; ".join(contract_errors))
+    queries = _load_json(root / "search" / "queries.json")
+    assert isinstance(queries, dict)
+    query_errors = validate_query_plan(queries)
+    if query_errors:
+        raise ValueError("; ".join(query_errors))
+    _load_json(root / "search" / "candidates.json", list)
+    _validate_retrieval_log(root / "search" / "retrieval_log.jsonl")
+
+    evidence = _load_json(root / "evidence.json")
+    assert isinstance(evidence, dict)
+    evidence_errors = validate_evidence_snapshot(evidence)
+    if evidence_errors:
+        raise ValueError("; ".join(evidence_errors))
+    evidence_rows = evidence["evidence"]
+    assert isinstance(evidence_rows, list)
+    audit_report, reconstructed = audit_evidence_candidates(root, evidence_rows)
+    if audit_report["status"] != "ok":
+        raise ValueError(
+            "evidence audit failed: " + ", ".join(str(code) for code in audit_report["violation_codes"])
+        )
+    if evidence_snapshot_sha256(reconstructed) != evidence_snapshot_sha256(evidence):
+        raise ValueError("evidence snapshot differs from reconstructed local evidence")
+
+    prior = _load_json(root / "prior.json")
+    assert isinstance(prior, dict)
+    accepted = {
+        str(row["evidence_id"])
+        for row in evidence_rows
+        if isinstance(row, dict) and "evidence_id" in row
+    }
+    prior_errors = validate_soft_prior(prior, accepted)
+    if prior_errors:
+        raise ValueError("; ".join(prior_errors))
+    if prior.get("evidence_snapshot_sha256") != evidence_snapshot_sha256(evidence):
+        raise ValueError("prior evidence snapshot hash mismatch")
+    expected_markdown = render_prior_markdown(prior, evidence)
+    if (root / "prior.md").read_text(encoding="utf-8") != expected_markdown:
+        raise ValueError("prior.md does not match deterministic prior.json rendering")
+    return evidence, prior
+
+
+def freeze_task_prior(root: Path, *, overwrite: bool = False) -> dict[str, object]:
+    manifest_path = root / "manifest.json"
+    if manifest_path.exists() and not overwrite:
+        raise FileExistsError(f"manifest already exists: {manifest_path}")
+    evidence, _ = _validate_package_contract(root)
+    files = []
+    for path in _package_files(root):
+        content = path.read_bytes()
+        files.append(
+            {
+                "path": path.relative_to(root).as_posix(),
+                "sha256": hashlib.sha256(content).hexdigest(),
+                "bytes": len(content),
+            }
+        )
+    manifest: dict[str, object] = {
+        "contract_version": MANIFEST_CONTRACT,
+        "evidence_snapshot_sha256": evidence_snapshot_sha256(evidence),
+        "files": files,
+    }
+    atomic_write_json(manifest_path, manifest)
+    return manifest
+
+
+def verify_task_prior(root: Path) -> dict[str, object]:
+    violations: list[dict[str, object]] = []
+    manifest_path = root / "manifest.json"
+    try:
+        manifest = _load_json(manifest_path)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return {
+            "status": "failed",
+            "violation_codes": ["invalid_manifest"],
+            "violations": [{"code": "invalid_manifest", "detail": str(exc)}],
+        }
+    assert isinstance(manifest, dict)
+    rows = manifest.get("files")
+    if manifest.get("contract_version") != MANIFEST_CONTRACT or not isinstance(rows, list):
+        return {
+            "status": "failed",
+            "violation_codes": ["invalid_manifest"],
+            "violations": [{"code": "invalid_manifest"}],
+        }
+    declared = {
+        str(row.get("path")): row for row in rows if isinstance(row, dict) and row.get("path")
+    }
+    actual = {path.relative_to(root).as_posix(): path for path in _package_files(root)}
+    if set(declared) != set(actual):
+        violations.append(
+            {
+                "code": "manifest_file_set_mismatch",
+                "missing": sorted(set(declared) - set(actual)),
+                "unexpected": sorted(set(actual) - set(declared)),
+            }
+        )
+    for relative in sorted(set(declared) & set(actual)):
+        path = actual[relative]
+        content = path.read_bytes()
+        row = declared[relative]
+        if row.get("sha256") != hashlib.sha256(content).hexdigest() or row.get("bytes") != len(
+            content
+        ):
+            violations.append({"code": "manifest_hash_mismatch", "path": relative})
+    codes = list(dict.fromkeys(str(row["code"]) for row in violations))
+    return {
+        "status": "failed" if violations else "ok",
+        "violation_codes": codes,
+        "violations": violations,
+        "evidence_snapshot_sha256": manifest.get("evidence_snapshot_sha256", ""),
+        "file_count": len(actual),
+    }

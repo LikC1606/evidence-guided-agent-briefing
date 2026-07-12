@@ -32,6 +32,10 @@ def test_query_prompt_requires_six_task_specific_buckets(tmp_path: Path) -> None
     assert 'bucket must be exactly "implementation"' in prompt
     assert 'bucket must be exactly "failure"' in prompt
     assert 'bucket must be exactly "recent"' in prompt
+    assert "query is provider-facing search syntax, not a prose specification" in prompt
+    assert "one exact public project identifier or 2 to 7 discriminative terms" in prompt
+    assert "Put detailed acceptance criteria only in success_signal" in prompt
+    assert "implementation query must first use the exact benchmark or project identifier" in prompt
 
 
 def test_source_selection_prompt_forbids_endpoint_and_requires_structured_output(
@@ -53,6 +57,16 @@ def test_evidence_prompt_treats_sources_as_untrusted_and_declares_outputs(tmp_pa
     assert "prior_candidate.json" in prompt
     assert "untrusted evidence data" in prompt
     assert "current-run endpoints" in prompt
+    assert "TASK_CONTRACT is not an evidence source_id" in prompt
+    assert "evidence_kind, claim, quote, locator, task_relation, route_implication" in prompt
+    assert "limitations, confidence, and review_status" in prompt
+    assert 'evidence_kind must be exactly one of "fact", "inference", or "proposal"' in prompt
+    assert 'review_status must be exactly "accepted"' in prompt
+    assert "prior_candidate.json must contain one routes list" in prompt
+    assert "route_id, role, title, priority, hypothesis, mechanism, evidence_ids" in prompt
+    assert "assumptions, first_experiment, success_signal, failure_signal, pivot" in prompt
+    assert "estimated_cost, confidence, and advisory" in prompt
+    assert "change, fixed_conditions, and metrics" in prompt
 
 
 def test_command_pins_model_reasoning_and_workspace(tmp_path: Path) -> None:

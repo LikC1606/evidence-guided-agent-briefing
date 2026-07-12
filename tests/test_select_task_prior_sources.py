@@ -105,6 +105,28 @@ def test_discovery_deduplicates_doi_and_records_provider_failure() -> None:
     assert failed[0]["elapsed_seconds"] >= 0
 
 
+def test_discovery_candidate_cap_preserves_query_coverage() -> None:
+    def crowded_provider(query: dict[str, str]) -> list[dict[str, object]]:
+        return [
+            {
+                "provider_rank": rank,
+                "title": f"{query['query_id']} result {rank}",
+                "url": f"https://example.org/{query['query_id']}/{rank}",
+                "pdf_url": "",
+                "source_type": "scholarly",
+            }
+            for rank in range(1, 6)
+        ]
+
+    candidates, _ = discover_candidates(
+        query_plan(),
+        provider_searchers={"fixture": crowded_provider},
+        max_candidates=6,
+    )
+
+    assert [row["query_id"] for row in candidates] == [f"Q{index}" for index in range(1, 7)]
+
+
 def test_production_provider_mapping_reuses_all_existing_providers() -> None:
     assert list(production_provider_searchers(per_query=3, timeout=5, mailto="")) == [
         "openalex",

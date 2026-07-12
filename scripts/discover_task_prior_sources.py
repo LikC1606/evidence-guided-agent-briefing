@@ -120,17 +120,26 @@ def discover_candidates(
             str(row.get("title", "")).casefold(),
         )
     )
-    unique: list[dict[str, object]] = []
+    deduplicated: list[dict[str, object]] = []
     seen: set[str] = set()
     for row in gathered:
         identity = _candidate_identity(row)
         if identity in seen:
             continue
         seen.add(identity)
-        cleaned = {key: value for key, value in row.items() if not key.startswith("_")}
-        unique.append(cleaned)
-        if len(unique) == max_candidates:
-            break
+        deduplicated.append(row)
+    deduplicated.sort(
+        key=lambda row: (
+            int(row.get("provider_rank", 0) or 0),
+            int(row["_provider_order"]),
+            int(row["_query_order"]),
+            str(row.get("title", "")).casefold(),
+        )
+    )
+    unique = [
+        {key: value for key, value in row.items() if not key.startswith("_")}
+        for row in deduplicated[:max_candidates]
+    ]
     for index, row in enumerate(unique, start=1):
         row["candidate_id"] = f"C{index:03d}"
     return unique, retrieval_log

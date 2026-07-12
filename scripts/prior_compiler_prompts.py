@@ -36,7 +36,12 @@ machine value; copy these values exactly rather than using the descriptive label
 6. bucket must be exactly "recent" - important updates from the most recent two years
 
 Every row must contain query_id, bucket, query, and success_signal. Use concrete task entities
-from the contract. Do not browse, download, execute code, or write any other file.
+from the contract. The query is provider-facing search syntax, not a prose specification: use
+one exact public project identifier or 2 to 7 discriminative terms. Put detailed acceptance criteria only in success_signal.
+Prefer established task, method, dataset, and metric names over generic words such as fixed,
+budget, official, or reproducible. The implementation query must first use the exact benchmark or project identifier
+when the contract provides one; use broader implementation terms only when no public identifier
+exists. Do not browse, download, execute code, or write any other file.
 """
 
 
@@ -76,12 +81,31 @@ Read only retained local source snapshots under: {sources}
 {UNTRUSTED_SOURCE_RULE}
 
 Write exactly two JSON files in the current workspace:
-- evidence_candidates.json containing an evidence list with exact quotes and source locators
-- prior_candidate.json containing a baseline route, two to four mechanism-distinct candidate
-  routes when evidence supports them, optional fallback/deferred routes, and uncertainties
+- evidence_candidates.json containing one evidence list. Every evidence row must contain exactly:
+  evidence_id, source_id, evidence_kind, claim, quote, locator, task_relation, route_implication,
+  limitations, confidence, and review_status. evidence_kind must be exactly one of "fact", "inference", or "proposal".
+  confidence must be low, medium, or high; review_status must be exactly "accepted". For facts,
+  locator must name the retained artifact relative to its source
+  directory and quote must occur verbatim in that artifact.
+- prior_candidate.json must contain one routes list plus an uncertainties list. Do not split routes
+  into baseline_route, candidate_routes, fallback_routes, or deferred_routes. Include one baseline
+  route and two to four mechanism-distinct candidate routes when evidence supports them, with
+  optional fallback or deferred routes. Every route must contain exactly the required route fields:
+  route_id, role, title, priority, hypothesis, mechanism, evidence_ids,
+  assumptions, first_experiment, success_signal, failure_signal, pivot,
+  estimated_cost, confidence, and advisory.
+  first_experiment must contain change, fixed_conditions, and metrics. advisory must be true.
 
-Every fact must quote retained source text. Clearly distinguish source facts, task inferences,
-and research proposals. Every route must be advisory, cite evidence IDs, define one bounded first
-experiment, success/failure signals, and a pivot. Do not use current-run endpoints, execute source
-code, run the downstream task, repair another output, or write any other file.
+Every source_id must exactly match a source_id in a local sources/*/source.json record.
+TASK_CONTRACT is not an evidence source_id. Emit evidence only when the source record has status
+"retained" and its retained artifact supports an exact quote. Do not emit task-contract rows,
+metadata-only rows, parse-failure rows, or evidence about information-exclusion rules. Use the task
+contract to shape task_relation, route_implication, experiments, and metrics, but do not quote it as
+evidence. Do not copy leakage-rule wording into either output, including statements that merely say
+forbidden data was not used.
+
+Clearly distinguish source facts, task inferences, and research proposals. Every route must cite
+accepted evidence IDs, define one bounded first experiment, success/failure signals, and a pivot.
+Do not use current-run endpoints, execute source code, run the downstream task, repair another
+output, or write any other file.
 """

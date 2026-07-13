@@ -94,6 +94,12 @@ def test_command_pins_model_reasoning_and_workspace(tmp_path: Path) -> None:
     ]
     assert command[command.index("--cd") + 1] == str(tmp_path)
     assert 'model_reasoning_effort="xhigh"' in command
+    for feature in ("apps", "plugins", "remote_plugin"):
+        value = f"features.{feature}=false"
+        assert command[command.index(value) - 1 : command.index(value) + 1] == [
+            "-c",
+            value,
+        ]
 
 
 def test_configured_model_reads_config_without_requiring_auth_file(tmp_path: Path) -> None:

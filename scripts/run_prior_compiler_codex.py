@@ -52,6 +52,12 @@ def build_codex_command(
         str(workspace),
         "-c",
         f'model_reasoning_effort="{reasoning}"',
+        "-c",
+        "features.apps=false",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.remote_plugin=false",
         prompt,
     ]
 

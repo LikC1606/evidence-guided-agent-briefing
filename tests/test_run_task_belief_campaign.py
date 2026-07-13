@@ -5,18 +5,21 @@ from pathlib import Path
 
 import pytest
 
+import scripts.run_task_belief_campaign as campaign_module
 from scripts.run_task_belief_agent_round import TaskBeliefAgentRound
 from scripts.run_task_belief_attribution_audit import AttributionAuditPlan
 from scripts.run_task_belief_campaign import (
     TaskBeliefCampaignResources,
     TaskBeliefCell,
     TaskBeliefEvaluationPlan,
+    evaluate_remote_round,
     run_cell,
 )
 from scripts.task_belief_contracts import canonical_sha256
 
 
 EVALUATOR_SHA256 = "e" * 64
+REPORTED_EVALUATOR_SHA256 = "d" * 64
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -108,6 +111,7 @@ def make_resources(tmp_path: Path, events: list[str] | None = None) -> TaskBelie
         python=Path("python.exe"),
         deepscientist_src=tmp_path / "DeepScientist" / "src",
         deepscientist_home_root=tmp_path / "ds-homes",
+        deepscientist_home_template=tmp_path / "ds-template",
         autoresearch_root=tmp_path / "autoresearch",
         remote_experiment_root="/workspace/egab",
         event_sink=events.append if events is not None else None,
@@ -132,6 +136,7 @@ def make_cell(
         metric_key="validation_error",
         baseline_metric=1.0,
         evaluator_sha256=EVALUATOR_SHA256,
+        reported_evaluator_sha256=REPORTED_EVALUATOR_SHA256,
         counted=counted,
     )
 
@@ -384,6 +389,43 @@ def test_evaluator_hash_mismatch_stops_before_update(tmp_path: Path) -> None:
     assert "r1-update" not in events
 
 
+def test_remote_evaluation_rejects_reported_scorer_hash_mismatch(
+    tmp_path: Path, monkeypatch
+) -> None:
+    plan = TaskBeliefEvaluationPlan(
+        task_id="opt-for-pinns-optimizer-selection",
+        cell_id="fixture-cell",
+        phase="canary",
+        round_index=1,
+        workspace=tmp_path / "workspace",
+        output_directory=tmp_path / "results",
+        allowed_edit_surface=("method.py",),
+        metric_key="validation_error",
+        evaluator_sha256=EVALUATOR_SHA256,
+        remote_experiment_root="/workspace/egab",
+        timeout_seconds=120,
+        reported_evaluator_sha256=REPORTED_EVALUATOR_SHA256,
+    )
+    monkeypatch.setattr(
+        campaign_module,
+        "run_remote_round",
+        lambda remote, timeout, reuse_workspace: {
+            "status": "ok",
+            "metrics": {
+                "validation_error": 0.8,
+                "scorer_sha256": "f" * 64,
+            },
+        },
+    )
+
+    report = evaluate_remote_round(plan)
+
+    assert report["status"] == "failed"
+    assert report["failure_stage"] == "evaluator_integrity"
+    assert report["expected_reported_evaluator_sha256"] == REPORTED_EVALUATOR_SHA256
+    assert report["actual_reported_evaluator_sha256"] == "f" * 64
+
+
 def test_partial_cell_resumes_without_rerunning_completed_round(tmp_path: Path) -> None:
     events: list[str] = []
     resources = make_resources(tmp_path, events)
@@ -423,4 +465,5 @@ def test_controller_exception_preserves_traceback_and_canary_status(tmp_path: Pa
     assert report["status"] == "failed"
     assert report["primary_complete"] is False
     assert report["canary_status"] == "failed"
+    assert report["uncounted_canary"] is True
     assert "RuntimeError: controller fixture failure" in report["traceback"]

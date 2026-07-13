@@ -35,7 +35,10 @@ def _expected_path(evidence: dict[str, Any]) -> str:
 def _quote_matches(path: Path, evidence: dict[str, Any]) -> bool:
     if not path.is_file():
         return False
-    text = path.read_text(encoding="utf-8", errors="replace")
+    with path.open(
+        "r", encoding="utf-8", errors="replace", newline=""
+    ) as stream:
+        text = stream.read()
     quote = str(evidence.get("quote", ""))
     locator = evidence.get("locator")
     if isinstance(locator, dict):

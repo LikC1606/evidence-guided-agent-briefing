@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+import scripts.run_task_belief_agent_round as round_module
 from scripts.run_task_belief_agent_round import (
     StageInvocationResult,
     TaskBeliefAgentRound,
     build_stage_command,
+    prepare_deepscientist,
     render_native_hypothesis_prompt,
     render_select_and_execute_prompt,
     run_task_belief_agent_round,
@@ -102,6 +105,7 @@ def make_job(tmp_path: Path, arm: str = "DYNAMIC_EGAB", framework: str = "autore
         python=Path("python.exe"),
         deepscientist_src=tmp_path / "DeepScientist" / "src",
         deepscientist_home=tmp_path / "ds-home",
+        deepscientist_home_template=tmp_path / "ds-template",
         quest_id="fixture-quest",
         autoresearch_root=tmp_path / "autoresearch",
     )
@@ -171,6 +175,154 @@ def test_round_runs_native_generation_before_treatment_with_matched_budget(
     ]
 
 
+def test_round_aggregates_stage_wall_time_and_token_usage(
+    tmp_path: Path, monkeypatch
+) -> None:
+    job = make_job(tmp_path)
+    ticks = iter((10.0, 12.5, 20.0, 24.0))
+    monkeypatch.setattr(round_module.time, "perf_counter", lambda: next(ticks))
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        if stage == "native-hypotheses":
+            write_native(cwd)
+            usage = {"input_tokens": 100, "output_tokens": 20}
+        else:
+            write_execution(cwd, arm=job.arm)
+            usage = {"input_tokens": 150, "output_tokens": 30}
+        return StageInvocationResult(
+            0,
+            json.dumps({"type": "turn.completed", "usage": usage}),
+            "",
+            False,
+        )
+
+    report = run_task_belief_agent_round(job, invoke=invoke)
+
+    assert report["wall_time_seconds"] == 6.5
+    assert report["usage"] == {"input_tokens": 250, "output_tokens": 50}
+    assert report["model_tokens"] == 300
+    assert report["usage_complete"] is True
+    assert [stage["wall_time_seconds"] for stage in report["stages"]] == [2.5, 4.0]
+
+
+def test_prepare_deepscientist_creates_isolated_home_and_quest(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    template_config = job.deepscientist_home_template / "config"
+    template_config.mkdir(parents=True)
+    (template_config / "config.yaml").write_text("home: template\n", encoding="utf-8")
+    (template_config / "runners.yaml").write_text(
+        "codex:\n  enabled: true\n  retry_on_failure: true\n"
+        "  retry_max_attempts: 7\n  mcp_env_passthrough:\n  - DS_JUMP_PASSWORD\n",
+        encoding="utf-8",
+    )
+    calls: list[list[str]] = []
+
+    def fake_run(command, **kwargs):
+        del kwargs
+        calls.append(command)
+        quest_root = job.deepscientist_home / "quests" / job.quest_id
+        quest_root.mkdir(parents=True)
+        (quest_root / "quest.yaml").write_text(
+            "quest_id: fixture-quest\nactive_anchor: baseline\nbaseline_gate: pending\n",
+            encoding="utf-8",
+        )
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    report = prepare_deepscientist(job, {"PYTHONUTF8": "1"}, run=fake_run)
+
+    runners = __import__("yaml").safe_load(
+        (job.deepscientist_home / "config" / "runners.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    quest = __import__("yaml").safe_load(
+        (
+            job.deepscientist_home / "quests" / job.quest_id / "quest.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    state = json.loads(
+        (
+            job.deepscientist_home
+            / "quests"
+            / job.quest_id
+            / ".ds"
+            / "research_state.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert report["status"] == "ok"
+    assert len(calls) == 1 and "new" in calls[0]
+    assert runners["codex"]["retry_on_failure"] is False
+    assert runners["codex"]["retry_max_attempts"] == 1
+    assert runners["codex"]["mcp_env_passthrough"] == []
+    assert runners["codex"]["model"] == "gpt-5.4"
+    assert runners["codex"]["model_reasoning_effort"] == "medium"
+    assert runners["codex"]["profile"] == ""
+    assert report["workspace_mode"] == "copilot"
+    assert quest["baseline_gate"] == "waived"
+    assert quest["startup_contract"]["workspace_mode"] == "copilot"
+    assert state["current_workspace_root"] == str(job.workspace.resolve())
+    assert state["workspace_mode"] == "copilot"
+
+
+def test_deepscientist_usage_is_read_from_incremental_codex_sessions(
+    tmp_path: Path, monkeypatch
+) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    monkeypatch.setattr(
+        round_module,
+        "prepare_deepscientist",
+        lambda prepared_job, environment: {"status": "ok"},
+    )
+    ticks = iter((1.0, 2.0, 3.0, 4.0))
+    monkeypatch.setattr(round_module.time, "perf_counter", lambda: next(ticks))
+    session = job.workspace / ".ds" / "codex-home" / "sessions" / "run.jsonl"
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        if stage == "native-hypotheses":
+            write_native(cwd)
+            usage = {"input_tokens": 70, "output_tokens": 10}
+        else:
+            write_execution(cwd, arm=job.arm)
+            usage = {"input_tokens": 90, "output_tokens": 20}
+        session.parent.mkdir(parents=True, exist_ok=True)
+        with session.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"type": "turn.completed", "usage": usage}) + "\n")
+        return StageInvocationResult(0, "", "", False)
+
+    report = run_task_belief_agent_round(job, invoke=invoke)
+
+    assert report["usage"] == {"input_tokens": 160, "output_tokens": 30}
+    assert report["model_tokens"] == 190
+    assert report["usage_complete"] is True
+
+
+def test_round_prepares_deepscientist_with_stage_environment(
+    tmp_path: Path, monkeypatch
+) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    prepared: dict[str, str] = {}
+
+    def prepare(prepared_job, environment):
+        del prepared_job
+        prepared.update(environment)
+        return {"status": "ok"}
+
+    monkeypatch.setattr(round_module, "prepare_deepscientist", prepare)
+
+    report = run_task_belief_agent_round(
+        job, invoke=successful_invoker([], job.arm)
+    )
+
+    assert report["status"] == "ok"
+    assert prepared["PYTHONUTF8"] == "1"
+    assert prepared["DS_DISABLE_ARTIFACT_INTERACT"] == "1"
+    assert prepared["PYTHONPATH"].split(round_module.os.pathsep)[0] == str(
+        job.deepscientist_src.resolve()
+    )
+
+
 def test_native_prompt_contains_no_treatment_content_or_mount_path(tmp_path: Path) -> None:
     job = make_job(tmp_path)
 
@@ -183,6 +335,26 @@ def test_native_prompt_contains_no_treatment_content_or_mount_path(tmp_path: Pat
     assert str(job.treatment_bundle) not in prompt
     assert "exactly two" in prompt.lower()
     assert "must not edit" in prompt.lower()
+    for field in (
+        "task_id",
+        "round",
+        "hypothesis_id",
+        "origin",
+        "statement",
+        "family",
+        "primary_claim_id",
+        "predicted_direction",
+        "metric_key",
+        "falsification_threshold",
+        "normalization_scale",
+        "reference_kind",
+        "allowed_edit_surface",
+        "isolation_reason",
+    ):
+        assert f'"{field}"' in prompt
+    assert '"metric_key": "validation_error"' in prompt
+    assert '"allowed_edit_surface": [\n    "method.py"\n  ]' in prompt
+    assert "Do not add any other keys" in prompt
 
 
 def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> None:
@@ -194,6 +366,34 @@ def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> N
     assert "hypothesis_registration.json" in prompt
     assert "before editing" in prompt.lower()
     assert "native" in prompt.lower() and "gate" in prompt.lower()
+    assert '"origin": "claim_linked"' in prompt
+    assert '"primary_claim_id": "CLAIM_ID_FROM_PACKET"' in prompt
+    assert '"metric_key": "validation_error"' in prompt
+    assert "Do not add any other keys" in prompt
+
+
+def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -> None:
+    job = make_job(tmp_path)
+    rows = [hypothesis("native-1"), hypothesis("native-2")]
+    for row in rows:
+        row["unexpected"] = "invalid"
+    (job.workspace / "native_hypotheses.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.native_hypotheses.v1",
+                "task_id": job.task_id,
+                "round": job.round_index,
+                "hypotheses": rows,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    errors, normalized = round_module._native_hypothesis_errors(job)
+
+    assert normalized == []
+    assert errors == ["invalid_native_hypothesis", "invalid_native_hypothesis"]
 
 
 def test_stage_commands_use_local_codex_and_native_framework_stages(tmp_path: Path) -> None:

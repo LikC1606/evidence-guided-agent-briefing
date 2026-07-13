@@ -7,12 +7,20 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
 from scripts.check_model_contract import scan_log_for_model_violation
-from scripts.run_task_prior_agent_round import _run_captured, capture_workspace_state
+from scripts.run_task_prior_agent_round import (
+    _run_captured,
+    _session_delta_bytes,
+    _session_file_sizes,
+    capture_workspace_state,
+)
+from scripts.symbolic_runtime_metadata import extract_token_usage
 from scripts.task_belief_contracts import (
     HYPOTHESIS_CONTRACT,
     canonical_sha256,
@@ -80,6 +88,7 @@ class TaskBeliefAgentRound:
     python: Path | None = None
     deepscientist_src: Path | None = None
     deepscientist_home: Path | None = None
+    deepscientist_home_template: Path | None = None
     quest_id: str | None = None
     autoresearch_root: Path | None = None
 
@@ -111,6 +120,45 @@ def _safe_relative_paths(paths: tuple[str, ...]) -> list[str]:
 
 def _packet_name(job: TaskBeliefAgentRound) -> str:
     return "control_packet.json" if job.arm == "NATIVE" else "belief_packet.json"
+
+
+def _primary_metric_key(job: TaskBeliefAgentRound) -> str:
+    contract = _load_json(job.workspace / "task_contract.json")
+    direct = contract.get("metric_key")
+    if isinstance(direct, str) and direct.strip():
+        return direct.strip()
+    primary = contract.get("primary_metrics")
+    if (
+        isinstance(primary, list)
+        and primary
+        and isinstance(primary[0], str)
+        and primary[0].strip()
+    ):
+        return primary[0].strip()
+    raise ValueError("task contract must declare a primary metric")
+
+
+def _hypothesis_contract_example(
+    job: TaskBeliefAgentRound, *, claim_linked: bool
+) -> str:
+    payload = {
+        "contract_version": HYPOTHESIS_CONTRACT,
+        "task_id": job.task_id,
+        "round": job.round_index,
+        "hypothesis_id": "REPLACE_WITH_UNIQUE_ID",
+        "origin": "claim_linked" if claim_linked else "native_unlinked",
+        "statement": "REPLACE_WITH_TESTABLE_MECHANISM_STATEMENT",
+        "family": "REPLACE_WITH_MECHANISM_FAMILY",
+        "primary_claim_id": "CLAIM_ID_FROM_PACKET" if claim_linked else None,
+        "predicted_direction": "REPLACE_WITH_increase_OR_decrease",
+        "metric_key": _primary_metric_key(job),
+        "falsification_threshold": 0.01,
+        "normalization_scale": 0.1,
+        "reference_kind": "incumbent",
+        "allowed_edit_surface": _safe_relative_paths(job.allowed_edit_surface),
+        "isolation_reason": "REPLACE_WITH_SINGLE_MECHANISM_JUSTIFICATION",
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=True)
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -164,12 +212,18 @@ def _validate_job(job: TaskBeliefAgentRound) -> dict[str, Any]:
 
 def render_native_hypothesis_prompt(job: TaskBeliefAgentRound) -> str:
     _safe_relative_paths(job.allowed_edit_surface)
+    contract_example = _hypothesis_contract_example(job, claim_linked=False)
     return "\n".join(
         [
             f"Generate hypotheses for task `{job.task_id}`, round {job.round_index}.",
             "Read only `program.md`, `task_contract.json`, the current method, and same-run public history.",
             "Generate exactly two independent native hypotheses using the framework's normal idea process.",
             "Write `native_hypotheses.json` with contract `egab.native_hypotheses.v1`; each hypothesis must use contract `egab.hypothesis_registration.v1`, origin `native_unlinked`, and a null primary_claim_id.",
+            "Each hypothesis object must contain exactly the keys in this JSON example. Replace every uppercase placeholder, choose one literal predicted_direction (`increase` or `decrease`), and keep both numeric fields finite and positive. Do not add any other keys:",
+            "```json",
+            contract_example,
+            "```",
+            "The outer file must contain exactly `contract_version`, `task_id`, `round`, and `hypotheses`.",
             "You must not edit the method or any task file during this stage.",
             "Do not inspect external priors, treatment artifacts, evaluator code, hidden data, sibling runs, historical arms, or the network.",
             "Stop after the two hypotheses are written.",
@@ -182,6 +236,10 @@ def render_select_and_execute_prompt(job: TaskBeliefAgentRound) -> str:
         f"`{path}`" for path in _safe_relative_paths(job.allowed_edit_surface)
     )
     packet = f"{TREATMENT_MOUNT}/{_packet_name(job)}"
+    claim_linked = job.arm != "NATIVE"
+    contract_example = _hypothesis_contract_example(
+        job, claim_linked=claim_linked
+    )
     return "\n".join(
         [
             f"Continue task `{job.task_id}`, round {job.round_index}.",
@@ -189,6 +247,15 @@ def render_select_and_execute_prompt(job: TaskBeliefAgentRound) -> str:
             f"Then read `{packet}` and only its bounded local source locators when needed.",
             "The packet is advisory evidence. It must not rank, delete, or force a native hypothesis.",
             "Create exactly one additional candidate and write it to `treatment_candidate.json` using contract `egab.hypothesis_registration.v1`.",
+            "The additional candidate must contain exactly the keys in this JSON example. Replace every uppercase placeholder, choose one literal predicted_direction (`increase` or `decrease`), and keep both numeric fields finite and positive. Do not add any other keys:",
+            "```json",
+            contract_example,
+            "```",
+            (
+                "Replace `CLAIM_ID_FROM_PACKET` with exactly one claim_id present in the mounted packet."
+                if claim_linked
+                else "Keep origin `native_unlinked` and primary_claim_id null for this control packet."
+            ),
             "Use the framework's native idea gate to select exactly one of all three candidates.",
             "Write the selected candidate verbatim to `hypothesis_registration.json` before editing any method file.",
             f"After registration, edit only {edit_surface} and run only bounded public validation.",
@@ -205,6 +272,175 @@ def _sanitized_environment(job: TaskBeliefAgentRound) -> dict[str, str]:
     environment.pop("DS_TARGET_PASSWORD", None)
     environment["CODEX_HOME"] = str(job.execution_codex_home.expanduser().resolve())
     return environment
+
+
+def prepare_deepscientist(
+    job: TaskBeliefAgentRound,
+    environment: dict[str, str],
+    *,
+    run: Callable[..., Any] = subprocess.run,
+) -> dict[str, Any]:
+    if job.framework != "deepscientist":
+        raise ValueError("DeepScientist setup requires that framework")
+    required = {
+        "python": job.python,
+        "deepscientist_home": job.deepscientist_home,
+        "deepscientist_home_template": job.deepscientist_home_template,
+        "quest_id": job.quest_id,
+    }
+    missing = [name for name, value in required.items() if value is None]
+    if missing:
+        raise ValueError("DeepScientist setup is incomplete: " + ", ".join(missing))
+    assert job.python is not None
+    assert job.deepscientist_home is not None
+    assert job.deepscientist_home_template is not None
+    assert job.quest_id is not None
+    import yaml
+
+    profile_name = "egab-task-belief"
+    execution_home = job.execution_codex_home.expanduser().resolve()
+    execution_home.mkdir(parents=True, exist_ok=True)
+    profile_path = execution_home / f"{profile_name}.config.toml"
+    profile_bytes = (
+        f'model = "{job.model}"\n'
+        f'model_reasoning_effort = "{job.reasoning_effort}"\n\n'
+        "[features]\n"
+        "shell_tool = false\n"
+    ).encode("ascii")
+    if profile_path.is_file() and profile_path.read_bytes() != profile_bytes:
+        raise ValueError("DeepScientist Codex profile contract mismatch")
+    if not profile_path.exists():
+        profile_path.write_bytes(profile_bytes)
+
+    home = job.deepscientist_home.expanduser().resolve()
+    source_config = job.deepscientist_home_template.expanduser().resolve() / "config"
+    if not (source_config / "runners.yaml").is_file():
+        raise FileNotFoundError("DeepScientist template runner config is missing")
+    target_config = home / "config"
+    if not target_config.exists():
+        shutil.copytree(source_config, target_config)
+    config_path = target_config / "config.yaml"
+    if config_path.is_file():
+        config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        if isinstance(config, dict):
+            config["home"] = str(home)
+            config_path.write_text(
+                yaml.safe_dump(config, sort_keys=False, allow_unicode=True),
+                encoding="utf-8",
+            )
+    runners_path = target_config / "runners.yaml"
+    runners = yaml.safe_load(runners_path.read_text(encoding="utf-8"))
+    if not isinstance(runners, dict):
+        raise ValueError("DeepScientist runners config must be an object")
+    codex = runners.get("codex")
+    if not isinstance(codex, dict):
+        codex = {}
+        runners["codex"] = codex
+    codex.update(
+        {
+            "enabled": True,
+            "binary": str(job.codex_binary),
+            "config_dir": str(execution_home),
+            "model": job.model,
+            "model_reasoning_effort": job.reasoning_effort,
+            "approval_policy": "never",
+            "sandbox_mode": "workspace-write",
+            "mcp_tool_timeout_sec": 60,
+            "profile": "",
+            "retry_on_failure": False,
+            "retry_max_attempts": 1,
+            "mcp_env_passthrough": [],
+        }
+    )
+    runners_path.write_text(
+        yaml.safe_dump(runners, sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+    )
+
+    quest_root = home / "quests" / job.quest_id
+    quest_path = quest_root / "quest.yaml"
+    created = False
+    if not quest_path.is_file():
+        completed = run(
+            [
+                str(job.python),
+                "-m",
+                "deepscientist.cli",
+                "--home",
+                str(home),
+                "new",
+                "Execute isolated dynamic task-belief research rounds.",
+                "--quest-id",
+                job.quest_id,
+            ],
+            cwd=job.workspace,
+            env=environment,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            check=False,
+        )
+        if completed.returncode != 0:
+            raise RuntimeError(
+                f"failed to initialize DeepScientist quest: {completed.stderr}"
+            )
+        created = True
+    quest = yaml.safe_load(quest_path.read_text(encoding="utf-8"))
+    if not isinstance(quest, dict):
+        raise ValueError("DeepScientist quest config must be an object")
+    startup = quest.get("startup_contract")
+    startup = dict(startup) if isinstance(startup, dict) else {}
+    startup.update(
+        {
+            "workspace_mode": "copilot",
+            "decision_policy": "autonomous",
+            "launch_mode": "custom",
+            "custom_profile": "continue_existing_state",
+            "need_research_paper": False,
+            "external_baseline_ref": f"task-belief-controller:{job.task_id}",
+            "baseline_waiver_reason": (
+                "The controller owns the frozen baseline and evaluator for this cell."
+            ),
+        }
+    )
+    quest.update(
+        {
+            "active_anchor": "idea",
+            "baseline_gate": "waived",
+            "confirmed_baseline_ref": None,
+            "startup_contract": startup,
+        }
+    )
+    quest_path.write_text(
+        yaml.safe_dump(quest, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
+    state_path = quest_root / ".ds" / "research_state.json"
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        state = {}
+    if not isinstance(state, dict):
+        state = {}
+    state.update(
+        {
+            "current_workspace_root": str(job.workspace.expanduser().resolve()),
+            "workspace_mode": "copilot",
+        }
+    )
+    state_path.write_text(
+        json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return {
+        "status": "ok",
+        "created": created,
+        "home": str(home),
+        "quest_id": job.quest_id,
+        "profile": "",
+        "workspace_mode": "copilot",
+    }
 
 
 def build_stage_command(
@@ -243,6 +479,7 @@ def build_stage_command(
         "python": job.python,
         "deepscientist_src": job.deepscientist_src,
         "deepscientist_home": job.deepscientist_home,
+        "deepscientist_home_template": job.deepscientist_home_template,
         "quest_id": job.quest_id,
     }
     missing = [name for name, value in required.items() if value is None]
@@ -375,7 +612,9 @@ def _native_hypothesis_errors(job: TaskBeliefAgentRound) -> tuple[list[str], lis
             errors.append("native_hypothesis_edit_surface_mismatch")
             continue
         normalized.append(row)
-    if len({str(row.get("hypothesis_id")) for row in normalized}) != 2:
+    if len(normalized) == 2 and len(
+        {str(row.get("hypothesis_id")) for row in normalized}
+    ) != 2:
         errors.append("native_hypothesis_ids_not_unique")
     return errors, normalized
 
@@ -478,11 +717,21 @@ def run_task_belief_agent_round(
         "reasoning_effort": job.reasoning_effort,
         "candidate_count": 0,
         "model_invocations": 0,
+        "wall_time_seconds": 0.0,
+        "usage": {"input_tokens": 0, "output_tokens": 0},
+        "model_tokens": 0,
+        "usage_complete": False,
         "automatic_retry": False,
         "stages": [],
         "errors": [],
     }
+    if job.framework == "deepscientist":
+        _, setup_environment = build_stage_command(job, "native-hypotheses")
+        report["deepscientist_setup"] = prepare_deepscientist(
+            job, setup_environment
+        )
     native: list[dict[str, Any]] = []
+    usage_records = 0
     for stage in STAGES:
         if stage == "select-and-execute":
             shutil.copytree(job.treatment_bundle.expanduser().resolve(), workspace / TREATMENT_MOUNT)
@@ -493,6 +742,10 @@ def run_task_belief_agent_round(
             if stage == "native-hypotheses"
             else job.execution_timeout_seconds
         )
+        session_baseline = (
+            _session_file_sizes(workspace) if job.framework == "deepscientist" else {}
+        )
+        started = time.perf_counter()
         result = invoke(
             command,
             cwd=workspace,
@@ -500,13 +753,33 @@ def run_task_belief_agent_round(
             timeout=timeout,
             stage=stage,
         )
+        wall_time = time.perf_counter() - started
+        session_delta = (
+            _session_delta_bytes(workspace, session_baseline).decode(
+                "utf-8", errors="replace"
+            )
+            if job.framework == "deepscientist"
+            else ""
+        )
+        usage = extract_token_usage(
+            result.stdout + "\n" + result.stderr + "\n" + session_delta
+        )
         report["model_invocations"] += 1
+        report["wall_time_seconds"] += wall_time
+        if usage:
+            usage_records += 1
+            report["usage"]["input_tokens"] += usage["input_tokens"]
+            report["usage"]["output_tokens"] += usage["output_tokens"]
+            report["model_tokens"] += usage["input_tokens"] + usage["output_tokens"]
+        report["usage_complete"] = usage_records == report["model_invocations"]
         _write_stage_logs(workspace, stage, result)
         stage_record = {
             "stage": stage,
             "return_code": result.return_code,
             "timed_out": result.timed_out,
             "timeout_seconds": timeout,
+            "wall_time_seconds": wall_time,
+            "usage": usage,
             "stdout": result.stdout,
             "stderr": result.stderr,
         }

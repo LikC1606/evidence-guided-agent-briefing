@@ -67,6 +67,7 @@ class TaskBeliefCell:
     baseline_metric: float
     evaluator_sha256: str
     counted: bool = True
+    reported_evaluator_sha256: str | None = None
     model: str = "gpt-5.4"
     reasoning_effort: str = "medium"
 
@@ -82,6 +83,7 @@ class TaskBeliefCampaignResources:
     python: Path
     deepscientist_src: Path
     deepscientist_home_root: Path
+    deepscientist_home_template: Path
     autoresearch_root: Path
     remote_experiment_root: str
     agent_timeout_seconds: int = 900
@@ -103,6 +105,7 @@ class TaskBeliefEvaluationPlan:
     evaluator_sha256: str
     remote_experiment_root: str
     timeout_seconds: int
+    reported_evaluator_sha256: str | None = None
 
 
 AgentRunner = Callable[[TaskBeliefAgentRound], dict[str, Any]]
@@ -134,6 +137,11 @@ def _validate_cell(cell: TaskBeliefCell, resources: TaskBeliefCampaignResources)
         raise ValueError("baseline metric must be finite")
     if len(cell.evaluator_sha256) != 64:
         raise ValueError("evaluator_sha256 is invalid")
+    if (
+        cell.reported_evaluator_sha256 is not None
+        and len(cell.reported_evaluator_sha256) != 64
+    ):
+        raise ValueError("reported_evaluator_sha256 is invalid")
     if not resources.workspace_seed.is_dir() or not resources.arm_bundle.is_dir():
         raise FileNotFoundError("workspace seed and arm bundle are required")
 
@@ -191,6 +199,7 @@ def _status_payload(
         "last_metric": last_metric,
         "automatic_retry": False,
         "counted": cell.counted,
+        "uncounted_canary": not cell.counted,
         "primary_complete": status == "complete" and cell.counted,
         "canary_status": canary_status,
     }
@@ -369,6 +378,7 @@ def _agent_job(
         python=resources.python,
         deepscientist_src=resources.deepscientist_src,
         deepscientist_home=resources.deepscientist_home_root / short,
+        deepscientist_home_template=resources.deepscientist_home_template,
         quest_id=f"egab-belief-{short}",
         autoresearch_root=resources.autoresearch_root,
     )
@@ -417,6 +427,7 @@ def _evaluation_plan(
         evaluator_sha256=cell.evaluator_sha256,
         remote_experiment_root=resources.remote_experiment_root,
         timeout_seconds=resources.remote_timeout_seconds,
+        reported_evaluator_sha256=cell.reported_evaluator_sha256,
     )
 
 
@@ -439,6 +450,24 @@ def evaluate_remote_round(plan: TaskBeliefEvaluationPlan) -> dict[str, Any]:
     )
     if report.get("status") == "ok":
         metrics = report.get("metrics", {})
+        actual_reported_hash = (
+            metrics.get("scorer_sha256") if isinstance(metrics, dict) else None
+        )
+        if (
+            plan.reported_evaluator_sha256 is not None
+            and actual_reported_hash != plan.reported_evaluator_sha256
+        ):
+            report.update(
+                {
+                    "status": "failed",
+                    "failure_stage": "evaluator_integrity",
+                    "expected_reported_evaluator_sha256": (
+                        plan.reported_evaluator_sha256
+                    ),
+                    "actual_reported_evaluator_sha256": actual_reported_hash,
+                }
+            )
+            return report
         report["metric_key"] = plan.metric_key
         report["metric_value"] = metrics.get(plan.metric_key)
         report["evaluator_sha256"] = plan.evaluator_sha256

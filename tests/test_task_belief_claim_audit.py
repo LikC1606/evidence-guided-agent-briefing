@@ -26,6 +26,33 @@ def test_claim_audit_accepts_grounded_atomic_claim(tmp_path: Path) -> None:
     assert report["violations"] == []
 
 
+def test_claim_audit_preserves_crlf_character_offsets(tmp_path: Path) -> None:
+    snapshot = evidence()
+    quote = snapshot["evidence"][0]["quote"]
+    prefix = "first line\r\n0123456789"
+    snapshot["evidence"][0]["locator"] = {
+        "artifact": "parsed.md",
+        "character_start": len(prefix),
+        "character_end": len(prefix) + len(quote),
+    }
+    claims = compile_task_beliefs(
+        task_contract(), snapshot, candidate(), fixture_mode=True
+    )
+    root = tmp_path / "package"
+    source = root / "sources" / "S001"
+    source.mkdir(parents=True)
+    (source / "parsed.md").write_bytes(
+        (prefix + quote + "\r\n").encode("utf-8")
+    )
+
+    report = audit_task_belief_claims(
+        claims, snapshot, root, fixture_mode=True
+    )
+
+    assert report["status"] == "ok"
+    assert report["violations"] == []
+
+
 def test_claim_audit_rejects_locator_text_mismatch(tmp_path: Path) -> None:
     claims = compile_task_beliefs(task_contract(), evidence(), candidate(), fixture_mode=True)
     root = package_root(tmp_path)

@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 import json
+import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 import scripts.run_task_belief_campaign as campaign_module
-from scripts.run_task_belief_agent_round import TaskBeliefAgentRound
+from scripts.run_task_belief_agent_round import (
+    StageInvocationResult,
+    TaskBeliefAgentRound,
+    run_task_belief_agent_round,
+)
 from scripts.run_task_belief_attribution_audit import AttributionAuditPlan
 from scripts.run_task_belief_campaign import (
     TaskBeliefCampaignResources,
@@ -372,6 +378,61 @@ def test_first_failed_stage_is_terminal_and_never_retried(
     assert report["failure_stage"] == failure_stage
     assert resumed == report
     assert events == calls_before_resume
+
+
+def test_failed_controller_validation_stops_before_audit_and_remote_evaluation(
+    tmp_path: Path,
+) -> None:
+    resources = replace(make_resources(tmp_path), python=Path(sys.executable))
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        if stage == "native-hypotheses":
+            first = registration(1, linked=False)
+            second = registration(1, linked=False)
+            first["hypothesis_id"] = "native-001"
+            second["hypothesis_id"] = "native-002"
+            write_json(
+                cwd / "native_hypotheses.json",
+                {
+                    "contract_version": "egab.native_hypotheses.v1",
+                    "task_id": "fixture-task",
+                    "round": 1,
+                    "hypotheses": [first, second],
+                },
+            )
+        else:
+            selected = registration(1)
+            write_json(cwd / "treatment_candidate.json", selected)
+            write_json(cwd / "hypothesis_registration.json", selected)
+            (cwd / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
+            (cwd / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+        return StageInvocationResult(0, "", "", False)
+
+    def agent(job: TaskBeliefAgentRound) -> dict[str, object]:
+        return run_task_belief_agent_round(
+            job,
+            invoke=invoke,
+            validate=lambda *args, **kwargs: StageInvocationResult(
+                1, "", "SyntaxError: invalid syntax", False
+            ),
+        )
+
+    def must_not_run(*args, **kwargs):
+        pytest.fail("audit and remote evaluation must not follow failed validation")
+
+    report = run_cell(
+        make_cell(rounds=1),
+        resources,
+        agent=agent,
+        audit=must_not_run,
+        evaluate=must_not_run,
+    )
+
+    assert report["status"] == "failed"
+    assert report["failure_stage"] == "agent"
+    assert report["stage_report"]["errors"] == ["public_validation_failed"]
+    assert report["stage_report"]["public_validation"]["status"] == "failed"
 
 
 def test_evaluator_hash_mismatch_stops_before_update(tmp_path: Path) -> None:

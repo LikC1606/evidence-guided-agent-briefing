@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import sys
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -102,7 +104,7 @@ def make_job(tmp_path: Path, arm: str = "DYNAMIC_EGAB", framework: str = "autore
         allowed_edit_surface=("method.py",),
         codex_binary=Path("codex.exe"),
         execution_codex_home=tmp_path / "codex-home",
-        python=Path("python.exe"),
+        python=Path(sys.executable),
         deepscientist_src=tmp_path / "DeepScientist" / "src",
         deepscientist_home=tmp_path / "ds-home",
         deepscientist_home_template=tmp_path / "ds-template",
@@ -173,13 +175,102 @@ def test_round_runs_native_generation_before_treatment_with_matched_budget(
         "native-hypotheses-stdout",
         "select-and-execute-stdout",
     ]
+    assert report["public_validation"]["status"] == "ok"
+
+
+def test_controller_validation_uses_explicit_python_and_records_result(
+    tmp_path: Path, monkeypatch
+) -> None:
+    job = replace(
+        make_job(tmp_path),
+        python=tmp_path / "configured-python.exe",
+    )
+    calls: list[dict[str, object]] = []
+    ticks = iter((1.0, 1.0, 2.0, 2.0, 10.0, 10.25))
+    monkeypatch.setattr(round_module.time, "perf_counter", lambda: next(ticks))
+
+    def validate(command, *, cwd, env, timeout, stage):
+        calls.append(
+            {
+                "command": command,
+                "cwd": cwd,
+                "env": env,
+                "timeout": timeout,
+                "stage": stage,
+            }
+        )
+        return StageInvocationResult(0, "compile stdout", "compile stderr", False)
+
+    report = run_task_belief_agent_round(
+        job,
+        invoke=successful_invoker([], job.arm),
+        validate=validate,
+    )
+
+    assert report["status"] == "ok"
+    assert calls[0]["command"] == [
+        str(job.python),
+        "-m",
+        "py_compile",
+        "method.py",
+    ]
+    assert calls[0]["cwd"] == job.workspace.resolve()
+    assert calls[0]["stage"] == "public-validation"
+    assert report["public_validation"] == {
+        "stage": "public-validation",
+        "status": "ok",
+        "delegated_to": "controller",
+        "command": [str(job.python), "-m", "py_compile", "method.py"],
+        "validated_paths": ["method.py"],
+        "return_code": 0,
+        "stdout": "compile stdout",
+        "stderr": "compile stderr",
+        "timed_out": False,
+        "timeout_seconds": 120,
+        "wall_time_seconds": 0.25,
+    }
+    saved = json.loads(
+        (job.workspace / "task_belief_agent_round_status.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert saved["public_validation"] == report["public_validation"]
+    ledger = (job.workspace / "round_ledger.md").read_text(encoding="utf-8")
+    assert "Controller-owned public validation" in ledger
+    assert "compile stdout" in ledger
+
+
+def test_failed_controller_validation_fails_round_and_is_durable(tmp_path: Path) -> None:
+    job = make_job(tmp_path)
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(1, "", "SyntaxError: invalid syntax", False)
+
+    report = run_task_belief_agent_round(
+        job,
+        invoke=successful_invoker([], job.arm),
+        validate=validate,
+    )
+
+    assert report["status"] == "failed"
+    assert report["errors"] == ["public_validation_failed"]
+    assert report["public_validation"]["return_code"] == 1
+    assert report["public_validation"]["stderr"] == "SyntaxError: invalid syntax"
+    saved = json.loads(
+        (job.workspace / "task_belief_agent_round_status.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert saved["status"] == "failed"
+    assert saved["public_validation"]["status"] == "failed"
 
 
 def test_round_aggregates_stage_wall_time_and_token_usage(
     tmp_path: Path, monkeypatch
 ) -> None:
     job = make_job(tmp_path)
-    ticks = iter((10.0, 12.5, 20.0, 24.0))
+    ticks = iter((10.0, 12.5, 20.0, 24.0, 30.0, 30.5))
     monkeypatch.setattr(round_module.time, "perf_counter", lambda: next(ticks))
 
     def invoke(command, *, cwd, env, timeout, stage):
@@ -274,7 +365,7 @@ def test_deepscientist_usage_is_read_from_incremental_codex_sessions(
         "prepare_deepscientist",
         lambda prepared_job, environment: {"status": "ok"},
     )
-    ticks = iter((1.0, 2.0, 3.0, 4.0))
+    ticks = iter((1.0, 2.0, 3.0, 4.0, 5.0, 5.5))
     monkeypatch.setattr(round_module.time, "perf_counter", lambda: next(ticks))
     session = job.workspace / ".ds" / "codex-home" / "sessions" / "run.jsonl"
 
@@ -382,7 +473,9 @@ def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> N
     assert "CLAIM_TEXT residual normalization helps" in prompt
     assert "Evidence text." in prompt
     assert "The idea gate is the direct comparison" in prompt
-    assert "python -m py_compile method.py" in prompt
+    assert "validation is delegated to the controller" in prompt.lower()
+    assert "do not run" in prompt.lower()
+    assert "py_compile" in prompt
 
 
 def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -> None:
@@ -423,7 +516,7 @@ def test_stage_commands_use_local_codex_and_native_framework_stages(tmp_path: Pa
     idea, _ = build_stage_command(deep, "native-hypotheses")
     write_native(deep.workspace)
     experiment, _ = build_stage_command(deep, "select-and-execute")
-    assert idea[:4] == ["python.exe", "-m", "deepscientist.cli", "--home"]
+    assert idea[:4] == [str(deep.python), "-m", "deepscientist.cli", "--home"]
     assert idea[idea.index("run") + 1] == "idea"
     assert experiment[experiment.index("run") + 1] == "experiment"
     assert idea[idea.index("--codex") + 1] == "codex.exe"

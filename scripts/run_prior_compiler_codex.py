@@ -97,8 +97,25 @@ def _validate_declared_outputs(stage: str, workspace: Path) -> list[Path]:
     missing = [path.name for path in outputs if not path.is_file()]
     if missing:
         raise ValueError(f"missing compiler outputs: {', '.join(missing)}")
-    for path in outputs:
-        json.loads(path.read_text(encoding="utf-8"))
+    payloads = {
+        path.name: json.loads(path.read_text(encoding="utf-8")) for path in outputs
+    }
+    if stage == "evidence-belief":
+        expected_roots = {
+            "evidence_candidates.json": "evidence",
+            "claim_candidates.json": "claims",
+            "claims_assessments.json": "assessments",
+        }
+        for name, root_key in expected_roots.items():
+            payload = payloads[name]
+            if (
+                not isinstance(payload, dict)
+                or set(payload) != {root_key}
+                or not isinstance(payload[root_key], list)
+            ):
+                raise ValueError(
+                    f"{name} must use a root object containing only {root_key}"
+                )
     if stage == "query-generation":
         query_plan = json.loads(outputs[0].read_text(encoding="utf-8"))
         errors = validate_query_plan(query_plan)

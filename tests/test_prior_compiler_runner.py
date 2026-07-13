@@ -225,3 +225,36 @@ def test_task_belief_replay_stage_declares_exact_outputs(tmp_path: Path) -> None
     )
 
     assert set(status["output_sha256"]) == set(payloads)
+
+
+@pytest.mark.parametrize(
+    "invalid_name",
+    [
+        "evidence_candidates.json",
+        "claim_candidates.json",
+        "claims_assessments.json",
+    ],
+)
+def test_task_belief_stage_rejects_root_array_outputs(
+    tmp_path: Path, invalid_name: str
+) -> None:
+    replay = tmp_path / "replay"
+    replay.mkdir()
+    payloads: dict[str, object] = {
+        "evidence_candidates.json": {"evidence": []},
+        "claim_candidates.json": {"claims": []},
+        "claims_assessments.json": {"assessments": []},
+    }
+    payloads[invalid_name] = []
+    for name, payload in payloads.items():
+        (replay / name).write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="root object"):
+        run_prior_compiler_stage(
+            stage="evidence-belief",
+            workspace=tmp_path / "workspace",
+            model="gpt-5.6",
+            reasoning="xhigh",
+            prompt="fixture",
+            replay_dir=replay,
+        )

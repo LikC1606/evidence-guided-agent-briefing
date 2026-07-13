@@ -288,3 +288,21 @@ def test_packet_rejects_invalid_claim_content_and_locator() -> None:
     assert "belief packet claim C001 scope_conditions must be a non-empty string list" in errors
     assert "belief packet claim C001 metric_direction must be increase or decrease" in errors
     assert "belief packet claim C001 source locator has invalid fields" in errors
+
+
+def test_not_updated_record_allows_no_primary_claim_or_probability() -> None:
+    update = {
+        "contract_version": UPDATE_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "round": 1,
+        "primary_claim_id": None,
+        "status": "not_updated",
+        "previous_probability": None,
+        "outcome_score": 0.5,
+        "next_probability": None,
+        "previous_state_sha256": HEX,
+        "hypothesis_sha256": "b" * 64,
+        "observation_sha256": "c" * 64,
+        "next_state_sha256": "d" * 64,
+    }
+    assert validate_belief_update(update) == []

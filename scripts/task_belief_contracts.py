@@ -466,12 +466,20 @@ def validate_belief_update(payload: object) -> list[str]:
     extra = _unexpected(payload, UPDATE_FIELDS)
     if extra:
         errors.append(f"belief update has unexpected fields: {extra}")
-    if not _nonempty(payload.get("task_id")) or not _nonempty(payload.get("primary_claim_id")):
-        errors.append("belief update task_id and primary_claim_id must be non-empty")
+    if not _nonempty(payload.get("task_id")):
+        errors.append("belief update task_id must be non-empty")
     if payload.get("status") not in {"updated", "neutral", "not_updated"}:
         errors.append("belief update status is invalid")
+    primary_claim_id = payload.get("primary_claim_id")
+    if payload.get("status") in {"updated", "neutral"} and not _nonempty(primary_claim_id):
+        errors.append("updated belief record requires primary_claim_id")
+    if primary_claim_id is not None and not _nonempty(primary_claim_id):
+        errors.append("belief update primary_claim_id must be null or non-empty")
     for field in ("previous_probability", "next_probability"):
-        if not _probability(payload.get(field)):
+        value = payload.get(field)
+        if value is None and payload.get("status") == "not_updated" and primary_claim_id is None:
+            continue
+        if not _probability(value):
             errors.append(f"belief update {field} must be finite and in [0, 1]")
     if not _is_number(payload.get("outcome_score")) or not -1 <= float(payload.get("outcome_score", 2)) <= 1:
         errors.append("belief update outcome_score must be finite and in [-1, 1]")

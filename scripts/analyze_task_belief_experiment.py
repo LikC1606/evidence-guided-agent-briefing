@@ -104,7 +104,8 @@ def _validate_rows(rows: list[dict[str, Any]]) -> None:
         task_id, framework, seed, arm, round_index = key
         if arm not in ARMS or round_index < 1:
             raise ValueError("invalid arm or round")
-        if row.get("state_round") != round_index - 1:
+        expected_state_round = 0 if arm == "STATIC_EGAB" else round_index - 1
+        if row.get("state_round") != expected_state_round:
             raise ValueError(f"stale state for row: {key}")
         if row.get("metric_revealed_during_audit") is not False:
             raise ValueError(f"result-informed attribution in row: {key}")

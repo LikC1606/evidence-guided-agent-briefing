@@ -155,6 +155,17 @@ def test_cross_arm_posterior_reuse_is_rejected_after_round_one() -> None:
         analyze_task_belief_rows([dynamic, shuffled])
 
 
+def test_static_arm_reuses_round_zero_prior_without_stale_state_error() -> None:
+    first = row(arm="STATIC_EGAB", round_index=1)
+    second = row(arm="STATIC_EGAB", round_index=2)
+    second["state_round"] = 0
+
+    report = analyze_task_belief_rows([first, second])
+
+    assert report["downstream"]["trajectory_count"] == 1
+    assert report["downstream"]["itt_round_count"] == 2
+
+
 def test_shuffled_arm_requires_different_frozen_source_task() -> None:
     shuffled = row(arm="SHUFFLED_DYNAMIC")
     shuffled["source_task_id"] = "fixture-task"

@@ -216,6 +216,8 @@ def render_native_hypothesis_prompt(job: TaskBeliefAgentRound) -> str:
     return "\n".join(
         [
             f"Generate hypotheses for task `{job.task_id}`, round {job.round_index}.",
+            "Do not emit intermediate progress or commentary messages. Execute this bounded stage immediately and return only a final summary after the required file is written.",
+            "Do not call artifact, memory, web/search, connector, or interaction tools. Use only local file tools needed for the explicitly permitted files.",
             "Read only `program.md`, `task_contract.json`, the current method, and same-run public history.",
             "Generate exactly two independent native hypotheses using the framework's normal idea process.",
             "Write `native_hypotheses.json` with contract `egab.native_hypotheses.v1`; each hypothesis must use contract `egab.hypothesis_registration.v1`, origin `native_unlinked`, and a null primary_claim_id.",
@@ -243,6 +245,8 @@ def render_select_and_execute_prompt(job: TaskBeliefAgentRound) -> str:
     return "\n".join(
         [
             f"Continue task `{job.task_id}`, round {job.round_index}.",
+            "Do not emit intermediate progress or commentary messages. Execute this bounded stage immediately and return only a final summary after the required files are written.",
+            "Do not call artifact, memory, web/search, connector, or interaction tools. Use only local file tools and bounded public validation needed for this stage.",
             "Read `native_hypotheses.json` and the task context first.",
             f"Then read `{packet}` and only its bounded local source locators when needed.",
             "The packet is advisory evidence. It must not rank, delete, or force a native hypothesis.",

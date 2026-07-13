@@ -355,6 +355,8 @@ def test_native_prompt_contains_no_treatment_content_or_mount_path(tmp_path: Pat
     assert '"metric_key": "validation_error"' in prompt
     assert '"allowed_edit_surface": [\n    "method.py"\n  ]' in prompt
     assert "Do not add any other keys" in prompt
+    assert "Do not emit intermediate progress" in prompt
+    assert "Do not call artifact, memory" in prompt
 
 
 def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> None:
@@ -370,6 +372,8 @@ def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> N
     assert '"primary_claim_id": "CLAIM_ID_FROM_PACKET"' in prompt
     assert '"metric_key": "validation_error"' in prompt
     assert "Do not add any other keys" in prompt
+    assert "Do not emit intermediate progress" in prompt
+    assert "Do not call artifact, memory" in prompt
 
 
 def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -> None:

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.task_belief_packet.schema.v1",
+  "title": "EGAB Bounded Task-Belief Packet",
+  "type": "object",
+  "required": ["contract_version", "task_id", "round", "state_sha256", "maximum_claims", "claims"],
+  "properties": {
+    "contract_version": {"const": "egab.task_belief_packet.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "round": {"type": "integer", "minimum": 0},
+    "state_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "maximum_claims": {"type": "integer", "minimum": 0, "maximum": 5},
+    "claims": {"type": "array", "maxItems": 5, "items": {"type": "object"}}
+  },
+  "additionalProperties": false
+}

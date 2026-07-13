@@ -1,0 +1,249 @@
+from __future__ import annotations
+
+import copy
+import math
+
+from scripts.task_belief_contracts import (
+    CLAIMS_CONTRACT,
+    HYPOTHESIS_CONTRACT,
+    OBSERVATION_CONTRACT,
+    PACKET_CONTRACT,
+    STATE_CONTRACT,
+    UPDATE_CONTRACT,
+    canonical_sha256,
+    validate_belief_observation,
+    validate_belief_packet,
+    validate_belief_state,
+    validate_belief_update,
+    validate_claims_payload,
+    validate_hypothesis_registration,
+)
+
+
+HEX = "a" * 64
+
+
+def claim(claim_id: str = "C001") -> dict[str, object]:
+    return {
+        "claim_id": claim_id,
+        "statement": "Residual-scale imbalance is an optimization bottleneck.",
+        "scope_conditions": ["PINN", "short-budget optimization"],
+        "predicted_observation": "Residual normalization decreases validation L2RE.",
+        "metric_direction": "decrease",
+        "source_ids": ["S001"],
+        "evidence_ids": ["E001"],
+        "source_locators": [
+            {
+                "source_id": "S001",
+                "evidence_id": "E001",
+                "path": "sources/S001/parsed.md",
+                "locator": "Optimization stiffness",
+            }
+        ],
+        "source_reliability": 0.8,
+        "evidence_weight_sum": 0.6,
+        "claim_score": 0.375,
+        "initial_task_applicability": 0.6,
+    }
+
+
+def claims_payload(count: int = 5) -> dict[str, object]:
+    return {
+        "contract_version": CLAIMS_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "evidence_snapshot_sha256": HEX,
+        "claim_count": count,
+        "compiler": {
+            "transform": "evidence_weighted_task_applicability",
+            "kappa": 1.0,
+            "lower_prior": 0.25,
+            "upper_prior": 0.75,
+        },
+        "claims": [claim(f"C{index:03d}") for index in range(1, count + 1)],
+    }
+
+
+def state_payload() -> dict[str, object]:
+    claims = claims_payload()
+    return {
+        "contract_version": STATE_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "round": 0,
+        "claims_sha256": canonical_sha256(claims),
+        "previous_state_sha256": None,
+        "claims": [
+            {
+                "claim_id": row["claim_id"],
+                "source_reliability": row["source_reliability"],
+                "task_applicability": row["initial_task_applicability"],
+                "update_count": 0,
+            }
+            for row in claims["claims"]
+        ],
+    }
+
+
+def hypothesis_payload() -> dict[str, object]:
+    return {
+        "contract_version": HYPOTHESIS_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "round": 1,
+        "hypothesis_id": "H001",
+        "origin": "claim_linked",
+        "statement": "Normalize residual terms before optimizer selection.",
+        "family": "loss-scaling",
+        "primary_claim_id": "C001",
+        "predicted_direction": "decrease",
+        "metric_key": "validation_l2re",
+        "falsification_threshold": 0.01,
+        "normalization_scale": 0.1,
+        "reference_kind": "incumbent",
+        "allowed_edit_surface": ["repo/method.py"],
+        "isolation_reason": "Only residual normalization changes.",
+    }
+
+
+def observation_payload() -> dict[str, object]:
+    return {
+        "contract_version": OBSERVATION_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "round": 1,
+        "hypothesis_id": "H001",
+        "primary_claim_id": "C001",
+        "metric_key": "validation_l2re",
+        "metric_before": 0.8,
+        "metric_after": 0.7,
+        "metric_direction": "decrease",
+        "noise_threshold": 0.01,
+        "normalization_scale": 0.1,
+        "outcome_score": 1.0,
+        "execution_status": "ok",
+        "attributable": True,
+        "metric_revealed_during_audit": False,
+        "hypothesis_sha256": HEX,
+        "attribution_audit_sha256": "b" * 64,
+        "evaluator_sha256": "c" * 64,
+    }
+
+
+def test_contract_constants_are_versioned() -> None:
+    assert CLAIMS_CONTRACT == "egab.task_belief_claims.v1"
+    assert STATE_CONTRACT == "egab.task_belief_state.v1"
+    assert PACKET_CONTRACT == "egab.task_belief_packet.v1"
+    assert HYPOTHESIS_CONTRACT == "egab.hypothesis_registration.v1"
+    assert OBSERVATION_CONTRACT == "egab.belief_observation.v1"
+    assert UPDATE_CONTRACT == "egab.belief_update.v1"
+
+
+def test_canonical_hash_is_order_independent_and_rejects_nonfinite_values() -> None:
+    assert canonical_sha256({"a": 1, "b": 2}) == canonical_sha256({"b": 2, "a": 1})
+    try:
+        canonical_sha256({"bad": math.nan})
+    except ValueError as error:
+        assert "JSON" in str(error)
+    else:
+        raise AssertionError("nonfinite JSON must fail")
+
+
+def test_claim_requires_falsifiable_prediction_and_sources() -> None:
+    payload = claims_payload()
+    payload["claims"][0]["predicted_observation"] = ""
+    assert validate_claims_payload(payload) == [
+        "claim C001 predicted_observation must be non-empty"
+    ]
+
+
+def test_claim_contract_requires_five_to_ten_unique_atomic_claims() -> None:
+    assert validate_claims_payload(claims_payload(4)) == ["claims must contain 5 to 10 records"]
+    assert validate_claims_payload(claims_payload(11)) == ["claims must contain 5 to 10 records"]
+    duplicate = claims_payload()
+    duplicate["claims"][1]["claim_id"] = "C001"
+    assert "duplicate claim_id C001" in validate_claims_payload(duplicate)
+
+
+def test_claim_rejects_missing_scope_locator_and_invalid_probability() -> None:
+    payload = claims_payload()
+    row = payload["claims"][0]
+    row["scope_conditions"] = []
+    row["source_locators"] = []
+    row["source_reliability"] = 1.1
+    errors = validate_claims_payload(payload)
+    assert "claim C001 scope_conditions must be a non-empty string list" in errors
+    assert "claim C001 source_locators must be non-empty" in errors
+    assert "claim C001 source_reliability must be finite and in [0, 1]" in errors
+
+
+def test_claim_rejects_unsafe_locator_paths_and_extra_fields() -> None:
+    payload = claims_payload()
+    payload["claims"][0]["source_locators"][0]["path"] = "../hidden.json"
+    payload["claims"][0]["route_probability"] = 0.9
+    errors = validate_claims_payload(payload)
+    assert "claim C001 locator path must be safe and relative" in errors
+    assert "claim C001 has unexpected fields: route_probability" in errors
+
+
+def test_state_separates_reliability_from_applicability() -> None:
+    state = state_payload()
+    assert validate_belief_state(state, claims_payload()) == []
+    assert state["claims"][0]["source_reliability"] == 0.8
+    assert state["claims"][0]["task_applicability"] == 0.6
+
+
+def test_state_rejects_claim_hash_mismatch_and_reliability_rewrite() -> None:
+    state = state_payload()
+    state["claims_sha256"] = "d" * 64
+    state["claims"][0]["source_reliability"] = 0.2
+    errors = validate_belief_state(state, claims_payload())
+    assert "belief state claims_sha256 mismatch" in errors
+    assert "belief state rewrites source_reliability for C001" in errors
+
+
+def test_hypothesis_allows_unlinked_native_but_claim_linked_requires_primary() -> None:
+    linked = hypothesis_payload()
+    linked["primary_claim_id"] = None
+    assert "claim_linked hypothesis requires primary_claim_id" in validate_hypothesis_registration(linked)
+    native = hypothesis_payload()
+    native["origin"] = "native_unlinked"
+    native["primary_claim_id"] = None
+    assert validate_hypothesis_registration(native) == []
+
+
+def test_observation_requires_metric_blind_attribution_and_matching_direction() -> None:
+    observation = observation_payload()
+    observation["metric_revealed_during_audit"] = True
+    observation["metric_direction"] = "sideways"
+    errors = validate_belief_observation(observation)
+    assert "observation attribution audit must be metric-blind" in errors
+    assert "observation metric_direction must be increase or decrease" in errors
+
+
+def test_packet_and_update_validate_exact_contracts() -> None:
+    packet = {
+        "contract_version": PACKET_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "round": 1,
+        "state_sha256": HEX,
+        "maximum_claims": 5,
+        "claims": [],
+    }
+    assert validate_belief_packet(packet) == []
+    update = {
+        "contract_version": UPDATE_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "round": 1,
+        "primary_claim_id": "C001",
+        "status": "updated",
+        "previous_probability": 0.6,
+        "outcome_score": 1.0,
+        "next_probability": 0.7,
+        "previous_state_sha256": HEX,
+        "hypothesis_sha256": "b" * 64,
+        "observation_sha256": "c" * 64,
+        "next_state_sha256": "d" * 64,
+    }
+    assert validate_belief_update(update) == []
+    extra = copy.deepcopy(update)
+    extra["source_reliability"] = 0.1
+    assert validate_belief_update(extra) == [
+        "belief update has unexpected fields: source_reliability"
+    ]

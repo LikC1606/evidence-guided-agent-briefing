@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.task_belief_experiment.schema.v1",
+  "title": "EGAB Task-Belief Experiment Records",
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hypothesis": {
+      "type": "object",
+      "required": ["contract_version", "task_id", "round", "hypothesis_id", "origin", "statement", "family", "primary_claim_id", "predicted_direction", "metric_key", "falsification_threshold", "normalization_scale", "reference_kind", "allowed_edit_surface", "isolation_reason"],
+      "properties": {
+        "contract_version": {"const": "egab.hypothesis_registration.v1"},
+        "task_id": {"type": "string", "minLength": 1},
+        "round": {"type": "integer", "minimum": 1},
+        "hypothesis_id": {"type": "string", "minLength": 1},
+        "origin": {"enum": ["claim_linked", "native_unlinked"]},
+        "statement": {"type": "string", "minLength": 1},
+        "family": {"type": "string", "minLength": 1},
+        "primary_claim_id": {"type": ["string", "null"]},
+        "predicted_direction": {"enum": ["increase", "decrease"]},
+        "metric_key": {"type": "string", "minLength": 1},
+        "falsification_threshold": {"type": "number", "exclusiveMinimum": 0},
+        "normalization_scale": {"type": "number", "exclusiveMinimum": 0},
+        "reference_kind": {"type": "string", "minLength": 1},
+        "allowed_edit_surface": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "isolation_reason": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "required": ["contract_version", "task_id", "round", "hypothesis_id", "primary_claim_id", "metric_key", "metric_before", "metric_after", "metric_direction", "noise_threshold", "normalization_scale", "outcome_score", "execution_status", "attributable", "metric_revealed_during_audit", "hypothesis_sha256", "attribution_audit_sha256", "evaluator_sha256"],
+      "properties": {
+        "contract_version": {"const": "egab.belief_observation.v1"},
+        "task_id": {"type": "string", "minLength": 1},
+        "round": {"type": "integer", "minimum": 1},
+        "hypothesis_id": {"type": "string", "minLength": 1},
+        "primary_claim_id": {"type": ["string", "null"]},
+        "metric_key": {"type": "string", "minLength": 1},
+        "metric_before": {"type": "number"},
+        "metric_after": {"type": "number"},
+        "metric_direction": {"enum": ["increase", "decrease"]},
+        "noise_threshold": {"type": "number", "minimum": 0},
+        "normalization_scale": {"type": "number", "exclusiveMinimum": 0},
+        "outcome_score": {"type": "number", "minimum": -1, "maximum": 1},
+        "execution_status": {"enum": ["ok", "failed"]},
+        "attributable": {"type": "boolean"},
+        "metric_revealed_during_audit": {"const": false},
+        "hypothesis_sha256": {"$ref": "#/$defs/sha256"},
+        "attribution_audit_sha256": {"$ref": "#/$defs/sha256"},
+        "evaluator_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    },
+    "update": {
+      "type": "object",
+      "required": ["contract_version", "task_id", "round", "primary_claim_id", "status", "previous_probability", "outcome_score", "next_probability", "previous_state_sha256", "hypothesis_sha256", "observation_sha256", "next_state_sha256"],
+      "properties": {
+        "contract_version": {"const": "egab.belief_update.v1"},
+        "task_id": {"type": "string", "minLength": 1},
+        "round": {"type": "integer", "minimum": 1},
+        "primary_claim_id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["updated", "neutral", "not_updated"]},
+        "previous_probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "outcome_score": {"type": "number", "minimum": -1, "maximum": 1},
+        "next_probability": {"type": "number", "minimum": 0, "maximum": 1},
+        "previous_state_sha256": {"$ref": "#/$defs/sha256"},
+        "hypothesis_sha256": {"$ref": "#/$defs/sha256"},
+        "observation_sha256": {"$ref": "#/$defs/sha256"},
+        "next_state_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/hypothesis"},
+    {"$ref": "#/$defs/observation"},
+    {"$ref": "#/$defs/update"}
+  ]
+}

@@ -98,7 +98,7 @@ def _copy_file(root: Path, output: Path, relative: str) -> str:
     return path.as_posix()
 
 
-def _referenced_package_files(root: Path, claims: dict[str, Any]) -> list[str]:
+def _treatment_package_files(root: Path, claims: dict[str, Any]) -> list[str]:
     files = {
         "claims.json",
         "claim_audit.json",
@@ -124,7 +124,32 @@ def _referenced_package_files(root: Path, claims: dict[str, Any]) -> list[str]:
                 source_record = f"sources/{parts[1]}/source.json"
                 if (root / source_record).is_file():
                     files.add(source_record)
+    evidence = _load_json(root / "evidence.json")
+    for source in evidence.get("sources", []):
+        if not isinstance(source, dict):
+            raise ValueError("evidence source row must be an object")
+        raw_source_id = str(source.get("source_id", ""))
+        source_id = PurePosixPath(raw_source_id)
+        if (
+            source_id.is_absolute()
+            or len(source_id.parts) != 1
+            or str(source_id) in {"", ".", ".."}
+            or any(value in raw_source_id for value in ("/", "\\", ":"))
+        ):
+            raise ValueError(f"unsafe source ID: {source_id}")
+        source_root = root / "sources" / str(source_id)
+        if not source_root.is_dir():
+            raise FileNotFoundError(f"declared source directory missing: {source_id}")
+        files.update(
+            path.relative_to(root).as_posix()
+            for path in source_root.rglob("*")
+            if path.is_file()
+        )
     return sorted(files)
+
+
+def _mounted_bytes(root: Path, mount_files: list[str]) -> int:
+    return sum(root.joinpath(*PurePosixPath(path).parts).stat().st_size for path in mount_files)
 
 
 def _materialize_treatment(
@@ -135,7 +160,7 @@ def _materialize_treatment(
     state = _load_json(package / "belief_states" / "round_000.json")
     copied = [
         _copy_file(package, output, relative)
-        for relative in _referenced_package_files(package, claims)
+        for relative in _treatment_package_files(package, claims)
     ]
     packet = build_belief_packet(state, claims)
     atomic_write_json(output / "belief_packet.json", packet)
@@ -221,7 +246,20 @@ def generate_task_belief_arms(
                 source_manifest.read_bytes()
             ).hexdigest(),
             "artifact_bundle_sha256": artifact_bundle_sha256(arm_root, mount_files),
+            "mounted_source_count": 0 if arm == "NATIVE" else _source_count(source),
+            "mounted_bytes": _mounted_bytes(arm_root, mount_files),
         }
         atomic_write_json(arm_root / "mount_manifest.json", manifest)
         manifests[arm] = manifest
+    correct_mounted = int(manifests["DYNAMIC_EGAB"]["mounted_bytes"])
+    shuffled_mounted = int(manifests["SHUFFLED_DYNAMIC"]["mounted_bytes"])
+    if max(correct_mounted, shuffled_mounted) > 1.2 * min(
+        correct_mounted, shuffled_mounted
+    ):
+        raise ValueError("correct and shuffled mounted-size mismatch exceeds 20%")
+    if (
+        manifests["DYNAMIC_EGAB"]["mounted_source_count"]
+        != manifests["SHUFFLED_DYNAMIC"]["mounted_source_count"]
+    ):
+        raise ValueError("correct and shuffled mounted-source-count mismatch")
     return manifests

@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
+from scripts.audit_task_belief_claims import audit_task_belief_claims
+from scripts.compile_task_beliefs import initial_belief_state
 from scripts.freeze_task_prior import freeze_task_prior
 from scripts.generate_task_belief_arms import generate_task_belief_arms
 from scripts.generate_prior_arm_artifacts import artifact_bundle_sha256
+from scripts.task_prior_contracts import evidence_snapshot_sha256
 from test_task_prior_freeze import make_task_belief_prior
 
 
@@ -57,6 +61,51 @@ def test_arm_bundle_hashes_match_mounted_files(tmp_path: Path) -> None:
         assert artifact_bundle_sha256(output / arm, manifest["mount_files"]) == manifest[
             "artifact_bundle_sha256"
         ]
+
+
+def test_treatment_arms_mount_every_declared_source(tmp_path: Path) -> None:
+    correct, shuffled = packages(tmp_path)
+    for package, text in (
+        (correct, "Correct extra source.\n"),
+        (shuffled, "Shuffled extra source.\n"),
+    ):
+        parsed = package / "sources" / "S002" / "parsed.md"
+        parsed.parent.mkdir(parents=True)
+        parsed.write_text(text, encoding="utf-8")
+        source = {
+            "source_id": "S002",
+            "status": "retained",
+            "artifact": "parsed.md",
+            "sha256": hashlib.sha256(parsed.read_bytes()).hexdigest(),
+            "acquisition_kind": "page",
+        }
+        (parsed.parent / "source.json").write_text(
+            json.dumps(source), encoding="utf-8"
+        )
+        evidence_path = package / "evidence.json"
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+        evidence["sources"].append(source)
+        evidence_path.write_text(json.dumps(evidence), encoding="utf-8")
+        claims = json.loads((package / "claims.json").read_text(encoding="utf-8"))
+        claims["evidence_snapshot_sha256"] = evidence_snapshot_sha256(evidence)
+        (package / "claims.json").write_text(json.dumps(claims), encoding="utf-8")
+        state = initial_belief_state(claims)
+        (package / "belief_states" / "round_000.json").write_text(
+            json.dumps(state), encoding="utf-8"
+        )
+        (package / "claim_audit.json").write_text(
+            json.dumps(audit_task_belief_claims(claims, evidence, package)),
+            encoding="utf-8",
+        )
+        freeze_task_prior(package, overwrite=True)
+
+    output = tmp_path / "arms"
+    manifests = generate_task_belief_arms(correct, shuffled, output)
+
+    for arm in ("STATIC_EGAB", "DYNAMIC_EGAB", "SHUFFLED_DYNAMIC"):
+        assert (output / arm / "sources" / "S002" / "parsed.md").is_file()
+        assert manifests[arm]["mounted_source_count"] == 2
+        assert manifests[arm]["mounted_bytes"] > 0
 
 
 def test_dynamic_cells_receive_initial_state_but_no_shared_mutable_path(tmp_path: Path) -> None:

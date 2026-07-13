@@ -60,6 +60,7 @@ FORBIDDEN_FILENAME_FRAGMENTS = {
     "remote_result",
     "answer_key",
 }
+CONTROL_RUNTIME_DIRECTORIES = {".agents", ".git"}
 
 
 @dataclass(frozen=True)
@@ -220,6 +221,12 @@ def build_audit_command(
         str(plan.staging_directory.expanduser().resolve()),
         "-c",
         f'model_reasoning_effort="{plan.reasoning_effort}"',
+        "-c",
+        "features.apps=false",
+        "-c",
+        "features.plugins=false",
+        "-c",
+        "features.remote_plugin=false",
         render_audit_prompt(plan),
     ]
     return command, _sanitized_environment(plan)
@@ -270,6 +277,7 @@ def _base_report(
         "stdout": "",
         "stderr": "",
         "control_output_sha256": None,
+        "runtime_artifacts": [],
         "errors": [],
     }
 
@@ -368,8 +376,29 @@ def run_attribution_audit(
     )
     if re.search(r'"type"\s*:\s*"web_search(?:_call)?"', result.stdout + "\n" + result.stderr):
         runtime_errors.append("network_search_used")
-    allowed_artifacts = {*INPUT_FILES.values(), "control_attribution.json"}
+    runtime_artifacts = sorted(
+        artifacts_after_model & CONTROL_RUNTIME_DIRECTORIES
+    )
+    report["runtime_artifacts"] = runtime_artifacts
+    allowed_artifacts = {
+        *INPUT_FILES.values(),
+        "control_attribution.json",
+        *CONTROL_RUNTIME_DIRECTORIES,
+    }
     unexpected = sorted(artifacts_after_model - allowed_artifacts)
+    for name in runtime_artifacts:
+        path = root / name
+        try:
+            valid_empty_directory = (
+                path.is_dir()
+                and not path.is_symlink()
+                and next(path.iterdir(), None) is None
+            )
+        except OSError:
+            valid_empty_directory = False
+        if not valid_empty_directory:
+            unexpected.append(name)
+    unexpected.sort()
     if unexpected:
         runtime_errors.append("unexpected_control_artifact:" + ",".join(unexpected))
     current_hashes = {

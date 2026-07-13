@@ -135,6 +135,11 @@ def test_command_uses_isolated_local_control_codex(tmp_path: Path) -> None:
     assert 'model_reasoning_effort="xhigh"' in command
     assert "--sandbox" in command and "workspace-write" in command
     assert environment["CODEX_HOME"] == str(plan.control_codex_home.resolve())
+    for feature in ("apps", "plugins", "remote_plugin"):
+        assert ["-c", f"features.{feature}=false"] == command[
+            command.index(f"features.{feature}=false") - 1 :
+            command.index(f"features.{feature}=false") + 1
+        ]
 
 
 def test_multi_mechanism_control_decision_is_non_attributable(tmp_path: Path) -> None:
@@ -153,6 +158,40 @@ def test_multi_mechanism_control_decision_is_non_attributable(tmp_path: Path) ->
     assert report["status"] == "ok"
     assert report["attributable"] is False
     assert report["reason_code"] == "multiple_mechanisms"
+
+
+def test_empty_codex_runtime_directories_are_recorded(tmp_path: Path) -> None:
+    plan = make_plan(tmp_path)
+
+    def invoke(command, *, cwd, env, timeout):
+        write_decision(cwd)
+        (cwd / ".git").mkdir()
+        (cwd / ".agents").mkdir()
+        return AuditInvocationResult(0, "", "", False)
+
+    report = run_attribution_audit(plan, invoke=invoke)
+
+    assert report["status"] == "ok"
+    assert report["runtime_artifacts"] == [".agents", ".git"]
+
+
+def test_nonempty_codex_runtime_directory_remains_a_hard_failure(
+    tmp_path: Path,
+) -> None:
+    plan = make_plan(tmp_path)
+
+    def invoke(command, *, cwd, env, timeout):
+        write_decision(cwd)
+        runtime = cwd / ".git"
+        runtime.mkdir()
+        (runtime / "config").write_text("unexpected\n", encoding="utf-8")
+        return AuditInvocationResult(0, "", "", False)
+
+    report = run_attribution_audit(plan, invoke=invoke)
+
+    assert report["status"] == "failed"
+    assert report["reason_code"] == "control_runtime_violation"
+    assert report["errors"] == ["unexpected_control_artifact:.git"]
 
 
 def test_registration_diff_path_mismatch_is_rejected_without_model(tmp_path: Path) -> None:

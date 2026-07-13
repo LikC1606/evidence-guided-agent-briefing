@@ -22,7 +22,9 @@
     "reproduction_target": {"type": "string", "minLength": 1},
     "task_visible_local_files": {"$ref": "#/$defs/stringArray"},
     "source_constraints": {"$ref": "#/$defs/stringArray"},
-    "forbidden_inputs": {"$ref": "#/$defs/nonEmptyStringArray"}
+    "forbidden_inputs": {"$ref": "#/$defs/nonEmptyStringArray"},
+    "available_capabilities": {"$ref": "#/$defs/nonEmptyStringArray"},
+    "protected_edit_markers": {"$ref": "#/$defs/nonEmptyStringArray"}
   },
   "$defs": {
     "stringArray": {"type": "array", "items": {"type": "string", "minLength": 1}},

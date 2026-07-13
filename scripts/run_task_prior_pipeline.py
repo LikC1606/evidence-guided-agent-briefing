@@ -9,8 +9,12 @@ import json
 import os
 import shutil
 import stat
+import sys
 from pathlib import Path
 from typing import Callable, cast
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.acquire_task_prior_sources import acquire_sources
 from scripts.audit_task_belief_claims import audit_task_belief_claims

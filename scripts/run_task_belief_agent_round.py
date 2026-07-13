@@ -161,6 +161,13 @@ def _hypothesis_contract_example(
         "allowed_edit_surface": _safe_relative_paths(job.allowed_edit_surface),
         "isolation_reason": "REPLACE_WITH_SINGLE_MECHANISM_JUSTIFICATION",
     }
+    if claim_linked:
+        payload.update(
+            {
+                "intervention_dimension": "COPY_FROM_SELECTED_CLAIM",
+                "forbidden_edit_markers": ["COPY_EXACT_LIST_FROM_SELECTED_CLAIM"],
+            }
+        )
     return json.dumps(payload, indent=2, ensure_ascii=True)
 
 
@@ -384,6 +391,11 @@ def render_select_and_execute_prompt(job: TaskBeliefAgentRound) -> str:
                 "Replace `CLAIM_ID_FROM_PACKET` with exactly one claim_id present in the mounted packet."
                 if claim_linked
                 else "Keep origin `native_unlinked` and primary_claim_id null for this control packet."
+            ),
+            (
+                "Copy intervention_dimension and forbidden_edit_markers exactly from that same packet claim. These fields are controller-checked and define the claim-specific edit guard."
+                if claim_linked
+                else "Do not add intervention_dimension or forbidden_edit_markers to native hypotheses."
             ),
             "Use the framework's native idea gate to select exactly one of all three candidates.",
             "The idea gate is the direct comparison of the three candidate objects; do not search for a gate implementation.",
@@ -772,8 +784,37 @@ def _selection_errors(
             errors.append(f"{label}_contract_mismatch")
         if row.get("allowed_edit_surface") != list(job.allowed_edit_surface):
             errors.append(f"{label}_edit_surface_mismatch")
+    packet = _load_json(job.treatment_bundle / _packet_name(job))
+    packet_claims = {
+        str(row.get("claim_id")): row
+        for row in packet.get("claims", [])
+        if isinstance(row, dict)
+    }
+
+    def check_claim_guard(label: str, row: dict[str, Any]) -> None:
+        if row.get("origin") != "claim_linked":
+            return
+        claim = packet_claims.get(str(row.get("primary_claim_id")))
+        if claim is None:
+            errors.append(f"{label}_claim_not_in_packet")
+            return
+        expected = (
+            claim.get("intervention_dimension"),
+            claim.get("forbidden_edit_markers"),
+        )
+        actual = (
+            row.get("intervention_dimension"),
+            row.get("forbidden_edit_markers"),
+        )
+        if expected != actual:
+            errors.append(f"{label}_claim_guard_mismatch")
+
     if job.arm == "NATIVE" and candidate.get("origin") != "native_unlinked":
         errors.append("native_control_candidate_must_be_unlinked")
+    if job.arm != "NATIVE" and candidate.get("origin") != "claim_linked":
+        errors.append("treatment_candidate_must_be_claim_linked")
+    check_claim_guard("treatment_candidate", candidate)
+    check_claim_guard("selected_hypothesis", selected)
     candidates = [*native, candidate]
     ids = [str(row.get("hypothesis_id")) for row in candidates]
     if len(set(ids)) != 3:

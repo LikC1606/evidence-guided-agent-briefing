@@ -31,6 +31,9 @@ CLAIM_CANDIDATE_FIELDS = {
     "predicted_observation",
     "metric_direction",
     "evidence_assessments",
+    "required_capabilities",
+    "intervention_dimension",
+    "forbidden_edit_markers",
 }
 ASSESSMENT_FIELDS = {
     "evidence_id",
@@ -94,7 +97,9 @@ def _source_path(evidence: dict[str, object]) -> str:
 
 
 def _compile_claim(
-    row: dict[str, object], evidence_by_id: dict[str, dict[str, object]]
+    row: dict[str, object],
+    evidence_by_id: dict[str, dict[str, object]],
+    protected_edit_markers: set[str],
 ) -> dict[str, object]:
     if set(row) != CLAIM_CANDIDATE_FIELDS:
         raise ValueError("claim candidate fields do not match the contract")
@@ -107,6 +112,32 @@ def _compile_claim(
     direction = row.get("metric_direction")
     if direction not in {"increase", "decrease"}:
         raise ValueError(f"claim {claim_id} metric_direction must be increase or decrease")
+    required_capabilities = sorted(
+        set(
+            _nonempty_strings(
+                row.get("required_capabilities"),
+                f"claim {claim_id} required_capabilities",
+            )
+        )
+    )
+    intervention_dimension = _nonempty_string(
+        row.get("intervention_dimension"),
+        f"claim {claim_id} intervention_dimension",
+    )
+    forbidden_edit_markers = sorted(
+        set(
+            _nonempty_strings(
+                row.get("forbidden_edit_markers"),
+                f"claim {claim_id} forbidden_edit_markers",
+            )
+        )
+    )
+    unknown_markers = set(forbidden_edit_markers) - protected_edit_markers
+    if unknown_markers:
+        raise ValueError(
+            f"claim {claim_id} uses undeclared forbidden edit markers: "
+            + ", ".join(sorted(unknown_markers))
+        )
     assessments = row.get("evidence_assessments")
     if not isinstance(assessments, list) or not assessments:
         raise ValueError(f"claim {claim_id} requires evidence_assessments")
@@ -187,6 +218,9 @@ def _compile_claim(
         "source_reliability": source_reliability,
         "evidence_weight_sum": weight_sum,
         "claim_score": claim_score,
+        "required_capabilities": required_capabilities,
+        "intervention_dimension": intervention_dimension,
+        "forbidden_edit_markers": forbidden_edit_markers,
     }
 
 
@@ -206,6 +240,16 @@ def compile_task_beliefs(
     task_id = task_contract.get("task_id")
     if not isinstance(task_id, str) or not task_id.strip():
         raise ValueError("task_contract.task_id must be non-empty for dynamic-task-belief")
+    available_capabilities = _nonempty_strings(
+        task_contract.get("available_capabilities"),
+        "task_contract.available_capabilities",
+    )
+    protected_edit_markers = set(
+        _nonempty_strings(
+            task_contract.get("protected_edit_markers"),
+            "task_contract.protected_edit_markers",
+        )
+    )
     evidence_errors = validate_evidence_snapshot(evidence_snapshot)
     if evidence_errors:
         raise ValueError("; ".join(evidence_errors))
@@ -229,7 +273,7 @@ def compile_task_beliefs(
         if isinstance(row, dict)
     }
     compiled = [
-        _compile_claim(copy.deepcopy(row), evidence_by_id)
+        _compile_claim(copy.deepcopy(row), evidence_by_id, protected_edit_markers)
         for row in candidate_rows
         if isinstance(row, dict)
     ]
@@ -253,6 +297,7 @@ def compile_task_beliefs(
             "lower_prior": float(lower_prior),
             "upper_prior": float(upper_prior),
         },
+        "available_capabilities": sorted(set(available_capabilities)),
         "claims": compiled,
     }
     errors = validate_claims_payload(result, fixture_mode=fixture_mode)

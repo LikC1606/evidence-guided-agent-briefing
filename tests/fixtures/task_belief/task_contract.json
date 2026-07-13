@@ -12,5 +12,13 @@
   "forbidden_edits": ["evaluator.py", "metric definition"],
   "forbidden_inputs": ["hidden metrics", "current-run endpoints"],
   "task_visible_local_files": ["program.md", "method.py"],
-  "source_constraints": ["frozen local text evidence"]
+  "source_constraints": ["frozen local text evidence"],
+  "available_capabilities": [
+    "data:input-standardization",
+    "loss:residual-normalization",
+    "loss:reweighting",
+    "optimization:gradient-clipping",
+    "optimization:learning-rate"
+  ],
+  "protected_edit_markers": ["MODEL_DEPTH", "MODEL_WIDTH"]
 }

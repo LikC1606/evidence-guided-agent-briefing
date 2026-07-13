@@ -54,19 +54,31 @@ def claim_payload() -> dict[str, object]:
         "evidence_weight_sum": 0.6,
         "claim_score": 0.375,
         "initial_task_applicability": 0.6,
+        "required_capabilities": ["loss:residual-normalization"],
+        "intervention_dimension": "loss_scaling",
+        "forbidden_edit_markers": ["num_layers", "num_neurons"],
+    }
+    unavailable = {
+        **claim,
+        "claim_id": "C002",
+        "statement": "NNCG improves short-budget optimization.",
+        "required_capabilities": ["optimizer:nncg"],
+        "intervention_dimension": "terminal_optimizer_family",
+        "initial_task_applicability": 0.9,
     }
     return {
         "contract_version": "egab.task_belief_claims.v1",
         "task_id": "fixture-task",
         "evidence_snapshot_sha256": "a" * 64,
-        "claim_count": 1,
+        "claim_count": 2,
         "compiler": {
             "transform": "evidence_weighted_task_applicability",
             "kappa": 1.0,
             "lower_prior": 0.25,
             "upper_prior": 0.75,
         },
-        "claims": [claim],
+        "available_capabilities": ["loss:residual-normalization"],
+        "claims": [claim, unavailable],
     }
 
 
@@ -80,6 +92,7 @@ def make_resources(tmp_path: Path, events: list[str] | None = None) -> TaskBelie
             "task_id": "fixture-task",
             "metric_key": "validation_error",
             "allowed_edit_surface": ["method.py"],
+            "available_capabilities": ["loss:residual-normalization"],
         },
     )
     (seed / "method.py").write_text("VALUE = 1\n", encoding="utf-8")
@@ -98,7 +111,13 @@ def make_resources(tmp_path: Path, events: list[str] | None = None) -> TaskBelie
                 "source_reliability": 0.8,
                 "task_applicability": 0.6,
                 "update_count": 0,
-            }
+            },
+            {
+                "claim_id": "C002",
+                "source_reliability": 0.8,
+                "task_applicability": 0.9,
+                "update_count": 0,
+            },
         ],
     }
     write_json(bundle / "claims.json", claims)
@@ -148,7 +167,7 @@ def make_cell(
 
 
 def registration(round_index: int, *, linked: bool = True) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "contract_version": "egab.hypothesis_registration.v1",
         "task_id": "fixture-task",
         "round": round_index,
@@ -165,6 +184,10 @@ def registration(round_index: int, *, linked: bool = True) -> dict[str, object]:
         "allowed_edit_surface": ["method.py"],
         "isolation_reason": "Only residual normalization changes.",
     }
+    if linked:
+        payload["intervention_dimension"] = "loss_scaling"
+        payload["forbidden_edit_markers"] = ["num_layers", "num_neurons"]
+    return payload
 
 
 def runners(
@@ -180,6 +203,9 @@ def runners(
         packet = json.loads((job.treatment_bundle / packet_name).read_text(encoding="utf-8"))
         assert packet["round"] == job.round_index
         assert packet["control"] is (job.arm == "NATIVE")
+        if job.arm != "NATIVE":
+            assert packet["maximum_claims"] == 2
+            assert [row["claim_id"] for row in packet["claims"]] == ["C001"]
         linked = job.arm != "NATIVE"
         write_json(
             job.workspace / "native_hypotheses.json",

@@ -29,6 +29,16 @@ SHA256_FIELDS = {
     "evidence_snapshot_sha256",
 }
 
+CLAIMS_FIELDS = {
+    "contract_version",
+    "task_id",
+    "evidence_snapshot_sha256",
+    "claim_count",
+    "compiler",
+    "available_capabilities",
+    "claims",
+}
+
 CLAIM_FIELDS = {
     "claim_id",
     "statement",
@@ -42,6 +52,9 @@ CLAIM_FIELDS = {
     "evidence_weight_sum",
     "claim_score",
     "initial_task_applicability",
+    "required_capabilities",
+    "intervention_dimension",
+    "forbidden_edit_markers",
 }
 LOCATOR_FIELDS = {"source_id", "evidence_id", "path", "locator"}
 STATE_CLAIM_FIELDS = {
@@ -69,6 +82,9 @@ PACKET_CLAIM_FIELDS = {
     "predicted_observation",
     "metric_direction",
     "source_locators",
+    "required_capabilities",
+    "intervention_dimension",
+    "forbidden_edit_markers",
 }
 HYPOTHESIS_FIELDS = {
     "contract_version",
@@ -86,6 +102,14 @@ HYPOTHESIS_FIELDS = {
     "reference_kind",
     "allowed_edit_surface",
     "isolation_reason",
+    "intervention_dimension",
+    "forbidden_edit_markers",
+}
+
+QUALITY_GATE_FIELDS = {
+    "required_capabilities",
+    "intervention_dimension",
+    "forbidden_edit_markers",
 }
 OBSERVATION_FIELDS = {
     "contract_version",
@@ -186,10 +210,16 @@ def validate_claims_payload(payload: object, *, fixture_mode: bool = False) -> l
     if not isinstance(payload, dict) or payload.get("contract_version") != CLAIMS_CONTRACT:
         return ["invalid task-belief claims contract"]
     errors: list[str] = []
+    extra = _unexpected(payload, CLAIMS_FIELDS)
+    if extra:
+        errors.append(f"claims payload has unexpected fields: {extra}")
     if not _nonempty(payload.get("task_id")):
         errors.append("claims task_id must be non-empty")
     if not _is_sha256(payload.get("evidence_snapshot_sha256")):
         errors.append("claims evidence_snapshot_sha256 must be a lowercase sha256")
+    capabilities = payload.get("available_capabilities")
+    if capabilities is not None and not _string_list(capabilities):
+        errors.append("claims available_capabilities must be a non-empty string list")
     rows = payload.get("claims")
     if not isinstance(rows, list):
         return [*errors, "claims must be a list"]
@@ -250,6 +280,22 @@ def validate_claims_payload(payload: object, *, fixture_mode: bool = False) -> l
             errors.append(f"claim {claim_id} evidence_weight_sum must be finite and non-negative")
         if not _is_number(value.get("claim_score")):
             errors.append(f"claim {claim_id} claim_score must be finite")
+        quality_fields = QUALITY_GATE_FIELDS & set(value)
+        if quality_fields and quality_fields != QUALITY_GATE_FIELDS:
+            errors.append(f"claim {claim_id} quality gate fields must be complete")
+        elif quality_fields:
+            if not _string_list(value.get("required_capabilities")):
+                errors.append(
+                    f"claim {claim_id} required_capabilities must be a non-empty string list"
+                )
+            if not _nonempty(value.get("intervention_dimension")):
+                errors.append(
+                    f"claim {claim_id} intervention_dimension must be non-empty"
+                )
+            if not _string_list(value.get("forbidden_edit_markers")):
+                errors.append(
+                    f"claim {claim_id} forbidden_edit_markers must be non-empty"
+                )
     return errors
 
 
@@ -397,6 +443,24 @@ def validate_belief_packet(payload: object) -> list[str]:
                         errors.append(
                             f"belief packet claim {claim_id} source locator fields must be non-empty"
                         )
+            quality_fields = QUALITY_GATE_FIELDS & set(row)
+            if quality_fields and quality_fields != QUALITY_GATE_FIELDS:
+                errors.append(
+                    f"belief packet claim {claim_id} quality gate fields must be complete"
+                )
+            elif quality_fields:
+                if not _string_list(row.get("required_capabilities")):
+                    errors.append(
+                        f"belief packet claim {claim_id} required_capabilities must be a non-empty string list"
+                    )
+                if not _nonempty(row.get("intervention_dimension")):
+                    errors.append(
+                        f"belief packet claim {claim_id} intervention_dimension must be non-empty"
+                    )
+                if not _string_list(row.get("forbidden_edit_markers")):
+                    errors.append(
+                        f"belief packet claim {claim_id} forbidden_edit_markers must be non-empty"
+                    )
         if payload.get("control") is True and rows:
             errors.append("control belief packet must not contain claims")
     return errors
@@ -418,6 +482,19 @@ def validate_hypothesis_registration(payload: object) -> list[str]:
         errors.append("claim_linked hypothesis requires primary_claim_id")
     if payload.get("origin") == "native_unlinked" and payload.get("primary_claim_id") is not None:
         errors.append("native_unlinked hypothesis primary_claim_id must be null")
+    guard_fields = {"intervention_dimension", "forbidden_edit_markers"} & set(payload)
+    if guard_fields and guard_fields != {
+        "intervention_dimension",
+        "forbidden_edit_markers",
+    }:
+        errors.append("hypothesis claim edit guard fields must be complete")
+    elif guard_fields:
+        if payload.get("origin") != "claim_linked":
+            errors.append("native_unlinked hypothesis must not carry a claim edit guard")
+        if not _nonempty(payload.get("intervention_dimension")):
+            errors.append("hypothesis intervention_dimension must be non-empty")
+        if not _string_list(payload.get("forbidden_edit_markers")):
+            errors.append("hypothesis forbidden_edit_markers must be non-empty")
     if payload.get("predicted_direction") not in {"increase", "decrease"}:
         errors.append("hypothesis predicted_direction must be increase or decrease")
     for field in ("falsification_threshold", "normalization_scale"):

@@ -31,6 +31,8 @@ def task_contract() -> dict[str, object]:
         "task_visible_local_files": ["model.py"],
         "source_constraints": ["public sources"],
         "forbidden_inputs": ["current-run endpoints", "hidden evaluator state"],
+        "available_capabilities": ["model:official-setup"],
+        "protected_edit_markers": ["model_depth", "model_width"],
     }
 
 
@@ -203,6 +205,9 @@ def make_task_belief_prior(root: Path) -> Path:
                 "scope_conditions": ["fixture", "fixed budget"],
                 "predicted_observation": "Using the official setup increases score.",
                 "metric_direction": "increase",
+                "required_capabilities": ["model:official-setup"],
+                "intervention_dimension": f"official_setup_{index}",
+                "forbidden_edit_markers": ["model_depth", "model_width"],
                 "evidence_assessments": [
                     {
                         "evidence_id": "E-001",

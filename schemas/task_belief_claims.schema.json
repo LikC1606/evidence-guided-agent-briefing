@@ -9,6 +9,7 @@
     "task_id": {"type": "string", "minLength": 1},
     "evidence_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "claim_count": {"type": "integer", "minimum": 5, "maximum": 10},
+    "available_capabilities": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
     "compiler": {
       "type": "object",
       "required": ["transform", "kappa", "lower_prior", "upper_prior"],
@@ -53,7 +54,10 @@
           "source_reliability": {"type": "number", "minimum": 0, "maximum": 1},
           "evidence_weight_sum": {"type": "number", "minimum": 0},
           "claim_score": {"type": "number"},
-          "initial_task_applicability": {"type": "number", "minimum": 0, "maximum": 1}
+          "initial_task_applicability": {"type": "number", "minimum": 0, "maximum": 1},
+          "required_capabilities": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "intervention_dimension": {"type": "string", "minLength": 1},
+          "forbidden_edit_markers": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
         },
         "additionalProperties": false
       }

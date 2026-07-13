@@ -178,6 +178,27 @@ def _metric_definition_path(path: str) -> bool:
     return any(token in name for token in ("evaluator", "scorer", "metric", "label"))
 
 
+def _claim_edit_guard_violations(
+    hypothesis: dict[str, Any], diff: str
+) -> list[str]:
+    markers = hypothesis.get("forbidden_edit_markers")
+    if not isinstance(markers, list):
+        return []
+    changed = "\n".join(
+        line[1:]
+        for line in diff.splitlines()
+        if line.startswith(("+", "-"))
+        and not line.startswith(("+++", "---"))
+    ).casefold()
+    return sorted(
+        {
+            str(marker)
+            for marker in markers
+            if str(marker).casefold() in changed
+        }
+    )
+
+
 def render_audit_prompt(plan: AttributionAuditPlan) -> str:
     return "\n".join(
         [
@@ -278,6 +299,7 @@ def _base_report(
         "stderr": "",
         "control_output_sha256": None,
         "runtime_artifacts": [],
+        "guard_violations": [],
         "errors": [],
     }
 
@@ -348,6 +370,10 @@ def run_attribution_audit(
     allowed_paths = set(str(path) for path in hypothesis["allowed_edit_surface"])
     if not changed_paths or not changed_paths <= allowed_paths:
         return _preflight_outcome(plan, report, "registration_diff_mismatch")
+    guard_violations = _claim_edit_guard_violations(hypothesis, diff)
+    if guard_violations:
+        report["guard_violations"] = guard_violations
+        return _preflight_outcome(plan, report, "claim_edit_guard_violated")
 
     root = plan.staging_directory.expanduser().resolve()
     command, environment = build_audit_command(plan)

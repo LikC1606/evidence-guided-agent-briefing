@@ -71,6 +71,9 @@ def test_task_belief_prompt_requests_atomic_falsifiable_claims() -> None:
     assert '{"evidence": [...]}' in prompt
     assert '{"claims": [...]}' in prompt
     assert '{"assessments": [...]}' in prompt
+    assert "required_capabilities" in prompt
+    assert "intervention_dimension" in prompt
+    assert "forbidden_edit_markers" in prompt
     assert "Do not write a root JSON array" in prompt
     assert "Do not propose or rank research routes" in prompt
     assert "Do not output probabilities" in prompt

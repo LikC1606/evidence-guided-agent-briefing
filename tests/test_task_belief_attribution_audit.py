@@ -217,6 +217,39 @@ def test_registration_diff_path_mismatch_is_rejected_without_model(tmp_path: Pat
     assert report["reason_code"] == "registration_diff_mismatch"
 
 
+def test_claim_edit_guard_rejects_forbidden_marker_without_model(tmp_path: Path) -> None:
+    plan = make_plan(
+        tmp_path,
+        diff=(
+            "diff --git a/method.py b/method.py\n"
+            "--- a/method.py\n"
+            "+++ b/method.py\n"
+            "@@ -1 +1 @@\n"
+            "-num_layers = 2\n"
+            "+num_layers = 4\n"
+        ),
+    )
+    payload = registration()
+    payload["intervention_dimension"] = "optimizer_switch_timing"
+    payload["forbidden_edit_markers"] = ["num_layers", "num_neurons"]
+    (plan.staging_directory / "hypothesis_registration.json").write_text(
+        json.dumps(payload) + "\n", encoding="utf-8"
+    )
+    calls = 0
+
+    def invoke(command, *, cwd, env, timeout):
+        nonlocal calls
+        calls += 1
+        raise AssertionError("control model must not see a guard-violating diff")
+
+    report = run_attribution_audit(plan, invoke=invoke)
+
+    assert calls == 0
+    assert report["attributable"] is False
+    assert report["reason_code"] == "claim_edit_guard_violated"
+    assert report["guard_violations"] == ["num_layers"]
+
+
 def test_missing_diff_is_non_attributable_without_model(tmp_path: Path) -> None:
     plan = make_plan(tmp_path)
     (plan.staging_directory / "allowed_diff.patch").write_text("", encoding="utf-8")

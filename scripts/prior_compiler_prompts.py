@@ -179,10 +179,15 @@ Write exactly three JSON files:
   existing evidence row contract.
 - claim_candidates.json with 5 to 10 claims. Each claim must contain exactly
   claim_id, statement, scope_conditions, predicted_observation, metric_direction,
-  and evidence_ids. Every claim must state exactly one mechanism, have a falsifiable
+  evidence_ids, required_capabilities, intervention_dimension, and
+  forbidden_edit_markers. Every claim must state exactly one mechanism, have a falsifiable
   predicted_observation, and use metric_direction increase or decrease. scope_conditions
   must be a non-empty JSON list of strings. Every claim endpoint must be the task
   contract's first primary metric. Do not use a secondary metric as a claim endpoint.
+  required_capabilities must be a non-empty list of canonical capabilities needed to
+  execute the claim. intervention_dimension must name exactly one changed mechanism.
+  forbidden_edit_markers must be a non-empty subset of protected_edit_markers from
+  the task contract and must protect dimensions that the claim holds fixed.
 - The claim_candidates.json root object must be exactly {{"claims": [...]}}.
 - claims_assessments.json with root object exactly {{"assessments": [...]}}. Every row must contain exactly
   claim_id, evidence_id, relevance, scope_match, and directional_support. relevance

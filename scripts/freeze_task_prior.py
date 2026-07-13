@@ -6,7 +6,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.audit_task_belief_claims import audit_task_belief_claims
 from scripts.audit_task_prior_evidence import audit_evidence_candidates

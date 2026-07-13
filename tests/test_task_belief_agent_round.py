@@ -29,7 +29,7 @@ def hypothesis(
     origin: str = "native_unlinked",
     primary_claim_id: str | None = None,
 ) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "contract_version": "egab.hypothesis_registration.v1",
         "task_id": "fixture-task",
         "round": 1,
@@ -46,6 +46,10 @@ def hypothesis(
         "allowed_edit_surface": ["method.py"],
         "isolation_reason": "Only one mechanism changes.",
     }
+    if origin == "claim_linked":
+        payload["intervention_dimension"] = "loss_scaling"
+        payload["forbidden_edit_markers"] = ["num_layers", "num_neurons"]
+    return payload
 
 
 def make_job(tmp_path: Path, arm: str = "DYNAMIC_EGAB", framework: str = "autoresearch") -> TaskBeliefAgentRound:
@@ -66,7 +70,7 @@ def make_job(tmp_path: Path, arm: str = "DYNAMIC_EGAB", framework: str = "autore
         "round": 1,
         "state_sha256": "a" * 64,
         "claims_sha256": "b" * 64,
-        "maximum_claims": 5,
+        "maximum_claims": 2,
         "claims": [],
         "control": arm == "NATIVE",
     }
@@ -88,6 +92,9 @@ def make_job(tmp_path: Path, arm: str = "DYNAMIC_EGAB", framework: str = "autore
                         "locator": "Results",
                     }
                 ],
+                "required_capabilities": ["loss:residual-normalization"],
+                "intervention_dimension": "loss_scaling",
+                "forbidden_edit_markers": ["num_layers", "num_neurons"],
             }
         ]
         source = bundle / "sources" / "S001"
@@ -465,6 +472,8 @@ def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> N
     assert "native" in prompt.lower() and "gate" in prompt.lower()
     assert '"origin": "claim_linked"' in prompt
     assert '"primary_claim_id": "CLAIM_ID_FROM_PACKET"' in prompt
+    assert '"intervention_dimension": "COPY_FROM_SELECTED_CLAIM"' in prompt
+    assert '"forbidden_edit_markers": [' in prompt
     assert '"metric_key": "validation_error"' in prompt
     assert "Do not add any other keys" in prompt
     assert "Do not emit intermediate progress" in prompt
@@ -476,6 +485,29 @@ def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> N
     assert "validation is delegated to the controller" in prompt.lower()
     assert "do not run" in prompt.lower()
     assert "py_compile" in prompt
+
+
+def test_claim_linked_candidate_guard_must_match_packet(tmp_path: Path) -> None:
+    job = make_job(tmp_path)
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        if stage == "native-hypotheses":
+            write_native(cwd)
+        else:
+            write_execution(cwd, arm=job.arm)
+            for name in ("treatment_candidate.json", "hypothesis_registration.json"):
+                path = cwd / name
+                row = json.loads(path.read_text(encoding="utf-8"))
+                row["forbidden_edit_markers"] = ["different_marker"]
+                path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        return StageInvocationResult(0, "", "", False)
+
+    report = run_task_belief_agent_round(job, invoke=invoke)
+
+    assert report["status"] == "failed"
+    assert "treatment_candidate_claim_guard_mismatch" in report["errors"]
+    assert "selected_hypothesis_claim_guard_mismatch" in report["errors"]
 
 
 def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -> None:

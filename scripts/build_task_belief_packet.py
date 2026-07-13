@@ -22,47 +22,62 @@ IMPERATIVE_ROUTE_LANGUAGE = re.compile(
 EMPTY_SHA256 = "0" * 64
 
 
-def _select_claims(state_rows: list[dict], maximum_claims: int) -> list[tuple[str, dict]]:
-    supported = sorted(
-        state_rows,
-        key=lambda row: (-float(row["task_applicability"]), str(row["claim_id"])),
-    )[:2]
-    uncertain = sorted(
-        state_rows,
-        key=lambda row: (abs(float(row["task_applicability"]) - 0.5), str(row["claim_id"])),
-    )[:2]
-    contradicted = sorted(
-        state_rows,
-        key=lambda row: (float(row["task_applicability"]), str(row["claim_id"])),
-    )[:1]
-    selected: list[tuple[str, dict]] = []
-    seen: set[str] = set()
-    for category, rows in (
-        ("supported", supported),
-        ("uncertain", uncertain),
-        ("contradicted", contradicted),
-    ):
-        for row in rows:
-            claim_id = str(row["claim_id"])
-            if claim_id in seen:
-                continue
-            selected.append((category, row))
-            seen.add(claim_id)
-            if len(selected) == maximum_claims:
-                return selected
-    for row in sorted(state_rows, key=lambda item: str(item["claim_id"])):
+def _claim_category(probability: float) -> str:
+    if probability > 0.5:
+        return "supported"
+    if probability < 0.5:
+        return "contradicted"
+    return "uncertain"
+
+
+def _select_claims(
+    state_rows: list[dict],
+    static_by_id: dict[str, dict],
+    maximum_claims: int,
+    available_capabilities: set[str] | None,
+) -> list[tuple[str, dict]]:
+    eligible = []
+    for row in state_rows:
         claim_id = str(row["claim_id"])
-        if claim_id not in seen and len(selected) < maximum_claims:
-            selected.append(("uncertain", row))
-            seen.add(claim_id)
-    return selected
+        static = static_by_id[claim_id]
+        required = set(str(item) for item in static.get("required_capabilities", []))
+        if available_capabilities is not None and not required <= available_capabilities:
+            continue
+        eligible.append(row)
+    ranked = sorted(
+        eligible,
+        key=lambda row: (-float(row["task_applicability"]), str(row["claim_id"])),
+    )
+    selected: list[dict] = []
+    seen_dimensions: set[str] = set()
+    for row in ranked:
+        static = static_by_id[str(row["claim_id"])]
+        dimension = str(static.get("intervention_dimension") or row["claim_id"])
+        if dimension in seen_dimensions:
+            continue
+        selected.append(row)
+        seen_dimensions.add(dimension)
+        if len(selected) == maximum_claims:
+            break
+    if len(selected) < maximum_claims:
+        selected_ids = {str(row["claim_id"]) for row in selected}
+        selected.extend(
+            row
+            for row in ranked
+            if str(row["claim_id"]) not in selected_ids
+        )
+    return [
+        (_claim_category(float(row["task_applicability"])), row)
+        for row in selected[:maximum_claims]
+    ]
 
 
 def build_belief_packet(
     state: dict[str, object],
     claims: dict[str, object],
     *,
-    maximum_claims: int = 5,
+    maximum_claims: int = 2,
+    available_capabilities: list[str] | tuple[str, ...] | None = None,
     fixture_mode: bool = False,
 ) -> dict[str, object]:
     claim_errors = validate_claims_payload(claims, fixture_mode=fixture_mode)
@@ -79,9 +94,21 @@ def build_belief_packet(
         for row in static_rows
         if isinstance(row, dict)
     }
+    capability_set = None
+    if available_capabilities is not None:
+        if not isinstance(available_capabilities, (list, tuple)) or not all(
+            isinstance(item, str) and item.strip() for item in available_capabilities
+        ):
+            raise ValueError("available_capabilities must be a string list")
+        capability_set = {item.strip() for item in available_capabilities}
     selected = _select_claims(
-        [row for row in state_rows if isinstance(row, dict)], maximum_claims
+        [row for row in state_rows if isinstance(row, dict)],
+        static_by_id,
+        maximum_claims,
+        capability_set,
     )
+    if not selected:
+        raise ValueError("no feasible claims for the available task capabilities")
     packet_rows = []
     for category, dynamic in selected:
         claim_id = str(dynamic["claim_id"])
@@ -90,18 +117,36 @@ def build_belief_packet(
         prediction = str(static["predicted_observation"])
         if IMPERATIVE_ROUTE_LANGUAGE.search(statement) or IMPERATIVE_ROUTE_LANGUAGE.search(prediction):
             raise ValueError(f"claim {claim_id} contains imperative route language")
-        packet_rows.append(
-            {
-                "claim_id": claim_id,
-                "category": category,
-                "statement": statement,
-                "scope_conditions": copy.deepcopy(static["scope_conditions"]),
-                "task_applicability": dynamic["task_applicability"],
-                "predicted_observation": prediction,
-                "metric_direction": static["metric_direction"],
-                "source_locators": copy.deepcopy(static["source_locators"]),
-            }
-        )
+        packet_row = {
+            "claim_id": claim_id,
+            "category": category,
+            "statement": statement,
+            "scope_conditions": copy.deepcopy(static["scope_conditions"]),
+            "task_applicability": dynamic["task_applicability"],
+            "predicted_observation": prediction,
+            "metric_direction": static["metric_direction"],
+            "source_locators": copy.deepcopy(static["source_locators"]),
+        }
+        if all(
+            field in static
+            for field in (
+                "required_capabilities",
+                "intervention_dimension",
+                "forbidden_edit_markers",
+            )
+        ):
+            packet_row.update(
+                {
+                    "required_capabilities": copy.deepcopy(
+                        static["required_capabilities"]
+                    ),
+                    "intervention_dimension": static["intervention_dimension"],
+                    "forbidden_edit_markers": copy.deepcopy(
+                        static["forbidden_edit_markers"]
+                    ),
+                }
+            )
+        packet_rows.append(packet_row)
     packet: dict[str, object] = {
         "contract_version": PACKET_CONTRACT,
         "task_id": state["task_id"],
@@ -122,7 +167,7 @@ def build_control_packet(
     task_id: str,
     round_index: int,
     *,
-    maximum_claims: int = 5,
+    maximum_claims: int = 2,
 ) -> dict[str, object]:
     if not isinstance(task_id, str) or not task_id.strip():
         raise ValueError("task_id must be non-empty")

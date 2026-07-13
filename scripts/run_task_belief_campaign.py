@@ -278,6 +278,7 @@ def _prepare_treatment_bundle(
     claims: dict[str, Any] | None,
     current_state: dict[str, Any] | None,
     initial_state: dict[str, Any] | None,
+    available_capabilities: list[str] | None,
 ) -> tuple[Path, dict[str, Any]]:
     destination = root / "round_inputs" / f"round_{round_index:03d}"
     if destination.exists():
@@ -304,6 +305,8 @@ def _prepare_treatment_bundle(
     packet = build_belief_packet(
         packet_state,
         claims,
+        maximum_claims=2,
+        available_capabilities=available_capabilities,
         fixture_mode=fixture_mode,
     )
     atomic_write_json(destination / "belief_packet.json", packet)
@@ -584,6 +587,7 @@ def _next_packet(
     initial_state: dict[str, Any] | None,
     next_state: dict[str, Any] | None,
     round_index: int,
+    available_capabilities: list[str] | None,
 ) -> dict[str, Any]:
     if cell.arm == "NATIVE":
         return build_control_packet(cell.task_id, round_index + 1)
@@ -595,7 +599,27 @@ def _next_packet(
         else next_state
     )
     assert state is not None
-    return build_belief_packet(state, claims, fixture_mode=fixture_mode)
+    return build_belief_packet(
+        state,
+        claims,
+        maximum_claims=2,
+        available_capabilities=available_capabilities,
+        fixture_mode=fixture_mode,
+    )
+
+
+def _task_available_capabilities(
+    workspace: Path, *, required: bool
+) -> list[str] | None:
+    task = _load_json(workspace / "task_contract.json")
+    raw = task.get("available_capabilities")
+    if raw is None and not required:
+        return None
+    if not isinstance(raw, list) or not raw or not all(
+        isinstance(item, str) and item.strip() for item in raw
+    ):
+        raise ValueError("task contract requires available_capabilities")
+    return sorted({item.strip() for item in raw})
 
 
 def _file_sha256(path: Path) -> str:
@@ -727,6 +751,9 @@ def run_cell(
         return _failure(cell, root, status, "resume", "non-sequential completed rounds")
     try:
         claims, initial_state = _load_claim_inputs(cell, resources)
+        available_capabilities = _task_available_capabilities(
+            workspace, required=cell.arm != "NATIVE"
+        )
     except Exception as exc:
         return _failure(
             cell,
@@ -762,6 +789,7 @@ def run_cell(
                 claims,
                 current_state,
                 initial_state,
+                available_capabilities,
             )
             edit_before = _snapshot_edits(workspace, cell.allowed_edit_surface)
         except Exception as exc:
@@ -876,7 +904,12 @@ def run_cell(
                 )
             _emit(resources, f"r{round_index}-update")
             packet = _next_packet(
-                cell, claims, initial_state, next_state, round_index
+                cell,
+                claims,
+                initial_state,
+                next_state,
+                round_index,
+                available_capabilities,
             )
             _emit(resources, f"r{round_index}-packet")
             _freeze_round(

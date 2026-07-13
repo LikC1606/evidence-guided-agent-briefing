@@ -77,7 +77,9 @@ def _materialize_package(
         raise ValueError("fixture package failed frozen verification")
 
 
-def _hypothesis(task_id: str, row: dict[str, Any]) -> dict[str, Any]:
+def _hypothesis(
+    task_id: str, row: dict[str, Any], claim: dict[str, Any]
+) -> dict[str, Any]:
     round_index = int(row["round"])
     return {
         "contract_version": "egab.hypothesis_registration.v1",
@@ -95,6 +97,8 @@ def _hypothesis(task_id: str, row: dict[str, Any]) -> dict[str, Any]:
         "reference_kind": "incumbent",
         "allowed_edit_surface": ["method.py"],
         "isolation_reason": "Only residual normalization changes.",
+        "intervention_dimension": claim["intervention_dimension"],
+        "forbidden_edit_markers": claim["forbidden_edit_markers"],
     }
 
 
@@ -162,6 +166,12 @@ def replay_task_belief_fixture(fixture_root: Path, output_root: Path) -> dict[st
     artifact_records: list[dict[str, Any]] = []
     update_statuses: list[str] = []
     outcome_scores: list[float] = []
+    quality_guard_bound_rounds = 0
+    claims_by_id = {
+        str(row["claim_id"]): row
+        for row in claims["claims"]
+        if isinstance(row, dict)
+    }
     for round_row in rows:
         if not isinstance(round_row, dict):
             raise ValueError("fixture round must be an object")
@@ -172,7 +182,9 @@ def replay_task_belief_fixture(fixture_root: Path, output_root: Path) -> dict[st
         if current_state["round"] != round_index - 1:
             raise ValueError("fixture state chain is stale")
         packet = build_belief_packet(current_state, claims)
-        hypothesis = _hypothesis(str(task_contract["task_id"]), round_row)
+        claim = claims_by_id[str(round_row["primary_claim_id"])]
+        hypothesis = _hypothesis(str(task_contract["task_id"]), round_row, claim)
+        quality_guard_bound_rounds += 1
         attribution = {
             "contract_version": "egab.attribution_audit.v1",
             "status": "ok",
@@ -275,6 +287,7 @@ def replay_task_belief_fixture(fixture_root: Path, output_root: Path) -> dict[st
         "model_invocations": 0,
         "claim_audit_status": claim_audit["status"],
         "belief_update_statuses": update_statuses,
+        "quality_guard_bound_rounds": quality_guard_bound_rounds,
         "outcome_scores": outcome_scores,
     }
     atomic_write_json(output / "replay_summary.json", summary)

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import copy
+import json
 import math
+from pathlib import Path
 
 from scripts.task_belief_contracts import (
     CLAIMS_CONTRACT,
@@ -21,6 +23,37 @@ from scripts.task_belief_contracts import (
 
 
 HEX = "a" * 64
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_quality_gate_fields_are_published_in_json_schemas() -> None:
+    claims = json.loads(
+        (ROOT / "schemas" / "task_belief_claims.schema.json").read_text()
+    )
+    packet = json.loads(
+        (ROOT / "schemas" / "task_belief_packet.schema.json").read_text()
+    )
+    experiment = json.loads(
+        (ROOT / "schemas" / "task_belief_experiment.schema.json").read_text()
+    )
+    task = json.loads(
+        (ROOT / "schemas" / "task_prior_task_contract.schema.json").read_text()
+    )
+
+    claim_properties = claims["properties"]["claims"]["items"]["properties"]
+    packet_properties = packet["properties"]["claims"]["items"]["properties"]
+    hypothesis_properties = experiment["$defs"]["hypothesis"]["properties"]
+    for field in (
+        "required_capabilities",
+        "intervention_dimension",
+        "forbidden_edit_markers",
+    ):
+        assert field in claim_properties
+        assert field in packet_properties
+    assert "intervention_dimension" in hypothesis_properties
+    assert "forbidden_edit_markers" in hypothesis_properties
+    assert "available_capabilities" in task["properties"]
+    assert "protected_edit_markers" in task["properties"]
 
 
 def claim(claim_id: str = "C001") -> dict[str, object]:
@@ -171,6 +204,22 @@ def test_claim_rejects_missing_scope_locator_and_invalid_probability() -> None:
     assert "claim C001 scope_conditions must be a non-empty string list" in errors
     assert "claim C001 source_locators must be non-empty" in errors
     assert "claim C001 source_reliability must be finite and in [0, 1]" in errors
+
+
+def test_claim_quality_gate_requires_at_least_one_capability() -> None:
+    payload = claims_payload()
+    payload["claims"][0].update(
+        {
+            "required_capabilities": [],
+            "intervention_dimension": "loss_scaling",
+            "forbidden_edit_markers": ["num_layers"],
+        }
+    )
+
+    assert (
+        "claim C001 required_capabilities must be a non-empty string list"
+        in validate_claims_payload(payload)
+    )
 
 
 def test_claim_rejects_unsafe_locator_paths_and_extra_fields() -> None:

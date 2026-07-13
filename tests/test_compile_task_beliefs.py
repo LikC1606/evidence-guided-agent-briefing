@@ -26,6 +26,8 @@ def task_contract() -> dict[str, object]:
         "forbidden_inputs": ["hidden metrics"],
         "task_visible_local_files": ["program.md"],
         "source_constraints": ["public sources"],
+        "available_capabilities": ["loss:residual-normalization"],
+        "protected_edit_markers": ["num_layers", "num_neurons"],
     }
 
 
@@ -69,6 +71,9 @@ def candidate(count: int = 1) -> dict[str, object]:
                 "scope_conditions": ["PINN", "short budget"],
                 "predicted_observation": "Residual normalization decreases validation L2RE.",
                 "metric_direction": "decrease",
+                "required_capabilities": ["loss:residual-normalization"],
+                "intervention_dimension": "loss_scaling",
+                "forbidden_edit_markers": ["num_layers", "num_neurons"],
                 "evidence_assessments": [
                     {
                         "evidence_id": "E001",
@@ -95,6 +100,9 @@ def test_compiler_builds_conservative_claim_prior() -> None:
     assert claim["initial_task_applicability"] == pytest.approx(
         min(0.75, max(0.25, 1 / (1 + math.exp(-score))))
     )
+    assert claim["required_capabilities"] == ["loss:residual-normalization"]
+    assert claim["intervention_dimension"] == "loss_scaling"
+    assert claim["forbidden_edit_markers"] == ["num_layers", "num_neurons"]
     assert claim["source_locators"] == [
         {
             "source_id": "S001",

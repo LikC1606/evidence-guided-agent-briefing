@@ -155,6 +155,7 @@ def _mounted_bytes(root: Path, mount_files: list[str]) -> int:
 def _materialize_treatment(
     package: Path,
     output: Path,
+    available_capabilities: list[str],
 ) -> list[str]:
     claims = _load_json(package / "claims.json")
     state = _load_json(package / "belief_states" / "round_000.json")
@@ -162,7 +163,12 @@ def _materialize_treatment(
         _copy_file(package, output, relative)
         for relative in _treatment_package_files(package, claims)
     ]
-    packet = build_belief_packet(state, claims)
+    packet = build_belief_packet(
+        state,
+        claims,
+        maximum_claims=2,
+        available_capabilities=available_capabilities,
+    )
     atomic_write_json(output / "belief_packet.json", packet)
     (output / "belief_packet.md").write_text(
         render_belief_packet_markdown(packet), encoding="utf-8"
@@ -188,6 +194,13 @@ def generate_task_belief_arms(
     target_task_id = str(correct_claims.get("task_id", ""))
     if not target_task_id or shuffled_claims.get("task_id") != target_task_id:
         raise ValueError("correct and shuffled packages must target the same task")
+    target_contract = _load_json(correct / "task_contract.json")
+    raw_capabilities = target_contract.get("available_capabilities")
+    if not isinstance(raw_capabilities, list) or not raw_capabilities or not all(
+        isinstance(item, str) and item.strip() for item in raw_capabilities
+    ):
+        raise ValueError("target task contract requires available_capabilities")
+    available_capabilities = sorted({item.strip() for item in raw_capabilities})
     provenance_path = shuffled / "shuffle_provenance.json"
     if not provenance_path.is_file():
         raise ValueError("shuffled package requires shuffle_provenance.json")
@@ -227,6 +240,7 @@ def generate_task_belief_arms(
             mount_files = _materialize_treatment(
                 source,
                 arm_root,
+                available_capabilities,
             )
             source_manifest = source / "manifest.json"
         manifest: dict[str, object] = {
@@ -237,7 +251,8 @@ def generate_task_belief_arms(
             "dynamic_update": arm in {"DYNAMIC_EGAB", "SHUFFLED_DYNAMIC"},
             "model_calls_per_round": 2,
             "candidate_count": 3,
-            "maximum_packet_claims": 5,
+            "maximum_packet_claims": 2,
+            "available_capabilities": available_capabilities,
             "eta": 0.5,
             "automatic_retry": False,
             "online_web_retrieval": False,

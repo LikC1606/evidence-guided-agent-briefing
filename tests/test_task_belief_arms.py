@@ -50,7 +50,7 @@ def test_four_arms_have_matched_calls_and_isolated_content(tmp_path: Path) -> No
     assert manifests["SHUFFLED_DYNAMIC"]["source_task_id"] == "different-source-task"
     assert all(row["model_calls_per_round"] == 2 for row in manifests.values())
     assert all(row["candidate_count"] == 3 for row in manifests.values())
-    assert all(row["maximum_packet_claims"] == 5 for row in manifests.values())
+    assert all(row["maximum_packet_claims"] == 2 for row in manifests.values())
 
 
 def test_arm_bundle_hashes_match_mounted_files(tmp_path: Path) -> None:

@@ -7,6 +7,9 @@
       "scope_conditions": ["short budget", "scale-sensitive objective"],
       "predicted_observation": "Residual normalization decreases validation error.",
       "metric_direction": "decrease",
+      "required_capabilities": ["loss:residual-normalization"],
+      "intervention_dimension": "loss_scaling",
+      "forbidden_edit_markers": ["MODEL_DEPTH", "MODEL_WIDTH"],
       "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.9, "scope_match": 0.9, "directional_support": 1.0}]
     },
     {
@@ -15,6 +18,9 @@
       "scope_conditions": ["short budget", "gradient spikes"],
       "predicted_observation": "Gradient clipping decreases validation error.",
       "metric_direction": "decrease",
+      "required_capabilities": ["optimization:gradient-clipping"],
+      "intervention_dimension": "gradient_clipping",
+      "forbidden_edit_markers": ["MODEL_DEPTH", "MODEL_WIDTH"],
       "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.7, "scope_match": 0.7, "directional_support": 0.5}]
     },
     {
@@ -23,6 +29,9 @@
       "scope_conditions": ["heterogeneous inputs", "fixed data"],
       "predicted_observation": "Input standardization decreases validation error.",
       "metric_direction": "decrease",
+      "required_capabilities": ["data:input-standardization"],
+      "intervention_dimension": "input_standardization",
+      "forbidden_edit_markers": ["MODEL_DEPTH", "MODEL_WIDTH"],
       "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.8, "scope_match": 0.6, "directional_support": 0.6}]
     },
     {
@@ -31,6 +40,9 @@
       "scope_conditions": ["noisy gradients", "fixed step budget"],
       "predicted_observation": "A conservative learning rate decreases validation error.",
       "metric_direction": "decrease",
+      "required_capabilities": ["optimization:learning-rate"],
+      "intervention_dimension": "learning_rate",
+      "forbidden_edit_markers": ["MODEL_DEPTH", "MODEL_WIDTH"],
       "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.6, "scope_match": 0.6, "directional_support": 0.4}]
     },
     {
@@ -39,6 +51,9 @@
       "scope_conditions": ["multi-term loss", "dominant residual"],
       "predicted_observation": "Loss reweighting decreases validation error.",
       "metric_direction": "decrease",
+      "required_capabilities": ["loss:reweighting"],
+      "intervention_dimension": "loss_reweighting",
+      "forbidden_edit_markers": ["MODEL_DEPTH", "MODEL_WIDTH"],
       "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.85, "scope_match": 0.75, "directional_support": 0.8}]
     }
   ]

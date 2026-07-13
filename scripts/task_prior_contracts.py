@@ -59,7 +59,13 @@ def validate_task_contract(payload: object) -> list[str]:
     errors: list[str] = []
     scalar_fields = ["task_objective", "benchmark", "budget", "known_baseline", "reproduction_target"]
     required_lists = ["primary_metrics", "allowed_edits", "forbidden_edits", "forbidden_inputs"]
-    optional_lists = ["secondary_metrics", "task_visible_local_files", "source_constraints"]
+    optional_lists = [
+        "secondary_metrics",
+        "task_visible_local_files",
+        "source_constraints",
+        "available_capabilities",
+        "protected_edit_markers",
+    ]
     for field in scalar_fields:
         if not isinstance(payload.get(field), str) or not str(payload[field]).strip():
             errors.append(f"{field} must be non-empty")
@@ -67,6 +73,8 @@ def validate_task_contract(payload: object) -> list[str]:
         if not _nonempty_string_list(payload.get(field), allow_empty=False):
             errors.append(f"{field} must be a non-empty list")
     for field in optional_lists:
+        if field not in payload:
+            continue
         if not _nonempty_string_list(payload.get(field), allow_empty=True):
             errors.append(f"{field} must be a list of non-empty strings")
     return errors

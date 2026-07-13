@@ -17,5 +17,6 @@ def test_replay_compiles_mounts_runs_updates_and_analyzes(tmp_path: Path) -> Non
     assert result["model_invocations"] == 0
     assert result["claim_audit_status"] == "ok"
     assert result["belief_update_statuses"] == ["updated", "updated"]
+    assert result["quality_guard_bound_rounds"] == 2
     assert result["outcome_scores"][0] > 0
     assert result["outcome_scores"][1] < 0

@@ -357,10 +357,14 @@ def test_native_prompt_contains_no_treatment_content_or_mount_path(tmp_path: Pat
     assert "Do not add any other keys" in prompt
     assert "Do not emit intermediate progress" in prompt
     assert "Do not call artifact, memory" in prompt
+    assert "All permitted input is quoted below" in prompt
+    assert "VALUE = 1" in prompt
+    assert "Do not call read, list, or search tools" in prompt
 
 
 def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> None:
     job = make_job(tmp_path)
+    write_native(job.workspace)
     prompt = render_select_and_execute_prompt(job)
     assert "egab_belief/belief_packet.json" in prompt.replace("\\", "/")
     assert "exactly one additional" in prompt.lower()
@@ -374,6 +378,11 @@ def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> N
     assert "Do not add any other keys" in prompt
     assert "Do not emit intermediate progress" in prompt
     assert "Do not call artifact, memory" in prompt
+    assert "All permitted input is quoted below" in prompt
+    assert "CLAIM_TEXT residual normalization helps" in prompt
+    assert "Evidence text." in prompt
+    assert "The idea gate is the direct comparison" in prompt
+    assert "python -m py_compile method.py" in prompt
 
 
 def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -> None:
@@ -403,6 +412,7 @@ def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -
 def test_stage_commands_use_local_codex_and_native_framework_stages(tmp_path: Path) -> None:
     autoresearch = make_job(tmp_path / "ar", framework="autoresearch")
     first, first_env = build_stage_command(autoresearch, "native-hypotheses")
+    write_native(autoresearch.workspace)
     second, _ = build_stage_command(autoresearch, "select-and-execute")
     assert first[0] == "codex.exe" and second[0] == "codex.exe"
     assert "--ephemeral" in first and "--ephemeral" in second
@@ -411,6 +421,7 @@ def test_stage_commands_use_local_codex_and_native_framework_stages(tmp_path: Pa
 
     deep = make_job(tmp_path / "ds", framework="deepscientist")
     idea, _ = build_stage_command(deep, "native-hypotheses")
+    write_native(deep.workspace)
     experiment, _ = build_stage_command(deep, "select-and-execute")
     assert idea[:4] == ["python.exe", "-m", "deepscientist.cli", "--home"]
     assert idea[idea.index("run") + 1] == "idea"

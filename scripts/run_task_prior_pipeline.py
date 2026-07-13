@@ -13,7 +13,9 @@ from pathlib import Path
 from typing import Callable, cast
 
 from scripts.acquire_task_prior_sources import acquire_sources
+from scripts.audit_task_belief_claims import audit_task_belief_claims
 from scripts.audit_task_prior_evidence import audit_evidence_candidates
+from scripts.compile_task_beliefs import compile_task_beliefs, initial_belief_state
 from scripts.compile_soft_prior import (
     compile_bayesian_prior,
     compile_soft_prior,
@@ -278,9 +280,12 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
         }
 
     def audit_stage() -> dict[str, object]:
-        workspace = compiler_root / "evidence-prior"
+        compiler_stage = (
+            "evidence-belief" if args.prior_mode == "dynamic-task-belief" else "evidence-prior"
+        )
+        workspace = compiler_root / compiler_stage
         status = run_prior_compiler_stage(
-            stage="evidence-prior",
+            stage=compiler_stage,
             workspace=workspace,
             model=args.model,
             reasoning=args.reasoning,
@@ -289,7 +294,7 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
                 output / "sources",
                 prior_mode=args.prior_mode,
             ),
-            replay_dir=_compiler_replay_dir(args.compiler_replay_dir, "evidence-prior"),
+            replay_dir=_compiler_replay_dir(args.compiler_replay_dir, compiler_stage),
             codex_binary=args.codex_binary,
             codex_home=args.codex_home,
             timeout_seconds=args.compiler_timeout,
@@ -318,6 +323,79 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
         }
 
     def compile_prior_stage() -> dict[str, object]:
+        if args.prior_mode == "dynamic-task-belief":
+            workspace = compiler_root / "evidence-belief"
+            claim_candidates = _load_json(workspace / "claim_candidates.json")
+            claim_assessments = _load_json(workspace / "claims_assessments.json")
+            assert isinstance(claim_candidates, dict)
+            assert isinstance(claim_assessments, dict)
+            rows = claim_candidates.get("claims")
+            assessments = claim_assessments.get("assessments")
+            if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                raise ValueError("claim_candidates.json requires claims object list")
+            if not isinstance(assessments, list) or not all(
+                isinstance(row, dict) for row in assessments
+            ):
+                raise ValueError("claims_assessments.json requires assessments object list")
+            merged_rows = []
+            for row in rows:
+                claim_id = row.get("claim_id")
+                evidence_ids = row.get("evidence_ids")
+                if not isinstance(evidence_ids, list):
+                    raise ValueError(f"claim {claim_id} evidence_ids must be a list")
+                merged_assessments = []
+                for assessment in assessments:
+                    if assessment.get("claim_id") != claim_id:
+                        continue
+                    merged = {
+                        key: value
+                        for key, value in assessment.items()
+                        if key != "claim_id"
+                    }
+                    merged_assessments.append(merged)
+                expected_ids = {str(item) for item in evidence_ids}
+                actual_ids = {str(item.get("evidence_id")) for item in merged_assessments}
+                if actual_ids != expected_ids:
+                    raise ValueError(f"claim {claim_id} assessment evidence IDs mismatch")
+                merged_rows.append(
+                    {
+                        key: value
+                        for key, value in row.items()
+                        if key != "evidence_ids"
+                    }
+                    | {"evidence_assessments": merged_assessments}
+                )
+            candidate = {
+                "contract_version": "egab.task_belief_candidate.v1",
+                "claims": merged_rows,
+            }
+            claims = compile_task_beliefs(
+                cast(dict[str, object], context["task_contract"]),
+                cast(dict[str, object], context["evidence"]),
+                candidate,
+            )
+            audit = audit_task_belief_claims(
+                claims,
+                cast(dict[str, object], context["evidence"]),
+                output,
+            )
+            atomic_write_json(output / "claim_audit.json", audit)
+            if audit["status"] != "ok":
+                raise ValueError(
+                    "claim audit failed: "
+                    + ", ".join(str(code) for code in audit["violation_codes"])
+                )
+            state = initial_belief_state(claims)
+            atomic_write_json(output / "claims.json", claims)
+            atomic_write_json(output / "belief_states" / "round_000.json", state)
+            context["claims"] = claims
+            return {
+                "status": "ok",
+                "claim_count": claims["claim_count"],
+                "claims_contract_version": claims["contract_version"],
+                "belief_state_contract_version": state["contract_version"],
+            }
+
         candidate = _load_json(compiler_root / "evidence-prior" / "prior_candidate.json")
         assert isinstance(candidate, dict)
         compiler = {
@@ -348,6 +426,12 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
         return {"status": "ok", "file_count": len(manifest["files"])}
 
     def arms_stage() -> dict[str, object]:
+        if args.prior_mode == "dynamic-task-belief":
+            return {
+                "status": "ok",
+                "arms": [],
+                "deferred_to": "generate_task_belief_arms",
+            }
         if args.prior_mode == "theory-aligned-prior":
             arms = generate_theory_aligned_prior_arms(
                 output,
@@ -406,7 +490,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--compiler-timeout", type=int, default=1800)
     parser.add_argument(
         "--prior-mode",
-        choices=["soft-prior", "bayesian-prior", "theory-aligned-prior"],
+        choices=[
+            "soft-prior",
+            "bayesian-prior",
+            "theory-aligned-prior",
+            "dynamic-task-belief",
+        ],
         default="soft-prior",
     )
     parser.add_argument("--permutation-seed", type=int, default=0)
@@ -434,9 +523,17 @@ def main(argv: list[str] | None = None) -> int:
     if state["status"] == "ok":
         manifest = cast(dict[str, object], _load_json(args.output / "manifest.json"))
         summary["evidence_snapshot_sha256"] = manifest["evidence_snapshot_sha256"]
-        summary["prior_sha256"] = hashlib.sha256(
-            (args.output / "prior.json").read_bytes()
-        ).hexdigest()
+        if args.prior_mode == "dynamic-task-belief":
+            summary["claims_sha256"] = hashlib.sha256(
+                (args.output / "claims.json").read_bytes()
+            ).hexdigest()
+            summary["initial_belief_state_sha256"] = hashlib.sha256(
+                (args.output / "belief_states" / "round_000.json").read_bytes()
+            ).hexdigest()
+        else:
+            summary["prior_sha256"] = hashlib.sha256(
+                (args.output / "prior.json").read_bytes()
+            ).hexdigest()
         reports = cast(dict[str, dict[str, object]], state["stage_reports"])
         summary["model_invocations"] = sum(
             int(cast(dict[str, object], report.get("compiler", {})).get("model_invocations", 0))

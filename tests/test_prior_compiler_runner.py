@@ -196,3 +196,26 @@ def test_replay_stage_records_zero_model_calls_and_output_hashes(tmp_path: Path)
         (workspace / "prior_compiler_stage_status.json").read_text(encoding="utf-8")
     )
     assert persisted == status
+
+
+def test_task_belief_replay_stage_declares_exact_outputs(tmp_path: Path) -> None:
+    replay = tmp_path / "replay"
+    replay.mkdir()
+    payloads = {
+        "evidence_candidates.json": {"evidence": []},
+        "claim_candidates.json": {"claims": []},
+        "claims_assessments.json": {"assessments": []},
+    }
+    for name, payload in payloads.items():
+        (replay / name).write_text(json.dumps(payload), encoding="utf-8")
+
+    status = run_prior_compiler_stage(
+        stage="evidence-belief",
+        workspace=tmp_path / "workspace",
+        model="gpt-5.6",
+        reasoning="xhigh",
+        prompt="fixture",
+        replay_dir=replay,
+    )
+
+    assert set(status["output_sha256"]) == set(payloads)

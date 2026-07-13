@@ -54,6 +54,21 @@ def test_theory_aligned_prompt_requests_only_primitive_assessments() -> None:
     assert "Do not output route probabilities" in prompt
 
 
+def test_task_belief_prompt_requests_atomic_falsifiable_claims() -> None:
+    prompt = evidence_and_prior_prompt(
+        Path("task.json"), Path("sources"), prior_mode="dynamic-task-belief"
+    )
+
+    assert "evidence_candidates.json" in prompt
+    assert "claim_candidates.json" in prompt
+    assert "claims_assessments.json" in prompt
+    assert "5 to 10" in prompt
+    assert "exactly one mechanism" in prompt
+    assert "predicted_observation" in prompt
+    assert "Do not propose or rank research routes" in prompt
+    assert "Do not output probabilities" in prompt
+
+
 def test_prior_prompt_rejects_unknown_mode() -> None:
     with pytest.raises(ValueError, match="unsupported prior mode"):
         evidence_and_prior_prompt(

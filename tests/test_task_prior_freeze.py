@@ -11,6 +11,9 @@ from scripts.compile_soft_prior import (
     render_prior_markdown,
 )
 from scripts.freeze_task_prior import freeze_task_prior, verify_task_prior
+from scripts.audit_task_belief_claims import audit_task_belief_claims
+from scripts.compile_task_beliefs import compile_task_beliefs, initial_belief_state
+from scripts.task_prior_contracts import atomic_write_json
 
 
 def task_contract() -> dict[str, object]:
@@ -186,6 +189,45 @@ def make_bayesian_task_prior(root: Path, *, theory_aligned: bool = False) -> Pat
     return root
 
 
+def make_task_belief_prior(root: Path) -> Path:
+    root = make_task_prior(root)
+    contract = json.loads((root / "task_contract.json").read_text(encoding="utf-8"))
+    contract["task_id"] = "fixture-task"
+    evidence = json.loads((root / "evidence.json").read_text(encoding="utf-8"))
+    candidate = {
+        "contract_version": "egab.task_belief_candidate.v1",
+        "claims": [
+            {
+                "claim_id": f"C{index:03d}",
+                "statement": f"Official setup mechanism {index} is applicable.",
+                "scope_conditions": ["fixture", "fixed budget"],
+                "predicted_observation": "Using the official setup increases score.",
+                "metric_direction": "increase",
+                "evidence_assessments": [
+                    {
+                        "evidence_id": "E-001",
+                        "relevance": 1.0,
+                        "scope_match": 1.0,
+                        "directional_support": 1.0,
+                    }
+                ],
+            }
+            for index in range(1, 6)
+        ],
+    }
+    claims = compile_task_beliefs(contract, evidence, candidate)
+    state = initial_belief_state(claims)
+    audit = audit_task_belief_claims(claims, evidence, root)
+    assert audit["status"] == "ok"
+    atomic_write_json(root / "task_contract.json", contract)
+    atomic_write_json(root / "claims.json", claims)
+    atomic_write_json(root / "claim_audit.json", audit)
+    atomic_write_json(root / "belief_states" / "round_000.json", state)
+    (root / "prior.json").unlink()
+    (root / "prior.md").unlink()
+    return root
+
+
 def test_manifest_covers_every_other_package_file_and_not_itself(tmp_path: Path) -> None:
     task_prior = make_task_prior(tmp_path / "task_prior")
 
@@ -223,6 +265,24 @@ def test_freeze_accepts_theory_aligned_prior_and_binds_evidence_hash(tmp_path: P
     assert prior["contract_version"] == "egab.bayesian_prior.v2"
     assert manifest["evidence_snapshot_sha256"] == prior["evidence_snapshot_sha256"]
     assert verify_task_prior(task_prior)["status"] == "ok"
+
+
+def test_freeze_accepts_task_beliefs_and_binds_claim_artifacts(tmp_path: Path) -> None:
+    task_prior = make_task_belief_prior(tmp_path / "task_prior")
+
+    manifest = freeze_task_prior(task_prior)
+    report = verify_task_prior(task_prior)
+
+    assert report["status"] == "ok"
+    assert manifest["claims_sha256"] == hashlib.sha256(
+        (task_prior / "claims.json").read_bytes()
+    ).hexdigest()
+    assert manifest["claim_audit_sha256"] == hashlib.sha256(
+        (task_prior / "claim_audit.json").read_bytes()
+    ).hexdigest()
+    assert manifest["initial_belief_state_sha256"] == hashlib.sha256(
+        (task_prior / "belief_states" / "round_000.json").read_bytes()
+    ).hexdigest()
 
 
 def test_verification_rejects_changed_frozen_file(tmp_path: Path) -> None:

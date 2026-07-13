@@ -24,6 +24,11 @@ STAGE_OUTPUTS = {
     "query-generation": ("queries.json",),
     "source-selection": ("source_selection.json",),
     "evidence-prior": ("evidence_candidates.json", "prior_candidate.json"),
+    "evidence-belief": (
+        "evidence_candidates.json",
+        "claim_candidates.json",
+        "claims_assessments.json",
+    ),
 }
 
 
@@ -217,6 +222,12 @@ def _prompt_for_args(args: argparse.Namespace) -> str:
         return source_selection_prompt(args.task_contract, args.candidates, args.queries)
     if args.sources is None:
         raise ValueError("--sources is required for evidence-prior")
+    if args.stage == "evidence-belief":
+        return evidence_and_prior_prompt(
+            args.task_contract,
+            args.sources,
+            prior_mode="dynamic-task-belief",
+        )
     return evidence_and_prior_prompt(args.task_contract, args.sources)
 
 

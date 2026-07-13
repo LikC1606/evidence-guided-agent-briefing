@@ -48,7 +48,7 @@ def evidence(*, confidence: str = "high") -> dict[str, object]:
                 "evidence_kind": "fact",
                 "claim": "Residual scales can be imbalanced.",
                 "quote": "imbalanced gradient magnitudes across objectives",
-                "locator": {"artifact": "parsed.md", "character_start": 10, "character_end": 57},
+                "locator": {"artifact": "parsed.md", "character_start": 10, "character_end": 58},
                 "task_relation": "The task optimizes a multi-term PINN objective.",
                 "route_implication": "Normalization is testable.",
                 "limitations": [],
@@ -100,7 +100,7 @@ def test_compiler_builds_conservative_claim_prior() -> None:
             "source_id": "S001",
             "evidence_id": "E001",
             "path": "sources/S001/parsed.md",
-            "locator": "characters 10:57",
+            "locator": "characters 10:58",
         }
     ]
 

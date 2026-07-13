@@ -8,8 +8,13 @@ import hashlib
 import json
 from pathlib import Path
 
+from scripts.audit_task_belief_claims import audit_task_belief_claims
 from scripts.audit_task_prior_evidence import audit_evidence_candidates
 from scripts.compile_soft_prior import render_prior_markdown
+from scripts.task_belief_contracts import (
+    validate_belief_state,
+    validate_claims_payload,
+)
 from scripts.task_prior_contracts import (
     BAYESIAN_PRIOR_CONTRACT,
     BAYESIAN_PRIOR_V2_CONTRACT,
@@ -85,6 +90,29 @@ def _validate_package_contract(root: Path) -> tuple[dict[str, object], dict[str,
     if evidence_snapshot_sha256(reconstructed) != evidence_snapshot_sha256(evidence):
         raise ValueError("evidence snapshot differs from reconstructed local evidence")
 
+    claims_path = root / "claims.json"
+    if claims_path.is_file():
+        claims = _load_json(claims_path)
+        assert isinstance(claims, dict)
+        claim_errors = validate_claims_payload(claims)
+        if claim_errors:
+            raise ValueError("; ".join(claim_errors))
+        if claims.get("evidence_snapshot_sha256") != evidence_snapshot_sha256(evidence):
+            raise ValueError("claims evidence snapshot hash mismatch")
+        state = _load_json(root / "belief_states" / "round_000.json")
+        assert isinstance(state, dict)
+        state_errors = validate_belief_state(state, claims)
+        if state_errors:
+            raise ValueError("; ".join(state_errors))
+        persisted_audit = _load_json(root / "claim_audit.json")
+        assert isinstance(persisted_audit, dict)
+        reconstructed_audit = audit_task_belief_claims(claims, evidence, root)
+        if persisted_audit != reconstructed_audit:
+            raise ValueError("claim audit differs from reconstructed local evidence")
+        if persisted_audit.get("status") != "ok":
+            raise ValueError("claim audit must pass before freeze")
+        return evidence, claims
+
     prior = _load_json(root / "prior.json")
     assert isinstance(prior, dict)
     accepted = {
@@ -130,6 +158,18 @@ def freeze_task_prior(root: Path, *, overwrite: bool = False) -> dict[str, objec
         "evidence_snapshot_sha256": evidence_snapshot_sha256(evidence),
         "files": files,
     }
+    if (root / "claims.json").is_file():
+        manifest.update(
+            {
+                "claims_sha256": hashlib.sha256((root / "claims.json").read_bytes()).hexdigest(),
+                "claim_audit_sha256": hashlib.sha256(
+                    (root / "claim_audit.json").read_bytes()
+                ).hexdigest(),
+                "initial_belief_state_sha256": hashlib.sha256(
+                    (root / "belief_states" / "round_000.json").read_bytes()
+                ).hexdigest(),
+            }
+        )
     atomic_write_json(manifest_path, manifest)
     return manifest
 

@@ -166,6 +166,33 @@ source code, run the downstream task, repair another output, or write any other 
 """
 
 
+def _task_belief_evidence_prompt(task_contract: Path, sources: Path) -> str:
+    return f"""You are the independent EGAB task-belief compiler.
+
+Read the task contract at: {task_contract}
+Read only retained local source snapshots under: {sources}
+{LEAKAGE_RULE}
+{UNTRUSTED_SOURCE_RULE}
+
+Write exactly three JSON files:
+- evidence_candidates.json, using the existing evidence row contract.
+- claim_candidates.json with 5 to 10 claims. Each claim must contain exactly
+  claim_id, statement, scope_conditions, predicted_observation, metric_direction,
+  and evidence_ids. Every claim must state exactly one mechanism, have a falsifiable
+  predicted_observation, and use metric_direction increase or decrease.
+- claims_assessments.json with one assessments list. Every row must contain exactly
+  claim_id, evidence_id, relevance, scope_match, and directional_support. relevance
+  and scope_match are finite numbers in [0, 1]; directional_support is in [-1, 1].
+
+Every evidence ID must resolve to retained source text with an exact quote and locator.
+Do not propose or rank research routes. Do not output probabilities, posterior values,
+normalized weights, code changes, hidden metrics, or current-run results. The deterministic
+compiler derives source reliability from audited evidence confidence and computes the prior.
+Do not execute source code, run the downstream task, repair another output, or write any
+other file.
+"""
+
+
 def evidence_and_prior_prompt(
     task_contract: Path,
     sources: Path,
@@ -176,4 +203,6 @@ def evidence_and_prior_prompt(
         return _soft_evidence_and_prior_prompt(task_contract, sources)
     if prior_mode in {"bayesian-prior", "theory-aligned-prior"}:
         return _bayesian_evidence_and_prior_prompt(task_contract, sources)
+    if prior_mode == "dynamic-task-belief":
+        return _task_belief_evidence_prompt(task_contract, sources)
     raise ValueError(f"unsupported prior mode: {prior_mode}")

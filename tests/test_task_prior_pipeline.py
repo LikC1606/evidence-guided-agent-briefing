@@ -112,3 +112,18 @@ def test_task_prior_pipeline_accepts_explicit_theory_aligned_mode() -> None:
     )
 
     assert args.prior_mode == "theory-aligned-prior"
+
+
+def test_task_prior_pipeline_accepts_dynamic_task_belief_mode() -> None:
+    args = parse_args(
+        [
+            "--task-contract",
+            "task.json",
+            "--output",
+            "out",
+            "--prior-mode",
+            "dynamic-task-belief",
+        ]
+    )
+
+    assert args.prior_mode == "dynamic-task-belief"

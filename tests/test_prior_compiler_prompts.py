@@ -65,6 +65,9 @@ def test_task_belief_prompt_requests_atomic_falsifiable_claims() -> None:
     assert "5 to 10" in prompt
     assert "exactly one mechanism" in prompt
     assert "predicted_observation" in prompt
+    assert "non-empty JSON list of strings" in prompt
+    assert "first primary metric" in prompt
+    assert "Do not use a secondary metric" in prompt
     assert "Do not propose or rank research routes" in prompt
     assert "Do not output probabilities" in prompt
 

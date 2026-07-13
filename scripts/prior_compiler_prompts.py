@@ -179,7 +179,9 @@ Write exactly three JSON files:
 - claim_candidates.json with 5 to 10 claims. Each claim must contain exactly
   claim_id, statement, scope_conditions, predicted_observation, metric_direction,
   and evidence_ids. Every claim must state exactly one mechanism, have a falsifiable
-  predicted_observation, and use metric_direction increase or decrease.
+  predicted_observation, and use metric_direction increase or decrease. scope_conditions
+  must be a non-empty JSON list of strings. Every claim endpoint must be the task
+  contract's first primary metric. Do not use a secondary metric as a claim endpoint.
 - claims_assessments.json with one assessments list. Every row must contain exactly
   claim_id, evidence_id, relevance, scope_match, and directional_support. relevance
   and scope_match are finite numbers in [0, 1]; directional_support is in [-1, 1].

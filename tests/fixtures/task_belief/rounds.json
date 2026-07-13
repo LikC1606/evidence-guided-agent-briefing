@@ -1,0 +1,30 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "native_hypotheses": [
+        {"hypothesis_id": "R1N1", "statement": "Tune the learning rate."},
+        {"hypothesis_id": "R1N2", "statement": "Change the initialization."}
+      ],
+      "selected_hypothesis_id": "R1E1",
+      "primary_claim_id": "C001",
+      "family": "loss-scaling",
+      "metric_before": 1.0,
+      "metric_after": 0.8,
+      "attributable": true
+    },
+    {
+      "round": 2,
+      "native_hypotheses": [
+        {"hypothesis_id": "R2N1", "statement": "Change the optimizer momentum."},
+        {"hypothesis_id": "R2N2", "statement": "Change the batch schedule."}
+      ],
+      "selected_hypothesis_id": "R2E1",
+      "primary_claim_id": "C001",
+      "family": "loss-scaling",
+      "metric_before": 0.8,
+      "metric_after": 0.9,
+      "attributable": true
+    }
+  ]
+}

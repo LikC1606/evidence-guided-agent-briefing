@@ -1,0 +1,16 @@
+{
+  "contract_version": "egab.task_prior_task_contract.v1",
+  "task_id": "fixture-task-belief",
+  "task_objective": "Reduce validation error under a fixed short budget.",
+  "benchmark": "deterministic fixture",
+  "budget": "two rounds",
+  "known_baseline": "validation_error=1.0",
+  "reproduction_target": "replay the frozen update chain",
+  "primary_metrics": ["validation_error"],
+  "secondary_metrics": [],
+  "allowed_edits": ["method.py"],
+  "forbidden_edits": ["evaluator.py", "metric definition"],
+  "forbidden_inputs": ["hidden metrics", "current-run endpoints"],
+  "task_visible_local_files": ["program.md", "method.py"],
+  "source_constraints": ["frozen local text evidence"]
+}

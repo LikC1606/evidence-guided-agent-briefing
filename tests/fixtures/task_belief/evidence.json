@@ -1,0 +1,31 @@
+{
+  "contract_version": "egab.task_prior_evidence.v1",
+  "sources": [
+    {
+      "source_id": "S001",
+      "status": "retained",
+      "artifact": "parsed.md",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "acquisition_kind": "page"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "source_id": "S001",
+      "evidence_kind": "fact",
+      "claim": "Scale-aware optimization can improve short-budget convergence.",
+      "quote": "Scale-aware transformations can improve short-budget convergence.",
+      "locator": {
+        "artifact": "parsed.md",
+        "character_start": 0,
+        "character_end": 65
+      },
+      "task_relation": "The fixture optimizes a scale-sensitive objective under a short budget.",
+      "route_implication": "Test one scale-aware mechanism at a time.",
+      "limitations": ["Synthetic replay evidence, not an empirical paper claim."],
+      "review_status": "accepted",
+      "confidence": "high"
+    }
+  ]
+}

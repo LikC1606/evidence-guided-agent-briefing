@@ -1,0 +1,45 @@
+{
+  "contract_version": "egab.task_belief_candidate.v1",
+  "claims": [
+    {
+      "claim_id": "C001",
+      "statement": "Residual normalization is applicable to the fixture objective.",
+      "scope_conditions": ["short budget", "scale-sensitive objective"],
+      "predicted_observation": "Residual normalization decreases validation error.",
+      "metric_direction": "decrease",
+      "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.9, "scope_match": 0.9, "directional_support": 1.0}]
+    },
+    {
+      "claim_id": "C002",
+      "statement": "Gradient clipping is applicable when scale spikes occur.",
+      "scope_conditions": ["short budget", "gradient spikes"],
+      "predicted_observation": "Gradient clipping decreases validation error.",
+      "metric_direction": "decrease",
+      "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.7, "scope_match": 0.7, "directional_support": 0.5}]
+    },
+    {
+      "claim_id": "C003",
+      "statement": "Input standardization is applicable to heterogeneous feature scales.",
+      "scope_conditions": ["heterogeneous inputs", "fixed data"],
+      "predicted_observation": "Input standardization decreases validation error.",
+      "metric_direction": "decrease",
+      "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.8, "scope_match": 0.6, "directional_support": 0.6}]
+    },
+    {
+      "claim_id": "C004",
+      "statement": "A conservative learning rate is applicable under noisy gradients.",
+      "scope_conditions": ["noisy gradients", "fixed step budget"],
+      "predicted_observation": "A conservative learning rate decreases validation error.",
+      "metric_direction": "decrease",
+      "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.6, "scope_match": 0.6, "directional_support": 0.4}]
+    },
+    {
+      "claim_id": "C005",
+      "statement": "Loss reweighting is applicable when one residual dominates.",
+      "scope_conditions": ["multi-term loss", "dominant residual"],
+      "predicted_observation": "Loss reweighting decreases validation error.",
+      "metric_direction": "decrease",
+      "evidence_assessments": [{"evidence_id": "E001", "relevance": 0.85, "scope_match": 0.75, "directional_support": 0.8}]
+    }
+  ]
+}

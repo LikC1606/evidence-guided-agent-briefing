@@ -223,8 +223,10 @@ def test_packet_and_update_validate_exact_contracts() -> None:
         "task_id": "opt-for-pinns",
         "round": 1,
         "state_sha256": HEX,
+        "claims_sha256": "b" * 64,
         "maximum_claims": 5,
         "claims": [],
+        "control": True,
     }
     assert validate_belief_packet(packet) == []
     update = {
@@ -247,3 +249,42 @@ def test_packet_and_update_validate_exact_contracts() -> None:
     assert validate_belief_update(extra) == [
         "belief update has unexpected fields: source_reliability"
     ]
+
+
+def test_packet_rejects_invalid_claim_content_and_locator() -> None:
+    packet = {
+        "contract_version": PACKET_CONTRACT,
+        "task_id": "opt-for-pinns",
+        "round": 1,
+        "state_sha256": HEX,
+        "claims_sha256": "b" * 64,
+        "maximum_claims": 5,
+        "claims": [
+            {
+                "claim_id": "C001",
+                "category": "supported",
+                "statement": "",
+                "scope_conditions": [],
+                "task_applicability": 0.8,
+                "predicted_observation": "Validation error decreases.",
+                "metric_direction": "sideways",
+                "source_locators": [
+                    {
+                        "source_id": "S001",
+                        "evidence_id": "E001",
+                        "path": "../hidden.json",
+                        "locator": "Results",
+                        "extra": True,
+                    }
+                ],
+            }
+        ],
+        "control": False,
+    }
+
+    errors = validate_belief_packet(packet)
+
+    assert "belief packet claim C001 statement must be non-empty" in errors
+    assert "belief packet claim C001 scope_conditions must be a non-empty string list" in errors
+    assert "belief packet claim C001 metric_direction must be increase or decrease" in errors
+    assert "belief packet claim C001 source locator has invalid fields" in errors

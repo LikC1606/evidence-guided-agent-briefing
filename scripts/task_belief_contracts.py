@@ -55,8 +55,20 @@ PACKET_FIELDS = {
     "task_id",
     "round",
     "state_sha256",
+    "claims_sha256",
     "maximum_claims",
     "claims",
+    "control",
+}
+PACKET_CLAIM_FIELDS = {
+    "claim_id",
+    "category",
+    "statement",
+    "scope_conditions",
+    "task_applicability",
+    "predicted_observation",
+    "metric_direction",
+    "source_locators",
 }
 HYPOTHESIS_FIELDS = {
     "contract_version",
@@ -324,6 +336,10 @@ def validate_belief_packet(payload: object) -> list[str]:
         errors.append("belief packet round must be non-negative")
     if not _is_sha256(payload.get("state_sha256")):
         errors.append("belief packet state_sha256 must be a lowercase sha256")
+    if not _is_sha256(payload.get("claims_sha256")):
+        errors.append("belief packet claims_sha256 must be a lowercase sha256")
+    if not isinstance(payload.get("control"), bool):
+        errors.append("belief packet control must be boolean")
     maximum = payload.get("maximum_claims")
     rows = payload.get("claims")
     if not isinstance(maximum, int) or isinstance(maximum, bool) or not 0 <= maximum <= 5:
@@ -332,6 +348,57 @@ def validate_belief_packet(payload: object) -> list[str]:
         errors.append("belief packet claims must be a list")
     elif isinstance(maximum, int) and len(rows) > maximum:
         errors.append("belief packet exceeds maximum_claims")
+    elif isinstance(rows, list):
+        seen: set[str] = set()
+        for row in rows:
+            if not isinstance(row, dict):
+                errors.append("belief packet claim must be an object")
+                continue
+            claim_id = str(row.get("claim_id", ""))
+            extra = _unexpected(row, PACKET_CLAIM_FIELDS)
+            if extra:
+                errors.append(f"belief packet claim {claim_id} has unexpected fields: {extra}")
+            if not claim_id or claim_id in seen:
+                errors.append(f"belief packet duplicate or missing claim_id {claim_id}")
+            seen.add(claim_id)
+            if row.get("category") not in {"supported", "uncertain", "contradicted"}:
+                errors.append(f"belief packet claim {claim_id} has invalid category")
+            if not _probability(row.get("task_applicability")):
+                errors.append(f"belief packet claim {claim_id} applicability is invalid")
+            for field in ("statement", "predicted_observation"):
+                if not _nonempty(row.get(field)):
+                    errors.append(f"belief packet claim {claim_id} {field} must be non-empty")
+            if not _string_list(row.get("scope_conditions")):
+                errors.append(
+                    f"belief packet claim {claim_id} scope_conditions must be a non-empty string list"
+                )
+            if row.get("metric_direction") not in {"increase", "decrease"}:
+                errors.append(
+                    f"belief packet claim {claim_id} metric_direction must be increase or decrease"
+                )
+            locators = row.get("source_locators")
+            if not isinstance(locators, list) or not locators:
+                errors.append(f"belief packet claim {claim_id} source_locators must be non-empty")
+            else:
+                for locator in locators:
+                    if not isinstance(locator, dict) or set(locator) != LOCATOR_FIELDS:
+                        errors.append(
+                            f"belief packet claim {claim_id} source locator has invalid fields"
+                        )
+                        continue
+                    if not _safe_relative(locator.get("path")):
+                        errors.append(
+                            f"belief packet claim {claim_id} locator path must be safe and relative"
+                        )
+                    if not all(
+                        _nonempty(locator.get(field))
+                        for field in LOCATOR_FIELDS - {"path"}
+                    ):
+                        errors.append(
+                            f"belief packet claim {claim_id} source locator fields must be non-empty"
+                        )
+        if payload.get("control") is True and rows:
+            errors.append("control belief packet must not contain claims")
     return errors
 
 

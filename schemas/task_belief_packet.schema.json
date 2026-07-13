@@ -3,14 +3,48 @@
   "$id": "egab.task_belief_packet.schema.v1",
   "title": "EGAB Bounded Task-Belief Packet",
   "type": "object",
-  "required": ["contract_version", "task_id", "round", "state_sha256", "maximum_claims", "claims"],
+  "required": ["contract_version", "task_id", "round", "state_sha256", "claims_sha256", "maximum_claims", "claims", "control"],
   "properties": {
     "contract_version": {"const": "egab.task_belief_packet.v1"},
     "task_id": {"type": "string", "minLength": 1},
     "round": {"type": "integer", "minimum": 0},
     "state_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "claims_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "maximum_claims": {"type": "integer", "minimum": 0, "maximum": 5},
-    "claims": {"type": "array", "maxItems": 5, "items": {"type": "object"}}
+    "control": {"type": "boolean"},
+    "claims": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "category", "statement", "scope_conditions", "task_applicability", "predicted_observation", "metric_direction", "source_locators"],
+        "properties": {
+          "claim_id": {"type": "string", "minLength": 1},
+          "category": {"enum": ["supported", "uncertain", "contradicted"]},
+          "statement": {"type": "string", "minLength": 1},
+          "scope_conditions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "task_applicability": {"type": "number", "minimum": 0, "maximum": 1},
+          "predicted_observation": {"type": "string", "minLength": 1},
+          "metric_direction": {"enum": ["increase", "decrease"]},
+          "source_locators": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["source_id", "evidence_id", "path", "locator"],
+              "properties": {
+                "source_id": {"type": "string", "minLength": 1},
+                "evidence_id": {"type": "string", "minLength": 1},
+                "path": {"type": "string", "minLength": 1},
+                "locator": {"type": "string", "minLength": 1}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
   },
   "additionalProperties": false
 }

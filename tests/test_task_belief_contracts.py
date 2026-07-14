@@ -56,6 +56,22 @@ def test_quality_gate_fields_are_published_in_json_schemas() -> None:
     assert "protected_edit_markers" in task["properties"]
 
 
+def test_prior_reranking_contracts_are_published_in_one_small_schema() -> None:
+    schema = json.loads(
+        (ROOT / "schemas" / "prior_reranking.schema.json").read_text()
+    )
+
+    assert schema["$defs"]["native_hypotheses"]["properties"][
+        "contract_version"
+    ]["const"] == "egab.native_hypotheses.v2"
+    assert schema["$defs"]["prior_scores"]["properties"]["contract_version"][
+        "const"
+    ] == "egab.prior_scores.v1"
+    assert schema["$defs"]["prior_selection"]["properties"][
+        "prior_weight"
+    ]["const"] == 0.2
+
+
 def claim(claim_id: str = "C001") -> dict[str, object]:
     return {
         "claim_id": claim_id,

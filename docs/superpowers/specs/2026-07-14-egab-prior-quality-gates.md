@@ -1,5 +1,10 @@
 # EGAB Prior-Quality Gates
 
+> Superseded for main experiments by
+> `2026-07-14-egab-open-hypothesis-prior-reranking.md`. The candidate-injection
+> protocol below is retained only to explain the negative route-domination
+> pilot and must not be used for new counted runs.
+
 ## Motivation
 
 The preregistered static replication on `opt-for-pinns-optimizer-selection`

@@ -17,6 +17,14 @@ CONTRASTS = (
     ("DYNAMIC_EGAB", "STATIC_EGAB"),
     ("DYNAMIC_EGAB", "SHUFFLED_DYNAMIC"),
 )
+RERANK_FIELDS = {
+    "candidate_set_sha256",
+    "prior_weight",
+    "native_score",
+    "prior_score",
+    "final_score",
+    "native_rank_changed",
+}
 
 
 def _finite(value: object, name: str) -> float:
@@ -143,6 +151,33 @@ def _validate_rows(rows: list[dict[str, Any]]) -> None:
             )
         ):
             raise ValueError(f"hash mismatch in row: {key}")
+        rerank_fields = RERANK_FIELDS & set(row)
+        if rerank_fields and rerank_fields != RERANK_FIELDS:
+            raise ValueError("incomplete prior re-ranking fields")
+        if rerank_fields:
+            _sha(row["candidate_set_sha256"], "candidate_set_sha256")
+            prior_weight = _finite(row["prior_weight"], "prior_weight")
+            native_score = _finite(row["native_score"], "native_score")
+            prior_score = _finite(row["prior_score"], "prior_score")
+            final_score = _finite(row["final_score"], "final_score")
+            if prior_weight != 0.2:
+                raise ValueError("prior_weight must equal the frozen value 0.2")
+            if not 0.0 <= native_score <= 1.0:
+                raise ValueError("native_score must be in [0, 1]")
+            if not -1.0 <= prior_score <= 1.0:
+                raise ValueError("prior_score must be in [-1, 1]")
+            if not math.isclose(
+                final_score,
+                native_score + prior_weight * prior_score,
+                abs_tol=1e-12,
+            ):
+                raise ValueError("invalid bounded prior final_score")
+            if not isinstance(row["native_rank_changed"], bool):
+                raise ValueError("native_rank_changed must be boolean")
+            if arm == "NATIVE" and (
+                prior_score != 0.0 or row["native_rank_changed"] is not False
+            ):
+                raise ValueError("NATIVE row contains a prior intervention")
         if row.get("origin") not in {"claim_linked", "native_unlinked"}:
             raise ValueError("invalid hypothesis origin")
         if row["origin"] == "claim_linked":
@@ -345,6 +380,26 @@ def _diversity(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "evidence_informed_share": (count - native) / count if count else None,
         "family_coverage": len(families),
         "families": families,
+    }
+
+
+def _prior_reranking(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    audited = [row for row in rows if RERANK_FIELDS <= set(row)]
+    by_arm: dict[str, dict[str, Any]] = {}
+    for arm in sorted({str(row["arm"]) for row in audited}):
+        arm_rows = [row for row in audited if row["arm"] == arm]
+        by_arm[arm] = {
+            "rounds": len(arm_rows),
+            "rank_changed_rate": mean(
+                bool(row["native_rank_changed"]) for row in arm_rows
+            ),
+        }
+    changed = sum(bool(row["native_rank_changed"]) for row in audited)
+    return {
+        "audited_rounds": len(audited),
+        "rank_changed_count": changed,
+        "rank_changed_rate": changed / len(audited) if audited else None,
+        "by_arm": by_arm,
     }
 
 
@@ -597,6 +652,7 @@ def analyze_task_belief_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "mechanism": mechanism,
         "downstream": downstream,
         "diversity": _diversity(normalized),
+        "prior_reranking": _prior_reranking(normalized),
         "comparisons": comparisons,
         "paper_mechanism_supported": supported,
         "mechanism_failure_reason": failure_reason,

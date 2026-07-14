@@ -43,6 +43,8 @@ EMPTY_SHA256 = "0" * 64
 RUNTIME_OUTPUTS = {
     "native_hypotheses.json",
     "treatment_candidate.json",
+    "prior_scores.json",
+    "prior_selection.json",
     "hypothesis_registration.json",
     "round_ledger.md",
     "task_belief_agent_round_status.json",
@@ -647,7 +649,8 @@ def _freeze_round(
     frozen.mkdir(parents=True)
     for name in (
         "native_hypotheses.json",
-        "treatment_candidate.json",
+        "prior_scores.json",
+        "prior_selection.json",
         "hypothesis_registration.json",
         "round_ledger.md",
     ):
@@ -669,6 +672,9 @@ def _freeze_round(
         atomic_write_json(frozen / "next_belief_state.json", next_state)
     atomic_write_json(frozen / "next_packet.json", next_packet)
     claim_audit = resources.arm_bundle / "claim_audit.json"
+    native_payload = _load_json(frozen / "native_hypotheses.json")
+    prior_scores = _load_json(frozen / "prior_scores.json")
+    prior_selection = _load_json(frozen / "prior_selection.json")
     manifest = {
         "contract_version": "egab.task_belief_round.v1",
         "task_id": cell.task_id,
@@ -684,6 +690,10 @@ def _freeze_round(
                 else EMPTY_SHA256
             ),
             "hypothesis_sha256": observation["hypothesis_sha256"],
+            "candidate_set_sha256": prior_selection["candidate_set_sha256"],
+            "native_hypotheses_sha256": canonical_sha256(native_payload),
+            "prior_scores_sha256": canonical_sha256(prior_scores),
+            "prior_selection_sha256": canonical_sha256(prior_selection),
             "attribution_audit_sha256": observation["attribution_audit_sha256"],
             "evaluator_sha256": observation["evaluator_sha256"],
             "observation_sha256": canonical_sha256(observation),

@@ -35,6 +35,8 @@ TASK_PRIOR_RUNTIME_FILES = {
     "scripts/theory_aligned_prior.py",
     "scripts/generate_route_probe_matrix.py",
     "scripts/theory_alignment.py",
+    "scripts/prior_reranking.py",
+    "schemas/prior_reranking.schema.json",
 }
 
 

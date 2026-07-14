@@ -107,6 +107,43 @@ def test_neutral_and_nonattributable_are_excluded_but_failed_round_is_retained()
     assert report["downstream"]["itt_round_count"] == 3
 
 
+def test_analysis_reports_bounded_prior_rank_changes_by_arm() -> None:
+    native = row(arm="NATIVE", origin="native_unlinked")
+    native.update(
+        {
+            "candidate_set_sha256": "d" * 64,
+            "prior_weight": 0.2,
+            "native_score": 0.7,
+            "prior_score": 0.0,
+            "final_score": 0.7,
+            "native_rank_changed": False,
+        }
+    )
+    treatment = row(arm="STATIC_EGAB", origin="native_unlinked")
+    treatment.update(
+        {
+            "candidate_set_sha256": "e" * 64,
+            "prior_weight": 0.2,
+            "native_score": 0.65,
+            "prior_score": 0.5,
+            "final_score": 0.75,
+            "native_rank_changed": True,
+        }
+    )
+
+    report = analyze_task_belief_rows([native, treatment])
+
+    assert report["prior_reranking"] == {
+        "audited_rounds": 2,
+        "rank_changed_count": 1,
+        "rank_changed_rate": 0.5,
+        "by_arm": {
+            "NATIVE": {"rounds": 1, "rank_changed_rate": 0.0},
+            "STATIC_EGAB": {"rounds": 1, "rank_changed_rate": 1.0},
+        },
+    }
+
+
 def test_downstream_metrics_are_direction_normalized(tmp_path) -> None:
     del tmp_path
     rows = [

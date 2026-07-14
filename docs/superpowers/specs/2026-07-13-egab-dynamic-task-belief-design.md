@@ -1,5 +1,11 @@
 # EGAB Dynamic Task-Belief Design
 
+> The claim-linked candidate-generation protocol in this document is
+> superseded for main experiments by
+> `2026-07-14-egab-open-hypothesis-prior-reranking.md`. Keep this document as a
+> record of the earlier design and its online-update machinery, not as the
+> current launch contract.
+
 ## 1. Status And Scope
 
 This specification defines the next paper mainline for EGAB. It supersedes the

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 import scripts.run_task_belief_agent_round as round_module
+from scripts.prior_reranking import candidate_set_sha256, rerank_native_candidates
 from scripts.run_task_belief_agent_round import (
     StageInvocationResult,
     TaskBeliefAgentRound,
@@ -121,31 +122,66 @@ def make_job(tmp_path: Path, arm: str = "DYNAMIC_EGAB", framework: str = "autore
 
 
 def write_native(workspace: Path) -> None:
+    payload = {
+        "contract_version": "egab.native_hypotheses.v2",
+        "task_id": "fixture-task",
+        "round": 1,
+        "hypotheses": [
+            hypothesis("H001"),
+            hypothesis("H002"),
+            hypothesis("H003"),
+        ],
+        "native_scores": [
+            {"hypothesis_id": "H001", "score": 0.70},
+            {"hypothesis_id": "H002", "score": 0.65},
+            {"hypothesis_id": "H003", "score": 0.40},
+        ],
+    }
     (workspace / "native_hypotheses.json").write_text(
-        json.dumps(
-            {
-                "contract_version": "egab.native_hypotheses.v1",
-                "task_id": "fixture-task",
-                "round": 1,
-                "hypotheses": [hypothesis("H001"), hypothesis("H002")],
-            }
-        )
-        + "\n",
-        encoding="utf-8",
+        json.dumps(payload) + "\n", encoding="utf-8"
     )
 
 
 def write_execution(workspace: Path, *, arm: str) -> None:
-    candidate = hypothesis(
-        "H003",
-        origin="native_unlinked" if arm == "NATIVE" else "claim_linked",
-        primary_claim_id=None if arm == "NATIVE" else "C001",
+    native = json.loads(
+        (workspace / "native_hypotheses.json").read_text(encoding="utf-8")
     )
-    (workspace / "treatment_candidate.json").write_text(
-        json.dumps(candidate) + "\n", encoding="utf-8"
+    treatment_scores = {
+        "H001": (-0.25, ["E001"]),
+        "H002": (0.50, ["E001"]),
+        "H003": (0.00, []),
+    }
+    prior = {
+        "contract_version": "egab.prior_scores.v1",
+        "task_id": "fixture-task",
+        "round": 1,
+        "candidate_set_sha256": candidate_set_sha256(native),
+        "scores": [
+            {
+                "hypothesis_id": row["hypothesis_id"],
+                "prior_score": (
+                    0.0
+                    if arm == "NATIVE"
+                    else treatment_scores[row["hypothesis_id"]][0]
+                ),
+                "evidence_ids": (
+                    []
+                    if arm == "NATIVE"
+                    else treatment_scores[row["hypothesis_id"]][1]
+                ),
+            }
+            for row in native["native_scores"]
+        ],
+    }
+    selected, selection = rerank_native_candidates(native, prior, arm=arm)
+    (workspace / "prior_scores.json").write_text(
+        json.dumps(prior) + "\n", encoding="utf-8"
+    )
+    (workspace / "prior_selection.json").write_text(
+        json.dumps(selection) + "\n", encoding="utf-8"
     )
     (workspace / "hypothesis_registration.json").write_text(
-        json.dumps(candidate) + "\n", encoding="utf-8"
+        json.dumps(selected) + "\n", encoding="utf-8"
     )
     (workspace / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
     (workspace / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
@@ -183,6 +219,53 @@ def test_round_runs_native_generation_before_treatment_with_matched_budget(
         "select-and-execute-stdout",
     ]
     assert report["public_validation"]["status"] == "ok"
+
+
+def test_round_can_reuse_one_blind_native_sample_across_paired_arms(
+    tmp_path: Path,
+) -> None:
+    source_workspace = tmp_path / "shared-source"
+    source_workspace.mkdir()
+    write_native(source_workspace)
+    job = replace(
+        make_job(tmp_path / "egab", arm="STATIC_EGAB"),
+        shared_native_hypotheses=source_workspace / "native_hypotheses.json",
+    )
+    calls: list[str] = []
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        calls.append(stage)
+        assert stage == "select-and-execute"
+        write_execution(cwd, arm=job.arm)
+        return StageInvocationResult(0, "", "", False)
+
+    report = run_task_belief_agent_round(job, invoke=invoke)
+
+    assert report["status"] == "ok"
+    assert calls == ["select-and-execute"]
+    assert report["model_invocations"] == 1
+    assert report["candidate_count"] == 3
+    assert report["native_source"] == "shared_blind_sample"
+    assert report["candidate_set_sha256"] == candidate_set_sha256(
+        json.loads(
+            job.shared_native_hypotheses.read_text(encoding="utf-8")
+        )
+    )
+
+
+def test_shared_native_sample_cannot_come_from_treatment_bundle(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path, arm="STATIC_EGAB")
+    contaminated = job.treatment_bundle / "native_hypotheses.json"
+    write_native(job.treatment_bundle)
+
+    with pytest.raises(ValueError, match="outside the treatment bundle"):
+        run_task_belief_agent_round(
+            replace(job, shared_native_hypotheses=contaminated),
+            invoke=successful_invoker([], job.arm),
+        )
 
 
 def test_controller_validation_uses_explicit_python_and_records_result(
@@ -431,7 +514,8 @@ def test_native_prompt_contains_no_treatment_content_or_mount_path(tmp_path: Pat
     assert "0.7" not in prompt
     assert "egab_belief" not in prompt
     assert str(job.treatment_bundle) not in prompt
-    assert "exactly two" in prompt.lower()
+    assert "exactly three" in prompt.lower()
+    assert '"native_scores"' in prompt
     assert "must not edit" in prompt.lower()
     for field in (
         "task_id",
@@ -465,29 +549,27 @@ def test_second_prompt_is_advisory_and_freezes_registration(tmp_path: Path) -> N
     write_native(job.workspace)
     prompt = render_select_and_execute_prompt(job)
     assert "egab_belief/belief_packet.json" in prompt.replace("\\", "/")
-    assert "exactly one additional" in prompt.lower()
+    assert "do not create" in prompt.lower() and "additional" in prompt.lower()
     assert "advisory" in prompt.lower()
+    assert "prior_scores.json" in prompt
+    assert "prior_selection.json" in prompt
+    assert "candidate_set_sha256" in prompt
+    assert "native_score + 0.2 * prior_score" in prompt
     assert "hypothesis_registration.json" in prompt
     assert "before editing" in prompt.lower()
-    assert "native" in prompt.lower() and "gate" in prompt.lower()
-    assert '"origin": "claim_linked"' in prompt
-    assert '"primary_claim_id": "CLAIM_ID_FROM_PACKET"' in prompt
-    assert '"intervention_dimension": "COPY_FROM_SELECTED_CLAIM"' in prompt
-    assert '"forbidden_edit_markers": [' in prompt
-    assert '"metric_key": "validation_error"' in prompt
-    assert "Do not add any other keys" in prompt
+    assert '"origin": "claim_linked"' not in prompt
+    assert "must remain byte-for-byte equivalent" in prompt
     assert "Do not emit intermediate progress" in prompt
     assert "Do not call artifact, memory" in prompt
     assert "All permitted input is quoted below" in prompt
     assert "CLAIM_TEXT residual normalization helps" in prompt
     assert "Evidence text." in prompt
-    assert "The idea gate is the direct comparison" in prompt
     assert "validation is delegated to the controller" in prompt.lower()
     assert "do not run" in prompt.lower()
     assert "py_compile" in prompt
 
 
-def test_claim_linked_candidate_guard_must_match_packet(tmp_path: Path) -> None:
+def test_selected_hypothesis_must_be_an_unchanged_native_candidate(tmp_path: Path) -> None:
     job = make_job(tmp_path)
 
     def invoke(command, *, cwd, env, timeout, stage):
@@ -496,32 +578,34 @@ def test_claim_linked_candidate_guard_must_match_packet(tmp_path: Path) -> None:
             write_native(cwd)
         else:
             write_execution(cwd, arm=job.arm)
-            for name in ("treatment_candidate.json", "hypothesis_registration.json"):
-                path = cwd / name
-                row = json.loads(path.read_text(encoding="utf-8"))
-                row["forbidden_edit_markers"] = ["different_marker"]
-                path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            path = cwd / "hypothesis_registration.json"
+            row = json.loads(path.read_text(encoding="utf-8"))
+            row["statement"] = "A treatment-created route."
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
         return StageInvocationResult(0, "", "", False)
 
     report = run_task_belief_agent_round(job, invoke=invoke)
 
     assert report["status"] == "failed"
-    assert "treatment_candidate_claim_guard_mismatch" in report["errors"]
-    assert "selected_hypothesis_claim_guard_mismatch" in report["errors"]
+    assert "selected_hypothesis_not_reranked_candidate" in report["errors"]
 
 
 def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -> None:
     job = make_job(tmp_path)
-    rows = [hypothesis("native-1"), hypothesis("native-2")]
+    rows = [hypothesis("native-1"), hypothesis("native-2"), hypothesis("native-3")]
     for row in rows:
         row["unexpected"] = "invalid"
     (job.workspace / "native_hypotheses.json").write_text(
         json.dumps(
             {
-                "contract_version": "egab.native_hypotheses.v1",
+                "contract_version": "egab.native_hypotheses.v2",
                 "task_id": job.task_id,
                 "round": job.round_index,
                 "hypotheses": rows,
+                "native_scores": [
+                    {"hypothesis_id": row["hypothesis_id"], "score": 0.5}
+                    for row in rows
+                ],
             }
         )
         + "\n",
@@ -531,7 +615,7 @@ def test_invalid_native_rows_do_not_report_false_duplicate_ids(tmp_path: Path) -
     errors, normalized = round_module._native_hypothesis_errors(job)
 
     assert normalized == []
-    assert errors == ["invalid_native_hypothesis", "invalid_native_hypothesis"]
+    assert errors == ["invalid_native_hypotheses"]
 
 
 def test_stage_commands_use_local_codex_and_native_framework_stages(tmp_path: Path) -> None:

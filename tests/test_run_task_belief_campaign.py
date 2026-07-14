@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 import scripts.run_task_belief_campaign as campaign_module
+from scripts.prior_reranking import candidate_set_sha256, rerank_native_candidates
 from scripts.run_task_belief_agent_round import (
     StageInvocationResult,
     TaskBeliefAgentRound,
@@ -206,13 +207,48 @@ def runners(
         if job.arm != "NATIVE":
             assert packet["maximum_claims"] == 2
             assert [row["claim_id"] for row in packet["claims"]] == ["C001"]
-        linked = job.arm != "NATIVE"
+        hypotheses = []
+        for index in range(1, 4):
+            row = registration(job.round_index, linked=False)
+            row["hypothesis_id"] = f"R{job.round_index:03d}H{index}"
+            row["statement"] = f"Test native mechanism {index}."
+            row["family"] = f"native-family-{index}"
+            hypotheses.append(row)
+        native = {
+            "contract_version": "egab.native_hypotheses.v2",
+            "task_id": job.task_id,
+            "round": job.round_index,
+            "hypotheses": hypotheses,
+            "native_scores": [
+                {"hypothesis_id": hypotheses[0]["hypothesis_id"], "score": 0.70},
+                {"hypothesis_id": hypotheses[1]["hypothesis_id"], "score": 0.65},
+                {"hypothesis_id": hypotheses[2]["hypothesis_id"], "score": 0.40},
+            ],
+        }
         write_json(
             job.workspace / "native_hypotheses.json",
-            {"contract_version": "fixture.native.v1", "hypotheses": []},
+            native,
         )
-        selected = registration(job.round_index, linked=linked)
-        write_json(job.workspace / "treatment_candidate.json", selected)
+        prior_values = (-0.25, 0.50, 0.0) if job.arm != "NATIVE" else (0.0, 0.0, 0.0)
+        prior = {
+            "contract_version": "egab.prior_scores.v1",
+            "task_id": job.task_id,
+            "round": job.round_index,
+            "candidate_set_sha256": candidate_set_sha256(native),
+            "scores": [
+                {
+                    "hypothesis_id": row["hypothesis_id"],
+                    "prior_score": prior_values[index],
+                    "evidence_ids": (
+                        ["E001"] if job.arm != "NATIVE" and prior_values[index] else []
+                    ),
+                }
+                for index, row in enumerate(hypotheses)
+            ],
+        }
+        selected, selection = rerank_native_candidates(native, prior, arm=job.arm)
+        write_json(job.workspace / "prior_scores.json", prior)
+        write_json(job.workspace / "prior_selection.json", selection)
         write_json(job.workspace / "hypothesis_registration.json", selected)
         (job.workspace / "method.py").write_text(
             f"VALUE = {job.round_index + 1}\n", encoding="utf-8"
@@ -237,7 +273,7 @@ def runners(
             "hypothesis_id": hypothesis["hypothesis_id"],
             "primary_claim_id": hypothesis["primary_claim_id"],
             "hypothesis_sha256": canonical_sha256(hypothesis),
-            "attributable": attributable and hypothesis["origin"] == "claim_linked",
+            "attributable": attributable,
             "reason_code": "isolated_primary_claim" if attributable else "multiple_mechanisms",
             "primary_claim_isolated": attributable,
             "registration_matches_diff": True,
@@ -265,7 +301,7 @@ def runners(
     return agent, audit, evaluate
 
 
-def test_dynamic_cell_orders_all_stages_and_freezes_hash_chain(tmp_path: Path) -> None:
+def test_reranked_cell_orders_all_stages_and_freezes_hash_chain(tmp_path: Path) -> None:
     events: list[str] = []
     resources = make_resources(tmp_path, events)
     agent, audit, evaluate = runners(events)
@@ -292,12 +328,14 @@ def test_dynamic_cell_orders_all_stages_and_freezes_hash_chain(tmp_path: Path) -
     state = json.loads(
         (Path(report["cell_root"]) / "rounds" / "round_002" / "next_belief_state.json").read_text()
     )
-    assert state["claims"][0]["task_applicability"] > 0.6
-    assert state["claims"][0]["update_count"] == 2
+    assert state["claims"][0]["task_applicability"] == 0.6
+    assert state["claims"][0]["update_count"] == 0
     for round_index in (1, 2):
         frozen = Path(report["cell_root"]) / "rounds" / f"round_{round_index:03d}"
         for name in (
             "native_hypotheses.json",
+            "prior_scores.json",
+            "prior_selection.json",
             "hypothesis_registration.json",
             "attribution_audit.json",
             "evaluation.json",
@@ -354,7 +392,7 @@ def test_non_attributable_dynamic_round_advances_without_probability_change(
     assert state["claims"][0]["update_count"] == 0
 
 
-def test_neutral_evidence_is_recorded_without_probability_motion(tmp_path: Path) -> None:
+def test_initial_prior_reranking_does_not_update_online(tmp_path: Path) -> None:
     events: list[str] = []
     resources = make_resources(tmp_path, events)
     agent, audit, evaluate = runners(events, metric_values=(0.995,))
@@ -369,9 +407,10 @@ def test_neutral_evidence_is_recorded_without_probability_motion(tmp_path: Path)
             / "belief_update.json"
         ).read_text()
     )
-    assert update["status"] == "neutral"
-    assert update["outcome_score"] == 0.0
-    assert update["previous_probability"] == update["next_probability"]
+    assert update["status"] == "not_updated"
+    assert update["primary_claim_id"] is None
+    assert update["previous_probability"] is None
+    assert update["next_probability"] is None
 
 
 @pytest.mark.parametrize("failure_stage", ["agent", "audit", "evaluator"])
@@ -414,22 +453,47 @@ def test_failed_controller_validation_stops_before_audit_and_remote_evaluation(
     def invoke(command, *, cwd, env, timeout, stage):
         del command, env, timeout
         if stage == "native-hypotheses":
-            first = registration(1, linked=False)
-            second = registration(1, linked=False)
-            first["hypothesis_id"] = "native-001"
-            second["hypothesis_id"] = "native-002"
+            hypotheses = []
+            for index in range(1, 4):
+                row = registration(1, linked=False)
+                row["hypothesis_id"] = f"native-{index:03d}"
+                hypotheses.append(row)
             write_json(
                 cwd / "native_hypotheses.json",
                 {
-                    "contract_version": "egab.native_hypotheses.v1",
+                    "contract_version": "egab.native_hypotheses.v2",
                     "task_id": "fixture-task",
                     "round": 1,
-                    "hypotheses": [first, second],
+                    "hypotheses": hypotheses,
+                    "native_scores": [
+                        {"hypothesis_id": row["hypothesis_id"], "score": score}
+                        for row, score in zip(hypotheses, (0.7, 0.6, 0.5))
+                    ],
                 },
             )
         else:
-            selected = registration(1)
-            write_json(cwd / "treatment_candidate.json", selected)
+            native = json.loads(
+                (cwd / "native_hypotheses.json").read_text(encoding="utf-8")
+            )
+            prior = {
+                "contract_version": "egab.prior_scores.v1",
+                "task_id": "fixture-task",
+                "round": 1,
+                "candidate_set_sha256": candidate_set_sha256(native),
+                "scores": [
+                    {
+                        "hypothesis_id": row["hypothesis_id"],
+                        "prior_score": 0.0,
+                        "evidence_ids": [],
+                    }
+                    for row in native["hypotheses"]
+                ],
+            }
+            selected, selection = rerank_native_candidates(
+                native, prior, arm="DYNAMIC_EGAB"
+            )
+            write_json(cwd / "prior_scores.json", prior)
+            write_json(cwd / "prior_selection.json", selection)
             write_json(cwd / "hypothesis_registration.json", selected)
             (cwd / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
             (cwd / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")

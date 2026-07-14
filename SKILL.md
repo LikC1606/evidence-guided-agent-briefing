@@ -70,6 +70,8 @@ Paper-facing contribution units:
 
 The downstream agent remains free-route. EGAB supplies priors, risk controls, and pivot rules; it must not hard-code a fixed candidate list or use current ablation endpoint outcomes to choose the treatment route.
 
+For open-hypothesis prior experiments, hide all EGAB artifacts while the downstream agent generates and scores its native candidates. Freeze that sample before treatment. EGAB may then assign a bounded prior score to every existing candidate, but it must not generate a claim-linked candidate, remove a candidate, rewrite candidate text, or use an evidence mismatch as a hard exclusion. Register only an unchanged native candidate selected by the frozen bounded re-ranking rule.
+
 ## Output model
 
 This skill has two document layers, one review bridge, one policy layer, and one optional post-run audit layer:

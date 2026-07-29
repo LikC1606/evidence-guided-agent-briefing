@@ -30,6 +30,7 @@
         "required": ["claim_id", "statement", "scope_conditions", "predicted_observation", "metric_direction", "source_ids", "evidence_ids", "source_locators", "source_reliability", "evidence_weight_sum", "claim_score", "initial_task_applicability"],
         "properties": {
           "claim_id": {"type": "string", "minLength": 1},
+          "claim_role": {"enum": ["mechanism_prior", "procedure_guardrail"]},
           "statement": {"type": "string", "minLength": 1},
           "scope_conditions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
           "predicted_observation": {"type": "string", "minLength": 1},

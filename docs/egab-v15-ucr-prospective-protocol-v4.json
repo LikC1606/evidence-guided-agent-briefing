@@ -1,0 +1,81 @@
+{
+  "contract_version": "egab.ucr_predictive_v15_protocol.v4",
+  "status": "frozen_before_target_profile_or_target_agent_call",
+  "frozen_on": "2026-07-27",
+  "base_protocol_path": "egab-v15-ucr-prospective-protocol-v3.json",
+  "base_protocol_sha256": "2cc1bba1c998f14a640e463a984d0f0961c77887c8109d3e9b4187253db9c204",
+  "change_rationale": "After the first metadata-frozen target failed the pre-treatment native-headroom gate, freeze one deterministic queue before profiling any further target. Apply the unchanged admission gate in order, preserve every rejection, and run treatment on the first three admitted targets rather than selecting by treatment outcome.",
+  "screening_history": [
+    {
+      "task_id": "egab-v15-sequence-01-v1",
+      "dataset": "Strawberry",
+      "selection_path": "D:/My work/egab_runs/v15_ucr_target_selection_20260727.json",
+      "selection_sha256": "d30af8caeeed935bb5b5e38302d6fc8ff6b652046c06b7da21d8b2a279e02b46",
+      "admission_path": "D:/My work/egab_runs/v15_ucr_strawberry_target_20260727/benchmark_admission.json",
+      "admission_sha256": "36095cc99d8f5ac1dadf51f7d02399deb8807b8a5af02f4369dbe7606be8bbc9",
+      "admission_audit_path": "D:/My work/egab_runs/v15_ucr_strawberry_target_20260727/ADMISSION_AUDIT.json",
+      "admission_audit_sha256": "bd39a52ce3c801df3f857ed0f95d5093e3b218965dd1af4450f525541b3dfd64",
+      "status": "rejected_before_treatment",
+      "reason_codes": ["native_headroom_is_insufficient"],
+      "treatment_outcomes_seen": false
+    }
+  ],
+  "target_selection": {
+    "namespace": "egab-v15-ucr-core-20260727",
+    "selection_key": "sha256(namespace|ucr|dataset|aeon_commit)",
+    "selection_rule": "select the first six eligible datasets by ascending selection_key after all exclusions",
+    "selection_count": 6,
+    "exclusions": [
+      "GunPoint",
+      "ECG200",
+      "ItalyPowerDemand",
+      "TwoLeadECG",
+      "SonyAIBORobotSurface1",
+      "BeetleFly",
+      "Wafer",
+      "MoteStrain",
+      "ProximalPhalanxOutlineCorrect",
+      "ToeSegmentation1",
+      "Chinatown",
+      "ToeSegmentation2",
+      "FreezerSmallTrain",
+      "Earthquakes",
+      "ShapeletSim",
+      "SonyAIBORobotSurface2",
+      "MiddlePhalanxOutlineCorrect",
+      "DistalPhalanxOutlineCorrect",
+      "GunPointAgeSpan",
+      "ECGFiveDays",
+      "FreezerRegularTrain",
+      "Ham",
+      "Strawberry"
+    ],
+    "eligibility": {
+      "univariate": true,
+      "equal_length": true,
+      "binary": true,
+      "missing_values": false,
+      "minimum_official_train_rows": 100,
+      "minimum_official_test_rows": 100,
+      "minimum_rows_per_class_per_official_split": 2,
+      "maximum_total_rows": 5000,
+      "maximum_series_length": 1024,
+      "maximum_total_cells": 1500000,
+      "public_fraction_of_official_train": 0.25,
+      "minimum_public_rows": 20
+    }
+  },
+  "sequential_admission": {
+    "required_admitted_targets": 3,
+    "maximum_screened_targets": 6,
+    "ordering": "frozen_selection_key_ascending",
+    "admission_thresholds_unchanged": true,
+    "stop_rule": "screen in order until three targets are admitted; if fewer than three pass, report queue exhaustion",
+    "treatment_rule": "all first-three admitted targets enter every frozen arm; no target is selected by treatment outcome"
+  },
+  "experiment": {
+    "target_profile_seen": false,
+    "target_outcomes_seen": false,
+    "treatment_outcomes_seen": false
+  }
+}

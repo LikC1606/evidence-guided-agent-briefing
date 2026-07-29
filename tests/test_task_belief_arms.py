@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -15,16 +18,59 @@ from scripts.task_prior_contracts import evidence_snapshot_sha256
 from test_task_prior_freeze import make_task_belief_prior
 
 
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_arm_generator_script_prefers_its_active_worktree(tmp_path: Path) -> None:
+    poisoned = tmp_path / "poisoned"
+    package = poisoned / "scripts"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "build_task_belief_packet.py").write_text(
+        'raise RuntimeError("wrong worktree imported")\n', encoding="utf-8"
+    )
+
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_task_belief_arms.py")],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(poisoned)},
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+
+
 def packages(tmp_path: Path) -> tuple[Path, Path]:
     correct = make_task_belief_prior(tmp_path / "correct")
     shuffled = make_task_belief_prior(tmp_path / "shuffled")
+    source_task_id = "different-source-task"
+    contract = json.loads((shuffled / "task_contract.json").read_text())
+    contract["task_id"] = source_task_id
+    claims = json.loads((shuffled / "claims.json").read_text())
+    claims["task_id"] = source_task_id
+    for index, claim in enumerate(claims["claims"], start=1):
+        claim["statement"] = f"Source routing mechanism {index} is applicable."
+        claim["predicted_observation"] = "Tool-routing accuracy increases."
+    evidence = json.loads((shuffled / "evidence.json").read_text())
+    state = initial_belief_state(claims)
+    audit = audit_task_belief_claims(claims, evidence, shuffled)
+    (shuffled / "task_contract.json").write_text(json.dumps(contract), encoding="utf-8")
+    (shuffled / "claims.json").write_text(json.dumps(claims), encoding="utf-8")
+    (shuffled / "belief_states" / "round_000.json").write_text(
+        json.dumps(state), encoding="utf-8"
+    )
+    (shuffled / "claim_audit.json").write_text(json.dumps(audit), encoding="utf-8")
     (shuffled / "shuffle_provenance.json").write_text(
         json.dumps(
             {
                 "contract_version": "egab.task_belief_shuffle.v1",
-                "source_task_id": "different-source-task",
+                "source_task_id": source_task_id,
                 "target_task_id": "fixture-task",
+                "claim_semantics_task_id": source_task_id,
                 "selection_frozen_before_treatment": True,
+                "semantic_rewrite": False,
             }
         ),
         encoding="utf-8",
@@ -48,9 +94,25 @@ def test_four_arms_have_matched_calls_and_isolated_content(tmp_path: Path) -> No
     assert manifests["NATIVE"]["mount_files"] == ["control_packet.json"]
     assert manifests["DYNAMIC_EGAB"]["source_task_id"] == "fixture-task"
     assert manifests["SHUFFLED_DYNAMIC"]["source_task_id"] == "different-source-task"
-    assert all(row["model_calls_per_round"] == 2 for row in manifests.values())
-    assert all(row["candidate_count"] == 3 for row in manifests.values())
+    assert all(row["model_calls_per_round"] == 1 for row in manifests.values())
+    assert all(row["proposal_space"] == "open" for row in manifests.values())
+    assert all("candidate_count" not in row for row in manifests.values())
     assert all(row["maximum_packet_claims"] == 2 for row in manifests.values())
+    assert manifests["SHUFFLED_DYNAMIC"]["dynamic_update"] is False
+
+    source_claims = json.loads((shuffled / "claims.json").read_text())
+    mounted_claims = json.loads(
+        (tmp_path / "arms" / "SHUFFLED_DYNAMIC" / "claims.json").read_text()
+    )
+    assert mounted_claims["task_id"] == "fixture-task"
+    assert [row["statement"] for row in mounted_claims["claims"]] == [
+        row["statement"] for row in source_claims["claims"]
+    ]
+    semantics = json.loads(
+        (tmp_path / "arms" / "SHUFFLED_DYNAMIC" / "shuffle_semantics.json").read_text()
+    )
+    assert semantics["semantic_rewrite"] is False
+    assert semantics["source_claim_rows_sha256"] == semantics["mounted_claim_rows_sha256"]
 
 
 def test_arm_bundle_hashes_match_mounted_files(tmp_path: Path) -> None:

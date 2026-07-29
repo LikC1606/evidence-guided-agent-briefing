@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from scripts.task_belief_contracts import (
+    CLAIM_ROLES,
     CLAIMS_CONTRACT,
     STATE_CONTRACT,
     canonical_sha256,
@@ -26,6 +27,7 @@ CANDIDATE_CONTRACT = "egab.task_belief_candidate.v1"
 CONFIDENCE_RELIABILITY = {"low": 0.4, "medium": 0.6, "high": 0.8}
 CLAIM_CANDIDATE_FIELDS = {
     "claim_id",
+    "claim_role",
     "statement",
     "scope_conditions",
     "predicted_observation",
@@ -104,6 +106,11 @@ def _compile_claim(
     if set(row) != CLAIM_CANDIDATE_FIELDS:
         raise ValueError("claim candidate fields do not match the contract")
     claim_id = _nonempty_string(row.get("claim_id"), "claim_id")
+    claim_role = row.get("claim_role")
+    if claim_role not in CLAIM_ROLES:
+        raise ValueError(
+            f"claim {claim_id} claim_role must be mechanism_prior or procedure_guardrail"
+        )
     statement = _nonempty_string(row.get("statement"), f"claim {claim_id} statement")
     scopes = _nonempty_strings(row.get("scope_conditions"), f"claim {claim_id} scope_conditions")
     predicted = _nonempty_string(
@@ -208,6 +215,7 @@ def _compile_claim(
     )
     return {
         "claim_id": claim_id,
+        "claim_role": claim_role,
         "statement": statement,
         "scope_conditions": scopes,
         "predicted_observation": predicted,

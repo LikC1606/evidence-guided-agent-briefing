@@ -67,6 +67,7 @@ DEEPSCIENTIST_ARTIFACT_DIRS = {
     "runs",
     "science",
 }
+MAX_EMBEDDED_CONTEXT_BYTES = 256 * 1024
 
 
 @dataclass(frozen=True)
@@ -113,7 +114,11 @@ def configure_deepscientist_home(job: TaskPriorAgentRound) -> dict[str, str]:
         f'model = "{job.model}"\n'
         f'model_reasoning_effort = "{job.reasoning_effort}"\n\n'
         "[features]\n"
-        "shell_tool = false\n"
+        "shell_tool = true\n"
+        "apps = false\n"
+        "plugin_sharing = false\n"
+        "plugins = false\n"
+        "remote_plugin = false\n"
     ).encode("ascii")
     if profile_path.is_file() and profile_path.read_bytes() != profile_bytes:
         raise ValueError("DeepScientist Codex profile contract mismatch")
@@ -295,6 +300,42 @@ def _validate_job(job: TaskPriorAgentRound) -> dict[str, Any]:
     return contract
 
 
+def _embedded_round_context(
+    job: TaskPriorAgentRound, contract: dict[str, Any]
+) -> str:
+    relative_paths = [
+        "run_contract.json",
+        "task_contract.json",
+        "program.md",
+        "feedback_history.json",
+        "previous_metrics.json",
+    ]
+    if job.arm != "NO_PRIOR":
+        relative_paths.extend(
+            [
+                "egab_prior/evidence.json",
+                "egab_prior/prior.md",
+                "egab_prior/prior.json",
+            ]
+        )
+    relative_paths.extend(_relative_paths(contract["allowed_edit_surface"]))
+    context: dict[str, str] = {}
+    total_bytes = 0
+    for relative in dict.fromkeys(relative_paths):
+        path = job.workspace / relative
+        if not path.is_file():
+            continue
+        content = path.read_bytes()
+        total_bytes += len(content)
+        if total_bytes > MAX_EMBEDDED_CONTEXT_BYTES:
+            raise ValueError("agent-visible round context exceeds prompt size limit")
+        try:
+            context[relative] = content.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"agent-visible context must be UTF-8: {relative}") from exc
+    return json.dumps(context, ensure_ascii=False, sort_keys=True)
+
+
 def render_prompt(job: TaskPriorAgentRound) -> str:
     contract = _validate_job(job)
     edit_surface = ", ".join(
@@ -327,7 +368,9 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
         [
             f"Execute exactly one bounded research round for task `{job.task_id}`.",
             f"Framework: {job.framework}. Arm: {job.arm}. Round: {job.round_index}.",
-            "Read `run_contract.json`, `task_contract.json`, and `program.md` first.",
+            "The controller-provided JSON block below is an exact round-start copy of the "
+            "agent-visible contracts, task instructions, same-cell feedback, and editable files. "
+            "Treat those files as already read; the local copies remain authoritative for audit.",
             arm_instruction,
             "If `previous_metrics.json` exists, use it only as same-cell public feedback.",
             "Use one tool call at a time. Keep file reads to bounded previews; do not print whole "
@@ -345,6 +388,9 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "arm, round, and bundle hash from `run_contract.json`. This trace is "
             "for mechanism analysis; a missing or malformed trace does not invalidate the endpoint.",
             "Stop immediately after the method, ledger, and optional usage trace are complete.",
+            "BEGIN_CONTROLLER_PROVIDED_AGENT_CONTEXT_JSON",
+            _embedded_round_context(job, contract),
+            "END_CONTROLLER_PROVIDED_AGENT_CONTEXT_JSON",
         ]
     )
 
@@ -533,6 +579,8 @@ def validate_round_outputs(
             errors.append(f"editable_file_missing:{relative}")
     if "round_ledger.md" not in after:
         errors.append("missing_round_ledger")
+    elif before.get("round_ledger.md") == after.get("round_ledger.md"):
+        errors.append("round_ledger_not_updated")
     trace_status = _prior_use_trace_status(job)
     return {
         "status": "ok" if not errors and not model_violations else "failed",
@@ -652,12 +700,25 @@ def _session_task_complete(workspace: Path, baseline: dict[str, int]) -> bool:
                 continue
             with path.open("rb") as stream:
                 stream.seek(offset)
-                content = stream.read()
-            if (
-                b'"type":"task_complete"' in content
-                or b'"type": "task_complete"' in content
-            ):
-                return True
+                content = stream.read().decode("utf-8", errors="replace")
+            for line in content.splitlines():
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(event, dict):
+                    continue
+                completed = event
+                if event.get("type") == "event_msg":
+                    payload = event.get("payload")
+                    if not isinstance(payload, dict):
+                        continue
+                    completed = payload
+                if (
+                    completed.get("type") == "task_complete"
+                    and completed.get("error") is None
+                ):
+                    return True
     except OSError:
         return False
     return False
@@ -755,7 +816,7 @@ def _prepare_deepscientist(
 def run_agent_round(job: TaskPriorAgentRound) -> dict[str, Any]:
     _validate_job(job)
     model_home = inspect_model_home(
-        job.execution_codex_home, job.model, job.reasoning_effort
+        job.execution_codex_home, job.model, job.reasoning_effort, True
     )
     if model_home["status"] != "ok":
         return {

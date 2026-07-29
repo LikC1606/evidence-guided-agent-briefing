@@ -3,6 +3,7 @@
   "claims": [
     {
       "claim_id": "C001",
+      "claim_role": "mechanism_prior",
       "statement": "Residual normalization is applicable to the fixture objective.",
       "scope_conditions": ["short budget", "scale-sensitive objective"],
       "predicted_observation": "Residual normalization decreases validation error.",
@@ -14,6 +15,7 @@
     },
     {
       "claim_id": "C002",
+      "claim_role": "mechanism_prior",
       "statement": "Gradient clipping is applicable when scale spikes occur.",
       "scope_conditions": ["short budget", "gradient spikes"],
       "predicted_observation": "Gradient clipping decreases validation error.",
@@ -25,6 +27,7 @@
     },
     {
       "claim_id": "C003",
+      "claim_role": "mechanism_prior",
       "statement": "Input standardization is applicable to heterogeneous feature scales.",
       "scope_conditions": ["heterogeneous inputs", "fixed data"],
       "predicted_observation": "Input standardization decreases validation error.",
@@ -36,6 +39,7 @@
     },
     {
       "claim_id": "C004",
+      "claim_role": "mechanism_prior",
       "statement": "A conservative learning rate is applicable under noisy gradients.",
       "scope_conditions": ["noisy gradients", "fixed step budget"],
       "predicted_observation": "A conservative learning rate decreases validation error.",
@@ -47,6 +51,7 @@
     },
     {
       "claim_id": "C005",
+      "claim_role": "mechanism_prior",
       "statement": "Loss reweighting is applicable when one residual dominates.",
       "scope_conditions": ["multi-term loss", "dominant residual"],
       "predicted_observation": "Loss reweighting decreases validation error.",

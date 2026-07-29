@@ -102,12 +102,24 @@ def build_belief_packet(
             raise ValueError("available_capabilities must be a string list")
         capability_set = {item.strip() for item in available_capabilities}
     selected = _select_claims(
-        [row for row in state_rows if isinstance(row, dict)],
+        [
+            row
+            for row in state_rows
+            if isinstance(row, dict)
+            and static_by_id[str(row["claim_id"])].get(
+                "claim_role", "mechanism_prior"
+            )
+            == "mechanism_prior"
+        ],
         static_by_id,
         maximum_claims,
         capability_set,
     )
-    if not selected:
+    mechanism_claims_exist = any(
+        row.get("claim_role", "mechanism_prior") == "mechanism_prior"
+        for row in static_by_id.values()
+    )
+    if not selected and mechanism_claims_exist:
         raise ValueError("no feasible claims for the available task capabilities")
     packet_rows = []
     for category, dynamic in selected:
@@ -196,6 +208,9 @@ def render_belief_packet_markdown(packet: dict[str, object]) -> str:
     lines = ["# Task Belief Packet", ""]
     if packet["control"]:
         lines.append("No external task beliefs are provided in this condition.")
+        return "\n".join(lines) + "\n"
+    if not packet["claims"]:
+        lines.append("No mechanism prior is mounted; the startup prior abstains.")
         return "\n".join(lines) + "\n"
     lines.append("The following source-grounded beliefs are advisory evidence for hypothesis review.")
     lines.append("")

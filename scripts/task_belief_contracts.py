@@ -16,6 +16,7 @@ PACKET_CONTRACT = "egab.task_belief_packet.v1"
 HYPOTHESIS_CONTRACT = "egab.hypothesis_registration.v1"
 OBSERVATION_CONTRACT = "egab.belief_observation.v1"
 UPDATE_CONTRACT = "egab.belief_update.v1"
+CLAIM_ROLES = {"mechanism_prior", "procedure_guardrail"}
 
 SHA256_FIELDS = {
     "claims_sha256",
@@ -41,6 +42,7 @@ CLAIMS_FIELDS = {
 
 CLAIM_FIELDS = {
     "claim_id",
+    "claim_role",
     "statement",
     "scope_conditions",
     "predicted_observation",
@@ -251,6 +253,11 @@ def validate_claims_payload(payload: object, *, fixture_mode: bool = False) -> l
         extra = _unexpected(value, CLAIM_FIELDS)
         if extra:
             errors.append(f"claim {claim_id} has unexpected fields: {extra}")
+        claim_role = value.get("claim_role")
+        if claim_role is not None and claim_role not in CLAIM_ROLES:
+            errors.append(
+                f"claim {claim_id} claim_role must be mechanism_prior or procedure_guardrail"
+            )
         for field in ("statement", "predicted_observation"):
             if not _nonempty(value.get(field)):
                 errors.append(f"claim {claim_id} {field} must be non-empty")

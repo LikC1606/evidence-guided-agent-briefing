@@ -1,15 +1,17 @@
 import hashlib
+import io
 import json
 import os
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 import pytest
 from pypdf import PdfWriter
 
 from scripts.acquire_task_prior_sources import acquire_sources
-from scripts.parse_task_prior_sources import parse_sources
+from scripts.parse_task_prior_sources import _normalize_extracted_text, parse_sources
 
 
 def initialize_repository(root: Path, files: dict[str, str]) -> str:
@@ -43,6 +45,12 @@ def initialize_repository(root: Path, files: dict[str, str]) -> str:
     ).stdout.strip()
 
 
+def test_pdf_text_normalization_expands_common_ligatures() -> None:
+    assert _normalize_extracted_text("dif\ufb01cult \ufb02ow o\ufb03ce \ufb04") == (
+        "difficult flow office ffl"
+    )
+
+
 def test_local_page_and_repository_are_snapshotted(tmp_path: Path) -> None:
     page = tmp_path / "source.html"
     page.write_text(
@@ -50,7 +58,13 @@ def test_local_page_and_repository_are_snapshotted(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     repo = tmp_path / "upstream"
-    expected_commit = initialize_repository(repo, {"README.md": "# Official implementation\n"})
+    expected_commit = initialize_repository(
+        repo,
+        {
+            "README.md": "# Official implementation\n",
+            "unused/details.txt": "Do not retain this file.\n",
+        },
+    )
     selected = [
         {
             "source_id": "S001",
@@ -86,9 +100,11 @@ def test_local_page_and_repository_are_snapshotted(tmp_path: Path) -> None:
     )
     assert source["commit_sha"] == expected_commit
     assert source["dirty"] is False
-    assert source["clone_mode"] == "full"
+    assert source["clone_mode"] == "sparse"
+    assert source["excluded_paths"] == ["all paths except: README.md"]
     assert len(source["sha256"]) == 64
     assert (root / "sources" / "S002" / "repo" / "README.md").is_file()
+    assert not (root / "sources" / "S002" / "repo" / "unused" / "details.txt").exists()
     assert (root / "sources" / "S002" / "repo_inventory.json").is_file()
     assert [row["status"] for row in parsed] == ["retained", "retained"]
 
@@ -122,6 +138,69 @@ def test_repository_over_limit_uses_recorded_sparse_clone(tmp_path: Path) -> Non
     repo_root = tmp_path / "task_prior" / "sources" / "S001" / "repo"
     assert (repo_root / "README.md").is_file()
     assert not (repo_root / "large" / "unused.txt").exists()
+
+
+def test_missing_sparse_repository_path_is_not_marked_retained(tmp_path: Path) -> None:
+    repo = tmp_path / "upstream"
+    initialize_repository(repo, {"README.md": "# Available\n"})
+    selected = [
+        {
+            "source_id": "S001",
+            "candidate_id": "C1",
+            "acquisition_kind": "repository",
+            "url": repo.as_uri(),
+            "pdf_url": "",
+            "retain_reason": "code",
+            "include_paths": ["missing.py"],
+        }
+    ]
+    root = tmp_path / "task_prior"
+
+    records = acquire_sources(selected, root, max_repository_bytes=10_000_000)
+
+    assert records[0]["status"] == "implementation_missing"
+    assert records[0]["error_class"] == "FileNotFoundError"
+    assert "missing.py" in records[0]["error"]
+    assert not (root / "sources" / "S001" / "repo").exists()
+
+
+def test_failed_clone_cleanup_retries_transient_windows_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "upstream"
+    initialize_repository(repo, {"README.md": "# Available\n"})
+    original_rmtree = shutil.rmtree
+    attempts = 0
+
+    def transiently_locked(path: str | Path, *args: object, **kwargs: object) -> None:
+        nonlocal attempts
+        if Path(path).name == ".clone-sparse" and attempts < 2:
+            attempts += 1
+            raise PermissionError("simulated transient Windows clone lock")
+        original_rmtree(path, *args, **kwargs)
+
+    monkeypatch.setattr(
+        "scripts.acquire_task_prior_sources.shutil.rmtree", transiently_locked
+    )
+    records = acquire_sources(
+        [
+            {
+                "source_id": "S001",
+                "candidate_id": "C1",
+                "acquisition_kind": "repository",
+                "url": repo.as_uri(),
+                "pdf_url": "",
+                "retain_reason": "code",
+                "include_paths": ["missing.py"],
+            }
+        ],
+        tmp_path / "task_prior",
+        max_repository_bytes=10_000_000,
+    )
+
+    assert attempts == 2
+    assert records[0]["status"] == "implementation_missing"
+    assert not (tmp_path / "task_prior" / "sources" / "S001" / ".clone-sparse").exists()
 
 
 def test_completed_repository_move_survives_windows_cleanup_error(
@@ -177,6 +256,193 @@ def test_failed_acquisition_remains_visible_as_source_status(tmp_path: Path) -> 
     assert records[0]["error_class"] == "URLError"
     source_path = tmp_path / "task_prior" / "sources" / "S001" / "source.json"
     assert json.loads(source_path.read_text(encoding="utf-8"))["status"] == "metadata_only"
+
+
+def test_provider_abstract_is_frozen_without_model_selection_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "scripts.acquire_task_prior_sources._europe_pmc_full_text",
+        lambda doi, timeout: None,
+    )
+    selected = [
+        {
+            "source_id": "S001",
+            "candidate_id": "C1",
+            "acquisition_kind": "metadata_only",
+            "url": "https://example.org/paper",
+            "pdf_url": "",
+            "doi": "10.1234/example",
+            "title": "Provider title",
+            "abstract": "Provider supplied abstract.",
+            "retain_reason": "Model-generated selection reason must not become evidence.",
+            "include_paths": [],
+        }
+    ]
+    root = tmp_path / "task_prior"
+
+    records = acquire_sources(selected, root, max_repository_bytes=1024)
+    parsed = parse_sources(root, records)
+
+    text = (root / "sources" / "S001" / "metadata.md").read_text(encoding="utf-8")
+    assert records[0]["status"] == "retained"
+    assert parsed[0]["parsed_artifact"] == "metadata.md"
+    assert "Provider supplied abstract." in text
+    assert "Model-generated selection reason" not in text
+
+
+def test_failed_paper_url_falls_back_to_europe_pmc_full_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    selected_url = "https://publisher.example/paper.pdf"
+    full_text_url = (
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1234567/fullTextXML"
+    )
+
+    def download(url: str, *, timeout: int = 30) -> bytes:
+        assert timeout == 17
+        if url == selected_url:
+            return b"<!doctype html><html><body>blocked</body></html>"
+        if "europepmc/webservices/rest/search?" in url:
+            return json.dumps(
+                {
+                    "resultList": {
+                        "result": [
+                            {
+                                "doi": "10.1234/EXAMPLE",
+                                "pmcid": "PMC1234567",
+                            }
+                        ]
+                    }
+                }
+            ).encode("utf-8")
+        if url == full_text_url:
+            return b"<?xml version='1.0'?><article><body><p>Full text finding.</p></body></article>"
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("scripts.acquire_task_prior_sources._download", download)
+    root = tmp_path / "task_prior"
+    records = acquire_sources(
+        [
+            {
+                "source_id": "S001",
+                "candidate_id": "C1",
+                "acquisition_kind": "paper",
+                "url": "https://doi.org/10.1234/example",
+                "pdf_url": selected_url,
+                "doi": "10.1234/example",
+                "title": "Example",
+                "abstract": "Metadata fallback.",
+                "retain_reason": "paper",
+                "include_paths": [],
+            }
+        ],
+        root,
+        max_repository_bytes=1024,
+        download_timeout=17,
+    )
+    parsed = parse_sources(root, records)
+
+    assert records[0]["status"] == "retained"
+    assert records[0]["selected_acquisition_kind"] == "paper"
+    assert records[0]["acquisition_kind"] == "page"
+    assert records[0]["retrieval_method"] == "europe_pmc_full_text_xml"
+    assert records[0]["acquired_url"] == full_text_url
+    assert "Full text finding." in (
+        root / "sources" / "S001" / "parsed.md"
+    ).read_text(encoding="utf-8")
+    assert parsed[0]["parsed_artifact"] == "parsed.md"
+
+
+def test_metadata_selection_resolves_figshare_pdf_through_unpaywall(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pdf = io.BytesIO()
+    writer = PdfWriter()
+    writer.add_blank_page(width=72, height=72)
+    writer.write(pdf)
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as handle:
+        handle.writestr("accepted_manuscript.pdf", pdf.getvalue())
+    figshare_url = "https://ndownloader.figshare.com/articles/24006795/versions/1"
+
+    def download(url: str, *, timeout: int = 30) -> bytes:
+        if "europepmc/webservices/rest/search?" in url:
+            return b'{"resultList":{"result":[]}}'
+        if "api.unpaywall.org" in url:
+            return json.dumps(
+                {
+                    "doi": "10.1109/jsen.2020.3041949",
+                    "is_oa": True,
+                    "oa_locations": [
+                        {
+                            "url_for_pdf": None,
+                            "pmh_id": "oai:figshare.com:article/24006795",
+                        }
+                    ],
+                }
+            ).encode("utf-8")
+        if url == figshare_url:
+            return archive.getvalue()
+        raise AssertionError(f"unexpected URL: {url}")
+
+    monkeypatch.setattr("scripts.acquire_task_prior_sources._download", download)
+    root = tmp_path / "task_prior"
+    records = acquire_sources(
+        [
+            {
+                "source_id": "S001",
+                "candidate_id": "C1",
+                "acquisition_kind": "metadata_only",
+                "url": "https://doi.org/10.1109/jsen.2020.3041949",
+                "pdf_url": "",
+                "doi": "10.1109/jsen.2020.3041949",
+                "title": "Transient features",
+                "abstract": "Provider abstract.",
+                "retain_reason": "paper",
+                "include_paths": [],
+            }
+        ],
+        root,
+        max_repository_bytes=1024,
+        oa_contact_email="research@example.com",
+    )
+    parsed = parse_sources(root, records)
+
+    assert records[0]["status"] == "retained"
+    assert records[0]["selected_acquisition_kind"] == "metadata_only"
+    assert records[0]["acquisition_kind"] == "paper"
+    assert records[0]["retrieval_method"] == "unpaywall_figshare_archive"
+    assert records[0]["archive_member"] == "accepted_manuscript.pdf"
+    assert records[0]["acquired_url"] == figshare_url
+    assert (root / "sources" / "S001" / "paper.pdf").read_bytes().startswith(b"%PDF-")
+    assert parsed[0]["parsed_artifact"] == "parsed.md"
+
+
+def test_html_returned_for_pdf_falls_back_to_provider_abstract(tmp_path: Path) -> None:
+    challenge = tmp_path / "challenge.html"
+    challenge.write_text("<!DOCTYPE html><html><body>challenge</body></html>", encoding="utf-8")
+    selected = [
+        {
+            "source_id": "S001",
+            "candidate_id": "C1",
+            "acquisition_kind": "paper",
+            "url": "https://example.org/paper",
+            "pdf_url": challenge.as_uri(),
+            "title": "Provider title",
+            "abstract": "Provider supplied abstract.",
+            "retain_reason": "paper",
+            "include_paths": [],
+        }
+    ]
+    root = tmp_path / "task_prior"
+
+    records = acquire_sources(selected, root, max_repository_bytes=1024)
+    parsed = parse_sources(root, records)
+
+    assert records[0]["status"] == "retained"
+    assert records[0]["acquisition_kind"] == "metadata_only"
+    assert parsed[0]["parsed_artifact"] == "metadata.md"
 
 
 def test_page_source_hash_matches_original_bytes(tmp_path: Path) -> None:

@@ -6,7 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.check_release_safety import PRIVATE_PATH_PATTERNS
+from scripts.check_release_safety import (
+    PRIVATE_PATH_PATTERNS,
+    is_allowed_defensive_secret_reference,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,3 +49,33 @@ def test_private_path_patterns_do_not_reject_https_urls() -> None:
 
     assert not any(pattern.search(source_url) for pattern in PRIVATE_PATH_PATTERNS)
     assert any(pattern.search(private_path) for pattern in PRIVATE_PATH_PATTERNS)
+
+
+def test_release_safety_allows_only_exact_owner_defensive_references() -> None:
+    owner = "scripts/adbench_owner_launcher.py"
+    cmapss_owner = "scripts/cmapss_fd002_owner_launcher.py"
+    classification_owner = "scripts/matbench_classification_owner_launcher.py"
+    satlib_owner = "scripts/mlgym_satlib_owner_launcher.py"
+    ucr_campaign = "scripts/run_ucr_predictive_v15_main_campaign.py"
+
+    assert is_allowed_defensive_secret_reference(owner, '        "OPENAI_API_KEY",')
+    assert is_allowed_defensive_secret_reference(owner, '    "auth.json",')
+    assert is_allowed_defensive_secret_reference(
+        classification_owner, '        "OPENAI_API_KEY",'
+    )
+    assert is_allowed_defensive_secret_reference(
+        classification_owner, '    "auth.json",'
+    )
+    assert is_allowed_defensive_secret_reference(satlib_owner, '    "auth.json",')
+    assert is_allowed_defensive_secret_reference(
+        cmapss_owner, '        "OPENAI_API_KEY",'
+    )
+    assert is_allowed_defensive_secret_reference(
+        ucr_campaign, '        "OPENAI_API_KEY",'
+    )
+    assert not is_allowed_defensive_secret_reference(
+        owner, 'token_path = "/private/auth.json"'
+    )
+    assert not is_allowed_defensive_secret_reference(
+        "scripts/untrusted.py", '"OPENAI_API_KEY",'
+    )

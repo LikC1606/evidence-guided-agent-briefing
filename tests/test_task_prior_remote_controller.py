@@ -85,8 +85,22 @@ def test_remote_commands_keep_snapshot_read_only_and_use_owner_launcher(tmp_path
     assert "repo/method.py" in materialize
     assert "owner_eval/launcher.py" in evaluate
     assert "PYTHONDONTWRITEBYTECODE=1" in evaluate
+    assert "OMP_NUM_THREADS=1" in evaluate
+    assert "OPENBLAS_NUM_THREADS=1" in evaluate
+    assert "MKL_NUM_THREADS=1" in evaluate
+    assert "NUMEXPR_NUM_THREADS=1" in evaluate
     assert "--phase smoke" in evaluate
     assert "retry" not in (materialize + evaluate).lower()
+
+
+def test_remote_plan_accepts_development_phase(tmp_path: Path) -> None:
+    plan = make_plan(tmp_path)
+
+    development = RemoteRoundPlan(**{**plan.__dict__, "phase": "development"})
+
+    assert development.phase == "development"
+    assert "--phase smoke" in build_evaluator_command(development)
+    assert "--phase development" not in build_evaluator_command(development)
 
 
 def test_reuse_command_requires_exact_declared_writable_file_set(tmp_path: Path) -> None:
@@ -117,6 +131,17 @@ def test_metrics_without_status_are_valid_for_native_evaluators(tmp_path: Path) 
     assert _load_metrics(results)["primary_metric"] == 0.25
 
 
+def test_invalid_submission_is_feedback_not_infrastructure_failure(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "metrics.json").write_text(
+        '{"status": "invalid_submission", "submission_valid": false, "mae": 1000000.0}\n',
+        encoding="utf-8",
+    )
+
+    assert _load_metrics(results)["status"] == "invalid_submission"
+
+
 def test_remote_plan_rejects_unsafe_identifiers_and_paths(tmp_path: Path) -> None:
     plan = make_plan(tmp_path)
     with pytest.raises(ValueError, match="unsafe job_id"):
@@ -127,3 +152,17 @@ def test_remote_plan_rejects_unsafe_identifiers_and_paths(tmp_path: Path) -> Non
         RemoteRoundPlan(
             **{**plan.__dict__, "allowed_edit_surface": ("../method.py",)},
         )
+
+
+def test_remote_plan_accepts_new_frozen_task_ids_without_code_changes(
+    tmp_path: Path,
+) -> None:
+    plan = make_plan(tmp_path)
+
+    generic = RemoteRoundPlan(
+        **{**plan.__dict__, "task_id": "cmapss-fd001-rul"},
+    )
+
+    assert generic.remote_snapshot.endswith("/snapshots/cmapss-fd001-rul")
+    with pytest.raises(ValueError, match="unsafe task_id"):
+        RemoteRoundPlan(**{**plan.__dict__, "task_id": "../escaped"})

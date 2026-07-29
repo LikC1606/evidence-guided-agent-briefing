@@ -13,6 +13,8 @@ from scripts.compile_soft_prior import (
 from scripts.freeze_task_prior import freeze_task_prior, verify_task_prior
 from scripts.audit_task_belief_claims import audit_task_belief_claims
 from scripts.compile_task_beliefs import compile_task_beliefs, initial_belief_state
+from scripts.latent_scientific_prior import compile_latent_scientific_prior
+from scripts.local_evidence_store import build_local_evidence_store
 from scripts.task_prior_contracts import atomic_write_json
 
 
@@ -201,6 +203,7 @@ def make_task_belief_prior(root: Path) -> Path:
         "claims": [
             {
                 "claim_id": f"C{index:03d}",
+                "claim_role": "mechanism_prior",
                 "statement": f"Official setup mechanism {index} is applicable.",
                 "scope_conditions": ["fixture", "fixed budget"],
                 "predicted_observation": "Using the official setup increases score.",
@@ -228,6 +231,42 @@ def make_task_belief_prior(root: Path) -> Path:
     atomic_write_json(root / "claims.json", claims)
     atomic_write_json(root / "claim_audit.json", audit)
     atomic_write_json(root / "belief_states" / "round_000.json", state)
+    (root / "prior.json").unlink()
+    (root / "prior.md").unlink()
+    return root
+
+
+def make_latent_task_prior(root: Path) -> Path:
+    root = make_task_prior(root)
+    contract = json.loads((root / "task_contract.json").read_text(encoding="utf-8"))
+    contract["task_id"] = "fixture-task"
+    evidence = json.loads((root / "evidence.json").read_text(encoding="utf-8"))
+    candidate = {
+        "contract_version": "egab.latent_scientific_prior_candidate.v1",
+        "properties": [
+            {
+                "property_id": f"Z{index:03d}",
+                "property_type": "mechanism",
+                "proposition": f"Latent fixture mechanism {index} is active.",
+                "scope_conditions": ["fixture", "fixed budget"],
+                "observable_implications": ["The visible score trajectory has a stable pattern."],
+                "evidence_assessments": [
+                    {
+                        "evidence_id": "E-001",
+                        "relevance": 1.0,
+                        "scope_match": 1.0,
+                        "directional_support": 1.0,
+                    }
+                ],
+            }
+            for index in range(1, 5)
+        ],
+    }
+    latent_prior = compile_latent_scientific_prior(contract, evidence, candidate)
+    evidence_store = build_local_evidence_store(root, evidence)
+    atomic_write_json(root / "task_contract.json", contract)
+    atomic_write_json(root / "latent_prior.json", latent_prior)
+    atomic_write_json(root / "evidence_store.json", evidence_store)
     (root / "prior.json").unlink()
     (root / "prior.md").unlink()
     return root
@@ -288,6 +327,57 @@ def test_freeze_accepts_task_beliefs_and_binds_claim_artifacts(tmp_path: Path) -
     assert manifest["initial_belief_state_sha256"] == hashlib.sha256(
         (task_prior / "belief_states" / "round_000.json").read_bytes()
     ).hexdigest()
+
+
+def test_freeze_accepts_latent_prior_and_queryable_store(tmp_path: Path) -> None:
+    task_prior = make_latent_task_prior(tmp_path / "task_prior")
+
+    manifest = freeze_task_prior(task_prior)
+    report = verify_task_prior(task_prior)
+
+    assert report["status"] == "ok"
+    assert manifest["latent_prior_sha256"] == hashlib.sha256(
+        (task_prior / "latent_prior.json").read_bytes()
+    ).hexdigest()
+    assert manifest["evidence_store_sha256"] == hashlib.sha256(
+        (task_prior / "evidence_store.json").read_bytes()
+    ).hexdigest()
+
+
+def test_freeze_accepts_an_abstaining_empty_latent_prior(tmp_path: Path) -> None:
+    task_prior = make_latent_task_prior(tmp_path / "task_prior")
+    prior_path = task_prior / "latent_prior.json"
+    prior = json.loads(prior_path.read_text(encoding="utf-8"))
+    prior["properties"] = []
+    prior["property_count"] = 0
+    prior["sampling_eligible_property_count"] = 0
+    prior["prior_readiness"] = "abstain"
+    atomic_write_json(prior_path, prior)
+
+    manifest = freeze_task_prior(task_prior)
+
+    assert manifest["latent_prior_sha256"] == hashlib.sha256(
+        prior_path.read_bytes()
+    ).hexdigest()
+    assert verify_task_prior(task_prior)["status"] == "ok"
+
+
+def test_freeze_accepts_controller_only_latent_prior_package(tmp_path: Path) -> None:
+    task_prior = make_latent_task_prior(tmp_path / "task_prior")
+    contract_path = task_prior / "task_contract.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    contract["prior_context"] = {
+        "timing": "frozen_before_first_attempt",
+        "visibility": "controller_prior_compilation_only",
+        "descriptors": ["controller-visible reference class"],
+        "exchangeability_scope": "Matching public studies.",
+        "excluded_information": ["endpoint outcomes"],
+    }
+    atomic_write_json(contract_path, contract)
+
+    freeze_task_prior(task_prior)
+
+    assert verify_task_prior(task_prior)["status"] == "ok"
 
 
 def test_verification_rejects_changed_frozen_file(tmp_path: Path) -> None:

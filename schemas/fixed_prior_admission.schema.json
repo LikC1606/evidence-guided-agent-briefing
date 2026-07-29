@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.fixed_prior_admission.schema.v1",
+  "title": "EGAB V12 Fixed-Prior Admission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "status", "reason_codes", "prior_sha256", "decision_bridge_sha256", "task_contract_sha256", "native_hypothesis_sha256", "source_robustness_sha256", "auditor_model", "auditor_reasoning_effort", "auditor_independent", "native_screen_stage", "treatment_outcomes_seen", "prior_modified_after_native", "non_neutral_distance", "minimum_eligible_factor_count", "eligible_factor_ids", "factors"],
+  "properties": {
+    "contract_version": {"const": "egab.fixed_prior_admission.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["admitted", "rejected"]},
+    "reason_codes": {"type": "array", "items": {"type": "string"}},
+    "prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "decision_bridge_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "task_contract_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "native_hypothesis_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_robustness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "auditor_model": {"const": "gpt-5.6-sol"},
+    "auditor_reasoning_effort": {"const": "xhigh"},
+    "auditor_independent": {"const": true},
+    "native_screen_stage": {"const": "first_hypothesis_only"},
+    "treatment_outcomes_seen": {"const": false},
+    "prior_modified_after_native": {"const": false},
+    "non_neutral_distance": {"const": 0.1},
+    "minimum_eligible_factor_count": {"const": 1},
+    "eligible_factor_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor_id", "task_contract_overlap", "native_hypothesis_overlap", "decision_separation", "rationale", "source_robust", "probability_non_neutral", "eligible"],
+        "properties": {
+          "factor_id": {"type": "string", "minLength": 1},
+          "task_contract_overlap": {"enum": ["absent", "partial", "present"]},
+          "native_hypothesis_overlap": {"enum": ["absent", "opposing", "partial", "present"]},
+          "decision_separation": {"enum": ["separating", "weak", "same_action"]},
+          "rationale": {"type": "string", "minLength": 1},
+          "source_robust": {"type": "boolean"},
+          "probability_non_neutral": {"type": "boolean"},
+          "eligible": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

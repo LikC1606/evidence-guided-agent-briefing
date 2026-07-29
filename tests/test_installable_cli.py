@@ -21,6 +21,11 @@ def venv_executable(env_dir: Path, name: str) -> Path:
 
 TASK_PRIOR_COMMANDS = [
     "task-prior",
+    "task-prior-v9",
+    "task-prior-v12",
+    "prior-admission-v12",
+    "prior-finalize-v12",
+    "predictive-prior-v13",
     "task-prior-freeze",
     "task-prior-arms",
     "task-prior-mount-deepscientist",

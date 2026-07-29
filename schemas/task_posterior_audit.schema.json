@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.task_posterior_audit.schema.v1",
+  "title": "EGAB V15 Task Posterior Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "base_prior_sha256", "visible_observations_sha256", "likelihood_calibration_sha256", "posterior_sha256", "update_rule", "factor_count", "factors", "prior_timing", "proposal_space", "outcome_blind", "agent_visibility"],
+  "properties": {
+    "contract_version": {"const": "egab.task_posterior_audit.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "base_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "visible_observations_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "likelihood_calibration_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "posterior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "update_rule": {"const": "posterior_odds=reference_class_odds*visible_task_likelihood_ratio"},
+    "factor_count": {"type": "integer", "minimum": 1},
+    "factors": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "prior_timing": {"const": "task_start_frozen"},
+    "proposal_space": {"const": "open"},
+    "outcome_blind": {"const": true},
+    "agent_visibility": {"const": "posterior_factor_card_without_likelihood_model"}
+  }
+}

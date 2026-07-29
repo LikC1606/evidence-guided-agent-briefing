@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_prior_v15_analysis.schema.v1",
+  "title": "EGAB V15 Complete Trajectory Analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "status", "round_budget", "target_normalized_utility", "trajectory_count", "primary_comparison", "mechanism_comparisons", "censoring_policy", "bootstrap_seed", "bootstrap_samples", "arms", "comparisons", "trajectories"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_prior_v15_analysis.v1"},
+    "status": {"const": "complete"},
+    "round_budget": {"type": "integer", "minimum": 3},
+    "target_normalized_utility": {"type": "number"},
+    "trajectory_count": {"type": "integer", "minimum": 5},
+    "primary_comparison": {"const": "LITERATURE_PRIOR_vs_NATIVE"},
+    "mechanism_comparisons": {
+      "const": ["LITERATURE_PRIOR_vs_UNIFORM_PRIOR", "LITERATURE_PRIOR_vs_EVIDENCE_ONLY", "LITERATURE_PRIOR_vs_PERMUTED_PRIOR"]
+    },
+    "censoring_policy": {"type": "string", "minLength": 1},
+    "bootstrap_seed": {"type": "integer", "minimum": 0},
+    "bootstrap_samples": {"type": "integer", "minimum": 1000},
+    "arms": {"type": "object", "minProperties": 5},
+    "comparisons": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "object"}},
+    "trajectories": {"type": "array", "minItems": 5, "items": {"type": "object"}}
+  }
+}

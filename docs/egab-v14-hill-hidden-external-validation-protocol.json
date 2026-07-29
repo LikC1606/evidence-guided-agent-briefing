@@ -1,0 +1,48 @@
+{
+  "contract_version": "egab.v14.hill_hidden_external_validation_protocol.v1",
+  "status": "frozen_design_before_candidate_hidden_scoring",
+  "frozen_on": "2026-07-25",
+  "evidence_tier": "post_public_external_validation",
+  "domain": "Hill-Valley classification",
+  "metric_key": "roc_auc",
+  "metric_direction": "increase",
+  "owner_suite_root": "D:/My work/egab_runs/pmlb_ordered_shape_candidates_v2_20260724",
+  "artifact_kinds": [
+    "raw_candidate",
+    "public_selected_final"
+  ],
+  "blocks": [
+    {
+      "block_id": "hill_autoresearch",
+      "framework": "AutoResearch",
+      "experiment_root": "D:/My work/egab_runs/pmlb_ordered_shape_v14_public_confirmatory_v3_20260724",
+      "analysis_file": "PUBLIC_CONFIRMATORY_ANALYSIS.json",
+      "contract_file": "CONFIRMATORY_CONTRACT.json"
+    },
+    {
+      "block_id": "hill_deepscientist",
+      "framework": "DeepScientist",
+      "experiment_root": "D:/My work/egab_runs/pmlb_ordered_shape_v14_deepscientist_confirmatory_v2_20260724",
+      "analysis_file": "PUBLIC_DEEPSCIENTIST_CONFIRMATORY_V2_ANALYSIS.json",
+      "contract_file": "DEEPSCIENTIST_CONFIRMATORY_V2_CONTRACT.json"
+    }
+  ],
+  "rules": {
+    "model_calls": 0,
+    "method_edits": false,
+    "hidden_feedback": false,
+    "automatic_retry": false,
+    "executions_per_archived_artifact": 1,
+    "candidate_invalid_itt_policy": "impute_frozen_incumbent_hidden_metric",
+    "final_invalid_itt_policy": "impute_frozen_incumbent_hidden_metric",
+    "primary_endpoint": "task_stratum_weighted_raw_candidate_hidden_roc_auc_delta",
+    "secondary_endpoints": [
+      "task_stratum_weighted_public_selected_final_hidden_roc_auc_delta",
+      "public_to_hidden_delta_attenuation",
+      "hidden_invalid_rate",
+      "task_level_hidden_effects"
+    ],
+    "cross_domain_metric_pooling": false,
+    "formal_confirmatory_claim": false
+  }
+}

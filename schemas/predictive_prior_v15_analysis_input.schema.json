@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_prior_v15_analysis_input.schema.v1",
+  "title": "EGAB V15 Complete Trajectory Analysis Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "round_budget", "target_normalized_utility", "bootstrap_seed", "bootstrap_samples", "known_factor_ids_by_task", "rows"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_prior_v15_analysis_input.v1"},
+    "round_budget": {"type": "integer", "minimum": 3},
+    "target_normalized_utility": {"type": "number"},
+    "bootstrap_seed": {"type": "integer", "minimum": 0},
+    "bootstrap_samples": {"type": "integer", "minimum": 1000},
+    "known_factor_ids_by_task": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task_id", "framework", "replicate_id", "arm", "round", "normalized_utility", "cumulative_cost", "proposal_valid", "prior_available", "prior_decision", "factor_ids_used"],
+        "properties": {
+          "task_id": {"type": "string", "minLength": 1},
+          "framework": {"enum": ["autoresearch", "deepscientist"]},
+          "replicate_id": {"type": "string", "minLength": 1},
+          "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR", "PERMUTED_PRIOR"]},
+          "round": {"type": "integer", "minimum": 1},
+          "normalized_utility": {"type": "number"},
+          "cumulative_cost": {"type": "number", "minimum": 0},
+          "proposal_valid": {"type": "boolean"},
+          "prior_available": {"type": "boolean"},
+          "prior_decision": {"enum": ["used", "modified", "rejected", "not_available"]},
+          "factor_ids_used": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    }
+  }
+}

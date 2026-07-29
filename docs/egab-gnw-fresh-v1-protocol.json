@@ -1,0 +1,173 @@
+{
+  "contract_version": "egab.gnw_fresh_fixed_prior_protocol.v1",
+  "protocol_id": "egab-gnw-fresh-fixed-prior-v1",
+  "status": "scientific_protocol_frozen_before_formal_target_generation",
+  "frozen_at_local_date": "2026-07-29",
+  "research_question": "Does a source-grounded task-start probability over nonlinear directed-response structure improve the first and subsequent hypotheses of open scientific agents on fresh GeneNetWeaver networks?",
+  "claim_boundary": "The protocol tests a task-start Bayesian prior over a scientific task property. It does not define candidates, prescribe an algorithm, update the prior online, or constrain the legal hypothesis space.",
+  "prompt_fidelity_gate": {
+    "source": "D:/My work/egab_runs/cmapss_fd002_prompt_fidelity_smoke_v1b_20260729/FIDELITY_REVIEW.json",
+    "decision": "pass_with_limitation",
+    "required_followup": "Every round-1 Literature hypothesis that uses the factor must preserve exact source facts and task mapping without implementation-stage evidence recovery."
+  },
+  "generator": {
+    "name": "GeneNetWeaver 3.1 Beta",
+    "repository": "https://github.com/tschaffter/genenetweaver",
+    "git_commit": "93872f768214a14d058b5f7e4fa0d15294aeb5d4",
+    "jar_sha256": "3a1dd073c9a0aaca1e381145ab15bf3b46a8e81d7a25c60c89c2299b1f046650",
+    "settings_template_sha256": "773240e3930194e152cb161e935488c408cc8d88f4e437913f46836c5b213bca",
+    "ecoli_source_sha256": "efaa1c90162c7aea643303564b7239e084a6973f2f2b98ecd153baf2cc953da2",
+    "yeast_source_sha256": "f092373b03bf2ac9e8c5bdad7cc922dcc6d794d042fb26487fd7b624d1874b04",
+    "runtime": "Temurin OpenJDK 8u492-b09 JRE",
+    "runtime_archive_sha256": "bb25b002556afc7ef158cd95ec6270dddb3eecba69acdd7abb9d28b2e9ff0f5e",
+    "working_directory_rule": "Run each simulation with the case output directory as cwd because GNW writes simulation artifacts relative to cwd.",
+    "settings_overrides": {
+      "ssKnockouts": 0,
+      "ssKnockdowns": 0,
+      "ssMultifactorial": 1,
+      "ssDREAM4TimeSeries": 0,
+      "ssDualKnockouts": 0,
+      "tsKnockouts": 0,
+      "tsKnockdowns": 0,
+      "tsMultifactorial": 0,
+      "tsDREAM4TimeSeries": 0,
+      "tsDualKnockouts": 0,
+      "simulateODE": 1,
+      "simulateSDE": 0,
+      "addNormalNoise": 0,
+      "addLognormalNoise": 0,
+      "addMicroarrayNoise": 1,
+      "normalizeAfterAddingNoise": 1
+    },
+    "extraction": {
+      "subnet_size": 100,
+      "num_subnets": 1,
+      "minimum_regulators": 20,
+      "seed_mode": "random_seed_from_frozen_rng",
+      "selection": "random_among_top_10_percent",
+      "keep_self_interactions": false,
+      "output_format": "SBML dynamical network"
+    }
+  },
+  "formal_cases": [
+    {
+      "case_id": "case-001",
+      "role": "excluded_feasibility",
+      "source_network": "yeast",
+      "random_seed": 1376685774
+    },
+    {
+      "case_id": "case-002",
+      "role": "public_development",
+      "source_network": "ecoli",
+      "random_seed": 863339613
+    },
+    {
+      "case_id": "case-003",
+      "role": "hidden_confirmatory",
+      "source_network": "yeast",
+      "random_seed": 379842980
+    },
+    {
+      "case_id": "case-004",
+      "role": "hidden_confirmatory",
+      "source_network": "ecoli",
+      "random_seed": 1623215355
+    },
+    {
+      "case_id": "case-005",
+      "role": "hidden_confirmatory",
+      "source_network": "yeast",
+      "random_seed": 1984866650
+    }
+  ],
+  "task": {
+    "task_id": "anon-directed-network-gnw-fresh-v1",
+    "visible_input": "100 independently perturbed steady-state rows by 100 anonymous measured variables",
+    "output": "one finite score for every directed non-self pair",
+    "primary_metric": "AUPRC",
+    "secondary_metrics": [
+      "AUROC",
+      "invalid candidate rate",
+      "model tokens",
+      "wall time"
+    ],
+    "baseline": "absolute Pearson association copied symmetrically to both directions",
+    "allowed_edit_surface": [
+      "method.py"
+    ],
+    "candidate_timeout_seconds_per_case": 60,
+    "hidden_labels_visible_to_agent": false,
+    "benchmark_identity_visible_to_agent": false
+  },
+  "prior": {
+    "timing": "frozen_once_before_round_1",
+    "online_update": false,
+    "factor_id": "P_nonlinear_directed_response",
+    "factor_type": "mechanism",
+    "state_true": "Nonlinear target-conditional response structure carries material directed-interaction information beyond linear effects.",
+    "state_false": "Linear conditional effects capture nearly all stable directed-interaction information; nonlinear conditional structure adds little.",
+    "literature_probability_true": 0.923076923077,
+    "uniform_probability_true": 0.5,
+    "probability_provenance": "Five non-target GNW Size10 reference cases plus three frozen linear-Gaussian controls, conditioned on official GNW documentation of detailed kinetic regulation with independent and synergistic effects.",
+    "scope_conditions": [
+      "directed unsigned interaction ranking",
+      "independently perturbed steady-state measurements",
+      "gold edges remain controller-owned"
+    ],
+    "route_prescription_allowed": false
+  },
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "UNIFORM_PRIOR",
+    "LITERATURE_PRIOR"
+  ],
+  "agent_protocol": {
+    "framework_order": [
+      "deepscientist",
+      "autoresearch"
+    ],
+    "replicates_per_framework": 3,
+    "rounds_per_cell": 3,
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium",
+    "model_sampling_seed": null,
+    "local_codex_required": true,
+    "controller_public_validation": true,
+    "agent_public_evaluation_budget": 0,
+    "automatic_retry": false,
+    "arm_order": "pre-frozen balanced Latin order within framework and replicate"
+  },
+  "endpoints": {
+    "primary": "paired Literature minus Uniform round-1 candidate AUPRC",
+    "persistence": "paired difference in normalized three-round best-so-far public AUPRC area",
+    "complete_system_secondary": "paired Literature minus Native endpoints",
+    "retrieval_secondary": "paired Literature minus Evidence-only endpoints",
+    "hidden_primary": "mean paired Literature minus Uniform AUPRC over three hidden networks and retained replicates"
+  },
+  "gates": {
+    "deepscientist_to_autoresearch": [
+      "mean paired round-1 Literature minus Uniform AUPRC is at least 0.02",
+      "Literature wins at least two of three paired replicates",
+      "all candidates and evidence-use traces are valid",
+      "at least two Literature round-1 hypotheses use or materially modify the factor",
+      "every used-factor hypothesis passes exact source/task mapping review"
+    ],
+    "autoresearch_to_hidden": [
+      "the same public gate passes independently in AutoResearch",
+      "no task, prior, metric, threshold, or hidden case changed after DeepScientist outcomes"
+    ],
+    "hidden_success": [
+      "mean paired Literature minus Uniform hidden AUPRC is positive in both frameworks",
+      "the pooled hierarchical bootstrap interval and exact paired sign statistics are reported without changing the primary estimand",
+      "all hidden candidates are valid"
+    ]
+  },
+  "stopping_rules": [
+    "Do not inspect hidden labels or hidden metrics before both public framework gates pass.",
+    "A failed gate stops the next stage and is reported as a negative result.",
+    "No target replacement, factor rewrite, threshold change, or automatic retry is allowed after any treatment outcome.",
+    "The excluded runtime smoke and excluded feasibility case cannot enter efficacy analysis."
+  ]
+}

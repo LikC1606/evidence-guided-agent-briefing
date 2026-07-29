@@ -17,6 +17,8 @@
 - `docs/reviewer-defense-and-gpu-handoff.md`: reviewer objection matrix and GPU launch/analysis handoff.
 - `docs/quickstart.md`: one-page install-to-ablation collaborator workflow.
 - `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
+- `docs/EGAB_V13_MINIMAL_IMPROVEMENT_PLAN_20260724.md`: locked reference-class predictive-prior design, theory, admission gates, and 0-to-1 experiment contract.
+- `docs/EGAB_ALL_EXPERIMENTS_SUMMARY_20260724.md`: consolidated historical evidence and negative-result boundary before V13.
 - `examples/minimal/`: synthetic runnable example for CLI, schema, audit, curation, and diagnosis checks.
 
 ## Executable utilities
@@ -72,14 +74,19 @@
 - `scripts/route_action_constraints.py`: domain-neutral set-constraint validation and route-action auditing over opaque tags.
 - `scripts/symbolic_route_action.py`: external-symbolic adapter vocabulary, action description, route compilation, and public helper CLI.
 
-### Task-local soft-prior mainline
+### Task-local V13 predictive-prior mainline
 
-- `scripts/run_task_prior_pipeline.py`: first-task orchestration from task contract through frozen package and three arm projections.
+- `scripts/reference_class_predictive_prior.py`: V13 reference-case validation, evidence binding, exact Beta-Binomial summaries, leave-one-source-out stability, abstention, and treatment-blind headroom audit.
+- `scripts/generate_predictive_prior_arms.py`: V13 isolated Native, Evidence Only, Uniform, Literature, and conditionally identifiable Permuted projections with startup-context limits.
+- `scripts/finalize_predictive_prior_v13.py`: current paper entrypoint; freezes the V13 package, records rejection, or generates admitted treatment arms.
+- `scripts/run_decision_task_prior_pipeline.py`, `scripts/run_fixed_prior_admission_codex.py`, `scripts/fixed_prior_admission.py`, `scripts/finalize_fixed_prior_v12.py`, and `scripts/fixed_prior_v12_protocol.py`: historical V12 reproduction surfaces.
+- `scripts/run_latent_task_prior_pipeline.py`: historical V9 compatibility entrypoint.
+- `scripts/run_task_prior_pipeline.py`: generic first-task orchestration; older prior modes remain compatibility surfaces.
 - `scripts/discover_task_prior_sources.py`, `scripts/select_task_prior_sources.py`, `scripts/acquire_task_prior_sources.py`, and `scripts/parse_task_prior_sources.py`: provider search, bounded selection, local acquisition, and untrusted-content parsing.
 - `scripts/run_prior_compiler_codex.py` and `scripts/prior_compiler_prompts.py`: isolated local Codex Prior Compiler boundary and replayable stage prompts.
-- `scripts/audit_task_prior_evidence.py`, `scripts/compile_soft_prior.py`, and `scripts/freeze_task_prior.py`: provenance audit, advisory compilation, deterministic rendering, and package manifest.
-- `scripts/generate_prior_arm_artifacts.py`: isolated `NO_PRIOR`, `EVIDENCE_ONLY`, and `SOFT_PRIOR` projections.
-- `scripts/task_prior_adapters.py`, `scripts/mount_deepscientist_prior.py`, and `scripts/mount_autoresearch_prior.py`: byte-identical framework mounts and optional usage-trace validation.
+- `scripts/audit_task_prior_evidence.py`, `scripts/latent_scientific_prior.py`, `scripts/prior_source_robustness.py`, and `scripts/freeze_task_prior.py`: exact-quote provenance audit, factor compilation, leave-one-source-out robustness, and package freezing.
+- `scripts/fixed_prior_decision.py` and `scripts/generate_fixed_prior_arms.py`: historical V12 state-utility bridge and arm projections.
+- `scripts/run_fixed_prior_agent_round.py` and `scripts/run_fixed_prior_campaign.py`: open-space V12/V13 task-start context for DeepScientist and AutoResearch with no candidate reranking or online prior update.
 - `configs/task_prior_defaults.json`: bounded retrieval and Prior Compiler defaults.
 - `schemas/task_prior_manifest.schema.json` and the other `schemas/task_prior_*.schema.json`, `schemas/soft_prior.schema.json`, and `schemas/prior_use_trace.schema.json`: task-local package contracts.
 
@@ -108,6 +115,12 @@
 - `schemas/symbolic_strategy.schema.json`
 - `schemas/symbolic_metrics.schema.json`
 - `schemas/symbolic_analysis.schema.json`
+- `schemas/reference_class_cases.schema.json`
+- `schemas/reference_class_predictive_prior.schema.json`
+- `schemas/predictive_prior_card.schema.json`
+- `schemas/predictive_prior_headroom.schema.json`
+- `schemas/predictive_prior_arm.schema.json`
+- `schemas/evidence_use_trace.v3.schema.json`
 
 ## Templates
 

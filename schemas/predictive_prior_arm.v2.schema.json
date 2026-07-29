@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_prior_arm.schema.v2",
+  "title": "EGAB V14 Prior-Predictive State Arm",
+  "type": "object",
+  "required": ["contract_version", "arm", "task_id", "proposal_space", "prior_timing", "online_prior_update", "prior_delivery_mode", "startup_sampler_contract", "agent_state_card_contract", "files"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_prior_arm.v2"},
+    "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR", "PERMUTED_PRIOR"]},
+    "task_id": {"type": "string", "minLength": 1},
+    "proposal_space": {"const": "open"},
+    "prior_timing": {"enum": ["none", "task_start_frozen"]},
+    "online_prior_update": {"const": false},
+    "prior_delivery_mode": {"enum": ["none", "controller_private_probability_to_agent_state_sample"]},
+    "startup_sampler_contract": {"type": ["string", "null"]},
+    "agent_state_card_contract": {"type": ["string", "null"]},
+    "files": {"type": "array"}
+  }
+}

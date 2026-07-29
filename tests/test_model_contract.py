@@ -43,6 +43,21 @@ def test_model_home_rejects_mismatched_declared_values(tmp_path: Path) -> None:
     assert report["errors"] == ["model_mismatch", "reasoning_effort_mismatch"]
 
 
+def test_model_home_rejects_disabled_required_shell_tool(tmp_path: Path) -> None:
+    home = tmp_path / "execution"
+    home.mkdir()
+    (home / "config.toml").write_text(
+        'model = "gpt-5.4"\nmodel_reasoning_effort = "medium"\n'
+        "[features]\nshell_tool = false\n",
+        encoding="utf-8",
+    )
+
+    report = inspect_model_home(home, "gpt-5.4", "medium", True)
+
+    assert report["status"] == "failed"
+    assert report["errors"] == ["shell_tool_disabled"]
+
+
 def test_fallback_metadata_warning_blocks_counted_run_without_double_counting() -> None:
     log = "Model metadata for `gpt-5.6-sol` not found. Defaulting to fallback metadata"
 

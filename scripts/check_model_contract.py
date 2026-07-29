@@ -26,7 +26,10 @@ SUBSTITUTION_PATTERNS = [
 
 
 def inspect_model_home(
-    home: Path, expected_model: str, expected_reasoning: str | None
+    home: Path,
+    expected_model: str,
+    expected_reasoning: str | None,
+    require_shell_tool: bool = False,
 ) -> dict[str, Any]:
     home = home.expanduser().resolve()
     config_path = home / "config.toml"
@@ -39,6 +42,7 @@ def inspect_model_home(
         "reasoning_effort": None,
         "expected_model": expected_model,
         "expected_reasoning_effort": expected_reasoning,
+        "shell_tool": None,
         "errors": [],
     }
     if not config_path.is_file():
@@ -53,13 +57,18 @@ def inspect_model_home(
     report["config_sha256"] = hashlib.sha256(config_bytes).hexdigest()
     model = config.get("model")
     reasoning = config.get("model_reasoning_effort")
+    features = config.get("features")
+    shell_tool = features.get("shell_tool") if isinstance(features, dict) else None
     report["model"] = model if isinstance(model, str) else None
     report["reasoning_effort"] = reasoning if isinstance(reasoning, str) else None
+    report["shell_tool"] = shell_tool if isinstance(shell_tool, bool) else None
     errors: list[str] = []
     if model != expected_model:
         errors.append("model_mismatch")
     if expected_reasoning is not None and reasoning != expected_reasoning:
         errors.append("reasoning_effort_mismatch")
+    if require_shell_tool and shell_tool is False:
+        errors.append("shell_tool_disabled")
     report["errors"] = errors
     report["status"] = "ok" if not errors else "failed"
     return report

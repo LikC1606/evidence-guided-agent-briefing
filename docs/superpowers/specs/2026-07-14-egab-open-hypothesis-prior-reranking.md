@@ -1,4 +1,10 @@
-# EGAB Open-Hypothesis Prior Re-ranking
+# EGAB Open-Hypothesis Prior Re-ranking (Legacy Diagnostic)
+
+> Superseded for all new main experiments by
+> `2026-07-14-egab-open-prior-policy.md`. This protocol freezes a finite sample
+> of three routes and therefore tests shortlist reranking, not prior-conditioned
+> generation over an open hypothesis space. It is retained only to reproduce
+> the July 14 pilot and must not be used as evidence for the main paper claim.
 
 ## Research Claim
 

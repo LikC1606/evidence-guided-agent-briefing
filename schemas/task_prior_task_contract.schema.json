@@ -11,6 +11,7 @@
   ],
   "properties": {
     "contract_version": {"const": "egab.task_prior_task_contract.v1"},
+    "task_id": {"type": "string", "minLength": 1},
     "task_objective": {"type": "string", "minLength": 1},
     "benchmark": {"type": "string", "minLength": 1},
     "primary_metrics": {"$ref": "#/$defs/nonEmptyStringArray"},
@@ -22,9 +23,25 @@
     "reproduction_target": {"type": "string", "minLength": 1},
     "task_visible_local_files": {"$ref": "#/$defs/stringArray"},
     "source_constraints": {"$ref": "#/$defs/stringArray"},
+    "fixed_conditions": {"$ref": "#/$defs/stringArray"},
     "forbidden_inputs": {"$ref": "#/$defs/nonEmptyStringArray"},
     "available_capabilities": {"$ref": "#/$defs/nonEmptyStringArray"},
-    "protected_edit_markers": {"$ref": "#/$defs/nonEmptyStringArray"}
+    "protected_edit_markers": {"$ref": "#/$defs/nonEmptyStringArray"},
+    "prior_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timing", "visibility", "descriptors", "exchangeability_scope",
+        "excluded_information"
+      ],
+      "properties": {
+        "timing": {"const": "frozen_before_first_attempt"},
+        "visibility": {"const": "shared_with_all_arms"},
+        "descriptors": {"$ref": "#/$defs/nonEmptyStringArray"},
+        "exchangeability_scope": {"type": "string", "minLength": 1},
+        "excluded_information": {"$ref": "#/$defs/nonEmptyStringArray"}
+      }
+    }
   },
   "$defs": {
     "stringArray": {"type": "array", "items": {"type": "string", "minLength": 1}},

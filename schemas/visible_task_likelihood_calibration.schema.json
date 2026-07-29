@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.visible_task_likelihood_calibration.schema.v1",
+  "title": "EGAB V15 Visible Task Likelihood Calibration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "calibration_id", "frozen_before_target_profile", "target_profile_seen", "target_outcomes_seen", "treatment_outcomes_seen", "entries"],
+  "properties": {
+    "contract_version": {"const": "egab.visible_task_likelihood_calibration.v1"},
+    "calibration_id": {"type": "string", "minLength": 1},
+    "frozen_before_target_profile": {"const": true},
+    "target_profile_seen": {"const": false},
+    "target_outcomes_seen": {"const": false},
+    "treatment_outcomes_seen": {"const": false},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["calibration_entry_id", "factor_id", "likelihood_model", "signal_definition", "cases"],
+        "properties": {
+          "calibration_entry_id": {"type": "string", "minLength": 1},
+          "factor_id": {"type": "string", "minLength": 1},
+          "likelihood_model": {"const": "beta_binomial_binary_signal"},
+          "signal_definition": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["profile_field", "operator", "reference_value"],
+            "properties": {
+              "profile_field": {"type": "string", "minLength": 1},
+              "operator": {"enum": ["equals", "less_than", "greater_than", "contains"]},
+              "reference_value": {}
+            }
+          },
+          "cases": {
+            "type": "array",
+            "minItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["case_id", "source_family", "state", "signal_present"],
+              "properties": {
+                "case_id": {"type": "string", "minLength": 1},
+                "source_family": {"type": "string", "minLength": 1},
+                "state": {"enum": ["true", "false"]},
+                "signal_present": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

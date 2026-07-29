@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_state_audit.schema.v1",
+  "title": "EGAB Controller-Private Prior-Predictive Sampling Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "seed", "proposal_space", "prior_timing", "online_prior_update", "common_random_numbers", "source_prior_contract", "source_prior_sha256", "probability_mode", "factor_text_sha256", "state_card_sha256", "factor_count", "factors", "sampled_true_ids", "sampled_false_ids"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_state_audit.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "seed": {"type": "integer", "minimum": 0},
+    "proposal_space": {"const": "open"},
+    "prior_timing": {"const": "task_start_frozen"},
+    "online_prior_update": {"const": false},
+    "common_random_numbers": {"const": true},
+    "source_prior_contract": {"const": "egab.predictive_prior_card.v1"},
+    "source_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "probability_mode": {"enum": ["uniform", "literature", "permuted"]},
+    "factor_text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "state_card_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "factor_count": {"type": "integer", "minimum": 1},
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor_id", "probability_true", "probability_false", "common_random_number", "draw_sha256", "sampled_state"],
+        "properties": {
+          "factor_id": {"type": "string", "minLength": 1},
+          "probability_true": {"type": "number", "minimum": 0, "maximum": 1},
+          "probability_false": {"type": "number", "minimum": 0, "maximum": 1},
+          "common_random_number": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+          "draw_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "sampled_state": {"enum": ["true", "false"]}
+        }
+      }
+    },
+    "sampled_true_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "sampled_false_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  }
+}

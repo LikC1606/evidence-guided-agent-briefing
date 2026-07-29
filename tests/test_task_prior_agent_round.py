@@ -95,6 +95,31 @@ def test_prompt_distinguishes_evidence_only_from_soft_prior(tmp_path: Path) -> N
         assert "prior_use_trace.json" in prompt
         assert "one tool call at a time" in prompt
         assert "bounded previews" in prompt
+        assert "BEGIN_CONTROLLER_PROVIDED_AGENT_CONTEXT_JSON" in prompt
+        assert '"program.md": "# Improve the method' in prompt
+        assert '"method.py": "VALUE = 1' in prompt
+
+
+def test_prompt_embeds_same_cell_feedback_and_prior_without_external_files(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path, framework="deepscientist", arm="SOFT_PRIOR")
+    (job.workspace / "feedback_history.json").write_text(
+        '[{"round":1,"metric":0.25}]\n', encoding="utf-8"
+    )
+    (job.workspace / "previous_metrics.json").write_text(
+        '{"round":1,"metric":0.25}\n', encoding="utf-8"
+    )
+    (job.workspace / "egab_prior" / "prior.md").write_text(
+        "# Frozen prior\n", encoding="utf-8"
+    )
+
+    prompt = render_prompt(job)
+
+    assert '"feedback_history.json"' in prompt
+    assert '"previous_metrics.json"' in prompt
+    assert '"egab_prior/prior.md": "# Frozen prior' in prompt
+    assert "same-cell feedback" in prompt
 
 
 @pytest.mark.parametrize("arm", ["UNIFORM_PRIOR", "EGAB_PRIOR", "PERMUTED_PRIOR"])
@@ -176,7 +201,13 @@ def test_deepscientist_home_disables_runner_retries_and_secret_passthrough(
     )
     assert profile["model"] == "gpt-5.4"
     assert profile["model_reasoning_effort"] == "medium"
-    assert profile["features"]["shell_tool"] is False
+    assert profile["features"] == {
+        "shell_tool": True,
+        "apps": False,
+        "plugin_sharing": False,
+        "plugins": False,
+        "remote_plugin": False,
+    }
 
 
 def test_deepscientist_quest_uses_native_optimize_with_external_baseline_waiver(
@@ -390,6 +421,42 @@ def test_deepscientist_completion_probe_ignores_stale_session_marker(
         round_module._session_delta_bytes(workspace, baseline)
         == b'{"type":"task_complete"}\n'
     )
+
+
+def test_deepscientist_completion_probe_rejects_failed_task_complete(
+    tmp_path: Path,
+) -> None:
+    workspace = tmp_path / "workspace"
+    session = workspace / ".ds" / "codex-home" / "sessions" / "failed.jsonl"
+    session.parent.mkdir(parents=True)
+    session.write_bytes(b"")
+    baseline = round_module._session_file_sizes(workspace)
+    session.write_text(
+        json.dumps(
+            {
+                "type": "event_msg",
+                "payload": {
+                    "type": "task_complete",
+                    "error": {"message": "401 Unauthorized"},
+                },
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    assert round_module._session_task_complete(workspace, baseline) is False
+
+
+def test_output_audit_rejects_unchanged_pending_ledger(tmp_path: Path) -> None:
+    job = make_job(tmp_path, framework="deepscientist")
+    (job.workspace / "round_ledger.md").write_text("# Round pending\n", encoding="utf-8")
+    before = capture_workspace_state(job.workspace)
+
+    report = validate_round_outputs(job, before, return_code=0, stdout="", stderr="")
+
+    assert report["status"] == "failed"
+    assert "round_ledger_not_updated" in report["errors"]
 
 
 def test_round_output_probe_accepts_new_ledger_without_task_complete(

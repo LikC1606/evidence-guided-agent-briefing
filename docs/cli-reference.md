@@ -65,31 +65,43 @@ Use `make release-check` as the local acceptance gate before sharing or publishi
 
 `scripts/public_clone_mirror.sh` is available for public GitHub clone failures only; do not use it for private repositories.
 
-## Task-Local Soft Prior
+## Task-Local V13 Predictive Prior
 
-Inspect the complete first-task pipeline and its release-facing subcommands:
+Inspect the current paper entrypoint and historical compatibility commands:
 
 ```bash
 python egab.py task-prior --help
+python egab.py task-prior-v9 --help
+python egab.py task-prior-v12 --help
+python egab.py prior-admission-v12 --help
+python egab.py prior-finalize-v12 --help
+python egab.py predictive-prior-v13 --help
 python egab.py task-prior-freeze --help
 python egab.py task-prior-arms --help
+python egab.py egab-lite-arms --help
 python egab.py task-prior-mount-deepscientist --help
 python egab.py task-prior-mount-autoresearch --help
 ```
 
-An offline or production run starts from a validated task contract:
+First freeze a source package containing `evidence.json`, `evidence_store.json`, and the hashed source artifacts. Before any treatment is generated, freeze explicit reference-class cases and a treatment-blind Native headroom audit. Then run:
 
 ```bash
-python egab.py task-prior \
-  --task-contract task_contract.json \
-  --output artifacts/task-prior \
-  --overwrite
-
-python egab.py task-prior-freeze artifacts/task-prior --overwrite
-python egab.py task-prior-arms artifacts/task-prior artifacts/task-prior-arms --overwrite
+python egab.py predictive-prior-v13 \
+  --package artifacts/frozen-evidence \
+  --reference-cases artifacts/reference_class_cases.json \
+  --headroom-audit artifacts/predictive_prior_headroom.json \
+  --output artifacts/v13-task
 ```
 
-The main pipeline already freezes the package and creates all three arms. The separate freeze and arm commands support inspection and controlled regeneration. `EVIDENCE_ONLY` and `SOFT_PRIOR` must retain the same evidence snapshot hash. Mount commands copy only one isolated arm into a DeepScientist or AutoResearch workspace; they never expose search artifacts or sibling arms.
+V13 validates every case against frozen evidence, computes `Beta(1,1)` posterior summaries, enforces non-neutrality and leave-one-source-out direction stability, and records either rejection or the isolated `NATIVE`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, and `LITERATURE_PRIOR` arms. `PERMUTED_PRIOR` is generated only when at least two factors and sufficient probability spread make it identifiable. V12, V9, and the generic modes remain historical reproduction surfaces.
+
+The downstream runner accepts V13 manifests unchanged:
+
+```bash
+python scripts/run_fixed_prior_campaign.py --help
+```
+
+Use three rounds and three independent calls per arm for the 0-to-1 pilot. Score the raw first-round candidate with the frozen hidden evaluator as the primary endpoint; report fallback-adjusted values only as secondary engineering diagnostics.
 
 ## Historical Policy Experiment Chain
 

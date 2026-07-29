@@ -18,12 +18,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 
-TASKS = {
-    "opt-for-pinns-optimizer-selection",
-    "miro-multishape-clustering",
-    "walt-tool-routing",
-}
-PHASES = {"smoke", "confirmatory"}
+PHASES = {"smoke", "development", "confirmatory"}
 SAFE_ID = re.compile(r"[A-Za-z0-9_.-]+")
 
 
@@ -54,8 +49,8 @@ class RemoteRoundPlan:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "experiment_root", _safe_root(self.experiment_root))
-        if self.task_id not in TASKS:
-            raise ValueError(f"unsupported task_id: {self.task_id}")
+        if SAFE_ID.fullmatch(self.task_id) is None or self.task_id in {".", ".."}:
+            raise ValueError(f"unsafe task_id: {self.task_id}")
         if SAFE_ID.fullmatch(self.job_id) is None:
             raise ValueError(f"unsafe job_id: {self.job_id}")
         if self.phase not in PHASES:
@@ -145,13 +140,14 @@ def build_evaluator_command(plan: RemoteRoundPlan) -> str:
     quote = shlex.quote
     launcher = f"{plan.remote_snapshot}/owner_eval/launcher.py"
     owner = f"{plan.remote_snapshot}/owner_eval"
+    evaluator_phase = "smoke" if plan.phase == "development" else plan.phase
     arguments = [
         "python3",
         launcher,
         "--task-id",
         plan.task_id,
         "--phase",
-        plan.phase,
+        evaluator_phase,
         "--experiment-root",
         plan.experiment_root,
         "--owner-evaluator-root",
@@ -161,7 +157,16 @@ def build_evaluator_command(plan: RemoteRoundPlan) -> str:
         "--output-dir",
         plan.remote_results,
     ]
-    return "PYTHONDONTWRITEBYTECODE=1 " + " ".join(quote(item) for item in arguments)
+    environment = " ".join(
+        (
+            "PYTHONDONTWRITEBYTECODE=1",
+            "OMP_NUM_THREADS=1",
+            "OPENBLAS_NUM_THREADS=1",
+            "MKL_NUM_THREADS=1",
+            "NUMEXPR_NUM_THREADS=1",
+        )
+    )
+    return environment + " " + " ".join(quote(item) for item in arguments)
 
 
 def _sha256(path: Path) -> str:
@@ -248,7 +253,10 @@ def _load_metrics(local_results: Path) -> dict[str, Any]:
         raise ValueError("valid metrics.json was not returned") from exc
     if not isinstance(payload, dict) or not payload:
         raise ValueError("remote evaluator returned empty metrics")
-    if "status" in payload and payload.get("status") != "ok":
+    if "status" in payload and payload.get("status") not in {
+        "ok",
+        "invalid_submission",
+    }:
         raise ValueError("remote evaluator returned a non-ok status")
     _validate_finite(payload)
     return payload
@@ -415,7 +423,7 @@ def run_remote_round(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--experiment-root", required=True)
-    parser.add_argument("--task-id", required=True, choices=sorted(TASKS))
+    parser.add_argument("--task-id", required=True)
     parser.add_argument("--job-id", required=True)
     parser.add_argument("--phase", required=True, choices=sorted(PHASES))
     parser.add_argument("--round", type=int, required=True)

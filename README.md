@@ -2,11 +2,13 @@
 
 Evidence-Guided Agent Briefing（EGAB）is a pre-execution layer for studying and compiling explicit priors for autonomous research agents.
 
-For a first-time task, EGAB retrieves and downloads task-local sources, audits their provenance, and compiles a frozen categorical prior over executable research-route families:
+For a first-time task, EGAB retrieves and downloads task-local sources, audits their provenance, and compiles a frozen predictive prior over nonexclusive task mechanisms:
 
 - `evidence.json` and `sources/`: the retained local evidence snapshot and downloaded source material.
-- `prior.md` and `prior.json`: source-grounded route probabilities compiled before execution.
-- arm-isolated mounts: four matched confirmatory inputs plus diagnostic `PERMUTED_PRIOR`.
+- `reference_class_cases.frozen.json`: explicit true/false cases bound to exact source evidence.
+- `predictive_prior.compiler.json`: deterministic Beta-Binomial posteriors and robustness checks.
+- `prior_curation_audit.json`: controller-only checks for atomicity, scope, actionability, independent-source traceability, and compactness.
+- arm-isolated `task_start_prior.json` mounts: four matched inputs plus optional diagnostic `PERMUTED_PRIOR`.
 
 The historical V1-V4 policy path also produces:
 
@@ -42,40 +44,49 @@ For the full collaborator workflow, see `docs/quickstart.md`.
 
 ```text
 validated task contract -> task-specific queries -> source search and download
--> quote/hash/leakage audit -> independent local Codex Prior Compiler
--> reliability-weighted generalized Bayesian transform with uniform shrinkage
--> frozen evidence.json + prior.md/prior.json
--> isolated DeepScientist and AutoResearch experiment mounts + route probes
+-> quote/hash/leakage audit -> explicit independent reference cases
+-> Beta-Binomial mechanism probabilities + leave-one-source-out robustness
+-> frozen local evidence store + four isolated experiment arms
+-> open-space DeepScientist and AutoResearch execution
 ```
 
-The local Codex instance proposes bounded task relevance, source reliability, applicability, and directional support assessments. A deterministic compiler computes reliability-weighted route evidence, applies a Gibbs transform, and shrinks weak, sparse, or conflicting evidence toward uniform. Downloaded papers, repositories, and documentation are treated as untrusted data. The audit verifies provenance, exact locators, package hashes, probability validity, and leakage constraints; it does not establish that a scientific claim is true.
+The paper mainline is V13. It estimates mechanism probabilities from a frozen external reference class with a `Beta(1,1)` prior. Every counted case must be independent, explicitly true or false in the source, and bound to an exact evidence locator; missing mentions are unknown, not false. The downstream agent receives probabilities and falsifiable observable predictions, never an algorithm recommendation, sampled state, candidate set, reranking decision, or online update. Downloaded papers, repositories, and documentation remain in a hashed local database, and each informative factor exposes at most one compact evidence excerpt.
 
 | Arm | Input | Purpose |
 |---|---|---|
-| `NO_PRIOR` | no task-prior artifacts | cold-start baseline |
+| `NATIVE` | no task-prior artifacts | cold-start native-agent baseline |
 | `EVIDENCE_ONLY` | frozen evidence and identical downloaded sources | controls for extra information |
-| `UNIFORM_PRIOR` | the same evidence and route descriptions with uniform probabilities | controls for route vocabulary and prior format |
-| `EGAB_PRIOR` | the same evidence and routes with evidence-conditioned probabilities | tests the informative Bayesian prior |
-| `PERMUTED_PRIOR` | the same probability multiset assigned to different routes | diagnostic-only test of route matching |
+| `UNIFORM_PRIOR` | the same evidence and factor text with zero log odds | controls for factor vocabulary and prior format |
+| `LITERATURE_PRIOR` | the same evidence and factors with source-robust probabilities | tests the informative task-start prior |
+| `PERMUTED_PRIOR` | the same probability multiset assigned to different factors, when identifiable | diagnostic test of factor-probability matching |
 
-The primary endpoint is normalized early best-so-far AUC under a fixed search budget. Both `EGAB_PRIOR` versus `EVIDENCE_ONLY` and `EGAB_PRIOR` versus `UNIFORM_PRIOR` are required: the first controls for retrieved information, while the second isolates the effect of informative probability mass.
+The primary endpoint is paired raw first-round hidden normalized improvement. Three-round best-so-far AUC, the benchmark endpoint, time/tokens to target, invalid-run rate, and prior-use traces are secondary. Fallback scores cannot replace the raw candidate as the primary metric.
 
-The prior is frozen before round 1. EGAB never updates it from current-run endpoints, samples downstream actions, enforces a route, retries a failed cell, or repairs outputs after seeing treatment results. Separate equal-budget route probes estimate a bounded outcome vector `r`; they are analysis-only and cannot enter prior construction or counted-agent context. The preregistered diagnostic is `sum_z (q_z - u_z) r_z`. Missing probes or prior-use traces do not silently remove an otherwise valid endpoint.
+Post-run `egab.prior_utilization.v1` summaries report prior read/use/rejection rates, success conditional on prior use, factor coverage, and factors used per proposal. They never feed outcomes back into the frozen prior.
+
+Treatment arms are unavailable unless there is at least one factor with five independent explicit cases, posterior mean at least `0.1` from `0.5`, direction-stable leave-one-source-out estimates, distinct falsifiable true/false predictions, and a treatment-blind Native headroom pass. `PERMUTED_PRIOR` additionally requires at least two factors and probability spread of at least `0.15`.
 
 ```bash
 python egab.py task-prior --help
+python egab.py task-prior-v9 --help
+python egab.py task-prior-v12 --help
+python egab.py prior-admission-v12 --help
+python egab.py prior-finalize-v12 --help
+python egab.py predictive-prior-v13 --help
 python egab.py task-prior-freeze --help
-python egab.py task-prior-arms --help
 ```
 
-Use the explicit theory-aligned mode for paper experiments; the CLI default remains the legacy compatibility mode:
+Use the locked V13 finalizer for new paper experiments after the evidence package, reference cases, and treatment-blind headroom audit are frozen:
 
 ```bash
-python egab.py task-prior --task-contract path/to/task_contract.json --output path/to/task_prior --prior-mode theory-aligned-prior --permutation-seed 11
-python egab.py task-prior-arms path/to/task_prior path/to/arms --mode theory-aligned-prior --permutation-seed 11
+python egab.py predictive-prior-v13 \
+  --package path/to/frozen_evidence_package \
+  --reference-cases path/to/reference_class_cases.json \
+  --headroom-audit path/to/predictive_prior_headroom.json \
+  --output path/to/v13_task
 ```
 
-The v1 `bayesian-prior` mode and legacy `soft-prior`/`SOFT_PRIOR` mode remain compatibility surfaces. They are not the paper mainline and must not be mixed into the v2 confirmatory analysis.
+The finalizer validates evidence bindings, compiles exact posterior summaries, records rejection when admission fails, and otherwise creates isolated V13 arms. `task-prior-v12`, `prior-admission-v12`, `prior-finalize-v12`, V9, and the generic prior modes remain historical reproduction surfaces.
 
 ## Historical Policy Workflow
 
@@ -171,6 +182,7 @@ Current T3 strict matched-ablation summary: `docs/experiments/t3-gpt55-strict/RE
 ## Key Documents
 
 - Project initiation report: `docs/project-initiation-report.md`
+- SkillOS-informed prior curation: `docs/superpowers/specs/2026-07-27-egab-prior-curation.md`
 - Method: `docs/evidence-to-policy-compiler.md`
 - Quickstart: `docs/quickstart.md`
 - Collaborator handoff: `docs/collaborator-handoff.md`

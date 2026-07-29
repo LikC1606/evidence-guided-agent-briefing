@@ -1,0 +1,17 @@
+{
+  "contract_version": "egab.ucr_predictive_v15_queue_freeze_failure.v1",
+  "status": "queue_not_frozen",
+  "recorded_on": "2026-07-27",
+  "protocol_path": "egab-v15-ucr-prospective-protocol-v4.json",
+  "protocol_sha256": "adea18f86ac4624b9f74c8cc7c73d12c5998bc8ce17c4d7d31fdd34b7b2395a5",
+  "attempted_selection_count": 6,
+  "eligible_target_count_found_by_complete_catalog_scan": 5,
+  "error_type": "ValueError",
+  "error": "only 5 eligible UCR tasks were found",
+  "queue_output_created": false,
+  "target_profiles_computed": false,
+  "target_outcomes_seen": false,
+  "treatment_outcomes_seen": false,
+  "eligibility_or_admission_threshold_changed": false,
+  "allowed_next_action": "A prospective amendment may reduce the queue cardinality to the complete five-task eligible universe without changing target eligibility, ordering, prior construction, or benchmark admission."
+}

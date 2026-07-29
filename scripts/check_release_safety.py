@@ -24,6 +24,48 @@ IGNORED_EXAMPLE_FILES = {
     "tests/test_release_cleanliness.py",
     "tests/test_release_safety.py",
 }
+ALLOWED_DEFENSIVE_SECRET_REFERENCES = {
+    "scripts/adbench_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/algotune_robertson_owner_launcher.py": {
+        '"auth.json",',
+    },
+    "scripts/cmapss_fd002_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/cwru_vibration_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/matbench_steels_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/matbench_classification_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/mlgym_satlib_owner_launcher.py": {
+        '"auth.json",',
+    },
+    "scripts/pmlb_gametes_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/run_ucr_predictive_v15_hidden.py": {
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/run_ucr_predictive_v15_main_campaign.py": {
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/uci_har_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
+}
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".pdf", ".zip", ".gz", ".tar", ".pyc"}
 
 
@@ -37,6 +79,11 @@ def iter_files(root: Path):
             yield path
 
 
+def is_allowed_defensive_secret_reference(rel_path: str, line: str) -> bool:
+    """Allow exact denylist/env-scrubbing entries without exempting their files."""
+    return line.strip() in ALLOWED_DEFENSIVE_SECRET_REFERENCES.get(rel_path, set())
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
     findings: list[str] = []
@@ -48,6 +95,8 @@ def main() -> int:
             continue
         for line_no, line in enumerate(text.splitlines(), 1):
             if rel_path in IGNORED_EXAMPLE_FILES and ("auth" in line or "OPENAI" in line or "/home/" in line or "sk-" in line):
+                continue
+            if is_allowed_defensive_secret_reference(rel_path, line):
                 continue
             if any(pattern.search(line) for pattern in SECRET_PATTERNS + PRIVATE_PATH_PATTERNS):
                 findings.append(f"{path.relative_to(root)}:{line_no}: {line}")

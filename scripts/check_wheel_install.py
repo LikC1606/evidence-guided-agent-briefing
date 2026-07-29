@@ -52,7 +52,15 @@ def run_cli_check(name: str, command: list[str], env: dict[str, str] | None = No
         "status": "ok" if result.returncode == 0 else "failed",
     }
     if result.stdout.strip():
-        payload["stdout"] = result.stdout.strip()[-4000:]
+        stdout = result.stdout.strip()
+        try:
+            json.loads(stdout)
+        except json.JSONDecodeError:
+            payload["stdout"] = stdout[-4000:]
+        else:
+            # Doctor and self-test emit one JSON object. Truncating its prefix
+            # makes a successful installed CLI impossible to audit.
+            payload["stdout"] = stdout
     if result.stderr.strip():
         payload["stderr"] = result.stderr.strip()[-4000:]
     return payload

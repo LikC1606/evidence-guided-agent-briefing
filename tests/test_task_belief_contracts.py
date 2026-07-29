@@ -41,6 +41,7 @@ def test_quality_gate_fields_are_published_in_json_schemas() -> None:
     )
 
     claim_properties = claims["properties"]["claims"]["items"]["properties"]
+    claim_required = claims["properties"]["claims"]["items"]["required"]
     packet_properties = packet["properties"]["claims"]["items"]["properties"]
     hypothesis_properties = experiment["$defs"]["hypothesis"]["properties"]
     for field in (
@@ -54,6 +55,12 @@ def test_quality_gate_fields_are_published_in_json_schemas() -> None:
     assert "forbidden_edit_markers" in hypothesis_properties
     assert "available_capabilities" in task["properties"]
     assert "protected_edit_markers" in task["properties"]
+    assert "prior_context" in task["properties"]
+    assert claim_properties["claim_role"]["enum"] == [
+        "mechanism_prior",
+        "procedure_guardrail",
+    ]
+    assert "claim_role" not in claim_required
 
 
 def test_prior_reranking_contracts_are_published_in_one_small_schema() -> None:
@@ -70,6 +77,21 @@ def test_prior_reranking_contracts_are_published_in_one_small_schema() -> None:
     assert schema["$defs"]["prior_selection"]["properties"][
         "prior_weight"
     ]["const"] == 0.2
+
+
+def test_open_prior_policy_trace_contract_does_not_define_candidates() -> None:
+    schema = json.loads(
+        (ROOT / "schemas" / "open_prior_policy_trace.schema.json").read_text()
+    )
+
+    assert schema["properties"]["contract_version"]["const"] == (
+        "egab.open_prior_policy_trace.v1"
+    )
+    assert schema["properties"]["proposal_space"]["const"] == "open"
+    assert not any(
+        "candidate" in key or "selection" in key
+        for key in schema["properties"]
+    )
 
 
 def claim(claim_id: str = "C001") -> dict[str, object]:
@@ -199,6 +221,21 @@ def test_claim_requires_falsifiable_prediction_and_sources() -> None:
     payload["claims"][0]["predicted_observation"] = ""
     assert validate_claims_payload(payload) == [
         "claim C001 predicted_observation must be non-empty"
+    ]
+
+
+def test_claim_role_is_optional_for_legacy_payloads_but_validated_when_present() -> None:
+    legacy = claims_payload()
+    assert validate_claims_payload(legacy) == []
+
+    current = claims_payload()
+    current["claims"][0]["claim_role"] = "procedure_guardrail"
+    assert validate_claims_payload(current) == []
+
+    invalid = claims_payload()
+    invalid["claims"][0]["claim_role"] = "route"
+    assert validate_claims_payload(invalid) == [
+        "claim C001 claim_role must be mechanism_prior or procedure_guardrail"
     ]
 
 

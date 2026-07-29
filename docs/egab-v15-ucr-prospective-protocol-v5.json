@@ -1,0 +1,78 @@
+{
+  "contract_version": "egab.ucr_predictive_v15_protocol.v5",
+  "status": "frozen_before_target_profile_or_target_agent_call",
+  "frozen_on": "2026-07-27",
+  "base_protocol_path": "egab-v15-ucr-prospective-protocol-v4.json",
+  "base_protocol_sha256": "adea18f86ac4624b9f74c8cc7c73d12c5998bc8ce17c4d7d31fdd34b7b2395a5",
+  "change_rationale": "The complete frozen-catalog scan under V4 found exactly five eligible targets, so the requested six-target queue could not be created. Reduce only the queue cardinality to the complete five-target eligible universe; keep every eligibility, ordering, prior, and admission rule unchanged.",
+  "queue_freeze_history": [
+    {
+      "protocol_path": "egab-v15-ucr-prospective-protocol-v4.json",
+      "protocol_sha256": "adea18f86ac4624b9f74c8cc7c73d12c5998bc8ce17c4d7d31fdd34b7b2395a5",
+      "failure_audit_path": "D:/My work/evidence-guided-agent-briefing/.worktrees/dynamic-task-belief/docs/egab-v15-ucr-queue-v4-freeze-failure.json",
+      "failure_audit_sha256": "5f4c48df6427a2bf7f0a23064f441c5308e4fdf17dba503cabf32566c6a97c39",
+      "status": "queue_not_frozen",
+      "target_profiles_computed": false,
+      "target_outcomes_seen": false,
+      "treatment_outcomes_seen": false
+    }
+  ],
+  "target_selection": {
+    "namespace": "egab-v15-ucr-core-20260727",
+    "selection_key": "sha256(namespace|ucr|dataset|aeon_commit)",
+    "selection_rule": "select the complete five-task eligible universe by ascending selection_key after all exclusions",
+    "selection_count": 5,
+    "exclusions": [
+      "GunPoint",
+      "ECG200",
+      "ItalyPowerDemand",
+      "TwoLeadECG",
+      "SonyAIBORobotSurface1",
+      "BeetleFly",
+      "Wafer",
+      "MoteStrain",
+      "ProximalPhalanxOutlineCorrect",
+      "ToeSegmentation1",
+      "Chinatown",
+      "ToeSegmentation2",
+      "FreezerSmallTrain",
+      "Earthquakes",
+      "ShapeletSim",
+      "SonyAIBORobotSurface2",
+      "MiddlePhalanxOutlineCorrect",
+      "DistalPhalanxOutlineCorrect",
+      "GunPointAgeSpan",
+      "ECGFiveDays",
+      "FreezerRegularTrain",
+      "Ham",
+      "Strawberry"
+    ],
+    "eligibility": {
+      "univariate": true,
+      "equal_length": true,
+      "binary": true,
+      "missing_values": false,
+      "minimum_official_train_rows": 100,
+      "minimum_official_test_rows": 100,
+      "minimum_rows_per_class_per_official_split": 2,
+      "maximum_total_rows": 5000,
+      "maximum_series_length": 1024,
+      "maximum_total_cells": 1500000,
+      "public_fraction_of_official_train": 0.25,
+      "minimum_public_rows": 20
+    }
+  },
+  "sequential_admission": {
+    "required_admitted_targets": 3,
+    "maximum_screened_targets": 5,
+    "ordering": "frozen_selection_key_ascending",
+    "admission_thresholds_unchanged": true,
+    "stop_rule": "screen in order until three targets are admitted; if fewer than three pass, report queue exhaustion",
+    "treatment_rule": "all first-three admitted targets enter every frozen arm; no target is selected by treatment outcome"
+  },
+  "experiment": {
+    "target_profile_seen": false,
+    "target_outcomes_seen": false,
+    "treatment_outcomes_seen": false
+  }
+}

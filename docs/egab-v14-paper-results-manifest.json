@@ -1,0 +1,197 @@
+{
+  "contract_version": "egab.paper_results_manifest.v1",
+  "status": "interim_public_and_post_public_external_evidence_frozen",
+  "created_on": "2026-07-25",
+  "artifact_root": "D:/My work",
+  "model": "gpt-5.6-terra",
+  "reasoning_effort": "medium",
+  "core_claim": "The frozen public blocks provide development-conditioned mechanism evidence that source-grounded task-start predictive priors can improve first-hypothesis quality when the sampled state changes the open hypothesis distribution.",
+  "claim_limits": [
+    "No cross-domain metric pooling.",
+    "No population-level significance claim.",
+    "The four public blocks are not a complete prospective paper efficacy experiment.",
+    "Hill-Valley has a disjoint hidden endpoint; V14 DREAM4 does not.",
+    "The Hill-Valley hidden audit is post-public external validation and does not remove benchmark-selection bias.",
+    "Native comparisons are post-outcome supplementary evidence.",
+    "UCI HAR is a failed independent-domain screen, not efficacy evidence."
+  ],
+  "core_totals": {
+    "domains": 2,
+    "frameworks": 2,
+    "task_variants": 4,
+    "blocks": 4,
+    "cells": 96,
+    "paired_blocks": 48,
+    "invalid_cells": 0
+  },
+  "core_blocks": [
+    {
+      "domain": "Hill-Valley classification",
+      "framework": "AutoResearch",
+      "metric": "ROC-AUC",
+      "analysis_path": "egab_runs/pmlb_ordered_shape_v14_public_confirmatory_v3_20260724/PUBLIC_CONFIRMATORY_ANALYSIS.json",
+      "analysis_sha256": "911a1eca5420273daf96933f504f5b1d1b342c0efc5fb9c2c0aebd9feede7f69",
+      "analysis_status": "confirmatory_gate_passed",
+      "task_count": 2,
+      "cell_count": 24,
+      "paired_block_count": 12,
+      "invalid_cell_count": 0,
+      "weighted_candidate_delta": 0.13006314357453785,
+      "weighted_final_delta": 0.05589548745290053,
+      "discordant_candidate_delta": 0.4279329270946918,
+      "literature_candidate_wins": 6,
+      "ties": 1
+    },
+    {
+      "domain": "Hill-Valley classification",
+      "framework": "DeepScientist",
+      "metric": "ROC-AUC",
+      "analysis_path": "egab_runs/pmlb_ordered_shape_v14_deepscientist_confirmatory_v2_20260724/PUBLIC_DEEPSCIENTIST_CONFIRMATORY_V2_ANALYSIS.json",
+      "analysis_sha256": "5c8447630adc8be4eda0b3e50e11da5f9ef55553adcff24a4811324d843663ff",
+      "analysis_status": "deepscientist_confirmatory_gate_passed",
+      "task_count": 2,
+      "cell_count": 24,
+      "paired_block_count": 12,
+      "invalid_cell_count": 0,
+      "weighted_candidate_delta": 0.08729303652695404,
+      "weighted_final_delta": 0.044223202797926756,
+      "discordant_candidate_delta": 0.3742256251373899,
+      "literature_candidate_wins": 7,
+      "ties": 1
+    },
+    {
+      "domain": "DREAM4 network inference",
+      "framework": "AutoResearch",
+      "metric": "AUPRC",
+      "analysis_path": "egab_runs/dream4_predictive_v14_autoresearch_replication_v1_20260724/CONFIRMATORY_ANALYSIS.json",
+      "analysis_sha256": "a4e180d0fb28cad62a14484a6491e60adf5f46ac715e89d23f929d4228f71da6",
+      "analysis_status": "confirmatory_gate_passed",
+      "task_count": 2,
+      "cell_count": 24,
+      "paired_block_count": 12,
+      "invalid_cell_count": 0,
+      "weighted_candidate_delta": 0.08427145174941054,
+      "weighted_final_delta": 0.03662302526705598,
+      "discordant_candidate_delta": 0.19271615583670643,
+      "literature_candidate_wins": 9,
+      "ties": 2
+    },
+    {
+      "domain": "DREAM4 network inference",
+      "framework": "DeepScientist",
+      "metric": "AUPRC",
+      "analysis_path": "egab_runs/dream4_predictive_v14_deepscientist_replication_v3_20260725/DEEPSCIENTIST_CONFIRMATORY_V3_ANALYSIS.json",
+      "analysis_sha256": "7c3db099f6403e0a6e0bf2a21c0de7f99dd141b3164f0491e4e874c21877d22f",
+      "analysis_status": "deepscientist_confirmatory_gate_passed",
+      "task_count": 2,
+      "cell_count": 24,
+      "paired_block_count": 12,
+      "invalid_cell_count": 0,
+      "weighted_candidate_delta": 0.06826910135335465,
+      "weighted_final_delta": 0.029141624130402263,
+      "discordant_candidate_delta": 0.16126301217636124,
+      "literature_candidate_wins": 5,
+      "ties": 2
+    }
+  ],
+  "mechanism_audit": {
+    "path": "egab_runs/egab_v14_cross_domain_mechanism_20260725/CROSS_DOMAIN_MECHANISM_AUDIT.json",
+    "sha256": "4b7ed15856906955aedff931764675ed0bff5a026e622a94fba9bd8dd3b3b648",
+    "status": "cross_domain_mechanism_pattern_consistent",
+    "all_weighted_candidate_effects_positive": true,
+    "all_weighted_final_effects_positive": true,
+    "all_discordant_minus_same_state_contrasts_positive": true,
+    "all_startup_hash_placebos_passed": true,
+    "cross_domain_metric_pooling_performed": false
+  },
+  "post_public_external_validation": {
+    "domain": "Hill-Valley classification",
+    "metric": "ROC-AUC",
+    "path": "egab_runs/egab_v14_hill_hidden_external_validation_20260725/HIDDEN_EXTERNAL_VALIDATION.json",
+    "sha256": "6b787f25651bb2bd079355c09aa55cf026b32aeab64382ed38606641d8a54c8a",
+    "status": "complete",
+    "evidence_tier": "post_public_external_validation",
+    "hidden_feedback": false,
+    "model_calls": 0,
+    "artifact_execution_count": 96,
+    "joint_framework_reversal_gate_passed": true,
+    "blocks": [
+      {
+        "framework": "AutoResearch",
+        "candidate_public_delta": 0.13006314357453785,
+        "candidate_hidden_delta": 0.0755658477401604,
+        "candidate_hidden_minus_public": -0.05449729583437746,
+        "candidate_hidden_wins_ties_losses": [6, 1, 5],
+        "candidate_task_effects": {
+          "anon-vector-e-v0": 0.16060717515149397,
+          "anon-vector-f-v0": -0.009475479671173188
+        },
+        "final_public_delta": 0.05589548745290053,
+        "final_hidden_delta": 0.07519867480356635,
+        "final_hidden_minus_public": 0.019303187350665815,
+        "final_hidden_wins_ties_losses": [5, 4, 3],
+        "final_task_effects": {
+          "anon-vector-e-v0": 0.09338751937330564,
+          "anon-vector-f-v0": 0.05700983023382705
+        },
+        "invalid_artifact_count_by_arm": {
+          "LITERATURE_PRIOR": 0,
+          "UNIFORM_PRIOR": 3
+        }
+      },
+      {
+        "framework": "DeepScientist",
+        "candidate_public_delta": 0.08729303652695404,
+        "candidate_hidden_delta": 0.0473981534811916,
+        "candidate_hidden_minus_public": -0.03989488304576244,
+        "candidate_hidden_wins_ties_losses": [6, 1, 5],
+        "candidate_task_effects": {
+          "anon-vector-e-v0": 0.04572867937449305,
+          "anon-vector-f-v0": 0.049067627587890156
+        },
+        "final_public_delta": 0.044223202797926756,
+        "final_hidden_delta": 0.013846706503842645,
+        "final_hidden_minus_public": -0.03037649629408411,
+        "final_hidden_wins_ties_losses": [5, 2, 5],
+        "final_task_effects": {
+          "anon-vector-e-v0": -0.011699354297924685,
+          "anon-vector-f-v0": 0.03939276730560998
+        },
+        "invalid_artifact_count_by_arm": {
+          "LITERATURE_PRIOR": 2,
+          "UNIFORM_PRIOR": 0
+        }
+      }
+    ]
+  },
+  "supplementary_native": [
+    {
+      "framework": "AutoResearch",
+      "path": "egab_runs/egab_v14_autoresearch_native_recovery_v3_20260725/AUTORESEARCH_NATIVE_RECOVERY_ANALYSIS.json",
+      "sha256": "814901b0783f9d47f2e585e82e437e2813337448270c3f50fea180745d28b8ee",
+      "status": "post_outcome_supplementary",
+      "cell_count": 24,
+      "invalid_cell_count": 0,
+      "hill_valley_candidate_delta": 0.2774215798272712,
+      "dream4_candidate_delta": 0.09220438217300686
+    },
+    {
+      "framework": "DeepScientist",
+      "path": "egab_runs/egab_v14_deepscientist_native_followup_v2_20260725/DEEPSCIENTIST_NATIVE_FOLLOWUP_V2_ANALYSIS.json",
+      "sha256": "c3bc4e463b5dff2c3416b3043deb464efbb34c9277ce17683afed3b91ea5761e",
+      "status": "post_outcome_supplementary",
+      "cell_count": 24,
+      "invalid_cell_count": 0,
+      "hill_valley_candidate_delta": 0.29865996460026467,
+      "dream4_candidate_delta": 0.09296610880159953
+    }
+  ],
+  "independent_negative_screen": {
+    "domain": "UCI HAR inertial classification",
+    "path": "egab_runs/uci_har_independent_block_v1_20260725/har_v14_discordant_pilot_v2/PILOT_V2_STOP_DECISION.md",
+    "sha256": "dae80087267074badff2c107d5906183c9541a7c52a1a82440a543ec8fef1d6e",
+    "status": "mechanism_gate_failed",
+    "full_block_authorized": false,
+    "deepscientist_replication_authorized": false
+  }
+}

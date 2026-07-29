@@ -31,6 +31,14 @@ def _is_arxiv_full_text(candidate: dict[str, object]) -> bool:
     return parsed.netloc.casefold().endswith("arxiv.org") and parsed.path.startswith("/pdf/")
 
 
+def _is_raw_content_url(value: object) -> bool:
+    parsed = urlsplit(str(value))
+    return parsed.netloc.casefold() in {
+        "raw.githubusercontent.com",
+        "raw.github.com",
+    }
+
+
 def _prefer_arxiv_duplicate(
     candidate: dict[str, object],
     candidates: list[dict[str, object]],
@@ -104,6 +112,10 @@ def normalize_selection(
         acquisition_kind = row.get("acquisition_kind")
         if acquisition_kind not in ACQUISITION_KINDS:
             errors.append(f"invalid acquisition_kind for {source_id}: {acquisition_kind}")
+        elif acquisition_kind == "repository" and _is_raw_content_url(candidate.get("url")):
+            errors.append(
+                f"repository acquisition cannot use raw content URL for {candidate_id}"
+            )
         elif acquisition_kind == "paper":
             candidate = _prefer_arxiv_duplicate(
                 candidate, candidates, selected_candidate_id_set
@@ -115,6 +127,8 @@ def normalize_selection(
         include_paths = row.get("include_paths")
         if not isinstance(include_paths, list):
             errors.append(f"include_paths must be a list for {source_id}")
+            include_paths = []
+        elif acquisition_kind != "repository":
             include_paths = []
         else:
             for include_path in include_paths:

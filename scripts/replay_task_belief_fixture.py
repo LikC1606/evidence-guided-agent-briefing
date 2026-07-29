@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import shutil
@@ -147,13 +148,25 @@ def replay_task_belief_fixture(fixture_root: Path, output_root: Path) -> dict[st
         audit=claim_audit,
         source_text=source_text,
     )
+    source_task_id = str(shuffled_provenance["source_task_id"])
+    shuffled_contract = copy.deepcopy(task_contract)
+    shuffled_contract["task_id"] = source_task_id
+    shuffled_claims = copy.deepcopy(claims)
+    shuffled_claims["task_id"] = source_task_id
+    for index, claim in enumerate(shuffled_claims["claims"], start=1):
+        claim["statement"] = f"Source-task routing mechanism {index} is applicable."
+        claim["predicted_observation"] = "Source-task routing accuracy increases."
+    shuffled_state = initial_belief_state(shuffled_claims)
+    shuffled_audit = audit_task_belief_claims(
+        shuffled_claims, evidence, audit_root
+    )
     _materialize_package(
         shuffled,
-        task_contract=task_contract,
+        task_contract=shuffled_contract,
         evidence=evidence,
-        claims=claims,
-        state=state,
-        audit=claim_audit,
+        claims=shuffled_claims,
+        state=shuffled_state,
+        audit=shuffled_audit,
         source_text=source_text,
         shuffled_provenance=shuffled_provenance,
     )

@@ -1,5 +1,10 @@
 # Research-Agent Benchmark Plan for EGAB
 
+> Status (2026-07-18): the immediate MLAgentBench-first recommendation in this
+> document is superseded by the broader, runtime-gated shortlist in
+> [`benchmark-expansion-20260718.md`](benchmark-expansion-20260718.md). This
+> document remains the general external-benchmark design reference.
+
 This document defines a more complete evaluation plan for EGAB as an evidence-guided pre-execution control layer for autonomous research agents.
 
 ## 1. Evaluation Problem

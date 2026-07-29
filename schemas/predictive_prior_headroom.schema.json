@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_prior_headroom.schema.v1",
+  "title": "EGAB V13 Treatment-Blind Native Headroom Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "status", "ceiling_reached", "native_artifact_sha256", "evaluator_sha256", "treatment_outcomes_seen", "reason_codes"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_prior_headroom.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["passed", "rejected"]},
+    "ceiling_reached": {"type": "boolean"},
+    "native_artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evaluator_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "treatment_outcomes_seen": {"const": false},
+    "reason_codes": {"type": "array", "items": {"type": "string"}}
+  }
+}

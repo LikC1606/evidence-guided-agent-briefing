@@ -8,11 +8,10 @@ from pathlib import Path
 import pytest
 
 import scripts.run_task_belief_campaign as campaign_module
-from scripts.prior_reranking import candidate_set_sha256, rerank_native_candidates
+from scripts.run_open_prior_agent_round import run_open_prior_agent_round
 from scripts.run_task_belief_agent_round import (
     StageInvocationResult,
     TaskBeliefAgentRound,
-    run_task_belief_agent_round,
 )
 from scripts.run_task_belief_attribution_audit import AttributionAuditPlan
 from scripts.run_task_belief_campaign import (
@@ -27,6 +26,14 @@ from scripts.task_belief_contracts import canonical_sha256
 
 EVALUATOR_SHA256 = "e" * 64
 REPORTED_EVALUATOR_SHA256 = "d" * 64
+
+
+def test_main_open_prior_controls_do_not_update_online() -> None:
+    assert campaign_module.DYNAMIC_ARMS == {"DYNAMIC_EGAB"}
+    assert campaign_module.STATIC_PRIOR_ARMS == {
+        "STATIC_EGAB",
+        "SHUFFLED_DYNAMIC",
+    }
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -207,56 +214,38 @@ def runners(
         if job.arm != "NATIVE":
             assert packet["maximum_claims"] == 2
             assert [row["claim_id"] for row in packet["claims"]] == ["C001"]
-        hypotheses = []
-        for index in range(1, 4):
-            row = registration(job.round_index, linked=False)
-            row["hypothesis_id"] = f"R{job.round_index:03d}H{index}"
-            row["statement"] = f"Test native mechanism {index}."
-            row["family"] = f"native-family-{index}"
-            hypotheses.append(row)
-        native = {
-            "contract_version": "egab.native_hypotheses.v2",
-            "task_id": job.task_id,
-            "round": job.round_index,
-            "hypotheses": hypotheses,
-            "native_scores": [
-                {"hypothesis_id": hypotheses[0]["hypothesis_id"], "score": 0.70},
-                {"hypothesis_id": hypotheses[1]["hypothesis_id"], "score": 0.65},
-                {"hypothesis_id": hypotheses[2]["hypothesis_id"], "score": 0.40},
-            ],
-        }
         write_json(
-            job.workspace / "native_hypotheses.json",
-            native,
+            job.workspace / "hypothesis_registration.json",
+            registration(job.round_index, linked=False),
         )
-        prior_values = (-0.25, 0.50, 0.0) if job.arm != "NATIVE" else (0.0, 0.0, 0.0)
-        prior = {
-            "contract_version": "egab.prior_scores.v1",
-            "task_id": job.task_id,
-            "round": job.round_index,
-            "candidate_set_sha256": candidate_set_sha256(native),
-            "scores": [
-                {
-                    "hypothesis_id": row["hypothesis_id"],
-                    "prior_score": prior_values[index],
-                    "evidence_ids": (
-                        ["E001"] if job.arm != "NATIVE" and prior_values[index] else []
-                    ),
-                }
-                for index, row in enumerate(hypotheses)
-            ],
-        }
-        selected, selection = rerank_native_candidates(native, prior, arm=job.arm)
-        write_json(job.workspace / "prior_scores.json", prior)
-        write_json(job.workspace / "prior_selection.json", selection)
-        write_json(job.workspace / "hypothesis_registration.json", selected)
+        treatment = job.arm != "NATIVE"
+        write_json(
+            job.workspace / "open_prior_policy_trace.json",
+            {
+                "contract_version": "egab.open_prior_policy_trace.v1",
+                "task_id": job.task_id,
+                "round": job.round_index,
+                "arm": job.arm,
+                "proposal_space": "open",
+                "prior_available": treatment,
+                "prior_read": treatment,
+                "decision": "independent_route",
+                "claim_ids_used": [],
+                "evidence_ids_used": [],
+                "deviation_reason": (
+                    "Fixture route is independent of the mounted prior."
+                    if treatment
+                    else None
+                ),
+            },
+        )
         (job.workspace / "method.py").write_text(
             f"VALUE = {job.round_index + 1}\n", encoding="utf-8"
         )
         (job.workspace / "round_ledger.md").write_text(
             f"# Round {job.round_index}\n", encoding="utf-8"
         )
-        return {"status": "ok", "candidate_count": 3, "model_invocations": 2}
+        return {"status": "ok", "proposal_space": "open", "model_invocations": 1}
 
     def audit(plan: AttributionAuditPlan) -> dict[str, object]:
         hypothesis = json.loads(
@@ -301,7 +290,7 @@ def runners(
     return agent, audit, evaluate
 
 
-def test_reranked_cell_orders_all_stages_and_freezes_hash_chain(tmp_path: Path) -> None:
+def test_open_policy_cell_orders_all_stages_and_freezes_hash_chain(tmp_path: Path) -> None:
     events: list[str] = []
     resources = make_resources(tmp_path, events)
     agent, audit, evaluate = runners(events)
@@ -333,10 +322,8 @@ def test_reranked_cell_orders_all_stages_and_freezes_hash_chain(tmp_path: Path) 
     for round_index in (1, 2):
         frozen = Path(report["cell_root"]) / "rounds" / f"round_{round_index:03d}"
         for name in (
-            "native_hypotheses.json",
-            "prior_scores.json",
-            "prior_selection.json",
             "hypothesis_registration.json",
+            "open_prior_policy_trace.json",
             "attribution_audit.json",
             "evaluation.json",
             "observation.json",
@@ -392,7 +379,7 @@ def test_non_attributable_dynamic_round_advances_without_probability_change(
     assert state["claims"][0]["update_count"] == 0
 
 
-def test_initial_prior_reranking_does_not_update_online(tmp_path: Path) -> None:
+def test_independent_open_route_does_not_update_beliefs(tmp_path: Path) -> None:
     events: list[str] = []
     resources = make_resources(tmp_path, events)
     agent, audit, evaluate = runners(events, metric_values=(0.995,))
@@ -451,56 +438,30 @@ def test_failed_controller_validation_stops_before_audit_and_remote_evaluation(
     resources = replace(make_resources(tmp_path), python=Path(sys.executable))
 
     def invoke(command, *, cwd, env, timeout, stage):
-        del command, env, timeout
-        if stage == "native-hypotheses":
-            hypotheses = []
-            for index in range(1, 4):
-                row = registration(1, linked=False)
-                row["hypothesis_id"] = f"native-{index:03d}"
-                hypotheses.append(row)
-            write_json(
-                cwd / "native_hypotheses.json",
-                {
-                    "contract_version": "egab.native_hypotheses.v2",
-                    "task_id": "fixture-task",
-                    "round": 1,
-                    "hypotheses": hypotheses,
-                    "native_scores": [
-                        {"hypothesis_id": row["hypothesis_id"], "score": score}
-                        for row, score in zip(hypotheses, (0.7, 0.6, 0.5))
-                    ],
-                },
-            )
-        else:
-            native = json.loads(
-                (cwd / "native_hypotheses.json").read_text(encoding="utf-8")
-            )
-            prior = {
-                "contract_version": "egab.prior_scores.v1",
+        del command, env, timeout, stage
+        write_json(cwd / "hypothesis_registration.json", registration(1, linked=False))
+        write_json(
+            cwd / "open_prior_policy_trace.json",
+            {
+                "contract_version": "egab.open_prior_policy_trace.v1",
                 "task_id": "fixture-task",
                 "round": 1,
-                "candidate_set_sha256": candidate_set_sha256(native),
-                "scores": [
-                    {
-                        "hypothesis_id": row["hypothesis_id"],
-                        "prior_score": 0.0,
-                        "evidence_ids": [],
-                    }
-                    for row in native["hypotheses"]
-                ],
-            }
-            selected, selection = rerank_native_candidates(
-                native, prior, arm="DYNAMIC_EGAB"
-            )
-            write_json(cwd / "prior_scores.json", prior)
-            write_json(cwd / "prior_selection.json", selection)
-            write_json(cwd / "hypothesis_registration.json", selected)
-            (cwd / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
-            (cwd / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
+                "arm": "DYNAMIC_EGAB",
+                "proposal_space": "open",
+                "prior_available": True,
+                "prior_read": True,
+                "decision": "independent_route",
+                "claim_ids_used": [],
+                "evidence_ids_used": [],
+                "deviation_reason": "The open route did not use the mounted claim.",
+            },
+        )
+        (cwd / "method.py").write_text("VALUE = 2\n", encoding="utf-8")
+        (cwd / "round_ledger.md").write_text("# Round 1\n", encoding="utf-8")
         return StageInvocationResult(0, "", "", False)
 
     def agent(job: TaskBeliefAgentRound) -> dict[str, object]:
-        return run_task_belief_agent_round(
+        return run_open_prior_agent_round(
             job,
             invoke=invoke,
             validate=lambda *args, **kwargs: StageInvocationResult(

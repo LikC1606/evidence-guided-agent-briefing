@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_prior_card.schema.v1",
+  "title": "EGAB V13 Agent-Facing Predictive Prior Card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "prior_timing", "proposal_space", "factor_semantics", "probability_mode", "factor_count", "factor_text_sha256", "factors"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_prior_card.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "prior_timing": {"const": "task_start_frozen"},
+    "proposal_space": {"const": "open"},
+    "factor_semantics": {"const": "reference_class_predictive_state"},
+    "probability_mode": {"enum": ["uniform", "literature", "permuted"]},
+    "factor_count": {"type": "integer", "minimum": 1},
+    "factor_text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor_id", "factor_type", "question", "state_true", "state_false", "observable_if_true", "observable_if_false", "scope_conditions", "reference_count", "probability_true", "probability_false", "credible_interval", "source_refs"],
+        "properties": {
+          "factor_id": {"type": "string", "minLength": 1},
+          "factor_type": {"enum": ["property", "mechanism", "assumption", "failure_mode"]},
+          "question": {"type": "string", "minLength": 1},
+          "state_true": {"type": "string", "minLength": 1},
+          "state_false": {"type": "string", "minLength": 1},
+          "observable_if_true": {"type": "string", "minLength": 1},
+          "observable_if_false": {"type": "string", "minLength": 1},
+          "scope_conditions": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "reference_count": {"type": "integer", "minimum": 5},
+          "probability_true": {"type": "number", "minimum": 0, "maximum": 1},
+          "probability_false": {"type": "number", "minimum": 0, "maximum": 1},
+          "credible_interval": {"type": "object"},
+          "source_refs": {"type": "array", "minItems": 1, "items": {"type": "object"}}
+        }
+      }
+    }
+  }
+}

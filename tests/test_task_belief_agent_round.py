@@ -330,6 +330,36 @@ def test_controller_validation_uses_explicit_python_and_records_result(
     assert "compile stdout" in ledger
 
 
+def test_controller_uses_task_declared_public_validation_entrypoint(
+    tmp_path: Path,
+) -> None:
+    job = make_job(tmp_path)
+    contract_path = job.workspace / "task_contract.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    contract["public_validation_entrypoint"] = "validate_public.py"
+    contract_path.write_text(json.dumps(contract) + "\n", encoding="utf-8")
+    (job.workspace / "validate_public.py").write_text("print('ok')\n", encoding="utf-8")
+    calls: list[list[str]] = []
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del cwd, env, timeout, stage
+        calls.append(command)
+        return StageInvocationResult(0, "scorer stdout", "", False)
+
+    report = run_task_belief_agent_round(
+        job,
+        invoke=successful_invoker([], job.arm),
+        validate=validate,
+    )
+
+    assert report["status"] == "ok"
+    assert calls == [[str(job.python), "validate_public.py"]]
+    assert report["public_validation"]["validated_paths"] == [
+        "method.py",
+        "validate_public.py",
+    ]
+
+
 def test_failed_controller_validation_fails_round_and_is_durable(tmp_path: Path) -> None:
     job = make_job(tmp_path)
 
@@ -438,7 +468,21 @@ def test_prepare_deepscientist_creates_isolated_home_and_quest(tmp_path: Path) -
     assert runners["codex"]["mcp_env_passthrough"] == []
     assert runners["codex"]["model"] == "gpt-5.4"
     assert runners["codex"]["model_reasoning_effort"] == "medium"
+    assert runners["codex"]["sandbox_mode"] == "danger-full-access"
+    assert runners["codex"]["mcp_tool_timeout_sec"] == 150
     assert runners["codex"]["profile"] == ""
+    profile = __import__("tomllib").loads(
+        (job.execution_codex_home / "egab-task-belief.config.toml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert profile["features"] == {
+        "shell_tool": False,
+        "apps": False,
+        "plugin_sharing": False,
+        "plugins": False,
+        "remote_plugin": False,
+    }
     assert report["workspace_mode"] == "copilot"
     assert quest["baseline_gate"] == "waived"
     assert quest["startup_contract"]["workspace_mode"] == "copilot"

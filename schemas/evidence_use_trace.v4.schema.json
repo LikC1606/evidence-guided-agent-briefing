@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.evidence_use_trace.schema.v4",
+  "title": "EGAB V15 Evidence and Prior Use Trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "round", "arm", "proposal_space", "prior_available", "prior_read", "retrieval_available", "retrieval_read", "prior_decision", "retrieval_decision", "property_ids_used", "citations", "generated_hypothesis_id", "predictive_rationale", "falsifying_observation", "utility_bridge_available", "utility_bridge_read", "utility_bridge_decision", "utility_bridge_factor_ids_used"],
+  "properties": {
+    "contract_version": {"const": "egab.evidence_use_trace.v4"},
+    "task_id": {"type": "string", "minLength": 1},
+    "round": {"type": "integer", "minimum": 1},
+    "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR", "PERMUTED_PRIOR"]},
+    "proposal_space": {"const": "open"},
+    "prior_available": {"type": "boolean"},
+    "prior_read": {"type": "boolean"},
+    "retrieval_available": {"type": "boolean"},
+    "retrieval_read": {"type": "boolean"},
+    "prior_decision": {"enum": ["used", "modified", "rejected", "not_available"]},
+    "retrieval_decision": {"enum": ["used", "challenged", "rejected", "not_available"]},
+    "property_ids_used": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query_id", "document_id", "source_id", "path", "locator", "usage", "influence"],
+        "properties": {
+          "query_id": {"type": "string", "minLength": 1},
+          "document_id": {"type": "string", "minLength": 1},
+          "source_id": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "minLength": 1},
+          "locator": {"type": "string", "minLength": 1},
+          "usage": {"enum": ["supported", "challenged", "contextualized", "rejected"]},
+          "influence": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "generated_hypothesis_id": {"type": "string", "minLength": 1},
+    "predictive_rationale": {"type": "string", "minLength": 1},
+    "falsifying_observation": {"type": "string", "minLength": 1},
+    "utility_bridge_available": {"type": "boolean"},
+    "utility_bridge_read": {"type": "boolean"},
+    "utility_bridge_decision": {"enum": ["used", "modified", "rejected", "not_available"]},
+    "utility_bridge_factor_ids_used": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 
@@ -237,7 +237,18 @@ def fetch_json(url: str, timeout: int) -> dict[str, Any]:
 def normalize_doi(value: str | None) -> str:
     if not value:
         return ""
-    return value.replace("https://doi.org/", "").replace("http://doi.org/", "").strip().lower()
+    return (
+        value.replace("https://doi.org/", "")
+        .replace("http://doi.org/", "")
+        .removeprefix("doi:")
+        .strip()
+        .lower()
+    )
+
+
+def exact_doi_query(value: str) -> str:
+    doi = normalize_doi(value)
+    return doi if re.fullmatch(r"10\.\d{4,9}/\S+", doi) else ""
 
 
 def first_text(value: Any) -> str:
@@ -364,10 +375,11 @@ def evidence_type_for_provider(provider: str) -> str:
 
 
 def search_openalex(round_item: SearchRound, per_query: int, timeout: int, mailto: str) -> list[PaperCandidate]:
+    exact_doi = exact_doi_query(round_item.query)
     params = {
-        "search": round_item.query,
+        **({"filter": f"doi:{exact_doi}"} if exact_doi else {"search": round_item.query}),
         "per-page": str(per_query),
-        "select": "id,doi,display_name,publication_year,primary_location,authorships,cited_by_count,open_access,abstract_inverted_index",
+        "select": "id,doi,display_name,publication_year,primary_location,best_oa_location,authorships,cited_by_count,open_access,abstract_inverted_index",
     }
     if mailto:
         params["mailto"] = mailto
@@ -383,7 +395,7 @@ def search_openalex(round_item: SearchRound, per_query: int, timeout: int, mailt
             name = author.get("display_name")
             if name:
                 authors.append(str(name))
-        location = item.get("primary_location") or {}
+        location = item.get("best_oa_location") or item.get("primary_location") or {}
         source = location.get("source") or {}
         open_access = item.get("open_access") or {}
         pdf_url = first_text(location.get("pdf_url")) or first_text(open_access.get("oa_url"))
@@ -420,12 +432,18 @@ def search_openalex(round_item: SearchRound, per_query: int, timeout: int, mailt
 
 
 def search_crossref(round_item: SearchRound, per_query: int, timeout: int, mailto: str) -> list[PaperCandidate]:
-    params = {"query": round_item.query, "rows": str(per_query)}
-    if mailto:
-        params["mailto"] = mailto
-    url = "https://api.crossref.org/works?" + urlencode(params)
+    exact_doi = exact_doi_query(round_item.query)
+    params = {"mailto": mailto} if mailto else {}
+    if exact_doi:
+        url = f"https://api.crossref.org/works/{quote(exact_doi, safe='')}"
+        if params:
+            url += "?" + urlencode(params)
+    else:
+        params.update({"query": round_item.query, "rows": str(per_query)})
+        url = "https://api.crossref.org/works?" + urlencode(params)
     data = fetch_json(url, timeout)
-    items = data.get("message", {}).get("items", [])
+    message = data.get("message", {})
+    items = [message] if exact_doi and isinstance(message, dict) else message.get("items", [])
     candidates: list[PaperCandidate] = []
     for rank, item in enumerate(items, start=1):
         authors = []
@@ -537,16 +555,22 @@ def search_arxiv(round_item: SearchRound, per_query: int, timeout: int) -> list[
 
 
 def search_semantic_scholar(round_item: SearchRound, per_query: int, timeout: int) -> list[PaperCandidate]:
-    params = {
-        "query": round_item.query,
-        "limit": str(per_query),
-        "fields": "title,abstract,year,url,authors,citationCount,venue,externalIds",
-    }
-    url = "https://api.semanticscholar.org/graph/v1/paper/search?" + urlencode(params)
+    exact_doi = exact_doi_query(round_item.query)
+    fields = "title,abstract,year,url,authors,citationCount,venue,externalIds,openAccessPdf"
+    if exact_doi:
+        url = (
+            "https://api.semanticscholar.org/graph/v1/paper/DOI:"
+            f"{quote(exact_doi, safe='')}?" + urlencode({"fields": fields})
+        )
+    else:
+        params = {"query": round_item.query, "limit": str(per_query), "fields": fields}
+        url = "https://api.semanticscholar.org/graph/v1/paper/search?" + urlencode(params)
     data = fetch_json(url, timeout)
     candidates: list[PaperCandidate] = []
-    for rank, item in enumerate(data.get("data", []), start=1):
+    items = [data] if exact_doi and data.get("paperId") else data.get("data", [])
+    for rank, item in enumerate(items, start=1):
         external_ids = item.get("externalIds") or {}
+        open_access = item.get("openAccessPdf") or {}
         year = str(item.get("year") or "")
         cited_by = item.get("citationCount")
         candidates.append(
@@ -562,7 +586,7 @@ def search_semantic_scholar(round_item: SearchRound, per_query: int, timeout: in
                 venue=first_text(item.get("venue")),
                 doi=normalize_doi(external_ids.get("DOI")),
                 url=first_text(item.get("url")),
-                pdf_url="",
+                pdf_url=first_text(open_access.get("url")),
                 cited_by_count=int(cited_by) if isinstance(cited_by, int) else None,
                 abstract=first_text(item.get("abstract"))[:1200],
                 candidate_role=candidate_role(round_item.bucket),

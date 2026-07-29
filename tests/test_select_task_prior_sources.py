@@ -128,6 +128,87 @@ def test_discovery_candidate_cap_preserves_query_coverage() -> None:
     assert [row["query_id"] for row in candidates] == [f"Q{index}" for index in range(1, 7)]
 
 
+def test_discovery_prefers_task_relevance_over_provider_rank() -> None:
+    plan = query_plan()
+    for row in plan["queries"]:
+        row["query"] = f"metallic glass {row['bucket']}"
+        row["success_signal"] = f"Find metallic glass {row['bucket']} evidence"
+
+    def noisy_provider(query: dict[str, str]) -> list[dict[str, object]]:
+        return [
+            {
+                "provider_rank": 1,
+                "title": "Unrelated clinical record",
+                "abstract": "No domain overlap.",
+                "url": f"https://example.org/noise/{query['query_id']}",
+                "pdf_url": "",
+                "source_type": "scholarly",
+                "retrieval_score": 30.0,
+            },
+            {
+                "provider_rank": 2,
+                "title": f"Metallic glass {query['bucket']} study",
+                "abstract": f"A direct {query['bucket']} result.",
+                "url": f"https://example.org/relevant/{query['query_id']}",
+                "pdf_url": "https://example.org/relevant.pdf",
+                "source_type": "scholarly",
+                "retrieval_score": 20.0,
+            },
+        ]
+
+    candidates, _ = discover_candidates(
+        plan,
+        provider_searchers={"fixture": noisy_provider},
+        max_candidates=6,
+    )
+
+    assert all("relevant" in str(row["url"]) for row in candidates)
+    assert all(float(row["task_relevance_score"]) > 0.0 for row in candidates)
+
+
+def test_discovery_deduplication_keeps_the_open_arxiv_copy() -> None:
+    plan = query_plan()
+
+    def metadata_provider(query: dict[str, str]) -> list[dict[str, object]]:
+        return [
+            {
+                "provider_rank": 1,
+                "title": "Fixed benchmark method paper",
+                "doi": "10.1000/example",
+                "url": "https://doi.org/10.1000/example",
+                "pdf_url": "",
+                "source_type": "scholarly",
+                "retrieval_score": 30.0,
+            }
+        ]
+
+    def arxiv_provider(query: dict[str, str]) -> list[dict[str, object]]:
+        return [
+            {
+                "provider_rank": 2,
+                "title": "Fixed benchmark method paper",
+                "doi": "10.1000/example",
+                "url": "https://arxiv.org/abs/2401.00001",
+                "pdf_url": "https://arxiv.org/pdf/2401.00001",
+                "source_type": "scholarly",
+                "retrieval_score": 20.0,
+            }
+        ]
+
+    candidates, _ = discover_candidates(
+        plan,
+        provider_searchers={
+            "metadata": metadata_provider,
+            "arxiv": arxiv_provider,
+        },
+        max_candidates=30,
+    )
+
+    assert len(candidates) == 1
+    assert candidates[0]["provider"] == "arxiv"
+    assert candidates[0]["pdf_url"] == "https://arxiv.org/pdf/2401.00001"
+
+
 def test_production_provider_mapping_reuses_all_existing_providers() -> None:
     assert list(production_provider_searchers(per_query=3, timeout=5, mailto="")) == [
         "openalex",
@@ -311,6 +392,63 @@ def test_selection_rejects_unsafe_include_path_and_bad_url_scheme() -> None:
         "invalid include_path for S001: ../secret",
         "unsupported URL scheme for C1: ssh",
     ]
+
+
+def test_non_repository_include_paths_are_canonicalized_to_empty() -> None:
+    result = normalize_selection(
+        [
+            {
+                "candidate_id": "C1",
+                "source_type": "scholarly",
+                "bucket": "method",
+                "url": "https://arxiv.org/abs/2004.02322",
+                "pdf_url": "https://arxiv.org/pdf/2004.02322",
+            }
+        ],
+        {
+            "selected": [
+                {
+                    "candidate_id": "C1",
+                    "source_id": "S001",
+                    "acquisition_kind": "paper",
+                    "retain_reason": "method evidence",
+                    "include_paths": ["/"],
+                }
+            ]
+        },
+        max_sources=15,
+    )
+
+    assert not isinstance(result[0], str)
+    assert result[0]["include_paths"] == []
+
+
+def test_selection_rejects_raw_file_as_repository() -> None:
+    errors = normalize_selection(
+        [
+            {
+                "candidate_id": "C1",
+                "source_type": "implementation",
+                "bucket": "implementation",
+                "url": "https://raw.githubusercontent.com/example/repo/main/solver.py",
+                "pdf_url": "",
+            }
+        ],
+        {
+            "selected": [
+                {
+                    "candidate_id": "C1",
+                    "source_id": "S001",
+                    "acquisition_kind": "repository",
+                    "retain_reason": "implementation",
+                    "include_paths": ["solver.py"],
+                }
+            ]
+        },
+        max_sources=15,
+    )
+
+    assert errors == ["repository acquisition cannot use raw content URL for C1"]
 
 
 def test_selection_rejects_source_id_that_can_escape_source_root() -> None:

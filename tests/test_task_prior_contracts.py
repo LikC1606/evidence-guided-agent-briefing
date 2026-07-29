@@ -6,6 +6,7 @@ from scripts.task_prior_contracts import (
     canonical_json_bytes,
     evidence_snapshot_sha256,
     validate_evidence_snapshot,
+    validate_prior_compiler_task_contract,
     validate_query_plan,
     validate_soft_prior,
     validate_task_contract,
@@ -36,8 +37,93 @@ def valid_task_contract() -> dict[str, object]:
 def test_task_contract_requires_edit_and_leakage_boundaries() -> None:
     contract = valid_task_contract()
     assert validate_task_contract(contract) == []
+    assert validate_task_contract(
+        {**contract, "fixed_conditions": ["optimizer=dp_svc", "multi_class=crammer_singer"]}
+    ) == []
+    assert validate_task_contract({**contract, "fixed_conditions": [""]}) == [
+        "fixed_conditions must be a list of non-empty strings"
+    ]
     assert validate_task_contract({**contract, "forbidden_inputs": []}) == [
         "forbidden_inputs must be a non-empty list"
+    ]
+
+
+def test_task_contract_accepts_only_frozen_shared_prior_context() -> None:
+    contract = {
+        **valid_task_contract(),
+        "prior_context": {
+            "timing": "frozen_before_first_attempt",
+            "visibility": "shared_with_all_arms",
+            "descriptors": [
+                "continuous-time two-population ecological system",
+                "both population states are observed",
+            ],
+            "exchangeability_scope": (
+                "Published systems matching these descriptors define the reference class."
+            ),
+            "excluded_information": [
+                "target labels",
+                "validation metrics",
+                "hidden benchmark identity",
+            ],
+        },
+    }
+
+    assert validate_task_contract(contract) == []
+    invalid = {
+        **contract,
+        "prior_context": {
+            **contract["prior_context"],
+            "visibility": "treatment_only",
+        },
+    }
+    assert validate_task_contract(invalid) == [
+        "prior_context visibility must be shared_with_all_arms"
+    ]
+
+
+def test_prior_compiler_contract_accepts_only_controller_visible_context() -> None:
+    contract = {
+        **valid_task_contract(),
+        "prior_context": {
+            "timing": "frozen_before_first_attempt",
+            "visibility": "controller_prior_compilation_only",
+            "descriptors": ["six operating conditions and two fault modes"],
+            "exchangeability_scope": "Matching run-to-failure prognostics studies.",
+            "excluded_information": ["target labels", "validation metrics"],
+        },
+    }
+
+    assert validate_prior_compiler_task_contract(contract) == []
+    assert validate_task_contract(contract) == [
+        "prior_context visibility must be shared_with_all_arms"
+    ]
+    shared = {
+        **contract,
+        "prior_context": {
+            **contract["prior_context"],
+            "visibility": "shared_with_all_arms",
+        },
+    }
+    assert validate_prior_compiler_task_contract(shared) == [
+        "prior_context visibility must be controller_prior_compilation_only"
+    ]
+
+
+def test_task_contract_rejects_outcome_information_in_prior_context() -> None:
+    contract = {
+        **valid_task_contract(),
+        "prior_context": {
+            "timing": "frozen_before_first_attempt",
+            "visibility": "shared_with_all_arms",
+            "descriptors": ["validation residuals show a heavy tail"],
+            "exchangeability_scope": "Tasks with matching pre-outcome configuration.",
+            "excluded_information": ["target labels"],
+        },
+    }
+
+    assert validate_task_contract(contract) == [
+        "prior_context descriptors and exchangeability_scope contain forbidden outcome information: residuals"
     ]
 
 

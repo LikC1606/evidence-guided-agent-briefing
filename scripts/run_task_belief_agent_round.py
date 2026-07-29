@@ -96,6 +96,9 @@ class TaskBeliefAgentRound:
     native_timeout_seconds: int = 600
     execution_timeout_seconds: int = 900
     public_validation_timeout_seconds: int = 120
+    agent_public_evaluation_budget: int = 3
+    startup_seed: int = 0
+    startup_exploration_probability: float = 0.2
     python: Path | None = None
     deepscientist_src: Path | None = None
     deepscientist_home: Path | None = None
@@ -269,11 +272,33 @@ def _bounded_stage_context(job: TaskBeliefAgentRound, *, treatment: bool) -> str
 
 
 def _public_validation_paths(job: TaskBeliefAgentRound) -> list[str]:
-    return [
+    paths = [
         path
         for path in _safe_relative_paths(job.allowed_edit_surface)
         if path.lower().endswith(".py")
     ]
+    entrypoint = _public_validation_entrypoint(job)
+    if entrypoint is not None:
+        paths.append(entrypoint)
+    return paths
+
+
+def _public_validation_entrypoint(job: TaskBeliefAgentRound) -> str | None:
+    contract = _load_json(job.workspace / "task_contract.json")
+    value = contract.get("public_validation_entrypoint")
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("public_validation_entrypoint must be a non-empty path")
+    entrypoint = _safe_relative_paths((value.strip(),))[0]
+    if not entrypoint.lower().endswith(".py"):
+        raise ValueError("public_validation_entrypoint must be a Python file")
+    if entrypoint in _safe_relative_paths(job.allowed_edit_surface):
+        raise ValueError("public_validation_entrypoint must be outside the edit surface")
+    path = job.workspace.joinpath(*Path(entrypoint).parts)
+    if not path.is_file():
+        raise FileNotFoundError(f"public validation entrypoint is missing: {entrypoint}")
+    return entrypoint
 
 
 def _public_validation_command(job: TaskBeliefAgentRound) -> list[str]:
@@ -282,6 +307,9 @@ def _public_validation_command(job: TaskBeliefAgentRound) -> list[str]:
         return []
     if job.python is None or not job.python.expanduser().is_absolute():
         raise ValueError("public validation requires an absolute Python executable")
+    entrypoint = _public_validation_entrypoint(job)
+    if entrypoint is not None:
+        return [str(job.python.expanduser()), entrypoint]
     return [str(job.python.expanduser()), "-m", "py_compile", *paths]
 
 
@@ -461,6 +489,7 @@ def prepare_deepscientist(
     job: TaskBeliefAgentRound,
     environment: dict[str, str],
     *,
+    shell_tool_enabled: bool = False,
     run: Callable[..., Any] = subprocess.run,
 ) -> dict[str, Any]:
     if job.framework != "deepscientist":
@@ -480,7 +509,9 @@ def prepare_deepscientist(
     assert job.quest_id is not None
     import yaml
 
-    profile_name = "egab-task-belief"
+    profile_name = (
+        "egab-startup-prior-research" if shell_tool_enabled else "egab-task-belief"
+    )
     execution_home = job.execution_codex_home.expanduser().resolve()
     execution_home.mkdir(parents=True, exist_ok=True)
     profile_path = execution_home / f"{profile_name}.config.toml"
@@ -488,7 +519,11 @@ def prepare_deepscientist(
         f'model = "{job.model}"\n'
         f'model_reasoning_effort = "{job.reasoning_effort}"\n\n'
         "[features]\n"
-        "shell_tool = false\n"
+        f"shell_tool = {str(shell_tool_enabled).lower()}\n"
+        "apps = false\n"
+        "plugin_sharing = false\n"
+        "plugins = false\n"
+        "remote_plugin = false\n"
     ).encode("ascii")
     if profile_path.is_file() and profile_path.read_bytes() != profile_bytes:
         raise ValueError("DeepScientist Codex profile contract mismatch")
@@ -527,9 +562,14 @@ def prepare_deepscientist(
             "model": job.model,
             "model_reasoning_effort": job.reasoning_effort,
             "approval_policy": "never",
-            "sandbox_mode": "workspace-write",
-            "mcp_tool_timeout_sec": 60,
-            "profile": "",
+            # Windows elevated sandbox intermittently fails before tool execution
+            # with CreateProcessWithLogonW 1326. Cell isolation and tool auditing
+            # remain the enforcement boundary for DeepScientist runs.
+            "sandbox_mode": "danger-full-access",
+            "mcp_tool_timeout_sec": max(
+                60, job.public_validation_timeout_seconds + 30
+            ),
+            "profile": profile_name if shell_tool_enabled else "",
             "retry_on_failure": False,
             "retry_max_attempts": 1,
             "mcp_env_passthrough": [],
@@ -621,7 +661,7 @@ def prepare_deepscientist(
         "created": created,
         "home": str(home),
         "quest_id": job.quest_id,
-        "profile": "",
+        "profile": profile_name if shell_tool_enabled else "",
         "workspace_mode": "copilot",
     }
 
@@ -833,17 +873,33 @@ def _structured_tool_values(text: str) -> list[str]:
     return values
 
 
-def _runtime_access_errors(stdout: str, stderr: str) -> list[str]:
+def _runtime_access_errors(
+    stdout: str,
+    stderr: str,
+    *,
+    allowed_command: list[str] | None = None,
+) -> list[str]:
     combined = stdout + "\n" + stderr
     errors: list[str] = []
+    allowed_parts = [
+        value.lower().replace("\\", "/")
+        for value in (allowed_command or [])
+        if value.strip()
+    ]
     if re.search(r'"type"\s*:\s*"web_search(?:_call)?"', combined):
         errors.append("network_search_used")
     for value in _structured_tool_values(combined):
         normalized = value.lower().replace("\\", "/")
+        allowed_execution = bool(allowed_parts) and all(
+            part in normalized for part in allowed_parts
+        )
         if re.search(r"\b(curl|wget|ssh|scp)\b|https?://", normalized):
             if "network_search_used" not in errors:
                 errors.append("network_access_used")
-        if re.search(r"\b(evaluator|scorer|answer[_ -]?key|hidden[_ -]?data)\b", normalized):
+        if (
+            re.search(r"\b(evaluator|scorer|answer[_ -]?key|hidden[_ -]?data)\b", normalized)
+            and not allowed_execution
+        ):
             if "forbidden_evaluator_access" not in errors:
                 errors.append("forbidden_evaluator_access")
         if "../" in normalized or "sibling" in normalized:

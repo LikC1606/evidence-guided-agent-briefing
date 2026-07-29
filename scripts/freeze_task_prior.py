@@ -15,6 +15,8 @@ if __package__ in {None, ""}:
 from scripts.audit_task_belief_claims import audit_task_belief_claims
 from scripts.audit_task_prior_evidence import audit_evidence_candidates
 from scripts.compile_soft_prior import render_prior_markdown
+from scripts.latent_scientific_prior import validate_latent_scientific_prior
+from scripts.local_evidence_store import validate_local_evidence_store
 from scripts.task_belief_contracts import (
     validate_belief_state,
     validate_claims_payload,
@@ -29,6 +31,7 @@ from scripts.task_prior_contracts import (
     validate_bayesian_prior,
     validate_bayesian_prior_v2,
     validate_evidence_snapshot,
+    validate_prior_compiler_task_contract,
     validate_query_plan,
     validate_soft_prior,
     validate_task_contract,
@@ -68,7 +71,16 @@ def _validate_retrieval_log(path: Path) -> None:
 def _validate_package_contract(root: Path) -> tuple[dict[str, object], dict[str, object]]:
     contract = _load_json(root / "task_contract.json")
     assert isinstance(contract, dict)
-    contract_errors = validate_task_contract(contract)
+    prior_context = contract.get("prior_context")
+    controller_only = (
+        isinstance(prior_context, dict)
+        and prior_context.get("visibility") == "controller_prior_compilation_only"
+    )
+    contract_errors = (
+        validate_prior_compiler_task_contract(contract)
+        if controller_only
+        else validate_task_contract(contract)
+    )
     if contract_errors:
         raise ValueError("; ".join(contract_errors))
     queries = _load_json(root / "search" / "queries.json")
@@ -116,6 +128,22 @@ def _validate_package_contract(root: Path) -> tuple[dict[str, object], dict[str,
         if persisted_audit.get("status") != "ok":
             raise ValueError("claim audit must pass before freeze")
         return evidence, claims
+
+    latent_prior_path = root / "latent_prior.json"
+    if latent_prior_path.is_file():
+        latent_prior = _load_json(latent_prior_path)
+        evidence_store = _load_json(root / "evidence_store.json")
+        assert isinstance(latent_prior, dict) and isinstance(evidence_store, dict)
+        prior_errors = validate_latent_scientific_prior(latent_prior)
+        store_errors = validate_local_evidence_store(evidence_store, root=root)
+        if prior_errors or store_errors:
+            raise ValueError("; ".join([*prior_errors, *store_errors]))
+        snapshot_hash = evidence_snapshot_sha256(evidence)
+        if latent_prior.get("evidence_snapshot_sha256") != snapshot_hash:
+            raise ValueError("latent prior evidence snapshot hash mismatch")
+        if evidence_store.get("evidence_snapshot_sha256") != snapshot_hash:
+            raise ValueError("evidence store snapshot hash mismatch")
+        return evidence, latent_prior
 
     prior = _load_json(root / "prior.json")
     assert isinstance(prior, dict)
@@ -171,6 +199,17 @@ def freeze_task_prior(root: Path, *, overwrite: bool = False) -> dict[str, objec
                 ).hexdigest(),
                 "initial_belief_state_sha256": hashlib.sha256(
                     (root / "belief_states" / "round_000.json").read_bytes()
+                ).hexdigest(),
+            }
+        )
+    elif (root / "latent_prior.json").is_file():
+        manifest.update(
+            {
+                "latent_prior_sha256": hashlib.sha256(
+                    (root / "latent_prior.json").read_bytes()
+                ).hexdigest(),
+                "evidence_store_sha256": hashlib.sha256(
+                    (root / "evidence_store.json").read_bytes()
                 ).hexdigest(),
             }
         )

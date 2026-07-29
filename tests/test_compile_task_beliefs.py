@@ -67,6 +67,7 @@ def candidate(count: int = 1) -> dict[str, object]:
         "claims": [
             {
                 "claim_id": f"C{index:03d}",
+                "claim_role": "mechanism_prior",
                 "statement": "Residual-scale imbalance is an optimization bottleneck.",
                 "scope_conditions": ["PINN", "short budget"],
                 "predicted_observation": "Residual normalization decreases validation L2RE.",
@@ -94,6 +95,7 @@ def test_compiler_builds_conservative_claim_prior() -> None:
     weight = 0.8 * 0.8 * 0.75
     score = weight / (1.0 + weight)
     assert result["contract_version"] == CLAIMS_CONTRACT
+    assert claim["claim_role"] == "mechanism_prior"
     assert claim["source_reliability"] == pytest.approx(0.8)
     assert claim["evidence_weight_sum"] == pytest.approx(weight)
     assert claim["claim_score"] == pytest.approx(score)
@@ -111,6 +113,16 @@ def test_compiler_builds_conservative_claim_prior() -> None:
             "locator": "characters 10:58",
         }
     ]
+
+
+def test_compiler_rejects_unknown_claim_role() -> None:
+    proposal = candidate()
+    proposal["claims"][0]["claim_role"] = "route"
+
+    with pytest.raises(ValueError, match="claim_role"):
+        compile_task_beliefs(
+            task_contract(), evidence(), proposal, fixture_mode=True
+        )
 
 
 def test_compiler_requires_task_id_for_new_mode() -> None:

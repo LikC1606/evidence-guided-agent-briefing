@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.startup_belief.schema.v1",
+  "title": "EGAB Prior-Predictive Startup Belief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "arm", "seed", "proposal_space", "prior_timing", "probability_mode", "exploration_probability", "exploration_draw", "open_exploration", "prior_sha256", "properties", "active_property_ids"],
+  "properties": {
+    "contract_version": {"const": "egab.startup_belief.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "arm": {"enum": ["NATIVE", "UNWEIGHTED", "CORRECT", "PERMUTED"]},
+    "seed": {"type": "integer"},
+    "proposal_space": {"const": "open"},
+    "prior_timing": {"enum": ["startup_frozen", "none"]},
+    "probability_mode": {"enum": ["none", "unweighted", "correct", "permuted"]},
+    "exploration_probability": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+    "exploration_draw": {"type": "number", "minimum": 0, "maximum": 1},
+    "open_exploration": {"type": "boolean"},
+    "prior_sha256": {"type": ["string", "null"]},
+    "properties": {"type": "array", "items": {"type": "object"}},
+    "active_property_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  }
+}

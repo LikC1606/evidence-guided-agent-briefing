@@ -63,6 +63,31 @@ def test_packet_handles_fewer_than_five_fixture_claims_without_duplicates() -> N
     assert len({row["claim_id"] for row in packet["claims"]}) == 3
 
 
+def test_packet_selects_mechanism_priors_over_higher_scored_procedure_claims() -> None:
+    state, claims = state_with_probabilities([0.99, 0.9, 0.8, 0.7, 0.6])
+    claims["claims"][0]["claim_role"] = "procedure_guardrail"
+    claims["claims"][1]["claim_role"] = "mechanism_prior"
+    claims["claims"][2]["claim_role"] = "mechanism_prior"
+    state["claims_sha256"] = canonical_sha256(claims)
+
+    packet = build_belief_packet(state, claims, maximum_claims=2)
+
+    assert [row["claim_id"] for row in packet["claims"]] == ["C002", "C003"]
+
+
+def test_procedure_only_packet_explicitly_abstains_without_becoming_control() -> None:
+    state, claims = state_with_probabilities([0.9, 0.8, 0.7, 0.6, 0.55])
+    for row in claims["claims"]:
+        row["claim_role"] = "procedure_guardrail"
+    state["claims_sha256"] = canonical_sha256(claims)
+
+    packet = build_belief_packet(state, claims)
+
+    assert packet["claims"] == []
+    assert packet["control"] is False
+    assert validate_belief_packet(packet) == []
+
+
 def test_packet_selects_two_feasible_dimension_diverse_claims() -> None:
     state, claims = state_with_probabilities([0.9, 0.85, 0.8, 0.7, 0.6])
     metadata = [

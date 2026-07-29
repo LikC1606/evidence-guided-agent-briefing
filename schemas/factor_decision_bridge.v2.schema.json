@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.factor_decision_bridge.schema.v2",
+  "title": "EGAB V15 Open-Space Factor Decision Bridge",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "posterior_sha256", "proposal_space", "candidate_set_defined", "factor_count", "factors"],
+  "properties": {
+    "contract_version": {"const": "egab.factor_decision_bridge.v2"},
+    "task_id": {"type": "string", "minLength": 1},
+    "posterior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "proposal_space": {"const": "open"},
+    "candidate_set_defined": {"const": false},
+    "factor_count": {"type": "integer", "minimum": 1},
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor_id", "utility_if_true", "utility_if_false", "discriminating_observation"],
+        "properties": {
+          "factor_id": {"type": "string", "minLength": 1},
+          "utility_if_true": {"type": "string", "minLength": 1},
+          "utility_if_false": {"type": "string", "minLength": 1},
+          "discriminating_observation": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

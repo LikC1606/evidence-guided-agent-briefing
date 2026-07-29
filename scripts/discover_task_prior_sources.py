@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from scripts.run_search_plan import (
     SearchRound,
+    relevance_terms,
     search_arxiv,
     search_crossref,
     search_github,
@@ -22,6 +23,56 @@ from scripts.task_prior_contracts import atomic_write_json, canonical_json_bytes
 
 
 ProviderSearcher = Callable[[dict[str, str]], list[dict[str, object]]]
+
+
+def _candidate_relevance(
+    query: dict[str, str], candidate: dict[str, object]
+) -> tuple[float, list[str]]:
+    query_terms = relevance_terms(
+        " ".join([query.get("query", ""), query.get("success_signal", "")])
+    )
+    title_terms = relevance_terms(str(candidate.get("title", "")))
+    content_terms = relevance_terms(
+        " ".join(
+            [
+                str(candidate.get("title", "")),
+                str(candidate.get("abstract", "")),
+                str(candidate.get("venue", "")),
+            ]
+        )
+    )
+    matched = sorted(query_terms & content_terms)
+    if not query_terms:
+        return 0.0, matched
+    title_matches = len(query_terms & title_terms)
+    denominator = max(4, min(len(query_terms), 12))
+    score = min(1.0, (len(matched) + title_matches) / denominator)
+    return round(score, 3), matched[:16]
+
+
+def _deduplication_rank(row: dict[str, object]) -> tuple[object, ...]:
+    pdf_url = str(row.get("pdf_url", ""))
+    return (
+        not ("arxiv.org/pdf/" in pdf_url.casefold()),
+        not bool(pdf_url),
+        -float(row.get("task_relevance_score", 0.0) or 0.0),
+        -float(row.get("retrieval_score", 0.0) or 0.0),
+        int(row["_query_order"]),
+        int(row["_provider_order"]),
+        int(row.get("provider_rank", 0) or 0),
+        str(row.get("title", "")).casefold(),
+    )
+
+
+def _screening_rank(row: dict[str, object]) -> tuple[object, ...]:
+    return (
+        -float(row.get("task_relevance_score", 0.0) or 0.0),
+        not bool(row.get("pdf_url")),
+        -float(row.get("retrieval_score", 0.0) or 0.0),
+        int(row.get("provider_rank", 0) or 0),
+        int(row["_provider_order"]),
+        str(row.get("title", "")).casefold(),
+    )
 
 
 def _normalize_doi(value: object) -> str:
@@ -89,6 +140,7 @@ def discover_candidates(
                     }
                 )
                 for row in rows:
+                    relevance, matched_terms = _candidate_relevance(query, row)
                     gathered.append(
                         {
                             **row,
@@ -96,6 +148,8 @@ def discover_candidates(
                             "query_id": query["query_id"],
                             "bucket": query["bucket"],
                             "query": query["query"],
+                            "task_relevance_score": relevance,
+                            "task_relevance_terms": matched_terms,
                             "_query_order": query_order,
                             "_provider_order": provider_order,
                         }
@@ -112,33 +166,36 @@ def discover_candidates(
                     }
                 )
 
-    gathered.sort(
-        key=lambda row: (
-            int(row["_query_order"]),
-            int(row["_provider_order"]),
-            int(row.get("provider_rank", 0) or 0),
-            str(row.get("title", "")).casefold(),
-        )
-    )
-    deduplicated: list[dict[str, object]] = []
-    seen: set[str] = set()
+    best_by_identity: dict[str, dict[str, object]] = {}
     for row in gathered:
         identity = _candidate_identity(row)
-        if identity in seen:
-            continue
-        seen.add(identity)
-        deduplicated.append(row)
-    deduplicated.sort(
-        key=lambda row: (
-            int(row.get("provider_rank", 0) or 0),
-            int(row["_provider_order"]),
-            int(row["_query_order"]),
-            str(row.get("title", "")).casefold(),
-        )
-    )
+        previous = best_by_identity.get(identity)
+        if previous is None or _deduplication_rank(row) < _deduplication_rank(previous):
+            best_by_identity[identity] = row
+
+    by_query: dict[int, list[dict[str, object]]] = {}
+    for row in best_by_identity.values():
+        by_query.setdefault(int(row["_query_order"]), []).append(row)
+    for rows in by_query.values():
+        rows.sort(key=_screening_rank)
+
+    deduplicated: list[dict[str, object]] = []
+    depth = 0
+    while len(deduplicated) < max_candidates:
+        added = False
+        for query_order in sorted(by_query):
+            rows = by_query[query_order]
+            if depth < len(rows):
+                deduplicated.append(rows[depth])
+                added = True
+                if len(deduplicated) == max_candidates:
+                    break
+        if not added:
+            break
+        depth += 1
     unique = [
         {key: value for key, value in row.items() if not key.startswith("_")}
-        for row in deduplicated[:max_candidates]
+        for row in deduplicated
     ]
     for index, row in enumerate(unique, start=1):
         row["candidate_id"] = f"C{index:03d}"

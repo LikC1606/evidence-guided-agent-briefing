@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.structured_task_scope.schema.v1",
+  "title": "EGAB V15 Structured Task Scope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "fields"],
+  "properties": {
+    "contract_version": {"const": "egab.structured_task_scope.v1"},
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "match", "tolerance", "minimum_jaccard"],
+        "properties": {
+          "kind": {"enum": ["integer", "number", "string", "boolean", "set"]},
+          "match": {"enum": ["exact", "absolute_tolerance", "relative_tolerance", "set_overlap"]},
+          "tolerance": {"type": ["number", "null"], "minimum": 0},
+          "minimum_jaccard": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}

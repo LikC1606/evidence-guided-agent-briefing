@@ -6,8 +6,12 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path, PurePosixPath
 from typing import Any
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.build_task_belief_packet import (
     build_belief_packet,
@@ -16,6 +20,7 @@ from scripts.build_task_belief_packet import (
 )
 from scripts.freeze_task_prior import verify_task_prior
 from scripts.generate_prior_arm_artifacts import artifact_bundle_sha256
+from scripts.task_belief_contracts import canonical_sha256
 from scripts.task_prior_contracts import atomic_write_json
 
 
@@ -177,6 +182,62 @@ def _materialize_treatment(
     return sorted(copied)
 
 
+def _materialize_shuffled_treatment(
+    package: Path,
+    output: Path,
+    *,
+    target_task_id: str,
+    provenance: dict[str, Any],
+) -> list[str]:
+    source_claims = _load_json(package / "claims.json")
+    source_state = _load_json(package / "belief_states" / "round_000.json")
+    copied = [
+        _copy_file(package, output, relative)
+        for relative in _treatment_package_files(package, source_claims)
+    ]
+    mounted_claims = json.loads(json.dumps(source_claims))
+    mounted_claims["task_id"] = target_task_id
+    mounted_state = json.loads(json.dumps(source_state))
+    mounted_state["task_id"] = target_task_id
+    mounted_state["claims_sha256"] = canonical_sha256(mounted_claims)
+    mounted_audit = _load_json(package / "claim_audit.json")
+    mounted_audit["task_id"] = target_task_id
+    if "claims_sha256" in mounted_audit:
+        mounted_audit["claims_sha256"] = canonical_sha256(mounted_claims)
+    atomic_write_json(output / "claims.json", mounted_claims)
+    atomic_write_json(output / "belief_states" / "round_000.json", mounted_state)
+    atomic_write_json(output / "claim_audit.json", mounted_audit)
+    packet = build_belief_packet(
+        mounted_state,
+        mounted_claims,
+        maximum_claims=2,
+        available_capabilities=None,
+        fixture_mode=len(mounted_claims.get("claims", [])) < 5,
+    )
+    atomic_write_json(output / "belief_packet.json", packet)
+    (output / "belief_packet.md").write_text(
+        render_belief_packet_markdown(packet), encoding="utf-8"
+    )
+    source_rows_sha256 = canonical_sha256(source_claims["claims"])
+    mounted_rows_sha256 = canonical_sha256(mounted_claims["claims"])
+    semantics = {
+        "contract_version": "egab.shuffled_prior_semantics.v1",
+        "source_task_id": provenance["source_task_id"],
+        "target_task_id": target_task_id,
+        "claim_semantics_task_id": provenance["claim_semantics_task_id"],
+        "semantic_rewrite": False,
+        "source_claim_rows_sha256": source_rows_sha256,
+        "mounted_claim_rows_sha256": mounted_rows_sha256,
+    }
+    if source_rows_sha256 != mounted_rows_sha256:
+        raise ValueError("shuffled claim semantics changed during target rebinding")
+    atomic_write_json(output / "shuffle_semantics.json", semantics)
+    copied.extend(
+        ["belief_packet.json", "belief_packet.md", "shuffle_semantics.json"]
+    )
+    return sorted(set(copied))
+
+
 def generate_task_belief_arms(
     correct_package: Path,
     shuffled_package: Path,
@@ -192,8 +253,8 @@ def generate_task_belief_arms(
     correct_claims = _load_json(correct / "claims.json")
     shuffled_claims = _load_json(shuffled / "claims.json")
     target_task_id = str(correct_claims.get("task_id", ""))
-    if not target_task_id or shuffled_claims.get("task_id") != target_task_id:
-        raise ValueError("correct and shuffled packages must target the same task")
+    if not target_task_id:
+        raise ValueError("correct package must declare a target task")
     target_contract = _load_json(correct / "task_contract.json")
     raw_capabilities = target_contract.get("available_capabilities")
     if not isinstance(raw_capabilities, list) or not raw_capabilities or not all(
@@ -209,6 +270,10 @@ def generate_task_belief_arms(
         provenance.get("contract_version") != "egab.task_belief_shuffle.v1"
         or provenance.get("target_task_id") != target_task_id
         or provenance.get("source_task_id") == target_task_id
+        or provenance.get("claim_semantics_task_id")
+        != provenance.get("source_task_id")
+        or provenance.get("semantic_rewrite") is not False
+        or shuffled_claims.get("task_id") != provenance.get("source_task_id")
         or provenance.get("selection_frozen_before_treatment") is not True
     ):
         raise ValueError("shuffle_provenance contract is invalid")
@@ -237,10 +302,19 @@ def generate_task_belief_arms(
                 if arm == "SHUFFLED_DYNAMIC"
                 else target_task_id
             )
-            mount_files = _materialize_treatment(
-                source,
-                arm_root,
-                available_capabilities,
+            mount_files = (
+                _materialize_shuffled_treatment(
+                    source,
+                    arm_root,
+                    target_task_id=target_task_id,
+                    provenance=provenance,
+                )
+                if arm == "SHUFFLED_DYNAMIC"
+                else _materialize_treatment(
+                    source,
+                    arm_root,
+                    available_capabilities,
+                )
             )
             source_manifest = source / "manifest.json"
         manifest: dict[str, object] = {
@@ -248,9 +322,10 @@ def generate_task_belief_arms(
             "arm": arm,
             "target_task_id": target_task_id,
             "source_task_id": source_task_id,
-            "dynamic_update": arm in {"DYNAMIC_EGAB", "SHUFFLED_DYNAMIC"},
-            "model_calls_per_round": 2,
-            "candidate_count": 3,
+            "dynamic_update": arm == "DYNAMIC_EGAB",
+            "model_calls_per_round": 1,
+            "proposal_space": "open",
+            "prior_timing": "startup",
             "maximum_packet_claims": 2,
             "available_capabilities": available_capabilities,
             "eta": 0.5,

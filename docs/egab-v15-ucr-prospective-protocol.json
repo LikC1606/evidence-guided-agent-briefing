@@ -1,0 +1,118 @@
+{
+  "contract_version": "egab.ucr_predictive_v15_protocol.v1",
+  "status": "frozen_before_target_profile_or_target_agent_call",
+  "frozen_on": "2026-07-27",
+  "source_lock": {
+    "aeon_commit": "6dbe712adc3fc105a0e95d31803d24aab42a3af4",
+    "aeon_catalog_path": "aeon/datasets/tsc_datasets.py",
+    "aeon_catalog_sha256": "5d08ac360afd515a57acd7ebb5ba5ab660325e2f3888dd4cdeeae02e8ad29a85",
+    "dataset_repository": "https://github.com/sktime/sktime-datasets",
+    "dataset_repository_commit": "12d0529338a566a8b05a5dcb02f369275d1669b0",
+    "archive_repository": "https://timeseriesclassification.com/"
+  },
+  "reference_datasets": [
+    {"dataset": "GunPoint", "zenodo_record_id": 11191244},
+    {"dataset": "ECG200", "zenodo_record_id": 11186675},
+    {"dataset": "ItalyPowerDemand", "zenodo_record_id": 11197656},
+    {"dataset": "TwoLeadECG", "zenodo_record_id": 11198352},
+    {"dataset": "SonyAIBORobotSurface1", "zenodo_record_id": 11198277},
+    {"dataset": "BeetleFly", "zenodo_record_id": 11185218},
+    {"dataset": "Wafer", "zenodo_record_id": 11198387},
+    {"dataset": "MoteStrain", "zenodo_record_id": 11197817}
+  ],
+  "calibration_datasets": [
+    {"dataset": "ProximalPhalanxOutlineCorrect", "zenodo_record_id": 11197968},
+    {"dataset": "ToeSegmentation1", "zenodo_record_id": 11198338},
+    {"dataset": "Chinatown", "zenodo_record_id": 11186207},
+    {"dataset": "ToeSegmentation2", "zenodo_record_id": 11198342},
+    {"dataset": "FreezerSmallTrain", "zenodo_record_id": 11191211},
+    {"dataset": "Earthquakes", "zenodo_record_id": 11186659}
+  ],
+  "factors": [
+    {
+      "factor_id": "P001",
+      "question": "Do level-relative ordered summaries expose class signal beyond an additive model on raw coordinates?",
+      "state_diagnostic": "official_train_test_raw_additive_vs_level_relative_ordered_summary_v1",
+      "signal_diagnostic": "official_train_stratified_cv_raw_additive_vs_level_relative_ordered_summary_v1",
+      "metric": "roc_auc",
+      "material_gain_threshold": 0.03
+    },
+    {
+      "factor_id": "P002",
+      "question": "Does nonlinear raw-coordinate geometry expose class signal beyond an additive linear boundary?",
+      "state_diagnostic": "official_train_test_logistic_vs_rbf_svc_v1",
+      "signal_diagnostic": "official_train_stratified_cv_logistic_vs_rbf_svc_v1",
+      "metric": "roc_auc",
+      "material_gain_threshold": 0.03,
+      "rbf_svc": {
+        "C": 1.0,
+        "gamma": "scale",
+        "class_weight": "balanced"
+      }
+    }
+  ],
+  "reference_admission": {
+    "minimum_independent_source_families_per_factor": 5,
+    "require_true_and_false_source_families": true,
+    "maximum_leave_one_family_out_brier": 0.25,
+    "threshold_comparison": "strictly_less_than"
+  },
+  "visible_signal_calibration": {
+    "model": "beta_binomial_binary_signal",
+    "minimum_independent_source_families_per_factor": 5,
+    "maximum_leave_one_family_out_brier": 0.25,
+    "threshold_comparison": "strictly_less_than",
+    "cross_validation": {
+      "kind": "stratified_k_fold",
+      "maximum_splits": 5,
+      "shuffle": true,
+      "random_state": 1515
+    }
+  },
+  "target_selection": {
+    "namespace": "egab-v15-ucr-core-20260727",
+    "selection_key": "sha256(namespace|ucr|dataset|aeon_commit)",
+    "selection_rule": "select the first eligible dataset by ascending selection_key after all exclusions",
+    "exclusions": [
+      "GunPoint",
+      "ECG200",
+      "ItalyPowerDemand",
+      "TwoLeadECG",
+      "SonyAIBORobotSurface1",
+      "BeetleFly",
+      "Wafer",
+      "MoteStrain",
+      "ProximalPhalanxOutlineCorrect",
+      "ToeSegmentation1",
+      "Chinatown",
+      "ToeSegmentation2",
+      "FreezerSmallTrain",
+      "Earthquakes"
+    ],
+    "eligibility": {
+      "univariate": true,
+      "equal_length": true,
+      "binary": true,
+      "missing_values": false,
+      "minimum_official_train_rows": 100,
+      "minimum_official_test_rows": 100,
+      "minimum_rows_per_class_per_official_split": 2,
+      "maximum_total_rows": 5000,
+      "maximum_series_length": 1024,
+      "maximum_total_cells": 1500000,
+      "public_fraction_of_official_train": 0.25,
+      "minimum_public_rows": 20
+    }
+  },
+  "experiment": {
+    "planned_rounds": 3,
+    "primary_metric": "roc_auc",
+    "secondary_metric": "average_precision",
+    "maximum_round_seconds": 900,
+    "proposal_space": "open_python_binary_classifier",
+    "hidden_endpoint": "official_test_split_owner_only",
+    "target_profile_seen": false,
+    "target_outcomes_seen": false,
+    "treatment_outcomes_seen": false
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.task_start_factor_prior.schema.v1",
+  "title": "EGAB Fixed Task-Start Factor Prior",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "evidence_snapshot_sha256", "prior_timing", "proposal_space", "latent_variable_semantics", "probability_mode", "informative_distance", "factor_count", "informative_factor_count", "prior_readiness", "factor_text_sha256", "factors"],
+  "properties": {
+    "contract_version": {"const": "egab.task_start_factor_prior.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "evidence_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "prior_timing": {"const": "task_start_frozen"},
+    "proposal_space": {"const": "open"},
+    "latent_variable_semantics": {"const": "binary_factor_active_in_task"},
+    "probability_mode": {"enum": ["uniform", "literature", "permuted", "correct", "inverted"]},
+    "informative_distance": {"const": 0.05},
+    "factor_count": {"type": "integer", "minimum": 1},
+    "informative_factor_count": {"type": "integer", "minimum": 0},
+    "prior_readiness": {"enum": ["ready", "abstain"]},
+    "factor_text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor_id", "factor_type", "question", "state_true", "state_false", "scope_conditions", "observable_implications", "evidence_for", "evidence_against", "source_locators", "independent_source_count", "probability_true", "probability_false", "informative"],
+        "properties": {
+          "factor_id": {"type": "string", "minLength": 1},
+          "factor_type": {"enum": ["property", "mechanism", "assumption", "failure_mode"]},
+          "question": {"type": "string", "minLength": 1},
+          "state_true": {"type": "string", "minLength": 1},
+          "state_false": {"type": "string", "minLength": 1},
+          "scope_conditions": {"type": "array", "items": {"type": "string"}},
+          "observable_implications": {"type": "array", "items": {"type": "string"}},
+          "evidence_for": {"type": "array", "items": {"type": "string"}},
+          "evidence_against": {"type": "array", "items": {"type": "string"}},
+          "source_locators": {"type": "array", "items": {"type": "object"}},
+          "independent_source_count": {"type": "integer", "minimum": 0},
+          "probability_true": {"type": "number", "minimum": 0.2, "maximum": 0.8},
+          "probability_false": {"type": "number", "minimum": 0.2, "maximum": 0.8},
+          "informative": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

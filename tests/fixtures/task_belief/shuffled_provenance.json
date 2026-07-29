@@ -2,5 +2,7 @@
   "contract_version": "egab.task_belief_shuffle.v1",
   "source_task_id": "different-fixture-task",
   "target_task_id": "fixture-task-belief",
-  "selection_frozen_before_treatment": true
+  "claim_semantics_task_id": "different-fixture-task",
+  "selection_frozen_before_treatment": true,
+  "semantic_rewrite": false
 }

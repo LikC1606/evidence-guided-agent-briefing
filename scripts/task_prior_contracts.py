@@ -19,6 +19,27 @@ BAYESIAN_PRIOR_V2_CONTRACT = "egab.bayesian_prior.v2"
 MANIFEST_CONTRACT = "egab.task_prior_manifest.v1"
 PRIOR_TRACE_CONTRACT = "egab.prior_use_trace.v2"
 QUERY_BUCKETS = ["benchmark", "baseline", "method", "implementation", "failure", "recent"]
+PRIOR_CONTEXT_FIELDS = {
+    "timing",
+    "visibility",
+    "descriptors",
+    "exchangeability_scope",
+    "excluded_information",
+}
+PRIOR_CONTEXT_FORBIDDEN_OUTCOME_TERMS = (
+    "target labels",
+    "target values",
+    "validation metrics",
+    "endpoint metrics",
+    "test metrics",
+    "residuals",
+    "fitted-error summaries",
+    "endpoint outcomes",
+    "hidden benchmark identity",
+    "hidden task id",
+    "sibling trajectories",
+    "current-run feedback",
+)
 
 
 def canonical_json_bytes(payload: object) -> bytes:
@@ -53,7 +74,9 @@ def _nonempty_string_list(value: object, *, allow_empty: bool) -> bool:
     )
 
 
-def validate_task_contract(payload: object) -> list[str]:
+def _validate_task_contract(
+    payload: object, *, required_prior_context_visibility: str
+) -> list[str]:
     if not isinstance(payload, dict) or payload.get("contract_version") != TASK_CONTRACT:
         return ["invalid task contract"]
     errors: list[str] = []
@@ -63,6 +86,7 @@ def validate_task_contract(payload: object) -> list[str]:
         "secondary_metrics",
         "task_visible_local_files",
         "source_constraints",
+        "fixed_conditions",
         "available_capabilities",
         "protected_edit_markers",
     ]
@@ -77,7 +101,64 @@ def validate_task_contract(payload: object) -> list[str]:
             continue
         if not _nonempty_string_list(payload.get(field), allow_empty=True):
             errors.append(f"{field} must be a list of non-empty strings")
+    prior_context = payload.get("prior_context")
+    if prior_context is not None:
+        if not isinstance(prior_context, dict) or set(prior_context) != PRIOR_CONTEXT_FIELDS:
+            errors.append("prior_context fields do not match the contract")
+        else:
+            if prior_context.get("timing") != "frozen_before_first_attempt":
+                errors.append(
+                    "prior_context timing must be frozen_before_first_attempt"
+                )
+            if prior_context.get("visibility") != required_prior_context_visibility:
+                errors.append(
+                    "prior_context visibility must be "
+                    f"{required_prior_context_visibility}"
+                )
+            if not _nonempty_string_list(
+                prior_context.get("descriptors"), allow_empty=False
+            ):
+                errors.append("prior_context descriptors must be a non-empty list")
+            if not isinstance(
+                prior_context.get("exchangeability_scope"), str
+            ) or not str(prior_context["exchangeability_scope"]).strip():
+                errors.append("prior_context exchangeability_scope must be non-empty")
+            if not _nonempty_string_list(
+                prior_context.get("excluded_information"), allow_empty=False
+            ):
+                errors.append(
+                    "prior_context excluded_information must be a non-empty list"
+                )
+            descriptors = prior_context.get("descriptors")
+            scope = prior_context.get("exchangeability_scope")
+            if _nonempty_string_list(descriptors, allow_empty=False) and isinstance(
+                scope, str
+            ):
+                inferential_context = " ".join([*descriptors, scope]).lower()
+                forbidden = [
+                    term
+                    for term in PRIOR_CONTEXT_FORBIDDEN_OUTCOME_TERMS
+                    if term in inferential_context
+                ]
+                if forbidden:
+                    errors.append(
+                        "prior_context descriptors and exchangeability_scope contain "
+                        f"forbidden outcome information: {', '.join(forbidden)}"
+                    )
     return errors
+
+
+def validate_task_contract(payload: object) -> list[str]:
+    return _validate_task_contract(
+        payload, required_prior_context_visibility="shared_with_all_arms"
+    )
+
+
+def validate_prior_compiler_task_contract(payload: object) -> list[str]:
+    return _validate_task_contract(
+        payload,
+        required_prior_context_visibility="controller_prior_compilation_only",
+    )
 
 
 def validate_query_plan(payload: object) -> list[str]:

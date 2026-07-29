@@ -4,11 +4,11 @@ This note locks the paper story before GPU-heavy experiments. It should guide ed
 
 ## One-Sentence Thesis
 
-EGAB turns first-task scholarly and implementation sources into a frozen reliability-weighted generalized Bayesian prior whose finite-budget value can be measured beyond identical evidence and an identical route menu.
+EGAB turns first-task scholarly and implementation sources into a frozen, decision-separating Bayesian task-state prior whose finite-budget value is conditional on adding information beyond the native research agent.
 
 ## Stable Research Question
 
-For a first-time task, does a source-reliability-weighted prior over research routes improve DeepScientist or AutoResearch early search beyond identical evidence and a uniform prior over the same routes?
+For a first-time task, does a source-grounded prior over latent scientific task states improve DeepScientist or AutoResearch early search when the evidence adds a new decision-relevant state or corrects the state favored by Native, thereby changing the utility of open-space hypotheses?
 
 ## Problem
 
@@ -21,7 +21,9 @@ Because of that entanglement, an endpoint improvement is hard to attribute. It m
 EGAB is a pre-execution task-local evidence and prior layer. It searches for and downloads relevant papers, repositories, and documentation, audits exact source provenance, and uses an independent local Codex Prior Compiler to produce:
 
 - `evidence.json` plus `sources/`: the frozen evidence snapshot shared by both evidence-bearing arms.
-- `prior.md` plus `prior.json`: advisory routes and a frozen v2 categorical prior computed from task relevance, source reliability, applicability, and directional support.
+- `latent_prior.json`: frozen marginal probabilities over nonexclusive task factors.
+- `factor_decision_bridge.json`: algorithm-agnostic true/false utility consequences and a discriminating observation for every factor.
+- `admission_audit.json`: an independent, hash-bound comparison against the task contract and Native first hypothesis; it can reject the task but cannot alter the prior.
 
 The downstream agent, benchmark package, evaluator, model/backend, budget, allowed edit surface, and starting code/data state remain fixed. The prior is frozen once before the first autonomous action and cannot ingest current-run endpoints. It advises rather than enforces: no automatic repair, retry, route blocking, or per-round EGAB update is part of the intervention.
 
@@ -29,9 +31,9 @@ V1 Bayesian, soft-prior, and V1-V4 verified-policy experiments remain compatibil
 
 ## Evaluation Logic
 
-The four confirmatory arms are `NO_PRIOR`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, and `EGAB_PRIOR`. The required primary comparisons are `EGAB_PRIOR - EVIDENCE_ONLY` and `EGAB_PRIOR - UNIFORM_PRIOR`. Diagnostic-only `PERMUTED_PRIOR` preserves the probability multiset while breaking route matching. It is excluded from primary block completeness and multiple-testing correction.
+The five complete arms are `NATIVE`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, `LITERATURE_PRIOR`, and `PERMUTED_PRIOR`. The primary comparisons are Literature minus Native and Literature minus Uniform. Evidence minus Native, Uniform minus Evidence, and Literature minus Permuted identify retrieval semantics, factor semantics, and assignment specificity.
 
-Equal-budget route probes estimate bounded route outcomes `r` after all prior hashes are frozen. The theory diagnostic is `alignment = sum_z (q_z - u_z) r_z`; probe outputs never enter prior construction or counted-agent prompts. Warm-start efficiency is primary, while benchmark-native endpoints remain required.
+The theory diagnostic separates posterior belief shift from conditional Bayes action value. A belief shift is insufficient when the same action remains optimal. The system therefore freezes utility consequences before Native screening and requires at least one source-robust, non-neutral, conditionally novel, decision-separating factor before treatment.
 
 Primary metrics:
 
@@ -45,8 +47,9 @@ Mechanism metrics:
 
 - prior-read rate
 - evidence-access rate
-- initial-route adoption and modification rates
-- route deviation and route switches after feedback
+- expected-utility rationale completion
+- decision-separating factor use and modification rates
+- mechanism contrast with the Native default
 - invalid-experiment rate
 - contamination and evidence-snapshot checks
 
@@ -70,8 +73,8 @@ The paper should make four bounded contributions.
 
 1. It identifies the pre-run insight prior as an under-studied variable in autonomous research-agent search.
 2. It introduces a reproducible first-task acquisition and provenance pipeline plus an independent advisory Prior Compiler.
-3. It defines artifact-isolated evidence-only, uniform, informative, and permuted controls that separate retrieval, route-menu, and route-matching effects.
-4. It links frozen prior alignment to predicted and observed early-search effects through treatment-blind route probes.
+3. It defines artifact-isolated evidence-only, uniform, informative, and permuted controls that separate retrieval, factorization, probability, and assignment effects.
+4. It links conditional Bayes action value, processing cost, and observed early-search effects through a frozen decision bridge and treatment-blind admission audit.
 
 Contribution 4 should be strengthened to empirical endpoint claims only after matched GPU runs complete.
 
@@ -128,4 +131,4 @@ The abstract should not:
 
 Use this conservative verdict until all GPU runs are complete:
 
-> EGAB operationalizes first-task literature and implementation evidence as a frozen reliability-weighted generalized Bayesian prior for autonomous research agents. Its primary tests compare informative mass against identical evidence and a uniform prior over identical routes; route probes test whether prior alignment predicts early-search lift, while endpoint gains remain task-dependent and require matched completed runs.
+> EGAB operationalizes first-task literature and implementation evidence as a frozen Bayesian prior over latent task states. It tests informative probabilities against Native, evidence-only, uniform, and permuted controls only after a treatment-blind audit establishes conditional novelty and decision separation; gains are reported jointly with context cost and remain task-dependent.

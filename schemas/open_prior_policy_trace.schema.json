@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.open_prior_policy_trace.schema.v1",
+  "title": "EGAB Open Prior Policy Trace",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "task_id",
+    "round",
+    "arm",
+    "proposal_space",
+    "prior_available",
+    "prior_read",
+    "decision",
+    "claim_ids_used",
+    "evidence_ids_used",
+    "deviation_reason"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.open_prior_policy_trace.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "round": {"type": "integer", "minimum": 1},
+    "arm": {
+      "enum": ["NATIVE", "STATIC_EGAB", "DYNAMIC_EGAB", "SHUFFLED_DYNAMIC"]
+    },
+    "proposal_space": {"const": "open"},
+    "prior_available": {"type": "boolean"},
+    "prior_read": {"type": "boolean"},
+    "decision": {
+      "enum": ["adopted", "modified", "merged", "deviated", "independent_route"]
+    },
+    "claim_ids_used": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "evidence_ids_used": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "deviation_reason": {"type": ["string", "null"], "minLength": 1}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,50 @@
+{
+  "contract_version": "egab.ucr_predictive_v15_protocol.v2",
+  "status": "frozen_before_target_profile_or_target_agent_call",
+  "frozen_on": "2026-07-27",
+  "base_protocol_path": "egab-v15-ucr-prospective-protocol.json",
+  "base_protocol_sha256": "61634b6015fedab64a8a55ba17770420d706be3745731296276aea3083b74845",
+  "supersedes_reference_build": "D:/My work/egab_runs/v15_ucr_reference_calibration_20260727",
+  "change_rationale": "P002 correctly abstained under the frozen V1 gates. Add one theory-motivated variance-control factor without changing P001, P002, any source pool, any threshold, or the target selection rule.",
+  "factors": [
+    {
+      "factor_id": "P001",
+      "question": "Do level-relative ordered summaries expose class signal beyond an additive model on raw coordinates?",
+      "state_diagnostic": "official_train_test_raw_additive_vs_level_relative_ordered_summary_v1",
+      "signal_diagnostic": "official_train_stratified_cv_raw_additive_vs_level_relative_ordered_summary_v1",
+      "metric": "roc_auc",
+      "material_gain_threshold": 0.03
+    },
+    {
+      "factor_id": "P002",
+      "question": "Does nonlinear raw-coordinate geometry expose class signal beyond an additive linear boundary?",
+      "state_diagnostic": "official_train_test_logistic_vs_rbf_svc_v1",
+      "signal_diagnostic": "official_train_stratified_cv_logistic_vs_rbf_svc_v1",
+      "metric": "roc_auc",
+      "material_gain_threshold": 0.03,
+      "rbf_svc": {
+        "C": 1.0,
+        "gamma": "scale",
+        "class_weight": "balanced"
+      }
+    },
+    {
+      "factor_id": "P003",
+      "factor_type": "assumption",
+      "question": "Is variance control materially useful in the low-label raw-coordinate regime?",
+      "state_diagnostic": "official_train_test_weak_vs_strong_l2_logistic_v1",
+      "signal_diagnostic": "official_train_sample_to_coordinate_ratio_below_2_v1",
+      "metric": "roc_auc",
+      "material_gain_threshold": 0.03,
+      "weak_l2_logistic_C": 1000000.0,
+      "strong_l2_logistic_C": 0.1,
+      "sample_to_coordinate_ratio_threshold": 2.0
+    }
+  ],
+  "factor_admission_rule": "Retain every factor that independently passes the unchanged V15 source-family and calibration gates; require at least two retained factors before target selection.",
+  "experiment": {
+    "target_profile_seen": false,
+    "target_outcomes_seen": false,
+    "treatment_outcomes_seen": false
+  }
+}

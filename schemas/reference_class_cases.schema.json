@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.reference_class_cases.schema.v1",
+  "title": "EGAB V13 Reference-Class Cases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "evidence_snapshot_sha256", "target_context", "reference_class_rule", "factors"],
+  "properties": {
+    "contract_version": {"const": "egab.reference_class_cases.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "evidence_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "target_context": {"type": "object", "minProperties": 1},
+    "reference_class_rule": {"type": "string", "minLength": 1},
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor_id", "factor_type", "question", "state_true", "state_false", "observable_if_true", "observable_if_false", "scope_conditions", "cases"],
+        "properties": {
+          "factor_id": {"type": "string", "minLength": 1},
+          "factor_type": {"enum": ["property", "mechanism", "assumption", "failure_mode"]},
+          "question": {"type": "string", "minLength": 1},
+          "state_true": {"type": "string", "minLength": 1},
+          "state_false": {"type": "string", "minLength": 1},
+          "observable_if_true": {"type": "string", "minLength": 1},
+          "observable_if_false": {"type": "string", "minLength": 1},
+          "scope_conditions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "cases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["case_id", "state", "source_id", "evidence_id", "context_match", "explicit_support", "locator"],
+              "properties": {
+                "case_id": {"type": "string", "minLength": 1},
+                "state": {"enum": ["true", "false", "unknown"]},
+                "source_id": {"type": "string", "minLength": 1},
+                "evidence_id": {"type": "string", "minLength": 1},
+                "context_match": {"type": "boolean"},
+                "explicit_support": {"type": "boolean"},
+                "locator": {"type": "object", "minProperties": 1}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

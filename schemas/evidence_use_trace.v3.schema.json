@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.evidence_use_trace.schema.v3",
+  "title": "EGAB V13 Predictive Prior Use Trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "round", "arm", "proposal_space", "prior_available", "prior_read", "retrieval_available", "retrieval_read", "prior_decision", "retrieval_decision", "property_ids_used", "citations", "generated_hypothesis_id", "predictive_rationale", "falsifying_observation"],
+  "properties": {
+    "contract_version": {"const": "egab.evidence_use_trace.v3"},
+    "task_id": {"type": "string", "minLength": 1},
+    "round": {"type": "integer", "minimum": 1},
+    "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR", "PERMUTED_PRIOR"]},
+    "proposal_space": {"const": "open"},
+    "prior_available": {"type": "boolean"},
+    "prior_read": {"type": "boolean"},
+    "retrieval_available": {"type": "boolean"},
+    "retrieval_read": {"type": "boolean"},
+    "prior_decision": {"enum": ["used", "modified", "rejected", "not_available"]},
+    "retrieval_decision": {"enum": ["used", "challenged", "rejected", "not_available"]},
+    "property_ids_used": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "citations": {"type": "array", "items": {"type": "object"}},
+    "generated_hypothesis_id": {"type": "string", "minLength": 1},
+    "predictive_rationale": {"type": "string", "minLength": 1},
+    "falsifying_observation": {"type": "string", "minLength": 1}
+  }
+}

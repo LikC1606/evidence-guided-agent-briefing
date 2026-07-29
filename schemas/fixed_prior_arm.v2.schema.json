@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.fixed_prior_arm.schema.v2",
+  "title": "EGAB V12 Fixed-Prior Arm",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "arm", "task_id", "proposal_space", "prior_timing", "online_prior_update", "evidence_enabled", "prior_enabled", "probability_mode", "prior_actionability", "model_calls_per_round", "evidence_packet_sha256", "factor_text_sha256", "decision_bridge_sha256", "admission_audit_sha256", "control_role", "intervention_components", "agent_evidence_bytes", "agent_prior_bytes", "agent_startup_knowledge_bytes", "agent_startup_knowledge_limit_bytes", "files"],
+  "properties": {
+    "contract_version": {"const": "egab.fixed_prior_arm.v2"},
+    "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR", "PERMUTED_PRIOR"]},
+    "task_id": {"type": "string", "minLength": 1},
+    "proposal_space": {"const": "open"},
+    "prior_timing": {"enum": ["none", "task_start_frozen"]},
+    "online_prior_update": {"const": false},
+    "evidence_enabled": {"type": "boolean"},
+    "prior_enabled": {"type": "boolean"},
+    "probability_mode": {"enum": ["none", "uniform", "literature", "permuted"]},
+    "prior_actionability": {"type": ["object", "null"]},
+    "model_calls_per_round": {"const": 2},
+    "evidence_packet_sha256": {"type": ["string", "null"]},
+    "factor_text_sha256": {"type": ["string", "null"]},
+    "decision_bridge_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "admission_audit_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "control_role": {"type": "string", "minLength": 1},
+    "intervention_components": {"type": "object"},
+    "agent_evidence_bytes": {"type": "integer", "minimum": 0},
+    "agent_prior_bytes": {"type": "integer", "minimum": 0},
+    "agent_startup_knowledge_bytes": {"type": "integer", "minimum": 0},
+    "agent_startup_knowledge_limit_bytes": {"const": 12000},
+    "files": {"type": "array", "items": {"type": "object"}}
+  }
+}

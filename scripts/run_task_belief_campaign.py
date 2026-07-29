@@ -15,10 +15,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from scripts.build_task_belief_packet import build_belief_packet, build_control_packet
-from scripts.run_task_belief_agent_round import (
-    TaskBeliefAgentRound,
-    run_task_belief_agent_round,
-)
+from scripts.run_open_prior_agent_round import run_open_prior_agent_round
+from scripts.run_task_belief_agent_round import TaskBeliefAgentRound
 from scripts.run_task_belief_attribution_audit import (
     AttributionAuditPlan,
     run_attribution_audit,
@@ -38,20 +36,16 @@ from scripts.update_task_beliefs import normalized_outcome_score, update_belief_
 
 
 ARMS = {"NATIVE", "STATIC_EGAB", "DYNAMIC_EGAB", "SHUFFLED_DYNAMIC"}
-DYNAMIC_ARMS = {"DYNAMIC_EGAB", "SHUFFLED_DYNAMIC"}
+DYNAMIC_ARMS = {"DYNAMIC_EGAB"}
+STATIC_PRIOR_ARMS = {"STATIC_EGAB", "SHUFFLED_DYNAMIC"}
 EMPTY_SHA256 = "0" * 64
 RUNTIME_OUTPUTS = {
-    "native_hypotheses.json",
-    "treatment_candidate.json",
-    "prior_scores.json",
-    "prior_selection.json",
     "hypothesis_registration.json",
+    "open_prior_policy_trace.json",
     "round_ledger.md",
     "task_belief_agent_round_status.json",
-    "native-hypotheses.stdout.log",
-    "native-hypotheses.stderr.log",
-    "select-and-execute.stdout.log",
-    "select-and-execute.stderr.log",
+    "propose-and-execute.stdout.log",
+    "propose-and-execute.stderr.log",
 }
 
 
@@ -297,7 +291,7 @@ def _prepare_treatment_bundle(
         if path.exists():
             path.unlink()
     fixture_mode = len(claims["claims"]) < 5
-    if cell.arm == "STATIC_EGAB":
+    if cell.arm in STATIC_PRIOR_ARMS:
         packet_state = _display_state(initial_state, round_index - 1)
     else:
         assert current_state is not None
@@ -308,7 +302,9 @@ def _prepare_treatment_bundle(
         packet_state,
         claims,
         maximum_claims=2,
-        available_capabilities=available_capabilities,
+        available_capabilities=(
+            None if cell.arm == "SHUFFLED_DYNAMIC" else available_capabilities
+        ),
         fixture_mode=fixture_mode,
     )
     atomic_write_json(destination / "belief_packet.json", packet)
@@ -597,7 +593,7 @@ def _next_packet(
     fixture_mode = len(claims["claims"]) < 5
     state = (
         _display_state(initial_state, round_index)
-        if cell.arm == "STATIC_EGAB"
+        if cell.arm in STATIC_PRIOR_ARMS
         else next_state
     )
     assert state is not None
@@ -605,7 +601,9 @@ def _next_packet(
         state,
         claims,
         maximum_claims=2,
-        available_capabilities=available_capabilities,
+        available_capabilities=(
+            None if cell.arm == "SHUFFLED_DYNAMIC" else available_capabilities
+        ),
         fixture_mode=fixture_mode,
     )
 
@@ -648,10 +646,8 @@ def _freeze_round(
         raise FileExistsError(f"duplicate frozen round: {frozen}")
     frozen.mkdir(parents=True)
     for name in (
-        "native_hypotheses.json",
-        "prior_scores.json",
-        "prior_selection.json",
         "hypothesis_registration.json",
+        "open_prior_policy_trace.json",
         "round_ledger.md",
     ):
         source = workspace / name
@@ -672,14 +668,18 @@ def _freeze_round(
         atomic_write_json(frozen / "next_belief_state.json", next_state)
     atomic_write_json(frozen / "next_packet.json", next_packet)
     claim_audit = resources.arm_bundle / "claim_audit.json"
-    native_payload = _load_json(frozen / "native_hypotheses.json")
-    prior_scores = _load_json(frozen / "prior_scores.json")
-    prior_selection = _load_json(frozen / "prior_selection.json")
+    packet_name = "control_packet.json" if cell.arm == "NATIVE" else "belief_packet.json"
+    startup_packet = _load_json(
+        root / "round_inputs" / f"round_{round_index:03d}" / packet_name
+    )
+    atomic_write_json(frozen / "startup_prior_packet.json", startup_packet)
+    policy_trace = _load_json(frozen / "open_prior_policy_trace.json")
     manifest = {
-        "contract_version": "egab.task_belief_round.v1",
+        "contract_version": "egab.open_prior_round.v1",
         "task_id": cell.task_id,
         "arm": cell.arm,
         "round": round_index,
+        "proposal_space": "open",
         "bindings": {
             "claim_audit_sha256": (
                 _file_sha256(claim_audit) if cell.arm != "NATIVE" else EMPTY_SHA256
@@ -690,10 +690,8 @@ def _freeze_round(
                 else EMPTY_SHA256
             ),
             "hypothesis_sha256": observation["hypothesis_sha256"],
-            "candidate_set_sha256": prior_selection["candidate_set_sha256"],
-            "native_hypotheses_sha256": canonical_sha256(native_payload),
-            "prior_scores_sha256": canonical_sha256(prior_scores),
-            "prior_selection_sha256": canonical_sha256(prior_selection),
+            "startup_prior_packet_sha256": canonical_sha256(startup_packet),
+            "open_prior_policy_trace_sha256": canonical_sha256(policy_trace),
             "attribution_audit_sha256": observation["attribution_audit_sha256"],
             "evaluator_sha256": observation["evaluator_sha256"],
             "observation_sha256": canonical_sha256(observation),
@@ -746,7 +744,7 @@ def run_cell(
     cell: TaskBeliefCell,
     resources: TaskBeliefCampaignResources,
     *,
-    agent: AgentRunner = run_task_belief_agent_round,
+    agent: AgentRunner = run_open_prior_agent_round,
     audit: AuditRunner = run_attribution_audit,
     evaluate: EvaluationRunner = evaluate_remote_round,
     max_new_rounds: int | None = None,
@@ -896,7 +894,7 @@ def run_cell(
                     observation,
                     advance_state=True,
                 )
-            elif cell.arm == "STATIC_EGAB":
+            elif cell.arm in STATIC_PRIOR_ARMS:
                 next_state, update = _no_update(
                     cell,
                     initial_state,

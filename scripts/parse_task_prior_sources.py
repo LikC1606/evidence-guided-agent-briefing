@@ -10,6 +10,23 @@ from pathlib import Path
 from scripts.task_prior_contracts import atomic_write_json
 
 
+_LIGATURE_TRANSLATION = str.maketrans(
+    {
+        "\ufb00": "ff",
+        "\ufb01": "fi",
+        "\ufb02": "fl",
+        "\ufb03": "ffi",
+        "\ufb04": "ffl",
+        "\ufb05": "st",
+        "\ufb06": "st",
+    }
+)
+
+
+def _normalize_extracted_text(text: str) -> str:
+    return text.translate(_LIGATURE_TRANSLATION)
+
+
 class _MarkdownHTMLParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -53,7 +70,7 @@ def _parse_pdf(path: Path) -> str:
     reader = PdfReader(str(path))
     sections: list[str] = []
     for index, page in enumerate(reader.pages, start=1):
-        text = (page.extract_text() or "").strip()
+        text = _normalize_extracted_text(page.extract_text() or "").strip()
         sections.append(f"<!-- page: {index} -->\n{text}")
     return "\n\n".join(sections).rstrip() + "\n"
 
@@ -104,6 +121,8 @@ def parse_sources(
                     _repository_inventory(source_root / "repo"),
                 )
                 record["parsed_artifact"] = "repo_inventory.json"
+            elif kind == "metadata_only" and record.get("artifact") == "metadata.md":
+                record["parsed_artifact"] = "metadata.md"
             else:
                 raise ValueError(f"unsupported retained source kind: {kind}")
         except Exception as exc:

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.latent_prior_arm.schema.v2",
+  "title": "EGAB Latent Prior Experiment Arm",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "arm", "target_task_id", "source_corpus_task_id", "prior_source_task_id", "proposal_space", "prior_timing", "online_prior_update", "retrieval_enabled", "prior_enabled", "probability_mode", "model_calls_per_round", "agent_public_evaluation_budget", "source_corpus_sha256", "mounted_files", "mounted_bundle_sha256"],
+  "properties": {
+    "contract_version": {"const": "egab.latent_prior_arm.v2"},
+    "arm": {"enum": ["NATIVE", "UNWEIGHTED", "CORRECT", "PERMUTED"]},
+    "target_task_id": {"type": "string", "minLength": 1},
+    "source_corpus_task_id": {"type": ["string", "null"]},
+    "prior_source_task_id": {"type": ["string", "null"]},
+    "proposal_space": {"const": "open"},
+    "prior_timing": {"enum": ["startup_frozen", "none"]},
+    "online_prior_update": {"const": false},
+    "retrieval_enabled": {"type": "boolean"},
+    "prior_enabled": {"type": "boolean"},
+    "probability_mode": {"enum": ["none", "unweighted", "correct", "permuted"]},
+    "model_calls_per_round": {"const": 2},
+    "agent_public_evaluation_budget": {"type": "integer", "minimum": 1},
+    "source_corpus_sha256": {"type": ["string", "null"]},
+    "mounted_files": {"type": "array", "items": {"type": "object"}},
+    "mounted_bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

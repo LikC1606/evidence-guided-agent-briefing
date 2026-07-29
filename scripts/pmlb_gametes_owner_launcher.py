@@ -27,6 +27,7 @@ SUPPORTED_TASK_IDS = {
     "ising-l60-triangular-critical4-fewshot4-v1",
     "pmlb-anon-binary-a-v0",
     "pmlb-anon-binary-b-v0",
+    "pmlb-anon-discrete-g-v1",
     "anon-discrete-c-v0",
     "anon-discrete-d-v0",
     "anon-vector-e-v0",

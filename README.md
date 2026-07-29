@@ -21,13 +21,14 @@ The current paper mainline is the V13 full-distribution predictive prior with th
 - current-run outcomes never update the EGAB prior;
 - no hidden endpoint, sibling trajectory, or post-run result may enter treatment construction.
 
-This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The subsequent fresh GeneNetWeaver DeepScientist gate also failed: two observed Literature-minus-Uniform pairs were `+0.008334` and `0`, the third Literature proposal failed its frozen scoped-translation contract, and AutoResearch and hidden evaluation were not run.
+This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The subsequent fresh GeneNetWeaver DeepScientist gate also failed: two observed Literature-minus-Uniform pairs were `+0.008334` and `0`, the third Literature proposal failed its frozen scoped-translation contract, and AutoResearch and hidden evaluation were not run. A separate public development V2 now tests whether controller-private prior-predictive state sampling makes the same literature probability causally identifiable without restricting the hypothesis space.
 
 - [All experiments summary](docs/EGAB_ALL_EXPERIMENTS_SUMMARY_20260724.md)
 - [V15 final negative result](docs/egab-v15-final-negative-result-20260727.md)
 - [Matbench Phonons development result and runner correction](docs/egab-matbench-phonons-development-result-20260729.md)
 - [Fresh GeneNetWeaver protocol](docs/egab-gnw-fresh-v1-protocol.md)
 - [Fresh GeneNetWeaver DeepScientist result](docs/egab-gnw-fresh-v1-deepscientist-result-20260729.md)
+- [Fresh GeneNetWeaver sampled-state V2 protocol](docs/egab-gnw-fresh-state-prior-v2-protocol.md)
 
 ## System Design
 

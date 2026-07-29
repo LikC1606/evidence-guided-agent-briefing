@@ -21,7 +21,7 @@ The current paper mainline is the V13 full-distribution predictive prior with th
 - current-run outcomes never update the EGAB prior;
 - no hidden endpoint, sibling trajectory, or post-run result may enter treatment construction.
 
-This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The subsequent fresh GeneNetWeaver DeepScientist gate also failed: two observed Literature-minus-Uniform pairs were `+0.008334` and `0`, the third Literature proposal failed its frozen scoped-translation contract, and AutoResearch and hidden evaluation were not run. A separate public development V2 now tests whether controller-private prior-predictive state sampling makes the same literature probability causally identifiable without restricting the hypothesis space.
+This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The fresh GeneNetWeaver V1 DeepScientist gate also failed. A separate public development V2 then tested controller-private prior-predictive state sampling without restricting the hypothesis space: its natural-stratum weighted Literature-minus-Uniform utility difference was `+0.016667` AUPRC, with `+0.037378` in discordant pairs and near-zero shared-state controls. All 12 cells were valid. This positive result requires independent replication because V2 followed the V1 outcome and its trace audit needed a documented, metric-preserving analyzer erratum.
 
 - [All experiments summary](docs/EGAB_ALL_EXPERIMENTS_SUMMARY_20260724.md)
 - [V15 final negative result](docs/egab-v15-final-negative-result-20260727.md)
@@ -29,6 +29,7 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh GeneNetWeaver protocol](docs/egab-gnw-fresh-v1-protocol.md)
 - [Fresh GeneNetWeaver DeepScientist result](docs/egab-gnw-fresh-v1-deepscientist-result-20260729.md)
 - [Fresh GeneNetWeaver sampled-state V2 protocol](docs/egab-gnw-fresh-state-prior-v2-protocol.md)
+- [Fresh GeneNetWeaver sampled-state V2 result](docs/egab-gnw-fresh-state-v2-result-20260729.md)
 
 ## System Design
 

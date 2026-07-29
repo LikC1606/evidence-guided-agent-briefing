@@ -3,6 +3,10 @@ from __future__ import annotations
 import pytest
 
 from scripts.analyze_gnw_fresh_state_deepscientist import _gate, weighted_effect
+from scripts.audit_gnw_fresh_state_deepscientist_erratum import (
+    KNOWN_ANALYZER_ERRORS,
+    narrow_erratum_applicable,
+)
 from scripts.build_gnw_fresh_prior import TASK_ID
 from scripts.run_gnw_fresh_state_deepscientist import (
     STRATUM_QUOTAS,
@@ -74,3 +78,21 @@ def test_public_gate_requires_effect_reliability_and_audit_integrity() -> None:
 
     assert passed["passed"] is True
     assert failed["passed"] is False
+
+
+def test_erratum_is_limited_to_the_known_state_card_validator_mismatch() -> None:
+    expected = [
+        {
+            "trace_errors": sorted(KNOWN_ANALYZER_ERRORS),
+            "execution_audit_passed": True,
+        }
+    ]
+    unexpected = [
+        {
+            "trace_errors": ["citation mismatch"],
+            "execution_audit_passed": True,
+        }
+    ]
+
+    assert narrow_erratum_applicable(expected) is True
+    assert narrow_erratum_applicable(unexpected) is False

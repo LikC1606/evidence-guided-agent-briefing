@@ -65,6 +65,22 @@ def _source_rows(framework: str) -> list[dict[str, Any]]:
     return rows
 
 
+def _case_slots() -> list[dict[str, Any]]:
+    return [
+        {
+            "case_id": case_id,
+            "source_network": source,
+            "reserve_random_seeds": list(range(offset, offset + 8)),
+        }
+        for case_id, source, offset in zip(
+            hidden.HIDDEN_CASE_IDS,
+            ("yeast", "ecoli", "yeast"),
+            (100, 200, 300),
+            strict=True,
+        )
+    ]
+
+
 def _make_source(root: Path, framework: str) -> tuple[Path, Path]:
     rows = _source_rows(framework)
     estimator = {
@@ -190,17 +206,25 @@ def test_hidden_builder_requires_frozen_method_plan_and_computes_no_metrics(
             "status": "frozen_before_hidden_generation",
             "model_calls_allowed": False,
             "hidden_case_ids": list(builder.HIDDEN_CASE_IDS),
+            "case_slots": _case_slots(),
             "source_protocol_sha256": _sha256(protocol_path),
         },
     )
     monkeypatch.setattr(builder, "_verify_assets", lambda *args, **kwargs: {})
 
     def fake_generate(*, case: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        if case["source_network"] == "ecoli" and case["case_id"].endswith(
+            "reserve-01"
+        ):
+            raise ValueError(
+                f"{case['case_id']} has only 18 source-network regulators"
+            )
         return {
             **case,
             "settings_sha256": "b" * 64,
             "model_sha256": "c" * 64,
             "raw_sha256": {},
+            "source_regulator_count": 20,
             "expression": pd.DataFrame([[1.0, 2.0]], columns=["X001", "X002"]),
             "gold": pd.DataFrame(
                 [["X001", "X002", 1], ["X002", "X001", 0]],
@@ -222,6 +246,13 @@ def test_hidden_builder_requires_frozen_method_plan_and_computes_no_metrics(
     assert manifest["metrics_computed"] is False
     assert manifest["model_calls"] == 0
     assert set(manifest).isdisjoint({"auprc", "auroc"})
+    assert manifest["cases"][1]["selected_reserve_index"] == 2
+    assert [
+        row["status"] for row in manifest["cases"][1]["selection_attempts"]
+    ] == [
+        "rejected_blind_structural_feasibility",
+        "selected_first_structurally_feasible",
+    ]
     assert all(
         (output / "snapshot" / "owner_eval" / "hidden" / case_id / "gold.tsv").is_file()
         for case_id in builder.HIDDEN_CASE_IDS
@@ -250,6 +281,7 @@ def test_freeze_collects_exact_public_selected_methods_from_both_frameworks(
             "frameworks": list(hidden.FRAMEWORKS),
             "arms": list(hidden.ARMS),
             "hidden_case_ids": list(hidden.HIDDEN_CASE_IDS),
+            "case_slots": _case_slots(),
             "statistics": {"bootstrap_samples": 100, "bootstrap_seed": 7},
         },
     )

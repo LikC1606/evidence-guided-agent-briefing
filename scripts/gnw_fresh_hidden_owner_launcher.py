@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Owner-only evaluator for the frozen hidden fresh-GNW cases."""
+"""Owner-only evaluator for the frozen V2 hidden fresh-GNW cases."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ except ModuleNotFoundError:
 
 
 TASK_ID = "anon-directed-network-gnw-fresh-v1"
-HIDDEN_CASE_IDS = ("case-003", "case-004", "case-005")
+HIDDEN_CASE_IDS = ("case-v2-001", "case-v2-002", "case-v2-003")
 TIMEOUT_SECONDS_PER_CASE = 60
 
 

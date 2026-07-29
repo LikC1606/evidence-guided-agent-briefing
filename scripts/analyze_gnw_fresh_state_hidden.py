@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze the frozen fresh-GNW hidden confirmatory block."""
+"""Analyze the frozen fresh-GNW V2 hidden confirmatory block."""
 
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ from scripts.task_prior_contracts import atomic_write_json
 TASK_ID = "anon-directed-network-gnw-fresh-v1"
 FRAMEWORKS = ("deepscientist", "autoresearch")
 ARMS = ("UNIFORM_PRIOR", "LITERATURE_PRIOR")
-HIDDEN_CASE_IDS = ("case-003", "case-004", "case-005")
-PLAN_CONTRACT = "egab.gnw_fresh_state_hidden_plan.v1"
+HIDDEN_CASE_IDS = ("case-v2-001", "case-v2-002", "case-v2-003")
+PLAN_CONTRACT = "egab.gnw_fresh_state_hidden_plan.v2"
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -333,7 +333,7 @@ def analyze(
     }
     gate = {"passed": all(gate_checks.values()), "checks": gate_checks}
     return {
-        "contract_version": "egab.gnw_fresh_state_hidden_analysis.v1",
+        "contract_version": "egab.gnw_fresh_state_hidden_analysis.v2",
         "status": "hidden_gate_passed" if gate["passed"] else "hidden_gate_failed",
         "decision": (
             "support_confirmatory_sampled_state_prior_claim"

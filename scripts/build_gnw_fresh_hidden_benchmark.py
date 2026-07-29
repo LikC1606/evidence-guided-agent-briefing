@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the frozen hidden fresh-GNW cases without evaluating methods."""
+"""Generate frozen V2 hidden fresh-GNW cases without evaluating methods."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -28,7 +29,7 @@ from scripts.gnw_fresh_hidden_owner_launcher import (
 )
 
 
-METHOD_PLAN_CONTRACT = "egab.gnw_fresh_state_hidden_plan.v1"
+METHOD_PLAN_CONTRACT = "egab.gnw_fresh_state_hidden_plan.v2"
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -38,27 +39,73 @@ def _load(path: Path) -> dict[str, Any]:
     return payload
 
 
-def _hidden_cases(protocol: dict[str, Any]) -> list[dict[str, Any]]:
-    by_id = {
-        str(row.get("case_id")): row
-        for row in protocol.get("formal_cases", [])
-        if isinstance(row, dict)
-    }
-    if tuple(by_id) != (
-        "case-001",
-        "case-002",
-        "case-003",
-        "case-004",
-        "case-005",
-    ):
-        raise ValueError("frozen GNW formal case order changed")
-    cases = []
-    for case_id in HIDDEN_CASE_IDS:
-        row = by_id.get(case_id)
-        if row is None or row.get("role") != "hidden_confirmatory":
-            raise ValueError(f"hidden GNW case contract changed: {case_id}")
-        cases.append(row)
-    return cases
+def _generate_slots(
+    *,
+    plan: dict[str, Any],
+    protocol: dict[str, Any],
+    assets: dict[str, Path],
+    root: Path,
+) -> list[dict[str, Any]]:
+    slots = plan.get("case_slots")
+    if not isinstance(slots, list) or tuple(
+        row.get("case_id") for row in slots if isinstance(row, dict)
+    ) != HIDDEN_CASE_IDS:
+        raise ValueError("frozen V2 case slots are missing")
+    selected: list[dict[str, Any]] = []
+    for slot in slots:
+        case_id = str(slot["case_id"])
+        attempts: list[dict[str, Any]] = []
+        accepted: dict[str, Any] | None = None
+        for reserve_index, seed in enumerate(slot["reserve_random_seeds"], start=1):
+            candidate_id = f"{case_id}-reserve-{reserve_index:02d}"
+            candidate = {
+                "case_id": candidate_id,
+                "role": "hidden_confirmatory_v2_candidate",
+                "source_network": str(slot["source_network"]),
+                "random_seed": int(seed),
+            }
+            try:
+                generated = _generate_case(
+                    case=candidate,
+                    protocol=protocol,
+                    assets=assets,
+                    root=root,
+                )
+            except ValueError as exc:
+                match = re.fullmatch(
+                    rf"{re.escape(candidate_id)} has only (\d+) source-network regulators",
+                    str(exc),
+                )
+                if match is None:
+                    raise
+                attempts.append(
+                    {
+                        "reserve_index": reserve_index,
+                        "random_seed": int(seed),
+                        "status": "rejected_blind_structural_feasibility",
+                        "source_regulator_count": int(match.group(1)),
+                    }
+                )
+                continue
+            attempts.append(
+                {
+                    "reserve_index": reserve_index,
+                    "random_seed": int(seed),
+                    "status": "selected_first_structurally_feasible",
+                    "source_regulator_count": int(generated["source_regulator_count"]),
+                }
+            )
+            generated["generated_candidate_id"] = candidate_id
+            generated["case_id"] = case_id
+            generated["role"] = "hidden_confirmatory_v2"
+            generated["selected_reserve_index"] = reserve_index
+            generated["selection_attempts"] = attempts
+            accepted = generated
+            break
+        if accepted is None:
+            raise RuntimeError(f"no structurally feasible frozen reserve for {case_id}")
+        selected.append(accepted)
+    return selected
 
 
 def build(
@@ -94,10 +141,9 @@ def build(
         java=java.expanduser().resolve(),
     )
     root.mkdir(parents=True)
-    generated = [
-        _generate_case(case=case, protocol=protocol, assets=assets, root=root)
-        for case in _hidden_cases(protocol)
-    ]
+    generated = _generate_slots(
+        plan=plan, protocol=protocol, assets=assets, root=root
+    )
 
     owner = root / "snapshot" / "owner_eval"
     agent = root / "snapshot" / "agent_seed"
@@ -125,7 +171,7 @@ def build(
     )
 
     manifest: dict[str, Any] = {
-        "contract_version": "egab.gnw_fresh_hidden_build.v1",
+        "contract_version": "egab.gnw_fresh_hidden_build.v2",
         "status": "ready_for_immutable_remote_deployment",
         "task_id": TASK_ID,
         "protocol_id": protocol["protocol_id"],
@@ -146,8 +192,11 @@ def build(
                 for key in (
                     "case_id",
                     "role",
+                    "generated_candidate_id",
                     "source_network",
                     "random_seed",
+                    "selected_reserve_index",
+                    "selection_attempts",
                     "settings_sha256",
                     "model_sha256",
                     "raw_sha256",

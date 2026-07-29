@@ -21,7 +21,7 @@ The current paper mainline is the V13 full-distribution predictive prior with th
 - current-run outcomes never update the EGAB prior;
 - no hidden endpoint, sibling trajectory, or post-run result may enter treatment construction.
 
-This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The fresh GeneNetWeaver V1 DeepScientist gate also failed. A separate public development V2 then tested controller-private prior-predictive state sampling without restricting the hypothesis space: its natural-stratum weighted Literature-minus-Uniform utility difference was `+0.016667` AUPRC. An independently frozen AutoResearch public replication reproduced the result at `+0.016967`, with `+0.040061` in the causal discordant stratum, `+0.000036` in shared-true controls, and `0` in the shared-false control. All 12 replication cells were valid and all frozen audits passed. Hidden evaluation remains unrun.
+This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The fresh GeneNetWeaver V1 DeepScientist gate also failed. A separate public development V2 then tested controller-private prior-predictive state sampling without restricting the hypothesis space: its natural-stratum weighted Literature-minus-Uniform utility difference was `+0.016667` AUPRC. An independently frozen AutoResearch public replication reproduced the result at `+0.016967`, with `+0.040061` in the causal discordant stratum, `+0.000036` in shared-true controls, and `0` in the shared-false control. All 12 replication cells were valid and all frozen audits passed. Hidden V1 stopped before method evaluation when one generated network violated its frozen structural condition; a full-block V2 with blind reserve-seed feasibility selection is frozen but unrun.
 
 - [All experiments summary](docs/EGAB_ALL_EXPERIMENTS_SUMMARY_20260724.md)
 - [V15 final negative result](docs/egab-v15-final-negative-result-20260727.md)
@@ -33,6 +33,8 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh GeneNetWeaver AutoResearch replication protocol](docs/egab-gnw-fresh-state-autoresearch-replication-v1-protocol.md)
 - [Fresh GeneNetWeaver AutoResearch replication result](docs/egab-gnw-fresh-state-autoresearch-replication-v1-result-20260730.md)
 - [Fresh GeneNetWeaver hidden confirmatory protocol](docs/egab-gnw-fresh-state-hidden-confirmatory-v1-protocol.md)
+- [Fresh GeneNetWeaver hidden V1 generation failure](docs/egab-gnw-fresh-state-hidden-v1-generation-failure-20260730.md)
+- [Fresh GeneNetWeaver hidden confirmatory V2 protocol](docs/egab-gnw-fresh-state-hidden-confirmatory-v2-protocol.md)
 
 ## System Design
 

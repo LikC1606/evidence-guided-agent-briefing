@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Freeze and execute the fresh-GNW hidden confirmatory method block."""
+"""Freeze and execute the fresh-GNW V2 hidden confirmatory method block."""
 
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ from scripts.task_prior_remote_controller import RemoteRoundPlan, run_remote_rou
 TASK_ID = "anon-directed-network-gnw-fresh-v1"
 FRAMEWORKS = ("deepscientist", "autoresearch")
 ARMS = ("UNIFORM_PRIOR", "LITERATURE_PRIOR")
-HIDDEN_CASE_IDS = ("case-003", "case-004", "case-005")
-PLAN_CONTRACT = "egab.gnw_fresh_state_hidden_plan.v1"
-PROTOCOL_CONTRACT = "egab.gnw_fresh_state_hidden_protocol.v1"
+HIDDEN_CASE_IDS = ("case-v2-001", "case-v2-002", "case-v2-003")
+PLAN_CONTRACT = "egab.gnw_fresh_state_hidden_plan.v2"
+PROTOCOL_CONTRACT = "egab.gnw_fresh_state_hidden_protocol.v2"
 SOURCE_PROTOCOL_CONTRACT = "egab.gnw_fresh_fixed_prior_protocol.v1"
 SCRIPT_PATHS = {
     "builder": Path(__file__).with_name("build_gnw_fresh_hidden_benchmark.py"),
@@ -53,6 +53,34 @@ def _tree_sha256(root: Path) -> dict[str, str]:
         for path in sorted(root.rglob("*"))
         if path.is_file()
     }
+
+
+def _validate_case_slots(payload: object) -> list[dict[str, Any]]:
+    if not isinstance(payload, list) or len(payload) != len(HIDDEN_CASE_IDS):
+        raise ValueError("hidden V2 case slots are incomplete")
+    expected_sources = ("yeast", "ecoli", "yeast")
+    slots: list[dict[str, Any]] = []
+    all_seeds: set[int] = set()
+    for raw, case_id, source in zip(
+        payload, HIDDEN_CASE_IDS, expected_sources, strict=True
+    ):
+        if not isinstance(raw, dict):
+            raise ValueError("hidden V2 case slot must be an object")
+        seeds = raw.get("reserve_random_seeds")
+        if (
+            raw.get("case_id") != case_id
+            or raw.get("source_network") != source
+            or not isinstance(seeds, list)
+            or len(seeds) != 8
+            or any(type(value) is not int or value < 1 for value in seeds)
+            or len(set(seeds)) != len(seeds)
+        ):
+            raise ValueError(f"hidden V2 case slot changed: {case_id}")
+        if all_seeds.intersection(seeds):
+            raise ValueError("hidden V2 reserve seeds must be globally unique")
+        all_seeds.update(seeds)
+        slots.append(raw)
+    return slots
 
 
 def _source_files(root: Path, framework: str) -> dict[str, Path]:
@@ -207,6 +235,7 @@ def freeze(
     source_protocol_file = source_protocol_path.expanduser().resolve()
     hidden_protocol = _load(hidden_protocol_file)
     source_protocol = _load(source_protocol_file)
+    case_slots = _validate_case_slots(hidden_protocol.get("case_slots"))
     if (
         hidden_protocol.get("contract_version") != PROTOCOL_CONTRACT
         or hidden_protocol.get("status") != "frozen_before_hidden_generation"
@@ -283,6 +312,7 @@ def freeze(
         "frameworks": list(FRAMEWORKS),
         "arms": list(ARMS),
         "hidden_case_ids": list(HIDDEN_CASE_IDS),
+        "case_slots": case_slots,
         "remote_experiment_root": remote_experiment_root,
         "public_evaluator_sha256": reference["evaluator_sha256"],
         "estimator": reference["estimator"],
@@ -388,7 +418,7 @@ def run(
     root.mkdir(parents=True)
     completed: list[dict[str, Any]] = []
     audit: dict[str, Any] = {
-        "contract_version": "egab.gnw_fresh_state_hidden_execution.v1",
+        "contract_version": "egab.gnw_fresh_state_hidden_execution.v2",
         "status": "running",
         "task_id": TASK_ID,
         "plan_sha256": _sha256(plan_file),

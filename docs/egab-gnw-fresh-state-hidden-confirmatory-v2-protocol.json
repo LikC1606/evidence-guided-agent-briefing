@@ -1,0 +1,84 @@
+{
+  "contract_version": "egab.gnw_fresh_state_hidden_protocol.v2",
+  "protocol_id": "egab-gnw-fresh-state-hidden-confirmatory-v2",
+  "status": "frozen_before_hidden_generation",
+  "source_protocol_id": "egab-gnw-fresh-fixed-prior-v1",
+  "v1_disposition": "The complete V1 hidden block was abandoned before method evaluation because case-004 violated its frozen minimum-regulator condition.",
+  "research_question": "Does the task-start sampled-state literature prior retain a positive Literature-minus-Uniform AUPRC effect on three fresh structurally valid GNW networks in both DeepScientist and AutoResearch?",
+  "frameworks": [
+    "deepscientist",
+    "autoresearch"
+  ],
+  "arms": [
+    "UNIFORM_PRIOR",
+    "LITERATURE_PRIOR"
+  ],
+  "hidden_case_ids": [
+    "case-v2-001",
+    "case-v2-002",
+    "case-v2-003"
+  ],
+  "case_slots": [
+    {
+      "case_id": "case-v2-001",
+      "source_network": "yeast",
+      "reserve_random_seeds": [
+        613528318,
+        1639412644,
+        50551020,
+        1676903211,
+        423273835,
+        1761848519,
+        530982832,
+        581624227
+      ]
+    },
+    {
+      "case_id": "case-v2-002",
+      "source_network": "ecoli",
+      "reserve_random_seeds": [
+        1275617577,
+        2008066334,
+        2142686418,
+        1937886416,
+        1267788329,
+        57226821,
+        222810795,
+        480401095
+      ]
+    },
+    {
+      "case_id": "case-v2-003",
+      "source_network": "yeast",
+      "reserve_random_seeds": [
+        1345515545,
+        414501143,
+        1259258430,
+        128545917,
+        276492244,
+        1128242781,
+        1420355525,
+        1956070905
+      ]
+    }
+  ],
+  "reserve_seed_derivation": "First 31 bits of SHA-256(protocol_id|case_id|reserve=index), with zero mapped to one.",
+  "blind_feasibility_rule": "Within each slot, generate reserves in frozen order and retain the first case with 100 nodes, 100 finite samples, binary gold labels, and at least 20 source-network regulators. No method is run during selection.",
+  "method_selection": "Freeze each of the 24 round-1 public_selection.final_edit_sha256 methods before generating any V2 reserve.",
+  "evaluation": "After all slots are fixed, run every frozen method once on all three selected cases with no model calls, public feedback, adaptation, automatic retry, or selective rerun.",
+  "primary_estimand": "Within each framework, mean over the three hidden cases of sum_h p(h) times the mean paired Literature-minus-Uniform AUPRC difference in frozen natural stratum h.",
+  "statistics": {
+    "bootstrap_samples": 20000,
+    "bootstrap_seed": 20260730,
+    "bootstrap_method": "Resample the three hidden cases jointly across frameworks, then resample paired replicate differences within framework, case, and frozen natural stratum.",
+    "interval": "descriptive percentile 95 percent hierarchical bootstrap interval",
+    "sign_test": "Exact paired sign tests over method-case differences, with case-effect sign tests also reported; neither changes the primary estimand or gate."
+  },
+  "hidden_gate": [
+    "DeepScientist primary hidden effect is strictly positive.",
+    "AutoResearch primary hidden effect is strictly positive.",
+    "All 24 methods are valid on all three hidden cases.",
+    "All 24 methods are evaluated exactly once on all three cases with zero model calls and no retry."
+  ],
+  "claim_boundary": "This is a bounded confirmatory test on three generated networks selected only by a frozen structural-feasibility rule. Bootstrap intervals are descriptive and do not establish a universal task-population effect."
+}

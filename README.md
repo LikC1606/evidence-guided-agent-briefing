@@ -30,6 +30,7 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh GeneNetWeaver DeepScientist result](docs/egab-gnw-fresh-v1-deepscientist-result-20260729.md)
 - [Fresh GeneNetWeaver sampled-state V2 protocol](docs/egab-gnw-fresh-state-prior-v2-protocol.md)
 - [Fresh GeneNetWeaver sampled-state V2 result](docs/egab-gnw-fresh-state-v2-result-20260729.md)
+- [Fresh GeneNetWeaver AutoResearch replication protocol](docs/egab-gnw-fresh-state-autoresearch-replication-v1-protocol.md)
 
 ## System Design
 

@@ -40,4 +40,3 @@ fixed candidate set. It is still development evidence: V2 was designed after
 the public V1 negative result, and the audit correction was identified after V2
 public outcomes. Independent replication must be frozen before new outcomes;
 hidden evaluation remains blocked.
-

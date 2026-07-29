@@ -14,6 +14,27 @@ This note classifies existing EGAB experiment artifacts by paper trust level. It
 
 ## Trusted / Usable Results
 
+### E6: Fresh-GNW sampled-state hidden confirmation
+
+- Source: `D:/My work/egab_runs/gnw_fresh_state_hidden_confirmatory_v2_20260730`.
+- Tier: `primary_main` for the bounded mechanism claim.
+- Task: de novo gene-regulatory-network inference on three preregistered hidden GNW networks.
+- Frameworks: DeepScientist and AutoResearch.
+- Arms: `UNIFORM_PRIOR` and `LITERATURE_PRIOR` sampled once at task start; open downstream method space.
+- Methods/cases: 24 frozen public-selected methods, 3 hidden cases, and 72/72 valid method-case evaluations.
+- Metric: AUPRC, higher is better.
+- Main result:
+  - DeepScientist hidden Literature-minus-Uniform effect: `+0.015810`.
+  - AutoResearch hidden Literature-minus-Uniform effect: `+0.015816`.
+  - Public-to-hidden effect retention: `94.9%` and `93.2%`.
+  - Discordant stratum contribution: `97.0%` and `99.5%`; all discordant method-case effects are positive.
+  - All leave-one-hidden-case and estimable leave-one-public-pair effects remain positive.
+- Claim boundary:
+  - This is the strongest current evidence for the sampled-state prior mechanism.
+  - It supports held-out generalization inside one GNW benchmark family, not cross-task EGAB effectiveness.
+  - Exact method reuse and shared hidden cases make method-case sign tests descriptive rather than independent significance tests.
+- Paper-readiness audit: `docs/egab-gnw-paper-readiness-analysis-20260730.md`.
+
 ### E0: Three-arm routefix v3 pilot, nanoGPT, six seeds
 
 - Source: `<local-workspace>/autoresearch/paper_experiments/egab_three_arm_pilot_20260530T034844Z/03_analysis/routefix_v3_six_seed_aggregate/summary.md`
@@ -117,12 +138,12 @@ This note classifies existing EGAB experiment artifacts by paper trust level. It
 
 ## Recommended Main-Text Role
 
-1. Use E0 as the main controlled three-arm evidence because it directly compares no-brief, free-text, and verified policy.
-2. Use E1 and E2 as supporting nanoGPT evidence, clearly marked as longer-horizon or curated support.
-3. Use E3 as a cross-task positive support result.
-4. Use E4 as negative/mixed evidence to avoid overclaiming.
+1. Use E6 as the main mechanism experiment for the current sampled-state prior.
+2. Use E0 as practical early-search evidence because it directly compares no-brief, free-text, and verified policy.
+3. Use E1 and E2 as supporting nanoGPT evidence, clearly marked as longer-horizon or curated support.
+4. Use E3 as an older cross-task positive result and E4 as negative/mixed evidence.
 5. Use E5 only as exploratory component ablation, not as a decisive component result.
 
 ## Paper-Safe Summary
 
-The available evidence supports a conservative but meaningful story: EGAB can improve early search efficiency, process controllability, and some task-specific endpoint outcomes under matched budgets, but the effect is heterogeneous across tasks and artifact versions. The strongest current main result is the six-seed routefix v3 nanoGPT experiment, where verified policy has the best mean best@5 and AUC-best@5 and wins AUC-best@5 against free-text in 5/6 seeds. However, the evidence does not support universal endpoint superiority.
+The evidence now supports two separate statements. First, the fresh-GNW hidden experiment gives bounded confirmatory support for the sampled-state prior mechanism in two agent frameworks. Second, older practical experiments show that EGAB can improve early search efficiency, process controllability, and some task-specific endpoints, with clear task heterogeneity. The package still lacks a second benchmark family using the current sampled-state interface, so it does not yet support a general cross-task effectiveness claim.

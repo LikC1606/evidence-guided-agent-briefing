@@ -23,6 +23,10 @@ This ledger separates claims that are supported, planned, proxy-only, or unsuppo
 | `T3` is one of the three DeepScientist paper tasks. | unsupported | N/A | Do not write this. `T3` is process proxy evidence only. |
 | Public-dev or package evaluator scores are official hidden leaderboard results. | unsupported | Official hidden replay would be required. | Public-dev scores are not official hidden-replay results unless stated and documented. |
 | EGAB universally improves final endpoint score. | unsupported | Would require broad matched evidence across tasks. | Endpoint gains are task-dependent; the paper focuses on warm-start efficiency and auditability. |
+| A literature-derived sampled startup state improves held-out performance on fresh GNW. | supported, bounded | Frozen public method selection, three preregistered hidden GNW cases, and matched Uniform/Literature estimands in both frameworks. | On the frozen fresh-GNW block, the Literature prior improves held-out AUPRC by `+0.015810` in DeepScientist and `+0.015816` in AutoResearch. |
+| The fresh-GNW gain follows the proposed sampled-state mechanism. | supported, bounded | Positive discordant stratum, near-zero shared-state controls, and positive leave-one sensitivity checks. | `97.0%` to `99.5%` of the weighted hidden effect comes from the stratum where the priors sample different startup states. |
+| The current sampled-state result generalizes across task families. | planned | One fully frozen benchmark family outside GNW using the current prior interface and open proposal space. | GNW validates the mechanism; cross-task generality remains to be tested. |
+| GNW method-case or pooled sign-test p-values establish independent population-level significance. | unsupported | More independent benchmark instances and non-reused methods/comparators would be required. | Sign tests and bootstrap intervals are descriptive supplements because methods, comparators, and hidden cases are dependent. |
 | `VERIFIED_POLICY_BRIEF` is always better than `FREE_TEXT_BRIEF`. | unsupported | Would require consistent matched evidence. | Structured policy is a tested treatment; if results are mixed, report the boundary. |
 | Proxy/model-assisted memo review is independent human validation. | unsupported | Independent human reviewer edits or scores would be required. | Call it proxy review or model-assisted review unless independent humans are involved. |
 | Artifact contract reduces prompt-length, retrieval-only, and leakage confounds. | supported as design | `artifact-contract`, curation rules, diagnostic arms. | The protocol separates no-brief, free-text, verified-policy, search-only, and irrelevant-brief exposure. |
@@ -39,6 +43,7 @@ This ledger separates claims that are supported, planned, proxy-only, or unsuppo
 | Direct AI Text Detection result | Direct or explicitly justified detector-design proxy asset; same three-arm matched protocol. |
 | Structured policy beats prose | Matched `VERIFIED_POLICY_BRIEF` vs `FREE_TEXT_BRIEF` target metrics and endpoint/process evidence. |
 | Retrieval-only is insufficient | `SEARCH_ONLY` diagnostic arm compared against `VERIFIED_POLICY_BRIEF` under shared evidence fingerprint. |
+| General sampled-state EGAB effectiveness | One distinct non-GNW benchmark family with a literature-derived latent prior, open downstream proposals, matched Uniform/Literature arms, and a frozen hidden block. |
 
 ## Writing Rule
 

@@ -21,7 +21,7 @@ The current paper mainline is the V13 full-distribution predictive prior with th
 - current-run outcomes never update the EGAB prior;
 - no hidden endpoint, sibling trajectory, or post-run result may enter treatment construction.
 
-This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The fresh GeneNetWeaver V1 DeepScientist gate also failed. A separate public development V2 then tested controller-private prior-predictive state sampling without restricting the hypothesis space: its natural-stratum weighted Literature-minus-Uniform utility difference was `+0.016667` AUPRC, with `+0.037378` in discordant pairs and near-zero shared-state controls. All 12 cells were valid. This positive result requires independent replication because V2 followed the V1 outcome and its trace audit needed a documented, metric-preserving analyzer erratum.
+This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The fresh GeneNetWeaver V1 DeepScientist gate also failed. A separate public development V2 then tested controller-private prior-predictive state sampling without restricting the hypothesis space: its natural-stratum weighted Literature-minus-Uniform utility difference was `+0.016667` AUPRC. An independently frozen AutoResearch public replication reproduced the result at `+0.016967`, with `+0.040061` in the causal discordant stratum, `+0.000036` in shared-true controls, and `0` in the shared-false control. All 12 replication cells were valid and all frozen audits passed. Hidden evaluation remains unrun.
 
 - [All experiments summary](docs/EGAB_ALL_EXPERIMENTS_SUMMARY_20260724.md)
 - [V15 final negative result](docs/egab-v15-final-negative-result-20260727.md)
@@ -31,6 +31,7 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh GeneNetWeaver sampled-state V2 protocol](docs/egab-gnw-fresh-state-prior-v2-protocol.md)
 - [Fresh GeneNetWeaver sampled-state V2 result](docs/egab-gnw-fresh-state-v2-result-20260729.md)
 - [Fresh GeneNetWeaver AutoResearch replication protocol](docs/egab-gnw-fresh-state-autoresearch-replication-v1-protocol.md)
+- [Fresh GeneNetWeaver AutoResearch replication result](docs/egab-gnw-fresh-state-autoresearch-replication-v1-result-20260730.md)
 
 ## System Design
 

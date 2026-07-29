@@ -160,6 +160,7 @@ These gates test whether the prior could have conditional Bayes value. They do n
 
 ## Repository Guide
 
+- [Collaborator handoff](docs/collaborator-handoff.md): operational setup, artifact flow, and claim boundaries.
 - [Paper story lock](docs/paper-story-lock.md): research question, claims, and causal framing.
 - [Prior curation design](docs/superpowers/specs/2026-07-27-egab-prior-curation.md): current agent-facing prior contract.
 - [Venue-readiness roadmap](docs/venue-readiness-roadmap.md): required paper-level experiment matrix.

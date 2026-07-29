@@ -32,6 +32,7 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh GeneNetWeaver sampled-state V2 result](docs/egab-gnw-fresh-state-v2-result-20260729.md)
 - [Fresh GeneNetWeaver AutoResearch replication protocol](docs/egab-gnw-fresh-state-autoresearch-replication-v1-protocol.md)
 - [Fresh GeneNetWeaver AutoResearch replication result](docs/egab-gnw-fresh-state-autoresearch-replication-v1-result-20260730.md)
+- [Fresh GeneNetWeaver hidden confirmatory protocol](docs/egab-gnw-fresh-state-hidden-confirmatory-v1-protocol.md)
 
 ## System Design
 

@@ -1,0 +1,37 @@
+{
+  "contract_version": "egab.gnw_fresh_state_hidden_protocol.v1",
+  "protocol_id": "egab-gnw-fresh-state-hidden-confirmatory-v1",
+  "status": "frozen_before_hidden_generation",
+  "source_protocol_id": "egab-gnw-fresh-fixed-prior-v1",
+  "research_question": "Does the task-start sampled-state literature prior retain a positive Literature-minus-Uniform AUPRC effect on three pre-registered fresh GNW networks in both DeepScientist and AutoResearch?",
+  "frameworks": [
+    "deepscientist",
+    "autoresearch"
+  ],
+  "arms": [
+    "UNIFORM_PRIOR",
+    "LITERATURE_PRIOR"
+  ],
+  "hidden_case_ids": [
+    "case-003",
+    "case-004",
+    "case-005"
+  ],
+  "method_selection": "Freeze each of the 24 round-1 public_selection.final_edit_sha256 methods before generating any hidden case.",
+  "evaluation": "Run every frozen method once on all three hidden cases with no model calls, public feedback, adaptation, automatic retry, or selective rerun.",
+  "primary_estimand": "Within each framework, mean over the three hidden cases of sum_h p(h) times the mean paired Literature-minus-Uniform AUPRC difference in frozen natural stratum h.",
+  "statistics": {
+    "bootstrap_samples": 20000,
+    "bootstrap_seed": 20260730,
+    "bootstrap_method": "Resample the three hidden cases jointly across frameworks, then resample paired replicate differences within framework, case, and frozen natural stratum.",
+    "interval": "descriptive percentile 95 percent hierarchical bootstrap interval",
+    "sign_test": "Exact paired sign tests over method-case differences, with case-effect sign tests also reported; neither changes the primary estimand or gate."
+  },
+  "hidden_gate": [
+    "DeepScientist primary hidden effect is strictly positive.",
+    "AutoResearch primary hidden effect is strictly positive.",
+    "All 24 methods are valid on all three hidden cases.",
+    "All 24 methods are evaluated exactly once on all three cases with zero model calls and no retry."
+  ],
+  "claim_boundary": "This is a bounded confirmatory test on three pre-registered generated networks. Bootstrap intervals are descriptive and do not establish a universal task-population effect."
+}

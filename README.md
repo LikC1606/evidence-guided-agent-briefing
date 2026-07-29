@@ -36,6 +36,8 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh GeneNetWeaver hidden V1 generation failure](docs/egab-gnw-fresh-state-hidden-v1-generation-failure-20260730.md)
 - [Fresh GeneNetWeaver hidden confirmatory V2 protocol](docs/egab-gnw-fresh-state-hidden-confirmatory-v2-protocol.md)
 - [Fresh GeneNetWeaver hidden confirmatory V2 result](docs/egab-gnw-fresh-state-hidden-confirmatory-v2-result-20260730.md)
+- [Fresh PMLB GAMETES sampled-state protocol](docs/egab-pmlb-gametes-fresh-state-v1-protocol.md)
+- [Fresh PMLB GAMETES sampled-state result](docs/egab-pmlb-gametes-fresh-state-v1-result-20260730.md)
 - [Fresh GeneNetWeaver paper-readiness and dependence audit](docs/egab-gnw-paper-readiness-analysis-20260730.md)
 
 ## System Design

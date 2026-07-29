@@ -10,6 +10,10 @@ from scripts.analyze_pmlb_gametes_fresh_state_deepscientist import (
     _gate,
     weighted_effect,
 )
+from scripts.audit_pmlb_gametes_fresh_state_erratum import (
+    KNOWN_ANALYZER_ERRORS,
+    narrow_erratum_applicable,
+)
 from scripts.build_pmlb_gametes_fresh_state_benchmark import (
     EXPECTED_FALSE_COUNT,
     EXPECTED_LITERATURE_PROBABILITY,
@@ -122,3 +126,29 @@ def test_crn_and_weighted_gate_follow_the_frozen_natural_distribution() -> None:
         )["passed"]
         is True
     )
+
+
+def test_erratum_is_limited_to_the_known_state_card_validator_mismatch() -> None:
+    expected = [
+        {
+            "trace_errors": sorted(KNOWN_ANALYZER_ERRORS),
+            "execution_audit_passed": True,
+        }
+    ]
+    unexpected_error = [
+        {
+            "trace_errors": [*sorted(KNOWN_ANALYZER_ERRORS), "citation mismatch"],
+            "execution_audit_passed": True,
+        }
+    ]
+    failed_execution = [
+        {
+            "trace_errors": sorted(KNOWN_ANALYZER_ERRORS),
+            "execution_audit_passed": False,
+        }
+    ]
+
+    assert narrow_erratum_applicable(expected) is True
+    assert narrow_erratum_applicable(unexpected_error) is False
+    assert narrow_erratum_applicable(failed_execution) is False
+    assert narrow_erratum_applicable([]) is False

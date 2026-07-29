@@ -71,17 +71,20 @@ def test_readme_links_to_quickstart() -> None:
     assert "docs/quickstart.md" in readme
 
 
-def test_readme_points_to_paper_experiment_docs() -> None:
+def test_readme_points_to_current_predictive_prior_experiment() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     required = [
-        "NO_BRIEF",
-        "FREE_TEXT_BRIEF",
-        "VERIFIED_POLICY_BRIEF",
-        "docs/project-initiation-report.md",
-        "docs/evidence-to-policy-compiler.md",
+        "NATIVE",
+        "EVIDENCE_ONLY",
+        "UNIFORM_PRIOR",
+        "LITERATURE_PRIOR",
+        "PERMUTED_PRIOR",
+        "docs/paper-story-lock.md",
+        "docs/superpowers/specs/2026-07-27-egab-prior-curation.md",
         "docs/cli-reference.md",
-        "docs/experiments/t3-gpt55-strict/README.md",
-        "make release-check",
+        "docs/egab-gnw-fresh-v1-protocol.md",
+        "predictive-prior-v13",
+        "Startup-only intervention",
     ]
     for needle in required:
         assert needle in readme

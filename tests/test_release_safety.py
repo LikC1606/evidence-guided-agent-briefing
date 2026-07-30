@@ -55,6 +55,7 @@ def test_release_safety_allows_only_exact_owner_defensive_references() -> None:
     owner = "scripts/adbench_owner_launcher.py"
     cmapss_owner = "scripts/cmapss_fd002_owner_launcher.py"
     classification_owner = "scripts/matbench_classification_owner_launcher.py"
+    hyperspectral_owner = "scripts/hyperspectral_spatial_owner_launcher.py"
     satlib_owner = "scripts/mlgym_satlib_owner_launcher.py"
     ucr_campaign = "scripts/run_ucr_predictive_v15_main_campaign.py"
 
@@ -65,6 +66,12 @@ def test_release_safety_allows_only_exact_owner_defensive_references() -> None:
     )
     assert is_allowed_defensive_secret_reference(
         classification_owner, '    "auth.json",'
+    )
+    assert is_allowed_defensive_secret_reference(
+        hyperspectral_owner, '        "OPENAI_API_KEY",'
+    )
+    assert is_allowed_defensive_secret_reference(
+        hyperspectral_owner, '    "auth.json",'
     )
     assert is_allowed_defensive_secret_reference(satlib_owner, '    "auth.json",')
     assert is_allowed_defensive_secret_reference(

@@ -1,0 +1,79 @@
+{
+  "contract_version": "egab.hyperspectral_spatial_source_lock.v1",
+  "status": "frozen_before_public_agent_execution",
+  "frozen_date": "2026-07-30",
+  "protocol_id": "egab-hyperspectral-spatial-state-v1",
+  "treatment_outcomes_seen": false,
+  "hidden_metrics_seen": false,
+  "dataset_source": {
+    "repository": "https://github.com/gokriznastic/HybridSN",
+    "commit": "8e9fd37cdcbff5f9717433cddb83f5215f9ec54e",
+    "tasks": {
+      "pavia": {
+        "cube": "PaviaU.mat",
+        "cube_sha256": "28447fa87f7a5797845e9a189c0da85e23b1d06a4ba7361e5ff44efbf834d2fb",
+        "labels": "PaviaU_gt.mat",
+        "labels_sha256": "23f6a426928f9b32984adffe659e29f554f9fb6c93b5a107528d308d5087a829"
+      },
+      "salinas": {
+        "cube": "Salinas_corrected.mat",
+        "cube_sha256": "5ec1c0d22f56d18ecd336f8e35735863c0f160682e04e0c18ef3f89a3334d87d",
+        "labels": "Salinas_gt.mat",
+        "labels_sha256": "ecfab4d31ef5553f097943235d8ea502038eb4a2067b2ad10b33e37c949955e2"
+      }
+    }
+  },
+  "literature_sources": [
+    {
+      "title": "Going Deeper With Contextual CNN for Hyperspectral Image Classification",
+      "url": "https://arxiv.org/abs/1604.03519",
+      "artifact": "contextual_cnn_1604.03519.pdf",
+      "sha256": "4b707b7ee21d308026ec6c94a8ff93bbaadc3ffefe2eef5c13d1cf2e010ebcf9",
+      "state": "false"
+    },
+    {
+      "title": "HybridSN: Exploring 3D-2D CNN Feature Hierarchy for Hyperspectral Image Classification",
+      "url": "https://arxiv.org/abs/1902.06701",
+      "artifact": "hybridsn_1902.06701.pdf",
+      "sha256": "1f2c4037e98f9206a484f32d6218501aa6f8f2be7f26b680b360bec2caad8955",
+      "state": "true"
+    },
+    {
+      "title": "Spatial-Spectral Transformer for Hyperspectral Image Classification",
+      "url": "https://doi.org/10.3390/rs13030498",
+      "artifact": "sst_10.3390_rs13030498_semantic_scholar.json",
+      "sha256": "765e3ca7ae7fa35ad0f6c780f7a097022ffa44f26db7f283b6138fe6ce8c5ec2",
+      "state": "true"
+    },
+    {
+      "title": "Spectral-Spatial Attention Networks for Hyperspectral Image Classification",
+      "url": "https://doi.org/10.3390/rs11080963",
+      "artifact": "ssan_10.3390_rs11080963_openalex.json",
+      "sha256": "02ef06a3b3ab88651502231c7bc6c2ba5988839e233b9ba128d1cd66415bb614",
+      "state": "true"
+    },
+    {
+      "title": "A Fast Dense Spectral-Spatial Convolution Network Framework for Hyperspectral Images Classification",
+      "url": "https://doi.org/10.3390/rs10071068",
+      "artifact": "fdssc_10.3390_rs10071068_openalex.json",
+      "sha256": "e1d64202e3aa24abfc4d5868c3ed645cda26c06a52d415e1554551e415f86d59",
+      "state": "true"
+    }
+  ],
+  "prior": {
+    "factor_id": "P_local_spatial_context_increment",
+    "reference_source_count": 5,
+    "reference_case_count": 5,
+    "true_count": 4,
+    "false_count": 1,
+    "literature_probability_true": 0.7142857142857143,
+    "uniform_probability_true": 0.5,
+    "leave_one_source_out_direction_stable": true
+  },
+  "artifact_manifests": {
+    "pavia_benchmark": "299b687ef67fbddf15c4f858b467991ce777e4261da0cb514d5a5cdb8e459f8d",
+    "salinas_benchmark": "82c83109fd0ca6bcaad7004cb62f5a1d5db2f9b1b449a5f78db57606ea944c20",
+    "pavia_prior": "b4422674e6645be497b09dcde3162fab583fff6bf568ecef7309dcd44e33ac8c",
+    "salinas_prior": "6dd418e720152860cbd91f4a4fc910ca4e2bd37c7b2ba5a633ee213537fce8a9"
+  }
+}

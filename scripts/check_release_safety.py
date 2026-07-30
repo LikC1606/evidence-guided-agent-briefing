@@ -40,6 +40,10 @@ ALLOWED_DEFENSIVE_SECRET_REFERENCES = {
         '"auth.json",',
         '"OPENAI_API_KEY",',
     },
+    "scripts/hyperspectral_spatial_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
     "scripts/matbench_steels_owner_launcher.py": {
         '"auth.json",',
         '"OPENAI_API_KEY",',

@@ -120,6 +120,9 @@ IMPLEMENTATION_STAGE = "frozen-hypothesis-execution"
 REPAIR_STAGE = "metric-blind-implementation-repair"
 # Compatibility alias for callers that treat the code-editing pass as the research stage.
 RESEARCH_STAGE = IMPLEMENTATION_STAGE
+CAPACITY_FAILURE_MARKER = (
+    "Selected model is at capacity. Please try a different model."
+)
 FIXED_PRIOR_EXECUTION_MODEL = "gpt-5.6-terra"
 FIXED_PRIOR_REASONING_EFFORT = "medium"
 FIXED_ARMS = set(SUPPORTED_ARMS)
@@ -3045,10 +3048,24 @@ def run_fixed_prior_agent_round(
     invoke: StageInvoker = invoke_subprocess,
     validate: StageInvoker = invoke_subprocess,
     stage_cooldown_seconds: float = 0.0,
+    capacity_retry_budget: int = 0,
+    capacity_retry_backoff_seconds: float = 0.0,
 ) -> dict[str, Any]:
     _validate_job(job)
     if not math.isfinite(stage_cooldown_seconds) or stage_cooldown_seconds < 0:
         raise ValueError("stage cooldown must be finite and non-negative")
+    if (
+        type(capacity_retry_budget) is not int
+        or capacity_retry_budget < 0
+        or capacity_retry_budget > 3
+    ):
+        raise ValueError("capacity retry budget must be an integer from zero to three")
+    if (
+        type(capacity_retry_backoff_seconds) not in {int, float}
+        or not math.isfinite(capacity_retry_backoff_seconds)
+        or capacity_retry_backoff_seconds < 0
+    ):
+        raise ValueError("capacity retry backoff must be finite and non-negative")
     workspace = job.workspace.expanduser().resolve()
     model_home = inspect_model_home(
         job.execution_codex_home, job.model, job.reasoning_effort, True
@@ -3230,6 +3247,13 @@ def run_fixed_prior_agent_round(
         "model_tokens": 0,
         "usage_complete": False,
         "automatic_retry": False,
+        "scientific_automatic_retry": False,
+        "infrastructure_capacity_retry_policy": (
+            "retry_only_exact_capacity_failure_with_no_usage_and_no_workspace_change"
+        ),
+        "capacity_retry_budget": capacity_retry_budget,
+        "capacity_retry_backoff_seconds": capacity_retry_backoff_seconds,
+        "capacity_retry_count": 0,
         "invalid_candidate_policy": INVALID_CANDIDATE_POLICY,
         "agent_process_failure_policy": AGENT_PROCESS_FAILURE_POLICY,
         "metric_blind_repair_policy": METRIC_BLIND_REPAIR_POLICY,
@@ -3326,48 +3350,79 @@ def run_fixed_prior_agent_round(
         if stage == IMPLEMENTATION_STAGE and stage_cooldown_seconds > 0:
             time.sleep(stage_cooldown_seconds)
             report["stage_cooldown_applied"] = True
-        started = time.perf_counter()
-        result = invoke(
-            command,
-            cwd=workspace,
-            env=environment,
-            timeout=job.execution_timeout_seconds,
-            stage=stage,
-        )
-        wall_time = time.perf_counter() - started
-        session_delta = (
-            _session_delta_bytes(workspace, session_baseline).decode(
-                "utf-8", errors="replace"
+        capacity_attempt = 0
+        while True:
+            attempt_before = capture_workspace_state(workspace)
+            started = time.perf_counter()
+            result = invoke(
+                command,
+                cwd=workspace,
+                env=environment,
+                timeout=job.execution_timeout_seconds,
+                stage=stage,
             )
-            if job.framework == "deepscientist"
-            else ""
-        )
-        usage = extract_token_usage(
-            result.stdout + "\n" + result.stderr + "\n" + session_delta
-        )
-        report["model_invocations"] += 1
-        report["wall_time_seconds"] += wall_time
-        if usage:
-            usage_records += 1
-            report["usage"]["input_tokens"] += usage["input_tokens"]
-            report["usage"]["output_tokens"] += usage["output_tokens"]
-            report["model_tokens"] += usage["input_tokens"] + usage["output_tokens"]
-        report["usage_complete"] = usage_records == report["model_invocations"]
-        _write_stage_logs(workspace, stage, result)
-        report["stages"].append(
-            {
-                "stage": stage,
-                "return_code": result.return_code,
-                "timed_out": result.timed_out,
-                "timeout_seconds": job.execution_timeout_seconds,
-                "model": job.model,
-                "reasoning_effort": job.reasoning_effort,
-                "wall_time_seconds": wall_time,
-                "usage": usage,
-                "stdout": result.stdout,
-                "stderr": result.stderr,
-            }
-        )
+            wall_time = time.perf_counter() - started
+            session_delta = (
+                _session_delta_bytes(workspace, session_baseline).decode(
+                    "utf-8", errors="replace"
+                )
+                if job.framework == "deepscientist"
+                else ""
+            )
+            usage = extract_token_usage(
+                result.stdout + "\n" + result.stderr + "\n" + session_delta
+            )
+            report["model_invocations"] += 1
+            report["wall_time_seconds"] += wall_time
+            if usage:
+                usage_records += 1
+                report["usage"]["input_tokens"] += usage["input_tokens"]
+                report["usage"]["output_tokens"] += usage["output_tokens"]
+                report["model_tokens"] += usage["input_tokens"] + usage["output_tokens"]
+            report["usage_complete"] = usage_records == report["model_invocations"]
+            capacity_text = result.stdout + "\n" + result.stderr
+            workspace_unchanged = (
+                capture_workspace_state(workspace) == attempt_before
+            )
+            capacity_failure = (
+                result.return_code != 0
+                and not result.timed_out
+                and CAPACITY_FAILURE_MARKER in capacity_text
+                and not usage
+                and workspace_unchanged
+            )
+            retrying_capacity = (
+                capacity_failure
+                and report["capacity_retry_count"] < capacity_retry_budget
+            )
+            _write_stage_logs(workspace, stage, result)
+            report["stages"].append(
+                {
+                    "stage": stage,
+                    "return_code": result.return_code,
+                    "timed_out": result.timed_out,
+                    "timeout_seconds": job.execution_timeout_seconds,
+                    "model": job.model,
+                    "reasoning_effort": job.reasoning_effort,
+                    "wall_time_seconds": wall_time,
+                    "usage": usage,
+                    "capacity_attempt": capacity_attempt,
+                    "capacity_marker_detected": (
+                        CAPACITY_FAILURE_MARKER in capacity_text
+                    ),
+                    "workspace_unchanged": workspace_unchanged,
+                    "capacity_failure": capacity_failure,
+                    "capacity_retry_scheduled": retrying_capacity,
+                    "stdout": result.stdout,
+                    "stderr": result.stderr,
+                }
+            )
+            if not retrying_capacity:
+                break
+            report["capacity_retry_count"] += 1
+            capacity_attempt += 1
+            if capacity_retry_backoff_seconds > 0:
+                time.sleep(capacity_retry_backoff_seconds)
         if result.return_code != 0 or result.timed_out:
             report["errors"].append(f"{stage}_process_failed")
             atomic_write_json(workspace / STATUS_NAME, report)

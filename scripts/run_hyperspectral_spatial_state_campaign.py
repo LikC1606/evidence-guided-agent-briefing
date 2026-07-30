@@ -189,6 +189,12 @@ def _validate_frozen_inputs(root: Path, contract: dict[str, Any]) -> None:
             raise ValueError(f"frozen provenance changed: {name}")
 
 
+def _runtime_home_root(framework: str, experiment_root: Path) -> str:
+    resolved = experiment_root.expanduser().resolve()
+    block_id = hashlib.sha256(str(resolved).encode("utf-8")).hexdigest()[:12]
+    return f"D:/My work/.egab_hsi_{framework}_{block_id}"
+
+
 def prepare(
     *,
     framework: str,
@@ -198,9 +204,25 @@ def prepare(
     output: Path,
     remote_root: str,
     source_autoresearch: Path | None = None,
+    capacity_retry_budget: int = 0,
+    capacity_retry_backoff_seconds: float = 0.0,
 ) -> dict[str, Any]:
     if framework not in FRAMEWORKS:
         raise ValueError(f"unsupported framework: {framework}")
+    if (
+        type(capacity_retry_budget) is not int
+        or capacity_retry_budget < 0
+        or capacity_retry_budget > 3
+    ):
+        raise ValueError("capacity retry budget must be an integer from zero to three")
+    if (
+        type(capacity_retry_backoff_seconds) not in {int, float}
+        or not math.isfinite(capacity_retry_backoff_seconds)
+        or capacity_retry_backoff_seconds < 0
+    ):
+        raise ValueError("capacity retry backoff must be finite and non-negative")
+    if framework == "autoresearch" and capacity_retry_budget:
+        raise ValueError("the frozen AutoResearch block does not use capacity retry")
     if set(benchmark_roots) != set(TASK_ORDER) or set(prior_roots) != set(TASK_ORDER):
         raise ValueError("exactly the frozen Pavia and Salinas roots are required")
     destination = output.expanduser().resolve()
@@ -382,6 +404,12 @@ def prepare(
         "online_prior_update": False,
         "hidden_evaluation_allowed": False,
         "automatic_retry": False,
+        "scientific_automatic_retry": False,
+        "capacity_retry_budget": capacity_retry_budget,
+        "capacity_retry_backoff_seconds": capacity_retry_backoff_seconds,
+        "capacity_retry_trigger": (
+            "exact capacity failure with no token usage and no scientific workspace change"
+        ),
         "target_specific_task_domain_literature_used": True,
         "target_labels_or_scores_used_in_prior": False,
         "target_spatial_increment_probe_used": False,
@@ -427,11 +455,7 @@ def prepare(
         "execution_codex_config_sha256": _execution_codex_config_sha256(config_path),
         "python": execution["python"],
         "deepscientist_src": execution["deepscientist_src"],
-        "deepscientist_home_root": (
-            "D:/My work/.egab_hsi_auto_v1"
-            if framework == "autoresearch"
-            else "D:/My work/.egab_hsi_ds_v1"
-        ),
+        "deepscientist_home_root": _runtime_home_root(framework, destination),
         "deepscientist_home_template": execution["deepscientist_home_template"],
         "autoresearch_root": execution["autoresearch_root"],
         "runner_script_sha256": _sha256(RUNNER_PATH),
@@ -516,6 +540,10 @@ def run_order(*, experiment_root: Path, order: int) -> dict[str, Any]:
         remote_timeout_seconds=300,
         controller_public_validation=True,
         agent_public_evaluation_budget=0,
+        capacity_retry_budget=int(contract.get("capacity_retry_budget", 0)),
+        capacity_retry_backoff_seconds=float(
+            contract.get("capacity_retry_backoff_seconds", 0.0)
+        ),
     )
     report = run_fixed_cell(cell, resources, max_new_rounds=1)
     atomic_write_json(
@@ -545,6 +573,10 @@ def main(argv: list[str] | None = None) -> int:
     prepare_parser.add_argument("--output", required=True, type=Path)
     prepare_parser.add_argument("--remote-root", required=True)
     prepare_parser.add_argument("--source-autoresearch", type=Path)
+    prepare_parser.add_argument("--capacity-retry-budget", type=int, default=0)
+    prepare_parser.add_argument(
+        "--capacity-retry-backoff-seconds", type=float, default=0.0
+    )
     run_parser = commands.add_parser("run")
     run_parser.add_argument("--experiment-root", required=True, type=Path)
     run_parser.add_argument("--order", required=True, type=int)
@@ -564,6 +596,8 @@ def main(argv: list[str] | None = None) -> int:
             output=args.output,
             remote_root=args.remote_root,
             source_autoresearch=args.source_autoresearch,
+            capacity_retry_budget=args.capacity_retry_budget,
+            capacity_retry_backoff_seconds=args.capacity_retry_backoff_seconds,
         )
     else:
         report = run_order(experiment_root=args.experiment_root, order=args.order)

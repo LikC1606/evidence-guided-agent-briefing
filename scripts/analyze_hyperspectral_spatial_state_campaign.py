@@ -448,6 +448,15 @@ def _cell_evidence(
         != "single_open_generation_without_controller_candidates"
         or report.get("online_prior_update") is not False
         or report.get("automatic_retry") is not False
+        or report.get("scientific_automatic_retry") is not False
+        or report.get("capacity_retry_budget")
+        != int(contract.get("capacity_retry_budget", 0))
+        or report.get("capacity_retry_backoff_seconds")
+        != float(contract.get("capacity_retry_backoff_seconds", 0.0))
+        or type(report.get("capacity_retry_count")) is not int
+        or report.get("capacity_retry_count", -1) < 0
+        or report.get("capacity_retry_count", -1)
+        > int(contract.get("capacity_retry_budget", 0))
         or report.get("model") != contract["model"]
         or report.get("reasoning_effort") != contract["reasoning_effort"]
     ):

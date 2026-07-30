@@ -148,6 +148,8 @@ class FixedPriorCampaignResources:
     agent_public_evaluation_budget: int = 2
     stage_cooldown_seconds: float = 0.0
     round_cooldown_seconds: float = 0.0
+    capacity_retry_budget: int = 0
+    capacity_retry_backoff_seconds: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -248,6 +250,8 @@ def _environment_contract_sha256(
             "agent_public_evaluation_budget": resources.agent_public_evaluation_budget,
             "stage_cooldown_seconds": resources.stage_cooldown_seconds,
             "round_cooldown_seconds": resources.round_cooldown_seconds,
+            "capacity_retry_budget": resources.capacity_retry_budget,
+            "capacity_retry_backoff_seconds": resources.capacity_retry_backoff_seconds,
             "remote_job_namespace": resources.remote_job_namespace,
             "execution_codex_config_sha256": config_sha256,
         }
@@ -756,11 +760,19 @@ def run_fixed_cell(
                         cell, resources, root, round_index
                     ),
                     stage_cooldown_seconds=resources.stage_cooldown_seconds,
+                    capacity_retry_budget=resources.capacity_retry_budget,
+                    capacity_retry_backoff_seconds=(
+                        resources.capacity_retry_backoff_seconds
+                    ),
                 )
             else:
                 agent_report = run_fixed_prior_agent_round(
                     job,
                     stage_cooldown_seconds=resources.stage_cooldown_seconds,
+                    capacity_retry_budget=resources.capacity_retry_budget,
+                    capacity_retry_backoff_seconds=(
+                        resources.capacity_retry_backoff_seconds
+                    ),
                 )
         except Exception as exc:
             return _fail(cell, root, status, "agent", f"{exc}\n{traceback.format_exc()}")

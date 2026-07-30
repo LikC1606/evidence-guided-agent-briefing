@@ -14,6 +14,7 @@ from scripts.run_latent_prior_agent_round import _powershell_argv
 from scripts.evidence_use_contracts import PRIOR_DECISIONS, RETRIEVAL_DECISIONS
 from scripts.run_fixed_prior_agent_round import (
     AUTORESEARCH_SANDBOX_MODE,
+    CAPACITY_FAILURE_MARKER,
     EVIDENCE_TRACE_CORRECTION_CONTRACT,
     EVIDENCE_TRACE_CORRECTION_NAME,
     IMPLEMENTATION_STAGE,
@@ -1213,13 +1214,165 @@ def test_fixed_prior_round_keeps_agent_process_failure_fatal(tmp_path: Path) -> 
             0, json.dumps({"validation_error": 1.0}), "", False
         )
 
-    report = run_fixed_prior_agent_round(job, invoke=invoke, validate=validate)
+    report = run_fixed_prior_agent_round(
+        job,
+        invoke=invoke,
+        validate=validate,
+        capacity_retry_budget=2,
+    )
 
     assert report["status"] == "failed"
     assert report["automatic_retry"] is False
+    assert report["scientific_automatic_retry"] is False
+    assert report["capacity_retry_count"] == 0
     assert report["errors"] == [f"{PROPOSAL_STAGE}_process_failed"]
     assert model_calls == [PROPOSAL_STAGE]
     assert validation_calls == 1
+
+
+def test_fixed_prior_round_retries_exact_zero_usage_capacity_failure(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    model_calls: list[str] = []
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        model_calls.append(stage)
+        if len(model_calls) == 1:
+            return StageInvocationResult(
+                1,
+                json.dumps(
+                    {
+                        "ok": False,
+                        "output_text": CAPACITY_FAILURE_MARKER,
+                        "usage": {},
+                    }
+                ),
+                "",
+                False,
+            )
+        _write_research(cwd, "NATIVE")
+        return StageInvocationResult(0, "", "", False)
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(
+        job,
+        invoke=invoke,
+        validate=validate,
+        capacity_retry_budget=2,
+    )
+
+    assert report["status"] == "ok", report
+    assert report["automatic_retry"] is False
+    assert report["scientific_automatic_retry"] is False
+    assert report["capacity_retry_count"] == 1
+    assert model_calls == [
+        PROPOSAL_STAGE,
+        PROPOSAL_STAGE,
+        IMPLEMENTATION_STAGE,
+    ]
+    first_attempt = report["stages"][0]
+    assert first_attempt["capacity_marker_detected"] is True
+    assert first_attempt["workspace_unchanged"] is True
+    assert first_attempt["capacity_failure"] is True
+    assert first_attempt["capacity_retry_scheduled"] is True
+
+
+def test_fixed_prior_round_does_not_retry_capacity_after_workspace_mutation(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    model_calls: list[str] = []
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        model_calls.append(stage)
+        (cwd / "method.py").write_text("VALUE = 99\n", encoding="utf-8")
+        return StageInvocationResult(1, CAPACITY_FAILURE_MARKER, "", False)
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(
+        job,
+        invoke=invoke,
+        validate=validate,
+        capacity_retry_budget=2,
+    )
+
+    assert report["status"] == "failed"
+    assert report["capacity_retry_count"] == 0
+    assert model_calls == [PROPOSAL_STAGE]
+    attempt = report["stages"][0]
+    assert attempt["capacity_marker_detected"] is True
+    assert attempt["workspace_unchanged"] is False
+    assert attempt["capacity_failure"] is False
+    assert attempt["capacity_retry_scheduled"] is False
+
+
+def test_fixed_prior_round_stops_when_total_capacity_retry_budget_is_exhausted(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    model_calls: list[str] = []
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout
+        model_calls.append(stage)
+        return StageInvocationResult(1, CAPACITY_FAILURE_MARKER, "", False)
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(
+        job,
+        invoke=invoke,
+        validate=validate,
+        capacity_retry_budget=2,
+    )
+
+    assert report["status"] == "failed"
+    assert report["capacity_retry_count"] == 2
+    assert model_calls == [PROPOSAL_STAGE, PROPOSAL_STAGE, PROPOSAL_STAGE]
+    assert [row["capacity_retry_scheduled"] for row in report["stages"]] == [
+        True,
+        True,
+        False,
+    ]
+
+
+def test_fixed_prior_round_validates_capacity_retry_options(tmp_path: Path) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    invalid_options = [
+        {"capacity_retry_budget": True},
+        {"capacity_retry_budget": -1},
+        {"capacity_retry_budget": 4},
+        {"capacity_retry_budget": 1.5},
+        {"capacity_retry_backoff_seconds": True},
+        {"capacity_retry_backoff_seconds": -1},
+        {"capacity_retry_backoff_seconds": float("inf")},
+        {"capacity_retry_backoff_seconds": float("nan")},
+    ]
+
+    for options in invalid_options:
+        with pytest.raises(ValueError, match="capacity retry"):
+            run_fixed_prior_agent_round(job, **options)
 
 
 def test_fixed_prior_round_keeps_failed_incumbent_restore_fatal(

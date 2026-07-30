@@ -38,10 +38,20 @@ from scripts.hyperspectral_spatial_owner_launcher import (
 from scripts.run_hyperspectral_spatial_state_campaign import (
     _cell,
     _cell_root,
+    _runtime_home_root,
     _tree_sha256,
     _validate_frozen_inputs,
     select_crn_replicates,
 )
+
+
+def test_runtime_home_is_unique_per_experiment_root(tmp_path: Path) -> None:
+    first = _runtime_home_root("deepscientist", tmp_path / "public-v1")
+    second = _runtime_home_root("deepscientist", tmp_path / "public-v2")
+
+    assert first != second
+    assert first == _runtime_home_root("deepscientist", tmp_path / "public-v1")
+    assert first.startswith("D:/My work/.egab_hsi_deepscientist_")
 
 
 def test_contract_uses_deterministic_tile_disjoint_split_and_frozen_probability() -> None:

@@ -1,0 +1,54 @@
+{
+  "contract_version": "egab.glider_dynamics_hidden_protocol.v1",
+  "protocol_id": "egab-glider-dynamics-hidden-confirmatory-v1",
+  "status": "frozen_before_hidden_evaluation",
+  "task_id": "glider_dynamics",
+  "frameworks": [
+    "deepscientist",
+    "autoresearch"
+  ],
+  "arms": [
+    "UNIFORM_PRIOR",
+    "LITERATURE_PRIOR"
+  ],
+  "method_selection": "Freeze each framework's 12 round-1 public_selection.final_edit_sha256 methods after both public gates pass.",
+  "hidden_endpoint": "owner-held test mean_nmse for each frozen public-selected method",
+  "primary_estimand": "Within each framework, sum_h p(h) times the mean paired Uniform-minus-Literature hidden mean_nmse difference in frozen natural stratum h; positive values favor Literature.",
+  "stratum_probabilities": {
+    "shared_true": 0.5,
+    "literature_only_true": 0.25,
+    "shared_false": 0.25
+  },
+  "primary_gate": {
+    "deepscientist_hidden_effect_strictly_positive": true,
+    "autoresearch_hidden_effect_strictly_positive": true,
+    "all_24_methods_valid": true,
+    "all_24_methods_evaluated_exactly_once": true,
+    "zero_model_calls": true,
+    "no_retry_or_selective_rerun": true
+  },
+  "secondary_endpoints": [
+    "equal_framework_mean_hidden_effect",
+    "framework_specific_discordant_stratum_hidden_effect",
+    "paired_effect_sign_counts",
+    "hidden_solved_count_and_success_rate"
+  ],
+  "hidden_split": {
+    "source": "benchmark owner_eval/test_inputs.csv and owner_eval/test_labels.csv",
+    "row_count": 80,
+    "frozen_before_agent_execution": true,
+    "available_to_agents": false
+  },
+  "source_limitations": {
+    "deepscientist": "The development workspace physically contained public validation labels, but a frozen 12-cell and 24-rollout command audit observed no agent access. This framework remains qualified as audited development evidence, not independently clean public replication.",
+    "autoresearch": "Every agent workspace physically excluded public validation labels; controller-only temporary scoring mounts were removed after each call."
+  },
+  "execution": {
+    "model_calls_allowed": false,
+    "automatic_retry": false,
+    "selective_rerun_allowed": false,
+    "adaptation_allowed": false,
+    "public_or_hidden_feedback_allowed": false
+  },
+  "inference_scope": "One frozen held-out split and six paired runs per framework support a bounded task-level confirmation, not a broad population or formal significance claim."
+}

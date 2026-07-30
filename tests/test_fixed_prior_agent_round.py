@@ -31,6 +31,7 @@ from scripts.run_fixed_prior_agent_round import (
     _install_workspace_open_proposal_skill,
     _predictive_trace_policy_errors,
     _promotion_threshold,
+    _scientific_workspace_state,
     audit_fixed_prior_tool_calls,
     build_fixed_stage_command,
     render_fixed_prior_prompt,
@@ -1319,6 +1320,27 @@ def test_fixed_prior_round_does_not_retry_capacity_after_workspace_mutation(
     assert attempt["workspace_unchanged"] is False
     assert attempt["capacity_failure"] is False
     assert attempt["capacity_retry_scheduled"] is False
+
+
+def test_capacity_retry_state_ignores_only_deepscientist_runtime_files(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = replace(_job(tmp_path, "NATIVE", bundles), framework="deepscientist")
+    before = _scientific_workspace_state(job, job.workspace)
+
+    runtime = job.workspace / "artifacts" / "runs" / "run-capacity.json"
+    runtime.parent.mkdir(parents=True)
+    runtime.write_text('{"status": "failed"}\n', encoding="utf-8")
+    (job.workspace / "artifacts" / "_index.jsonl").write_text(
+        '{"artifact": "run-capacity"}\n', encoding="utf-8"
+    )
+
+    assert _scientific_workspace_state(job, job.workspace) == before
+
+    (job.workspace / "method.py").write_text("VALUE = 99\n", encoding="utf-8")
+
+    assert _scientific_workspace_state(job, job.workspace) != before
 
 
 def test_fixed_prior_round_stops_when_total_capacity_retry_budget_is_exhausted(

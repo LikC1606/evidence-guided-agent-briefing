@@ -2950,6 +2950,16 @@ def _stage_file_audit_errors(
     ]
 
 
+def _scientific_workspace_state(
+    job: TaskBeliefAgentRound, workspace: Path
+) -> dict[str, str]:
+    return {
+        relative: digest
+        for relative, digest in capture_workspace_state(workspace).items()
+        if not _is_runtime_file(job, relative)
+    }
+
+
 def _unmount_proposal_only_context(workspace: Path) -> list[str]:
     removed: list[str] = []
     for name in (
@@ -3352,7 +3362,7 @@ def run_fixed_prior_agent_round(
             report["stage_cooldown_applied"] = True
         capacity_attempt = 0
         while True:
-            attempt_before = capture_workspace_state(workspace)
+            attempt_before = _scientific_workspace_state(job, workspace)
             started = time.perf_counter()
             result = invoke(
                 command,
@@ -3382,7 +3392,7 @@ def run_fixed_prior_agent_round(
             report["usage_complete"] = usage_records == report["model_invocations"]
             capacity_text = result.stdout + "\n" + result.stderr
             workspace_unchanged = (
-                capture_workspace_state(workspace) == attempt_before
+                _scientific_workspace_state(job, workspace) == attempt_before
             )
             capacity_failure = (
                 result.return_code != 0

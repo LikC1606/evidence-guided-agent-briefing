@@ -33,6 +33,28 @@ framework-task hidden effects and both equal-task family effects were positive.
 All literature-only-true candidates preserved the central spectrum, and the
 hybrid spatial-plus-central rate was 1.0 in both frameworks.
 
+## Robustness analysis
+
+Public-to-hidden family-effect retention was 70.0% for AutoResearch and 60.9%
+for DeepScientist. AutoResearch remained positive in all 10 estimable
+task-level leave-one-pair slices. DeepScientist remained positive in 9/10: its
+Pavia effect changed from +0.000373 to -0.000550 when one `shared_true` pair
+was omitted. Despite that task-level sensitivity, every estimable leave-one-pair
+equal-task family effect remained positive:
+
+| Framework | Task-level leave-one-pair range | Family leave-one-pair range |
+|---|---:|---:|
+| AutoResearch | [+0.005449, +0.014703] | [+0.009049, +0.010694] |
+| DeepScientist | [-0.000550, +0.007290] | [+0.002896, +0.003985] |
+
+The task-specific `shared_false` singleton cannot be omitted while preserving
+the frozen estimator, leaving 10 estimable and two non-estimable omissions per
+framework. Leaving out either whole task reduces to the other task's reported
+effect; all four framework-task effects remain positive. The hidden
+literature-only-true effects are also positive in every block: AutoResearch
+Pavia +0.003126 and Salinas +0.022747; DeepScientist Pavia +0.009391 and
+Salinas +0.019500.
+
 ## Audit and scope
 
 - AutoResearch public V1: 24/24 valid candidates and all audits passed.
@@ -41,11 +63,16 @@ hybrid spatial-plus-central rate was 1.0 in both frameworks.
   normalization, metric-blind repair, or scientific retry.
 - Hidden execution: 48/48 frozen methods evaluated exactly once, all valid,
   zero model calls, no selective rerun.
+- The 48 frozen method rows have 48 unique exact method hashes. There is no
+  exact implementation reuse, although 8 of 16 distinct task-pair IDs are
+  shared across frameworks and all rows reuse the same two tasks.
 - DeepScientist V1-V4 are infrastructure-aborted blocks and contribute no cell
   to V5 or hidden analysis.
 
 This is bounded directional evidence for the preregistered property-state
-intervention. It does not by itself support a formal significance claim: there
-are six pairs per task, only two tasks, one property, and one round. The small
-DeepScientist Pavia hidden effect is positive but shows that the magnitude is
-not uniformly large.
+intervention, with family-level but not universal task-level pair robustness.
+Pair and method rows are descriptive sensitivity units, not independent
+population samples. The result does not by itself support a formal significance
+claim: there are six pairs per task, only two tasks, one property, and one
+round. The small and pair-sensitive DeepScientist Pavia effect shows that the
+magnitude is not uniformly large.

@@ -31,7 +31,11 @@ V1 Bayesian, soft-prior, and V1-V4 verified-policy experiments remain compatibil
 
 ## Evaluation Logic
 
-The five complete arms are `NATIVE`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, `LITERATURE_PRIOR`, and `PERMUTED_PRIOR`. The primary comparisons are Literature minus Native and Literature minus Uniform. Evidence minus Native, Uniform minus Evidence, and Literature minus Permuted identify retrieval semantics, factor semantics, and assignment specificity.
+The confirmatory core has three arms: `NATIVE`, `UNIFORM_PRIOR`, and
+`LITERATURE_PRIOR`. The primary comparisons are Literature minus Native and
+Literature minus Uniform. `EVIDENCE_ONLY` and `PERMUTED_PRIOR` are optional
+diagnostic arms for retrieval semantics and assignment specificity; they do not
+block the compact multi-round confirmation.
 
 The theory diagnostic separates posterior belief shift from conditional Bayes action value. A belief shift is insufficient when the same action remains optimal. The system therefore freezes utility consequences before Native screening and requires at least one source-robust, non-neutral, conditionally novel, decision-separating factor before treatment.
 

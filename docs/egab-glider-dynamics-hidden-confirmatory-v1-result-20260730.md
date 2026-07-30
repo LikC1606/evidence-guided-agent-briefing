@@ -35,6 +35,24 @@ framework, including singleton natural strata. The result therefore supports a
 bounded task-level and cross-framework replication claim, not a broad
 population or formal significance claim.
 
+## Sensitivity And Claim Boundary
+
+A deterministic leave-one-estimable-pair-out analysis narrows the claim further:
+
+| Framework | Positive slices | Estimable slices | Effect range |
+|---|---:|---:|---:|
+| DeepScientist | 4 | 5 | `[-0.027665, +0.403240]` |
+| AutoResearch | 3 | 5 | `[-0.026749, +0.419921]` |
+
+One pair per framework cannot be omitted because it is the only observation in
+its frozen natural stratum. At least one of the five estimable deletions is
+non-positive in each framework, and the `shared_true` stratum mean is negative
+in both frameworks. Consequently, Glider supports positive expected hidden
+utility under the preregistered natural-stratum distribution, but it does not
+support pair-level robustness, majority-run improvement, or general EGAB
+effectiveness. The gate remains passed and unchanged; Glider must not be rerun,
+retuned, or used to define a revised gate.
+
 The DeepScientist source run retains its documented public-label isolation
 limitation: a frozen command audit found no access, but the labels were
 physically present in the old development workspaces. The independent
@@ -47,3 +65,5 @@ AutoResearch replication physically excluded them from all 12 workspaces.
 - Plan SHA-256: `7156bcb33dda3a691af2a046de717ba9740bdadf70d4e46f46e710b30f4617d6`.
 - Owner evaluator SHA-256: `c5b3e977d28fb42ca91d4571809cf194abc440464ca35678b5185356bd4da200`.
 - Result root: `D:/My work/egab_runs/glider_dynamics_hidden_confirmatory_v1_20260730`.
+- Offline sensitivity analysis: `D:/My work/egab_runs/glider_dynamics_paper_readiness_analysis_20260730`.
+- Sensitivity JSON SHA-256: `846f5b46149e48e5c664da6d81763f6268beab02d34f6aefaf8220c7c55e8a27`.

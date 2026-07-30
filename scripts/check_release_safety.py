@@ -55,6 +55,18 @@ ALLOWED_DEFENSIVE_SECRET_REFERENCES = {
         '"auth.json",',
         '"OPENAI_API_KEY",',
     },
+    "scripts/run_glider_dynamics_fresh_state_autoresearch_replication.py": {
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/run_glider_dynamics_fresh_state_deepscientist.py": {
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/run_pmlb_gametes_fresh_state_deepscientist.py": {
+        '"OPENAI_API_KEY",',
+    },
+    "scripts/run_shear_flow_fresh_state_deepscientist.py": {
+        '"OPENAI_API_KEY",',
+    },
     "scripts/run_ucr_predictive_v15_hidden.py": {
         '"OPENAI_API_KEY",',
     },

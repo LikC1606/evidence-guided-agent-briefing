@@ -73,6 +73,16 @@ def test_release_safety_allows_only_exact_owner_defensive_references() -> None:
     assert is_allowed_defensive_secret_reference(
         ucr_campaign, '        "OPENAI_API_KEY",'
     )
+    evaluator_scrubbers = (
+        "scripts/run_glider_dynamics_fresh_state_autoresearch_replication.py",
+        "scripts/run_glider_dynamics_fresh_state_deepscientist.py",
+        "scripts/run_pmlb_gametes_fresh_state_deepscientist.py",
+        "scripts/run_shear_flow_fresh_state_deepscientist.py",
+    )
+    assert all(
+        is_allowed_defensive_secret_reference(path, '        "OPENAI_API_KEY",')
+        for path in evaluator_scrubbers
+    )
     assert not is_allowed_defensive_secret_reference(
         owner, 'token_path = "/private/auth.json"'
     )

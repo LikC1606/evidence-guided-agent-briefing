@@ -251,3 +251,16 @@ def test_builder_does_not_disclose_shear_flow_response_shape(tmp_path: Path) -> 
     assert "bounded" not in baseline
     assert "non-monotone" not in baseline
     assert "period" not in baseline
+
+
+def test_builder_does_not_disclose_glider_state_semantics(tmp_path: Path) -> None:
+    source = tmp_path / "pmlb"
+    _write_source_pair(source, "strogatz_glider")
+
+    build_task(source, tmp_path / "task", "glider_dynamics")
+
+    program = (tmp_path / "task" / "workspace_seed" / "program.md").read_text(
+        encoding="utf-8"
+    )
+    assert "speed" not in program.lower()
+    assert "orientation" not in program.lower()

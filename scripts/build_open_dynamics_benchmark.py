@@ -33,7 +33,7 @@ TASKS = {
     },
     "glider_dynamics": {
         "source_stem": "strogatz_glider",
-        "description": "a two-state glider with speed and orientation dynamics",
+        "description": "a reduced two-state glider dynamical system",
         "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE about 0.92.",
     },
     "bacterial_respiration": {

@@ -1,0 +1,662 @@
+#!/usr/bin/env python3
+"""Freeze and run the fresh shear-flow sampled-state DeepScientist block."""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.build_shear_flow_fresh_state_prior import (
+    CONTRACT_VERSION as PRIOR_CONTRACT,
+    EXPECTED_LITERATURE_PROBABILITY,
+    FACTOR_ID,
+    TASK_ID,
+)
+from scripts.run_fixed_prior_agent_round import run_fixed_prior_agent_round
+from scripts.run_fixed_prior_campaign import (
+    FixedPriorCampaignResources,
+    FixedPriorCell,
+    FixedPriorEvaluationPlan,
+    _execution_codex_config_sha256,
+    fixed_startup_seed,
+    run_fixed_cell,
+)
+from scripts.run_task_belief_agent_round import StageInvocationResult
+from scripts.startup_belief import _predictive_draw, sample_predictive_state
+from scripts.task_prior_contracts import atomic_write_json
+
+
+BENCHMARK_CONTRACT = "egab.open_dynamics_task.v1"
+CONTRACT_NAME = "SHEAR_FLOW_FRESH_STATE_CONTRACT.json"
+CONTRACT_VERSION = "egab.shear_flow_fresh_state_deepscientist.v1"
+PROTOCOL_ID = "egab-shear-flow-fresh-state-v1"
+FRAMEWORK = "deepscientist"
+ARMS = ("UNIFORM_PRIOR", "LITERATURE_PRIOR")
+STRATA = ("shared_true", "literature_only_true", "shared_false")
+STRATUM_QUOTAS = {
+    "shared_true": 3,
+    "literature_only_true": 2,
+    "shared_false": 1,
+}
+MODEL = "gpt-5.6-terra"
+REASONING_EFFORT = "medium"
+MAXIMUM_REPLICATE_ID = 100_000
+DEEPSCIENTIST_ROOT = Path(r"D:\My work\DeepScientist-current")
+DEEPSCIENTIST_HOME_TEMPLATE = Path(r"D:\My work\ds_local_codex_home")
+EXECUTION_CODEX_HOME = Path(r"D:\My work\ds_runtime_codex_home_v14_fallback")
+AUTORESEARCH_ROOT = Path(r"D:\My work\external_benchmarks\autoresearch")
+RUNNER_PATH = Path(__file__)
+ANALYZER_PATH = Path(__file__).with_name(
+    "analyze_shear_flow_fresh_state_deepscientist.py"
+)
+FIXED_AGENT_PATH = Path(__file__).with_name("run_fixed_prior_agent_round.py")
+FIXED_CAMPAIGN_PATH = Path(__file__).with_name("run_fixed_prior_campaign.py")
+
+
+def _load(path: Path) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"JSON object required: {path}")
+    return payload
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def stratum_probabilities(literature_probability: float) -> dict[str, float]:
+    if not 0.5 < literature_probability < 1.0:
+        raise ValueError("literature probability must be strictly between 0.5 and 1")
+    return {
+        "shared_true": 0.5,
+        "literature_only_true": literature_probability - 0.5,
+        "shared_false": 1.0 - literature_probability,
+    }
+
+
+def _stratum(draw: float, literature_probability: float) -> str:
+    if draw < 0.5:
+        return "shared_true"
+    if draw < literature_probability:
+        return "literature_only_true"
+    return "shared_false"
+
+
+def select_crn_replicates(
+    *, task_id: str, literature_probability: float
+) -> tuple[list[dict[str, object]], int]:
+    counts = {name: 0 for name in STRATUM_QUOTAS}
+    selected: list[dict[str, object]] = []
+    for replicate_id in range(1, MAXIMUM_REPLICATE_ID + 1):
+        startup_seed = fixed_startup_seed(task_id, FRAMEWORK, replicate_id)
+        draw, draw_sha256 = _predictive_draw(
+            task_id=task_id, seed=startup_seed, factor_id=FACTOR_ID
+        )
+        stratum = _stratum(draw, literature_probability)
+        if counts[stratum] >= STRATUM_QUOTAS[stratum]:
+            continue
+        counts[stratum] += 1
+        selected.append(
+            {
+                "task_id": task_id,
+                "framework": FRAMEWORK,
+                "replicate_id": replicate_id,
+                "startup_seed": startup_seed,
+                "factor_id": FACTOR_ID,
+                "common_random_number": draw,
+                "draw_sha256": draw_sha256,
+                "stratum": stratum,
+                "stratum_rank": counts[stratum],
+            }
+        )
+        if counts == STRATUM_QUOTAS:
+            selected.sort(key=lambda row: int(row["replicate_id"]))
+            return selected, replicate_id
+    raise ValueError("unable to fill shear-flow CRN strata")
+
+
+def _cell(row: dict[str, Any], contract: dict[str, Any]) -> FixedPriorCell:
+    replicate_id = int(row["replicate_id"])
+    arm = str(row["arm"])
+    return FixedPriorCell(
+        cell_id=(
+            f"{PROTOCOL_ID}|development|counted=true|{TASK_ID}|{FRAMEWORK}|"
+            f"{arm}|replicate_id={replicate_id}|rounds=1|attempt=1"
+        ),
+        task_id=TASK_ID,
+        framework=FRAMEWORK,
+        arm=arm,
+        seed=replicate_id,
+        rounds=1,
+        phase="development",
+        allowed_edit_surface=("method.py",),
+        metric_key="mean_nmse",
+        baseline_metric=float(contract["baseline_public_mean_nmse"]),
+        evaluator_sha256=str(contract["evaluator_sha256"]),
+        counted=True,
+        model=MODEL,
+        reasoning_effort=REASONING_EFFORT,
+    )
+
+
+def _cell_root(root: Path, cell: FixedPriorCell) -> Path:
+    digest = hashlib.sha256(cell.cell_id.encode("utf-8")).hexdigest()[:16]
+    return root / "campaigns" / "development" / f"cell-{digest}"
+
+
+def prepare(*, benchmark: Path, state_prior: Path, output: Path) -> dict[str, Any]:
+    benchmark_root = benchmark.expanduser().resolve()
+    prior_root = state_prior.expanduser().resolve()
+    destination = output.expanduser().resolve()
+    if destination.exists():
+        raise FileExistsError(destination)
+    benchmark_manifest = _load(benchmark_root / "build_manifest.json")
+    prior_manifest = _load(prior_root / "build_manifest.json")
+    baseline_metrics = _load(
+        benchmark_root / "workspace_seed" / "public_validation_metrics.json"
+    )
+    if (
+        benchmark_manifest.get("contract_version") != BENCHMARK_CONTRACT
+        or benchmark_manifest.get("task_id") != TASK_ID
+        or benchmark_manifest.get("proposal_space") != "open"
+        or not math.isfinite(float(baseline_metrics.get("mean_nmse", math.nan)))
+        or baseline_metrics.get("status") != "ok"
+    ):
+        raise ValueError("fresh shear-flow benchmark is not reusable")
+    if (
+        prior_manifest.get("contract_version") != PRIOR_CONTRACT
+        or prior_manifest.get("status") != "ready_for_frozen_public_development"
+        or prior_manifest.get("task_id") != TASK_ID
+        or prior_manifest.get("source_target_outcomes_seen") is not False
+        or prior_manifest.get("hidden_outcomes_seen") is not False
+        or prior_manifest.get("proposal_space") != "open"
+        or prior_manifest.get("probability_visible_to_agent") is not False
+    ):
+        raise ValueError("fresh shear-flow state prior is not ready")
+    codex = shutil.which("codex")
+    python = DEEPSCIENTIST_ROOT / ".venv" / "Scripts" / "python.exe"
+    required_paths = (
+        ANALYZER_PATH,
+        FIXED_AGENT_PATH,
+        FIXED_CAMPAIGN_PATH,
+        DEEPSCIENTIST_ROOT,
+        DEEPSCIENTIST_HOME_TEMPLATE,
+        EXECUTION_CODEX_HOME / "config.toml",
+        AUTORESEARCH_ROOT,
+        python,
+    )
+    if codex is None:
+        raise FileNotFoundError("local Codex executable was not found")
+    for path in required_paths:
+        if not path.exists():
+            raise FileNotFoundError(path)
+
+    shutil.copytree(benchmark_root / "workspace_seed", destination / "workspace_seed")
+    shutil.copytree(benchmark_root / "owner_eval", destination / "owner_eval")
+    for arm in ARMS:
+        shutil.copytree(prior_root / "arms" / arm, destination / "arms" / TASK_ID / arm)
+    literature_probability = float(prior_manifest["literature_probability_true"])
+    if abs(literature_probability - EXPECTED_LITERATURE_PROBABILITY) > 1e-12:
+        raise ValueError("shear-flow literature probability changed")
+    probabilities = stratum_probabilities(literature_probability)
+    selected, maximum_scanned = select_crn_replicates(
+        task_id=TASK_ID, literature_probability=literature_probability
+    )
+    expected_by_stratum = {
+        "shared_true": {"UNIFORM_PRIOR": "true", "LITERATURE_PRIOR": "true"},
+        "literature_only_true": {
+            "UNIFORM_PRIOR": "false",
+            "LITERATURE_PRIOR": "true",
+        },
+        "shared_false": {"UNIFORM_PRIOR": "false", "LITERATURE_PRIOR": "false"},
+    }
+    rows: list[dict[str, Any]] = []
+    order = 0
+    for pair_index, frozen in enumerate(selected, start=1):
+        replicate_id = int(frozen["replicate_id"])
+        startup_seed = int(frozen["startup_seed"])
+        stratum = str(frozen["stratum"])
+        arm_order = ARMS if pair_index % 2 else tuple(reversed(ARMS))
+        for arm in arm_order:
+            prior = _load(
+                destination / "arms" / TASK_ID / arm / "task_start_prior.json"
+            )
+            card, _ = sample_predictive_state(
+                task_id=TASK_ID, seed=startup_seed, predictive_prior=prior
+            )
+            sampled_state = str(card["factors"][0]["sampled_state"])
+            if sampled_state != expected_by_stratum[stratum][arm]:
+                raise ValueError("sampled state does not match the frozen CRN stratum")
+            order += 1
+            rows.append(
+                {
+                    "order": order,
+                    "pair_id": f"{TASK_ID}|replicate_id={replicate_id}",
+                    "task_id": TASK_ID,
+                    "framework": FRAMEWORK,
+                    "arm": arm,
+                    "replicate_id": replicate_id,
+                    "startup_seed": startup_seed,
+                    "common_random_number": frozen["common_random_number"],
+                    "draw_sha256": frozen["draw_sha256"],
+                    "stratum": stratum,
+                    "stratum_rank": frozen["stratum_rank"],
+                    "natural_stratum_probability": probabilities[stratum],
+                    "pair_estimator_weight": (
+                        probabilities[stratum] / STRATUM_QUOTAS[stratum]
+                    ),
+                    "expected_sampled_state": sampled_state,
+                    "rounds": 1,
+                    "counted": True,
+                    "attempt": 1,
+                }
+            )
+    codex_path = Path(codex).resolve()
+    config_path = EXECUTION_CODEX_HOME / "config.toml"
+    contract: dict[str, Any] = {
+        "contract_version": CONTRACT_VERSION,
+        "protocol_id": PROTOCOL_ID,
+        "status": "frozen_before_agent_calls",
+        "tier": "public_development_second_benchmark_family",
+        "research_question": (
+            "Does a source-derived prior-predictive task-start state improve "
+            "DeepScientist's first open symbolic model on a fresh anonymous shear-flow task?"
+        ),
+        "null_hypothesis": (
+            "The natural-stratum weighted paired Literature-minus-Uniform public "
+            "NMSE improvement is non-positive."
+        ),
+        "alternative_hypothesis": (
+            "The natural-stratum weighted paired Literature-minus-Uniform public "
+            "NMSE improvement is positive."
+        ),
+        "task_id": TASK_ID,
+        "framework": FRAMEWORK,
+        "arms": list(ARMS),
+        "rounds": 1,
+        "pair_count": len(selected),
+        "cell_count": len(rows),
+        "model": MODEL,
+        "reasoning_effort": REASONING_EFFORT,
+        "proposal_space": "open",
+        "candidate_set_used": False,
+        "controller_reranking_used": False,
+        "prior_timing": "task_start_frozen",
+        "online_prior_update": False,
+        "probability_visible_to_agent": False,
+        "sources_downloaded_before_agent_calls": True,
+        "controller_public_validation": "local_owner_public_only",
+        "agent_public_evaluation_budget": 0,
+        "hidden_evaluation_allowed": False,
+        "hidden_metrics_seen": False,
+        "automatic_retry": False,
+        "development_result_not_confirmatory": True,
+        "primary_endpoint": (
+            "natural_stratum_weighted_paired_round_1_literature_minus_uniform_"
+            "system_utility_nmse_improvement"
+        ),
+        "system_utility_definition": (
+            "Uniform final public mean NMSE minus Literature final public mean NMSE; "
+            "positive values favor Literature. Rejected or invalid candidates retain "
+            "the controller-verified starter."
+        ),
+        "secondary_endpoints": [
+            "discordant_stratum_nmse_improvement",
+            "valid_candidate_nmse_improvement",
+            "invalid_or_failed_rate_by_arm",
+            "sampled_state_factor_use_by_arm",
+        ],
+        "estimator": {
+            "formula": "sum_h p(h) * mean_pair_improvement(h)",
+            "pair_improvement": "UNIFORM_PRIOR NMSE minus LITERATURE_PRIOR NMSE",
+            "stratum_probabilities": probabilities,
+            "stratum_quotas": dict(STRATUM_QUOTAS),
+            "formal_significance_claim_allowed": False,
+        },
+        "public_gate": {
+            "weighted_nmse_improvement_strictly_positive": True,
+            "discordant_nmse_improvement_strictly_positive": True,
+            "literature_invalid_or_failed_count_not_higher_than_uniform": True,
+            "all_startup_state_and_public_execution_audits_pass": True,
+        },
+        "crn_selection_rule": (
+            "Scan positive replicate IDs and retain the earliest draws filling "
+            "the predeclared 3 shared-true, 2 literature-only-true, 1 shared-false quotas."
+        ),
+        "maximum_replicate_id_scanned": maximum_scanned,
+        "factor_id": FACTOR_ID,
+        "uniform_probability_true": 0.5,
+        "literature_probability_true": literature_probability,
+        "baseline_public_mean_nmse": float(baseline_metrics["mean_nmse"]),
+        "evaluator_sha256": benchmark_manifest["evaluator_sha256"],
+        "benchmark_manifest_sha256": _sha256(benchmark_root / "build_manifest.json"),
+        "prior_manifest_sha256": _sha256(prior_root / "build_manifest.json"),
+        "codex_binary": str(codex_path),
+        "codex_binary_sha256": _sha256(codex_path),
+        "execution_codex_home": str(EXECUTION_CODEX_HOME.resolve()),
+        "execution_codex_config_sha256": _execution_codex_config_sha256(config_path),
+        "python": str(python.resolve()),
+        "deepscientist_src": str(DEEPSCIENTIST_ROOT.resolve()),
+        "deepscientist_home_template": str(DEEPSCIENTIST_HOME_TEMPLATE.resolve()),
+        "autoresearch_root": str(AUTORESEARCH_ROOT.resolve()),
+        "owner_evaluator_root": str((destination / "owner_eval").resolve()),
+        "runner_script_sha256": _sha256(RUNNER_PATH),
+        "analyzer_script_sha256": _sha256(ANALYZER_PATH),
+        "fixed_prior_agent_round_sha256": _sha256(FIXED_AGENT_PATH),
+        "fixed_prior_campaign_sha256": _sha256(FIXED_CAMPAIGN_PATH),
+        "rows": rows,
+    }
+    atomic_write_json(destination / CONTRACT_NAME, contract)
+    return contract
+
+
+def evaluate_local_public_round(
+    plan: FixedPriorEvaluationPlan, *, owner_root: Path, python: Path
+) -> dict[str, Any]:
+    if plan.phase not in {"smoke", "development"}:
+        raise ValueError("fresh shear-flow evaluation must remain public-only")
+    command = [
+        str(python),
+        str(owner_root / "launcher.py"),
+        "--task-id",
+        plan.task_id,
+        "--phase",
+        "smoke",
+        "--experiment-root",
+        PROTOCOL_ID,
+        "--owner-evaluator-root",
+        str(owner_root),
+        "--workspace",
+        str(plan.workspace),
+        "--output-dir",
+        str(plan.output_directory),
+    ]
+    environment = dict(os.environ)
+    for key in (
+        "DS_JUMP_PASSWORD",
+        "DS_TARGET_PASSWORD",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+    ):
+        environment.pop(key, None)
+    completed = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=plan.timeout_seconds,
+        env=environment,
+    )
+    if completed.returncode != 0:
+        return {
+            "status": "failed",
+            "failure_stage": "local_public_evaluation",
+            "return_code": completed.returncode,
+            "stdout": completed.stdout[-2000:],
+            "stderr": completed.stderr[-2000:],
+        }
+    metrics = _load(plan.output_directory / "metrics.json")
+    metric = metrics.get(plan.metric_key)
+    if (
+        metrics.get("status") != "ok"
+        or metrics.get("evaluator_sha256") != plan.evaluator_sha256
+        or isinstance(metric, bool)
+        or not isinstance(metric, (int, float))
+        or not math.isfinite(float(metric))
+    ):
+        return {
+            "status": "failed",
+            "failure_stage": "local_public_evaluator_integrity",
+            "metrics": metrics,
+        }
+    return {
+        "status": "ok",
+        "evaluation_route": "local_owner_public_only",
+        "task_id": plan.task_id,
+        "split": "public",
+        "phase": "development",
+        "round": plan.round_index,
+        "metrics": metrics,
+        "metric_key": plan.metric_key,
+        "metric_value": metric,
+        "evaluator_sha256": plan.evaluator_sha256,
+        "return_code": completed.returncode,
+        "stdout": completed.stdout[-2000:],
+        "stderr": completed.stderr[-2000:],
+    }
+
+
+def _validate_frozen_execution(root: Path, contract: dict[str, Any]) -> None:
+    if (
+        contract.get("contract_version") != CONTRACT_VERSION
+        or contract.get("status") != "frozen_before_agent_calls"
+        or contract.get("hidden_evaluation_allowed") is not False
+        or contract.get("automatic_retry") is not False
+    ):
+        raise ValueError("fresh shear-flow experiment is not executable")
+    frozen_files = {
+        RUNNER_PATH: contract["runner_script_sha256"],
+        ANALYZER_PATH: contract["analyzer_script_sha256"],
+        FIXED_AGENT_PATH: contract["fixed_prior_agent_round_sha256"],
+        FIXED_CAMPAIGN_PATH: contract["fixed_prior_campaign_sha256"],
+    }
+    for path, expected in frozen_files.items():
+        if _sha256(path) != expected:
+            raise ValueError(f"frozen execution file changed: {path.name}")
+    codex = Path(str(contract["codex_binary"])).resolve()
+    if _sha256(codex) != contract["codex_binary_sha256"]:
+        raise ValueError("local Codex binary changed after freeze")
+    config = Path(str(contract["execution_codex_home"])) / "config.toml"
+    if _execution_codex_config_sha256(config) != contract[
+        "execution_codex_config_sha256"
+    ]:
+        raise ValueError("stable local Codex config changed after freeze")
+    if Path(str(contract["owner_evaluator_root"])).resolve() != (
+        root / "owner_eval"
+    ).resolve():
+        raise ValueError("owner evaluator root changed after freeze")
+
+
+def run_order(*, experiment_root: Path, order: int) -> dict[str, Any]:
+    root = experiment_root.expanduser().resolve()
+    contract = _load(root / CONTRACT_NAME)
+    _validate_frozen_execution(root, contract)
+    rows = contract.get("rows")
+    if not isinstance(rows, list):
+        raise ValueError("frozen experiment rows are missing")
+    selected = next(
+        (row for row in rows if isinstance(row, dict) and row.get("order") == order),
+        None,
+    )
+    if selected is None:
+        raise ValueError(f"unknown fresh shear-flow order: {order}")
+    cell = _cell(selected, contract)
+    resources = FixedPriorCampaignResources(
+        campaign_root=root / "campaigns" / "development",
+        workspace_seed=root / "workspace_seed",
+        arm_bundle=root / "arms" / TASK_ID / cell.arm,
+        codex_binary=Path(str(contract["codex_binary"])),
+        execution_codex_home=Path(str(contract["execution_codex_home"])),
+        python=Path(str(contract["python"])),
+        deepscientist_src=Path(str(contract["deepscientist_src"])),
+        deepscientist_home_root=Path(r"D:\.egabds\shear-flow-fresh"),
+        deepscientist_home_template=Path(str(contract["deepscientist_home_template"])),
+        autoresearch_root=Path(str(contract["autoresearch_root"])),
+        remote_experiment_root=PROTOCOL_ID,
+        remote_job_namespace=root.name,
+        agent_timeout_seconds=900,
+        remote_timeout_seconds=180,
+        controller_public_validation=True,
+        agent_public_evaluation_budget=0,
+    )
+    owner_root = Path(str(contract["owner_evaluator_root"]))
+    controller_python = Path(sys.executable).resolve()
+
+    def evaluate(plan: FixedPriorEvaluationPlan) -> dict[str, Any]:
+        return evaluate_local_public_round(
+            plan, owner_root=owner_root, python=controller_python
+        )
+
+    def agent(job: Any) -> dict[str, Any]:
+        call_index = 0
+
+        def validate(
+            command: list[str],
+            *,
+            cwd: Path,
+            env: dict[str, str],
+            timeout: int,
+            stage: str,
+        ) -> StageInvocationResult:
+            nonlocal call_index
+            del command, env
+            if stage != "public-validation":
+                raise ValueError("local controller accepts only public validation")
+            call_index += 1
+            output = (
+                root
+                / "controller_public_validation"
+                / hashlib.sha256(cell.cell_id.encode("utf-8")).hexdigest()[:16]
+                / f"call_{call_index:02d}"
+            )
+            report = evaluate_local_public_round(
+                FixedPriorEvaluationPlan(
+                    task_id=cell.task_id,
+                    cell_id=cell.cell_id,
+                    phase="development",
+                    round_index=1,
+                    workspace=cwd,
+                    output_directory=output,
+                    allowed_edit_surface=cell.allowed_edit_surface,
+                    metric_key=cell.metric_key,
+                    evaluator_sha256=cell.evaluator_sha256,
+                    remote_experiment_root=PROTOCOL_ID,
+                    timeout_seconds=min(timeout, resources.remote_timeout_seconds),
+                ),
+                owner_root=owner_root,
+                python=controller_python,
+            )
+            if report.get("status") != "ok":
+                return StageInvocationResult(
+                    1,
+                    "",
+                    json.dumps(report, ensure_ascii=True, sort_keys=True),
+                    False,
+                )
+            return StageInvocationResult(
+                0,
+                json.dumps(report["metrics"], ensure_ascii=True, sort_keys=True),
+                "",
+                False,
+            )
+
+        return run_fixed_prior_agent_round(job, validate=validate)
+
+    report = run_fixed_cell(
+        cell,
+        resources,
+        agent=agent,
+        evaluate=evaluate,
+        max_new_rounds=1,
+    )
+    ledger = {
+        "contract_version": "egab.shear_flow_fresh_state_run_order.v1",
+        "order": order,
+        "pair_id": selected["pair_id"],
+        "arm": selected["arm"],
+        "status": report,
+    }
+    atomic_write_json(root / f"RUN_ORDER_{order:02d}.json", ledger)
+    return report
+
+
+def run_all(*, experiment_root: Path, maximum_workers: int = 2) -> dict[str, Any]:
+    root = experiment_root.expanduser().resolve()
+    contract = _load(root / CONTRACT_NAME)
+    _validate_frozen_execution(root, contract)
+    if maximum_workers not in {1, 2}:
+        raise ValueError("maximum_workers must be 1 or 2")
+    orders = [int(row["order"]) for row in contract["rows"]]
+    reports: dict[int, dict[str, Any]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=maximum_workers) as executor:
+        future_by_order = {
+            executor.submit(run_order, experiment_root=root, order=order): order
+            for order in orders
+        }
+        for future in concurrent.futures.as_completed(future_by_order):
+            order = future_by_order[future]
+            try:
+                reports[order] = future.result()
+            except Exception as exc:
+                reports[order] = {
+                    "status": "dispatcher_failed",
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+    summary = {
+        "contract_version": "egab.shear_flow_fresh_state_dispatch.v1",
+        "status": (
+            "terminal"
+            if all(
+                report.get("status") in {"complete", "failed"}
+                for report in reports.values()
+            )
+            else "dispatcher_failed"
+        ),
+        "maximum_workers": maximum_workers,
+        "automatic_retry": False,
+        "orders": [
+            {"order": order, "status": reports[order].get("status")}
+            for order in sorted(reports)
+        ],
+    }
+    atomic_write_json(root / "DISPATCH_SUMMARY.json", summary)
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    prepare_parser = commands.add_parser("prepare")
+    prepare_parser.add_argument("--benchmark", required=True, type=Path)
+    prepare_parser.add_argument("--state-prior", required=True, type=Path)
+    prepare_parser.add_argument("--output", required=True, type=Path)
+    run_parser = commands.add_parser("run")
+    run_parser.add_argument("--experiment-root", required=True, type=Path)
+    run_parser.add_argument("--order", required=True, type=int)
+    all_parser = commands.add_parser("run-all")
+    all_parser.add_argument("--experiment-root", required=True, type=Path)
+    all_parser.add_argument("--maximum-workers", type=int, default=2)
+    args = parser.parse_args(argv)
+    if args.command == "prepare":
+        report = prepare(
+            benchmark=args.benchmark,
+            state_prior=args.state_prior,
+            output=args.output,
+        )
+    elif args.command == "run":
+        report = run_order(experiment_root=args.experiment_root, order=args.order)
+    else:
+        report = run_all(
+            experiment_root=args.experiment_root,
+            maximum_workers=args.maximum_workers,
+        )
+    print(json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True))
+    if args.command == "prepare":
+        return 0
+    return 0 if report.get("status") in {"complete", "failed", "terminal"} else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

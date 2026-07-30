@@ -229,3 +229,22 @@ def test_builder_supports_a_biochemical_respiration_task(tmp_path: Path) -> None
     )
     assert "biochemical" in program.lower()
     assert "strogatz" not in program.lower()
+    prior_contract = json.loads(
+        (tmp_path / "task" / "prior_task_contract.json").read_text(encoding="utf-8")
+    )
+    assert "shared nonlinear flux" not in prior_contract["known_baseline"]
+
+
+def test_builder_does_not_disclose_shear_flow_response_shape(tmp_path: Path) -> None:
+    source = tmp_path / "pmlb"
+    _write_source_pair(source, "strogatz_shearflow")
+
+    build_task(source, tmp_path / "task", "shear_flow")
+
+    prior_contract = json.loads(
+        (tmp_path / "task" / "prior_task_contract.json").read_text(encoding="utf-8")
+    )
+    baseline = prior_contract["known_baseline"].lower()
+    assert "bounded" not in baseline
+    assert "non-monotone" not in baseline
+    assert "period" not in baseline

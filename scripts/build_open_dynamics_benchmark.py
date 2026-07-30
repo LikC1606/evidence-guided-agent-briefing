@@ -19,27 +19,27 @@ TASKS = {
     "ecological_interaction": {
         "source_stem": "strogatz_predprey",
         "description": "two interacting populations with density-dependent rates",
-        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE about 0.89; per-capita rate patterns remain visibly nonlinear at larger state values.",
+        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE about 0.89.",
     },
     "self_excited_oscillator": {
         "source_stem": "strogatz_vdp",
         "description": "a two-state self-excited nonlinear oscillator",
-        "public_diagnostic": "The generic quadratic baseline solves one public rate equation but leaves strong odd-symmetric residual curvature in the other.",
+        "public_diagnostic": "The generic quadratic baseline solves one public rate equation but not the other.",
     },
     "shear_flow": {
         "source_stem": "strogatz_shearflow",
         "description": "a reduced two-state nonlinear shear-flow system",
-        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE above 300; both rates show bounded, non-monotone response over the observed states.",
+        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE above 300.",
     },
     "glider_dynamics": {
         "source_stem": "strogatz_glider",
         "description": "a two-state glider with speed and orientation dynamics",
-        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE about 0.92 and leaves orientation-dependent residual structure.",
+        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE about 0.92.",
     },
     "bacterial_respiration": {
         "source_stem": "strogatz_bacres",
         "description": "a two-state biochemical respiration process",
-        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE below 0.001 for one rate but the two public rates exhibit a shared nonlinear flux and uncertain outer-state extrapolation.",
+        "public_diagnostic": "The generic quadratic baseline has public validation mean NMSE below 0.001 for one rate.",
     },
 }
 

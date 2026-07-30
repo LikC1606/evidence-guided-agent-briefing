@@ -67,6 +67,9 @@ ALLOWED_DEFENSIVE_SECRET_REFERENCES = {
     "scripts/run_shear_flow_fresh_state_deepscientist.py": {
         '"OPENAI_API_KEY",',
     },
+    "scripts/run_uci_physics_native_headroom.py": {
+        '"OPENAI_API_KEY",',
+    },
     "scripts/run_ucr_predictive_v15_hidden.py": {
         '"OPENAI_API_KEY",',
     },

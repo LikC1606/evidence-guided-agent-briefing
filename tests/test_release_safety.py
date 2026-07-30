@@ -78,6 +78,7 @@ def test_release_safety_allows_only_exact_owner_defensive_references() -> None:
         "scripts/run_glider_dynamics_fresh_state_deepscientist.py",
         "scripts/run_pmlb_gametes_fresh_state_deepscientist.py",
         "scripts/run_shear_flow_fresh_state_deepscientist.py",
+        "scripts/run_uci_physics_native_headroom.py",
     )
     assert all(
         is_allowed_defensive_secret_reference(path, '        "OPENAI_API_KEY",')

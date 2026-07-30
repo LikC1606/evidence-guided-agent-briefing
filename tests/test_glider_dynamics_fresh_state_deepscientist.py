@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
 
+import scripts.analyze_glider_dynamics_fresh_state_deepscientist as analyzer
 from scripts.analyze_glider_dynamics_fresh_state_deepscientist import (
     _gate,
     weighted_effect,
@@ -142,6 +145,70 @@ def test_public_adapter_uses_workspace_validation_not_hidden_owner_eval(
     assert report["split"] == "public"
     assert report["evaluator_sha256"] == public_hash
     assert (output / "metrics.json").is_file()
+
+
+def test_public_adapter_mounts_controller_labels_only_during_validation(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "pmlb"
+    _write_source_pair(source)
+    benchmark = tmp_path / "benchmark"
+    manifest = build_task(source, benchmark, TASK_ID)
+    workspace = benchmark / "workspace_seed"
+    labels = tmp_path / "controller_private" / "validation_labels.csv"
+    labels.parent.mkdir()
+    agent_labels = workspace / "public" / "validation_labels.csv"
+    shutil.copy2(agent_labels, labels)
+    agent_labels.unlink()
+
+    report = evaluate_local_public_round(
+        FixedPriorEvaluationPlan(
+            task_id=TASK_ID,
+            cell_id="isolated-label-test",
+            phase="development",
+            round_index=1,
+            workspace=workspace,
+            output_directory=tmp_path / "controller_public_isolated",
+            allowed_edit_surface=("method.py",),
+            metric_key="mean_nmse",
+            evaluator_sha256=manifest["public_evaluator_sha256"],
+            remote_experiment_root="unused",
+            timeout_seconds=30,
+        ),
+        python=Path(sys.executable),
+        validation_labels=labels,
+    )
+
+    assert report["status"] == "ok"
+    assert agent_labels.exists() is False
+
+
+def test_trace_audit_uses_original_prior_and_conditioned_packet(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    prior = {"contract_version": "predictive-prior"}
+    packet = {"contract_version": "conditioned-packet"}
+    calls: list[dict[str, Any]] = []
+
+    monkeypatch.setattr(analyzer, "validate_scientific_hypothesis", lambda *a, **k: [])
+
+    def fake_validate(*args: object, **kwargs: Any) -> list[str]:
+        calls.append(kwargs)
+        return []
+
+    monkeypatch.setattr(analyzer, "validate_evidence_use_trace", fake_validate)
+
+    errors = analyzer._trace_audit(
+        hypothesis={"hypothesis_id": "h1"},
+        trace={"trace_id": "t1"},
+        predictive_prior=prior,
+        conditioned_packet=packet,
+        arm="LITERATURE_PRIOR",
+    )
+
+    assert errors == []
+    assert calls[0]["latent_prior"] is prior
+    assert calls[0]["retrieval_results"] is packet
 
 
 def test_erratum_accepts_only_the_known_trace_validator_mismatch() -> None:

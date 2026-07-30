@@ -116,13 +116,25 @@ def _gate(
 
 def _startup_audit(
     *, root: Path, cell_root: Path, row: dict[str, Any]
-) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, list[str]]:
+) -> tuple[
+    dict[str, Any] | None,
+    dict[str, Any] | None,
+    dict[str, Any] | None,
+    str | None,
+    list[str],
+]:
     errors: list[str] = []
     private = cell_root / "controller_private"
     card_path = private / "predictive_state_card.json"
     audit_path = private / "startup_predictive_state_audit.json"
     if not card_path.is_file() or not audit_path.is_file():
-        return None, None, None, ["controller-private startup artifacts are missing"]
+        return (
+            None,
+            None,
+            None,
+            None,
+            ["controller-private startup artifacts are missing"],
+        )
     card = _load(card_path)
     audit = _load(audit_path)
     errors.extend(validate_predictive_state_card(card))
@@ -141,10 +153,39 @@ def _startup_audit(
     ):
         errors.append("startup common random number mismatch")
     arm = str(row["arm"])
+    prior = _load(root / "arms" / TASK_ID / arm / "task_start_prior.json")
     packet = _load(root / "arms" / TASK_ID / arm / "evidence_packet.json")
     conditioned = _condition_evidence_packet(packet, card)
     expected_hash = hashlib.sha256(canonical_json_bytes(conditioned)).hexdigest()
-    return card, conditioned, expected_hash, errors
+    return card, prior, conditioned, expected_hash, errors
+
+
+def _trace_audit(
+    *,
+    hypothesis: dict[str, Any],
+    trace: dict[str, Any],
+    predictive_prior: dict[str, Any],
+    conditioned_packet: dict[str, Any],
+    arm: str,
+) -> list[str]:
+    errors = validate_scientific_hypothesis(
+        hypothesis,
+        task_id=TASK_ID,
+        round_index=1,
+        allowed_edit_surface=["method.py"],
+    )
+    errors.extend(
+        validate_evidence_use_trace(
+            trace,
+            hypothesis=hypothesis,
+            latent_prior=predictive_prior,
+            retrieval_results=conditioned_packet,
+            task_id=TASK_ID,
+            round_index=1,
+            arm=arm,
+        )
+    )
+    return errors
 
 
 def analyze(*, experiment_root: Path) -> dict[str, Any]:
@@ -182,7 +223,7 @@ def analyze(*, experiment_root: Path) -> dict[str, Any]:
             or status.get("automatic_retry") is not False
         ):
             raise ValueError(f"cell is not a counted terminal attempt: {row['order']}")
-        card, packet, expected_packet_hash, startup_errors = _startup_audit(
+        card, prior, packet, expected_packet_hash, startup_errors = _startup_audit(
             root=root, cell_root=cell_root, row=row
         )
         trace: dict[str, Any] | None = None
@@ -252,24 +293,15 @@ def analyze(*, experiment_root: Path) -> dict[str, Any]:
             trace is not None
             and hypothesis is not None
             and card is not None
+            and prior is not None
             and packet is not None
         ):
             trace_errors.extend(
-                validate_scientific_hypothesis(
-                    hypothesis,
-                    task_id=TASK_ID,
-                    round_index=1,
-                    allowed_edit_surface=["method.py"],
-                )
-            )
-            trace_errors.extend(
-                validate_evidence_use_trace(
-                    trace,
+                _trace_audit(
                     hypothesis=hypothesis,
-                    latent_prior=card,
-                    retrieval_results=packet,
-                    task_id=TASK_ID,
-                    round_index=1,
+                    trace=trace,
+                    predictive_prior=prior,
+                    conditioned_packet=packet,
                     arm=str(row["arm"]),
                 )
             )

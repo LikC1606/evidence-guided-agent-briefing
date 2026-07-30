@@ -59,6 +59,9 @@ DEEPSCIENTIST_ROOT = Path(r"D:\My work\DeepScientist-current")
 DEEPSCIENTIST_HOME_TEMPLATE = Path(r"D:\My work\ds_local_codex_home")
 EXECUTION_CODEX_HOME = Path(r"D:\My work\ds_runtime_codex_home_v14_fallback")
 AUTORESEARCH_ROOT = Path(r"D:\My work\external_benchmarks\autoresearch")
+CONTROLLER_LABELS_RELATIVE = Path(
+    "controller_private_public_evaluator/public/validation_labels.csv"
+)
 RUNNER_PATH = Path(__file__)
 ANALYZER_PATH = Path(__file__).with_name(
     "analyze_glider_dynamics_fresh_state_autoresearch_replication.py"
@@ -86,7 +89,9 @@ def _tree_sha256(root: Path) -> dict[str, str]:
     }
 
 
-def _public_evaluator_sha256(root: Path) -> str:
+def _public_evaluator_sha256(
+    root: Path, *, validation_labels: Path | None = None
+) -> str:
     digest = hashlib.sha256()
     for name in (
         "validate_public.py",
@@ -96,7 +101,12 @@ def _public_evaluator_sha256(root: Path) -> str:
     ):
         digest.update(name.encode("utf-8"))
         digest.update(b"\0")
-        digest.update((root / name).read_bytes())
+        source = (
+            validation_labels
+            if name == "public/validation_labels.csv" and validation_labels is not None
+            else root / name
+        )
+        digest.update(source.read_bytes())
         digest.update(b"\0")
     return digest.hexdigest()
 
@@ -250,6 +260,11 @@ def prepare(
             raise FileNotFoundError(path)
 
     shutil.copytree(benchmark_root / "workspace_seed", destination / "workspace_seed")
+    controller_labels = destination / CONTROLLER_LABELS_RELATIVE
+    controller_labels.parent.mkdir(parents=True)
+    agent_labels = destination / "workspace_seed" / "public" / "validation_labels.csv"
+    shutil.copy2(agent_labels, controller_labels)
+    agent_labels.unlink()
     for arm in ARMS:
         shutil.copytree(prior_root / "arms" / arm, destination / "arms" / TASK_ID / arm)
     provenance = destination / "provenance"
@@ -351,6 +366,8 @@ def prepare(
         "agent_public_evaluation_budget": 0,
         "hidden_evaluation_allowed": False,
         "hidden_metrics_seen": False,
+        "agent_workspace_validation_labels_present": False,
+        "controller_validation_labels_sha256": _sha256(controller_labels),
         "automatic_retry": False,
         "development_result_not_confirmatory": True,
         "independent_cross_framework_public_replication": True,
@@ -430,11 +447,19 @@ def prepare(
 
 
 def evaluate_local_public_round(
-    plan: FixedPriorEvaluationPlan, *, python: Path
+    plan: FixedPriorEvaluationPlan,
+    *,
+    python: Path,
+    validation_labels: Path | None = None,
 ) -> dict[str, Any]:
     if plan.phase not in {"smoke", "development"}:
         raise ValueError("fresh glider evaluation must remain public-only")
-    if _public_evaluator_sha256(plan.workspace) != plan.evaluator_sha256:
+    if (
+        _public_evaluator_sha256(
+            plan.workspace, validation_labels=validation_labels
+        )
+        != plan.evaluator_sha256
+    ):
         return {
             "status": "failed",
             "failure_stage": "local_public_evaluator_integrity",
@@ -450,15 +475,24 @@ def evaluate_local_public_round(
         "ANTHROPIC_API_KEY",
     ):
         environment.pop(key, None)
-    completed = subprocess.run(
-        command,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=plan.timeout_seconds,
-        env=environment,
-        cwd=plan.workspace,
-    )
+    mounted_labels = plan.workspace / "public" / "validation_labels.csv"
+    if validation_labels is not None:
+        if mounted_labels.exists():
+            raise ValueError("agent workspace unexpectedly contains validation labels")
+        shutil.copy2(validation_labels, mounted_labels)
+    try:
+        completed = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=plan.timeout_seconds,
+            env=environment,
+            cwd=plan.workspace,
+        )
+    finally:
+        if validation_labels is not None:
+            mounted_labels.unlink(missing_ok=True)
     if completed.returncode != 0:
         return {
             "status": "failed",
@@ -502,7 +536,9 @@ def evaluate_local_public_round(
         "metrics": metrics,
         "metric_key": plan.metric_key,
         "metric_value": metric,
-        "evaluator_sha256": _public_evaluator_sha256(plan.workspace),
+        "evaluator_sha256": _public_evaluator_sha256(
+            plan.workspace, validation_labels=validation_labels
+        ),
         "return_code": completed.returncode,
         "stdout": completed.stdout[-2000:],
         "stderr": completed.stderr[-2000:],
@@ -539,6 +575,14 @@ def _validate_frozen_execution(root: Path, contract: dict[str, Any]) -> None:
         path = root / "provenance" / name
         if not path.is_file() or _sha256(path) != expected:
             raise ValueError(f"frozen replication provenance changed: {name}")
+    controller_labels = root / CONTROLLER_LABELS_RELATIVE
+    if (
+        not controller_labels.is_file()
+        or _sha256(controller_labels)
+        != contract["controller_validation_labels_sha256"]
+        or (root / "workspace_seed" / "public" / "validation_labels.csv").exists()
+    ):
+        raise ValueError("controller-private public labels are not isolated")
     if _tree_sha256(root / "workspace_seed") != contract["workspace_seed_sha256"]:
         raise ValueError("frozen replication workspace changed")
     for arm in ARMS:
@@ -583,9 +627,14 @@ def run_order(*, experiment_root: Path, order: int) -> dict[str, Any]:
         agent_public_evaluation_budget=0,
     )
     controller_python = Path(sys.executable).resolve()
+    controller_labels = root / CONTROLLER_LABELS_RELATIVE
 
     def evaluate(plan: FixedPriorEvaluationPlan) -> dict[str, Any]:
-        return evaluate_local_public_round(plan, python=controller_python)
+        return evaluate_local_public_round(
+            plan,
+            python=controller_python,
+            validation_labels=controller_labels,
+        )
 
     def agent(job: Any) -> dict[str, Any]:
         call_index = 0
@@ -624,6 +673,7 @@ def run_order(*, experiment_root: Path, order: int) -> dict[str, Any]:
                     timeout_seconds=min(timeout, resources.remote_timeout_seconds),
                 ),
                 python=controller_python,
+                validation_labels=controller_labels,
             )
             if report.get("status") != "ok":
                 return StageInvocationResult(

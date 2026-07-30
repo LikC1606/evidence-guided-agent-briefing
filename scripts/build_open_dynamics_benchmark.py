@@ -418,6 +418,7 @@ def build_task(source_root: Path, output_root: Path, task_id: str) -> dict[str, 
         "primary_metric": "mean_nmse",
         "metric_key": "mean_nmse",
         "metric_direction": "decrease",
+        "round_budget": 1,
         "allowed_edit_surface": ["method.py"],
         "public_validation_entrypoint": "validate_public.py",
         "agent_context_files": [

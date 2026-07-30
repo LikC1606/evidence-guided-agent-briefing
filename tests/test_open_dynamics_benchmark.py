@@ -90,6 +90,7 @@ def test_builder_hides_source_identity_and_produces_runnable_baseline(tmp_path: 
     )
     assert validate_task_contract(prior_contract) == []
     assert task_contract["metric_key"] == "mean_nmse"
+    assert task_contract["round_budget"] == 1
     assert task_contract["public_validation_entrypoint"] == "validate_public.py"
     assert task_contract["agent_context_files"] == [
         "public/train.csv",

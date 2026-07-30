@@ -73,6 +73,10 @@ ALLOWED_DEFENSIVE_SECRET_REFERENCES = {
     "scripts/run_ucr_predictive_v15_main_campaign.py": {
         '"OPENAI_API_KEY",',
     },
+    "scripts/uci_physics_owner_launcher.py": {
+        '"auth.json",',
+        '"OPENAI_API_KEY",',
+    },
     "scripts/uci_har_owner_launcher.py": {
         '"auth.json",',
         '"OPENAI_API_KEY",',

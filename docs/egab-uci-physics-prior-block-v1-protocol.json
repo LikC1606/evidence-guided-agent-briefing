@@ -1,0 +1,65 @@
+{
+  "contract_version": "egab.uci_physics_prior_block_protocol.v1",
+  "status": "frozen_before_agent_or_treatment_calls",
+  "frozen_on": "2026-07-30",
+  "task_ids": [
+    "uci-yacht-hydrodynamics-v1",
+    "uci-concrete-strength-v1",
+    "uci-energy-efficiency-v1"
+  ],
+  "selection": {
+    "complete_fixed_set": true,
+    "replacement_allowed": false,
+    "minimum_admitted_tasks": 2
+  },
+  "metric": {
+    "key": "nrmse",
+    "direction": "decrease",
+    "normalizer": "training_target_population_standard_deviation"
+  },
+  "headroom": {
+    "arm": "NATIVE",
+    "framework": "autoresearch",
+    "rounds": 1,
+    "minimum_public_improvement": 0.03,
+    "minimum_screen_improvement": 0.03,
+    "screen_saturation_threshold": 0.1,
+    "reject_without_agent_when_starter_is_saturated": true,
+    "automatic_retry": false,
+    "prior_mounted": false
+  },
+  "frozen_build": {
+    "root": "D:/My work/egab_runs/uci_physics_prior_block_v1_20260730",
+    "block_manifest_sha256": "1e4566db47b076c1df7695b7153a5031e6d191d3a3f216bf3e75a29b5143c7dd",
+    "starter_screen_nrmse": {
+      "uci-yacht-hydrodynamics-v1": 0.056738409281879815,
+      "uci-concrete-strength-v1": 0.2881464425473442,
+      "uci-energy-efficiency-v1": 0.22283295968954026
+    },
+    "deterministic_rejections": [
+      "uci-yacht-hydrodynamics-v1"
+    ]
+  },
+  "treatment_constraints": {
+    "primary_arms": [
+      "UNIFORM_PRIOR",
+      "LITERATURE_PRIOR"
+    ],
+    "proposal_space": "open_python_regressor",
+    "prior_timing": "task_start_round_1_only",
+    "candidate_set_fixed": false,
+    "reranking": false,
+    "utility_bridge": false,
+    "online_prior_update": false
+  },
+  "hidden_policy": {
+    "metrics_computed_before_public_gate": false,
+    "model_calls_during_hidden_evaluation": 0,
+    "selective_rerun": false
+  },
+  "outcomes_seen": {
+    "target_agent_calls": false,
+    "treatment": false,
+    "confirmatory_hidden": false
+  }
+}

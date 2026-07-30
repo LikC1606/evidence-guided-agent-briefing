@@ -83,6 +83,13 @@ def test_release_safety_allows_only_exact_owner_defensive_references() -> None:
         is_allowed_defensive_secret_reference(path, '        "OPENAI_API_KEY",')
         for path in evaluator_scrubbers
     )
+    uci_physics_owner = "scripts/uci_physics_owner_launcher.py"
+    assert is_allowed_defensive_secret_reference(
+        uci_physics_owner, '        "OPENAI_API_KEY",'
+    )
+    assert is_allowed_defensive_secret_reference(
+        uci_physics_owner, '    "auth.json",'
+    )
     assert not is_allowed_defensive_secret_reference(
         owner, 'token_path = "/private/auth.json"'
     )

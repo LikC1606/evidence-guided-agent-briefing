@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import math
+import shlex
 import shutil
 import statistics
 import sys
@@ -21,6 +22,8 @@ from scripts.hyperspectral_spatial_contract import (
     LITERATURE_PROBABILITY_TRUE,
     predictive_stratum,
 )
+from scripts import run_fixed_prior_campaign as fixed_campaign
+from scripts import task_prior_remote_controller as remote_controller
 from scripts.run_fixed_prior_campaign import (
     FixedPriorCampaignResources,
     FixedPriorCell,
@@ -32,9 +35,11 @@ from scripts.task_prior_contracts import atomic_write_json
 
 
 TASK_ID = "anon-hyperspectral-scene-b-v1"
-PROTOCOL_ID = "egab-hyperspectral-salinas-multiround-bridge-v1"
+PROTOCOL_ID = "egab-hyperspectral-salinas-multiround-bridge-v2"
+SUPERSEDED_PROTOCOL_ID = "egab-hyperspectral-salinas-multiround-bridge-v1"
 PROTOCOL_NAME = "MULTIROUND_BRIDGE_PROTOCOL.json"
 BUILD_NAME = "MULTIROUND_BRIDGE_BUILD.json"
+PREFLIGHT_NAME = "REMOTE_ENVIRONMENT_PREFLIGHT.json"
 ARMS = ("NATIVE", "UNIFORM_PRIOR", "LITERATURE_PRIOR")
 FRAMEWORKS = ("deepscientist", "autoresearch")
 ROUNDS = 2
@@ -64,7 +69,10 @@ def _tree_sha256(root: Path) -> dict[str, str]:
 
 
 def select_fresh_discordant_replicates(
-    *, framework: str, public_contract: dict[str, Any]
+    *,
+    framework: str,
+    public_contract: dict[str, Any],
+    additional_used: tuple[int, ...] = (),
 ) -> list[dict[str, Any]]:
     if framework not in FRAMEWORKS:
         raise ValueError(f"unsupported framework: {framework}")
@@ -75,6 +83,7 @@ def select_fresh_discordant_replicates(
     }
     if len(used) != 6:
         raise ValueError(f"expected six frozen Salinas public pairs: {framework}")
+    used.update(int(value) for value in additional_used)
     selected = []
     for replicate_id in range(1, 10_001):
         if replicate_id in used:
@@ -144,6 +153,7 @@ def prepare(
     prior_root: Path,
     deepscientist_public_root: Path,
     autoresearch_public_root: Path,
+    superseded_root: Path,
     output_root: Path,
 ) -> dict[str, Any]:
     benchmark = benchmark_root.expanduser().resolve()
@@ -174,9 +184,37 @@ def prepare(
         framework: _validate_public_source(public_roots[framework], framework)
         for framework in FRAMEWORKS
     }
+    superseded = superseded_root.expanduser().resolve()
+    superseded_protocol = _load(superseded / PROTOCOL_NAME)
+    superseded_build = _load(superseded / BUILD_NAME)
+    superseded_ledger = _load(superseded / "DEEPSCIENTIST_RUN_LEDGER.json")
+    if (
+        superseded_protocol.get("protocol_id") != SUPERSEDED_PROTOCOL_ID
+        or superseded_build.get("status") != "ready"
+        or superseded_ledger.get("status") != "failed"
+        or (superseded / "DEEPSCIENTIST_PUBLIC_ANALYSIS.json").exists()
+        or (superseded / "AUTORESEARCH_RUN_LEDGER.json").exists()
+    ):
+        raise ValueError("invalid superseded Salinas multi-round block")
+    excluded = {
+        framework: tuple(
+            sorted(
+                {
+                    int(row["replicate_id"])
+                    for row in superseded_protocol.get("rows", [])
+                    if row.get("framework") == framework
+                }
+            )
+        )
+        for framework in FRAMEWORKS
+    }
+    if any(len(values) != REPLICATES for values in excluded.values()):
+        raise ValueError("superseded replicate set is incomplete")
     selected = {
         framework: select_fresh_discordant_replicates(
-            framework=framework, public_contract=public_contracts[framework]
+            framework=framework,
+            public_contract=public_contracts[framework],
+            additional_used=excluded[framework],
         )
         for framework in FRAMEWORKS
     }
@@ -232,9 +270,9 @@ def prepare(
                 order += 1
 
     protocol = {
-        "contract_version": "egab.hyperspectral_salinas_multiround_bridge.v1",
+        "contract_version": "egab.hyperspectral_salinas_multiround_bridge.v2",
         "protocol_id": PROTOCOL_ID,
-        "status": "frozen_before_deepscientist_execution",
+        "status": "frozen_before_remote_environment_preflight",
         "research_question": (
             "On a previously positive task, does a frozen literature-derived "
             "startup state improve two-round public search trajectories over "
@@ -271,6 +309,7 @@ def prepare(
         "proposal_space": "open",
         "automatic_retry": False,
         "hidden_evaluation_allowed": False,
+        "remote_python_user_site_allowed": False,
         "deepscientist_continuation_gate": {
             "all_six_cells_complete_and_valid": True,
             "mean_literature_minus_uniform_auc_strictly_positive": True,
@@ -285,9 +324,21 @@ def prepare(
         },
         "fresh_discordant_selection_rule": (
             "For each framework, exclude the six prior public Salinas replicate IDs, "
+            "exclude every replicate frozen in the failed v1 infrastructure block, "
             "then scan positive IDs and freeze the first two whose private common "
-            "draw is in [0.5, 5/7). Selection uses no new task outcome."
+            "draw is in [0.5, 5/7). Selection uses no v2 task outcome."
         ),
+        "supersedes": {
+            "root": str(superseded),
+            "protocol_id": SUPERSEDED_PROTOCOL_ID,
+            "reason": "shared_user_site_numpy_was_transiently_incomplete",
+            "protocol_sha256": _sha256(superseded / PROTOCOL_NAME),
+            "build_sha256": _sha256(superseded / BUILD_NAME),
+            "failed_ledger_sha256": _sha256(
+                superseded / "DEEPSCIENTIST_RUN_LEDGER.json"
+            ),
+            "excluded_replicates": excluded,
+        },
         "rows": rows,
         "source_paths": {
             "benchmark_root": str(benchmark),
@@ -295,6 +346,8 @@ def prepare(
         },
         "source_hashes": {
             "bridge_script": _sha256(Path(__file__)),
+            "fixed_prior_campaign": _sha256(Path(fixed_campaign.__file__)),
+            "remote_controller": _sha256(Path(remote_controller.__file__)),
             "benchmark_manifest": _sha256(benchmark / "build_manifest.json"),
             "prior_manifest": _sha256(prior / "build_manifest.json"),
             "source_workspace": _tree_sha256(benchmark / "agent_seed"),
@@ -312,8 +365,8 @@ def prepare(
     }
     atomic_write_json(destination / PROTOCOL_NAME, protocol)
     build = {
-        "contract_version": "egab.hyperspectral_salinas_multiround_build.v1",
-        "status": "ready",
+        "contract_version": "egab.hyperspectral_salinas_multiround_build.v2",
+        "status": "awaiting_remote_environment_preflight",
         "protocol_sha256": _sha256(destination / PROTOCOL_NAME),
         "workspace_sha256": _tree_sha256(workspace),
         "selected_replicates": selected,
@@ -321,6 +374,173 @@ def prepare(
     }
     atomic_write_json(destination / BUILD_NAME, build)
     return build
+
+
+def _verify_frozen_package(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    protocol = _load(root / PROTOCOL_NAME)
+    build = _load(root / BUILD_NAME)
+    if build.get("protocol_sha256") != _sha256(root / PROTOCOL_NAME):
+        raise ValueError("multi-round protocol changed after freeze")
+    expected_code = {
+        "bridge_script": Path(__file__),
+        "fixed_prior_campaign": Path(fixed_campaign.__file__),
+        "remote_controller": Path(remote_controller.__file__),
+    }
+    for key, path in expected_code.items():
+        if protocol["source_hashes"].get(key) != _sha256(path):
+            raise ValueError(f"multi-round code changed after freeze: {key}")
+    if protocol["source_hashes"].get("frozen_workspace") != _tree_sha256(
+        root / "workspace_seed"
+    ):
+        raise ValueError("multi-round workspace changed after freeze")
+    prior_root = Path(protocol["source_paths"]["prior_root"])
+    for arm in ARMS:
+        if protocol["source_hashes"]["arms"].get(arm) != _tree_sha256(
+            prior_root / "arms" / arm
+        ):
+            raise ValueError(f"multi-round arm changed after freeze: {arm}")
+    return protocol, build
+
+
+def preflight(root: Path) -> dict[str, Any]:
+    experiment = root.expanduser().resolve()
+    protocol, build = _verify_frozen_package(experiment)
+    output_path = experiment / PREFLIGHT_NAME
+    if output_path.exists():
+        raise FileExistsError(output_path)
+    if build.get("status") != "awaiting_remote_environment_preflight":
+        raise ValueError("unexpected multi-round build state")
+    runtime = protocol["runtime"]["deepscientist"]
+    remote_root = str(runtime["remote_experiment_root"]).rstrip("/")
+    snapshot = f"{remote_root}/snapshots/{TASK_ID}"
+    owner = f"{snapshot}/owner_eval"
+    workspace = f"{snapshot}/agent_seed"
+    dependency_code = (
+        "import json,numpy,pandas,sklearn;"
+        "print(json.dumps({'numpy_version':numpy.__version__,"
+        "'numpy_path':numpy.__file__,'pandas_version':pandas.__version__,"
+        "'sklearn_version':sklearn.__version__},sort_keys=True))"
+    )
+    dependency_command = (
+        "cd /tmp && PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 python3 -c "
+        + shlex.quote(dependency_code)
+    )
+    attempts = []
+    jump, target = remote_controller._connect(30)
+    try:
+        dependency_probe = remote_controller._run(
+            target, dependency_command, timeout=30
+        )
+        dependency_identity = (
+            json.loads(dependency_probe["stdout"])
+            if dependency_probe.get("return_code") == 0
+            else None
+        )
+        for index in (1, 2):
+            remote_output = (
+                f"{remote_root}/preflight/{PROTOCOL_ID}/round-{index:03d}"
+            )
+            arguments = [
+                "python3",
+                f"{owner}/launcher.py",
+                "--task-id",
+                TASK_ID,
+                "--phase",
+                "smoke",
+                "--experiment-root",
+                remote_root,
+                "--owner-evaluator-root",
+                owner,
+                "--workspace",
+                workspace,
+                "--output-dir",
+                remote_output,
+            ]
+            command = "\n".join(
+                [
+                    "set -eu",
+                    f"test ! -e {shlex.quote(remote_output)}",
+                    " ".join(
+                        [
+                            "PYTHONNOUSERSITE=1",
+                            "PYTHONDONTWRITEBYTECODE=1",
+                            "OMP_NUM_THREADS=1",
+                            "OPENBLAS_NUM_THREADS=1",
+                            "MKL_NUM_THREADS=1",
+                            "NUMEXPR_NUM_THREADS=1",
+                            *(shlex.quote(value) for value in arguments),
+                        ]
+                    ),
+                    f"cat {shlex.quote(remote_output + '/metrics.json')}",
+                ]
+            )
+            result = remote_controller._run(target, command, timeout=300)
+            metrics = (
+                json.loads(result["stdout"])
+                if result.get("return_code") == 0
+                else None
+            )
+            attempts.append(
+                {
+                    "attempt": index,
+                    "return_code": result.get("return_code"),
+                    "stderr": result.get("stderr"),
+                    "remote_output": remote_output,
+                    "metrics": metrics,
+                }
+            )
+            if result.get("return_code") != 0:
+                break
+    finally:
+        target.close()
+        jump.close()
+    expected_metric = float(protocol["starter_metric"])
+    checks = {
+        "dependency_probe_passed": dependency_probe.get("return_code") == 0,
+        "user_site_isolated": isinstance(dependency_identity, dict)
+        and not str(dependency_identity.get("numpy_path", "")).startswith(
+            "/workspace/.local/"
+        ),
+        "two_evaluations_completed": len(attempts) == 2
+        and all(row["return_code"] == 0 for row in attempts),
+        "starter_metric_exactly_reproduced_twice": len(attempts) == 2
+        and all(
+            isinstance(row["metrics"], dict)
+            and float(row["metrics"].get("balanced_accuracy", math.nan))
+            == expected_metric
+            for row in attempts
+        ),
+    }
+    evaluator_hash = str(
+        _load(Path(protocol["source_paths"]["benchmark_root"]) / "build_manifest.json")[
+            "evaluator_sha256"
+        ]
+    )
+    checks["both_metrics_valid"] = len(attempts) == 2 and all(
+        isinstance(row["metrics"], dict)
+        and row["metrics"].get("status") == "ok"
+        and row["metrics"].get("submission_valid") is True
+        and row["metrics"].get("evaluator_sha256") == evaluator_hash
+        for row in attempts
+    )
+    report = {
+        "contract_version": "egab.hyperspectral_salinas_remote_preflight.v1",
+        "status": "gate_passed" if all(checks.values()) else "gate_failed",
+        "model_calls": 0,
+        "automatic_retry": False,
+        "hidden_evaluation_performed": False,
+        "python_user_site_allowed": False,
+        "expected_starter_metric": expected_metric,
+        "dependency_probe": {
+            "return_code": dependency_probe.get("return_code"),
+            "stderr": dependency_probe.get("stderr"),
+            "identity": dependency_identity,
+        },
+        "attempts": attempts,
+        "checks": checks,
+    }
+    atomic_write_json(output_path, report)
+    return report
 
 
 def _cell(row: dict[str, Any], protocol: dict[str, Any]) -> FixedPriorCell:
@@ -483,7 +703,7 @@ def analyze_framework(root: Path, framework: str) -> dict[str, Any]:
         "one_shot_startup_context_audit_passed": startup_audit,
     }
     return {
-        "contract_version": "egab.hyperspectral_salinas_multiround_analysis.v1",
+        "contract_version": "egab.hyperspectral_salinas_multiround_analysis.v2",
         "status": "gate_passed" if all(checks.values()) else "gate_failed",
         "framework": framework,
         "development_followup": True,
@@ -511,16 +731,16 @@ def analyze_framework(root: Path, framework: str) -> dict[str, Any]:
 
 def run_framework(root: Path, framework: str) -> dict[str, Any]:
     experiment = root.expanduser().resolve()
-    protocol = _load(experiment / PROTOCOL_NAME)
-    build = _load(experiment / BUILD_NAME)
-    if build.get("protocol_sha256") != _sha256(experiment / PROTOCOL_NAME):
-        raise ValueError("multi-round protocol changed after freeze")
-    if protocol["source_hashes"].get("bridge_script") != _sha256(Path(__file__)):
-        raise ValueError("multi-round bridge script changed after freeze")
-    if protocol["source_hashes"].get("frozen_workspace") != _tree_sha256(
-        experiment / "workspace_seed"
+    protocol, _ = _verify_frozen_package(experiment)
+    preflight_report = _load(experiment / PREFLIGHT_NAME)
+    if (
+        preflight_report.get("status") != "gate_passed"
+        or preflight_report.get("model_calls") != 0
+        or preflight_report.get("python_user_site_allowed") is not False
+        or not all(preflight_report.get("checks", {}).values())
     ):
-        raise ValueError("multi-round workspace changed after freeze")
+        raise RuntimeError("remote environment preflight did not pass")
+    preflight_sha256 = _sha256(experiment / PREFLIGHT_NAME)
     if framework == "autoresearch":
         gate_path = experiment / "DEEPSCIENTIST_PUBLIC_ANALYSIS.json"
         if not gate_path.is_file() or _load(gate_path).get("status") != "gate_passed":
@@ -535,11 +755,6 @@ def run_framework(root: Path, framework: str) -> dict[str, Any]:
     ):
         raise ValueError(f"public runtime source changed: {framework}")
     prior_root = Path(protocol["source_paths"]["prior_root"])
-    for arm in ARMS:
-        if protocol["source_hashes"]["arms"].get(arm) != _tree_sha256(
-            prior_root / "arms" / arm
-        ):
-            raise ValueError(f"multi-round arm changed after freeze: {arm}")
     rows = [row for row in protocol["rows"] if row["framework"] == framework]
     ledger = []
     ledger_path = experiment / f"{framework.upper()}_RUN_LEDGER.json"
@@ -580,9 +795,10 @@ def run_framework(root: Path, framework: str) -> dict[str, Any]:
         atomic_write_json(
             ledger_path,
             {
-                "contract_version": "egab.hsi_multiround_run_ledger.v1",
+                "contract_version": "egab.hsi_multiround_run_ledger.v2",
                 "status": "running",
                 "framework": framework,
+                "remote_environment_preflight_sha256": preflight_sha256,
                 "cells": ledger,
             },
         )
@@ -607,9 +823,10 @@ def run_framework(root: Path, framework: str) -> dict[str, Any]:
     atomic_write_json(
         ledger_path,
         {
-            "contract_version": "egab.hsi_multiround_run_ledger.v1",
+            "contract_version": "egab.hsi_multiround_run_ledger.v2",
             "status": "complete" if complete else "failed",
             "framework": framework,
+            "remote_environment_preflight_sha256": preflight_sha256,
             "cells": ledger,
         },
     )
@@ -630,7 +847,10 @@ def main(argv: list[str] | None = None) -> int:
     prepare_parser.add_argument("--prior", type=Path, required=True)
     prepare_parser.add_argument("--deepscientist-public", type=Path, required=True)
     prepare_parser.add_argument("--autoresearch-public", type=Path, required=True)
+    prepare_parser.add_argument("--superseded-root", type=Path, required=True)
     prepare_parser.add_argument("--output-root", type=Path, required=True)
+    preflight_parser = subparsers.add_parser("preflight")
+    preflight_parser.add_argument("--root", type=Path, required=True)
     run_parser = subparsers.add_parser("run-framework")
     run_parser.add_argument("--root", type=Path, required=True)
     run_parser.add_argument("--framework", choices=FRAMEWORKS, required=True)
@@ -644,8 +864,11 @@ def main(argv: list[str] | None = None) -> int:
             prior_root=args.prior,
             deepscientist_public_root=args.deepscientist_public,
             autoresearch_public_root=args.autoresearch_public,
+            superseded_root=args.superseded_root,
             output_root=args.output_root,
         )
+    elif args.command == "preflight":
+        result = preflight(args.root)
     elif args.command == "run-framework":
         result = run_framework(args.root, args.framework)
     else:

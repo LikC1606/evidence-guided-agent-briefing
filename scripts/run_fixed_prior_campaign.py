@@ -24,6 +24,7 @@ from scripts.generate_fixed_prior_arms import SUPPORTED_ARMS
 from scripts.run_fixed_prior_agent_round import run_fixed_prior_agent_round
 from scripts.run_task_belief_agent_round import StageInvocationResult, TaskBeliefAgentRound
 from scripts.task_prior_contracts import atomic_write_json
+from scripts import task_prior_remote_controller as remote_controller
 from scripts.task_prior_remote_controller import RemoteRoundPlan, run_remote_round
 
 
@@ -193,7 +194,17 @@ def _runner_code_sha256() -> str:
 
 
 def _campaign_code_sha256() -> str:
-    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    assert remote_controller.__file__ is not None
+    return _canonical_sha256(
+        {
+            "run_fixed_prior_campaign": hashlib.sha256(
+                Path(__file__).read_bytes()
+            ).hexdigest(),
+            "task_prior_remote_controller": hashlib.sha256(
+                Path(remote_controller.__file__).read_bytes()
+            ).hexdigest(),
+        }
+    )
 
 
 def _prompt_template_sha256() -> str:

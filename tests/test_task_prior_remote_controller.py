@@ -84,6 +84,7 @@ def test_remote_commands_keep_snapshot_read_only_and_use_owner_launcher(tmp_path
     assert "-perm /022" not in materialize
     assert "repo/method.py" in materialize
     assert "owner_eval/launcher.py" in evaluate
+    assert "PYTHONNOUSERSITE=1" in evaluate
     assert "PYTHONDONTWRITEBYTECODE=1" in evaluate
     assert "OMP_NUM_THREADS=1" in evaluate
     assert "OPENBLAS_NUM_THREADS=1" in evaluate

@@ -49,6 +49,26 @@ def test_selects_first_two_unused_discordant_replicates() -> None:
     assert all(0.5 <= row["common_random_number"] < 5 / 7 for row in deep + auto)
 
 
+def test_superseded_protocol_replicates_are_excluded() -> None:
+    deep = select_fresh_discordant_replicates(
+        framework="deepscientist",
+        public_contract=_public_contract(
+            "deepscientist", (1, 2, 4, 5, 9, 18)
+        ),
+        additional_used=(23, 25),
+    )
+    auto = select_fresh_discordant_replicates(
+        framework="autoresearch",
+        public_contract=_public_contract(
+            "autoresearch", (1, 2, 3, 4, 5, 12)
+        ),
+        additional_used=(14, 18),
+    )
+
+    assert [row["replicate_id"] for row in deep] == [27, 28]
+    assert [row["replicate_id"] for row in auto] == [20, 21]
+
+
 def _write_json(path: Path, payload: dict[str, object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload), encoding="utf-8")

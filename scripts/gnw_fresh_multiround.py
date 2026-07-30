@@ -35,9 +35,10 @@ from scripts.startup_belief import _predictive_draw
 from scripts.task_prior_contracts import atomic_write_json
 
 
-PROTOCOL_ID = "egab-gnw-fresh-multiround-v1"
+PROTOCOL_ID = "egab-gnw-fresh-multiround-v2"
+SUPERSEDED_PROTOCOL_ID = "egab-gnw-fresh-multiround-v1"
 TASK_PROTOCOL_ID = "egab-gnw-fresh-multiround-task-v1"
-REMOTE_EXPERIMENT_ROOT = "/workspace/air/egab_runs/gnw_fresh_multiround_v1_20260731"
+REMOTE_EXPERIMENT_ROOT = "/workspace/air/egab_runs/gnw_fresh_multiround_v2_20260731"
 TASK_PROTOCOL_NAME = "GNW_FRESH_MULTIROUND_TASK_PROTOCOL.json"
 PROTOCOL_NAME = "GNW_FRESH_MULTIROUND_PROTOCOL.json"
 BUILD_NAME = "GNW_FRESH_MULTIROUND_BUILD.json"
@@ -255,6 +256,7 @@ def prepare(
     task_protocol_path: Path,
     deepscientist_source_root: Path,
     autoresearch_source_root: Path,
+    superseded_root: Path,
     output_root: Path,
 ) -> dict[str, Any]:
     benchmark = benchmark_root.expanduser().resolve()
@@ -295,10 +297,35 @@ def prepare(
             "autoresearch",
         ),
     }
+    superseded = superseded_root.expanduser().resolve()
+    superseded_protocol = _load(superseded / PROTOCOL_NAME)
+    superseded_build = _load(superseded / BUILD_NAME)
+    superseded_deployment = _load(superseded / DEPLOYMENT_NAME)
+    if (
+        superseded_protocol.get("protocol_id") != SUPERSEDED_PROTOCOL_ID
+        or superseded_build.get("status") != "awaiting_remote_deployment"
+        or superseded_build.get("model_calls") != 0
+        or superseded_deployment.get("status") != "ok"
+        or (superseded / PREFLIGHT_NAME).exists()
+        or (superseded / "DEEPSCIENTIST_RUN_LEDGER.json").exists()
+        or (superseded / "AUTORESEARCH_RUN_LEDGER.json").exists()
+    ):
+        raise ValueError("invalid superseded fresh-GNW preflight block")
+    superseded_replicates = {
+        framework: {
+            int(row["replicate_id"])
+            for row in superseded_protocol["rows"]
+            if row["framework"] == framework
+        }
+        for framework in FRAMEWORKS
+    }
     selected = {
         framework: select_fresh_discordant_replicates(
             framework=framework,
-            used_replicates=set(runtime[framework]["used_replicates"]),
+            used_replicates=(
+                set(runtime[framework]["used_replicates"])
+                | superseded_replicates[framework]
+            ),
         )
         for framework in FRAMEWORKS
     }
@@ -381,9 +408,24 @@ def prepare(
         },
         "fresh_discordant_selection_rule": (
             "Within each framework exclude every prior GNW sampled-state replicate "
-            "ID, then freeze the first two remaining IDs whose private common draw "
-            "is in [0.5, 12/13). No new target outcome enters this selection."
+            "ID and every ID frozen in the superseded zero-model v1 block, then "
+            "freeze the first two remaining IDs whose private common draw is in "
+            "[0.5, 12/13). No new target outcome enters this selection."
         ),
+        "supersedes": {
+            "root": str(superseded),
+            "protocol_id": SUPERSEDED_PROTOCOL_ID,
+            "reason": "preflight_stdout_contained_two_concatenated_json_objects",
+            "model_calls": 0,
+            "treatment_cells_started": 0,
+            "protocol_sha256": _sha256(superseded / PROTOCOL_NAME),
+            "build_sha256": _sha256(superseded / BUILD_NAME),
+            "deployment_sha256": _sha256(superseded / DEPLOYMENT_NAME),
+            "excluded_replicates": {
+                framework: sorted(values)
+                for framework, values in superseded_replicates.items()
+            },
+        },
         "rows": rows,
         "remote_experiment_root": REMOTE_EXPERIMENT_ROOT,
         "source_paths": {
@@ -532,7 +574,6 @@ def preflight(root: Path) -> dict[str, Any]:
                             *(shlex.quote(value) for value in arguments),
                         ]
                     ),
-                    f"cat {shlex.quote(remote_output + '/metrics.json')}",
                 ]
             )
             result = remote_controller._run(target, command, timeout=300)
@@ -901,6 +942,7 @@ def main(argv: list[str] | None = None) -> int:
     prepare_parser.add_argument("--task-protocol", type=Path, required=True)
     prepare_parser.add_argument("--deepscientist-source", type=Path, required=True)
     prepare_parser.add_argument("--autoresearch-source", type=Path, required=True)
+    prepare_parser.add_argument("--superseded-root", type=Path, required=True)
     prepare_parser.add_argument("--output", type=Path, required=True)
     preflight_parser = subparsers.add_parser("preflight")
     preflight_parser.add_argument("--root", type=Path, required=True)
@@ -925,6 +967,7 @@ def main(argv: list[str] | None = None) -> int:
             task_protocol_path=args.task_protocol,
             deepscientist_source_root=args.deepscientist_source,
             autoresearch_source_root=args.autoresearch_source,
+            superseded_root=args.superseded_root,
             output_root=args.output,
         )
     elif args.command == "preflight":

@@ -244,7 +244,7 @@ def _markdown(report: dict[str, Any]) -> str:
         "# EGAB Cross-Benchmark Sampled-State Evidence",
         "",
         "Decision: **the bounded startup-prior story is supported; multi-round "
-        "research-search efficiency is not yet tested**.",
+        "research-search efficiency is not yet prospectively confirmed**.",
         "",
         "| Benchmark | Stage | Role | Native metric | AutoResearch | "
         "DeepScientist | Robustness |",
@@ -293,7 +293,8 @@ def _markdown(report: dict[str, Any]) -> str:
             "## Paper Route",
             "",
             "The current package is sufficient for a bounded mechanism plus external-"
-            "validity story. It is not sufficient for a claim about improved "
+            "validity story. Earlier mixed development evidence is not sufficient "
+            "for a claim about improved "
             "multi-round "
             "scientific search. The next experiment should therefore be one compact, "
             "prospectively frozen multi-round block on a fast task, using Native, "

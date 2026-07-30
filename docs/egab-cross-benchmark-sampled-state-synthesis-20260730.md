@@ -1,7 +1,7 @@
 # EGAB Cross-Benchmark Sampled-State Evidence
 
 Decision: **the bounded startup-prior story is supported; multi-round
-research-search efficiency is not yet tested**.
+research-search efficiency is not yet prospectively confirmed**.
 
 | Benchmark | Stage | Role | Native metric | AutoResearch | DeepScientist | Robustness |
 |---|---|---|---|---:|---:|---|
@@ -29,11 +29,12 @@ framework-task rows are not independent population samples.
 ## Paper route
 
 The current package is sufficient for a bounded mechanism plus
-external-validity story. It is not sufficient for a claim about improved
-multi-round scientific search. The next experiment should therefore be one
-compact, prospectively frozen multi-round block on a fast task, using Native,
-Uniform, and Literature arms under the same downstream budget. Do not open
-another broad benchmark sweep first.
+external-validity story. Earlier C-MAPSS development runs provide mixed
+multi-round evidence, but they failed their preregistered gate and are not
+confirmatory. The next experiment should therefore be one compact,
+prospectively frozen multi-round block on a fast task, using Native, Uniform,
+and Literature arms under the same downstream budget. Do not open another
+broad benchmark sweep first.
 
 Machine-readable evidence is frozen at
 `D:/My work/egab_runs/egab_cross_benchmark_sampled_state_synthesis_20260730/CROSS_BENCHMARK_SYNTHESIS.json`.

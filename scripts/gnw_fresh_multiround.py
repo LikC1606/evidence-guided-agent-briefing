@@ -35,10 +35,10 @@ from scripts.startup_belief import _predictive_draw
 from scripts.task_prior_contracts import atomic_write_json
 
 
-PROTOCOL_ID = "egab-gnw-fresh-multiround-v2"
-SUPERSEDED_PROTOCOL_ID = "egab-gnw-fresh-multiround-v1"
+PROTOCOL_ID = "egab-gnw-fresh-multiround-v3"
+SUPERSEDED_PROTOCOL_ID = "egab-gnw-fresh-multiround-v2"
 TASK_PROTOCOL_ID = "egab-gnw-fresh-multiround-task-v1"
-REMOTE_EXPERIMENT_ROOT = "/workspace/air/egab_runs/gnw_fresh_multiround_v2_20260731"
+REMOTE_EXPERIMENT_ROOT = "/workspace/air/egab_runs/gnw_fresh_multiround_v3_20260731"
 TASK_PROTOCOL_NAME = "GNW_FRESH_MULTIROUND_TASK_PROTOCOL.json"
 PROTOCOL_NAME = "GNW_FRESH_MULTIROUND_PROTOCOL.json"
 BUILD_NAME = "GNW_FRESH_MULTIROUND_BUILD.json"
@@ -249,6 +249,65 @@ def _runtime_source(root: Path, contract_name: str, framework: str) -> dict[str,
     }
 
 
+def _starter_calibration(
+    failed_preflight: dict[str, Any],
+    *,
+    expected_local_starter: float,
+    expected_evaluator_sha256: str,
+) -> float:
+    checks = failed_preflight.get("checks")
+    attempts = failed_preflight.get("attempts")
+    if (
+        failed_preflight.get("contract_version")
+        != "egab.gnw_fresh_multiround_preflight.v1"
+        or failed_preflight.get("status") != "gate_failed"
+        or failed_preflight.get("model_calls") != 0
+        or failed_preflight.get("automatic_retry") is not False
+        or failed_preflight.get("python_user_site_allowed") is not False
+        or not math.isclose(
+            float(failed_preflight.get("expected_starter_metric", math.nan)),
+            expected_local_starter,
+            rel_tol=0.0,
+            abs_tol=1e-15,
+        )
+        or not isinstance(checks, dict)
+        or checks.get("starter_metric_exactly_reproduced_twice") is not False
+        or any(
+            checks.get(name) is not True
+            for name in (
+                "dependency_probe_passed",
+                "user_site_isolated",
+                "two_evaluations_completed",
+                "both_metrics_valid",
+            )
+        )
+        or not isinstance(attempts, list)
+        or len(attempts) != 2
+        or any(not isinstance(row, dict) for row in attempts)
+    ):
+        raise ValueError("superseded preflight is not a baseline-only mismatch")
+    metrics = [row.get("metrics") for row in attempts]
+    if any(
+        not isinstance(attempt, dict)
+        or attempt.get("attempt") != index
+        or attempt.get("return_code") != 0
+        or not isinstance(metric, dict)
+        or metric.get("status") != "ok"
+        or metric.get("task_id") != TASK_ID
+        or metric.get("evaluator_sha256") != expected_evaluator_sha256
+        for index, (attempt, metric) in enumerate(zip(attempts, metrics), start=1)
+    ):
+        raise ValueError("superseded preflight lacks two valid starter metrics")
+    values = [float(row["auprc"]) for row in metrics]
+    if (
+        not all(math.isfinite(value) for value in values)
+        or values[0] != values[1]
+        or math.isclose(values[0], expected_local_starter, rel_tol=0.0, abs_tol=1e-15)
+    ):
+        raise ValueError("remote starter calibration is not deterministic")
+    return values[0]
+
+
 def prepare(
     *,
     benchmark_root: Path,
@@ -297,20 +356,27 @@ def prepare(
             "autoresearch",
         ),
     }
+    local_starter = float(benchmark_manifest["baseline_metric"]["auprc"])
+    evaluator_sha256 = str(benchmark_manifest["evaluator_sha256"])
     superseded = superseded_root.expanduser().resolve()
     superseded_protocol = _load(superseded / PROTOCOL_NAME)
     superseded_build = _load(superseded / BUILD_NAME)
     superseded_deployment = _load(superseded / DEPLOYMENT_NAME)
+    superseded_preflight = _load(superseded / PREFLIGHT_NAME)
     if (
         superseded_protocol.get("protocol_id") != SUPERSEDED_PROTOCOL_ID
         or superseded_build.get("status") != "awaiting_remote_deployment"
         or superseded_build.get("model_calls") != 0
         or superseded_deployment.get("status") != "ok"
-        or (superseded / PREFLIGHT_NAME).exists()
         or (superseded / "DEEPSCIENTIST_RUN_LEDGER.json").exists()
         or (superseded / "AUTORESEARCH_RUN_LEDGER.json").exists()
     ):
         raise ValueError("invalid superseded fresh-GNW preflight block")
+    calibrated_starter = _starter_calibration(
+        superseded_preflight,
+        expected_local_starter=local_starter,
+        expected_evaluator_sha256=evaluator_sha256,
+    )
     superseded_replicates = {
         framework: {
             int(row["replicate_id"])
@@ -364,7 +430,7 @@ def prepare(
                 )
                 order += 1
 
-    baseline = float(benchmark_manifest["baseline_metric"]["auprc"])
+    baseline = calibrated_starter
     protocol = {
         "contract_version": "egab.gnw_fresh_multiround.v1",
         "protocol_id": PROTOCOL_ID,
@@ -376,7 +442,8 @@ def prepare(
         ),
         "evidence_role": "prospective_fresh_target_multiround_block",
         "benchmark_family_selected_after_prior_gnw_results": True,
-        "target_task_outcomes_seen_before_freeze": False,
+        "target_treatment_outcomes_seen_before_freeze": False,
+        "starter_baseline_seen_before_freeze": True,
         "frameworks": list(FRAMEWORKS),
         "arms": list(ARMS),
         "rounds_per_cell": ROUNDS,
@@ -408,23 +475,36 @@ def prepare(
         },
         "fresh_discordant_selection_rule": (
             "Within each framework exclude every prior GNW sampled-state replicate "
-            "ID and every ID frozen in the superseded zero-model v1 block, then "
+            "ID and every ID frozen in the superseded zero-model v2 block, then "
             "freeze the first two remaining IDs whose private common draw is in "
             "[0.5, 12/13). No new target outcome enters this selection."
         ),
         "supersedes": {
             "root": str(superseded),
             "protocol_id": SUPERSEDED_PROTOCOL_ID,
-            "reason": "preflight_stdout_contained_two_concatenated_json_objects",
+            "reason": "local_and_remote_numeric_stacks_produced_distinct_starter_scores",
             "model_calls": 0,
             "treatment_cells_started": 0,
             "protocol_sha256": _sha256(superseded / PROTOCOL_NAME),
             "build_sha256": _sha256(superseded / BUILD_NAME),
             "deployment_sha256": _sha256(superseded / DEPLOYMENT_NAME),
+            "preflight_sha256": _sha256(superseded / PREFLIGHT_NAME),
             "excluded_replicates": {
                 framework: sorted(values)
                 for framework, values in superseded_replicates.items()
             },
+        },
+        "starter_calibration": {
+            "status": "frozen_from_two_deterministic_zero_model_remote_replays",
+            "local_builder_auprc": local_starter,
+            "remote_execution_auprc": calibrated_starter,
+            "absolute_difference": abs(calibrated_starter - local_starter),
+            "source_preflight_sha256": _sha256(superseded / PREFLIGHT_NAME),
+            "source_preflight_model_calls": 0,
+            "source_preflight_treatment_cells": 0,
+            "remote_dependency_identity": superseded_preflight["dependency_probe"][
+                "identity"
+            ],
         },
         "rows": rows,
         "remote_experiment_root": REMOTE_EXPERIMENT_ROOT,
@@ -452,7 +532,8 @@ def prepare(
         "protocol_sha256": _sha256(destination / PROTOCOL_NAME),
         "workspace_sha256": _tree_sha256(workspace),
         "selected_replicates": selected,
-        "target_outcomes_seen_before_freeze": False,
+        "target_treatment_outcomes_seen_before_freeze": False,
+        "starter_baseline_seen_before_freeze": True,
         "model_calls": 0,
     }
     atomic_write_json(destination / BUILD_NAME, build)

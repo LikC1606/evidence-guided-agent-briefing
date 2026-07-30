@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
+
+import pytest
 
 from scripts.build_gnw_fresh_prior import EXPECTED_LITERATURE_PROBABILITY
 from scripts.gnw_fresh_multiround import (
     FACTOR_ID,
     TASK_ID,
     _first_unused_reserve,
+    _starter_calibration,
     _stratum,
     freeze_task_protocol,
     select_fresh_discordant_replicates,
@@ -118,3 +122,60 @@ def test_freeze_task_protocol_selects_only_outcome_unseen_reserves(
         is True
     )
     assert output.is_file()
+
+
+def test_starter_calibration_accepts_only_two_identical_zero_model_replays() -> None:
+    report = {
+        "contract_version": "egab.gnw_fresh_multiround_preflight.v1",
+        "status": "gate_failed",
+        "model_calls": 0,
+        "automatic_retry": False,
+        "python_user_site_allowed": False,
+        "expected_starter_metric": 0.122,
+        "checks": {
+            "dependency_probe_passed": True,
+            "user_site_isolated": True,
+            "two_evaluations_completed": True,
+            "starter_metric_exactly_reproduced_twice": False,
+            "both_metrics_valid": True,
+        },
+        "attempts": [
+            {
+                "attempt": 1,
+                "return_code": 0,
+                "metrics": {
+                    "status": "ok",
+                    "task_id": TASK_ID,
+                    "evaluator_sha256": "evaluator",
+                    "auprc": 0.123,
+                },
+            },
+            {
+                "attempt": 2,
+                "return_code": 0,
+                "metrics": {
+                    "status": "ok",
+                    "task_id": TASK_ID,
+                    "evaluator_sha256": "evaluator",
+                    "auprc": 0.123,
+                },
+            },
+        ],
+    }
+    assert (
+        _starter_calibration(
+            report,
+            expected_local_starter=0.122,
+            expected_evaluator_sha256="evaluator",
+        )
+        == 0.123
+    )
+
+    tampered = copy.deepcopy(report)
+    tampered["attempts"][1]["metrics"]["evaluator_sha256"] = "other"
+    with pytest.raises(ValueError, match="valid starter metrics"):
+        _starter_calibration(
+            tampered,
+            expected_local_starter=0.122,
+            expected_evaluator_sha256="evaluator",
+        )

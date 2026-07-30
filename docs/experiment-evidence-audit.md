@@ -14,6 +14,30 @@ This note classifies existing EGAB experiment artifacts by paper trust level. It
 
 ## Trusted / Usable Results
 
+### E7: Glider-dynamics sampled-state hidden confirmation
+
+- Source: `D:/My work/egab_runs/glider_dynamics_hidden_confirmatory_v1_20260730`.
+- Tier: `supporting_main` as a second benchmark-family hidden replication.
+- Task: open symbolic discovery of a two-state glider vector field.
+- Frameworks: DeepScientist and AutoResearch.
+- Methods: 24 frozen public-selected methods; 24/24 valid one-shot hidden evaluations on an 80-row owner-only split.
+- Metric: mean NMSE, lower is better; reported effects are Uniform minus Literature, so positive favors Literature.
+- Main result:
+  - DeepScientist hidden effect: `+0.187788` (public: `+0.111868`).
+  - AutoResearch hidden effect: `+0.202875` (public: `+0.144112`).
+  - Equal-framework hidden effect: `+0.195331`.
+  - All 24 methods were scored exactly once with zero model calls, no retries, and no selective reruns.
+- Mechanism detail:
+  - Literature-only-true stratum effect: `+0.861810` in both frameworks.
+  - Shared-true effects are negative: `-0.055330` and `-0.918495`.
+  - Pair signs are mixed (`1/3/2` and `2/2/2` positive/tie/negative); two-sided sign-test `p=1.0`.
+- Claim boundary:
+  - Supports positive expected hidden utility from changing the task-start prior distribution on a second benchmark family and in two frameworks.
+  - Does not support a per-run improvement claim; the effect is concentrated in differing-state strata.
+  - One hidden split, six pairs per framework, and singleton strata preclude a broad population or formal significance claim.
+  - DeepScientist retains the documented old public-label physical-isolation limitation; AutoResearch is the independently clean replication.
+- Result audit: `docs/egab-glider-dynamics-hidden-confirmatory-v1-result-20260730.md`.
+
 ### E6: Fresh-GNW sampled-state hidden confirmation
 
 - Source: `D:/My work/egab_runs/gnw_fresh_state_hidden_confirmatory_v2_20260730`.
@@ -139,11 +163,12 @@ This note classifies existing EGAB experiment artifacts by paper trust level. It
 ## Recommended Main-Text Role
 
 1. Use E6 as the main mechanism experiment for the current sampled-state prior.
-2. Use E0 as practical early-search evidence because it directly compares no-brief, free-text, and verified policy.
-3. Use E1 and E2 as supporting nanoGPT evidence, clearly marked as longer-horizon or curated support.
-4. Use E3 as an older cross-task positive result and E4 as negative/mixed evidence.
-5. Use E5 only as exploratory component ablation, not as a decisive component result.
+2. Use E7 as the second-family hidden replication, with the mixed pair signs and stratum concentration shown explicitly.
+3. Use E0 as practical early-search evidence because it directly compares no-brief, free-text, and verified policy.
+4. Use E1 and E2 as supporting nanoGPT evidence, clearly marked as longer-horizon or curated support.
+5. Use E3 as an older cross-task positive result and E4 as negative/mixed evidence.
+6. Use E5 only as exploratory component ablation, not as a decisive component result.
 
 ## Paper-Safe Summary
 
-The evidence now supports two separate statements. First, the fresh-GNW hidden experiment gives bounded confirmatory support for the sampled-state prior mechanism in two agent frameworks. Second, older practical experiments show that EGAB can improve early search efficiency, process controllability, and some task-specific endpoints, with clear task heterogeneity. The package still lacks a second benchmark family using the current sampled-state interface, so it does not yet support a general cross-task effectiveness claim.
+The evidence now supports two separate statements. First, fresh GNW and glider-dynamics hidden experiments give bounded support for the sampled-state prior mechanism across two benchmark families and two agent frameworks. The glider result is heterogeneous and concentrated in differing-state strata, so it supports an expected-utility claim rather than per-run improvement or broad statistical significance. Second, older practical experiments show that EGAB can improve early search efficiency, process controllability, and some task-specific endpoints, with clear task heterogeneity. Broader benchmark coverage and larger independently sampled task blocks are still required for a general effectiveness claim.

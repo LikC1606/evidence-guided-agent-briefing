@@ -97,7 +97,9 @@ def _freeze_framework(
         cell_root = _cell_root(source_root, cell)
         status_path = cell_root / "cell_status.json"
         report_path = cell_root / "rounds" / "round_001" / "agent_report.json"
-        source_method = cell_root / "rounds" / "round_001" / "method.py"
+        source_method = (
+            cell_root / "rounds" / "round_001" / "candidate_edit_surface" / "method.py"
+        )
         status = _load(status_path)
         report = _load(report_path)
         selection = report.get("public_selection")
@@ -110,12 +112,12 @@ def _freeze_framework(
             or selection.get("candidate_valid") is not True
         ):
             raise ValueError(f"source cell is not a valid frozen method: {cell_root}")
-        expected_hashes = selection.get("final_edit_sha256")
+        expected_hashes = selection.get("candidate_edit_sha256")
         if not isinstance(expected_hashes, dict):
-            raise ValueError(f"public final method hash is missing: {cell_root}")
+            raise ValueError(f"public candidate method hash is missing: {cell_root}")
         observed_hash = _sha256(source_method)
         if observed_hash != expected_hashes.get("method.py"):
-            raise ValueError(f"public final method changed: {cell_root}")
+            raise ValueError(f"public candidate method changed: {cell_root}")
         task_name = str(row["task_name"])
         arm = str(row["arm"])
         replicate_id = int(row["replicate_id"])
@@ -232,7 +234,10 @@ def freeze(
         "automatic_retry": False,
         "selective_rerun_allowed": False,
         "outcome_based_task_replacement_allowed": False,
-        "method_selection": "round_001 public_selection.final_edit_sha256",
+        "method_selection": (
+            "round_001 candidate_edit_surface/method.py verified against "
+            "public_selection.candidate_edit_sha256"
+        ),
         "row_count": len(rows),
         "estimator": reference["estimator"],
         "tasks": {

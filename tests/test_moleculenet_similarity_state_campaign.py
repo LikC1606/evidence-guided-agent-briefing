@@ -18,6 +18,8 @@ from scripts.moleculenet_similarity_contract import (
     stratum_probabilities,
 )
 from scripts.run_moleculenet_similarity_state_campaign import (
+    _cell,
+    _cell_root,
     _tree_sha256,
     _validate_frozen_inputs,
     select_crn_replicates,
@@ -25,6 +27,7 @@ from scripts.run_moleculenet_similarity_state_campaign import (
 from scripts.freeze_run_moleculenet_similarity_state_hidden import (
     EXECUTION_NAME,
     PLAN_CONTRACT,
+    _freeze_framework,
     analyze_hidden,
 )
 
@@ -189,3 +192,81 @@ def test_hidden_analysis_uses_only_sealed_paired_metrics(tmp_path: Path) -> None
     assert report["framework_results"]["autoresearch"][
         "equal_task_family_hidden_delta"
     ] == pytest.approx(0.05)
+
+
+def test_hidden_freeze_copies_raw_candidate_not_promoted_incumbent(
+    tmp_path: Path,
+) -> None:
+    task = TASKS["bace"]
+    row = {
+        "order": 1,
+        "task_name": "bace",
+        "task_id": task.task_id,
+        "arm": "LITERATURE_PRIOR",
+        "replicate_id": 1,
+        "pair_id": f"{task.task_id}|replicate_id=1",
+        "stratum": "shared_true",
+        "natural_stratum_probability": 0.5,
+    }
+    contract = {
+        "framework": "autoresearch",
+        "model": "gpt-5.6-terra",
+        "reasoning_effort": "medium",
+        "tasks": {
+            task.task_id: {
+                "baseline_public_roc_auc": 0.5,
+                "evaluator_sha256": "a" * 64,
+            }
+        },
+        "rows": [row],
+    }
+    cell = _cell(row, contract)
+    cell_root = _cell_root(tmp_path, cell)
+    round_root = cell_root / "rounds" / "round_001"
+    candidate = round_root / "candidate_edit_surface" / "method.py"
+    candidate.parent.mkdir(parents=True)
+    candidate.write_text("CANDIDATE = True\n", encoding="utf-8")
+    incumbent = round_root / "method.py"
+    incumbent.write_text("INCUMBENT = True\n", encoding="utf-8")
+    (cell_root / "cell_status.json").write_text(
+        json.dumps(
+            {
+                "status": "complete",
+                "counted": True,
+                "automatic_retry": False,
+                "completed_rounds": [1],
+                "cell_id": cell.cell_id,
+            }
+        ),
+        encoding="utf-8",
+    )
+    (round_root / "agent_report.json").write_text(
+        json.dumps(
+            {
+                "public_selection": {
+                    "candidate_valid": True,
+                    "candidate_metric": 0.6,
+                    "candidate_edit_sha256": {
+                        "method.py": hashlib.sha256(candidate.read_bytes()).hexdigest()
+                    },
+                    "final_edit_sha256": {
+                        "method.py": hashlib.sha256(incumbent.read_bytes()).hexdigest()
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    frozen = _freeze_framework(
+        source_root=tmp_path,
+        framework="autoresearch",
+        contract=contract,
+        destination=tmp_path / "hidden",
+    )
+
+    copied = Path(frozen[0]["local_workspace"]) / "method.py"
+    assert copied.read_text(encoding="utf-8") == "CANDIDATE = True\n"
+    assert (
+        frozen[0]["method_sha256"] != hashlib.sha256(incumbent.read_bytes()).hexdigest()
+    )

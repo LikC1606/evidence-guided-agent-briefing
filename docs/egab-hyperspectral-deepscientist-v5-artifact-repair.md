@@ -1,6 +1,6 @@
 # Hyperspectral DeepScientist V5 Artifact Repair
 
-Status: `frozen_before_v5_agent_execution`
+Status: `public_and_hidden_gates_passed`
 
 DeepScientist V4 is an aborted block. It completed orders 1 through 15 and
 stopped at order 16 when a packet-owned locator string was copied without the
@@ -20,3 +20,9 @@ scientific field. All task, arm, seed, model, budget, estimator, and gate
 variables remain identical to V1-V4. V5 starts all 24 cells from fresh
 experiment and DeepScientist homes and reuses no earlier proposal, candidate,
 metric, history, or home.
+
+V5 completed all 24 public cells. All candidates and audits were valid, with no
+capacity retry, late-capacity acceptance, syntax normalization, metric-blind
+repair, or cell error. Its public gate passed. The subsequently frozen joint
+AutoResearch and DeepScientist hidden block evaluated all 48 methods exactly
+once with zero model calls and also passed.

@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
 import pytest
 
 from scripts.analyze_shear_flow_fresh_state_deepscientist import (
@@ -10,11 +15,29 @@ from scripts.build_shear_flow_fresh_state_prior import (
     EXPECTED_LITERATURE_PROBABILITY,
     TASK_ID,
 )
+from scripts.build_open_dynamics_benchmark import build_task
+from scripts.run_fixed_prior_campaign import FixedPriorEvaluationPlan
 from scripts.run_shear_flow_fresh_state_deepscientist import (
     STRATUM_QUOTAS,
+    _public_evaluator_sha256,
+    evaluate_local_public_round,
     select_crn_replicates,
     stratum_probabilities,
 )
+
+
+def _write_source_pair(root: Path, rows: int = 40) -> None:
+    x = np.linspace(-2.0, 2.0, rows)
+    y = np.linspace(1.5, -1.5, rows)
+    frames = (
+        pd.DataFrame({"target": x + y + x * y, "x": x, "y": y}),
+        pd.DataFrame({"target": x**2 - y, "x": x, "y": y}),
+    )
+    for suffix, frame in zip(("1", "2"), frames, strict=True):
+        dataset = f"strogatz_shearflow{suffix}"
+        directory = root / "datasets" / dataset
+        directory.mkdir(parents=True)
+        frame.to_csv(directory / f"{dataset}.tsv.gz", sep="\t", index=False)
 
 
 def test_crn_selection_is_deterministic_and_fills_frozen_strata() -> None:
@@ -78,3 +101,40 @@ def test_public_gate_requires_positive_nmse_improvement_and_clean_audits() -> No
 
     assert passed["passed"] is True
     assert failed["passed"] is False
+
+
+def test_public_adapter_uses_workspace_validation_not_hidden_owner_eval(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "pmlb"
+    _write_source_pair(source)
+    benchmark = tmp_path / "benchmark"
+    manifest = build_task(source, benchmark, TASK_ID)
+    workspace = benchmark / "workspace_seed"
+    output = tmp_path / "controller_public"
+    public_hash = _public_evaluator_sha256(workspace)
+
+    report = evaluate_local_public_round(
+        FixedPriorEvaluationPlan(
+            task_id=TASK_ID,
+            cell_id="test-cell",
+            phase="development",
+            round_index=1,
+            workspace=workspace,
+            output_directory=output,
+            allowed_edit_surface=("method.py",),
+            metric_key="mean_nmse",
+            evaluator_sha256=public_hash,
+            remote_experiment_root="unused",
+            timeout_seconds=30,
+        ),
+        python=Path(sys.executable),
+    )
+
+    assert public_hash == manifest["public_evaluator_sha256"]
+    assert public_hash != manifest["evaluator_sha256"]
+    assert report["status"] == "ok"
+    assert report["evaluation_route"] == "local_workspace_public_only"
+    assert report["split"] == "public"
+    assert report["evaluator_sha256"] == public_hash
+    assert (output / "metrics.json").is_file()

@@ -76,6 +76,21 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _public_evaluator_sha256(root: Path) -> str:
+    digest = hashlib.sha256()
+    for name in (
+        "validate_public.py",
+        "score_public.py",
+        "public/validation_inputs.csv",
+        "public/validation_labels.csv",
+    ):
+        digest.update(name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update((root / name).read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
 def stratum_probabilities(literature_probability: float) -> dict[str, float]:
     if not 0.5 < literature_probability < 1.0:
         raise ValueError("literature probability must be strictly between 0.5 and 1")
@@ -144,7 +159,7 @@ def _cell(row: dict[str, Any], contract: dict[str, Any]) -> FixedPriorCell:
         allowed_edit_surface=("method.py",),
         metric_key="mean_nmse",
         baseline_metric=float(contract["baseline_public_mean_nmse"]),
-        evaluator_sha256=str(contract["evaluator_sha256"]),
+        evaluator_sha256=str(contract["public_evaluator_sha256"]),
         counted=True,
         model=MODEL,
         reasoning_effort=REASONING_EFFORT,
@@ -173,6 +188,8 @@ def prepare(*, benchmark: Path, state_prior: Path, output: Path) -> dict[str, An
         or benchmark_manifest.get("proposal_space") != "open"
         or not math.isfinite(float(baseline_metrics.get("mean_nmse", math.nan)))
         or baseline_metrics.get("status") != "ok"
+        or benchmark_manifest.get("public_evaluator_sha256")
+        != _public_evaluator_sha256(benchmark_root / "workspace_seed")
     ):
         raise ValueError("fresh shear-flow benchmark is not reusable")
     if (
@@ -204,7 +221,6 @@ def prepare(*, benchmark: Path, state_prior: Path, output: Path) -> dict[str, An
             raise FileNotFoundError(path)
 
     shutil.copytree(benchmark_root / "workspace_seed", destination / "workspace_seed")
-    shutil.copytree(benchmark_root / "owner_eval", destination / "owner_eval")
     for arm in ARMS:
         shutil.copytree(prior_root / "arms" / arm, destination / "arms" / TASK_ID / arm)
     literature_probability = float(prior_manifest["literature_probability_true"])
@@ -297,7 +313,8 @@ def prepare(*, benchmark: Path, state_prior: Path, output: Path) -> dict[str, An
         "online_prior_update": False,
         "probability_visible_to_agent": False,
         "sources_downloaded_before_agent_calls": True,
-        "controller_public_validation": "local_owner_public_only",
+        "controller_public_validation": "local_workspace_public_only",
+        "hidden_evaluator_available_during_public_campaign": False,
         "agent_public_evaluation_budget": 0,
         "hidden_evaluation_allowed": False,
         "hidden_metrics_seen": False,
@@ -340,7 +357,8 @@ def prepare(*, benchmark: Path, state_prior: Path, output: Path) -> dict[str, An
         "uniform_probability_true": 0.5,
         "literature_probability_true": literature_probability,
         "baseline_public_mean_nmse": float(baseline_metrics["mean_nmse"]),
-        "evaluator_sha256": benchmark_manifest["evaluator_sha256"],
+        "public_evaluator_sha256": benchmark_manifest["public_evaluator_sha256"],
+        "hidden_evaluator_sha256": benchmark_manifest["evaluator_sha256"],
         "benchmark_manifest_sha256": _sha256(benchmark_root / "build_manifest.json"),
         "prior_manifest_sha256": _sha256(prior_root / "build_manifest.json"),
         "codex_binary": str(codex_path),
@@ -351,7 +369,6 @@ def prepare(*, benchmark: Path, state_prior: Path, output: Path) -> dict[str, An
         "deepscientist_src": str(DEEPSCIENTIST_ROOT.resolve()),
         "deepscientist_home_template": str(DEEPSCIENTIST_HOME_TEMPLATE.resolve()),
         "autoresearch_root": str(AUTORESEARCH_ROOT.resolve()),
-        "owner_evaluator_root": str((destination / "owner_eval").resolve()),
         "runner_script_sha256": _sha256(RUNNER_PATH),
         "analyzer_script_sha256": _sha256(ANALYZER_PATH),
         "fixed_prior_agent_round_sha256": _sha256(FIXED_AGENT_PATH),
@@ -363,26 +380,18 @@ def prepare(*, benchmark: Path, state_prior: Path, output: Path) -> dict[str, An
 
 
 def evaluate_local_public_round(
-    plan: FixedPriorEvaluationPlan, *, owner_root: Path, python: Path
+    plan: FixedPriorEvaluationPlan, *, python: Path
 ) -> dict[str, Any]:
     if plan.phase not in {"smoke", "development"}:
         raise ValueError("fresh shear-flow evaluation must remain public-only")
-    command = [
-        str(python),
-        str(owner_root / "launcher.py"),
-        "--task-id",
-        plan.task_id,
-        "--phase",
-        "smoke",
-        "--experiment-root",
-        PROTOCOL_ID,
-        "--owner-evaluator-root",
-        str(owner_root),
-        "--workspace",
-        str(plan.workspace),
-        "--output-dir",
-        str(plan.output_directory),
-    ]
+    if _public_evaluator_sha256(plan.workspace) != plan.evaluator_sha256:
+        return {
+            "status": "failed",
+            "failure_stage": "local_public_evaluator_integrity",
+            "error": "public evaluator identity mismatch before execution",
+        }
+    plan.output_directory.mkdir(parents=True, exist_ok=False)
+    command = [str(python), "validate_public.py"]
     environment = dict(os.environ)
     for key in (
         "DS_JUMP_PASSWORD",
@@ -398,6 +407,7 @@ def evaluate_local_public_round(
         check=False,
         timeout=plan.timeout_seconds,
         env=environment,
+        cwd=plan.workspace,
     )
     if completed.returncode != 0:
         return {
@@ -407,11 +417,22 @@ def evaluate_local_public_round(
             "stdout": completed.stdout[-2000:],
             "stderr": completed.stderr[-2000:],
         }
-    metrics = _load(plan.output_directory / "metrics.json")
+    metrics_source = plan.workspace / "public_validation_metrics.json"
+    submission_source = plan.workspace / "submission.public-validation.json"
+    if not metrics_source.is_file():
+        return {
+            "status": "failed",
+            "failure_stage": "local_public_evaluation",
+            "error": "public metrics file is missing",
+            "return_code": completed.returncode,
+        }
+    shutil.copy2(metrics_source, plan.output_directory / "metrics.json")
+    if submission_source.is_file():
+        shutil.copy2(submission_source, plan.output_directory / submission_source.name)
+    metrics = _load(metrics_source)
     metric = metrics.get(plan.metric_key)
     if (
         metrics.get("status") != "ok"
-        or metrics.get("evaluator_sha256") != plan.evaluator_sha256
         or isinstance(metric, bool)
         or not isinstance(metric, (int, float))
         or not math.isfinite(float(metric))
@@ -423,7 +444,7 @@ def evaluate_local_public_round(
         }
     return {
         "status": "ok",
-        "evaluation_route": "local_owner_public_only",
+        "evaluation_route": "local_workspace_public_only",
         "task_id": plan.task_id,
         "split": "public",
         "phase": "development",
@@ -431,7 +452,7 @@ def evaluate_local_public_round(
         "metrics": metrics,
         "metric_key": plan.metric_key,
         "metric_value": metric,
-        "evaluator_sha256": plan.evaluator_sha256,
+        "evaluator_sha256": _public_evaluator_sha256(plan.workspace),
         "return_code": completed.returncode,
         "stdout": completed.stdout[-2000:],
         "stderr": completed.stderr[-2000:],
@@ -463,10 +484,8 @@ def _validate_frozen_execution(root: Path, contract: dict[str, Any]) -> None:
         "execution_codex_config_sha256"
     ]:
         raise ValueError("stable local Codex config changed after freeze")
-    if Path(str(contract["owner_evaluator_root"])).resolve() != (
-        root / "owner_eval"
-    ).resolve():
-        raise ValueError("owner evaluator root changed after freeze")
+    if (root / "owner_eval").exists():
+        raise ValueError("hidden evaluator must be absent from public campaign")
 
 
 def run_order(*, experiment_root: Path, order: int) -> dict[str, Any]:
@@ -501,13 +520,10 @@ def run_order(*, experiment_root: Path, order: int) -> dict[str, Any]:
         controller_public_validation=True,
         agent_public_evaluation_budget=0,
     )
-    owner_root = Path(str(contract["owner_evaluator_root"]))
     controller_python = Path(sys.executable).resolve()
 
     def evaluate(plan: FixedPriorEvaluationPlan) -> dict[str, Any]:
-        return evaluate_local_public_round(
-            plan, owner_root=owner_root, python=controller_python
-        )
+        return evaluate_local_public_round(plan, python=controller_python)
 
     def agent(job: Any) -> dict[str, Any]:
         call_index = 0
@@ -545,7 +561,6 @@ def run_order(*, experiment_root: Path, order: int) -> dict[str, Any]:
                     remote_experiment_root=PROTOCOL_ID,
                     timeout_seconds=min(timeout, resources.remote_timeout_seconds),
                 ),
-                owner_root=owner_root,
                 python=controller_python,
             )
             if report.get("status") != "ok":

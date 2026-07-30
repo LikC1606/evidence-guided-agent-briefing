@@ -215,10 +215,11 @@ def analyze(*, experiment_root: Path) -> dict[str, Any]:
                 execution_errors.append("selected final utility is missing")
             if (
                 evaluation.get("phase") != "development"
-                or evaluation.get("evaluation_route") != "local_owner_public_only"
+                or evaluation.get("evaluation_route") != "local_workspace_public_only"
                 or evaluation.get("split") != "public"
                 or evaluation.get("task_id") != TASK_ID
-                or metrics.get("evaluator_sha256") != contract["evaluator_sha256"]
+                or evaluation.get("evaluator_sha256")
+                != contract["public_evaluator_sha256"]
                 or metrics.get("status") != "ok"
             ):
                 execution_errors.append("evaluation is not the frozen public route")

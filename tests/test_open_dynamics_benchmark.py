@@ -80,6 +80,8 @@ def test_builder_hides_source_identity_and_produces_runnable_baseline(tmp_path: 
     manifest = build_task(source, task_root, "ecological_interaction")
 
     assert manifest["proposal_space"] == "open"
+    assert len(manifest["public_evaluator_sha256"]) == 64
+    assert manifest["public_evaluator_sha256"] != manifest["evaluator_sha256"]
     assert manifest["split_counts"] == {"train": 24, "validation": 8, "test": 8}
     assert manifest["source_datasets"] == ["strogatz_predprey1", "strogatz_predprey2"]
     prior_contract = json.loads(

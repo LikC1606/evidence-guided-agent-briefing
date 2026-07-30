@@ -308,6 +308,21 @@ def _evaluator_sha256(root: Path) -> str:
     return digest.hexdigest()
 
 
+def _public_evaluator_sha256(root: Path) -> str:
+    digest = hashlib.sha256()
+    for name in (
+        "validate_public.py",
+        "score_public.py",
+        "public/validation_inputs.csv",
+        "public/validation_labels.csv",
+    ):
+        digest.update(name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update((root / name).read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
 def _program(task_id: str, description: str) -> str:
     return f'''# Open Scientific Equation Discovery: {task_id}
 
@@ -449,6 +464,7 @@ def build_task(source_root: Path, output_root: Path, task_id: str) -> dict[str, 
         "split_counts": counts,
         "workspace_seed": str(workspace),
         "owner_eval": str(owner_eval),
+        "public_evaluator_sha256": _public_evaluator_sha256(workspace),
         "evaluator_sha256": _evaluator_sha256(owner_eval),
     }
     (Path(output_root) / "build_manifest.json").write_text(

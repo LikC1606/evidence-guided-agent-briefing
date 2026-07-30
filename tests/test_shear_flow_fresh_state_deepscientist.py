@@ -11,6 +11,10 @@ from scripts.analyze_shear_flow_fresh_state_deepscientist import (
     _gate,
     weighted_effect,
 )
+from scripts.audit_shear_flow_fresh_state_deepscientist_erratum import (
+    KNOWN_ANALYZER_ERRORS,
+    narrow_erratum_applicable,
+)
 from scripts.build_shear_flow_fresh_state_prior import (
     EXPECTED_LITERATURE_PROBABILITY,
     TASK_ID,
@@ -138,3 +142,21 @@ def test_public_adapter_uses_workspace_validation_not_hidden_owner_eval(
     assert report["split"] == "public"
     assert report["evaluator_sha256"] == public_hash
     assert (output / "metrics.json").is_file()
+
+
+def test_erratum_is_limited_to_the_known_predictive_state_validator_mismatch() -> None:
+    expected = [
+        {
+            "trace_errors": sorted(KNOWN_ANALYZER_ERRORS),
+            "execution_audit_passed": True,
+        }
+    ]
+    unexpected = [
+        {
+            "trace_errors": [*sorted(KNOWN_ANALYZER_ERRORS), "citation mismatch"],
+            "execution_audit_passed": True,
+        }
+    ]
+
+    assert narrow_erratum_applicable(expected) is True
+    assert narrow_erratum_applicable(unexpected) is False

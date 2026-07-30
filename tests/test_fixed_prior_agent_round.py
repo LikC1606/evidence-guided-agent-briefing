@@ -29,6 +29,7 @@ from scripts.run_fixed_prior_agent_round import (
     _agent_prior_context,
     _default_prior_decision,
     _install_workspace_open_proposal_skill,
+    _normalize_known_packet_locator_encoding,
     _predictive_trace_policy_errors,
     _promotion_threshold,
     _scientific_workspace_state,
@@ -82,6 +83,54 @@ def test_uncertain_predictive_factor_requires_modified_or_rejected_use() -> None
     ]
     trace["prior_decision"] = "modified"
     assert _predictive_trace_policy_errors(trace, prior) == []
+
+
+def test_known_packet_locator_encoding_is_normalized_without_semantic_change(
+    tmp_path: Path,
+) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    locator = '{"artifact":"parsed.md","character_end":416,"character_start":225}'
+    raw = (
+        '{\n  "citations": [\n    {\n      "locator": "'
+        + locator
+        + '"\n    }\n  ]\n}\n'
+    )
+    path = workspace / "evidence_use_trace.json"
+    path.write_text(raw, encoding="utf-8")
+    packet = {"results": [{"hits": [{"locator": locator}]}]}
+
+    audit = _normalize_known_packet_locator_encoding(workspace, packet)
+
+    trace = json.loads(path.read_text(encoding="utf-8"))
+    assert trace["citations"][0]["locator"] == locator
+    assert audit == {
+        "applied": True,
+        "kind": "known_packet_locator_json_string_escape",
+        "replacement_count": 1,
+        "raw_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+    }
+
+
+def test_unknown_invalid_locator_encoding_is_not_rewritten(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    raw = '{"citations":[{"locator":"{"unknown":true}"}]}\n'
+    path = workspace / "evidence_use_trace.json"
+    path.write_text(raw, encoding="utf-8")
+
+    audit = _normalize_known_packet_locator_encoding(
+        workspace,
+        {"results": [{"hits": [{"locator": "full_document"}]}]},
+    )
+
+    assert path.read_text(encoding="utf-8") == raw
+    assert audit == {
+        "applied": False,
+        "kind": None,
+        "replacement_count": 0,
+        "raw_sha256": None,
+    }
 
 
 def test_mechanism_predictive_factor_requires_scoped_translation() -> None:
@@ -597,6 +646,10 @@ def test_fixed_prior_round_uses_equal_proposal_and_implementation_calls(
     assert report["status"] == "ok", report
     assert calls == [PROPOSAL_STAGE, IMPLEMENTATION_STAGE]
     assert report["model_invocations"] == 2
+    assert report["evidence_trace_syntax_normalization_applied"] is False
+    assert report["evidence_trace_syntax_normalization_kind"] is None
+    assert report["evidence_trace_syntax_normalization_replacement_count"] == 0
+    assert report["evidence_trace_sha256_before_syntax_normalization"] is None
     assert all(
         row["model"] == "gpt-5.6-terra"
         and row["reasoning_effort"] == "medium"
@@ -1641,6 +1694,10 @@ def test_fixed_prior_prompt_keeps_the_hypothesis_space_open(tmp_path: Path) -> N
     assert "only to read the bounded workspace context named below" in prompt
     assert "files each contain the single JSON sentinel `{}`" in prompt
     assert "Never claim an artifact was created after a failed patch" in prompt
+    assert "reread `scientific_hypothesis.json`" in prompt
+    assert "each file is one complete JSON object" in prompt
+    assert "Preserve the backslash escapes" in prompt
+    assert "citation `locator` string" in prompt
     assert "do not prepend or append placeholder text" in prompt
     assert "Use `apply_patch` for every manual file edit" in prompt
     assert "Do not use shell commands such as `Set-Content`" in prompt

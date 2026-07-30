@@ -183,6 +183,15 @@ PROBABILITY_CALIBRATION_INSTRUCTION = (
     "reasoning. A non-neutral probability may change any scientifically justified part "
     "of the generated hypothesis, but it does not prescribe an implementation form."
 )
+PROPOSAL_ARTIFACT_FINALIZATION_INSTRUCTIONS = (
+    "After both patches, reread `scientific_hypothesis.json` and "
+    "`evidence_use_trace.json` separately with `Get-Content -Raw` and verify that "
+    "each file is one complete JSON object. Patch and reread any malformed artifact "
+    "before returning.",
+    "Preserve the backslash escapes around JSON text nested inside a citation "
+    "`locator` string. In particular, never turn `\\\"` inside the supplied JSON "
+    "example into a bare quote inside that string.",
+)
 OPEN_PROPOSAL_SKILL_ID = "egab-open-proposal"
 OPEN_PROPOSAL_SKILL_TEXT = """---
 name: egab-open-proposal
@@ -203,6 +212,8 @@ Follow the trusted controller message as the complete task contract.
 - A prior never requires a residual, shrinkage device, incumbent-preserving wrapper,
   model family, or other implementation form.
 - Use, modify, challenge, or reject a prior according to task scope and probability.
+- Reread both proposal artifacts after editing and verify that each is one complete
+  JSON object, preserving escapes inside citation locator strings.
 - Stop after the proposal artifacts are complete.
 """
 OPEN_PROPOSAL_SKILL_SHA256 = hashlib.sha256(
@@ -1150,6 +1161,7 @@ def _proposal_instructions(job: TaskBeliefAgentRound) -> list[str]:
                 else []
             ),
             "Used or challenged retrieval requires an exact citation from the compact packet or, for V15, the frozen local store; rejected retrieval requires no citation.",
+            *PROPOSAL_ARTIFACT_FINALIZATION_INSTRUCTIONS,
             "Stop only after both `apply_patch` calls report success. Never claim an artifact was created after a failed patch. Then return only a final summary.",
         ]
     if manifest.get("contract_version") in {
@@ -1242,6 +1254,7 @@ def _proposal_instructions(job: TaskBeliefAgentRound) -> list[str]:
             ),
             "In `predictive_rationale`, state the expected-utility argument across the supplied marginal factor distributions and any explicit logical relations, and why the uncertainty gate passed, modified, or rejected the prior.",
             "Used or challenged retrieval requires an exact citation from `evidence_packet.json`; rejected retrieval requires no citation.",
+            *PROPOSAL_ARTIFACT_FINALIZATION_INSTRUCTIONS,
             "Stop only after both `apply_patch` calls report success. Never claim an artifact was created after a failed patch. Then return only a final summary.",
         ]
     return [
@@ -1338,6 +1351,7 @@ def _proposal_instructions(job: TaskBeliefAgentRound) -> list[str]:
         f"Used or challenged evidence requires exact citations from {citation_source}; rejected evidence requires no citations.",
         f"The complete controller evaluation, including feature construction and model fitting, must finish within {job.public_validation_timeout_seconds} seconds on the declared runtime. Reject or simplify hypotheses whose expected cost cannot fit that hard limit.",
         "Feasibility under the declared edit surface and hard runtime budget is required, but ease of a tiny local patch is not a reason to prefer one scientific route over another.",
+        *PROPOSAL_ARTIFACT_FINALIZATION_INSTRUCTIONS,
         "Stop only after both `apply_patch` calls report success. Never claim an artifact was created after a failed patch. Then return only a final summary.",
     ]
 
@@ -2367,6 +2381,67 @@ def _bind_trace_arm(workspace: Path, arm: str) -> None:
     atomic_write_json(workspace / "evidence_use_trace.json", trace)
 
 
+def _normalize_known_packet_locator_encoding(
+    workspace: Path,
+    packet: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Repair only missing JSON escapes around packet-owned locator strings."""
+    path = workspace.expanduser().resolve() / "evidence_use_trace.json"
+    audit: dict[str, Any] = {
+        "applied": False,
+        "kind": None,
+        "replacement_count": 0,
+        "raw_sha256": None,
+    }
+    if packet is None or not path.is_file():
+        return audit
+    raw = path.read_text(encoding="utf-8")
+    try:
+        json.loads(raw)
+        return audit
+    except json.JSONDecodeError:
+        pass
+    locators = {
+        str(hit.get("locator"))
+        for result in packet.get("results", [])
+        if isinstance(result, dict)
+        for hit in result.get("hits", [])
+        if isinstance(hit, dict)
+        and isinstance(hit.get("locator"), str)
+        and '"' in str(hit.get("locator"))
+    }
+    normalized = raw
+    replacement_count = 0
+    for locator in sorted(locators):
+        pattern = re.compile(
+            r'(?P<prefix>"locator"\s*:\s*)"' + re.escape(locator) + r'"'
+        )
+        normalized, count = pattern.subn(
+            lambda match: match.group("prefix")
+            + json.dumps(locator, ensure_ascii=True),
+            normalized,
+        )
+        replacement_count += count
+    if replacement_count == 0:
+        return audit
+    try:
+        parsed = json.loads(normalized)
+    except json.JSONDecodeError:
+        return audit
+    if not isinstance(parsed, dict):
+        return audit
+    atomic_write_json(path, parsed)
+    audit.update(
+        {
+            "applied": True,
+            "kind": "known_packet_locator_json_string_escape",
+            "replacement_count": replacement_count,
+            "raw_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+        }
+    )
+    return audit
+
+
 def _public_metric(validation: dict[str, Any], metric_key: str) -> float:
     payload = json.loads(str(validation.get("stdout") or ""))
     if not isinstance(payload, dict):
@@ -3149,9 +3224,14 @@ def run_fixed_prior_agent_round(
         "proposal_action_required": _proposal_action_required(job),
         "implementation_policy": "execute_frozen_hypothesis_without_route_substitution",
         "proposal_contract_policy": (
-            "freeze_valid_hypothesis_allow_one_same-call-metadata-only-v15-"
-            "bridge-correction-no-hypothesis-change"
+            "normalize-known-packet-locator-escaping-then-freeze-valid-hypothesis-"
+            "allow-one-same-call-metadata-only-v15-bridge-correction-no-"
+            "hypothesis-change"
         ),
+        "evidence_trace_syntax_normalization_applied": False,
+        "evidence_trace_syntax_normalization_kind": None,
+        "evidence_trace_syntax_normalization_replacement_count": 0,
+        "evidence_trace_sha256_before_syntax_normalization": None,
         "evidence_trace_correction_required": False,
         "evidence_trace_correction_applied": False,
         "stage_model_budget_equal": True,
@@ -3485,6 +3565,21 @@ def run_fixed_prior_agent_round(
             )
         )
         if stage == PROPOSAL_STAGE:
+            syntax_normalization = _normalize_known_packet_locator_encoding(
+                workspace, startup_packet
+            )
+            report["evidence_trace_syntax_normalization_applied"] = (
+                syntax_normalization["applied"]
+            )
+            report["evidence_trace_syntax_normalization_kind"] = (
+                syntax_normalization["kind"]
+            )
+            report["evidence_trace_syntax_normalization_replacement_count"] = (
+                syntax_normalization["replacement_count"]
+            )
+            report["evidence_trace_sha256_before_syntax_normalization"] = (
+                syntax_normalization["raw_sha256"]
+            )
             try:
                 _bind_trace_arm(workspace, job.arm)
             except (OSError, ValueError, json.JSONDecodeError) as exc:

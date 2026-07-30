@@ -457,6 +457,10 @@ def _cell_evidence(
         or report.get("capacity_retry_count", -1) < 0
         or report.get("capacity_retry_count", -1)
         > int(contract.get("capacity_retry_budget", 0))
+        or report.get("late_capacity_completion_policy")
+        != contract.get("late_capacity_completion_policy")
+        or type(report.get("late_capacity_completion_count")) is not int
+        or not 0 <= report.get("late_capacity_completion_count", -1) <= 2
         or report.get("model") != contract["model"]
         or report.get("reasoning_effort") != contract["reasoning_effort"]
     ):

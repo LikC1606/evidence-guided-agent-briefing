@@ -410,6 +410,9 @@ def prepare(
         "capacity_retry_trigger": (
             "exact capacity failure with no token usage and no scientific workspace change"
         ),
+        "late_capacity_completion_policy": (
+            "accept_without_new_model_call_only_after_all_stage_audits_pass"
+        ),
         "target_specific_task_domain_literature_used": True,
         "target_labels_or_scores_used_in_prior": False,
         "target_spatial_increment_probe_used": False,

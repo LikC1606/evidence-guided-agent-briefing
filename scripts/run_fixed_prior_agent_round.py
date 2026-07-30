@@ -3264,6 +3264,10 @@ def run_fixed_prior_agent_round(
         "capacity_retry_budget": capacity_retry_budget,
         "capacity_retry_backoff_seconds": capacity_retry_backoff_seconds,
         "capacity_retry_count": 0,
+        "late_capacity_completion_policy": (
+            "accept_without_new_model_call_only_after_all_stage_audits_pass"
+        ),
+        "late_capacity_completion_count": 0,
         "invalid_candidate_policy": INVALID_CANDIDATE_POLICY,
         "agent_process_failure_policy": AGENT_PROCESS_FAILURE_POLICY,
         "metric_blind_repair_policy": METRIC_BLIND_REPAIR_POLICY,
@@ -3401,6 +3405,13 @@ def run_fixed_prior_agent_round(
                 and not usage
                 and workspace_unchanged
             )
+            late_capacity_completion_audit = (
+                result.return_code != 0
+                and not result.timed_out
+                and CAPACITY_FAILURE_MARKER in capacity_text
+                and bool(usage)
+                and not workspace_unchanged
+            )
             retrying_capacity = (
                 capacity_failure
                 and report["capacity_retry_count"] < capacity_retry_budget
@@ -3423,6 +3434,10 @@ def run_fixed_prior_agent_round(
                     "workspace_unchanged": workspace_unchanged,
                     "capacity_failure": capacity_failure,
                     "capacity_retry_scheduled": retrying_capacity,
+                    "late_capacity_completion_audit": (
+                        late_capacity_completion_audit
+                    ),
+                    "late_capacity_completion_recovered": False,
                     "stdout": result.stdout,
                     "stderr": result.stderr,
                 }
@@ -3433,7 +3448,9 @@ def run_fixed_prior_agent_round(
             capacity_attempt += 1
             if capacity_retry_backoff_seconds > 0:
                 time.sleep(capacity_retry_backoff_seconds)
-        if result.return_code != 0 or result.timed_out:
+        if (
+            result.return_code != 0 or result.timed_out
+        ) and not late_capacity_completion_audit:
             report["errors"].append(f"{stage}_process_failed")
             atomic_write_json(workspace / STATUS_NAME, report)
             return report
@@ -3578,6 +3595,9 @@ def run_fixed_prior_agent_round(
             report["errors"].extend(dict.fromkeys(errors))
             atomic_write_json(workspace / STATUS_NAME, report)
             return report
+        if late_capacity_completion_audit:
+            report["late_capacity_completion_count"] += 1
+            report["stages"][-1]["late_capacity_completion_recovered"] = True
     if trace_correction_failure_errors:
         report["proposal_trace_invalid_after_correction"] = True
         report["proposal_trace_invalid_errors"] = list(

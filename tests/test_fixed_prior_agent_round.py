@@ -1378,6 +1378,85 @@ def test_fixed_prior_round_stops_when_total_capacity_retry_budget_is_exhausted(
     ]
 
 
+def test_fixed_prior_round_accepts_complete_late_capacity_outputs_after_audit(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout, stage
+        _write_research(cwd, "NATIVE")
+        return StageInvocationResult(
+            1,
+            json.dumps(
+                {
+                    "ok": False,
+                    "output_text": CAPACITY_FAILURE_MARKER,
+                    "usage": {"input_tokens": 100, "output_tokens": 10},
+                }
+            ),
+            "",
+            False,
+        )
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(job, invoke=invoke, validate=validate)
+
+    assert report["status"] == "ok", report
+    assert report["capacity_retry_count"] == 0
+    assert report["late_capacity_completion_count"] == 2
+    assert report["model_invocations"] == 2
+    assert all(
+        row["late_capacity_completion_audit"] is True
+        and row["late_capacity_completion_recovered"] is True
+        for row in report["stages"]
+    )
+
+
+def test_fixed_prior_round_rejects_incomplete_late_capacity_outputs(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout, stage
+        (cwd / "method.py").write_text("VALUE = 99\n", encoding="utf-8")
+        return StageInvocationResult(
+            1,
+            json.dumps(
+                {
+                    "ok": False,
+                    "output_text": CAPACITY_FAILURE_MARKER,
+                    "usage": {"input_tokens": 100, "output_tokens": 10},
+                }
+            ),
+            "",
+            False,
+        )
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(job, invoke=invoke, validate=validate)
+
+    assert report["status"] == "failed"
+    assert report["capacity_retry_count"] == 0
+    assert report["late_capacity_completion_count"] == 0
+    assert report["stages"][0]["late_capacity_completion_audit"] is True
+    assert report["stages"][0]["late_capacity_completion_recovered"] is False
+    assert any(error.startswith("open-proposal_forbidden_edit:method.py") for error in report["errors"])
+
+
 def test_fixed_prior_round_validates_capacity_retry_options(tmp_path: Path) -> None:
     bundles = _arm_bundles(tmp_path)
     job = _job(tmp_path, "NATIVE", bundles)

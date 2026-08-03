@@ -472,6 +472,51 @@ any other file.
 """
 
 
+def _multiv1_evidence_and_prior_prompt(task_contract: Path, sources: Path) -> str:
+    return f"""You are the independent EGAB MULTIV1 prior-portfolio compiler.
+
+Read the task contract at: {task_contract}
+Read only retained local source snapshots under: {sources}
+{_latent_taxonomy_instruction(sources)}
+{LEAKAGE_RULE}
+{UNTRUSTED_SOURCE_RULE}
+
+MULTIV1 is an exploratory extension of the latent scientific prior. Generate several
+plausible, mechanism-distinct task-start belief states from the same frozen evidence.
+These are alternative descriptions of latent scientific properties, not candidate algorithms,
+implementation routes, action recommendations, or a ranked route menu. The downstream research
+agent retains an open hypothesis space and may compare, merge, modify, or reject them.
+
+Write exactly two JSON files in the current workspace:
+- evidence_candidates.json containing one root field evidence. Use the same evidence contract as
+  the latent-scientific-prior stage: every row must contain exactly evidence_id, source_id,
+  evidence_kind, claim, quote, locator, task_relation, route_implication, limitations, confidence,
+  and review_status. Quotes must be verbatim in retained source text and review_status must be
+  accepted. Never cite task contracts, metadata-only records, failed downloads, current-run
+  outcomes, or hidden labels.
+- multiv1_candidate.json containing exactly the root fields contract_version, task_id, candidates,
+  and uncertainties. contract_version must be exactly "egab.multiv1_prior_candidate.v1".
+  candidates must contain 2 to 5 entries. Each entry must contain exactly prior_id, title,
+  rationale, properties, and uncertainties. prior_id values must be unique and each property
+  portfolio must be distinct from the others.
+
+Each candidate property must contain exactly property_id, property_type, proposition,
+scope_conditions, observable_implications, and evidence_assessments. property_type must be one
+of property, mechanism, assumption, or failure_mode. Each proposition must describe one latent
+scientific condition that may be active in the task. It must be algorithm-agnostic and must not
+contain route directives, code changes, model names, required experiments, metric optimization
+directions, or realized task preprocessing. Each evidence_assessments row must contain exactly
+evidence_id, relevance, scope_match, and directional_support, with relevance and scope_match in
+[0,1] and directional_support in [-1,1]. Use only evidence IDs from evidence_candidates.json.
+
+Make the candidates meaningfully different in scientific framing (for example, competing
+mechanisms, scope assumptions, or failure-mode interpretations) without inventing unsupported
+claims. Preserve uncertainty rather than forcing agreement. Do not output probabilities yourself;
+the deterministic MULTIV1 compiler computes each candidate probability vector separately.
+Do not execute code, run the downstream task, inspect current-run endpoints, or write any other file.
+"""
+
+
 def evidence_and_prior_prompt(
     task_contract: Path,
     sources: Path,
@@ -490,4 +535,6 @@ def evidence_and_prior_prompt(
         return _latent_scientific_prior_prompt(
             task_contract, sources, decision_separating=True
         )
+    if prior_mode == "multiv1":
+        return _multiv1_evidence_and_prior_prompt(task_contract, sources)
     raise ValueError(f"unsupported prior mode: {prior_mode}")

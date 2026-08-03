@@ -1,0 +1,12 @@
+{
+  "arm": "NO_PRIOR",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The no-prior search adds lattice and pair-distance geometry after baseline feedback.",
+  "mae": 42.56317494583285,
+  "method_sha256": "379db30f7296d41544c0c5eaba1490b71efd304098ae8c3c6eaf1187fc97e87c",
+  "round": 2,
+  "route": "geometry",
+  "row_count": 253,
+  "seed": 202,
+  "status": "ok"
+}

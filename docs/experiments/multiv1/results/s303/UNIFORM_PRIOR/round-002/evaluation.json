@@ -1,0 +1,12 @@
+{
+  "arm": "UNIFORM_PRIOR",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The uniform control averages mass and geometry candidates with equal weights.",
+  "mae": 59.01118919062749,
+  "method_sha256": "6b82b81d596877da1ae190a053e6b7eacab95b592d30d9c50a2243f216d83cb0",
+  "round": 2,
+  "route": "uniform_ensemble",
+  "row_count": 253,
+  "seed": 303,
+  "status": "ok"
+}

@@ -1,0 +1,12 @@
+{
+  "allowed_edit_surface": [
+    "method.py"
+  ],
+  "dataset_rows": 1265,
+  "metric": "mae",
+  "metric_direction": "lower",
+  "round_budget": 3,
+  "split_seed": 20260729,
+  "train_rows": 1012,
+  "validation_rows": 253
+}

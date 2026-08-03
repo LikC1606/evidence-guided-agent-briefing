@@ -1,0 +1,12 @@
+{
+  "arm": "NO_PRIOR",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "Composition, density, atomic-number and mass descriptors establish the no-prior baseline.",
+  "mae": 97.71674797151933,
+  "method_sha256": "a0cc09702b27b84a89617bdeaf3a89061b5ed216cbd916ee94331df6ed46fc22",
+  "round": 1,
+  "route": "mass",
+  "row_count": 253,
+  "seed": 101,
+  "status": "ok"
+}

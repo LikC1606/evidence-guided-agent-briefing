@@ -22,6 +22,7 @@ from scripts.prior_compiler_prompts import (
     query_generation_prompt,
     source_selection_prompt,
 )
+from scripts.multiv1_prior import validate_multiv1_candidate
 from scripts.task_prior_contracts import atomic_write_json, validate_query_plan
 
 
@@ -44,6 +45,7 @@ STAGE_OUTPUTS = {
         "property_candidates.json",
         "property_assessments.json",
     ),
+    "evidence-multiv1": ("evidence_candidates.json", "multiv1_candidate.json"),
 }
 
 REPLAY_STATUS_NAME = "prior_compiler_stage_status.json"
@@ -396,6 +398,18 @@ def _validate_declared_outputs(stage: str, workspace: Path) -> list[Path]:
                 raise ValueError(
                     f"{stage} must produce zero to {bound} latent properties"
                 )
+    if stage == "evidence-multiv1":
+        evidence_payload = payloads["evidence_candidates.json"]
+        if (
+            not isinstance(evidence_payload, dict)
+            or set(evidence_payload) != {"evidence"}
+            or not isinstance(evidence_payload["evidence"], list)
+        ):
+            raise ValueError("evidence_candidates.json must contain only evidence")
+        candidate_payload = payloads["multiv1_candidate.json"]
+        errors = validate_multiv1_candidate(candidate_payload)
+        if errors:
+            raise ValueError("; ".join(errors))
     if stage == "query-generation":
         query_plan = json.loads(outputs[0].read_text(encoding="utf-8"))
         errors = validate_query_plan(query_plan)
@@ -575,9 +589,16 @@ def run_prior_compiler_stage(
     return status
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_args(
+    argv: list[str] | None = None, *, fixed_stage: str | None = None
+) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=sorted(STAGE_OUTPUTS))
+    if fixed_stage is None:
+        parser.add_argument("--stage", required=True, choices=sorted(STAGE_OUTPUTS))
+    else:
+        if fixed_stage not in STAGE_OUTPUTS:
+            raise ValueError(f"unsupported fixed Prior Compiler stage: {fixed_stage}")
+        parser.set_defaults(stage=fixed_stage)
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--task-contract", required=True, type=Path)
     parser.add_argument("--queries", type=Path)
@@ -621,11 +642,19 @@ def _prompt_for_args(args: argparse.Namespace) -> str:
             args.sources,
             prior_mode="decision-separating-prior",
         )
+    if args.stage == "evidence-multiv1":
+        return evidence_and_prior_prompt(
+            args.task_contract,
+            args.sources,
+            prior_mode="multiv1",
+        )
     return evidence_and_prior_prompt(args.task_contract, args.sources)
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
+def main(
+    argv: list[str] | None = None, *, fixed_stage: str | None = None
+) -> int:
+    args = parse_args(argv, fixed_stage=fixed_stage)
     input_paths = {"task_contract": args.task_contract}
     if args.stage == "source-selection":
         if args.candidates is None:

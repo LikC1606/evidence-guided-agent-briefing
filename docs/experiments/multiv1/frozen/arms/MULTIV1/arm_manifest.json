@@ -1,0 +1,7 @@
+{
+  "arm": "MULTIV1",
+  "mounted_artifacts": [
+    "STARTUP_CONTEXT.md"
+  ],
+  "startup_only": true
+}

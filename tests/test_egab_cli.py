@@ -106,6 +106,8 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["retrieval-quality"] == "scripts/evaluate_retrieval_quality_gate.py"
     assert payload["commands"]["pipeline-gate"] == "scripts/run_pipeline_gate.py"
     assert payload["commands"]["batch-gate"] == "scripts/run_batch_pipeline_gate.py"
+    assert payload["commands"]["multiv1-generate"] == "scripts/run_multiv1_prior_compiler.py"
+    assert payload["commands"]["multiv1-compile"] == "scripts/multiv1_prior.py"
     assert payload["config"]["repair_templates"]["status"] == "ok"
     assert payload["config"]["repair_templates"]["path"].replace("\\", "/").endswith("configs/repair_templates.json")
     assert payload["config"]["repair_templates"]["template_count"] == 23

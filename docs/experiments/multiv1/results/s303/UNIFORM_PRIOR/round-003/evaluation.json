@@ -1,0 +1,12 @@
+{
+  "arm": "UNIFORM_PRIOR",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The uniform control keeps equal candidate weights after public feedback.",
+  "mae": 57.98495995342416,
+  "method_sha256": "781c8387a7cf5f3b7e7518eed9f7e06cb598a0e9ac3fd1e6b3ae86fe0423ab90",
+  "round": 3,
+  "route": "uniform_ensemble",
+  "row_count": 253,
+  "seed": 303,
+  "status": "ok"
+}

@@ -1,0 +1,12 @@
+{
+  "arm": "MULTIV1",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The three-candidate portfolio is narrowed toward force-constant geometry and local coupling using public feedback.",
+  "mae": 43.38671661799013,
+  "method_sha256": "8259ff5a23b6672d96c56ee597e66489e72f494971cf70f43c7b81d611d4a6ef",
+  "round": 2,
+  "route": "multiv1_geometry",
+  "row_count": 253,
+  "seed": 101,
+  "status": "ok"
+}

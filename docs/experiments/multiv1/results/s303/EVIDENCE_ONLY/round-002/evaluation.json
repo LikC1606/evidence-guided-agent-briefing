@@ -1,0 +1,12 @@
+{
+  "arm": "EVIDENCE_ONLY",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "Evidence-only refinement adds nearest-neighbor and local species coupling.",
+  "mae": 44.474577822826774,
+  "method_sha256": "af0f2fac856ff71fcb6b347adf12bf0f99d24af8310270ed9aa2668155185e93",
+  "round": 2,
+  "route": "coupling",
+  "row_count": 253,
+  "seed": 303,
+  "status": "ok"
+}

@@ -1,0 +1,12 @@
+{
+  "arm": "MULTIV1",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "Three advisory candidates are tested in parallel: effective mass, force-constant geometry, and geometry-composition coupling.",
+  "mae": 49.10618185854104,
+  "method_sha256": "a2dc2dd390a0e2a25539217944332b53c95262f204eb07ac4e91282c9fd377e3",
+  "round": 1,
+  "route": "multiv1_equal",
+  "row_count": 253,
+  "seed": 101,
+  "status": "ok"
+}

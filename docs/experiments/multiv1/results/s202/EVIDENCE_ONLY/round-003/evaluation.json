@@ -1,0 +1,12 @@
+{
+  "arm": "EVIDENCE_ONLY",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "Evidence-only retains the compact geometry-composition coupling route after one controlled refinement.",
+  "mae": 45.329981114948225,
+  "method_sha256": "9a3a1cc1a96c4eddcfe63278b1f31813831aa5e1ea03e76a97eaa086ac908f34",
+  "round": 3,
+  "route": "coupling",
+  "row_count": 253,
+  "seed": 202,
+  "status": "ok"
+}

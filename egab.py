@@ -41,6 +41,8 @@ COMMANDS = {
     "prior-admission-v12": "scripts/run_fixed_prior_admission_codex.py",
     "prior-finalize-v12": "scripts/finalize_fixed_prior_v12.py",
     "predictive-prior-v13": "scripts/finalize_predictive_prior_v13.py",
+    "multiv1-generate": "scripts/run_multiv1_prior_compiler.py",
+    "multiv1-compile": "scripts/multiv1_prior.py",
     "task-prior-freeze": "scripts/freeze_task_prior.py",
     "task-prior-arms": "scripts/generate_prior_arm_artifacts.py",
     "latent-prior-arms": "scripts/generate_latent_prior_arms.py",

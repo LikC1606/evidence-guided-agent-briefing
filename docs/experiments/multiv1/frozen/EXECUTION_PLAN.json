@@ -1,0 +1,184 @@
+{
+  "rows": [
+    {
+      "arm": "NO_PRIOR",
+      "round": 1,
+      "seed": 101
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 1,
+      "seed": 101
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 1,
+      "seed": 101
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 1,
+      "seed": 101
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 2,
+      "seed": 101
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 2,
+      "seed": 101
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 2,
+      "seed": 101
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 2,
+      "seed": 101
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 3,
+      "seed": 101
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 3,
+      "seed": 101
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 3,
+      "seed": 101
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 3,
+      "seed": 101
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 1,
+      "seed": 202
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 1,
+      "seed": 202
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 1,
+      "seed": 202
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 1,
+      "seed": 202
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 2,
+      "seed": 202
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 2,
+      "seed": 202
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 2,
+      "seed": 202
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 2,
+      "seed": 202
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 3,
+      "seed": 202
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 3,
+      "seed": 202
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 3,
+      "seed": 202
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 3,
+      "seed": 202
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 1,
+      "seed": 303
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 1,
+      "seed": 303
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 1,
+      "seed": 303
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 1,
+      "seed": 303
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 2,
+      "seed": 303
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 2,
+      "seed": 303
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 2,
+      "seed": 303
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 2,
+      "seed": 303
+    },
+    {
+      "arm": "UNIFORM_PRIOR",
+      "round": 3,
+      "seed": 303
+    },
+    {
+      "arm": "MULTIV1",
+      "round": 3,
+      "seed": 303
+    },
+    {
+      "arm": "NO_PRIOR",
+      "round": 3,
+      "seed": 303
+    },
+    {
+      "arm": "EVIDENCE_ONLY",
+      "round": 3,
+      "seed": 303
+    }
+  ]
+}

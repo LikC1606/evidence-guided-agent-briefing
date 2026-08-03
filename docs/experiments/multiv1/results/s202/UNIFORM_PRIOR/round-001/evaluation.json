@@ -1,0 +1,12 @@
+{
+  "arm": "UNIFORM_PRIOR",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The 0.50/0.50 advisory prior is operationalized as a geometry-first route without committing to mass dominance.",
+  "mae": 42.17425238895691,
+  "method_sha256": "d41a6dfdce1013d085ad31dd99a13943eca05ec5abef22d83b3f9015456ecca2",
+  "round": 1,
+  "route": "uniform_geometry",
+  "row_count": 253,
+  "seed": 202,
+  "status": "ok"
+}

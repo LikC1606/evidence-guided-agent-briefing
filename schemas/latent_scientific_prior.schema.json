@@ -39,7 +39,9 @@
           "independent_source_count": {"type": "integer", "minimum": 1},
           "effective_evidence": {"type": "number", "minimum": 0},
           "log_evidence": {"type": "number"},
+          "uncapped_prior_probability": {"type": "number", "minimum": 0, "maximum": 1},
           "prior_probability": {"type": "number", "minimum": 0, "maximum": 1},
+          "quality_gate_cap_reasons": {"type": "array", "items": {"type": "string", "minLength": 1}},
           "uncertainty": {"type": "number", "minimum": 0, "maximum": 1},
           "sampling_eligible": {"type": "boolean"}
         }

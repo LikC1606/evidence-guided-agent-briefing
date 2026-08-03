@@ -1,0 +1,44 @@
+{
+  "arm_summary": {
+    "EVIDENCE_ONLY": {
+      "cells": 3,
+      "mean_best_so_far_auc_mae": 42.40562223596867,
+      "mean_final_mae": 42.40562223596867,
+      "valid_submission_rate": 1.0
+    },
+    "MULTIV1": {
+      "cells": 3,
+      "mean_best_so_far_auc_mae": 45.88115111321799,
+      "mean_final_mae": 43.62427518572755,
+      "valid_submission_rate": 1.0
+    },
+    "NO_PRIOR": {
+      "cells": 3,
+      "mean_best_so_far_auc_mae": 61.08983415461103,
+      "mean_final_mae": 42.736227062640104,
+      "valid_submission_rate": 1.0
+    },
+    "UNIFORM_PRIOR": {
+      "cells": 3,
+      "mean_best_so_far_auc_mae": 41.45812009653324,
+      "mean_final_mae": 41.45812009653324,
+      "valid_submission_rate": 1.0
+    }
+  },
+  "comparisons": {
+    "MULTIV1_vs_EVIDENCE_ONLY": {
+      "auc_mae_difference": 3.4755288772493174,
+      "final_mae_difference": 1.2186529497588765
+    },
+    "MULTIV1_vs_NO_PRIOR": {
+      "auc_mae_difference": -15.208683041393044,
+      "final_mae_difference": 0.8880481230874437
+    },
+    "MULTIV1_vs_UNIFORM_PRIOR": {
+      "auc_mae_difference": 4.423031016684746,
+      "final_mae_difference": 2.166155089194305
+    }
+  },
+  "confirmatory_claim_allowed": false,
+  "status": "complete"
+}

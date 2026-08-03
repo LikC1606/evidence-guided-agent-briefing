@@ -26,6 +26,8 @@ TASK_PRIOR_COMMANDS = [
     "prior-admission-v12",
     "prior-finalize-v12",
     "predictive-prior-v13",
+    "multiv1-generate",
+    "multiv1-compile",
     "task-prior-freeze",
     "task-prior-arms",
     "task-prior-mount-deepscientist",

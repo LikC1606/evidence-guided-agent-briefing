@@ -1,0 +1,7 @@
+{
+  "arm": "EVIDENCE_ONLY",
+  "mounted_artifacts": [
+    "STARTUP_CONTEXT.md"
+  ],
+  "startup_only": true
+}

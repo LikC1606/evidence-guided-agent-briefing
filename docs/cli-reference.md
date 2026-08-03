@@ -103,6 +103,31 @@ python scripts/run_fixed_prior_campaign.py --help
 
 Use three rounds and three independent calls per arm for the 0-to-1 pilot. Score the raw first-round candidate with the frozen hidden evaluator as the primary endpoint; report fallback-adjusted values only as secondary engineering diagnostics.
 
+## MULTIV1 Alternative EGAB Priors
+
+MULTIV1 is an exploratory extension that compiles multiple distinct latent-scientific prior candidates from the same frozen evidence snapshot. Inspect its two entry points with:
+
+```bash
+python egab.py multiv1-generate --help
+python egab.py multiv1-compile --help
+```
+
+Generate a candidate package with the Prior Compiler, then compile every admissible candidate independently:
+
+```bash
+python egab.py multiv1-generate \
+  --task-contract <task_contract.json> \
+  --sources <sources.json> \
+  --workspace <multiv1_workspace>
+python egab.py multiv1-compile \
+  --task-contract <task_contract.json> \
+  --evidence <multiv1_workspace/evidence_candidates.json> \
+  --candidate <multiv1_workspace/multiv1_candidate.json> \
+  --output <multiv1_output>
+```
+
+The compiler keeps candidate priors separate; it does not average their probabilities or turn them into mandatory routes. See `docs/MULTIV1.md` for the contract, bounds, and reproducibility notes.
+
 ## Historical Policy Experiment Chain
 
 Use three arms: `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`.

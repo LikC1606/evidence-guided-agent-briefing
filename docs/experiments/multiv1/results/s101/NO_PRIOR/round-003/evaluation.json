@@ -1,0 +1,12 @@
+{
+  "arm": "NO_PRIOR",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The no-prior search adds local nearest-neighbor coupling to the strongest general route.",
+  "mae": 47.07814653198041,
+  "method_sha256": "b62a06dc49f282ea17b66cbfa3127813b068cbfd49fc307ba09e4bc431eb7f74",
+  "round": 3,
+  "route": "coupling",
+  "row_count": 253,
+  "seed": 101,
+  "status": "ok"
+}

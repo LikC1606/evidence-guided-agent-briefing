@@ -1,0 +1,12 @@
+{
+  "arm": "EVIDENCE_ONLY",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The frozen evidence supports complementary composition and geometry, so the first route uses both.",
+  "mae": 42.8680015309549,
+  "method_sha256": "fb8dc26eeaa7f11c0827bc0d72c302a46796705ec06a1de9b3489e2b75148b2a",
+  "round": 1,
+  "route": "geometry",
+  "row_count": 253,
+  "seed": 101,
+  "status": "ok"
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.multiv1_prior_portfolio.schema.v1",
+  "title": "EGAB MULTIV1 Frozen Multi-Prior Portfolio",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "evidence_snapshot_sha256", "prior_timing", "hypothesis_space", "prior_semantics", "compiler", "candidate_count", "admissible_candidate_count", "prior_readiness", "candidates", "uncertainties"],
+  "properties": {
+    "contract_version": {"const": "egab.multiv1_prior_portfolio.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "evidence_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "prior_timing": {"const": "startup_frozen"},
+    "hypothesis_space": {"const": "open"},
+    "prior_semantics": {"const": "alternative_frozen_task_belief_states"},
+    "compiler": {"type": "object", "additionalProperties": true},
+    "candidate_count": {"type": "integer", "minimum": 2, "maximum": 5},
+    "admissible_candidate_count": {"type": "integer", "minimum": 0, "maximum": 5},
+    "prior_readiness": {"enum": ["ready", "abstain"]},
+    "uncertainties": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["prior_id", "title", "rationale", "uncertainties", "property_ids", "prior_sha256", "prior_readiness", "prior"],
+        "properties": {
+          "prior_id": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string", "minLength": 1},
+          "uncertainties": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "property_ids": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 1}},
+          "prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "prior_readiness": {"enum": ["ready", "abstain"]},
+          "prior": {"$ref": "latent_scientific_prior.schema.json"}
+        }
+      }
+    }
+  }
+}

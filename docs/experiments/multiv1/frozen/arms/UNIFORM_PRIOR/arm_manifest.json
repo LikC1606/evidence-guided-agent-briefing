@@ -1,0 +1,7 @@
+{
+  "arm": "UNIFORM_PRIOR",
+  "mounted_artifacts": [
+    "STARTUP_CONTEXT.md"
+  ],
+  "startup_only": true
+}

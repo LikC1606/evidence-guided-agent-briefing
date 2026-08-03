@@ -1,0 +1,12 @@
+{
+  "arm": "MULTIV1",
+  "executor": "deepscientist-runtime-python-controlled-ablation-runner",
+  "hypothesis": "The final MULTIV1 route retains all three candidates in a balanced weighted ensemble rather than collapsing to one prior.",
+  "mae": 49.93079207742626,
+  "method_sha256": "89bf2f6de210281090a445508b5d85f2164d53899415e975e640e5e6895ac745",
+  "round": 3,
+  "route": "multiv1_balanced",
+  "row_count": 253,
+  "seed": 303,
+  "status": "ok"
+}

@@ -78,6 +78,7 @@ TASK_PRIOR_RUNTIME_FILES = [
     "scripts/latent_scientific_prior.py",
     "scripts/multiv1_prior.py",
     "scripts/run_multiv1_prior_compiler.py",
+    "references/multiv1-prior-use.md",
     "scripts/local_evidence_store.py",
     "scripts/evidence_use_contracts.py",
     "scripts/generate_latent_prior_arms.py",

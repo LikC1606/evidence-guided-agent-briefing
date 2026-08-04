@@ -13,6 +13,7 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -80,6 +81,10 @@ def _sha256(payload: object) -> str:
     return hashlib.sha256(canonical_json_bytes(payload)).hexdigest()
 
 
+def _normalized_implication(value: str) -> str:
+    return " ".join(re.findall(r"\w+", value.casefold(), flags=re.UNICODE))
+
+
 def _validate_candidate_shape(candidate: object) -> tuple[str, list[dict[str, Any]], list[str]]:
     if not isinstance(candidate, dict) or set(candidate) != _ROOT_FIELDS:
         raise ValueError("MULTIV1 candidate root fields do not match the contract")
@@ -95,6 +100,7 @@ def _validate_candidate_shape(candidate: object) -> tuple[str, list[dict[str, An
     normalized: list[dict[str, Any]] = []
     prior_ids: list[str] = []
     signatures: set[tuple[str, ...]] = set()
+    observable_sets: list[tuple[str, set[str]]] = []
     for index, row in enumerate(rows, start=1):
         if not isinstance(row, dict) or set(row) != _CANDIDATE_FIELDS:
             raise ValueError(f"MULTIV1 candidate {index} fields do not match the contract")
@@ -115,11 +121,21 @@ def _validate_candidate_shape(candidate: object) -> tuple[str, list[dict[str, An
                 f"candidate {prior_id} properties must contain 1 to {MAX_PROPERTIES_PER_CANDIDATE} rows"
             )
         property_ids: list[str] = []
+        candidate_observables: set[str] = set()
         for property_row in properties:
             if not isinstance(property_row, dict):
                 raise ValueError(f"candidate {prior_id} properties must be objects")
             property_id = _text(property_row.get("property_id"), f"candidate {prior_id}.property_id")
             property_ids.append(property_id)
+            implications = _string_list(
+                property_row.get("observable_implications"),
+                f"candidate {prior_id}.{property_id}.observable_implications",
+            )
+            candidate_observables.update(
+                implication
+                for implication in map(_normalized_implication, implications)
+                if implication
+            )
         if len(property_ids) != len(set(property_ids)):
             raise ValueError(f"candidate {prior_id} repeats a property_id")
         signature = tuple(sorted(property_ids))
@@ -127,6 +143,7 @@ def _validate_candidate_shape(candidate: object) -> tuple[str, list[dict[str, An
             raise ValueError("MULTIV1 candidates must have distinct property portfolios")
         signatures.add(signature)
         prior_ids.append(prior_id)
+        observable_sets.append((prior_id, candidate_observables))
         normalized.append(
             {
                 "prior_id": prior_id,
@@ -142,6 +159,14 @@ def _validate_candidate_shape(candidate: object) -> tuple[str, list[dict[str, An
         )
     if len(prior_ids) != len(set(prior_ids)):
         raise ValueError("MULTIV1 candidate prior_id values must be unique")
+    for prior_id, observables in observable_sets:
+        other_observables = set().union(
+            *(other for other_id, other in observable_sets if other_id != prior_id)
+        )
+        if not observables.difference(other_observables):
+            raise ValueError(
+                f"candidate {prior_id} needs at least one decision-separating observable implication"
+            )
     return task_id, normalized, uncertainties
 
 
@@ -372,6 +397,16 @@ def render_multiv1_prior_markdown(payload: dict[str, object]) -> str:
         lines.append("")
     lines.extend(
         [
+            "## Candidate Use Protocol",
+            "",
+            "- Treat probabilities as scientific beliefs, never as model, feature, prediction, or ensemble weights.",
+            "- Group operationally equivalent candidates before choosing a route.",
+            "- Record one unique observable implication, discriminating test, and rejection condition per live comparison class.",
+            "- Test one discrimination-efficient route at a time; do not implement every candidate simultaneously.",
+            "- Preserve the best valid incumbent. A worse route is negative evidence, not a replacement final method.",
+            "- Keep this startup portfolio frozen. Task-visible feedback may guide later experiments but must not rewrite these probabilities.",
+            "- Merge implementations only after separate evidence supports complementarity and the merged method improves under the unchanged metric contract.",
+            "",
             "## Use Boundary",
             "",
             "- Do not treat the highest probability as a mandatory action.",

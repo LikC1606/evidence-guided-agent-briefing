@@ -127,6 +127,7 @@ REQUIRED_SUFFIXES = [
     "examples/minimal/task/arm_artifacts/SEARCH_ONLY/search_only_brief.md",
     "examples/minimal/task_v2/policy_ir.json",
     "examples/minimal/task_v2/arm_artifacts/VERIFIED_POLICY_BRIEF/policy_ir.json",
+    "references/multiv1-prior-use.md",
     "references/structure-vs-prose-protocol-template.md",
     "docs/quickstart.md",
     "scripts/check_wheel_install.py",

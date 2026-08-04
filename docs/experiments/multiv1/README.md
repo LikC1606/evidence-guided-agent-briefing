@@ -20,6 +20,8 @@ the EGAB MULTIV1 multi-prior extension.
 - `results/s*/<ARM>/round-*/`: per-round method snapshots and evaluations;
 - `analysis/ANALYSIS.json`: best-so-far and AUC aggregation;
 - `RESULTS.md`: human-readable result summary.
+- `DIAGNOSIS.md`: post-run cause analysis;
+- `PROTOCOL_V2.md`: corrected matched-ablation design.
 
 The archived analysis is exploratory and retains
 `confirmatory_claim_allowed: false`. The DeepScientist API runner's Windows

@@ -1,6 +1,6 @@
 ---
 name: evidence-guided-agent-briefing
-description: Use when a research task needs evidence-guided pre-execution briefing, including scholarly/non-paper retrieval, evidence control, human/proxy-reviewed memo handling, and balanced agent-brief generation.
+description: Use when a research task needs evidence-guided pre-execution briefing, including scholarly/non-paper retrieval, evidence control, human/proxy-reviewed memo handling, balanced agent-brief generation, or frozen single- and multi-prior startup belief portfolios for downstream research agents.
 ---
 
 # Evidence-Guided Agent Briefing
@@ -71,6 +71,38 @@ Paper-facing contribution units:
 The downstream agent remains free-route. EGAB supplies priors, risk controls, and pivot rules; it must not hard-code a fixed candidate list or use current ablation endpoint outcomes to choose the treatment route.
 
 For open-hypothesis prior experiments, hide all EGAB artifacts while the downstream agent generates and scores its native candidates. Freeze that sample before treatment. EGAB may then assign a bounded prior score to every existing candidate, but it must not generate a claim-linked candidate, remove a candidate, rewrite candidate text, or use an evidence mismatch as a hard exclusion. Register only an unchanged native candidate selected by the frozen bounded re-ranking rule.
+
+## MULTIV1 multi-prior use
+
+Use MULTIV1 only when two or more source-grounded latent belief states have
+decision-separating observable implications. Read
+`references/multiv1-prior-use.md` before compiling or mounting a MULTIV1
+portfolio.
+
+- Treat candidate probabilities as scientific beliefs, never as model,
+  feature, prediction, or ensemble weights.
+- Collapse operationally equivalent or nested candidates into one comparison
+  class before choosing an experiment. Different property IDs alone do not
+  establish useful diversity.
+- Before the first counted edit, record for each comparison class its unique
+  observable implication, one discriminating test, and a rejection condition.
+- Choose one low-cost route that separates the most live candidates. Do not
+  implement every candidate simultaneously merely because the portfolio
+  contains several beliefs.
+- Preserve the best valid incumbent across rounds. A worse measured route is
+  negative evidence and must not overwrite the incumbent method or become the
+  final result.
+- Keep the frozen prior unchanged. Task-visible feedback may guide the
+  downstream agent's next experiment and incumbent choice, but it must not
+  rewrite probabilities or treatment artifacts.
+- Merge candidate implementations only after separate evidence supports
+  complementarity and the merged method improves under the same evaluation
+  contract.
+
+For matched ablations, keep the downstream controller, route-generation
+freedom, budget, evaluator, and incumbent rule identical across arms. The only
+arm difference may be the startup artifact. Never hard-code an arm-specific
+route schedule; that confounds prior quality with controller policy.
 
 ## Output model
 

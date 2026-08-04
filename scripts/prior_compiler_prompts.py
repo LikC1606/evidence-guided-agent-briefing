@@ -511,8 +511,14 @@ evidence_id, relevance, scope_match, and directional_support, with relevance and
 
 Make the candidates meaningfully different in scientific framing (for example, competing
 mechanisms, scope assumptions, or failure-mode interpretations) without inventing unsupported
-claims. Preserve uncertainty rather than forcing agreement. Do not output probabilities yourself;
+claims. Each candidate must include at least one observable implication that can distinguish it
+from every other candidate using task-visible evidence. Avoid nested candidate descriptions when
+the same feasible observation would support or reject all of them; different property IDs or
+titles do not establish useful diversity. Preserve uncertainty rather than forcing agreement.
+Do not output probabilities yourself;
 the deterministic MULTIV1 compiler computes each candidate probability vector separately.
+The downstream agent must not interpret probabilities as feature, model, prediction, or ensemble
+weights and must not implement all candidates simultaneously merely because several are present.
 Do not execute code, run the downstream task, inspect current-run endpoints, or write any other file.
 """
 

@@ -19,11 +19,38 @@ merge, modify, or reject them while keeping its hypothesis space open.
 - Properties per candidate: 1--5
 - Prior timing: startup-frozen
 - Online updates: forbidden
-- Selection: agent-side comparison or merge; no endpoint-based controller selection
+- Selection: agent-side discriminating tests; no probability-weighted model ensemble
 
 Each candidate is compiled separately. There is no averaged probability vector
 across candidates. If fewer than two candidates pass the existing latent-prior
 quality gates, the portfolio is marked `abstain`.
+
+Each candidate must also contribute at least one decision-separating observable
+implication. Different IDs, titles, or nested scientific descriptions are not
+enough when the same feasible observation would test every candidate in the
+same way.
+
+## Downstream use policy
+
+MULTIV1 probabilities are beliefs about latent scientific states. They are not
+model, feature, prediction, action-value, or ensemble weights.
+
+Before editing the task method, the downstream agent must group operationally
+equivalent candidates and record one discriminating observation and rejection
+condition for each live comparison class. It should then test one low-cost,
+information-rich route at a time. Implementing every candidate simultaneously
+destroys attribution and can dilute a strong candidate with weak ones.
+
+Task-visible feedback may guide later experiments, but it must not rewrite the
+frozen portfolio. Every round must preserve the best valid incumbent: a worse
+candidate result is retained as negative evidence and must not overwrite the
+best method. Candidate implementations may be merged only after separate
+evidence supports complementarity and the merged method improves under the
+unchanged evaluation contract.
+
+For matched ablations, every arm must use the same downstream controller and
+incumbent rule. Hard-coding different model or feature schedules by arm tests
+controller policies rather than startup priors.
 
 ## Workflow
 
@@ -57,3 +84,4 @@ The output contains:
 `MULTIV1` is not a replacement for the existing single-prior confirmatory
 protocol. It changes the startup treatment from one frozen belief state to a
 portfolio and therefore requires a separately frozen ablation and budget.
+See `references/multiv1-prior-use.md` for the agent-side use protocol.

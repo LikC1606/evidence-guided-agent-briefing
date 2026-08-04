@@ -120,6 +120,7 @@ REQUIRED_PATHS = [
     "templates/external_symbolic_discovery/starter_strategy.json",
     "templates/external_symbolic_discovery/task_context.json",
     "templates/deepscientist_skills/egab-symbolic-experiment/SKILL.md",
+    "references/multiv1-prior-use.md",
     "references/structure-vs-prose-protocol-template.md",
     "examples/minimal/expected/experiment_protocol.json",
     "examples/minimal/expected/process_metrics_by_arm.json",

@@ -34,6 +34,11 @@ Relative to `MULTIV1`, the final best-so-far MAE differences are:
 Negative values would favor MULTIV1. These are exploratory ablation results;
 the analysis output explicitly keeps `confirmatory_claim_allowed` false.
 
+The post-run analysis found that the controlled fallback executor confounded
+startup prior content with arm-specific route schedules and incorrectly mapped
+scientific belief candidates to prediction ensembles. See `DIAGNOSIS.md` for
+the causal limitations and `PROTOCOL_V2.md` for the corrected matched design.
+
 ## Round-3 routes
 
 | Seed | Arm | Final route | Raw round-3 MAE |

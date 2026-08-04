@@ -79,13 +79,19 @@ def evidence() -> dict[str, object]:
     }
 
 
-def property_row(property_id: str, evidence_id: str = "E001") -> dict[str, object]:
+def property_row(
+    property_id: str,
+    evidence_id: str = "E001",
+    observable: str | None = None,
+) -> dict[str, object]:
     return {
         "property_id": property_id,
         "property_type": "mechanism",
         "proposition": f"Latent condition {property_id} is active in the task.",
         "scope_conditions": ["public task regime"],
-        "observable_implications": ["A public diagnostic changes under the condition."],
+        "observable_implications": [
+            observable or f"Public diagnostic {property_id} changes under the condition."
+        ],
         "evidence_assessments": [
             {
                 "evidence_id": evidence_id,
@@ -135,6 +141,8 @@ def test_multiv1_compiles_distinct_prior_candidates() -> None:
     assert "EGAB MULTIV1 Multi-Prior Portfolio" in rendered
     assert "Mechanism A" in rendered and "Mechanism B" in rendered
     assert "mandatory action" in rendered
+    assert "never as model, feature, prediction, or ensemble weights" in rendered
+    assert "Preserve the best valid incumbent" in rendered
 
 
 def test_multiv1_rejects_one_candidate() -> None:
@@ -152,6 +160,17 @@ def test_multiv1_rejects_duplicate_property_portfolios() -> None:
     payload["candidates"].append(duplicate)
     errors = validate_multiv1_candidate(payload)
     assert errors == ["MULTIV1 candidates must have distinct property portfolios"]
+
+
+def test_multiv1_rejects_candidates_without_separating_observations() -> None:
+    payload = candidate()
+    shared = "The same public diagnostic changes under either condition."
+    payload["candidates"][0]["properties"][0]["observable_implications"] = [shared]
+    payload["candidates"][1]["properties"][0]["observable_implications"] = [shared]
+    errors = validate_multiv1_candidate(payload)
+    assert errors == [
+        "candidate P001 needs at least one decision-separating observable implication"
+    ]
 
 
 def test_multiv1_rejects_single_candidate_portfolio_at_compile_time() -> None:

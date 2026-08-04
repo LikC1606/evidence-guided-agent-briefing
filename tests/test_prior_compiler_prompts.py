@@ -150,6 +150,19 @@ def test_decision_prior_separates_task_condition_from_utility() -> None:
     assert "utility_if_true, utility_if_false, and discriminating_observation must each be a non-empty string" in normalized
 
 
+def test_multiv1_prompt_requires_decision_separation_without_ensembling() -> None:
+    prompt = evidence_and_prior_prompt(
+        Path("task.json"), Path("sources"), prior_mode="multiv1"
+    )
+    normalized = " ".join(prompt.split())
+
+    assert "at least one observable implication" in normalized
+    assert "distinguish it from every other candidate" in normalized
+    assert "different property IDs or titles do not establish useful diversity" in normalized
+    assert "must not interpret probabilities as feature, model, prediction, or ensemble weights" in normalized
+    assert "must not implement all candidates simultaneously" in normalized
+
+
 def test_decision_prior_prefers_finite_budget_decision_quality() -> None:
     prompt = evidence_and_prior_prompt(
         Path("task.json"), Path("sources"), prior_mode="decision-separating-prior"

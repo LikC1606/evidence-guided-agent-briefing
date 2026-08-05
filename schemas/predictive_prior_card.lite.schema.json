@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_prior_card.lite.schema.v2",
+  "title": "EGAB-Lite Property Probability Card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "prior_timing", "proposal_space", "factor_semantics", "property_count", "property_text_sha256", "properties"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_prior_card.lite.v2"},
+    "task_id": {"type": "string", "minLength": 1},
+    "prior_timing": {"const": "task_start_frozen"},
+    "proposal_space": {"const": "open"},
+    "factor_semantics": {"const": "scientific_property_state"},
+    "property_count": {"const": 1},
+    "property_text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "properties": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["property_id", "property", "state_true", "state_false", "observable_if_true", "observable_if_false", "scope_conditions", "source_refs", "probability_true", "probability_false"],
+        "properties": {
+          "property_id": {"type": "string", "minLength": 1},
+          "property": {"type": "string", "minLength": 1},
+          "state_true": {"type": "string", "minLength": 1},
+          "state_false": {"type": "string", "minLength": 1},
+          "observable_if_true": {"type": "string", "minLength": 1},
+          "observable_if_false": {"type": "string", "minLength": 1},
+          "scope_conditions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_id", "evidence_id", "locator"],
+              "properties": {
+                "source_id": {"type": "string", "minLength": 1},
+                "evidence_id": {"type": "string", "minLength": 1},
+                "locator": {"type": "object", "minProperties": 1}
+              }
+            }
+          },
+          "probability_true": {"type": "number", "minimum": 0, "maximum": 1},
+          "probability_false": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}

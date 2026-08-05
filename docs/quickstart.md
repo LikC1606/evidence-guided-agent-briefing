@@ -31,6 +31,54 @@ For development checks, use:
 make check
 ```
 
+## Current Paper Mainline: EGAB-Lite
+
+For a new paper experiment, build a frozen evidence package, independently
+curate source-clustered reference cases, condition them on public task context,
+and finalize the three EGAB-Lite main arms:
+
+```bash
+egab task-prior \
+  --task-contract path/to/task_contract.json \
+  --output artifacts/frozen-evidence \
+  --provider full \
+  --require-complete-retrieval \
+  --prior-mode latent-scientific-prior
+
+egab egab-lite-cohort \
+  --package artifacts/frozen-evidence \
+  --curation artifacts/reference_curation.json \
+  --output artifacts/reference-cohort
+
+egab predictive-prior-lite \
+  --package artifacts/frozen-evidence \
+  --cohort artifacts/reference-cohort \
+  --output artifacts/egab-lite-task
+
+egab egab-lite-admit \
+  --finalization artifacts/egab-lite-task/FINALIZATION_DECISION.json \
+  --source-audit artifacts/reference-cohort/source_independence_audit.json \
+  --native-screen artifacts/native_screen.json \
+  --output artifacts/TASK_ADMISSION.json
+
+egab egab-lite-canary \
+  --arms artifacts/egab-lite-task/arms \
+  --task-admission artifacts/TASK_ADMISSION.json \
+  --framework deepscientist \
+  --output artifacts/egab-lite-task/CANARY_PROTOCOL.json
+```
+
+The canary audits `NATIVE`, `EVIDENCE_ONLY`, and `LITERATURE_PRIOR`; it does not
+run models or establish efficacy. See
+[`egab-lite-paper-mainline.md`](egab-lite-paper-mainline.md) for the experiment
+contract. The first command automates source search and freezing, but the
+task-conditioned reference-case construction between acquisition and
+finalization is still an explicit curation step; this is not yet a one-command
+first-task EGAB-Lite pipeline. The route-policy briefing workflow below is retained for historical
+reproduction and is not the EGAB-Lite treatment.
+
+## Historical Policy-Briefing Workflow
+
 If the goal is to improve the project with datasets before running expensive downstream ablations, generate the offline dataset suite plan:
 
 ```bash

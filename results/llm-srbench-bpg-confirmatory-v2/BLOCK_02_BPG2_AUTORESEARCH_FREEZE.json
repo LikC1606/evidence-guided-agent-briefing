@@ -1,0 +1,83 @@
+{
+  "agent_identity_contract": {
+    "benchmark_identity_available": false,
+    "owner_files_available": false,
+    "target_expression_available": false
+  },
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "automatic_retry": false,
+  "block": {
+    "anonymous_task_id": "anonymous-population-growth-confirmatory-02-v2",
+    "arm_execution": "concurrent",
+    "framework": "autoresearch",
+    "owner_task_id": "BPG2",
+    "replicate_ids": {
+      "EVIDENCE_ONLY": "formal-v2-ar-t02-E",
+      "LITERATURE_PRIOR": "formal-v2-ar-t02-L",
+      "NATIVE": "formal-v2-ar-t02-N"
+    },
+    "round_budget": 2
+  },
+  "code": {
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner_sha256": "ffd5198f762dbe8b9d1c94515da59c369a0317235f0dca3dedd6c3a022972da8",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "trial_runner_sha256": "7575741466e6b39daed3a4a08598ca06ea90fa2024c51147242796ed0d53b832"
+  },
+  "contract_version": "egab.llm_srbench_bpg_block_freeze.v2",
+  "created_at": "2026-08-05T14:29:15+08:00",
+  "current_task_outcomes_seen": false,
+  "current_task_treatment_outputs_seen": false,
+  "data": {
+    "metadata_sha256": "cad8399f889255fc4c2bc9c728e3d2c6064f988003dfd9a3bae9018d8a443883",
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94"
+  },
+  "execution": {
+    "autoresearch_checkout": "D:/My work/external_benchmarks/autoresearch",
+    "codex_model": "gpt-5.6-terra",
+    "codex_reasoning_effort": "medium",
+    "execution_codex_home": "D:/My work/ds_local_codex_home/codex_execution_gpt56_terra_benchmark_v1"
+  },
+  "formal_analysis_contract": {
+    "analysis_receipt": "egab.analysis_method_candidate.v2",
+    "binding": "exact_bytes_or_restricted_normalized_ast_equivalence",
+    "failure_repair_commands_allowed": 1,
+    "mounted_evidence_use_required": true,
+    "owner_evaluation_required": true,
+    "unresolved_tool_failure_valid": false
+  },
+  "online_prior_update": false,
+  "paper_protocol_sha256": "dc7e4e84f7d52fc84cfefe46d7b7ded8e6d757c1322ab369f213f5007f59d55b",
+  "prior_task_outcomes_seen": true,
+  "proposal_space": "open_equation_program",
+  "runtime_amendment": {
+    "path": "RUNTIME_AMENDMENT_01.json",
+    "sha256": "7e12462e2202c71d303f8767c949c736db97bd41705f4d0b1419164bd2a6a5ba"
+  },
+  "status": "frozen_before_confirmatory_block_execution",
+  "task_artifacts": {
+    "arm_manifest_sha256": {
+      "EVIDENCE_ONLY": "402beba9712ffc29dd6561d91ad6914f4666cee6926221f9a645ca39a3fb42a6",
+      "LITERATURE_PRIOR": "a8be2a8a81705a2b9ddb25ab43b31e1896db01435b5b6ccc57930149e775bd1c",
+      "NATIVE": "49dc45edfe96cd4f9b7be642777a4e7fe6423c4c527358263e3343a4d51a9b15"
+    },
+    "arm_tree_sha256": {
+      "EVIDENCE_ONLY": "ee64683511ab6432ada07a3156bb16cb0710270b30f18ba2da053a696ab719d9",
+      "LITERATURE_PRIOR": "dc8bed5c6b9c595276950133ef9a8faee3dc9a4d03a0738490ab175bdb6b2815",
+      "NATIVE": "6ac395ab99edf44532ff36dee26be56267fef536745f23f8a746edc010175321"
+    },
+    "build_manifest_sha256": "a1f0184e59d12256b7a48e6a5e56e9f0940faf1190d1205bb637e04e1ecac038",
+    "prior_build_report_sha256": "f50506ce98eccafd5d6a4bde5bedd1b46db03a02b55ca28838b0d2998a3dac3e",
+    "snapshot_tree_sha256": "b838c452a2470ac82d2263829167ae8b63b0ec012a6d8538b1919ec5caa62917"
+  },
+  "verification": {
+    "agent_workspace_anonymization_enforced_by_runner": true,
+    "prior_bundle_verification_required_before_each_trial": true,
+    "prior_bundle_verification_passed": true,
+    "task_snapshot_target_expression_visible": false
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "benchmark": "LLM-SRBench LSR-Synth bio_pop_growth",
+  "benchmark_paper_url": "https://arxiv.org/abs/2504.10415",
+  "benchmark_repository_commit": "6fdbe409b75ea749c0a93c69b6861637d804dec4",
+  "benchmark_repository_url": "https://github.com/deep-symbolic-mathematics/llm-srbench",
+  "confirmatory_tasks": [
+    "BPG12",
+    "BPG2",
+    "BPG6",
+    "BPG18",
+    "BPG1",
+    "BPG9"
+  ],
+  "contract_version": "egab.llm_srbench_bpg_confirmatory_protocol.v2",
+  "decision_rule": {
+    "falsification_reference": "agent_generated_after_open_hypothesis_generation",
+    "public_choice": "submit_the_validation_winner_between_the_tested_construction_and_its_matched_reference",
+    "search_after_comparison": "forbidden",
+    "prior_outcome": "records_whether_the_named_prior_mechanism_was_supported_rejected_or_inconclusive"
+  },
+  "excluded_protocol_debug_tasks": [
+    "BPG5",
+    "BPG23",
+    "BPG20"
+  ],
+  "frameworks": [
+    "deepscientist",
+    "autoresearch"
+  ],
+  "inference_unit": "task_framework_block",
+  "minimum_complete_task_framework_blocks": 10,
+  "online_prior_update": false,
+  "primary_comparisons": [
+    "LITERATURE_PRIOR_vs_NATIVE",
+    "LITERATURE_PRIOR_vs_EVIDENCE_ONLY"
+  ],
+  "primary_endpoint": "owner_only_official_ood_nmse_after_round_1",
+  "primary_estimand": "mean_paired_log10_control_nmse_over_literature_prior_nmse_across_task_framework_blocks",
+  "prior_delivery": "task_start_frozen_direct_probability",
+  "proposal_space": "open_equation_program",
+  "round_budget": 2,
+  "runtime_contract": {
+    "analysis_receipt": "egab.analysis_method_candidate.v2",
+    "binding": "exact_bytes_or_restricted_normalized_ast_equivalence",
+    "failed_analysis_repair_commands": 1,
+    "owner_evaluation_required": true
+  },
+  "secondary_endpoints": [
+    "best_so_far_ood_nmse_area_over_two_rounds",
+    "round_2_final_ood_nmse",
+    "valid_run_rate",
+    "wall_time_seconds",
+    "first_hypothesis_mechanism_shift",
+    "prior_support_reject_inconclusive_rate"
+  ],
+  "sensitivity_analysis": "report_BPG5_BPG23_BPG20_as_separate_intention_to_treat_protocol_debug_records",
+  "status": "frozen_before_any_v2_confirmatory_task_agent_call",
+  "success_rule": "Positive mean paired log10 gain for both primary comparisons, positive Literature-Prior-versus-Native gain on at least 8 of 12 task-framework blocks, and no lower valid-run rate than Native.",
+  "task_split_path": "docs/llm-srbench-fresh-domain-split-v1.json"
+}

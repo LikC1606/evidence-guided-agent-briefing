@@ -151,6 +151,7 @@ class FixedPriorCampaignResources:
     round_cooldown_seconds: float = 0.0
     capacity_retry_budget: int = 0
     capacity_retry_backoff_seconds: float = 0.0
+    metric_blind_repair_budget: int = 0
 
 
 @dataclass(frozen=True)
@@ -263,6 +264,7 @@ def _environment_contract_sha256(
             "round_cooldown_seconds": resources.round_cooldown_seconds,
             "capacity_retry_budget": resources.capacity_retry_budget,
             "capacity_retry_backoff_seconds": resources.capacity_retry_backoff_seconds,
+            "metric_blind_repair_budget": resources.metric_blind_repair_budget,
             "remote_job_namespace": resources.remote_job_namespace,
             "execution_codex_config_sha256": config_sha256,
         }
@@ -285,6 +287,8 @@ def _validate_cell(
         raise ValueError(f"unsupported framework: {cell.framework}")
     if cell.phase not in {"smoke", "development", "confirmatory"}:
         raise ValueError(f"unsupported phase: {cell.phase}")
+    if cell.counted and cell.phase != "confirmatory":
+        raise ValueError("counted fixed-prior cells must be confirmatory")
     if cell.rounds < 1 or cell.seed < 0:
         raise ValueError("rounds must be positive and seed non-negative")
     if (
@@ -306,6 +310,15 @@ def _validate_cell(
         raise ValueError("evaluator_sha256 must be a sha256")
     if not resources.workspace_seed.is_dir() or not resources.arm_bundle.is_dir():
         raise FileNotFoundError("workspace seed and arm bundle are required")
+    if (
+        type(resources.metric_blind_repair_budget) is not int
+        or resources.metric_blind_repair_budget not in {0, 1}
+    ):
+        raise ValueError("metric-blind repair budget must be zero or one")
+    if cell.phase == "confirmatory" and resources.metric_blind_repair_budget != 0:
+        raise ValueError(
+            "confirmatory fixed-prior cells require metric-blind repair budget zero"
+        )
     contract = _load_json(resources.workspace_seed / "task_contract.json")
     declared_round_budget = contract.get("round_budget")
     if contract.get("contract_version") == "egab.priorbench_v1_task.v1":
@@ -415,6 +428,7 @@ def _initialize(
             "remote_job_namespace": resources.remote_job_namespace,
             "stage_cooldown_seconds": resources.stage_cooldown_seconds,
             "round_cooldown_seconds": resources.round_cooldown_seconds,
+            "metric_blind_repair_budget": resources.metric_blind_repair_budget,
         },
     )
     status = _status(cell, root, state="running", completed_rounds=[])
@@ -775,6 +789,9 @@ def run_fixed_cell(
                     capacity_retry_backoff_seconds=(
                         resources.capacity_retry_backoff_seconds
                     ),
+                    metric_blind_repair_budget=(
+                        resources.metric_blind_repair_budget
+                    ),
                 )
             else:
                 agent_report = run_fixed_prior_agent_round(
@@ -783,6 +800,9 @@ def run_fixed_cell(
                     capacity_retry_budget=resources.capacity_retry_budget,
                     capacity_retry_backoff_seconds=(
                         resources.capacity_retry_backoff_seconds
+                    ),
+                    metric_blind_repair_budget=(
+                        resources.metric_blind_repair_budget
                     ),
                 )
         except Exception as exc:

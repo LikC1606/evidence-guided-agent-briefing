@@ -1,0 +1,121 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_cross_framework_freeze.v1",
+  "created_at": "2026-08-05T20:32:00+08:00",
+  "status": "frozen_before_confirmatory_block_execution",
+  "current_task_outcomes_seen": false,
+  "current_task_outcomes_semantics": "No outcome from any listed current task-framework replicate has been seen.",
+  "current_task_treatment_outputs_seen": false,
+  "same_task_other_framework_outcomes_seen": true,
+  "same_task_other_framework_outcomes_used_for_selection_or_tuning": false,
+  "global_campaign_freeze_sha256": "04af9e710a6a983c6e9565e80b3c2c72340747cb5cc97dd403f62a3483c992f9",
+  "paper_protocol_sha256": "dc7e4e84f7d52fc84cfefe46d7b7ded8e6d757c1322ab369f213f5007f59d55b",
+  "runtime_amendment": {
+    "path": "RUNTIME_AMENDMENT_08.json",
+    "sha256": "9b89947804ddd092a1e78e3e8a984a5b5b801e060a0f87078f06f5eed77dcfd6"
+  },
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "round_budget": 2,
+  "automatic_retry": false,
+  "online_prior_update": false,
+  "proposal_space": "open_equation_program",
+  "execution": {
+    "codex_model": "gpt-5.6-terra",
+    "codex_reasoning_effort": "medium",
+    "execution_codex_home": "D:/My work/ds_local_codex_home/codex_execution_gpt56_terra_benchmark_v1",
+    "deepscientist_source": "D:/My work/DeepScientist-current/src",
+    "deepscientist_home_template": "D:/My work/ds_local_codex_home",
+    "autoresearch_checkout": "D:/My work/external_benchmarks/autoresearch"
+  },
+  "code": {
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner_sha256": "ffd5198f762dbe8b9d1c94515da59c369a0317235f0dca3dedd6c3a022972da8",
+    "deepscientist_git_commit": "4d2bcf84210ff7a744507872a956db1e9f055a18",
+    "deepscientist_src_tree_sha256": "fc44a3d94a292b1c13f4bf954476aa27c70625b13dc5ce4c9821cccc611966e2",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "trial_runner_sha256": "7575741466e6b39daed3a4a08598ca06ea90fa2024c51147242796ed0d53b832"
+  },
+  "blocks": [
+    {
+      "block_id": "07",
+      "task": "BPG12",
+      "task_root": "tasks/task-01",
+      "anonymous_task_id": "anonymous-population-growth-confirmatory-01-v2",
+      "framework": "autoresearch",
+      "source_artifact_freeze_sha256": "8c5f531d4e74d1473fc9b601c9576b0a11987c50f5098ba6ee4e0575e1d59197",
+      "replicate_ids": {
+        "NATIVE": "formal-v2-xr-b07-N",
+        "EVIDENCE_ONLY": "formal-v2-xr-b07-E",
+        "LITERATURE_PRIOR": "formal-v2-xr-b07-L"
+      }
+    },
+    {
+      "block_id": "08",
+      "task": "BPG2",
+      "task_root": "tasks/task-02",
+      "anonymous_task_id": "anonymous-population-growth-confirmatory-02-v2",
+      "framework": "deepscientist",
+      "source_artifact_freeze_sha256": "bf838b981f3f90d3cf06624e522f8a187a5d851c95f1501ef3d26d92db8f827c",
+      "replicate_ids": {
+        "NATIVE": "formal-v2-xr-b08-N",
+        "EVIDENCE_ONLY": "formal-v2-xr-b08-E",
+        "LITERATURE_PRIOR": "formal-v2-xr-b08-L"
+      }
+    },
+    {
+      "block_id": "09",
+      "task": "BPG6",
+      "task_root": "tasks/task-03",
+      "anonymous_task_id": "anonymous-population-growth-confirmatory-03-v2",
+      "framework": "autoresearch",
+      "source_artifact_freeze_sha256": "2ccafaf3001dff3b7dd07113b7a89d4f7e4abddbfb2207f6cf21b196e48318e2",
+      "replicate_ids": {
+        "NATIVE": "formal-v2-xr-b09-N",
+        "EVIDENCE_ONLY": "formal-v2-xr-b09-E",
+        "LITERATURE_PRIOR": "formal-v2-xr-b09-L"
+      }
+    },
+    {
+      "block_id": "10",
+      "task": "BPG18",
+      "task_root": "tasks/task-04",
+      "anonymous_task_id": "anonymous-population-growth-confirmatory-04-v2",
+      "framework": "deepscientist",
+      "source_artifact_freeze_sha256": "d5adba11d19c812ff4b89423188e4ee88c530012c8a28fec1016716e2606301e",
+      "replicate_ids": {
+        "NATIVE": "formal-v2-xr-b10-N",
+        "EVIDENCE_ONLY": "formal-v2-xr-b10-E",
+        "LITERATURE_PRIOR": "formal-v2-xr-b10-L"
+      }
+    },
+    {
+      "block_id": "11",
+      "task": "BPG1",
+      "task_root": "tasks/task-05",
+      "anonymous_task_id": "anonymous-population-growth-confirmatory-05-v2",
+      "framework": "autoresearch",
+      "source_artifact_freeze_sha256": "b185bf1086f148db20e4ccee880f0955b8b25f80723f5b528c85cf6d2fc55410",
+      "replicate_ids": {
+        "NATIVE": "formal-v2-xr-b11-N",
+        "EVIDENCE_ONLY": "formal-v2-xr-b11-E",
+        "LITERATURE_PRIOR": "formal-v2-xr-b11-L"
+      }
+    },
+    {
+      "block_id": "12",
+      "task": "BPG9",
+      "task_root": "tasks/task-06",
+      "anonymous_task_id": "anonymous-population-growth-confirmatory-06-v2",
+      "framework": "deepscientist",
+      "source_artifact_freeze_sha256": "771bd7bcc0bd861380545f2cc52cff10db58d82f54a0474f518e5e2aca67ddbc",
+      "replicate_ids": {
+        "NATIVE": "formal-v2-xr-b12-N",
+        "EVIDENCE_ONLY": "formal-v2-xr-b12-E",
+        "LITERATURE_PRIOR": "formal-v2-xr-b12-L"
+      }
+    }
+  ]
+}

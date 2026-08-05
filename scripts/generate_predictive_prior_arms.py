@@ -9,6 +9,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from scripts.evidence_use_contracts import (
+    OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT,
+    SCIENTIFIC_HYPOTHESIS_CONTRACT,
+)
+
 from scripts.generate_fixed_prior_arms import (
     build_compact_evidence_packet,
     build_frozen_evidence_packet,
@@ -35,6 +40,7 @@ from scripts.startup_belief import (
     PREDICTIVE_STATE_AUDIT_CONTRACT,
     PREDICTIVE_STATE_CARD_CONTRACT,
 )
+from scripts.source_bundle_binding import freeze_source_bundle
 
 
 PREDICTIVE_ARM_CONTRACT = "egab.predictive_prior_arm.v1"
@@ -63,6 +69,7 @@ ARM_FIELDS = {
     "probability_mode",
     "model_calls_per_round",
     "prompt_profile",
+    "scientific_hypothesis_contract",
     "evidence_packet_sha256",
     "factor_text_sha256",
     "predictive_prior_sha256",
@@ -354,6 +361,11 @@ def validate_predictive_prior_arm_manifest(payload: object) -> list[str]:
     )
     if payload.get("prompt_profile") != expected_prompt_profile:
         errors.append("predictive-prior arm prompt profile mismatch")
+    if payload.get("scientific_hypothesis_contract") not in {
+        SCIENTIFIC_HYPOTHESIS_CONTRACT,
+        OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT,
+    }:
+        errors.append("predictive-prior scientific hypothesis contract is invalid")
     for field in (
         "predictive_prior_sha256",
         "reference_cases_sha256",
@@ -522,6 +534,14 @@ def generate_predictive_prior_v13_arms(
         ),
     }
     informative_count = int(compiled_prior["informative_factor_count"])
+    hypothesis_contract = (
+        OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT
+        if any(
+            isinstance(row, dict) and "operational_boundary" in row
+            for row in compiled_prior["factors"]
+        )
+        else SCIENTIFIC_HYPOTHESIS_CONTRACT
+    )
     if (
         type(maximum_prior_bytes_per_factor) is not int
         or maximum_prior_bytes_per_factor <= 0
@@ -550,6 +570,12 @@ def generate_predictive_prior_v13_arms(
     compiled_hash = canonical_sha256(compiled_prior)
     reference_hash = canonical_sha256(reference_cases)
     headroom_hash = canonical_sha256(headroom_audit)
+    source_binding, _ = freeze_source_bundle(
+        source_root=package / "sources",
+        bundle_store_root=output.parent / "source_bundles",
+        evidence_snapshot_sha256=canonical_sha256(evidence),
+        evidence_store_sha256=canonical_sha256(store),
+    )
     output.mkdir(parents=True)
     manifests: dict[str, dict[str, object]] = {}
     for arm in arms:
@@ -560,6 +586,9 @@ def generate_predictive_prior_v13_arms(
         )
         if evidence_enabled:
             atomic_write_json(arm_root / "evidence_packet.json", packet)
+            atomic_write_json(
+                arm_root / "source_bundle_binding.json", source_binding
+            )
         card = None
         mode = "none"
         if arm in PRIOR_MODES:
@@ -612,6 +641,7 @@ def generate_predictive_prior_v13_arms(
                 if isolate_probability
                 else "predictive_v13_minimal"
             ),
+            "scientific_hypothesis_contract": hypothesis_contract,
             "evidence_packet_sha256": packet_hash if evidence_enabled else None,
             "factor_text_sha256": card["factor_text_sha256"] if card else None,
             "predictive_prior_sha256": compiled_hash,

@@ -67,7 +67,7 @@ Read the task contract at: {task_contract}
 {LEAKAGE_RULE}
 {UNTRUSTED_SOURCE_RULE}
 
-Write exactly one JSON file named source_selection.json with a selected list. Prefer 5 to 10
+Write exactly one JSON file named source_selection.json with `selected` and `decisions` lists. Prefer 5 to 10
 core papers, 1 to 4 official or high-confidence repositories, required official documentation,
 and 8 to 15 retained sources overall when the candidate pool supports those bounds. Cover the
 benchmark, baseline, method, implementation, failure, and recent buckets. Secondary summaries
@@ -97,6 +97,11 @@ and so on, with exactly the letter S followed by three decimal digits. Assign so
 starting at S001; do not use descriptive source IDs. Do not replace candidate URLs,
 PDF URLs, titles, provider fields, or other provider
 metadata; refer to candidates only by candidate_id. Do not download sources or write another file.
+The decisions list must cover every candidate exactly once. Each decision must contain exactly
+candidate_id, decision, and reason; decision must be `retain` or `reject`, and reason must state
+the task-specific inclusion or exclusion basis. The candidates marked retain must exactly equal
+the selected candidate IDs. Unknown is not negative evidence: reject unavailable or ambiguous
+support as insufficiently supported rather than treating it as evidence against a property.
 """
 
 

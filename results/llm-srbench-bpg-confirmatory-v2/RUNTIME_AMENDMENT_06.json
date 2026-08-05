@@ -1,0 +1,50 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_runtime_amendment.v1",
+  "created_at": "2026-08-05T15:39:00+08:00",
+  "status": "prospective_before_block_05_repair",
+  "supersedes": "RUNTIME_AMENDMENT_05.json",
+  "prior_block_failure": {
+    "path": "BLOCK_05_INFRA_FAILURE.json",
+    "status": "invalid_infrastructure_failure",
+    "sha256": "c99696fedabd21b605e2519718fc0c5565adc7b432e1335386799d0a79dc3fe4"
+  },
+  "prior_blocks": {
+    "block_04_result_sha256": "a29a58b551f90c75f4ac771ce80530abcb5a5e00294da8bd5557018c0961f496"
+  },
+  "repair_scope": {
+    "only_change": "DeepScientist source path from D:/My work/DeepScientist-current to D:/My work/DeepScientist-current/src",
+    "source_stage_skill_sha256": "3d536b98bb38655f20011ca302bc2c91b5a79bb7262d829db8a2388d2510e5f6",
+    "scientific_code_changed": false,
+    "prior_changed": false,
+    "task_snapshot_changed": false,
+    "candidate_space_changed": false,
+    "model_changed": false
+  },
+  "runtime_identity": {
+    "agent_round_runner_sha256": "ffd5198f762dbe8b9d1c94515da59c369a0317235f0dca3dedd6c3a022972da8",
+    "trial_runner_sha256": "7575741466e6b39daed3a4a08598ca06ea90fa2024c51147242796ed0d53b832",
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "deepscientist_template_config_tree_sha256": "968484e7a7f66912fdd3ce5919b427da65c9504a033ebf2e4a453654d599500b"
+  },
+  "decision_rules": {
+    "formal_confirmatory": "A formal confirmatory round requires a valid method binding and valid owner evaluation. Development fallback retention is not applicable.",
+    "automatic_retry": false,
+    "online_prior_update": false,
+    "proposal_space": "open_equation_program"
+  },
+  "next_block": {
+    "block_id": "05R",
+    "task_id": "BPG1",
+    "framework": "deepscientist",
+    "anonymous_task_id": "anonymous-population-growth-confirmatory-05-v2",
+    "arms": [
+      "NATIVE",
+      "EVIDENCE_ONLY",
+      "LITERATURE_PRIOR"
+    ],
+    "round_budget": 2,
+    "execution": "concurrent",
+    "deepscientist_template": "D:/My work/ds_local_codex_home"
+  }
+}

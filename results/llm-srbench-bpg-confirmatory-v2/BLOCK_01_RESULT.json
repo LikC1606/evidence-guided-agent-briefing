@@ -1,0 +1,64 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "01",
+  "task": "BPG12",
+  "framework": "deepscientist",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-01-v2",
+  "freeze_sha256": "8c5f531d4e74d1473fc9b601c9576b0a11987c50f5098ba6ee4e0575e1d59197",
+  "status": "complete",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.9993152800733613,
+    "EVIDENCE_ONLY": 0.9993152800733613,
+    "LITERATURE_PRIOR": 0.9769013541950698
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.9993152800733613,
+    "EVIDENCE_ONLY": 0.9993152800733613,
+    "LITERATURE_PRIOR": 0.9696157203369346
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.02242928365575082,
+    "literature_prior_vs_native_log10_gain": 0.009851816431087162,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.02242928365575082,
+    "literature_prior_vs_evidence_log10_gain": 0.009851816431087162
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_relative_nmse_change": -0.029719909550714067,
+    "literature_prior_vs_native_round2_log10_gain": 0.01310287998352005,
+    "literature_prior_vs_evidence_round2_relative_nmse_change": -0.029719909550714067,
+    "literature_prior_vs_evidence_round2_log10_gain": 0.01310287998352005
+  },
+  "integrity": {
+    "trial_status": "complete",
+    "completed_rounds_per_arm": 2,
+    "valid_agent_rounds": 6,
+    "valid_method_bindings": 6,
+    "valid_owner_evaluations": 6,
+    "exploratory_command_failures": 1,
+    "tolerated_exploratory_command_failures": 1,
+    "unresolved_tool_failures": 0,
+    "fallback_count": 0,
+    "automatic_retry": false,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "paper_endpoint_counted": true
+  },
+  "interpretation": {
+    "classification": "clean_positive_round1_mechanism_shift_stable_round2",
+    "prior_outcome_round1": "supports",
+    "first_hypothesis_mechanism_shift": true,
+    "mechanism": {
+      "native_round1": "autonomous proportional population law",
+      "evidence_only_round1": "autonomous proportional population law",
+      "literature_prior_round1": "time-modulated population law with a time-population interaction compared with a matched autonomous quadratic law",
+      "literature_prior_round2": "time-modulated population law with additive time and time-population interaction terms",
+      "attribution": "The frozen literature prior shifted both Literature Prior rounds beyond the autonomous laws selected by Native and Evidence Only. The hidden-OOD improvement was modest in round 1 and persisted in round 2."
+    }
+  },
+  "trial_ids": {
+    "NATIVE": "cell-7680528f32dd3ae2",
+    "EVIDENCE_ONLY": "cell-ec67f221c458b4d5",
+    "LITERATURE_PRIOR": "cell-c2f5ae82043571ea"
+  }
+}

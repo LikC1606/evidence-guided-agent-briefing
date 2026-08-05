@@ -1,0 +1,50 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_runtime_amendment.v1",
+  "created_at": "2026-08-05T11:20:00+08:00",
+  "status": "prospective_before_block_02",
+  "scope": {
+    "original_campaign_freeze": {
+      "path": "CAMPAIGN_FREEZE.json",
+      "sha256": "04af9e710a6a983c6e9565e80b3c2c72340747cb5cc97dd403f62a3483c992f"
+    },
+    "original_block_01_freeze": {
+      "path": "BLOCK_01_BPG12_DEEPSCIENTIST_FREEZE.json",
+      "sha256": "8c5f531d4e74d1473fc9b601c9576b0a11987c50f5098ba6ee4e0575e1d59197"
+    },
+    "governing_rule": "BPG12 remains governed by the original block freeze; this amendment does not rewrite or reclassify block 01."
+  },
+  "runtime_identity": {
+    "agent_round_runner_sha256": "ffd5198f762dbe8b9d1c94515da59c369a0317235f0dca3dedd6c3a022972da8",
+    "trial_runner_sha256": "7575741466e6b39daed3a4a08598ca06ea90fa2024c51147242796ed0d53b832",
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "formal_tree_hash_algorithm": "windows_powershell_get_tree_hash_v1",
+    "formal_tree_hash_definition": "Sort relative POSIX paths with Windows PowerShell Sort-Object semantics; emit relative_path<TAB>file_byte_length<TAB>lowercase_file_sha256 per line, append LF after the final line, and SHA-256 the UTF-8 bytes."
+  },
+  "decision_rules": {
+    "formal_confirmatory": "A formal confirmatory round requires a valid method binding and valid owner evaluation. Development fallback retention is not applicable.",
+    "automatic_retry": false,
+    "online_prior_update": false,
+    "proposal_space": "open_equation_program"
+  },
+  "supporting_gate": {
+    "path": "D:/My work/egab_runs/llm_srbench_bpg13_autoresearch_runtime_v2_gate_v7_20260805",
+    "framework": "autoresearch",
+    "status": "clean_runtime_gate",
+    "valid_agent_rounds": 6,
+    "valid_method_bindings": 6,
+    "valid_owner_evaluations": 6,
+    "exploratory_commands_succeeded": 6,
+    "fallback_count": 0,
+    "hidden_feedback_leakage": false
+  },
+  "next_block": {
+    "block_id": "02",
+    "task_id": "BPG2",
+    "framework": "autoresearch",
+    "anonymous_task_id": "anonymous-population-growth-confirmatory-02-v2",
+    "arms": ["NATIVE", "EVIDENCE_ONLY", "LITERATURE_PRIOR"],
+    "round_budget": 2,
+    "execution": "concurrent"
+  }
+}

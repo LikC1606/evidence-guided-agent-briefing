@@ -1,0 +1,63 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "09",
+  "task": "BPG6",
+  "framework": "autoresearch",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-03-v2",
+  "freeze_sha256": "7a3e3c211aacf93af557b87257a56c1a79880608d1d4126a3256069c18852035",
+  "status": "primary_endpoint_complete_secondary_partial",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.13729927411418524,
+    "EVIDENCE_ONLY": 0.13729927411418524,
+    "LITERATURE_PRIOR": 0.00003793098632910174
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.13729927411418524,
+    "EVIDENCE_ONLY": null,
+    "LITERATURE_PRIOR": 0.0002663793098431265
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.999723734982768,
+    "literature_prior_vs_native_log10_gain": 3.5586741052570754,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.999723734982768,
+    "literature_prior_vs_evidence_log10_gain": 3.5586741052570754
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_relative_nmse_change": -0.9980598636696244,
+    "literature_prior_vs_native_round2_log10_gain": 2.712167751796799,
+    "evidence_only_round2_status": "invalid_agent_round"
+  },
+  "integrity": {
+    "valid_round1_agent_bindings": 3,
+    "valid_round1_owner_evaluations": 3,
+    "valid_agent_rounds_total": 5,
+    "valid_method_bindings_total": 6,
+    "valid_owner_evaluations_total": 5,
+    "exploratory_command_failures": 2,
+    "tolerated_exploratory_command_failures": 2,
+    "unresolved_tool_failures": 0,
+    "fallback_count": 0,
+    "automatic_retry": false,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "evidence_only_round2_failure": "invalid_prior_use_trace_evidence_not_used"
+  },
+  "interpretation": {
+    "classification": "clean_strong_positive_round1_mechanism_shift_secondary_partial",
+    "prior_outcome_round1": "supports",
+    "first_hypothesis_mechanism_shift": true,
+    "mechanism": {
+      "native_round1": "autonomous quadratic density law",
+      "evidence_only_round1": "autonomous quadratic density law",
+      "literature_prior_round1": "autonomous cubic density correction compared with a matched quadratic ablation",
+      "literature_prior_round2": "autonomous quadratic density law after rejecting the cubic extension on public cross-validation",
+      "attribution": "The frozen literature prior moved the first AutoResearch hypothesis from the quadratic law selected by both controls to a matched cubic density correction. The official hidden-OOD endpoint strongly favored that first-round mechanism. The Literature Prior arm later rejected the cubic extension on public feedback and regressed, but retained a large advantage over Native."
+    }
+  },
+  "trial_ids": {
+    "NATIVE": "cell-31b859f8c09cef3a",
+    "EVIDENCE_ONLY": "cell-af0910307bb1cb8d",
+    "LITERATURE_PRIOR": "cell-55e715aef0857500"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "03R",
+  "task": "BPG6",
+  "framework": "deepscientist",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-03-v2",
+  "freeze_sha256": "2ccafaf3001dff3b7dd07113b7a89d4f7e4abddbfb2207f6cf21b196e48318e2",
+  "status": "primary_endpoint_complete_secondary_partial",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.13729927411418524,
+    "EVIDENCE_ONLY": 0.13729927411418524,
+    "LITERATURE_PRIOR": 0.00581953632935094
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.00026637930984313,
+    "EVIDENCE_ONLY": null,
+    "LITERATURE_PRIOR": 0.0000379309863289792
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.9576142236228349,
+    "literature_prior_vs_native_log10_gain": 1.3727798574935635,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.9576142236228349,
+    "literature_prior_vs_evidence_log10_gain": 1.3727798574935635
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_log10_gain": 0.8465063534616851,
+    "evidence_only_round2_status": "invalid_agent_round"
+  },
+  "integrity": {
+    "valid_round1_agent_bindings": 3,
+    "valid_round1_owner_evaluations": 3,
+    "valid_agent_rounds_total": 5,
+    "valid_method_bindings_total": 5,
+    "valid_owner_evaluations_total": 5,
+    "automatic_retry": false,
+    "fallback_count": 0,
+    "hidden_feedback_revealed_to_agent": false,
+    "evidence_only_round1_repair_failure_count": 1,
+    "evidence_only_round2_unresolved_tool_failure_count": 2
+  },
+  "mechanism": {
+    "native_round1": "autonomous quadratic population law",
+    "evidence_only_round1": "autonomous quadratic population law",
+    "literature_prior_round1": "autonomous cubic density correction selected against a matched quadratic ablation",
+    "prior_outcome_round1": "supports",
+    "attribution": "The compiled prior shifted the first hypothesis beyond a single quadratic logistic law; raw literature alone did not."
+  },
+  "trial_ids": {
+    "NATIVE": "cell-47fe3e065a1e031b",
+    "EVIDENCE_ONLY": "cell-1143bc94a922e9d1",
+    "LITERATURE_PRIOR": "cell-6748fb25747bb82d"
+  }
+}

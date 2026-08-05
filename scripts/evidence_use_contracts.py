@@ -20,6 +20,10 @@ from scripts.local_evidence_store import (
     EVIDENCE_RESULTS_CONTRACT,
     validate_local_evidence_store,
 )
+from scripts.egab_lite import (
+    LITE_PRIOR_CARD_CONTRACT,
+    validate_lite_predictive_prior_card,
+)
 from scripts.reference_class_predictive_prior import (
     PREDICTIVE_PRIOR_CARD_CONTRACT,
     validate_predictive_prior_card,
@@ -32,10 +36,14 @@ from scripts.startup_belief import (
 
 
 SCIENTIFIC_HYPOTHESIS_CONTRACT = "egab.scientific_hypothesis.v1"
+OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT = "egab.scientific_hypothesis.v2"
 EVIDENCE_USE_TRACE_CONTRACT = "egab.evidence_use_trace.v1"
 DECISION_EVIDENCE_USE_TRACE_CONTRACT = "egab.evidence_use_trace.v2"
 PREDICTIVE_EVIDENCE_USE_TRACE_CONTRACT = "egab.evidence_use_trace.v3"
 V15_EVIDENCE_USE_TRACE_CONTRACT = "egab.evidence_use_trace.v4"
+LITE_EVIDENCE_USE_TRACE_V5_CONTRACT = "egab.evidence_use_trace.v5"
+LITE_EVIDENCE_USE_TRACE_V6_CONTRACT = "egab.evidence_use_trace.v6"
+LITE_EVIDENCE_USE_TRACE_CONTRACT = "egab.evidence_use_trace.v7"
 PRIOR_UTILIZATION_CONTRACT = "egab.prior_utilization.v1"
 HYPOTHESIS_FIELDS = {
     "contract_version",
@@ -51,6 +59,13 @@ HYPOTHESIS_FIELDS = {
     "reference_kind",
     "allowed_edit_surface",
     "isolation_reason",
+}
+OPERATIONAL_HYPOTHESIS_FIELDS = {*HYPOTHESIS_FIELDS, "operationalization"}
+OPERATIONALIZATION_FIELDS = {
+    "estimator_family",
+    "source_attribution_operator",
+    "direction_mapping",
+    "implementation_invariants",
 }
 TRACE_FIELDS = {
     "contract_version",
@@ -85,6 +100,42 @@ V15_TRACE_FIELDS = {
     "utility_bridge_decision",
     "utility_bridge_factor_ids_used",
 }
+LITE_V5_TRACE_FIELDS = {
+    *PREDICTIVE_TRACE_FIELDS,
+    "expected_utility_if_true",
+    "expected_utility_if_false",
+    "would_choose_same_at_p_0_5",
+}
+LITE_V6_TRACE_FIELDS = {
+    *PREDICTIVE_TRACE_FIELDS,
+    "task_native_comparator",
+    "selected_expected_utility_at_supplied_prior",
+    "comparator_expected_utility_at_supplied_prior",
+    "selected_expected_utility_at_p_0_5",
+    "comparator_expected_utility_at_p_0_5",
+    "would_choose_same_at_p_0_5",
+    "utility_estimate_basis",
+}
+LITE_TRACE_FIELDS = {
+    *PREDICTIVE_TRACE_FIELDS,
+    "neutral_prior_counterfactual",
+    "selected_expected_utility_at_supplied_prior",
+    "neutral_expected_utility_at_supplied_prior",
+    "selected_expected_utility_at_p_0_5",
+    "neutral_expected_utility_at_p_0_5",
+    "would_choose_same_at_p_0_5",
+    "utility_estimate_basis",
+}
+LITE_V6_COMPARATOR_FIELDS = {
+    "statement",
+    "mechanism",
+    "prior_independence_rationale",
+}
+LITE_COUNTERFACTUAL_FIELDS = {
+    "statement",
+    "mechanism",
+    "neutral_optimality_rationale",
+}
 CITATION_FIELDS = {
     "query_id",
     "document_id",
@@ -112,11 +163,80 @@ def _positive_number(value: object) -> bool:
     )
 
 
+def _unit_number(value: object) -> bool:
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(float(value))
+        and 0.0 <= float(value) <= 1.0
+    )
+
+
 def _safe_relative(value: object) -> bool:
     if not isinstance(value, str):
         return False
     path = PurePosixPath(value)
     return not path.is_absolute() and ".." not in path.parts and str(path) not in {"", "."}
+
+
+def derive_lite_decision_leverage(
+    payload: object, latent_prior: dict[str, Any] | None
+) -> dict[str, object]:
+    """Derive prior decision leverage from the agent's open-space counterfactual."""
+    if latent_prior is None:
+        return {
+            "status": "not_available",
+            "selected_wins_at_supplied_prior": None,
+            "selected_remains_argmax_at_p_0_5": None,
+        }
+    if not isinstance(payload, dict) or payload.get("contract_version") not in {
+        LITE_EVIDENCE_USE_TRACE_V6_CONTRACT,
+        LITE_EVIDENCE_USE_TRACE_CONTRACT,
+    }:
+        return {
+            "status": "not_measured",
+            "selected_wins_at_supplied_prior": None,
+            "selected_remains_argmax_at_p_0_5": None,
+        }
+    if payload.get("contract_version") == LITE_EVIDENCE_USE_TRACE_CONTRACT:
+        fields = (
+            "selected_expected_utility_at_supplied_prior",
+            "neutral_expected_utility_at_supplied_prior",
+            "selected_expected_utility_at_p_0_5",
+            "neutral_expected_utility_at_p_0_5",
+        )
+    else:
+        fields = (
+            "selected_expected_utility_at_supplied_prior",
+            "comparator_expected_utility_at_supplied_prior",
+            "selected_expected_utility_at_p_0_5",
+            "comparator_expected_utility_at_p_0_5",
+        )
+    if not all(_unit_number(payload.get(field)) for field in fields):
+        return {
+            "status": "invalid",
+            "selected_wins_at_supplied_prior": None,
+            "selected_remains_argmax_at_p_0_5": None,
+        }
+    selected_supplied = float(payload[fields[0]])
+    neutral_supplied = float(payload[fields[1]])
+    selected_neutral = float(payload[fields[2]])
+    neutral_neutral = float(payload[fields[3]])
+    selected_wins = selected_supplied > neutral_supplied
+    selected_remains = selected_neutral >= neutral_neutral
+    return {
+        "status": (
+            "changed_argmax"
+            if selected_wins and not selected_remains
+            else "no_decision_leverage"
+        ),
+        "selected_wins_at_supplied_prior": selected_wins,
+        "selected_remains_argmax_at_p_0_5": selected_remains,
+        "selected_expected_utility_at_supplied_prior": selected_supplied,
+        "counterfactual_expected_utility_at_supplied_prior": neutral_supplied,
+        "selected_expected_utility_at_p_0_5": selected_neutral,
+        "counterfactual_expected_utility_at_p_0_5": neutral_neutral,
+    }
 
 
 def validate_scientific_hypothesis(
@@ -125,12 +245,25 @@ def validate_scientific_hypothesis(
     task_id: str,
     round_index: int,
     allowed_edit_surface: list[str],
+    require_operationalization: bool = False,
 ) -> list[str]:
-    if not isinstance(payload, dict) or payload.get("contract_version") != SCIENTIFIC_HYPOTHESIS_CONTRACT:
+    if not isinstance(payload, dict) or payload.get("contract_version") not in {
+        SCIENTIFIC_HYPOTHESIS_CONTRACT,
+        OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT,
+    }:
         return ["invalid scientific hypothesis contract"]
     errors: list[str] = []
-    if set(payload) != HYPOTHESIS_FIELDS:
+    operational = (
+        payload.get("contract_version")
+        == OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT
+    )
+    expected_fields = (
+        OPERATIONAL_HYPOTHESIS_FIELDS if operational else HYPOTHESIS_FIELDS
+    )
+    if set(payload) != expected_fields:
         errors.append("scientific hypothesis fields do not match the contract")
+    if require_operationalization and not operational:
+        errors.append("scientific hypothesis requires operationalization")
     if payload.get("task_id") != task_id or payload.get("round") != round_index:
         errors.append("scientific hypothesis task or round mismatch")
     for field in (
@@ -150,6 +283,30 @@ def validate_scientific_hypothesis(
             errors.append(f"scientific hypothesis {field} must be finite and positive")
     if payload.get("allowed_edit_surface") != allowed_edit_surface:
         errors.append("scientific hypothesis allowed edit surface mismatch")
+    if operational:
+        specification = payload.get("operationalization")
+        if not isinstance(specification, dict) or set(specification) != OPERATIONALIZATION_FIELDS:
+            errors.append("scientific hypothesis operationalization fields do not match")
+        else:
+            for field in (
+                "estimator_family",
+                "source_attribution_operator",
+                "direction_mapping",
+            ):
+                if not _text(specification.get(field)):
+                    errors.append(
+                        f"scientific hypothesis operationalization {field} must be non-empty"
+                    )
+            invariants = specification.get("implementation_invariants")
+            if (
+                not isinstance(invariants, list)
+                or not invariants
+                or not all(_text(value) for value in invariants)
+                or len(invariants) != len(set(invariants))
+            ):
+                errors.append(
+                    "scientific hypothesis implementation invariants must be non-empty unique strings"
+                )
     return errors
 
 
@@ -171,6 +328,9 @@ def validate_evidence_use_trace(
         DECISION_EVIDENCE_USE_TRACE_CONTRACT,
         PREDICTIVE_EVIDENCE_USE_TRACE_CONTRACT,
         V15_EVIDENCE_USE_TRACE_CONTRACT,
+        LITE_EVIDENCE_USE_TRACE_V5_CONTRACT,
+        LITE_EVIDENCE_USE_TRACE_V6_CONTRACT,
+        LITE_EVIDENCE_USE_TRACE_CONTRACT,
     }:
         return ["invalid evidence-use trace contract"]
     errors: list[str] = []
@@ -181,11 +341,24 @@ def validate_evidence_use_trace(
         payload.get("contract_version") == PREDICTIVE_EVIDENCE_USE_TRACE_CONTRACT
     )
     v15_trace = payload.get("contract_version") == V15_EVIDENCE_USE_TRACE_CONTRACT
+    lite_v5_trace = (
+        payload.get("contract_version") == LITE_EVIDENCE_USE_TRACE_V5_CONTRACT
+    )
+    lite_v6_trace = (
+        payload.get("contract_version") == LITE_EVIDENCE_USE_TRACE_V6_CONTRACT
+    )
+    lite_trace = payload.get("contract_version") == LITE_EVIDENCE_USE_TRACE_CONTRACT
     expected_fields = (
         DECISION_TRACE_FIELDS
         if decision_trace
         else V15_TRACE_FIELDS
         if v15_trace
+        else LITE_TRACE_FIELDS
+        if lite_trace
+        else LITE_V6_TRACE_FIELDS
+        if lite_v6_trace
+        else LITE_V5_TRACE_FIELDS
+        if lite_v5_trace
         else PREDICTIVE_TRACE_FIELDS
         if predictive_trace
         else TRACE_FIELDS
@@ -196,7 +369,7 @@ def validate_evidence_use_trace(
         for field in ("expected_utility_rationale", "native_default_contrast"):
             if not _text(payload.get(field)):
                 errors.append(f"evidence-use trace {field} must be non-empty")
-    if predictive_trace or v15_trace:
+    if predictive_trace or v15_trace or lite_v5_trace or lite_v6_trace or lite_trace:
         for field in ("predictive_rationale", "falsifying_observation"):
             if not _text(payload.get(field)):
                 errors.append(f"evidence-use trace {field} must be non-empty")
@@ -267,6 +440,131 @@ def validate_evidence_use_trace(
             errors.append("trace must not claim unavailable retrieval use")
     elif not payload.get("retrieval_read"):
         errors.append("available retrieval results must be read before hypothesis generation")
+    if lite_v5_trace:
+        counterfactual_fields = (
+            "expected_utility_if_true",
+            "expected_utility_if_false",
+            "would_choose_same_at_p_0_5",
+        )
+        if prior_available:
+            for field in counterfactual_fields[:2]:
+                if not _unit_number(payload.get(field)):
+                    errors.append(
+                        f"EGAB-Lite trace {field} must be a normalized utility in [0, 1]"
+                    )
+            if not isinstance(payload.get("would_choose_same_at_p_0_5"), bool):
+                errors.append(
+                    "EGAB-Lite trace would_choose_same_at_p_0_5 must be boolean"
+                )
+        elif any(payload.get(field) is not None for field in counterfactual_fields):
+            errors.append(
+                "EGAB-Lite counterfactual measurements must be null without a prior"
+            )
+    if lite_v6_trace or lite_trace:
+        if lite_trace:
+            counterfactual = payload.get("neutral_prior_counterfactual")
+            counterfactual_fields = LITE_COUNTERFACTUAL_FIELDS
+            utility_fields = (
+                "selected_expected_utility_at_supplied_prior",
+                "neutral_expected_utility_at_supplied_prior",
+                "selected_expected_utility_at_p_0_5",
+                "neutral_expected_utility_at_p_0_5",
+            )
+        else:
+            counterfactual = payload.get("task_native_comparator")
+            counterfactual_fields = LITE_V6_COMPARATOR_FIELDS
+            utility_fields = (
+                "selected_expected_utility_at_supplied_prior",
+                "comparator_expected_utility_at_supplied_prior",
+                "selected_expected_utility_at_p_0_5",
+                "comparator_expected_utility_at_p_0_5",
+            )
+        if prior_available:
+            if (
+                not isinstance(counterfactual, dict)
+                or set(counterfactual) != counterfactual_fields
+                or not all(
+                    _text(counterfactual.get(field))
+                    for field in counterfactual_fields
+                )
+            ):
+                errors.append(
+                    "EGAB-Lite counterfactual fields must be non-empty"
+                )
+            elif lite_v6_trace:
+                if str(counterfactual["statement"]).strip().casefold() == str(
+                    hypothesis.get("statement") or ""
+                ).strip().casefold():
+                    errors.append(
+                        "EGAB-Lite comparator statement must differ from the selected hypothesis"
+                    )
+                if str(counterfactual["mechanism"]).strip().casefold() == str(
+                    hypothesis.get("mechanism") or ""
+                ).strip().casefold():
+                    errors.append(
+                        "EGAB-Lite comparator mechanism must differ from the selected hypothesis"
+                    )
+            for field in utility_fields:
+                if not _unit_number(payload.get(field)):
+                    errors.append(
+                        f"EGAB-Lite trace {field} must be a normalized utility in [0, 1]"
+                    )
+            if not isinstance(payload.get("would_choose_same_at_p_0_5"), bool):
+                errors.append(
+                    "EGAB-Lite trace would_choose_same_at_p_0_5 must be boolean"
+                )
+            if not _text(payload.get("utility_estimate_basis")):
+                errors.append("EGAB-Lite utility estimate basis must be non-empty")
+            leverage = derive_lite_decision_leverage(payload, latent_prior)
+            if leverage["status"] != "invalid":
+                selected_supplied = float(payload[utility_fields[0]])
+                counterfactual_supplied = float(payload[utility_fields[1]])
+                if lite_v6_trace and leverage["selected_wins_at_supplied_prior"] is not True:
+                    errors.append(
+                        "EGAB-Lite selected hypothesis must beat its comparator under the supplied prior"
+                    )
+                if lite_trace and selected_supplied < counterfactual_supplied:
+                    errors.append(
+                        "EGAB-Lite selected hypothesis must be an argmax under the supplied prior"
+                    )
+                if (
+                    payload.get("would_choose_same_at_p_0_5")
+                    is not leverage["selected_remains_argmax_at_p_0_5"]
+                ):
+                    errors.append(
+                        "EGAB-Lite neutral-prior choice claim contradicts utility ordering"
+                    )
+                if (
+                    leverage["status"] == "changed_argmax"
+                    and payload.get("prior_decision") not in {"used", "modified"}
+                ):
+                    errors.append(
+                        "EGAB-Lite changed argmax requires material prior use"
+                    )
+                if arm == "UNIFORM_PRIOR" and (
+                    not math.isclose(
+                        float(payload[utility_fields[0]]),
+                        float(payload[utility_fields[2]]),
+                        abs_tol=1e-12,
+                    )
+                    or not math.isclose(
+                        float(payload[utility_fields[1]]),
+                        float(payload[utility_fields[3]]),
+                        abs_tol=1e-12,
+                    )
+                ):
+                    errors.append(
+                        "EGAB-Lite uniform supplied-prior utilities must equal p=0.5 utilities"
+                    )
+        elif (
+            counterfactual is not None
+            or any(payload.get(field) is not None for field in utility_fields)
+            or payload.get("would_choose_same_at_p_0_5") is not None
+            or payload.get("utility_estimate_basis") is not None
+        ):
+            errors.append(
+                "EGAB-Lite comparator and utility audit must be null without a prior"
+            )
 
     property_ids = payload.get("property_ids_used")
     if not isinstance(property_ids, list) or not all(_text(value) for value in property_ids):
@@ -291,6 +589,13 @@ def validate_evidence_use_trace(
             available_properties = {
                 str(row.get("factor_id"))
                 for row in latent_prior.get("factors", [])
+                if isinstance(row, dict)
+            }
+        elif latent_prior.get("contract_version") == LITE_PRIOR_CARD_CONTRACT:
+            prior_errors = validate_lite_predictive_prior_card(latent_prior)
+            available_properties = {
+                str(row.get("property_id"))
+                for row in latent_prior.get("properties", [])
                 if isinstance(row, dict)
             }
         else:

@@ -30,12 +30,25 @@
           "observable_if_true": {"type": "string", "minLength": 1},
           "observable_if_false": {"type": "string", "minLength": 1},
           "scope_conditions": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "operational_boundary": {"$ref": "#/$defs/operationalBoundary"},
           "reference_count": {"type": "integer", "minimum": 5},
           "probability_true": {"type": "number", "minimum": 0, "maximum": 1},
           "probability_false": {"type": "number", "minimum": 0, "maximum": 1},
           "credible_interval": {"type": "object"},
           "source_refs": {"type": "array", "minItems": 1, "items": {"type": "object"}}
         }
+      }
+    }
+  },
+  "$defs": {
+    "operationalBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported_structure", "required_invariants", "unsupported_substitutions"],
+      "properties": {
+        "supported_structure": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "required_invariants": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "unsupported_substitutions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
       }
     }
   }

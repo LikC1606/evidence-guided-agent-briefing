@@ -1,0 +1,85 @@
+{
+  "agent_identity_contract": {
+    "benchmark_identity_available": false,
+    "owner_files_available": false,
+    "target_expression_available": false
+  },
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "automatic_retry": false,
+  "block": {
+    "anonymous_task_id": "anonymous-population-growth-confirmatory-03-v2",
+    "arm_execution": "concurrent",
+    "framework": "deepscientist",
+    "owner_task_id": "BPG6",
+    "replicate_ids": {
+      "EVIDENCE_ONLY": "formal-v2-ds-t03-E",
+      "LITERATURE_PRIOR": "formal-v2-ds-t03-L",
+      "NATIVE": "formal-v2-ds-t03-N"
+    },
+    "round_budget": 2
+  },
+  "code": {
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner_sha256": "ffd5198f762dbe8b9d1c94515da59c369a0317235f0dca3dedd6c3a022972da8",
+    "deepscientist_git_commit": "4d2bcf84210ff7a744507872a956db1e9f055a18",
+    "deepscientist_src_tree_sha256": "fc44a3d94a292b1c13f4bf954476aa27c70625b13dc5ce4c9821cccc611966e2",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "trial_runner_sha256": "7575741466e6b39daed3a4a08598ca06ea90fa2024c51147242796ed0d53b832"
+  },
+  "contract_version": "egab.llm_srbench_bpg_block_freeze.v2",
+  "created_at": "2026-08-05T14:40:00+08:00",
+  "current_task_outcomes_seen": false,
+  "current_task_treatment_outputs_seen": false,
+  "data": {
+    "metadata_sha256": "cad8399f889255fc4c2bc9c728e3d2c6064f988003dfd9a3bae9018d8a443883",
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94"
+  },
+  "execution": {
+    "codex_model": "gpt-5.6-terra",
+    "codex_reasoning_effort": "medium",
+    "execution_codex_home": "D:/My work/ds_local_codex_home/codex_execution_gpt56_terra_benchmark_v1",
+    "deepscientist_home_template": "D:/My work/.deepscientist"
+  },
+  "formal_analysis_contract": {
+    "analysis_receipt": "egab.analysis_method_candidate.v2",
+    "binding": "exact_bytes_or_restricted_normalized_ast_equivalence",
+    "failure_repair_commands_allowed": 1,
+    "mounted_evidence_use_required": true,
+    "owner_evaluation_required": true,
+    "unresolved_tool_failure_valid": false
+  },
+  "online_prior_update": false,
+  "paper_protocol_sha256": "dc7e4e84f7d52fc84cfefe46d7b7ded8e6d757c1322ab369f213f5007f59d55b",
+  "prior_task_outcomes_seen": true,
+  "proposal_space": "open_equation_program",
+  "runtime_amendment": {
+    "path": "RUNTIME_AMENDMENT_02.json",
+    "sha256": "52233591337399bd398113c92d937b00b1e8669a1e00291e9e0e6329917d255a"
+  },
+  "status": "frozen_before_confirmatory_block_execution",
+  "task_artifacts": {
+    "arm_manifest_sha256": {
+      "EVIDENCE_ONLY": "90201ee2b05d1d11588209a87c74ef60f3ec813ac9e2f9ae181c42c7f21f05d0",
+      "LITERATURE_PRIOR": "71b9c69639c50ad4969d086036a199c310644079efbc933d3cf433780ef75ef7",
+      "NATIVE": "42efe6ae60288e5b49a1b128cf317c2cec74fbe819b8935e6fcbbde5061b9f00"
+    },
+    "arm_tree_sha256": {
+      "EVIDENCE_ONLY": "06a30fc7ea1da989d9492a068c8221ccc0d2e9795336360877523a3658003d9b",
+      "LITERATURE_PRIOR": "211626793a5d7810e703035adbe5c94339d2ed7dadb86f1e76276568a342aa58",
+      "NATIVE": "e1e9e37c05f7f73a10a4beb910d7c73e2aac44480e8698bc50e662d9dd1e25f1"
+    },
+    "build_manifest_sha256": "cf6af2e0257d8e15fe10f1e1234f9d94581b095b606993371699954167cf6974",
+    "prior_build_report_sha256": "80938f7a3656997ac519788e394987de336c2ed77c5aed38750ad5045e80eb5f",
+    "snapshot_tree_sha256": "ed673e24ad70dd3432b9be9fba981f1161a041ee8cbec842596e0592ac1d64aa"
+  },
+  "verification": {
+    "agent_workspace_anonymization_enforced_by_runner": true,
+    "prior_bundle_verification_required_before_each_trial": true,
+    "prior_bundle_verification_passed": true,
+    "task_snapshot_target_expression_visible": false
+  }
+}

@@ -29,6 +29,7 @@ from scripts.reference_class_predictive_prior import (
 )
 from scripts.task_belief_contracts import canonical_sha256
 from scripts.task_prior_contracts import atomic_write_json
+from scripts.source_bundle_binding import validate_source_bundle_binding
 
 
 def _package(root: Path, *, source_count: int = 10) -> tuple[Path, dict[str, object]]:
@@ -160,7 +161,19 @@ def test_generates_matched_v13_arms_and_identifiable_permutation(tmp_path: Path)
         for manifest in manifests.values()
     )
     assert not (tmp_path / "arms" / "NATIVE" / "evidence_packet.json").exists()
+    assert not (tmp_path / "arms" / "NATIVE" / "source_bundle_binding.json").exists()
     assert not (tmp_path / "arms" / "EVIDENCE_ONLY" / "task_start_prior.json").exists()
+    bindings = {
+        arm: json.loads(
+            (tmp_path / "arms" / arm / "source_bundle_binding.json").read_text()
+        )
+        for arm in ALL_ARMS[1:]
+    }
+    assert len({binding["tree_sha256"] for binding in bindings.values()}) == 1
+    binding = bindings["LITERATURE_PRIOR"]
+    bundle_root = tmp_path / binding["bundle_path"]
+    assert validate_source_bundle_binding(binding, bundle_root=bundle_root) == []
+    assert len(list((tmp_path / "source_bundles").iterdir())) == 1
     evidence_hashes = {
         hashlib.sha256(
             (tmp_path / "arms" / arm / "evidence_packet.json").read_bytes()

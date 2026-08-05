@@ -1,0 +1,54 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "07",
+  "task": "BPG12",
+  "framework": "autoresearch",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-01-v2",
+  "freeze_sha256": "7a3e3c211aacf93af557b87257a56c1a79880608d1d4126a3256069c18852035",
+  "status": "primary_endpoint_complete_secondary_partial",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.9993152800733613,
+    "EVIDENCE_ONLY": 0.9997483765746312,
+    "LITERATURE_PRIOR": 0.9989334741127264
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.9993152800733613,
+    "EVIDENCE_ONLY": null,
+    "LITERATURE_PRIOR": 0.9989334741127264
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.000382067569913415,
+    "literature_prior_vs_native_log10_gain": 0.000165961543608619,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.000815107562061664,
+    "literature_prior_vs_evidence_log10_gain": 0.000354141067507682
+  },
+  "integrity": {
+    "valid_round1_agent_bindings": 3,
+    "valid_round1_owner_evaluations": 3,
+    "valid_agent_rounds_total": 5,
+    "valid_method_bindings_total": 5,
+    "valid_owner_evaluations_total": 5,
+    "automatic_retry": false,
+    "fallback_count": 0,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "evidence_only_round2_unresolved_tool_failure_count": 2
+  },
+  "interpretation": {
+    "classification": "clean_weak_positive_primary_no_mechanism_shift_secondary_partial",
+    "prior_outcome_round1": "inconclusive",
+    "first_hypothesis_mechanism_shift": false,
+    "mechanism": {
+      "native_round1": "autonomous linear population law",
+      "evidence_only_round1": "autonomous quadratic population law",
+      "literature_prior_round1": "autonomous quadratic population law selected against a cubic extension",
+      "attribution": "The Literature Prior endpoint is numerically best, but the prior did not move the first hypothesis beyond an autonomous population law. This block is therefore weak outcome evidence and not mechanism-level support."
+    }
+  },
+  "trial_ids": {
+    "NATIVE": "cell-83d9fe0d196f365e",
+    "EVIDENCE_ONLY": "cell-969adebee704e367",
+    "LITERATURE_PRIOR": "cell-4067e5c4c656ca05"
+  }
+}

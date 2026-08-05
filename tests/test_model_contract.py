@@ -43,6 +43,32 @@ def test_model_home_rejects_mismatched_declared_values(tmp_path: Path) -> None:
     assert report["errors"] == ["model_mismatch", "reasoning_effort_mismatch"]
 
 
+def test_model_home_can_validate_an_isolated_runner_profile(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / "config.toml").write_text(
+        'model = "gpt-5.6-sol"\nmodel_reasoning_effort = "xhigh"\n',
+        encoding="utf-8",
+    )
+    profile = home / "egab-task-prior.config.toml"
+    profile.write_text(
+        'model = "gpt-5.6-terra"\nmodel_reasoning_effort = "medium"\n'
+        "[features]\nshell_tool = true\n",
+        encoding="utf-8",
+    )
+
+    report = inspect_model_home(
+        home,
+        "gpt-5.6-terra",
+        "medium",
+        True,
+        config_name="egab-task-prior.config.toml",
+    )
+
+    assert report["status"] == "ok"
+    assert report["config_path"] == str(profile.resolve())
+
+
 def test_model_home_rejects_disabled_required_shell_tool(tmp_path: Path) -> None:
     home = tmp_path / "execution"
     home.mkdir()

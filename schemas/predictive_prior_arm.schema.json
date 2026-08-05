@@ -4,7 +4,7 @@
   "title": "EGAB V13 Predictive-Prior Arm",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contract_version", "arm", "task_id", "proposal_space", "prior_timing", "online_prior_update", "evidence_enabled", "prior_enabled", "probability_mode", "model_calls_per_round", "prompt_profile", "evidence_packet_sha256", "factor_text_sha256", "predictive_prior_sha256", "reference_cases_sha256", "headroom_audit_sha256", "control_role", "intervention_components", "agent_evidence_bytes", "agent_prior_bytes", "agent_startup_knowledge_bytes", "agent_startup_knowledge_limit_bytes", "raw_candidate_scoring_required", "fallback_primary_metric_allowed", "files"],
+  "required": ["contract_version", "arm", "task_id", "proposal_space", "prior_timing", "online_prior_update", "evidence_enabled", "prior_enabled", "probability_mode", "model_calls_per_round", "prompt_profile", "scientific_hypothesis_contract", "evidence_packet_sha256", "factor_text_sha256", "predictive_prior_sha256", "reference_cases_sha256", "headroom_audit_sha256", "control_role", "intervention_components", "agent_evidence_bytes", "agent_prior_bytes", "agent_startup_knowledge_bytes", "agent_startup_knowledge_limit_bytes", "raw_candidate_scoring_required", "fallback_primary_metric_allowed", "files"],
   "properties": {
     "contract_version": {"const": "egab.predictive_prior_arm.v1"},
     "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR", "PERMUTED_PRIOR"]},
@@ -17,6 +17,7 @@
     "probability_mode": {"enum": ["none", "uniform", "literature", "permuted"]},
     "model_calls_per_round": {"const": 2},
     "prompt_profile": {"const": "predictive_v13_minimal"},
+    "scientific_hypothesis_contract": {"enum": ["egab.scientific_hypothesis.v1", "egab.scientific_hypothesis.v2"]},
     "evidence_packet_sha256": {"type": ["string", "null"]},
     "factor_text_sha256": {"type": ["string", "null"]},
     "predictive_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},

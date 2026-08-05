@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import copy
 import math
 import hashlib
 import json
@@ -10,6 +11,10 @@ import random
 import re
 from typing import Any
 
+from scripts.egab_lite import (
+    LITE_PRIOR_CARD_CONTRACT,
+    validate_lite_predictive_prior_card,
+)
 from scripts.latent_scientific_prior import (
     contains_realized_intervention_convention,
     contains_route_directive,
@@ -18,6 +23,7 @@ from scripts.latent_scientific_prior import (
     validate_latent_scientific_prior,
 )
 from scripts.reference_class_predictive_prior import (
+    OPERATIONAL_BOUNDARY_FIELDS,
     PREDICTIVE_PRIOR_CARD_CONTRACT,
     validate_predictive_prior_card,
 )
@@ -334,11 +340,16 @@ def sample_predictive_state(
         raise ValueError("task_id must be non-empty")
     if type(seed) is not int or seed < 0:
         raise ValueError("predictive state seed must be a non-negative integer")
-    prior_errors = validate_predictive_prior_card(predictive_prior)
+    source_contract = predictive_prior.get("contract_version")
+    prior_errors = (
+        validate_predictive_prior_card(predictive_prior)
+        if source_contract == PREDICTIVE_PRIOR_CARD_CONTRACT
+        else validate_lite_predictive_prior_card(predictive_prior)
+        if source_contract == LITE_PRIOR_CARD_CONTRACT
+        else ["predictive state requires a supported predictive prior card"]
+    )
     if prior_errors:
         raise ValueError("; ".join(prior_errors))
-    if predictive_prior.get("contract_version") != PREDICTIVE_PRIOR_CARD_CONTRACT:
-        raise ValueError("predictive state requires a predictive prior card")
     if predictive_prior.get("task_id") != task_id:
         raise ValueError("predictive state prior task mismatch")
 
@@ -346,10 +357,27 @@ def sample_predictive_state(
     audit_factors: list[dict[str, object]] = []
     sampled_true_ids: list[str] = []
     sampled_false_ids: list[str] = []
-    factors = sorted(
-        (dict(row) for row in predictive_prior["factors"]),
-        key=lambda row: str(row["factor_id"]),
-    )
+    if source_contract == LITE_PRIOR_CARD_CONTRACT:
+        factors = [
+            {
+                "factor_id": row["property_id"],
+                "factor_type": "property",
+                "question": row["property"],
+                "state_true": row["state_true"],
+                "state_false": row["state_false"],
+                "observable_if_true": row["observable_if_true"],
+                "observable_if_false": row["observable_if_false"],
+                "scope_conditions": row["scope_conditions"],
+                "probability_true": row["probability_true"],
+                "probability_false": row["probability_false"],
+            }
+            for row in predictive_prior["properties"]
+        ]
+        factor_text_sha256 = str(predictive_prior["property_text_sha256"])
+    else:
+        factors = [dict(row) for row in predictive_prior["factors"]]
+        factor_text_sha256 = str(predictive_prior["factor_text_sha256"])
+    factors.sort(key=lambda row: str(row["factor_id"]))
     for factor in factors:
         factor_id = str(factor["factor_id"])
         probability_true = float(factor["probability_true"])
@@ -359,8 +387,7 @@ def sample_predictive_state(
         )
         sampled_true = draw < probability_true
         sampled_state = "true" if sampled_true else "false"
-        state_factors.append(
-            {
+        state_factor: dict[str, object] = {
                 "factor_id": factor_id,
                 "factor_type": factor["factor_type"],
                 "question": factor["question"],
@@ -373,7 +400,11 @@ def sample_predictive_state(
                 ],
                 "scope_conditions": list(factor["scope_conditions"]),
             }
-        )
+        if "operational_boundary" in factor:
+            state_factor["operational_boundary"] = copy.deepcopy(
+                factor["operational_boundary"]
+            )
+        state_factors.append(state_factor)
         audit_factors.append(
             {
                 "factor_id": factor_id,
@@ -396,6 +427,17 @@ def sample_predictive_state(
         "factor_count": len(state_factors),
         "factors": state_factors,
     }
+    probability_mode = predictive_prior.get("probability_mode")
+    if probability_mode is None and source_contract == LITE_PRIOR_CARD_CONTRACT:
+        probability_mode = (
+            "uniform"
+            if all(
+                factor.get("probability_true") == 0.5
+                for factor in predictive_prior.get("properties", [])
+                if isinstance(factor, dict)
+            )
+            else "literature"
+        )
     audit: dict[str, object] = {
         "contract_version": PREDICTIVE_STATE_AUDIT_CONTRACT,
         "task_id": task_id,
@@ -404,10 +446,10 @@ def sample_predictive_state(
         "prior_timing": "task_start_frozen",
         "online_prior_update": False,
         "common_random_numbers": True,
-        "source_prior_contract": PREDICTIVE_PRIOR_CARD_CONTRACT,
+        "source_prior_contract": source_contract,
         "source_prior_sha256": _canonical_sha256(predictive_prior),
-        "probability_mode": predictive_prior["probability_mode"],
-        "factor_text_sha256": predictive_prior["factor_text_sha256"],
+        "probability_mode": probability_mode,
+        "factor_text_sha256": factor_text_sha256,
         "state_card_sha256": _canonical_sha256(state_card),
         "factor_count": len(audit_factors),
         "factors": audit_factors,
@@ -450,7 +492,10 @@ def validate_predictive_state_card(payload: object) -> list[str]:
         errors.append("predictive state card factor count mismatch")
     factor_ids: list[str] = []
     for factor in factors:
-        if not isinstance(factor, dict) or set(factor) != PREDICTIVE_STATE_FACTOR_FIELDS:
+        if not isinstance(factor, dict) or set(factor) not in {
+            frozenset(PREDICTIVE_STATE_FACTOR_FIELDS),
+            frozenset({*PREDICTIVE_STATE_FACTOR_FIELDS, "operational_boundary"}),
+        }:
             errors.append("predictive state factor fields do not match the contract")
             continue
         factor_id = factor.get("factor_id")
@@ -468,6 +513,26 @@ def validate_predictive_state_card(payload: object) -> list[str]:
             isinstance(value, str) and value.strip() for value in scopes
         ):
             errors.append("predictive state factor scope conditions are invalid")
+        if "operational_boundary" in factor:
+            boundary = factor["operational_boundary"]
+            if not isinstance(boundary, dict) or set(boundary) != OPERATIONAL_BOUNDARY_FIELDS:
+                errors.append("predictive state operational boundary fields do not match")
+            else:
+                for field in sorted(OPERATIONAL_BOUNDARY_FIELDS):
+                    values = boundary.get(field)
+                    if (
+                        not isinstance(values, list)
+                        or not values
+                        or not all(
+                            isinstance(value, str) and value.strip()
+                            for value in values
+                        )
+                        or len(values) != len(set(values))
+                    ):
+                        errors.append(
+                            "predictive state operational boundary "
+                            f"{field} must be non-empty unique strings"
+                        )
     if factor_ids != sorted(factor_ids) or len(factor_ids) != len(set(factor_ids)):
         errors.append("predictive state factor IDs must be unique and sorted")
     forbidden = {"probability_true", "probability_false", "seed", "draw", "arm"}
@@ -505,7 +570,10 @@ def validate_predictive_state_audit(
         errors.append("predictive state audit cannot update online")
     if payload.get("common_random_numbers") is not True:
         errors.append("predictive state audit must use common random numbers")
-    if payload.get("source_prior_contract") != PREDICTIVE_PRIOR_CARD_CONTRACT:
+    if payload.get("source_prior_contract") not in {
+        PREDICTIVE_PRIOR_CARD_CONTRACT,
+        LITE_PRIOR_CARD_CONTRACT,
+    }:
         errors.append("predictive state audit source contract is invalid")
     for field in ("source_prior_sha256", "factor_text_sha256", "state_card_sha256"):
         value = payload.get(field)

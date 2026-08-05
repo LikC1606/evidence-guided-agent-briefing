@@ -35,10 +35,13 @@ BAYESIAN_STARTUP_INSTRUCTION = (
 )
 ALLOWED_DECISIONS = {"adopted", "modified", "merged", "deviated", "independent_route"}
 ALLOWED_ARMS = {
+    "BLINDED",
+    "NATIVE",
     "NO_PRIOR",
     "EVIDENCE_ONLY",
     "SOFT_PRIOR",
     "UNIFORM_PRIOR",
+    "LITERATURE_PRIOR",
     "EGAB_PRIOR",
     "PERMUTED_PRIOR",
 }

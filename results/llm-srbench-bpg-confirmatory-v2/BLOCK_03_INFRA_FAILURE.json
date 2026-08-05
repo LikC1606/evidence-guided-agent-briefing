@@ -1,0 +1,17 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_failure.v1",
+  "block_id": "03",
+  "task": "BPG6",
+  "framework": "deepscientist",
+  "freeze_sha256": "1d72c6a354d38fedd4a8ff042182db13350610dabf970014c51fbb75d0753a49",
+  "status": "invalid_infrastructure_failure",
+  "failure_stage": "before_agent_round_execution",
+  "error": "DeepScientist template runner config is missing",
+  "affected_arms": ["NATIVE", "EVIDENCE_ONLY", "LITERATURE_PRIOR"],
+  "valid_scientific_rounds": 0,
+  "owner_evaluations": 0,
+  "paper_endpoint_counted": false,
+  "root_cause": "The invocation pointed to D:/My work/.deepscientist, which contains project.json but no config/runners.yaml.",
+  "repair": "Use D:/My work/ds_local_codex_home as the read-only DeepScientist home template; its config tree hash matches the original frozen execution template.",
+  "preservation_rule": "Retain this failure artifact; do not reinterpret it as a scientific outcome."
+}

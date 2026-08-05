@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.empirical_calibration_scope.schema.v1",
+  "title": "EGAB Target-Disjoint Empirical Calibration Scope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "calibration_id", "target_task_id", "reference_class_id", "outcome_kind", "target_disjoint", "frozen_before_target_outcomes", "target_outcomes_seen", "treatment_outcomes_seen", "reference_cases_sha256", "compiled_prior_sha256"],
+  "properties": {
+    "contract_version": {"const": "egab.empirical_calibration_scope.v1"},
+    "calibration_id": {"type": "string", "minLength": 1},
+    "target_task_id": {"type": "string", "minLength": 1},
+    "reference_class_id": {"type": "string", "minLength": 1},
+    "outcome_kind": {"const": "comparable_target_disjoint_task_outcome"},
+    "target_disjoint": {"const": true},
+    "frozen_before_target_outcomes": {"const": true},
+    "target_outcomes_seen": {"const": false},
+    "treatment_outcomes_seen": {"const": false},
+    "reference_cases_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "compiled_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

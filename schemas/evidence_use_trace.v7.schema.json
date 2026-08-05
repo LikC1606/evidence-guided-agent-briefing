@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.evidence_use_trace.schema.v7",
+  "title": "EGAB-Lite Open-Space Neutral-Counterfactual Trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "task_id",
+    "round",
+    "arm",
+    "proposal_space",
+    "prior_available",
+    "prior_read",
+    "retrieval_available",
+    "retrieval_read",
+    "prior_decision",
+    "retrieval_decision",
+    "property_ids_used",
+    "citations",
+    "generated_hypothesis_id",
+    "predictive_rationale",
+    "falsifying_observation",
+    "neutral_prior_counterfactual",
+    "selected_expected_utility_at_supplied_prior",
+    "neutral_expected_utility_at_supplied_prior",
+    "selected_expected_utility_at_p_0_5",
+    "neutral_expected_utility_at_p_0_5",
+    "would_choose_same_at_p_0_5",
+    "utility_estimate_basis"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.evidence_use_trace.v7"},
+    "task_id": {"type": "string", "minLength": 1},
+    "round": {"type": "integer", "minimum": 1},
+    "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR"]},
+    "proposal_space": {"const": "open"},
+    "prior_available": {"type": "boolean"},
+    "prior_read": {"type": "boolean"},
+    "retrieval_available": {"type": "boolean"},
+    "retrieval_read": {"type": "boolean"},
+    "prior_decision": {"enum": ["used", "modified", "rejected", "not_available"]},
+    "retrieval_decision": {"enum": ["used", "challenged", "rejected", "not_available"]},
+    "property_ids_used": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "citations": {"type": "array", "items": {"type": "object"}},
+    "generated_hypothesis_id": {"type": "string", "minLength": 1},
+    "predictive_rationale": {"type": "string", "minLength": 1},
+    "falsifying_observation": {"type": "string", "minLength": 1},
+    "neutral_prior_counterfactual": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["statement", "mechanism", "neutral_optimality_rationale"],
+          "properties": {
+            "statement": {"type": "string", "minLength": 1},
+            "mechanism": {"type": "string", "minLength": 1},
+            "neutral_optimality_rationale": {"type": "string", "minLength": 1}
+          }
+        },
+        {"type": "null"}
+      ]
+    },
+    "selected_expected_utility_at_supplied_prior": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "neutral_expected_utility_at_supplied_prior": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "selected_expected_utility_at_p_0_5": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "neutral_expected_utility_at_p_0_5": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "would_choose_same_at_p_0_5": {"type": ["boolean", "null"]},
+    "utility_estimate_basis": {"type": ["string", "null"], "minLength": 1}
+  }
+}

@@ -4,6 +4,7 @@ import pytest
 
 from scripts.reference_class_predictive_prior import REFERENCE_CASES_CONTRACT
 from scripts.task_conditioned_reference_class import (
+    _loo_brier,
     compile_task_conditioned_prior,
     validate_task_conditioning_audit,
 )
@@ -186,3 +187,46 @@ def test_source_group_loo_does_not_count_related_cases_as_independent() -> None:
     assert "reference_only_loo_brier_does_not_beat_uniform" in audit[
         "factor_admission"
     ][0]["abstain_reasons"]
+
+
+def test_default_loo_uses_declared_source_clusters() -> None:
+    reference = _reference(("true", "true", "true", "true", "false"))
+    for index, case in enumerate(reference["factors"][0]["cases"], start=1):
+        case["source_cluster_id"] = (
+            "G-RELATED" if index <= 4 else "G-INDEPENDENT"
+        )
+
+    _, prior, audit = _compile(reference, _contexts(5))
+
+    assert prior["prior_readiness"] == "abstain"
+    assert audit["factor_admission"][0]["leave_one_source_out_brier"] > 0.25
+    assert "reference_only_loo_brier_does_not_beat_uniform" in audit[
+        "factor_admission"
+    ][0]["abstain_reasons"]
+
+
+def test_source_group_loo_is_invariant_to_duplicate_cases_in_one_group() -> None:
+    base = _reference(("true", "true", "false"))["factors"][0]["cases"]
+    groups = {"C001": "G1", "C002": "G2", "C003": "G3"}
+    expected = _loo_brier(base, groups)
+    duplicated = [dict(case) for case in base]
+    for index in range(4, 8):
+        duplicate = dict(base[0])
+        duplicate.update(
+            {
+                "case_id": f"C{index:03d}",
+                "source_id": f"S{index:03d}",
+                "evidence_id": f"E{index:03d}",
+            }
+        )
+        duplicated.append(duplicate)
+        groups[str(duplicate["case_id"])] = "G1"
+
+    assert _loo_brier(duplicated, groups) == pytest.approx(expected)
+
+
+def test_source_group_loo_rejects_conflicting_group_states() -> None:
+    cases = _reference(("true", "false"))["factors"][0]["cases"]
+
+    with pytest.raises(ValueError, match="conflicting reference states"):
+        _loo_brier(cases, {"C001": "G1", "C002": "G1"})

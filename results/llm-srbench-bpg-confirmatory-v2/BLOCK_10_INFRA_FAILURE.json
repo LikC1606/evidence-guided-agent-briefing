@@ -1,0 +1,29 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_failure.v1",
+  "block_id": "10",
+  "task": "BPG18",
+  "framework": "deepscientist",
+  "freeze_sha256": "7a3e3c211aacf93af557b87257a56c1a79880608d1d4126a3256069c18852035",
+  "status": "invalid_infrastructure_failure",
+  "failure_stage": "before_first_agent_action",
+  "error": "All three Codex calls exhausted transport retries on HTTP 503 Service Unavailable",
+  "affected_arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "trial_ids": {
+    "NATIVE": "cell-f0552043aad1a85e",
+    "EVIDENCE_ONLY": "cell-60da6f7e78df874a",
+    "LITERATURE_PRIOR": "cell-48b30db8eb435a2f"
+  },
+  "valid_scientific_rounds": 0,
+  "valid_method_bindings": 0,
+  "owner_evaluations": 0,
+  "paper_endpoint_counted": false,
+  "root_cause": "The frozen Codex endpoint https://codex.aiswing.fun/responses returned HTTP 503 Service Unavailable to all three concurrently launched arms. Each client exhausted its five built-in transport reconnection attempts and exited before producing an analysis command, method candidate, scientific hypothesis, or prior-use trace.",
+  "repair": "After an endpoint-only health probe succeeds, run an explicitly frozen 10R replacement with the same endpoint, model, code, task snapshot, arm bundles, framework, round budget, and open proposal space.",
+  "automatic_experimental_retry": false,
+  "client_transport_reconnections": 5,
+  "preservation_rule": "Retain all three failed trial directories and this failure artifact; do not reinterpret them as scientific outcomes."
+}

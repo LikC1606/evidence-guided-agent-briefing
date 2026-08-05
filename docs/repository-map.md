@@ -78,7 +78,14 @@
 
 - `scripts/reference_class_predictive_prior.py`: V13 reference-case validation, evidence binding, exact Beta-Binomial summaries, leave-one-source-out stability, abstention, and treatment-blind headroom audit.
 - `scripts/generate_predictive_prior_arms.py`: V13 isolated Native, Evidence Only, Uniform, Literature, and conditionally identifiable Permuted projections with startup-context limits.
-- `scripts/finalize_predictive_prior_v13.py`: current paper entrypoint; freezes the V13 package, records rejection, or generates admitted treatment arms.
+- `scripts/finalize_egab_lite.py`: current paper entrypoint; compiles source-clustered properties, calibrates them, and generates four isolated arms.
+- `scripts/egab_lite_source_independence.py`: verifies that counted source clusters map one-to-one to independent external source families and detects target-source leakage.
+- `scripts/egab_lite_task_admission.py`: combines prior, source-independence, Native-headroom, and open-action audits into one prospective paper-experiment admission decision without defining candidates.
+- `scripts/collect_egab_lite_results.py`: collects hash-frozen per-round cell metrics and execution budgets into analysis-ready rows.
+- `scripts/egab_lite.py`: property-only prior card, filtered evidence store, calibration, and arm contracts.
+- `scripts/analyze_egab_lite_experiment.py`: randomized-block analysis with independent-arm sensitivity.
+- `scripts/build_egab_lite_canary.py`: treatment-separation audit and randomized 4-arm canary protocol builder.
+- `scripts/finalize_predictive_prior_v13.py`: historical V13 reproduction entrypoint.
 - `scripts/run_decision_task_prior_pipeline.py`, `scripts/run_fixed_prior_admission_codex.py`, `scripts/fixed_prior_admission.py`, `scripts/finalize_fixed_prior_v12.py`, and `scripts/fixed_prior_v12_protocol.py`: historical V12 reproduction surfaces.
 - `scripts/run_latent_task_prior_pipeline.py`: historical V9 compatibility entrypoint.
 - `scripts/run_task_prior_pipeline.py`: generic first-task orchestration; older prior modes remain compatibility surfaces.
@@ -121,6 +128,9 @@
 - `schemas/predictive_prior_headroom.schema.json`
 - `schemas/predictive_prior_arm.schema.json`
 - `schemas/evidence_use_trace.v3.schema.json`
+- `schemas/evidence_use_trace.v5.schema.json`: legacy EGAB-Lite conditional-utility trace retained for frozen-run audit compatibility.
+- `schemas/evidence_use_trace.v6.schema.json`: legacy EGAB-Lite property-independent-comparator trace retained for frozen-run audit compatibility.
+- `schemas/evidence_use_trace.v7.schema.json`: EGAB-Lite open-space counterfactual trace; records the agent's posterior optima under the supplied prior and matched all-`p=0.5` prior.
 
 ## Templates
 

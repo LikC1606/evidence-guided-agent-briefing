@@ -23,6 +23,7 @@ from scripts.task_prior_contracts import atomic_write_json, canonical_json_bytes
 
 
 ProviderSearcher = Callable[[dict[str, str]], list[dict[str, object]]]
+RETRIEVAL_COVERAGE_CONTRACT = "egab.task_prior_retrieval_coverage.v1"
 
 
 def _candidate_relevance(
@@ -200,6 +201,110 @@ def discover_candidates(
     for index, row in enumerate(unique, start=1):
         row["candidate_id"] = f"C{index:03d}"
     return unique, retrieval_log
+
+
+def audit_retrieval_coverage(
+    query_plan: dict[str, object],
+    candidates: list[dict[str, object]],
+    retrieval_log: list[dict[str, object]],
+    *,
+    expected_providers: list[str],
+) -> dict[str, object]:
+    """Distinguish usable partial retrieval from a complete confirmatory search."""
+    errors = validate_query_plan(query_plan)
+    if errors:
+        raise ValueError("; ".join(errors))
+    if (
+        not expected_providers
+        or len(expected_providers) != len(set(expected_providers))
+        or not all(isinstance(value, str) and value.strip() for value in expected_providers)
+    ):
+        raise ValueError("expected providers must be unique non-empty strings")
+    queries = query_plan["queries"]
+    assert isinstance(queries, list)
+    query_ids = [str(row["query_id"]) for row in queries]
+    expected = {
+        (query_id, provider)
+        for query_id in query_ids
+        for provider in expected_providers
+    }
+    attempts: dict[tuple[str, str], dict[str, object]] = {}
+    duplicate_attempts: list[str] = []
+    invalid_attempts: list[str] = []
+    for row in retrieval_log:
+        if not isinstance(row, dict):
+            invalid_attempts.append("non_object_attempt")
+            continue
+        key = (str(row.get("query_id") or ""), str(row.get("provider") or ""))
+        if key not in expected or row.get("status") not in {"ok", "failed"}:
+            invalid_attempts.append(f"{key[0]}:{key[1]}")
+            continue
+        if key in attempts:
+            duplicate_attempts.append(f"{key[0]}:{key[1]}")
+            continue
+        attempts[key] = row
+    missing_attempts = sorted(
+        f"{query_id}:{provider}" for query_id, provider in expected - set(attempts)
+    )
+    failed_attempts = sorted(
+        f"{query_id}:{provider}"
+        for (query_id, provider), row in attempts.items()
+        if row.get("status") == "failed"
+    )
+    candidate_counts = {query_id: 0 for query_id in query_ids}
+    unknown_candidate_queries: list[str] = []
+    for row in candidates:
+        query_id = str(row.get("query_id") or "")
+        if query_id not in candidate_counts:
+            unknown_candidate_queries.append(query_id or "<missing>")
+            continue
+        candidate_counts[query_id] += 1
+    successful_provider_counts = {
+        query_id: sum(
+            attempts.get((query_id, provider), {}).get("status") == "ok"
+            for provider in expected_providers
+        )
+        for query_id in query_ids
+    }
+    queries_without_success = sorted(
+        query_id
+        for query_id, count in successful_provider_counts.items()
+        if count == 0
+    )
+    queries_without_candidates = sorted(
+        query_id for query_id, count in candidate_counts.items() if count == 0
+    )
+    structurally_valid = not (
+        duplicate_attempts
+        or invalid_attempts
+        or missing_attempts
+        or unknown_candidate_queries
+    )
+    usable = structurally_valid and not (
+        queries_without_success or queries_without_candidates
+    )
+    complete = usable and not failed_attempts
+    return {
+        "contract_version": RETRIEVAL_COVERAGE_CONTRACT,
+        "mode": "live_providers",
+        "status": "complete" if complete else ("partial" if usable else "failed"),
+        "usable_for_exploratory_prior": usable,
+        "confirmatory_ready": complete,
+        "query_count": len(query_ids),
+        "expected_provider_count": len(expected_providers),
+        "expected_attempt_count": len(expected),
+        "observed_attempt_count": len(attempts),
+        "expected_providers": list(expected_providers),
+        "successful_provider_count_by_query": successful_provider_counts,
+        "candidate_count_by_query": candidate_counts,
+        "failed_attempts": failed_attempts,
+        "missing_attempts": missing_attempts,
+        "duplicate_attempts": sorted(set(duplicate_attempts)),
+        "invalid_attempts": sorted(set(invalid_attempts)),
+        "unknown_candidate_queries": sorted(set(unknown_candidate_queries)),
+        "queries_without_successful_provider": queries_without_success,
+        "queries_without_candidates": queries_without_candidates,
+    }
 
 
 def production_provider_searchers(

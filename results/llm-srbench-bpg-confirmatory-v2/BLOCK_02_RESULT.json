@@ -1,0 +1,42 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "02",
+  "task": "BPG2",
+  "framework": "autoresearch",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-02-v2",
+  "freeze_sha256": "bf838b981f3f90d3cf06624e522f8a187a5d851c95f1501ef3d26d92db8f827c",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 1.008792830230279,
+    "EVIDENCE_ONLY": 1.0109234966161644,
+    "LITERATURE_PRIOR": 1.0002208494190052
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 1.0109234966161644,
+    "EVIDENCE_ONLY": 1.0088614987133362,
+    "LITERATURE_PRIOR": 1.0109234966161644
+  },
+  "integrity": {
+    "trial_status": "complete",
+    "completed_rounds_per_arm": 2,
+    "valid_agent_rounds": 6,
+    "valid_method_bindings": 6,
+    "valid_owner_evaluations": 6,
+    "exploratory_command_failures": 0,
+    "fallback_count": 0,
+    "automatic_retry": false,
+    "hidden_feedback_revealed_to_agent": false,
+    "paper_endpoint_counted": true
+  },
+  "interpretation": {
+    "literature_prior_vs_native_round1_relative_nmse_change": -0.008491007212,
+    "literature_prior_vs_evidence_round1_relative_nmse_change": -0.010595008623,
+    "classification": "clean_weak_positive_round1_not_stable_round2",
+    "system_diagnosis": "The admitted property prior correctly indicated that a single autonomous quadratic logistic law is insufficient, but it did not make the missing time-varying mechanism operational enough for open generation."
+  },
+  "trial_ids": {
+    "NATIVE": "cell-872b72b6bd7500c5",
+    "EVIDENCE_ONLY": "cell-9a0f5b35e5ce17ee",
+    "LITERATURE_PRIOR": "cell-cb85e1f36126b40d"
+  }
+}

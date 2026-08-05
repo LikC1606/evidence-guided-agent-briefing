@@ -2,7 +2,7 @@
 
 Evidence-Guided Agent Briefing (EGAB) is a research system for isolating and testing **source-grounded Bayesian startup priors** in autonomous scientific search.
 
-For a first-time task, EGAB retrieves task-relevant papers, repositories, and documentation; freezes a local evidence snapshot; compiles a compact probability distribution over uncertain task properties; and exposes that prior to DeepScientist or AutoResearch before the first autonomous action. The downstream agent retains an open hypothesis space and owns all later experimentation and adaptation.
+For a first-time task, EGAB retrieves literature that defines one scientific property and freezes exact local passages. A separate reviewed cohort records the same property's outcomes on comparable, target-disjoint tasks. The deterministic EGAB-Lite bridge estimates an audited `Beta(1,1)` probability from those task outcomes, never from paper support counts, and abstains when the literature and empirical directions disagree. DeepScientist or AutoResearch receives the literature provenance and admitted startup probability before its first autonomous action; calibration task identities and outcomes remain controller-private. The downstream agent retains an open hypothesis space and owns all later experimentation and adaptation.
 
 EGAB studies one controlled question:
 
@@ -12,16 +12,32 @@ EGAB is not a full AI scientist, a candidate generator, a route menu, a reranker
 
 ## Current Research Status
 
-The current paper mainline is the V13 full-distribution predictive prior with the later startup-context correction:
+The paper mainline is **EGAB-Lite**, a minimal direct startup-prior experiment:
 
-- the prior is built once from pre-run sources and frozen before execution;
-- evidence and prior artifacts are available only in round 1;
-- rounds 2 and later receive only the incumbent and public experiment history;
-- the agent may use, modify, or reject the prior while proposing from an unrestricted hypothesis space;
-- current-run outcomes never update the EGAB prior;
-- no hidden endpoint, sibling trajectory, or post-run result may enter treatment construction.
+- retrieve and freeze task-relevant sources;
+- compile one binary scientific property from exact passages and a direct
+  probability from separate target-disjoint task outcomes;
+- expose the brief once before round 1;
+- let DeepScientist or AutoResearch generate freely from the open action space;
+- never generate, rank, or restrict candidates and never update the prior online.
 
-This repository establishes the system and controlled evaluation surface. It does **not** yet establish universal efficacy. V14 produced positive internal mechanism results on selected development blocks, while V15 and the Matbench Phonons development screen were negative. The fresh GeneNetWeaver V1 DeepScientist gate also failed. A separate public development V2 then tested controller-private prior-predictive state sampling without restricting the hypothesis space: its natural-stratum weighted Literature-minus-Uniform utility difference was `+0.016667` AUPRC. An independently frozen AutoResearch public replication reproduced the result at `+0.016967`, with `+0.040061` in the causal discordant stratum, `+0.000036` in shared-true controls, and `0` in the shared-false control. Hidden V1 stopped before method evaluation when one generated network violated its frozen structural condition. A fully re-frozen V2 evaluated all 24 public-selected methods on three new structurally valid hidden networks with zero model calls: DeepScientist retained `+0.015810` and AutoResearch retained `+0.015816` AUPRC. All 72 method-case evaluations were valid, both descriptive hierarchical bootstrap intervals were positive, and the gain remained concentrated in the Literature-only-true causal stratum. A deterministic sensitivity audit retained positive effects after every estimable leave-one-case and leave-one-pair deletion, but also confirmed that GNW alone is insufficient for a general cross-task claim.
+The main arms are `NATIVE`, `EVIDENCE_ONLY`, and `LITERATURE_PRIOR`. The primary
+contrast is Literature minus Evidence-only. `UNIFORM_PRIOR` is an optional
+probability ablation, not a required part of the first system result.
+
+The first preregistered EGAB-Lite confirmatory campaign now establishes a
+positive **startup-efficiency** result on LLM-SRBench population-growth tasks.
+Across six tasks and both DeepScientist and AutoResearch, Literature Prior beat
+Native in `12/12` task-framework blocks and Evidence Only in all `11/11`
+estimable blocks on first-round hidden OOD NMSE. The mean paired log10 gains
+were `0.7691` and `0.7931`; six-task cluster-bootstrap 95% intervals remained
+positive. Effects were heterogeneous and median gains were small, and the
+Literature arm did not consistently retain an endpoint advantage after round
+2. The supported claim is therefore better first hypotheses and early search,
+not a universally higher final search ceiling. See
+[the confirmatory result package](results/llm-srbench-bpg-confirmatory-v2/README.md),
+[the locked paper mainline](docs/egab-lite-paper-mainline.md), and
+[the current system audit](docs/egab-system-audit-20260804.md).
 
 - [All experiments summary](docs/EGAB_ALL_EXPERIMENTS_SUMMARY_20260724.md)
 - [V15 final negative result](docs/egab-v15-final-negative-result-20260727.md)
@@ -29,6 +45,7 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh GeneNetWeaver protocol](docs/egab-gnw-fresh-v1-protocol.md)
 - [Fresh GeneNetWeaver DeepScientist result](docs/egab-gnw-fresh-v1-deepscientist-result-20260729.md)
 - [Fresh GeneNetWeaver sampled-state V2 protocol](docs/egab-gnw-fresh-state-prior-v2-protocol.md)
+- [Operational-prior repair and next causal experiment](docs/egab-operational-prior-repair-20260731.md)
 - [Fresh GeneNetWeaver sampled-state V2 result](docs/egab-gnw-fresh-state-v2-result-20260729.md)
 - [Fresh GeneNetWeaver AutoResearch replication protocol](docs/egab-gnw-fresh-state-autoresearch-replication-v1-protocol.md)
 - [Fresh GeneNetWeaver AutoResearch replication result](docs/egab-gnw-fresh-state-autoresearch-replication-v1-result-20260730.md)
@@ -39,15 +56,19 @@ This repository establishes the system and controlled evaluation surface. It doe
 - [Fresh PMLB GAMETES sampled-state protocol](docs/egab-pmlb-gametes-fresh-state-v1-protocol.md)
 - [Fresh PMLB GAMETES sampled-state result](docs/egab-pmlb-gametes-fresh-state-v1-result-20260730.md)
 - [Fresh GeneNetWeaver paper-readiness and dependence audit](docs/egab-gnw-paper-readiness-analysis-20260730.md)
+- [LLM-SRBench BPG confirmatory result](results/llm-srbench-bpg-confirmatory-v2/CAMPAIGN_RESULT.md)
 
 ## System Design
 
 ```text
 task contract
-    -> task-specific source search and download
-    -> provenance, hash, scope, and leakage audit
-    -> independent reference-class cases
-    -> source-grounded factor probabilities and robustness checks
+    -> literature search and exact-passage snapshot
+    -> review one binary property and literature direction
+    -> separate frozen target-disjoint task-outcome cohort
+    -> provenance, scope, leakage, and direction-agreement audit
+    -> source-family-clustered empirical reference cases
+    -> property probability and leave-one-family-out robustness checks
+    -> complete literature store with empirical case identities controller-private
     -> frozen, arm-isolated startup context
     -> round-1 open-space hypothesis generation
     -> native multi-round research-agent search
@@ -56,17 +77,18 @@ task contract
 
 ### 1. Local evidence store
 
-EGAB downloads retained source material instead of relying only on generated summaries. Every admitted claim is bound to an exact source, locator, and content hash. Missing mentions are treated as unknown, not false.
+EGAB downloads retained source material instead of relying only on generated summaries. Every admitted literature claim must match an exact character span in a local source snapshot. All non-Native evidence arms can search the same literature. Empirical calibration case identities, matches, and outcomes are never exposed. Missing task outcomes are treated as unknown, not false.
 
 ### 2. Atomic predictive prior
 
-The V13 compiler represents each uncertain task property as an atomic factor with:
+The EGAB-Lite compiler represents each uncertain task property as an atomic card with:
 
 - explicit true and false states;
 - scope conditions;
 - falsifiable observations for both states;
-- independent source-grounded reference cases;
-- a posterior probability and leave-one-source-out robustness audit.
+- literature source identifiers and exact passage locators;
+- a posterior probability from target-disjoint task outcomes and a
+  leave-one-task-family-out robustness audit.
 
 For binary reference cases, EGAB uses a `Beta(1,1)` base prior. With `s` explicit positive cases and `f` explicit negative cases, the posterior mean is:
 
@@ -74,7 +96,7 @@ For binary reference cases, EGAB uses a `Beta(1,1)` base prior. With `s` explici
 p(z = true | D) = (1 + s) / (2 + s + f)
 ```
 
-The agent receives the uncertain property and its probability, not an algorithm recommendation. A controller-side decision bridge tests whether the factor could change expected action utility; it is an admission and analysis instrument, not a candidate selector.
+The agent receives the uncertain property and its probability, not an algorithm recommendation, route boundary, candidate set, or controller utility bridge. The generated `scientific_hypothesis.json` owns all implementation choices.
 
 ### 3. Startup-only intervention
 
@@ -82,34 +104,46 @@ The frozen context is mounted for the first proposal only. Later rounds continue
 
 ### 4. Open research-agent execution
 
-DeepScientist and AutoResearch remain the executors. EGAB does not restrict their candidate set, rank native proposals, force prior use, or update the prior after observing scores. A protocol may allow one metric-blind implementation repair, but that repair cannot inspect endpoint feedback or replace the scientific hypothesis.
+DeepScientist and AutoResearch remain the executors. EGAB does not restrict their
+candidate set, supply or rank native proposals, force prior use, or update the
+prior after observing scores. The agent generates one hypothesis directly from
+the open action space. Confirmatory cells use the same fixed model-call budget
+and allow no conditional repair.
 
 ## Core Artifacts
 
 | Artifact | Role |
 |---|---|
 | `evidence.json` and `sources/` | Frozen task-local source snapshot with provenance and hashes |
-| `reference_class_cases.frozen.json` | Explicit positive and negative cases bound to source evidence |
-| `predictive_prior.compiler.json` | Posterior probabilities, uncertainty, and robustness results |
-| `prior_curation_audit.json` | Controller-side atomicity, scope, actionability, traceability, and compactness checks |
+| `literature_grounding.json` | Agent-visible property semantics bound to exact literature passages |
+| `reference_class_cases.frozen.json` | Controller-private positive and negative target-disjoint task outcomes |
+| `empirical_calibration_scope.json` | Prospectivity, target-disjointness, and calibration bindings |
+| `prior_admission.json` | Literature/empirical direction gate and abstention decision |
+| `task_conditioning_audit.frozen.json` | Public-C0 context matches, abstention reasons, and treatment-blind hashes |
+| `predictive_prior.conditioned.json` | Task-conditioned posterior probabilities, uncertainty, and robustness results |
+| `prior_calibration_report.json` | Leave-one-source-cluster-out robustness metrics and state-coverage audit |
+| `arms/<ARM>/evidence_store.json` | Complete Agent-visible raw source index, identical across all non-Native arms |
 | `arms/<ARM>/task_start_prior.json` | Arm-specific agent-facing startup prior |
 | `arms/<ARM>/arm_manifest.json` | Artifact identity, isolation, and experiment contract |
-| `scientific_hypothesis.json` | Open-space hypothesis emitted by the research agent |
+| `scientific_hypothesis.json` | Open-space hypothesis; V2 additionally freezes the executable operator and invariants |
 | `evidence_use_trace.json` | Post-run record of prior use, modification, rejection, and evidence access |
 
 ## Controlled Experiment
 
-The complete experiment uses five matched arms:
+The main experiment uses three randomized arms:
 
 | Arm | Input | Identifies |
 |---|---|---|
 | `NATIVE` | No EGAB evidence or prior | Native cold-start behavior |
 | `EVIDENCE_ONLY` | Identical downloaded sources, no probability card | Retrieval and extra-information effect |
-| `UNIFORM_PRIOR` | Identical factors with probability `0.5` | Factor wording and representation effect |
-| `LITERATURE_PRIOR` | Identical factors with source-grounded probabilities | Informative prior effect |
-| `PERMUTED_PRIOR` | Same probability multiset assigned to different factors | Factor-probability matching specificity |
+| `LITERATURE_PRIOR` | Identical sources plus one direct source-grounded prior brief | Compiled startup-prior effect |
 
-All counted comparisons hold fixed the task, starting workspace, framework, model/backend, seed, budget, evaluator, editable surface, and evidence hash. `PERMUTED_PRIOR` is generated only when at least two factors and sufficient probability spread make the diagnostic identifiable.
+`UNIFORM_PRIOR` may be added as a fourth arm when a numeric-probability ablation
+is needed. All counted comparisons hold fixed the task, starting workspace,
+framework, model/backend, budget, evaluator, editable surface, and complete
+evidence-store hash. Arm order is randomized within replicate blocks, but model
+calls are independent: the design does not claim paired model seeds or common
+random numbers.
 
 Primary outcomes are benchmark-native round-1 quality and best-so-far area over a fixed multi-round budget. Final endpoint, rounds/time/tokens to target, invalid-run rate, and measured context cost are reported alongside them. Prior-read, prior-use, factor-coverage, and evidence-access traces are mechanism measurements, not substitutes for endpoint improvement.
 
@@ -134,25 +168,95 @@ egab task-prior \
   --task-contract path/to/task_contract.json \
   --output path/to/evidence_package \
   --provider full \
+  --require-complete-retrieval \
   --prior-mode latent-scientific-prior
 ```
 
-After independently freezing the reference cases and treatment-blind headroom audit, finalize the V13 predictive-prior experiment:
+The strict retrieval flag requires every provider/query attempt to complete,
+at least one screened candidate per query, and an explicit task-specific
+retain/reject reason for every screened candidate. Next review one exhaustive
+curation file and compile it into source-clustered cases, exact public-context
+matching, a source-family audit, and the Beta prior:
 
 ```bash
-egab predictive-prior-v13 \
+egab egab-lite-cohort \
   --package path/to/evidence_package \
-  --reference-cases path/to/reference_class_cases.json \
-  --headroom-audit path/to/predictive_prior_headroom.json \
+  --curation path/to/reference_curation.json \
+  --output path/to/reference_cohort
+```
+
+`unknown` cases are retained for audit but never counted as negative evidence.
+The curation step defines no algorithm or candidate action. Finalize EGAB-Lite
+from the retrieved package and hash-bound cohort:
+
+```bash
+egab predictive-prior-lite \
+  --package path/to/evidence_package \
+  --cohort path/to/reference_cohort \
   --output path/to/finalized_task
 ```
 
+Then admit the task prospectively using only treatment-blind information: the
+frozen prior, source-independence audit, and Native-headroom screen:
+
+```bash
+egab egab-lite-admit \
+  --finalization path/to/finalized_task/FINALIZATION_DECISION.json \
+  --source-audit path/to/reference_cohort/source_independence_audit.json \
+  --native-screen path/to/native_screen.json \
+  --output path/to/TASK_ADMISSION.json
+```
+
+This gate defines no candidates and rejects early Native saturation, target
+leakage, or non-external evidence. It also rejects a source audit whose
+reference-case hash differs from the finalized prior. An optional
+`--open-action-audit` may be attached later as a mechanism diagnostic, but its
+action shift is never used to select tasks or permit the efficacy campaign.
+
+Before model calls, freeze and audit the small plumbing canary:
+
+```bash
+egab egab-lite-canary \
+  --arms path/to/finalized_task/arms \
+  --task-admission path/to/TASK_ADMISSION.json \
+  --framework deepscientist \
+  --output path/to/CANARY_PROTOCOL.json
+```
+
+The canary checks arm isolation, verifies that the arms match an admitted
+treatment-blind task decision, and randomizes `3 arms x 3 replicates x 1 round`.
+Each development cell has exactly two scheduled model calls and no conditional
+repair call. An invalid public candidate restores the frozen incumbent and
+records zero public utility; an Agent or evaluator failure aborts the complete
+block instead of being selectively omitted. The canary still needs task-specific
+workspace, metric, evaluator, and runtime bindings before execution. It validates
+plumbing only; it is not an efficacy result.
+
 The finalizer either records an explicit rejection or creates isolated experiment arms. Inspect the framework adapters and campaign runner with:
+The executable campaign implementation is `scripts/run_fixed_prior_campaign.py`.
 
 ```bash
 egab task-prior-mount-deepscientist --help
 egab task-prior-mount-autoresearch --help
-python scripts/run_fixed_prior_campaign.py --help
+python -c "from scripts.run_fixed_prior_campaign import run_fixed_cell; help(run_fixed_cell)"
+```
+
+After task-specific launchers finish the frozen cells, collect their per-round
+records and analyze the preregistered trajectory outcomes without hand-built
+spreadsheets:
+
+```bash
+egab egab-lite-collect \
+  --campaign-root path/to/campaign \
+  --metric-key score \
+  --output path/to/results.json
+
+egab egab-lite-analyze \
+  --input path/to/results.json \
+  --metric-field score \
+  --metric-direction increase \
+  --round-field round \
+  --output path/to/analysis.json
 ```
 
 See the [quickstart](docs/quickstart.md) and [CLI reference](docs/cli-reference.md) for complete inputs and compatibility commands.
@@ -162,10 +266,9 @@ See the [quickstart](docs/quickstart.md) and [CLI reference](docs/cli-reference.
 EGAB abstains rather than manufacturing a prior when the source package cannot support one. A paper-facing treatment requires:
 
 - at least one unresolved, decision-relevant task factor;
-- independent explicit cases bound to retained evidence;
+- explicit cases bound to retained evidence and grouped by independent `source_cluster_id`;
 - a non-neutral posterior with source-level direction stability;
 - distinguishable observations under both factor states;
-- treatment-blind evidence that the factor can change a useful first decision;
 - a clean leakage and artifact-isolation audit.
 
 These gates test whether the prior could have conditional Bayes value. They do not guarantee an endpoint gain.
@@ -175,6 +278,7 @@ These gates test whether the prior could have conditional Bayes value. They do n
 - [Collaborator handoff](docs/collaborator-handoff.md): operational setup, artifact flow, and claim boundaries.
 - [Paper story lock](docs/paper-story-lock.md): research question, claims, and causal framing.
 - [Prior curation design](docs/superpowers/specs/2026-07-27-egab-prior-curation.md): current agent-facing prior contract.
+- [Living Prior V2](docs/egab-living-prior-v1.md): dynamic literature and task-result updates over open research generation.
 - [Venue-readiness roadmap](docs/venue-readiness-roadmap.md): required paper-level experiment matrix.
 - [Repository map](docs/repository-map.md): implementation and artifact ownership.
 - [Research-agent benchmark plan](docs/research-agent-benchmark-plan.md): benchmark selection and evaluation criteria.
@@ -182,7 +286,7 @@ These gates test whether the prior could have conditional Bayes value. They do n
 - [`scripts/`](scripts): acquisition, compilation, arm generation, execution, and analysis.
 - [`tests/`](tests): offline regression and release-safety coverage.
 
-Historical soft-prior, dynamic-belief, verified-policy, V9, V12, V14, and V15 commands remain available for exact reproduction and ablation. They are not interchangeable with current V13 confirmatory evidence.
+Historical soft-prior, dynamic-belief, verified-policy, V9, V12, V13 (`predictive-prior-v13`), V14, V15, and `PERMUTED_PRIOR` commands remain available for exact reproduction and ablation. They are not interchangeable with the EGAB-Lite paper profile.
 
 ## Development Checks
 

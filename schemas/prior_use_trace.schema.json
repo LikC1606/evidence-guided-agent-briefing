@@ -21,11 +21,17 @@
     "task_id": {"type": "string", "minLength": 1},
     "arm": {
       "enum": [
+        "BLINDED",
+        "NATIVE",
         "NO_PRIOR",
         "EVIDENCE_ONLY",
         "SOFT_PRIOR",
         "UNIFORM_PRIOR",
-        "EGAB_PRIOR"
+        "LITERATURE_PRIOR",
+        "EGAB_PRIOR",
+        "STATIC_LITERATURE",
+        "DYNAMIC_EGAB",
+        "PERMUTED_PRIOR"
       ]
     },
     "round": {"type": "integer", "minimum": 1},

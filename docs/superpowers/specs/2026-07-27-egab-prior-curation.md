@@ -13,14 +13,14 @@ and the hypothesis space remains open.
   reference-class cases into atomic predictive factor cards.
 - DeepScientist and AutoResearch are frozen executors. They may use, modify, or
   reject each card while generating one hypothesis from the open space.
-- Current-run outcomes never update the prior. V14 state sampling remains a
-  diagnostic adapter; V13 full-distribution delivery is the paper mainline.
+- Current-run outcomes never update the prior. V13/V14/V15 remain diagnostic
+  adapters; EGAB-Lite full-distribution delivery is the paper mainline.
 
 ## Atomic Prior Cards
 
-Each admitted factor carries one uncertain task property, its true and false
-states, scope conditions, distinguishable observables, probabilities,
-uncertainty, and exact source references. A factor is useful only inside its
+Each admitted card carries one uncertain task property, its true and false
+states, scope conditions, distinguishable observables, probability, interval,
+and source-cluster IDs. A property is useful only inside its
 scope and only when its observable states can change the expected utility of a
 proposed experiment.
 
@@ -55,9 +55,11 @@ checks:
 The audit does not add text to treatment prompts and cannot select or rerank a
 hypothesis.
 
-The controller may retain a decision bridge for audit, but the bridge is not
-mounted into the research-agent context. Agent-facing context remains a compact
-property posterior, not mechanism guidance or a candidate menu.
+Reference-case outcomes and their source documents are controller-only. They
+compute probabilities but are excluded from the agent-visible local store.
+Unrelated raw papers, repositories, and documentation remain available to all
+non-Native arms. No decision bridge or operational boundary is mounted in the
+EGAB-Lite context.
 
 ## Downstream Utility
 

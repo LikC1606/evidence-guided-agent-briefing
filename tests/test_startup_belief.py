@@ -5,9 +5,12 @@ import copy
 import pytest
 
 from scripts.latent_scientific_prior import compile_latent_scientific_prior
+from scripts.reference_class_predictive_prior import predictive_factor_text_sha256
 from scripts.startup_belief import (
     build_egab_lite_startup_belief,
+    sample_predictive_state,
     sample_startup_belief,
+    validate_predictive_state_card,
     validate_startup_belief,
 )
 from test_latent_scientific_prior import candidate, evidence, task_contract
@@ -35,6 +38,63 @@ def test_correct_and_unweighted_use_common_random_numbers() -> None:
     assert unweighted["properties"][0]["prior_probability"] == 0.5
     assert correct["active_property_ids"] == ["Z001"]
     assert unweighted["active_property_ids"] == []
+
+
+def test_predictive_state_exposes_operational_boundary_without_probability() -> None:
+    boundary = {
+        "supported_structure": ["target-wise conditional prediction"],
+        "required_invariants": ["preserve directed source attribution"],
+        "unsupported_substitutions": ["unjustified residual direction proxy"],
+    }
+    prior = {
+        "contract_version": "egab.predictive_prior_card.v1",
+        "task_id": "fixture-task",
+        "prior_timing": "task_start_frozen",
+        "proposal_space": "open",
+        "factor_semantics": "reference_class_predictive_state",
+        "probability_mode": "literature",
+        "factor_count": 1,
+        "factor_text_sha256": "a" * 64,
+        "factors": [
+            {
+                "factor_id": "P001",
+                "factor_type": "mechanism",
+                "question": "Does conditional structure matter?",
+                "state_true": "Conditional structure matters.",
+                "state_false": "Conditional structure does not matter.",
+                "observable_if_true": "The conditional diagnostic improves.",
+                "observable_if_false": "The conditional diagnostic does not improve.",
+                "scope_conditions": ["Matched fixture protocol."],
+                "operational_boundary": boundary,
+                "reference_count": 5,
+                "probability_true": 1.0,
+                "probability_false": 0.0,
+                "credible_interval": {
+                    "level": 0.9,
+                    "lower": 0.7,
+                    "upper": 1.0,
+                    "method": "beta_equal_tail",
+                },
+                "source_refs": [
+                    {
+                        "source_id": f"S{index:03d}",
+                        "evidence_id": f"E{index:03d}",
+                        "locator": {"artifact": "parsed.md"},
+                    }
+                    for index in range(1, 6)
+                ],
+            }
+        ],
+    }
+    prior["factor_text_sha256"] = predictive_factor_text_sha256(prior["factors"])
+
+    card, _ = sample_predictive_state(
+        task_id="fixture-task", seed=7, predictive_prior=prior
+    )
+
+    assert card["factors"][0]["operational_boundary"] == boundary
+    assert validate_predictive_state_card(card) == []
+    assert "probability_true" not in card["factors"][0]
 
 
 def test_permuted_weights_change_activation_without_changing_semantics() -> None:

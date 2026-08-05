@@ -30,9 +30,12 @@ def inspect_model_home(
     expected_model: str,
     expected_reasoning: str | None,
     require_shell_tool: bool = False,
+    config_name: str = "config.toml",
 ) -> dict[str, Any]:
     home = home.expanduser().resolve()
-    config_path = home / "config.toml"
+    if Path(config_name).name != config_name:
+        raise ValueError("model config_name must be one file name")
+    config_path = home / config_name
     report: dict[str, Any] = {
         "status": "failed",
         "home": str(home),

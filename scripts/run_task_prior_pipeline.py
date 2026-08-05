@@ -28,6 +28,7 @@ from scripts.compile_soft_prior import (
     render_prior_markdown,
 )
 from scripts.discover_task_prior_sources import (
+    audit_retrieval_coverage,
     discover_candidates,
     production_provider_searchers,
     write_discovery_artifacts,
@@ -53,7 +54,10 @@ from scripts.prior_compiler_prompts import (
 )
 from scripts.prior_source_robustness import compile_prior_source_robustness
 from scripts.run_prior_compiler_codex import hash_input_paths, run_prior_compiler_stage
-from scripts.select_task_prior_sources import normalize_selection
+from scripts.select_task_prior_sources import (
+    audit_selection_decisions,
+    normalize_selection,
+)
 from scripts.task_prior_contracts import (
     atomic_write_json,
     evidence_snapshot_sha256,
@@ -330,6 +334,7 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
 
     def discover_candidates_stage() -> dict[str, object]:
         queries = cast(dict[str, object], context["queries"])
+        coverage: dict[str, object]
         if args.candidates is not None:
             imported = _load_json(args.candidates, list)
             assert isinstance(imported, list)
@@ -346,24 +351,47 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
                     "source_path": str(args.candidates.resolve()),
                 }
             ]
+            coverage = {
+                "contract_version": "egab.task_prior_retrieval_coverage.v1",
+                "mode": "imported_candidates",
+                "status": "not_auditable",
+                "usable_for_exploratory_prior": bool(candidates),
+                "confirmatory_ready": False,
+                "reason": "live_provider_attempt_coverage_is_unavailable",
+                "candidate_count": len(candidates),
+            }
         else:
+            provider_searchers = _provider_mapping(
+                args.provider,
+                per_query=args.per_query,
+                timeout=args.provider_timeout,
+                mailto=args.mailto,
+            )
             candidates, log = discover_candidates(
                 queries,
-                provider_searchers=_provider_mapping(
-                    args.provider,
-                    per_query=args.per_query,
-                    timeout=args.provider_timeout,
-                    mailto=args.mailto,
-                ),
+                provider_searchers=provider_searchers,
                 max_candidates=int(defaults["max_screened_candidates"]),
             )
+            coverage = audit_retrieval_coverage(
+                queries,
+                candidates,
+                log,
+                expected_providers=list(provider_searchers),
+            )
         write_discovery_artifacts(output, queries, candidates, log)
+        atomic_write_json(output / "search" / "retrieval_coverage.json", coverage)
+        if args.require_complete_retrieval and coverage.get("confirmatory_ready") is not True:
+            raise ValueError(
+                "retrieval coverage is not complete enough for confirmatory prior construction"
+            )
         context["candidates"] = candidates
         return {
             "status": "ok",
             "discovery_mode": "imported" if args.candidates is not None else "providers",
             "candidate_count": len(candidates),
             "retrieval_attempt_count": len(log),
+            "retrieval_coverage_status": coverage["status"],
+            "confirmatory_retrieval_ready": coverage["confirmatory_ready"],
         }
 
     def select_sources_stage() -> dict[str, object]:
@@ -396,9 +424,31 @@ def build_pipeline_handlers(args: argparse.Namespace) -> dict[str, Callable[[], 
             proposal,
             int(defaults["max_retained_sources"]),
         )
+        selection_audit = audit_selection_decisions(
+            cast(list[dict[str, object]], context["candidates"]),
+            proposal,
+            selected,
+        )
         atomic_write_json(output / "search" / "source_selection.json", {"selected": selected})
+        atomic_write_json(
+            output / "search" / "source_selection_audit.json",
+            selection_audit,
+        )
+        if (
+            args.require_complete_retrieval
+            and selection_audit["status"] != "complete"
+        ):
+            raise ValueError(
+                "confirmatory retrieval requires an explicit retain/reject reason "
+                "for every screened candidate"
+            )
         context["selected"] = selected
-        return {"status": "ok", "compiler": status, "selected_source_count": len(selected)}
+        return {
+            "status": "ok",
+            "compiler": status,
+            "selected_source_count": len(selected),
+            "selection_decision_status": selection_audit["status"],
+        }
 
     def acquire_stage() -> dict[str, object]:
         records = acquire_sources(
@@ -729,6 +779,7 @@ def parse_args(
     )
     parser.add_argument("--per-query", type=int, default=8)
     parser.add_argument("--provider-timeout", type=int, default=30)
+    parser.add_argument("--require-complete-retrieval", action="store_true")
     parser.add_argument("--mailto", default="")
     parser.add_argument("--codex-binary", type=Path, default=Path("codex"))
     parser.add_argument(

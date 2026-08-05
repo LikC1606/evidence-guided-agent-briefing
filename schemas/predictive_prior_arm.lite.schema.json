@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.predictive_prior_arm.lite.schema.v1",
+  "title": "EGAB-Lite Four-Arm Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "arm", "task_id", "proposal_space", "prior_timing", "online_prior_update", "evidence_enabled", "prior_enabled", "probability_mode", "model_calls_per_round", "prompt_profile", "scientific_hypothesis_contract", "evidence_packet_sha256", "property_text_sha256", "compiled_prior_sha256", "reference_cases_sha256", "calibration_report_sha256", "controller_reference_case_count", "controller_source_cluster_count", "evidence_store_sha256", "evidence_store_file_count", "evidence_store_bytes", "full_evidence_store", "control_role", "intervention_components", "agent_evidence_bytes", "agent_prior_bytes", "independent_model_calls", "paired_model_seeds", "common_random_numbers", "files"],
+  "properties": {
+    "contract_version": {"const": "egab.predictive_prior_arm.lite.v1"},
+    "arm": {"enum": ["NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR"]},
+    "task_id": {"type": "string", "minLength": 1},
+    "proposal_space": {"const": "open"},
+    "prior_timing": {"enum": ["none", "task_start_frozen"]},
+    "online_prior_update": {"const": false},
+    "evidence_enabled": {"type": "boolean"},
+    "prior_enabled": {"type": "boolean"},
+    "probability_mode": {"enum": ["none", "uniform", "literature"]},
+    "model_calls_per_round": {"const": 2},
+    "prompt_profile": {"enum": ["egab_lite_open_property_prior", "egab_lite_prior_predictive_state"]},
+    "scientific_hypothesis_contract": {"const": "egab.scientific_hypothesis.v2"},
+    "evidence_packet_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "property_text_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "compiled_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reference_cases_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "calibration_report_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "controller_reference_case_count": {"type": "integer", "minimum": 0},
+    "controller_source_cluster_count": {"type": "integer", "minimum": 0},
+    "evidence_store_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_store_file_count": {"type": "integer", "minimum": 0},
+    "evidence_store_bytes": {"type": "integer", "minimum": 0},
+    "full_evidence_store": {"type": "boolean"},
+    "control_role": {"enum": ["native_agent_reference", "raw_evidence_control", "neutral_property_prior_control", "reference_class_probability_treatment"]},
+    "intervention_components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_evidence", "property_semantics", "probability"],
+      "properties": {
+        "raw_evidence": {"type": "boolean"},
+        "property_semantics": {"type": "boolean"},
+        "probability": {"type": "boolean"}
+      }
+    },
+    "agent_evidence_bytes": {"type": "integer", "minimum": 0},
+    "agent_prior_bytes": {"type": "integer", "minimum": 0},
+    "independent_model_calls": {"const": true},
+    "paired_model_seeds": {"const": false},
+    "common_random_numbers": {"type": "boolean"},
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "bytes", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "bytes": {"type": "integer", "minimum": 0},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}

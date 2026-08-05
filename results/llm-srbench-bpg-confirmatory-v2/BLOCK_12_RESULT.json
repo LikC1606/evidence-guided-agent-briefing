@@ -1,0 +1,68 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "12",
+  "task": "BPG9",
+  "framework": "deepscientist",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-06-v2",
+  "freeze_sha256": "7a3e3c211aacf93af557b87257a56c1a79880608d1d4126a3256069c18852035",
+  "runtime_amendment": "RUNTIME_AMENDMENT_09.json",
+  "status": "complete",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.2346893260524396,
+    "EVIDENCE_ONLY": 0.2346893260524396,
+    "LITERATURE_PRIOR": 0.22604196898407714
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.07324787548910804,
+    "EVIDENCE_ONLY": 0.023193944991527306,
+    "LITERATURE_PRIOR": 0.22604196898407714
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.036845975118741825,
+    "literature_prior_vs_native_log10_gain": 0.016304256170254272,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.036845975118741825,
+    "literature_prior_vs_evidence_log10_gain": 0.016304256170254272
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_relative_nmse_change": 2.085986692101255,
+    "literature_prior_vs_native_round2_log10_gain": -0.4893940488951618,
+    "literature_prior_vs_evidence_round2_relative_nmse_change": 8.745731873842495,
+    "literature_prior_vs_evidence_round2_log10_gain": -0.988814458829343
+  },
+  "integrity": {
+    "trial_status": "complete",
+    "completed_rounds_per_arm": 2,
+    "valid_agent_rounds": 6,
+    "valid_method_bindings": 6,
+    "valid_owner_evaluations": 6,
+    "exploratory_command_failures": 2,
+    "tolerated_exploratory_command_failures": 2,
+    "unresolved_tool_failures": 0,
+    "fallback_count": 0,
+    "automatic_retry": false,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "paper_endpoint_counted": true,
+    "provider_failover_applied_symmetrically": true
+  },
+  "interpretation": {
+    "classification": "clean_weak_positive_startup_effect_reversed_round2",
+    "prior_outcome_round1": "inconclusive",
+    "first_hypothesis_mechanism_shift": true,
+    "mechanism": {
+      "native_round1": "autonomous quadratic density law",
+      "evidence_only_round1": "autonomous quadratic density law",
+      "literature_prior_round1": "quadratic density law with a weak time-population modulation",
+      "native_round2": "quadratic population law with an intercept",
+      "evidence_only_round2": "time-modulated quadratic density law",
+      "literature_prior_round2": "time-modulated quadratic density law",
+      "attribution": "The frozen property prior produced a small first-round shift toward explicit time modulation and a weak hidden-OOD gain. In round 2, both controls improved substantially while Literature Prior did not, so this block supports only an initial-hypothesis benefit and provides negative evidence for a persistent two-round advantage."
+    }
+  },
+  "trial_ids": {
+    "NATIVE": "cell-50b929d177c88b95",
+    "EVIDENCE_ONLY": "cell-4e3b716c4454e6b2",
+    "LITERATURE_PRIOR": "cell-1df7a4cc7b75b85f"
+  }
+}

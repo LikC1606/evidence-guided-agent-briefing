@@ -1,0 +1,73 @@
+{
+  "agent_identity_contract": {
+    "benchmark_identity_available": false,
+    "owner_files_available": false,
+    "target_expression_available": false
+  },
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "automatic_retry": false,
+  "block": {
+    "anonymous_task_id": "anonymous-population-growth-confirmatory-01-v2",
+    "arm_execution": "concurrent",
+    "framework": "deepscientist",
+    "owner_task_id": "BPG12",
+    "replicate_ids": {
+      "EVIDENCE_ONLY": "formal-v2-ds-t01-E",
+      "LITERATURE_PRIOR": "formal-v2-ds-t01-L",
+      "NATIVE": "formal-v2-ds-t01-N"
+    },
+    "round_budget": 2
+  },
+  "code": {
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner_sha256": "ea8041edcbc777fb0c0b32cc6cd006df980d0b1ce1180bde7df58c2ba7151127",
+    "deepscientist_git_commit": "4d2bcf84210ff7a744507872a956db1e9f055a18",
+    "deepscientist_src_tree_sha256": "fc44a3d94a292b1c13f4bf954476aa27c70625b13dc5ce4c9821cccc611966e2",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "trial_runner_sha256": "9ba1dceffbae45085d9b0f14ae0bd6d43108da77551e809a822e695ba99386d6"
+  },
+  "contract_version": "egab.llm_srbench_bpg_block_freeze.v2",
+  "created_at": "2026-08-05T10:08:48+08:00",
+  "current_task_outcomes_seen": false,
+  "current_task_treatment_outputs_seen": false,
+  "data": {
+    "metadata_sha256": "cad8399f889255fc4c2bc9c728e3d2c6064f988003dfd9a3bae9018d8a443883",
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94"
+  },
+  "execution": {
+    "codex_binary_sha256": "ecd7a3eaff5e42723dbba03b5c91514b3986b5db5cbca8f34619620b5356f31f",
+    "codex_version": "0.146.0-alpha.9.2",
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium"
+  },
+  "formal_analysis_contract": {
+    "analysis_receipt": "egab.analysis_method_candidate.v2",
+    "binding": "exact_bytes_or_restricted_normalized_ast_equivalence",
+    "failure_repair_commands_allowed": 1,
+    "mounted_evidence_use_required": true,
+    "owner_evaluation_required": true,
+    "unresolved_tool_failure_valid": false
+  },
+  "online_prior_update": false,
+  "paper_protocol_sha256": "dc7e4e84f7d52fc84cfefe46d7b7ded8e6d757c1322ab369f213f5007f59d55b",
+  "prior_task_outcomes_seen": true,
+  "proposal_space": "open_equation_program",
+  "status": "frozen_before_confirmatory_block_execution",
+  "task_artifacts": {
+    "arm_tree_sha256": {
+      "EVIDENCE_ONLY": "015c04277644a6d15f3c19ad6a284957cae5fcd124ac66e4e55d978a509a6765",
+      "LITERATURE_PRIOR": "1c7fbe5b64427a79ace735660a24aea4b2a7af8ed2f7c801d73f6a6b7b891d28",
+      "NATIVE": "46dc1121eae97203a62d8fe6cafa41c1a37a7f4e6c4e78679e87afcfa30a9de8"
+    },
+    "snapshot_tree_sha256": "f95df47b22b1d6ff398b7b2f7af406e349efbe27f4746706e3c8776012bd5510"
+  },
+  "verification": {
+    "agent_workspace_anonymization_enforced_by_runner": true,
+    "focused_tests_passed": 105,
+    "prior_bundle_verification_passed": true
+  }
+}

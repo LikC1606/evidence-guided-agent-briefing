@@ -2,12 +2,16 @@ import json
 from pathlib import Path
 
 from scripts.discover_task_prior_sources import (
+    audit_retrieval_coverage,
     discover_candidates,
     production_provider_searchers,
     write_discovery_artifacts,
 )
 from scripts.run_search_plan import github_query
-from scripts.select_task_prior_sources import normalize_selection
+from scripts.select_task_prior_sources import (
+    audit_selection_decisions,
+    normalize_selection,
+)
 
 
 def query_plan() -> dict[str, object]:
@@ -104,6 +108,44 @@ def test_discovery_deduplicates_doi_and_records_provider_failure() -> None:
         "elapsed_seconds": failed[0]["elapsed_seconds"],
     }
     assert failed[0]["elapsed_seconds"] >= 0
+
+    coverage = audit_retrieval_coverage(
+        query_plan(),
+        [{"query_id": f"Q{index}"} for index in range(1, 7)],
+        log,
+        expected_providers=["first", "second"],
+    )
+    assert coverage["status"] == "partial"
+    assert coverage["usable_for_exploratory_prior"] is True
+    assert coverage["confirmatory_ready"] is False
+    assert coverage["failed_attempts"] == ["Q2:second"]
+
+
+def test_retrieval_coverage_requires_a_candidate_for_every_query() -> None:
+    plan = query_plan()
+    candidates, log = discover_candidates(
+        plan,
+        provider_searchers={"empty": lambda query: []},
+        max_candidates=30,
+    )
+
+    coverage = audit_retrieval_coverage(
+        plan,
+        candidates,
+        log,
+        expected_providers=["empty"],
+    )
+
+    assert coverage["status"] == "failed"
+    assert coverage["usable_for_exploratory_prior"] is False
+    assert coverage["queries_without_candidates"] == [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+    ]
 
 
 def test_discovery_candidate_cap_preserves_query_coverage() -> None:
@@ -219,6 +261,47 @@ def test_production_provider_mapping_reuses_all_existing_providers() -> None:
     ]
 
 
+def test_selection_audit_requires_one_reasoned_decision_per_candidate() -> None:
+    candidates = [
+        {"candidate_id": "C001"},
+        {"candidate_id": "C002"},
+    ]
+    selected = [{"candidate_id": "C001"}]
+    proposal = {
+        "selected": selected,
+        "decisions": [
+            {
+                "candidate_id": "C001",
+                "decision": "retain",
+                "reason": "Direct task evidence.",
+            },
+            {
+                "candidate_id": "C002",
+                "decision": "reject",
+                "reason": "Different benchmark regime.",
+            },
+        ],
+    }
+
+    audit = audit_selection_decisions(candidates, proposal, selected)
+
+    assert audit["status"] == "complete"
+    assert audit["missing_candidate_ids"] == []
+
+
+def test_selection_audit_marks_legacy_selected_only_output_incomplete() -> None:
+    candidates = [{"candidate_id": "C001"}, {"candidate_id": "C002"}]
+
+    audit = audit_selection_decisions(
+        candidates,
+        {"selected": [{"candidate_id": "C001"}]},
+        [{"candidate_id": "C001"}],
+    )
+
+    assert audit["status"] == "incomplete"
+    assert audit["missing_candidate_ids"] == ["C001", "C002"]
+
+
 def test_github_query_preserves_exact_public_project_identifier() -> None:
     query = github_query("opt_for_pinns")
 
@@ -289,7 +372,7 @@ def test_selection_is_bounded_and_inherits_candidate_metadata() -> None:
     assert result[0]["provider"] == "openalex"
 
 
-def test_selection_prefers_arxiv_duplicate_for_local_full_text() -> None:
+def test_selection_does_not_replace_the_audited_candidate() -> None:
     candidates = [
         {
             "candidate_id": "C1",
@@ -325,8 +408,8 @@ def test_selection_prefers_arxiv_duplicate_for_local_full_text() -> None:
     result = normalize_selection(candidates, proposal, max_sources=15)
 
     assert isinstance(result, list)
-    assert result[0]["candidate_id"] == "C2"
-    assert result[0]["pdf_url"] == "https://arxiv.org/pdf/2401.00001"
+    assert result[0]["candidate_id"] == "C1"
+    assert result[0]["pdf_url"] == "https://publisher.example/paper.pdf"
     assert result[0]["source_id"] == "S001"
 
 

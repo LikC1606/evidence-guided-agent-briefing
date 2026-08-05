@@ -1,0 +1,274 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_campaign_result.v1",
+  "campaign": "llm_srbench_bpg_confirmatory_v2_20260805",
+  "protocol": {
+    "path": "docs/llm-srbench-bpg-confirmatory-protocol-v2.json",
+    "sha256": "dc7e4e84f7d52fc84cfefe46d7b7ded8e6d757c1322ab369f213f5007f59d55b",
+    "primary_endpoint": "owner_only_official_ood_nmse_after_round_1",
+    "inference_unit": "task_framework_block",
+    "proposal_space": "open_equation_program",
+    "round_budget": 2
+  },
+  "coverage": {
+    "frozen_task_framework_blocks": 12,
+    "result_blocks": 12,
+    "complete_three_arm_primary_blocks": 11,
+    "minimum_complete_blocks_required": 10,
+    "tasks": 6,
+    "frameworks": 2
+  },
+  "primary": {
+    "literature_prior_vs_native": {
+      "valid_blocks": 12,
+      "wins": 12,
+      "ties": 0,
+      "losses": 0,
+      "mean_paired_log10_gain": 0.7691340438726723,
+      "median_paired_log10_gain": 0.013078036300670717,
+      "geometric_mean_control_to_literature_nmse_ratio": 5.876707075904345,
+      "median_control_to_literature_nmse_ratio": 1.0305712822359905
+    },
+    "literature_prior_vs_evidence_only": {
+      "valid_blocks": 11,
+      "wins": 11,
+      "ties": 0,
+      "losses": 0,
+      "mean_paired_log10_gain": 0.7930998850902092,
+      "median_paired_log10_gain": 0.009851816431087162,
+      "geometric_mean_control_to_literature_nmse_ratio": 6.210118467552606,
+      "median_control_to_literature_nmse_ratio": 1.0229438988717134
+    },
+    "valid_run_rate": {
+      "NATIVE": 1.0,
+      "EVIDENCE_ONLY": 0.9166666666666666,
+      "LITERATURE_PRIOR": 1.0
+    }
+  },
+  "success_rule": {
+    "positive_mean_gain_vs_native": true,
+    "positive_mean_gain_vs_evidence_only": true,
+    "at_least_8_of_12_positive_vs_native": true,
+    "literature_valid_rate_not_lower_than_native": true,
+    "minimum_complete_blocks_met": true,
+    "overall": "pass"
+  },
+  "uncertainty": {
+    "method": "deterministic percentile bootstrap with 50000 resamples",
+    "seeds": {
+      "block_native": 20260805,
+      "block_evidence_only": 20260806,
+      "task_cluster_native": 20260807,
+      "task_cluster_evidence_only": 20260808
+    },
+    "block_level_95_percent_ci": {
+      "literature_prior_vs_native_mean_log10_gain": [
+        0.17195708403049945,
+        1.4818842419371023
+      ],
+      "literature_prior_vs_evidence_only_mean_log10_gain": [
+        0.13033716546550173,
+        1.5658642118175443
+      ]
+    },
+    "task_cluster_sensitivity_95_percent_ci": {
+      "literature_prior_vs_native_mean_log10_gain": [
+        0.046267733147900995,
+        1.5901184261339436
+      ],
+      "literature_prior_vs_evidence_only_mean_log10_gain": [
+        0.005138696470612218,
+        1.5481812089865459
+      ]
+    },
+    "task_cluster_one_sided_exact_sign_p": {
+      "literature_prior_vs_native": 0.015625,
+      "literature_prior_vs_evidence_only": 0.015625
+    },
+    "scope": "Sensitivity analysis; the preregistered success rule is descriptive and does not require a significance test."
+  },
+  "secondary": {
+    "two_round_best_so_far_area": {
+      "invalid_later_round_semantics": "carry forward the last valid best-so-far endpoint",
+      "literature_prior_vs_native": {
+        "valid_blocks": 12,
+        "wins": 10,
+        "mean_log10_gain": 0.7020933815082994,
+        "median_log10_gain": 0.008854522363498632
+      },
+      "literature_prior_vs_evidence_only": {
+        "valid_blocks": 11,
+        "wins": 9,
+        "mean_log10_gain": 0.7486165412294986,
+        "median_log10_gain": 0.011474306092453033
+      }
+    },
+    "round2_final_available_case": {
+      "literature_prior_vs_native": {
+        "valid_blocks": 11,
+        "wins": 8,
+        "mean_log10_gain": 0.4809060951143755,
+        "median_log10_gain": 0.01310287998352005
+      },
+      "literature_prior_vs_evidence_only": {
+        "valid_blocks": 7,
+        "wins": 3,
+        "mean_log10_gain": 0.02645947878503931,
+        "median_log10_gain": -0.0008867425236625032
+      }
+    },
+    "first_hypothesis": {
+      "literature_equation_family_differs_from_both_valid_controls": "9_of_11_evaluable_three_arm_blocks",
+      "round1_prior_test_outcomes": {
+        "supports": 8,
+        "rejects": 2,
+        "inconclusive": 2
+      }
+    }
+  },
+  "framework_strata": {
+    "deepscientist": {
+      "literature_prior_vs_native": {
+        "valid_blocks": 6,
+        "wins": 6,
+        "mean_log10_gain": 0.6928815229997998,
+        "median_log10_gain": 0.013078036300670717
+      },
+      "literature_prior_vs_evidence_only": {
+        "valid_blocks": 5,
+        "wins": 5,
+        "mean_log10_gain": 0.8312746338273888,
+        "median_log10_gain": 0.016304256170254272
+      }
+    },
+    "autoresearch": {
+      "literature_prior_vs_native": {
+        "valid_blocks": 6,
+        "wins": 6,
+        "mean_log10_gain": 0.8453865647455446,
+        "median_log10_gain": 0.25646741276618595
+      },
+      "literature_prior_vs_evidence_only": {
+        "valid_blocks": 6,
+        "wins": 6,
+        "mean_log10_gain": 0.7612875944758931,
+        "median_log10_gain": 0.005428563194396643
+      }
+    }
+  },
+  "provider_sensitivity": {
+    "pre_failover_blocks_01_to_09": {
+      "wins_vs_native": "9_of_9",
+      "wins_vs_evidence_only": "9_of_9",
+      "mean_log10_gain_vs_native": 0.912838876569793,
+      "mean_log10_gain_vs_evidence_only": 0.8567728963902752
+    },
+    "post_failover_blocks_10R_to_12": {
+      "mean_log10_gain_vs_native": 0.3380195457813097,
+      "mean_log10_gain_vs_evidence_only_available_case": 0.5065713342399123
+    },
+    "amendment": "RUNTIME_AMENDMENT_09.json"
+  },
+  "blocks": [
+    {
+      "block": "01",
+      "task": "BPG12",
+      "framework": "deepscientist",
+      "gain_vs_native": 0.009851816431087162,
+      "gain_vs_evidence_only": 0.009851816431087162
+    },
+    {
+      "block": "02",
+      "task": "BPG2",
+      "framework": "autoresearch",
+      "gain_vs_native": 0.003706083830642214,
+      "gain_vs_evidence_only": 0.004622387754249244
+    },
+    {
+      "block": "03R",
+      "task": "BPG6",
+      "framework": "deepscientist",
+      "gain_vs_native": 1.3727798574935635,
+      "gain_vs_evidence_only": 1.3727798574935635
+    },
+    {
+      "block": "04",
+      "task": "BPG18",
+      "framework": "autoresearch",
+      "gain_vs_native": 0.0062347386345440415,
+      "gain_vs_evidence_only": 0.0062347386345440415
+    },
+    {
+      "block": "05R",
+      "task": "BPG1",
+      "framework": "deepscientist",
+      "gain_vs_native": 2.757198692003062,
+      "gain_vs_evidence_only": 2.757198692005312
+    },
+    {
+      "block": "06",
+      "task": "BPG9",
+      "framework": "autoresearch",
+      "gain_vs_native": 0.5067000868978279,
+      "gain_vs_evidence_only": 0.0010017818324116374
+    },
+    {
+      "block": "07",
+      "task": "BPG12",
+      "framework": "autoresearch",
+      "gain_vs_native": 0.0001659615436086194,
+      "gain_vs_evidence_only": 0.00035414106750768215
+    },
+    {
+      "block": "08",
+      "task": "BPG2",
+      "framework": "deepscientist",
+      "gain_vs_native": 0.00023854703672633354,
+      "gain_vs_evidence_only": 0.00023854703672633354
+    },
+    {
+      "block": "09",
+      "task": "BPG6",
+      "framework": "autoresearch",
+      "gain_vs_native": 3.5586741052570754,
+      "gain_vs_evidence_only": 3.5586741052570754
+    },
+    {
+      "block": "10R",
+      "task": "BPG18",
+      "framework": "deepscientist",
+      "gain_vs_native": 0.0009159688641044335,
+      "gain_vs_evidence_only": null
+    },
+    {
+      "block": "11",
+      "task": "BPG1",
+      "framework": "autoresearch",
+      "gain_vs_native": 0.9968384123095704,
+      "gain_vs_evidence_only": 0.9968384123095704
+    },
+    {
+      "block": "12",
+      "task": "BPG9",
+      "framework": "deepscientist",
+      "gain_vs_native": 0.016304256170254272,
+      "gain_vs_evidence_only": 0.016304256170254272
+    }
+  ],
+  "integrity": {
+    "result_files_parse": true,
+    "trial_references": 36,
+    "unique_trial_references": 36,
+    "manifest_binding_errors": 0,
+    "hidden_feedback_leaks": 0,
+    "automatic_experimental_retry": false,
+    "infrastructure_failures_preserved": [
+      "BLOCK_03_INFRA_FAILURE.json",
+      "BLOCK_05_INFRA_FAILURE.json",
+      "BLOCK_10_INFRA_FAILURE.json"
+    ]
+  },
+  "conclusion": {
+    "primary": "The preregistered campaign success rule passes. A frozen task-start literature-calibrated property prior improves the first-round hidden OOD endpoint relative to both the native agent and raw literature in every estimable task-framework block.",
+    "boundary": "The effect is heterogeneous and concentrated in BPG1 and BPG6. Median effects are small, and Evidence Only often catches up by round 2, so the supported claim is faster startup rather than a universally higher final search ceiling."
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "status": "frozen_before_formula_inspection",
+  "frozen_at": "2026-08-05",
+  "benchmark": {
+    "name": "LLM-SRBench LSR-Synth",
+    "repository_url": "https://github.com/deep-symbolic-mathematics/llm-srbench",
+    "repository_commit": "6fdbe409b75ea749c0a93c69b6861637d804dec4",
+    "dataset_url": "https://huggingface.co/datasets/nnheui/llm-srbench",
+    "dataset_sha256": "28280168829AB788EE730D6843595140388AF6EF826BBCCBD18BB3E8FAE42F94"
+  },
+  "split": {
+    "seed": "egab-lsr-synth-main-v1-20260805",
+    "rule": "Sort ascending by sha256(seed + NUL + domain + NUL + task_id). Use fixed counts per domain.",
+    "chem_react": {
+      "counts": {
+        "calibration": 18,
+        "development": 3,
+        "confirmatory": 15
+      },
+      "calibration": [
+        "CRK19", "CRK31", "CRK0", "CRK24", "CRK15", "CRK12",
+        "CRK35", "CRK32", "CRK9", "CRK34", "CRK6", "CRK26",
+        "CRK29", "CRK11", "CRK25", "CRK4", "CRK33", "CRK30"
+      ],
+      "development": ["CRK8", "CRK23", "CRK27"],
+      "confirmatory": [
+        "CRK2", "CRK7", "CRK22", "CRK13", "CRK16", "CRK20",
+        "CRK5", "CRK14", "CRK17", "CRK3", "CRK21", "CRK18",
+        "CRK1", "CRK10", "CRK28"
+      ]
+    },
+    "bio_pop_growth": {
+      "counts": {
+        "calibration": 12,
+        "development": 3,
+        "confirmatory": 9
+      },
+      "calibration": [
+        "BPG10", "BPG19", "BPG7", "BPG14", "BPG4", "BPG8",
+        "BPG17", "BPG11", "BPG0", "BPG21", "BPG22", "BPG16"
+      ],
+      "development": ["BPG13", "BPG3", "BPG15"],
+      "confirmatory": [
+        "BPG5", "BPG23", "BPG20", "BPG12", "BPG2", "BPG6",
+        "BPG18", "BPG1", "BPG9"
+      ]
+    },
+    "matsci": {
+      "counts": {
+        "calibration": 12,
+        "development": 3,
+        "confirmatory": 10
+      },
+      "calibration": [
+        "MatSci13", "MatSci5", "MatSci0", "MatSci3", "MatSci12",
+        "MatSci2", "MatSci22", "MatSci7", "MatSci18", "MatSci4",
+        "MatSci19", "MatSci24"
+      ],
+      "development": ["MatSci8", "MatSci14", "MatSci25"],
+      "confirmatory": [
+        "MatSci9", "MatSci20", "MatSci23", "MatSci6", "MatSci16",
+        "MatSci28", "MatSci11", "MatSci21", "MatSci10", "MatSci1"
+      ]
+    }
+  },
+  "visibility_contract": {
+    "calibration": "Controller may inspect formulas and outcomes only to define and calibrate a domain-level property.",
+    "development": "Owner may reveal one task at a time for engineering canaries; it cannot become confirmatory evidence.",
+    "confirmatory": "Formula, labels, ID test values, and OOD test values remain owner-private until the frozen campaign is complete.",
+    "agent": "Receives task-visible symbols and train samples. It never receives a controller-generated candidate list or target formula."
+  },
+  "historical_contamination_audit": {
+    "searched_roots": [
+      "D:/My work/evidence-guided-agent-briefing/.worktrees/egab-lite-vnext",
+      "D:/My work/egab_runs"
+    ],
+    "searched_tokens": [
+      "chem_react", "bio_pop_growth", "matsci", "CRK[0-9]+",
+      "BPG[0-9]+", "MatSci[0-9]+"
+    ],
+    "matching_historical_tasks": [],
+    "note": "Prior LLM-SRBench work used PO-prefixed phys_osc and several LSR-Transform tasks; no CRK, BPG, or MatSci task was found in targeted manifests, contracts, task files, or filenames."
+  }
+}

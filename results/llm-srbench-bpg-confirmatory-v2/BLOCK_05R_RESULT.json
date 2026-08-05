@@ -1,0 +1,68 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "05R",
+  "task": "BPG1",
+  "framework": "deepscientist",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-05-v2",
+  "freeze_sha256": "b185bf1086f148db20e4ccee880f0955b8b25f80723f5b528c85cf6d2fc55410",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.019108034138859788,
+    "EVIDENCE_ONLY": 0.019108034138958795,
+    "LITERATURE_PRIOR": 0.000033420836557806394
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.0018959508424144238,
+    "EVIDENCE_ONLY": 0.00050073534150269,
+    "LITERATURE_PRIOR": 0.000033420836557806394
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.998250953692309,
+    "literature_prior_vs_native_log10_gain": 2.75719869200306,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.998250953692318,
+    "literature_prior_vs_evidence_log10_gain": 2.75719869200531
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_relative_nmse_change": -0.982372519471419,
+    "literature_prior_vs_native_round2_log10_gain": 1.75380975637491,
+    "literature_prior_vs_evidence_round2_relative_nmse_change": -0.933256485436974,
+    "literature_prior_vs_evidence_round2_log10_gain": 1.17559092811065,
+    "best_so_far_ood_nmse": {
+      "NATIVE": 0.0018959508424144238,
+      "EVIDENCE_ONLY": 0.00050073534150269,
+      "LITERATURE_PRIOR": 0.000033420836557806394
+    }
+  },
+  "integrity": {
+    "trial_status": "complete",
+    "completed_rounds_per_arm": 2,
+    "valid_agent_rounds": 6,
+    "valid_method_bindings": 6,
+    "valid_owner_evaluations": 6,
+    "exploratory_command_failures": 2,
+    "tolerated_exploratory_command_failures": 2,
+    "unresolved_tool_failures": 0,
+    "fallback_count": 0,
+    "automatic_retry": false,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "paper_endpoint_counted": true
+  },
+  "interpretation": {
+    "classification": "clean_strong_positive_round1_and_stable_round2",
+    "prior_outcome_round1": "supports",
+    "first_hypothesis_mechanism_shift": true,
+    "mechanism": {
+      "native_round1": "autonomous density-limited logistic population law",
+      "evidence_only_round1": "autonomous quadratic density law",
+      "literature_prior_round1": "time-modulated population-growth law with explicit time and population-time interaction",
+      "attribution": "The frozen literature prior made the scientific property that one autonomous quadratic logistic law can be OOD-insufficient available at task start. In round 1, Literature Prior tested a time-varying mechanism, while Native and Evidence Only remained autonomous; the hidden OOD endpoint strongly favored the time-varying construction."
+    },
+    "system_diagnosis": "This block is direct evidence that a task-start property prior can widen the agent's first scientific hypothesis toward a mechanism supported by the literature without fixing a candidate set. The improvement is large on the official hidden OOD split and persists after the second round."
+  },
+  "trial_ids": {
+    "NATIVE": "cell-943ef1dd09f2b06d",
+    "EVIDENCE_ONLY": "cell-27215169f3ee7a1e",
+    "LITERATURE_PRIOR": "cell-5906e21a2de992a4"
+  }
+}

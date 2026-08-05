@@ -36,10 +36,13 @@ def build_randomized_replicate_blocks(
         rows.extend(
             {
                 "replicate_id": replicate_id,
+                "block_id": replicate_id,
                 "block_position": position,
                 "arm": arm,
                 "randomization_seed": randomization_seed,
                 "model_sampling_seed": None,
+                "paired_model_seeds": False,
+                "common_random_numbers": False,
             }
             for position, arm in enumerate(block, start=1)
         )
@@ -63,6 +66,9 @@ def main(argv: list[str] | None = None) -> int:
                 "contract_version": "egab.fixed_prior_randomized_blocks.v1",
                 "randomization_seed": args.randomization_seed,
                 "model_sampling_seed": None,
+                "model_calls": "independent",
+                "paired_model_seeds": False,
+                "common_random_numbers": False,
                 "rows": rows,
             },
             ensure_ascii=True,

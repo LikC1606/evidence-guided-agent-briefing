@@ -1,0 +1,64 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "08",
+  "task": "BPG2",
+  "framework": "deepscientist",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-02-v2",
+  "freeze_sha256": "bf838b981f3f90d3cf06624e522f8a187a5d851c95f1501ef3d26d92db8f827c",
+  "status": "complete",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 1.008792830230279,
+    "EVIDENCE_ONLY": 1.008792830230279,
+    "LITERATURE_PRIOR": 1.008238877849006
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 1.0023675896855775,
+    "EVIDENCE_ONLY": 1.0109234966161644,
+    "LITERATURE_PRIOR": 1.008792830230279
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.0005491240269290496,
+    "literature_prior_vs_native_log10_gain": 0.00023854703672633354,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.0005491240269290496,
+    "literature_prior_vs_evidence_log10_gain": 0.00023854703672633354
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_relative_nmse_change": 0.006410064142952871,
+    "literature_prior_vs_native_round2_log10_gain": -0.002774971085986367,
+    "literature_prior_vs_evidence_round2_relative_nmse_change": -0.002107643548712881,
+    "literature_prior_vs_evidence_round2_log10_gain": 0.0009163039236069978
+  },
+  "integrity": {
+    "trial_status": "complete",
+    "completed_rounds_per_arm": 2,
+    "valid_agent_rounds": 6,
+    "valid_method_bindings": 6,
+    "valid_owner_evaluations": 6,
+    "exploratory_command_failures": 4,
+    "tolerated_exploratory_command_failures": 4,
+    "unresolved_tool_failures": 0,
+    "fallback_count": 0,
+    "automatic_retry": false,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "paper_endpoint_counted": true
+  },
+  "interpretation": {
+    "classification": "clean_weak_positive_round1_mechanism_shift_not_stable_round2",
+    "prior_outcome_round1": "supports",
+    "first_hypothesis_mechanism_shift": true,
+    "mechanism": {
+      "native_round1": "autonomous quadratic density law",
+      "evidence_only_round1": "autonomous quadratic density law",
+      "literature_prior_round1": "time-modulated per-capita growth law compared with a matched autonomous quadratic ablation",
+      "literature_prior_round2": "autonomous quadratic density law after rejecting the time-modulated construction on public blocked cross-validation",
+      "attribution": "The frozen literature prior changed the first hypothesis toward an explicit time-dependent mechanism and produced a very small hidden-OOD gain. The agent rejected that mechanism in round 2, and the Literature Prior arm no longer beat Native, so this is mechanism-use evidence but not evidence of a stable performance benefit."
+    }
+  },
+  "trial_ids": {
+    "NATIVE": "cell-429592fa7d969bba",
+    "EVIDENCE_ONLY": "cell-5ed18697360bb10b",
+    "LITERATURE_PRIOR": "cell-6cade53b30ec8701"
+  }
+}

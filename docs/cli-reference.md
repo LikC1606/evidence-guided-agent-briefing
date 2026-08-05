@@ -65,7 +65,7 @@ Use `make release-check` as the local acceptance gate before sharing or publishi
 
 `scripts/public_clone_mirror.sh` is available for public GitHub clone failures only; do not use it for private repositories.
 
-## Task-Local V13 Predictive Prior
+## Task-Local EGAB-Lite Predictive Prior
 
 Inspect the current paper entrypoint and historical compatibility commands:
 
@@ -76,6 +76,13 @@ python egab.py task-prior-v12 --help
 python egab.py prior-admission-v12 --help
 python egab.py prior-finalize-v12 --help
 python egab.py predictive-prior-v13 --help
+python egab.py predictive-prior-lite --help
+python egab.py egab-lite-cohort --help
+python egab.py egab-lite-source-audit --help
+python egab.py egab-lite-admit --help
+python egab.py egab-lite-collect --help
+python egab.py egab-lite-analyze --help
+python egab.py egab-lite-canary --help
 python egab.py task-prior-freeze --help
 python egab.py task-prior-arms --help
 python egab.py egab-lite-arms --help
@@ -83,25 +90,121 @@ python egab.py task-prior-mount-deepscientist --help
 python egab.py task-prior-mount-autoresearch --help
 ```
 
-First freeze a source package containing `evidence.json`, `evidence_store.json`, and the hashed source artifacts. Before any treatment is generated, freeze explicit reference-class cases and a treatment-blind Native headroom audit. Then run:
+First freeze a source package containing `evidence.json`, `evidence_store.json`,
+and hashed source artifacts. For a confirmatory prior, run `task-prior` with
+`--require-complete-retrieval`; this rejects provider/query gaps and source
+selection without one explicit retain/reject reason per screened candidate.
+Then compile a reviewed exhaustive curation table:
 
 ```bash
-python egab.py predictive-prior-v13 \
+python egab.py egab-lite-cohort \
   --package artifacts/frozen-evidence \
-  --reference-cases artifacts/reference_class_cases.json \
-  --headroom-audit artifacts/predictive_prior_headroom.json \
-  --output artifacts/v13-task
+  --curation artifacts/reference_curation.json \
+  --output artifacts/reference-cohort
 ```
 
-V13 validates every case against frozen evidence, computes `Beta(1,1)` posterior summaries, enforces non-neutrality and leave-one-source-out direction stability, and records either rejection or the isolated `NATIVE`, `EVIDENCE_ONLY`, `UNIFORM_PRIOR`, and `LITERATURE_PRIOR` arms. `PERMUTED_PRIOR` is generated only when at least two factors and sufficient probability spread make it identifiable. V12, V9, and the generic modes remain historical reproduction surfaces.
-
-The downstream runner accepts V13 manifests unchanged:
+The bridge binds every included case to evidence, exact public context, a source
+cluster, and a source family. It emits the matched cases, conditioned prior,
+task-conditioning audit, and source-independence audit. Unknown support is never
+counted as false. Then run:
 
 ```bash
-python scripts/run_fixed_prior_campaign.py --help
+python egab.py predictive-prior-lite \
+  --package artifacts/frozen-evidence \
+  --cohort artifacts/reference-cohort \
+  --output artifacts/egab-lite-task
 ```
 
-Use three rounds and three independent calls per arm for the 0-to-1 pilot. Score the raw first-round candidate with the frozen hidden evaluator as the primary endpoint; report fallback-adjusted values only as secondary engineering diagnostics.
+EGAB-Lite validates the task-conditioning audit and its hash bindings instead of
+recompiling an unconditioned prior. It counts one Bernoulli observation per
+matched independent source cluster, computes `Beta(1,1)` posterior summaries,
+and writes leave-one-cluster-out calibration metrics. Finalization generates the
+three direct-probability main arms only when task conditioning is admitted and
+aggregate LOO Brier score and log loss both improve on the uniform prior. A
+separate source-independence audit must still establish at least five genuinely
+independent external source families; sibling tasks produced by one benchmark
+generator do not satisfy that requirement.
+
+Before a positive-efficacy campaign, compile the source-independence audit:
+
+```bash
+python egab.py egab-lite-source-audit \
+  --reference-cases artifacts/reference_class_cases.json \
+  --source-family-manifest artifacts/source_family_manifest.json \
+  --output artifacts/source_independence_audit.json
+```
+
+The source-family manifest assigns each counted `source_id` and
+`source_cluster_id` to a higher-level `source_family_id`, marks whether it is
+external and task-relevant, and lists target source IDs. Positive efficacy
+requires at least five families and a one-to-one mapping from statistical
+clusters to families. This prevents papers, modules, or tasks from one generator
+from being counted as independent evidence.
+
+Then combine the treatment-blind frozen audits:
+
+```bash
+python egab.py egab-lite-admit \
+  --finalization artifacts/finalized/FINALIZATION_DECISION.json \
+  --source-audit artifacts/source_independence_audit.json \
+  --native-screen artifacts/native_screen.json \
+  --output artifacts/TASK_ADMISSION.json
+```
+
+The gate requires a valid round-1 Native startup window and never supplies a
+candidate set. A post-registration `--open-action-audit` is accepted only as a
+mechanism diagnostic; it cannot admit or reject the task because selecting on a
+Literature-versus-Uniform action change would select on treatment response.
+V13, V12, V9, `PERMUTED_PRIOR`, and the generic modes remain historical
+reproduction surfaces.
+The source audit's `reference_cases_sha256` must exactly match the hash recorded
+by finalization; matching only `task_id` is insufficient.
+
+Future prior-arm proposals use `egab.evidence_use_trace.v7`. The executor independently approximates the posterior-best action in the same open hypothesis space under the supplied prior and under the matched all-`p = 0.5` counterfactual. The neutral optimum may use the same property or be identical to the selected action; `changed_argmax` requires a strict ordering reversal. Legacy v5 and v6 traces remain readable for frozen-run audits.
+
+The downstream runner library accepts EGAB-Lite manifests directly. It is an
+imported execution API rather than a generic protocol CLI:
+
+```bash
+python -c "from scripts.run_fixed_prior_campaign import run_fixed_cell; help(run_fixed_cell)"
+```
+
+Use `3 arms x 3 replicates x 1 round` for the plumbing canary. For experiment results, run:
+
+```bash
+python egab.py egab-lite-canary \
+  --arms artifacts/egab-lite-task/arms \
+  --task-admission artifacts/TASK_ADMISSION.json \
+  --framework deepscientist \
+  --randomization-seed 20260731 \
+  --output artifacts/egab-lite-task/CANARY_PROTOCOL.json
+```
+
+The canary audits treatment separation, requires a hash-bound admitted task,
+and creates independent-call development cells with two calls and no conditional
+repair. It records task and startup-seed identity, but still requires workspace,
+metric, evaluator, and runtime bindings and does not execute cells. It cannot
+support an efficacy claim. Analyze completed counted experiment rows with:
+
+```bash
+python egab.py egab-lite-collect \
+  --campaign-root artifacts/campaign \
+  --metric-key score \
+  --output artifacts/results.json
+
+python egab.py egab-lite-analyze \
+  --input artifacts/results.json \
+  --metric-field score \
+  --metric-direction increase \
+  --round-field round \
+  --output artifacts/analysis.json
+```
+
+The analyzer treats calls as independent, adjusts for randomized replicate
+blocks, bootstraps blocks, and reports an independent-arm sensitivity contrast.
+By default it rejects missing or unequal realized call counts and any cell that
+used a conditional repair call. `--diagnostic-allow-budget-variation` is for
+non-confirmatory diagnosis only.
 
 ## Historical Policy Experiment Chain
 

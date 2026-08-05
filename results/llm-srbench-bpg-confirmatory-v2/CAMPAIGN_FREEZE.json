@@ -1,0 +1,65 @@
+{
+  "agent_identity_contract": {
+    "benchmark_identity_available": false,
+    "owner_files_available": false,
+    "target_expression_available": false
+  },
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "automatic_retry": false,
+  "benchmark": "LLM-SRBench LSR-Synth bio_pop_growth",
+  "code": {
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner_sha256": "ea8041edcbc777fb0c0b32cc6cd006df980d0b1ce1180bde7df58c2ba7151127",
+    "deepscientist_git_commit": "4d2bcf84210ff7a744507872a956db1e9f055a18",
+    "deepscientist_src_tree_sha256": "fc44a3d94a292b1c13f4bf954476aa27c70625b13dc5ce4c9821cccc611966e2",
+    "egab_git_commit": "da6b8370449662e47fe5543f09144e2e8b46eed4",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "trial_runner_sha256": "9ba1dceffbae45085d9b0f14ae0bd6d43108da77551e809a822e695ba99386d6"
+  },
+  "confirmatory_tasks": [
+    "BPG12",
+    "BPG2",
+    "BPG6",
+    "BPG18",
+    "BPG1",
+    "BPG9"
+  ],
+  "contract_version": "egab.llm_srbench_bpg_campaign_freeze.v2",
+  "created_at": "2026-08-05T10:08:48+08:00",
+  "data": {
+    "metadata_sha256": "cad8399f889255fc4c2bc9c728e3d2c6064f988003dfd9a3bae9018d8a443883",
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94"
+  },
+  "excluded_protocol_debug_tasks": [
+    "BPG5",
+    "BPG23",
+    "BPG20"
+  ],
+  "execution": {
+    "codex_binary_sha256": "ecd7a3eaff5e42723dbba03b5c91514b3986b5db5cbca8f34619620b5356f31f",
+    "codex_config_sha256": "7b41062894296462fb31b29868660f535fbfa977cbd8678bddfa4e484410747a",
+    "codex_profile_sha256": "29202d1112b2d9bd1b5d7cce5397031dc2cb07e85e6162e2d2c226e7eecd0376",
+    "codex_version": "0.146.0-alpha.9.2",
+    "deepscientist_template_config_tree_sha256": "968484e7a7f66912fdd3ce5919b427da65c9504a033ebf2e4a453654d599500b",
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium"
+  },
+  "frameworks": [
+    "deepscientist",
+    "autoresearch"
+  ],
+  "minimum_complete_task_framework_blocks": 10,
+  "online_prior_update": false,
+  "paper_protocol_path": "docs/llm-srbench-bpg-confirmatory-protocol-v2.json",
+  "paper_protocol_sha256": "dc7e4e84f7d52fc84cfefe46d7b7ded8e6d757c1322ab369f213f5007f59d55b",
+  "primary_endpoint": "owner_only_official_ood_nmse_after_round_1",
+  "proposal_space": "open_equation_program",
+  "round_budget": 2,
+  "status": "frozen_before_any_confirmatory_agent_call",
+  "target_outcomes_seen": false,
+  "treatment_outputs_seen": false
+}

@@ -21,6 +21,73 @@ from scripts.reference_class_predictive_prior import (
     validate_reference_class_cases,
     validate_reference_class_predictive_prior,
 )
+from scripts.task_belief_contracts import canonical_sha256
+
+
+def test_mechanism_operational_boundary_survives_prior_compilation() -> None:
+    evidence = {
+        "contract_version": "egab.task_prior_evidence.v1",
+        "sources": [],
+        "evidence": [],
+    }
+    cases = []
+    for index, state in enumerate(("true", "true", "true", "true", "false"), 1):
+        source_id = f"S{index:03d}"
+        evidence_id = f"E{index:03d}"
+        evidence["sources"].append({"source_id": source_id})
+        evidence["evidence"].append(
+            {"source_id": source_id, "evidence_id": evidence_id}
+        )
+        cases.append(
+            {
+                "case_id": f"C{index:03d}",
+                "state": state,
+                "source_id": source_id,
+                "evidence_id": evidence_id,
+                "context_match": True,
+                "explicit_support": True,
+                "locator": {"artifact": "parsed.md"},
+            }
+        )
+    boundary = {
+        "supported_structure": [
+            "fit each target from competing measured predictors",
+            "score each source by its direct target-conditional contribution",
+        ],
+        "required_invariants": [
+            "preserve source-to-target direction",
+        ],
+        "unsupported_substitutions": [
+            "residual dependence as a direction proxy without separate evidence",
+        ],
+    }
+    reference = {
+        "contract_version": "egab.reference_class_cases.v1",
+        "task_id": "fixture-task",
+        "evidence_snapshot_sha256": canonical_sha256(evidence),
+        "target_context": {"domain": "fixture"},
+        "reference_class_rule": "Matched fixture protocol.",
+        "factors": [
+            {
+                "factor_id": "P001",
+                "factor_type": "mechanism",
+                "question": "Does nonlinear conditional structure help?",
+                "state_true": "Nonlinear conditional structure helps.",
+                "state_false": "Linear conditional structure is sufficient.",
+                "observable_if_true": "The nonlinear diagnostic improves AUPRC.",
+                "observable_if_false": "The nonlinear diagnostic does not improve AUPRC.",
+                "scope_conditions": ["Matched fixture protocol."],
+                "operational_boundary": boundary,
+                "cases": cases,
+            }
+        ],
+    }
+
+    compiled = compile_reference_class_predictive_prior(reference)
+    card = build_predictive_prior_card(compiled, probability_mode="literature")
+
+    assert compiled["factors"][0]["operational_boundary"] == boundary
+    assert card["factors"][0]["operational_boundary"] == boundary
 
 
 def _reference(
@@ -76,6 +143,33 @@ def test_compiles_beta_binomial_predictive_prior() -> None:
     assert factor["credible_interval"]["upper"] > factor["probability_true"]
     assert factor["leave_one_source_out"]["direction_stable"] is True
     assert validate_reference_class_predictive_prior(compiled) == []
+
+
+def test_source_clusters_contribute_one_bernoulli_observation() -> None:
+    reference = _reference(
+        ("true", "true", "true", "true", "false", "false")
+    )
+    cluster_ids = (
+        "shared-generator",
+        "shared-generator",
+        "independent-2",
+        "independent-3",
+        "independent-4",
+        "independent-5",
+    )
+    for case, cluster_id in zip(
+        reference["factors"][0]["cases"], cluster_ids, strict=True
+    ):
+        case["source_cluster_id"] = cluster_id
+
+    compiled = compile_reference_class_predictive_prior(reference)
+    factor = compiled["factors"][0]
+
+    assert factor["matched_source_count"] == 5
+    assert factor["matched_true_count"] == 3
+    assert factor["matched_false_count"] == 2
+    assert factor["posterior_alpha"] == 4.0
+    assert factor["posterior_beta"] == 3.0
 
 
 def test_unknown_and_context_mismatch_are_not_counted_as_false() -> None:

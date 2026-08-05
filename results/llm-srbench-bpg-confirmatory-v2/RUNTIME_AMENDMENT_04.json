@@ -1,0 +1,34 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_runtime_amendment.v1",
+  "created_at": "2026-08-05T15:10:00+08:00",
+  "status": "prospective_before_block_04",
+  "supersedes": "RUNTIME_AMENDMENT_03.json",
+  "prior_blocks": {
+    "block_02_result_sha256": "3c6f318738184c4f3eb50d88b6f0f5c133f7668fcc8874b543e785f9c288bf1a",
+    "block_03_infrastructure_failure_sha256": "f49c9f57167e89e861e4059636642bf7cadcfb3e3c4bd3e42c3426d53c4d68de",
+    "block_03r_result_sha256": "caef7a7db4ef26c5ce958a32107a25bc727b91af7026c222e29ac6354d01038f"
+  },
+  "runtime_identity": {
+    "agent_round_runner_sha256": "ffd5198f762dbe8b9d1c94515da59c369a0317235f0dca3dedd6c3a022972da8",
+    "trial_runner_sha256": "7575741466e6b39daed3a4a08598ca06ea90fa2024c51147242796ed0d53b832",
+    "agent_public_analysis_runtime_sha256": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "owner_launcher_sha256": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "deepscientist_template_config_tree_sha256": "968484e7a7f66912fdd3ce5919b427da65c9504a033ebf2e4a453654d599500b"
+  },
+  "decision_rules": {
+    "formal_confirmatory": "A formal confirmatory round requires a valid method binding and valid owner evaluation. Development fallback retention is not applicable.",
+    "automatic_retry": false,
+    "online_prior_update": false,
+    "proposal_space": "open_equation_program"
+  },
+  "next_block": {
+    "block_id": "04",
+    "task_id": "BPG18",
+    "framework": "autoresearch",
+    "anonymous_task_id": "anonymous-population-growth-confirmatory-04-v2",
+    "arms": ["NATIVE", "EVIDENCE_ONLY", "LITERATURE_PRIOR"],
+    "round_budget": 2,
+    "execution": "concurrent",
+    "deepscientist_template": "D:/My work/ds_local_codex_home"
+  }
+}

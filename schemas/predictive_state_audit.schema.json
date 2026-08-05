@@ -13,7 +13,7 @@
     "prior_timing": {"const": "task_start_frozen"},
     "online_prior_update": {"const": false},
     "common_random_numbers": {"const": true},
-    "source_prior_contract": {"const": "egab.predictive_prior_card.v1"},
+    "source_prior_contract": {"enum": ["egab.predictive_prior_card.v1", "egab.predictive_prior_card.lite.v1", "egab.predictive_prior_card.lite.v2"]},
     "source_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "probability_mode": {"enum": ["uniform", "literature", "permuted"]},
     "factor_text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},

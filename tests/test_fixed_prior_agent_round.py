@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import threading
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -26,17 +28,25 @@ from scripts.run_fixed_prior_agent_round import (
     REPAIR_STAGE,
     PRIOR_CONDITIONING_MODE,
     RETAIN_INCUMBENT_REFERENCE,
+    FROZEN_IMPLEMENTATION_SKILL_ID,
+    FROZEN_IMPLEMENTATION_SKILL_TEXT,
+    OPEN_PROPOSAL_SKILL_ID,
+    OPEN_PROPOSAL_SKILL_TEXT,
     _agent_prior_context,
     _default_prior_decision,
     _install_workspace_open_proposal_skill,
+    _install_deepscientist_source_skill,
     _normalize_known_packet_locator_encoding,
     _predictive_trace_policy_errors,
     _promotion_threshold,
+    _public_training_fit_command_template,
     _scientific_workspace_state,
+    _settled_session_delta_bytes,
     audit_fixed_prior_tool_calls,
     build_fixed_stage_command,
     render_fixed_prior_prompt,
     _trace_example,
+    _validate_implementation_output,
     run_fixed_prior_agent_round,
 )
 from scripts.run_task_belief_agent_round import (
@@ -83,6 +93,14 @@ def test_uncertain_predictive_factor_requires_modified_or_rejected_use() -> None
     ]
     trace["prior_decision"] = "modified"
     assert _predictive_trace_policy_errors(trace, prior) == []
+
+
+def test_changed_argmax_remains_an_audit_not_a_hard_implementation_constraint() -> None:
+    assert "Do not read or invoke companion skills" in OPEN_PROPOSAL_SKILL_TEXT
+    assert "Prior-contrast invariant:" not in OPEN_PROPOSAL_SKILL_TEXT
+    assert "reject or prune a prior-induced mechanism" in (
+        OPEN_PROPOSAL_SKILL_TEXT.casefold()
+    )
 
 
 def test_known_packet_locator_encoding_is_normalized_without_semantic_change(
@@ -1075,6 +1093,49 @@ def test_fixed_prior_round_rejects_invalid_candidate_and_restores_incumbent(
     assert "Candidate invalid reason: `candidate_public_validation_failed`" in ledger
 
 
+def test_fixed_prior_round_can_freeze_metric_blind_repair_budget_to_zero(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    model_calls: list[str] = []
+    validation_states: list[str] = []
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        model_calls.append(stage)
+        _write_research(cwd, "NATIVE")
+        return StageInvocationResult(0, "", "", False)
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        assert stage == "public-validation"
+        candidate = (cwd / "method.py").read_text(encoding="utf-8") == "VALUE = 2\n"
+        validation_states.append("candidate" if candidate else "incumbent")
+        if candidate:
+            return StageInvocationResult(1, "", "empty subgroup", False)
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(
+        job,
+        invoke=invoke,
+        validate=validate,
+        metric_blind_repair_budget=0,
+    )
+
+    assert report["status"] == "ok", report
+    assert model_calls == [PROPOSAL_STAGE, IMPLEMENTATION_STAGE]
+    assert report["model_invocations"] == 2
+    assert report["metric_blind_repair_budget"] == 0
+    assert report["metric_blind_repair_attempted"] is False
+    assert report["metric_blind_repair_skipped"] is True
+    assert validation_states == ["incumbent", "candidate", "incumbent"]
+    assert report["public_selection"]["candidate_valid"] is False
+    assert (job.workspace / "method.py").read_text(encoding="utf-8") == "VALUE = 1\n"
+
+
 def test_metric_blind_repair_preserves_hypothesis_and_redacts_metric(
     tmp_path: Path,
 ) -> None:
@@ -1472,6 +1533,227 @@ def test_fixed_prior_round_accepts_complete_late_capacity_outputs_after_audit(
     )
 
 
+def test_fixed_prior_round_recovers_hidden_deepscientist_terminal_capacity(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        _write_research(cwd, "NATIVE")
+        run_id = f"run-{stage}"
+        run_root = tmp_path / "runs" / run_id
+        history_root = tmp_path / "history" / run_id
+        run_root.mkdir(parents=True)
+        history_root.mkdir(parents=True)
+        atomic_write_json(
+            run_root / "result.json",
+            {
+                "ok": False,
+                "run_id": run_id,
+                "exit_code": 1,
+                "history_root": str(history_root.resolve()),
+            },
+        )
+        (history_root / "events.jsonl").write_text(
+            "\n".join(
+                [
+                    json.dumps({"event": {"type": "turn.started"}}),
+                    json.dumps(
+                        {
+                            "event": {
+                                "type": "turn.failed",
+                                "error": {"message": CAPACITY_FAILURE_MARKER},
+                            }
+                        }
+                    ),
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return StageInvocationResult(
+            1,
+            json.dumps(
+                {
+                    "ok": False,
+                    "run_id": run_id,
+                    "run_root": str(run_root.resolve()),
+                    "history_root": str(history_root.resolve()),
+                    "output_text": "Artifacts were written before termination.",
+                    "usage": {"input_tokens": 100, "output_tokens": 10},
+                }
+            ),
+            "",
+            False,
+        )
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(job, invoke=invoke, validate=validate)
+
+    assert report["status"] == "ok", report
+    assert report["capacity_retry_count"] == 0
+    assert report["late_capacity_completion_count"] == 2
+    assert report["model_invocations"] == 2
+    assert all(
+        row["capacity_marker_detected"] is True
+        and row["capacity_marker_source"] == "deepscientist_terminal_event"
+        and row["terminal_capacity_evidence"]["audited"] is True
+        and row["terminal_capacity_evidence"]["terminal_event_type"]
+        == "turn.failed"
+        and row["late_capacity_completion_recovered"] is True
+        for row in report["stages"]
+    )
+
+
+def test_fixed_prior_round_recovers_audited_terminal_stream_disconnect(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    disconnect_message = (
+        "stream disconnected before completion: error sending request for url "
+        "(https://codex.aiswing.fun/responses)"
+    )
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout
+        _write_research(cwd, "NATIVE")
+        run_id = f"run-{stage}"
+        run_root = tmp_path / "runs" / run_id
+        history_root = tmp_path / "history" / run_id
+        run_root.mkdir(parents=True)
+        history_root.mkdir(parents=True)
+        atomic_write_json(
+            run_root / "result.json",
+            {
+                "ok": False,
+                "run_id": run_id,
+                "exit_code": 1,
+                "history_root": str(history_root.resolve()),
+            },
+        )
+        (history_root / "events.jsonl").write_text(
+            "\n".join(
+                [
+                    json.dumps({"event": {"type": "turn.started"}}),
+                    json.dumps(
+                        {
+                            "event": {
+                                "type": "item.completed",
+                                "item": {"type": "file_change"},
+                            }
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "event": {
+                                "type": "error",
+                                "message": disconnect_message,
+                            }
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "event": {
+                                "type": "turn.failed",
+                                "error": {"message": disconnect_message},
+                            }
+                        }
+                    ),
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return StageInvocationResult(
+            1,
+            json.dumps(
+                {
+                    "ok": False,
+                    "run_id": run_id,
+                    "run_root": str(run_root.resolve()),
+                    "history_root": str(history_root.resolve()),
+                    "output_text": disconnect_message,
+                    "usage": {"input_tokens": 100, "output_tokens": 10},
+                }
+            ),
+            "",
+            False,
+        )
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(job, invoke=invoke, validate=validate)
+
+    assert report["status"] == "ok", report
+    assert report["model_invocations"] == 2
+    assert report["late_capacity_completion_count"] == 0
+    assert report["late_stream_disconnect_completion_count"] == 2
+    assert all(
+        row["provider_stream_disconnect_detected"] is True
+        and row["provider_stream_disconnect_source"]
+        == "deepscientist_terminal_event"
+        and row["terminal_capacity_evidence"]["failure_class"]
+        == "provider_stream_disconnect"
+        and row["late_completion_trigger"] == "provider_stream_disconnect"
+        and row["late_capacity_completion_audit"] is False
+        and row["late_stream_disconnect_completion_audit"] is True
+        and row["late_stream_disconnect_completion_recovered"] is True
+        for row in report["stages"]
+    )
+
+
+def test_fixed_prior_round_rejects_unaudited_stream_disconnect_claim(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+
+    def invoke(command, *, cwd, env, timeout, stage):
+        del command, env, timeout, stage
+        _write_research(cwd, "NATIVE")
+        return StageInvocationResult(
+            1,
+            json.dumps(
+                {
+                    "ok": False,
+                    "output_text": (
+                        "stream disconnected before completion: error sending "
+                        "request for url (https://codex.aiswing.fun/responses)"
+                    ),
+                    "usage": {"input_tokens": 100, "output_tokens": 10},
+                }
+            ),
+            "",
+            False,
+        )
+
+    def validate(command, *, cwd, env, timeout, stage):
+        del command, cwd, env, timeout, stage
+        return StageInvocationResult(
+            0, json.dumps({"validation_error": 1.0}), "", False
+        )
+
+    report = run_fixed_prior_agent_round(job, invoke=invoke, validate=validate)
+
+    assert report["status"] == "failed"
+    assert report["errors"] == [f"{PROPOSAL_STAGE}_process_failed"]
+    assert report["model_invocations"] == 1
+    assert report["late_stream_disconnect_completion_count"] == 0
+    assert report["stages"][0]["provider_stream_disconnect_detected"] is False
+
+
 def test_fixed_prior_round_rejects_incomplete_late_capacity_outputs(
     tmp_path: Path,
 ) -> None:
@@ -1522,10 +1804,14 @@ def test_fixed_prior_round_validates_capacity_retry_options(tmp_path: Path) -> N
         {"capacity_retry_backoff_seconds": -1},
         {"capacity_retry_backoff_seconds": float("inf")},
         {"capacity_retry_backoff_seconds": float("nan")},
+        {"metric_blind_repair_budget": True},
+        {"metric_blind_repair_budget": -1},
+        {"metric_blind_repair_budget": 2},
+        {"metric_blind_repair_budget": 0.5},
     ]
 
     for options in invalid_options:
-        with pytest.raises(ValueError, match="capacity retry"):
+        with pytest.raises(ValueError, match="capacity retry|metric-blind repair"):
             run_fixed_prior_agent_round(job, **options)
 
 
@@ -1701,6 +1987,8 @@ def test_fixed_prior_prompt_keeps_the_hypothesis_space_open(tmp_path: Path) -> N
     assert "do not prepend or append placeholder text" in prompt
     assert "Use `apply_patch` for every manual file edit" in prompt
     assert "Do not use shell commands such as `Set-Content`" in prompt
+    assert "exactly one combined `apply_patch` call" in prompt
+    assert "After the single combined patch" in prompt
     assert "Uniform probability 0.5 is the neutral uncertainty control" in prompt
     assert "proposal-only stage" in prompt
     assert "Do not edit method files" in prompt
@@ -1746,6 +2034,28 @@ def test_implementation_prompt_contains_no_proposal_evidence(tmp_path: Path) -> 
     assert "public_history.json" not in prompt
 
 
+def test_implementation_prompt_allows_public_fit_to_reject_prior_mechanism(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "LITERATURE_PRIOR", bundles)
+    atomic_write_json(
+        job.workspace / "scientific_hypothesis.json",
+        {
+            "hypothesis_id": "H001",
+            "operationalization": {
+                "implementation_invariants": ["return finite predictions"]
+            },
+        },
+    )
+
+    prompt = render_fixed_prior_prompt(job, IMPLEMENTATION_STAGE)
+
+    assert "non-removable prior-contrast invariant" not in prompt
+    assert "public fit falsifies or prunes" in prompt
+    assert "keep the honest fitted implementation" in prompt
+
+
 def test_deepscientist_uses_custom_proposal_and_frozen_implementation_stages(
     tmp_path: Path,
 ) -> None:
@@ -1772,6 +2082,63 @@ def test_deepscientist_uses_custom_proposal_and_frozen_implementation_stages(
     )
     assert proposal[proposal.index("--codex") + 1] == str(job.codex_binary)
     assert implementation[implementation.index("--codex") + 1] == str(job.codex_binary)
+
+
+def test_deepscientist_source_skills_are_registered_at_canonical_root(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    base = _job(tmp_path, "NATIVE", bundles)
+    job = replace(
+        base,
+        framework="deepscientist",
+        deepscientist_src=tmp_path / "ds-src",
+    )
+
+    proposal = _install_deepscientist_source_skill(
+        job, OPEN_PROPOSAL_SKILL_ID, OPEN_PROPOSAL_SKILL_TEXT
+    )
+    implementation = _install_deepscientist_source_skill(
+        job,
+        FROZEN_IMPLEMENTATION_SKILL_ID,
+        FROZEN_IMPLEMENTATION_SKILL_TEXT,
+    )
+
+    assert proposal == (
+        job.deepscientist_src / "src" / "skills" / OPEN_PROPOSAL_SKILL_ID / "SKILL.md"
+    ).resolve()
+    assert proposal.read_text(encoding="utf-8") == OPEN_PROPOSAL_SKILL_TEXT
+    assert implementation.read_text(encoding="utf-8") == (
+        FROZEN_IMPLEMENTATION_SKILL_TEXT
+    )
+
+
+def test_deepscientist_source_skill_refuses_to_overwrite_conflict(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    base = _job(tmp_path, "NATIVE", bundles)
+    job = replace(
+        base,
+        framework="deepscientist",
+        deepscientist_src=tmp_path / "ds-src",
+    )
+    skill = (
+        job.deepscientist_src
+        / "src"
+        / "skills"
+        / OPEN_PROPOSAL_SKILL_ID
+        / "SKILL.md"
+    )
+    skill.parent.mkdir(parents=True)
+    skill.write_text("user-owned\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="conflicts with frozen EGAB skill"):
+        _install_deepscientist_source_skill(
+            job, OPEN_PROPOSAL_SKILL_ID, OPEN_PROPOSAL_SKILL_TEXT
+        )
+
+    assert skill.read_text(encoding="utf-8") == "user-owned\n"
 
 
 def test_autoresearch_uses_windows_compatible_sandbox(tmp_path: Path) -> None:
@@ -2136,6 +2503,88 @@ def test_proposal_audit_records_one_failed_read_only_path_typo(
     )
 
     audit = audit_fixed_prior_tool_calls(job, event, stage=PROPOSAL_STAGE)
+
+    assert audit["status"] == "ok"
+    assert audit["failed_read_only_path_misses"] == 1
+    assert audit["violations"] == []
+
+
+def test_proposal_audit_records_nested_deepscientist_failed_read(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = replace(
+        _job(tmp_path, "UNIFORM_PRIOR", bundles),
+        framework="deepscientist",
+        deepscientist_src=tmp_path / "ds-src",
+    )
+    command = (
+        '"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command '
+        "'Get-Content -Raw r0/egab-open-proposal/SKILL.md'"
+    )
+    completed = json.loads(
+        _completed_command_event(
+            command,
+            exit_code=1,
+            aggregated_output=(
+                "Cannot find path 'r0/egab-open-proposal/SKILL.md' because it "
+                "does not exist."
+            ),
+        )
+    )
+    event = json.dumps({"timestamp": "fixture", "event": completed})
+
+    audit = audit_fixed_prior_tool_calls(job, event, stage=PROPOSAL_STAGE)
+
+    assert audit["status"] == "ok"
+    assert audit["failed_read_only_path_misses"] == 1
+    assert audit["violations"] == []
+
+
+def test_proposal_audit_records_custom_exec_failed_read(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "LITERATURE_PRIOR", bundles)
+    command = "Get-Content -Raw r0/egab-open-proposal/SKILL.md"
+    source = (
+        "const r = await tools.shell_command("
+        + json.dumps({"command": command})
+        + ");\ntext(r);"
+    )
+    call_id = "call-missing-skill"
+    call = {
+        "type": "response_item",
+        "payload": {
+            "type": "custom_tool_call",
+            "call_id": call_id,
+            "name": "exec",
+            "input": source,
+        },
+    }
+    result = {
+        "type": "response_item",
+        "payload": {
+            "type": "custom_tool_call_output",
+            "call_id": call_id,
+            "output": [
+                {"type": "input_text", "text": "Script failed\nOutput:\n"},
+                {
+                    "type": "input_text",
+                    "text": (
+                        "Script error:\nExit code: 1\nOutput:\nCannot find path "
+                        "'r0/egab-open-proposal/SKILL.md' because it does not exist."
+                    ),
+                },
+            ],
+        },
+    }
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        "\n".join((json.dumps(call), json.dumps(result))),
+        stage=PROPOSAL_STAGE,
+    )
 
     assert audit["status"] == "ok"
     assert audit["failed_read_only_path_misses"] == 1
@@ -2592,6 +3041,40 @@ def test_implementation_tool_audit_accepts_frozen_implementation_skill_read(
     assert audit["violations"] == []
 
 
+def test_deepscientist_proposal_audit_accepts_canonical_source_skill_read(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    base = _job(tmp_path, "NATIVE", bundles)
+    job = replace(
+        base,
+        framework="deepscientist",
+        deepscientist_home=tmp_path / "ds-home",
+        deepscientist_home_template=tmp_path / "ds-template",
+        deepscientist_src=tmp_path / "ds-src",
+        quest_id="fixture-quest",
+    )
+    skill = _install_deepscientist_source_skill(
+        job, OPEN_PROPOSAL_SKILL_ID, OPEN_PROPOSAL_SKILL_TEXT
+    )
+    event = _custom_exec_event(
+        "const r = await tools.shell_command("
+        + json.dumps(
+            {
+                "command": f"Get-Content -Raw -LiteralPath '{skill.resolve()}'",
+                "workdir": str(job.workspace.resolve()),
+            }
+        )
+        + "); text(r);"
+    )
+
+    audit = audit_fixed_prior_tool_calls(job, event, stage=PROPOSAL_STAGE)
+
+    assert audit["status"] == "ok"
+    assert audit["observed_shell_calls"] == 1
+    assert audit["violations"] == []
+
+
 def test_autoresearch_implementation_tool_audit_accepts_installed_skill_read(
     tmp_path: Path,
 ) -> None:
@@ -2694,6 +3177,1008 @@ def test_fixed_prior_tool_audit_enforces_public_validation_budget(
     assert audit["status"] == "failed"
     assert audit["public_validation_calls"] == 3
     assert audit["violations"] == ["public_validation_budget_exceeded"]
+
+
+def _enable_public_training_fit(job: TaskBeliefAgentRound) -> None:
+    contract_path = job.workspace / "task_contract.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    contract["public_training_fit"] = {
+        "contract_version": "egab.public_training_fit.v1",
+        "enabled": True,
+        "data_path": "train_data.npz",
+        "budget": 1,
+        "runtime": "python_numpy",
+        "output_policy": "stdout_only",
+        "final_candidate_policy": "hardcoded_coefficients_no_runtime_data_access",
+    }
+    atomic_write_json(contract_path, contract)
+    (job.workspace / "train_data.npz").write_bytes(b"public fixture")
+
+
+def test_session_delta_waits_for_delayed_fit_and_task_complete(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np; d=np.load("train_data.npz", allow_pickle=False); '
+        'X=np.asarray(d["X"], dtype=float); y=np.asarray(d["y"], dtype=float); '
+        'c=np.linalg.lstsq(X, y, rcond=None)[0]; print(c.tolist())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+    session = (
+        job.workspace
+        / ".ds"
+        / "codex-home"
+        / "sessions"
+        / "2026"
+        / "08"
+        / "02"
+        / "rollout.jsonl"
+    )
+    session.parent.mkdir(parents=True)
+
+    def finish_session() -> None:
+        time.sleep(0.05)
+        with session.open("w", encoding="utf-8") as stream:
+            stream.write(
+                json.dumps(
+                    {"type": "event_msg", "payload": {"type": "task_started"}}
+                )
+                + "\n"
+            )
+            stream.write(_tool_event("shell_command", {"command": command}) + "\n")
+            stream.write(
+                json.dumps(
+                    {
+                        "type": "event_msg",
+                        "payload": {"type": "task_complete", "error": None},
+                    }
+                )
+                + "\n"
+            )
+
+    writer = threading.Thread(target=finish_session)
+    writer.start()
+    delta = _settled_session_delta_bytes(
+        job.workspace,
+        {},
+        timeout_seconds=0.5,
+        poll_interval_seconds=0.01,
+    ).decode("utf-8")
+    writer.join(timeout=1)
+
+    audit = audit_fixed_prior_tool_calls(
+        job, delta, stage=IMPLEMENTATION_STAGE
+    )
+    assert not writer.is_alive()
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+
+
+def test_session_delta_settle_timeout_is_bounded(tmp_path: Path) -> None:
+    sessions = tmp_path / ".ds" / "codex-home" / "sessions"
+    sessions.mkdir(parents=True)
+    session = sessions / "rollout.jsonl"
+    initial = (
+        json.dumps({"type": "event_msg", "payload": {"type": "task_started"}})
+        + "\n"
+    )
+    session.write_text(initial, encoding="utf-8")
+    expected = session.read_bytes()
+
+    started = time.monotonic()
+    delta = _settled_session_delta_bytes(
+        tmp_path,
+        {},
+        timeout_seconds=0.05,
+        poll_interval_seconds=0.005,
+    )
+    elapsed = time.monotonic() - started
+
+    assert delta == expected
+    assert elapsed < 0.5
+
+
+@pytest.mark.parametrize("mechanism_preserved", [True, False])
+def test_implementation_output_accepts_boolean_mechanism_outcome(
+    tmp_path: Path,
+    mechanism_preserved: bool,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "LITERATURE_PRIOR", bundles)
+    hypothesis = {
+        "hypothesis_id": "H-COUNTED-ADHERENCE",
+        "reference_kind": "incumbent",
+        "operationalization": {"implementation_invariants": []},
+    }
+    atomic_write_json(job.workspace / "scientific_hypothesis.json", hypothesis)
+    hypothesis_sha256 = hashlib.sha256(
+        (job.workspace / "scientific_hypothesis.json").read_bytes()
+    ).hexdigest()
+    atomic_write_json(
+        job.workspace / IMPLEMENTATION_TRACE_NAME,
+        {
+            "contract_version": IMPLEMENTATION_TRACE_CONTRACT,
+            "task_id": job.task_id,
+            "round": job.round_index,
+            "hypothesis_id": hypothesis["hypothesis_id"],
+            "hypothesis_sha256": hypothesis_sha256,
+            "mechanism_preserved": mechanism_preserved,
+            "implementation_summary": "Public fit outcome recorded honestly.",
+        },
+    )
+    (job.workspace / "round_ledger.md").write_text(
+        "# Counted implementation outcome\n", encoding="utf-8"
+    )
+
+    assert _validate_implementation_output(
+        job, frozen_hypothesis_sha256=hypothesis_sha256
+    ) == []
+
+
+def test_implementation_audit_accepts_one_stdout_only_public_fit(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np; d=np.load("train_data.npz", allow_pickle=False); '
+        'X=np.asarray(d["X"], dtype=float); y=np.asarray(d["y"], dtype=float); '
+        'c=np.linalg.lstsq(X, y, rcond=None)[0]; print(c.tolist())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert len(audit["public_training_fit_command_sha256"]) == 1
+    assert audit["violations"] == []
+    atomic_write_json(
+        job.workspace / "scientific_hypothesis.json",
+        {
+            "hypothesis_id": "H-PUBLIC-FIT",
+            "reference_kind": "incumbent",
+            "operationalization": {"implementation_invariants": []},
+        },
+    )
+    prompt = render_fixed_prior_prompt(job, IMPLEMENTATION_STAGE)
+    assert "Hardcode every fitted coefficient" in prompt
+    assert "must obtain exactly one successful fitting result" in prompt
+    assert "one corrected technical retry" in prompt
+    assert "never retry a successful command" in prompt
+    assert "may and should contain literal line breaks" in prompt
+    assert "never compress it into an `exec(...)` string" in prompt
+    assert "`while` loops are forbidden" in prompt
+    assert 'reshape(-1)' in prompt
+    assert "two-dimensional design matrix" in prompt
+    assert "variable-length masks or coefficient vectors" in prompt
+    assert "avoid nested list comprehensions" in prompt
+    assert "Do not use `lambda` or `key=`" in prompt
+    assert "`np.argmin`" in prompt
+    assert "Do not call `exec`, `eval`, `compile`" in prompt
+    assert "Do not bind a callable to a variable" in prompt
+
+
+def test_implementation_audit_accepts_bounded_frequency_grid_fit(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np\n'
+        'with np.load("train_data.npz",allow_pickle=False) as d:\n'
+        ' X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1)\n'
+        't=X[:,1];ts=np.sort(t);dt=np.median(np.diff(ts));'
+        'grid=np.linspace(0.0,np.pi/dt,8);loss=np.empty(grid.size)\n'
+        'for i in range(grid.size):\n'
+        ' A=np.column_stack((np.ones(y.size),np.sin(grid[i]*t)));'
+        'b=np.linalg.lstsq(A,y,rcond=None)[0];loss[i]=np.mean((A@b-y)**2)\n'
+        'print(int(np.argmin(loss)))'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_rejects_unbounded_with_context(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np\n'
+        'd=np.load("train_data.npz",allow_pickle=False)\n'
+        'with np.asarray(d["y"]) as y:\n print(y.mean())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "failed"
+    assert audit["public_training_fit_calls"] == 0
+    assert "public_fit_forbidden_syntax" in audit["violations"]
+
+
+def test_implementation_audit_rejects_dynamic_code_public_fit(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np; d=np.load("train_data.npz", allow_pickle=False); '
+        'exec("result=np.asarray(d[\\"y\\"]).mean()" ); print(result)'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "failed"
+    assert audit["public_training_fit_calls"] == 0
+    assert "public_fit_forbidden_call" in audit["violations"]
+
+
+@pytest.mark.parametrize(
+    "io_expression",
+    [
+        'np.save("train_data.npz",y)',
+        'np.fromfile("train_data.npz")',
+    ],
+)
+def test_implementation_audit_rejects_numpy_file_io(
+    tmp_path: Path,
+    io_expression: str,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'y=np.asarray(d["y"],dtype=float);'
+        f'{io_expression};print(y.mean())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "failed"
+    assert audit["public_training_fit_calls"] == 0
+    assert "public_fit_forbidden_numpy_call" in audit["violations"]
+    assert "public_fit_forbidden_attribute" in audit["violations"]
+
+
+def test_implementation_audit_enforces_public_fit_budget_and_path(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np; d=np.load("train_data.npz", allow_pickle=False); '
+        'print(np.asarray(d["y"]).mean())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+    repeated = "\n".join(
+        _tool_event("shell_command", {"command": command}) for _ in range(2)
+    )
+    bad_path = command.replace("train_data.npz", "hidden_data.npz")
+
+    budget_audit = audit_fixed_prior_tool_calls(
+        job, repeated, stage=IMPLEMENTATION_STAGE
+    )
+    path_audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": bad_path}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert budget_audit["public_training_fit_calls"] == 2
+    assert budget_audit["violations"] == ["public_training_fit_budget_exceeded"]
+    assert path_audit["status"] == "failed"
+    assert path_audit["public_training_fit_calls"] == 0
+    assert path_audit["violations"] == [
+        "public_fit_invalid_load",
+        "public_fit_forbidden_string",
+        "public_training_fit_requires_one_success",
+    ]
+
+
+def test_implementation_audit_accepts_fixed_width_scatter_with_flatnonzero(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'B=np.column_stack((np.ones(y.size),X));q=3;'
+        'z=np.r_[0,1+np.flatnonzero(((q>>np.arange(X.shape[1]))&1).astype(bool))];'
+        'c=np.linalg.lstsq(B[:,z],y,rcond=None)[0];b=np.zeros(B.shape[1]);'
+        'b[z]=c;loss=np.mean((y-B[:,z].dot(c))**2);print(np.r_[b,loss].tolist())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_stlsq_convergence_with_array_equal(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "LITERATURE_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np\n'
+        'd=np.load("train_data.npz",allow_pickle=False)\n'
+        'X=np.asarray(d["X"],dtype=float)\n'
+        'y=np.asarray(d["y"],dtype=float).reshape(-1)\n'
+        'A=np.column_stack((np.ones(y.size),X))\n'
+        'active=np.ones(A.shape[1],dtype=bool)\n'
+        'coef=np.zeros(A.shape[1],dtype=float)\n'
+        'for step in range(4):\n'
+        '    fitted=np.linalg.lstsq(A[:,active],y,rcond=None)[0]\n'
+        '    coef[:]=0.0\n'
+        '    coef[active]=fitted\n'
+        '    next_active=np.abs(coef)>=1e-3*np.max(np.abs(fitted))\n'
+        '    if np.array_equal(next_active,active):\n'
+        '        break\n'
+        '    active=next_active\n'
+        'print(coef)'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_empty_mask_fallback_with_numpy_any_argmax(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np\n'
+        'd=np.load("train_data.npz",allow_pickle=False)\n'
+        'X=np.asarray(d["X"],dtype=float)\n'
+        'y=np.asarray(d["y"],dtype=float).reshape(-1)\n'
+        'A=np.column_stack((np.ones(y.size),X))\n'
+        'coef=np.linalg.lstsq(A,y,rcond=None)[0]\n'
+        'active=np.abs(coef)>=np.max(np.abs(coef))\n'
+        'if not np.any(active):\n'
+        '    active[np.argmax(np.abs(coef))]=True\n'
+        'fitted=np.linalg.lstsq(A[:,active],y,rcond=None)[0]\n'
+        'print(fitted.tolist())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_numpy_count_nonzero_model_size(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'nnz=np.count_nonzero(np.abs(y)>1e-12);print(nnz)'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_reports_invalid_fit_python_directly(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>",
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);print(',
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "failed"
+    assert audit["public_training_fit_calls"] == 0
+    assert audit["violations"] == [
+        "public_fit_invalid_python",
+        "public_training_fit_requires_one_success",
+    ]
+
+
+def test_implementation_audit_accepts_one_failed_syntax_retry(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    template = _public_training_fit_command_template(job)
+    malformed = template.replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>",
+        'import numpy as np\n d=np.load("train_data.npz",allow_pickle=False)\nprint(d["y"])',
+    )
+    corrected = template.replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>",
+        'import numpy as np\nd=np.load("train_data.npz",allow_pickle=False)\nprint(np.mean(d["y"]))',
+    )
+
+    def completed(command: str, exit_code: int, output: str) -> str:
+        return json.dumps(
+            {
+                "event": {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "command_execution",
+                        "command": command,
+                        "aggregated_output": output,
+                        "exit_code": exit_code,
+                        "status": "completed" if exit_code == 0 else "failed",
+                    },
+                }
+            }
+        )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        "\n".join(
+            [
+                completed(malformed, 1, "IndentationError: unexpected indent"),
+                completed(corrected, 0, "0.5"),
+            ]
+        ),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_failed_attempts"] == 1
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_native_codex_wrapped_multiline_fit(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np\n'
+        'd=np.load("train_data.npz",allow_pickle=False)\n'
+        'X=np.asarray(d["X"],dtype=float)\n'
+        'y=np.asarray(d["y"],dtype=float).reshape(-1)\n'
+        'c=np.linalg.lstsq(X,y,rcond=None)[0]\n'
+        'print(c.tolist())'
+    )
+    direct = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+    escaped = direct.replace("\\", "\\\\").replace('"', '\\"')
+    command = (
+        '"C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe" '
+        f'-Command "{escaped}"'
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _completed_command_event(command, exit_code=0, aggregated_output="[1.0]"),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_safe_coefficient_string_formatting(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np\n'
+        'd=np.load("train_data.npz",allow_pickle=False)\n'
+        'X=np.asarray(d["X"],dtype=float)\n'
+        'y=np.asarray(d["y"],dtype=float).reshape(-1)\n'
+        'c=np.linalg.lstsq(X,y,rcond=None)[0]\n'
+        'print(",".join(str(float(z)) for z in c))'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _completed_command_event(command, exit_code=0, aggregated_output="1.0"),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_pairs_custom_exec_output_for_syntax_retry(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "LITERATURE_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    template = _public_training_fit_command_template(job)
+    malformed = template.replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>",
+        'import numpy as np\n d=np.load("train_data.npz",allow_pickle=False)\nprint(d["y"])',
+    )
+    corrected = template.replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>",
+        'import numpy as np\nd=np.load("train_data.npz",allow_pickle=False)\nprint(np.mean(d["y"]))',
+    )
+
+    def custom_pair(call_id: str, command: str, exit_code: int, output: str) -> str:
+        source = (
+            "const r = await tools.shell_command("
+            + json.dumps({"command": command})
+            + ");\ntext(r);"
+        )
+        call = {
+            "type": "response_item",
+            "payload": {
+                "type": "custom_tool_call",
+                "call_id": call_id,
+                "name": "exec",
+                "input": source,
+            },
+        }
+        result = {
+            "type": "response_item",
+            "payload": {
+                "type": "custom_tool_call_output",
+                "call_id": call_id,
+                "output": [
+                    {"type": "input_text", "text": "Script completed\nOutput:\n"},
+                    {
+                        "type": "input_text",
+                        "text": f"Exit code: {exit_code}\nOutput:\n{output}",
+                    },
+                ],
+            },
+        }
+        return "\n".join((json.dumps(call), json.dumps(result)))
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        "\n".join(
+            (
+                custom_pair(
+                    "call-fit-1", malformed, 1, "IndentationError: unexpected indent"
+                ),
+                custom_pair("call-fit-2", corrected, 0, "0.5"),
+            )
+        ),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_failed_attempts"] == 1
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_bounded_multiline_fit(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'w=np.linspace(0.1,2.0,4);losses=np.empty(w.size);coefs=[];i=0\n'
+        'for q in w:\n'
+        ' A=np.column_stack((np.ones(y.size),np.sin(q*X[:,0]),X[:,1]));'
+        'c=np.linalg.lstsq(A,y,rcond=None)[0];'
+        'losses[i]=np.mean((A.dot(c)-y)**2);coefs.append(c);i+=1\n'
+        'j=np.argmin(losses);print(w[j],coefs[j])'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_public_time_span_with_numpy_ptp(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'span=np.ptp(X[:,1]);A=np.column_stack((np.ones(y.size),X[:,0],X[:,2]));'
+        'c=np.linalg.lstsq(A,y,rcond=None)[0];print(span,c.tolist())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_full_infinite_loss_initialization(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "LITERATURE_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'losses=np.full(4,np.inf);losses[0]=np.mean(y**2);'
+        'print(np.argmin(losses),losses[0])'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_full_nan_coefficient_initialization(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'coefficients=np.full((2,X.shape[1]),np.nan,dtype=float);'
+        'coefficients[0]=np.linalg.lstsq(X,y,rcond=None)[0];'
+        'print(coefficients[0].tolist())'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_like_shaped_numeric_work_arrays(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'work=np.empty_like(X);work[:]=X;loss=np.full_like(y,np.nan,dtype=float);'
+        'finite=np.isfinite(work);work=np.nan_to_num(work);'
+        'coef=np.linalg.lstsq(work,y,rcond=None)[0];'
+        'print(repr([int(np.all(finite))]+coef.tolist()))'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_codex_windows_pwsh_fit_wrapper(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "UNIFORM_PRIOR", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np; d=np.load("train_data.npz", allow_pickle=False); '
+        'X=d["X"]; y=d["y"]; t=X[:,0]; v=X[:,1]; '
+        'F=np.column_stack((np.ones(t.size),np.sin(t),np.cos(t),v,v*np.abs(v))); '
+        'M=np.array([[(m>>j)&1 for j in range(5)] for m in range(1,32)],dtype=bool); '
+        'R=[np.linalg.lstsq(F[:,z],y,rcond=None) for z in M]; '
+        'S=np.array([np.sum((y-F[:,z]@q[0])**2) for z,q in zip(M,R)]); '
+        'k=M.sum(axis=1); i=np.argmin(len(y)*np.log(np.maximum(S/len(y),np.finfo(float).tiny))+k*np.log(len(y))); '
+        'b=np.zeros(5); b[M[i]]=R[i][0]; print(repr(b.tolist()))'
+    )
+    direct = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+    escaped_body = direct.replace("\\", "\\\\").replace('"', '\\"')
+    wrapped = (
+        '"C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe" '
+        f'-Command "{escaped_body}"'
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("command_execution", {"command": wrapped}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_numpy_stdout_array_formatting(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np; d=np.load("train_data.npz", allow_pickle=False); '
+        'X=d["X"]; y=d["y"]; A=np.column_stack((np.ones(len(y)),X)); '
+        'c=np.linalg.solve(A.T@A+0.01*np.eye(A.shape[1]),A.T@y); '
+        'scale=np.var(y); '
+        'c=np.array([value for _,value in enumerate(c)]); '
+        'print(np.array2string(np.r_[c,np.asarray([y.mean()+0*scale])],'
+        'precision=17,separator=",",max_line_width=1000000))'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        _tool_event("shell_command", {"command": command}),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_one_identical_os267_fit_retry(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "NATIVE", bundles)
+    _enable_public_training_fit(job)
+    source = (
+        'import numpy as np; d=np.load("train_data.npz", allow_pickle=False); '
+        'X=d["X"]; y=d["y"]; c=np.linalg.lstsq(X,y,rcond=None)[0]; '
+        'print(repr(c.tolist()))'
+    )
+    command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", source
+    )
+
+    def event(item_id: str, exit_code: int, output: str) -> str:
+        return json.dumps(
+            {
+                "timestamp": "fixture",
+                "event": {
+                    "type": "item.completed",
+                    "item": {
+                        "id": item_id,
+                        "type": "command_execution",
+                        "command": command,
+                        "aggregated_output": output,
+                        "exit_code": exit_code,
+                        "status": "failed" if exit_code else "completed",
+                    },
+                },
+            }
+        )
+
+    events = "\n".join(
+        [
+            event(
+                "fit-attempt-1",
+                -1,
+                (
+                    'execution error: Io(Os { code: 267, kind: NotADirectory, '
+                    'message: "invalid directory" })'
+                ),
+            ),
+            event("fit-attempt-2", 0, "[1.0, 2.0]"),
+        ]
+    )
+
+    audit = audit_fixed_prior_tool_calls(
+        job, events, stage=IMPLEMENTATION_STAGE
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["public_training_fit_infrastructure_retries"] == 1
+    assert audit["violations"] == []
+
+
+def test_implementation_audit_accepts_one_failed_fit_then_corrected_success(
+    tmp_path: Path,
+) -> None:
+    bundles = _arm_bundles(tmp_path)
+    job = _job(tmp_path, "EVIDENCE_ONLY", bundles)
+    _enable_public_training_fit(job)
+    failed_source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'b=np.zeros(X.shape[1]+1);m=np.ones(X.shape[1],dtype=bool);'
+        'b[m]=np.linalg.lstsq(X,y,rcond=None)[0];print(b.tolist())'
+    )
+    corrected_source = (
+        'import numpy as np;d=np.load("train_data.npz",allow_pickle=False);'
+        'X=np.asarray(d["X"],dtype=float);y=np.asarray(d["y"],dtype=float).reshape(-1);'
+        'b=np.linalg.lstsq(X,y,rcond=None)[0];print(b.tolist())'
+    )
+    failed_command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", failed_source
+    )
+    corrected_command = _public_training_fit_command_template(job).replace(
+        "<ONE_LINE_PYTHON_USING_DOUBLE_QUOTED_STRINGS>", corrected_source
+    )
+
+    def event(item_id: str, command: str, exit_code: int, output: str) -> str:
+        return json.dumps(
+            {
+                "event": {
+                    "type": "item.completed",
+                    "item": {
+                        "id": item_id,
+                        "type": "command_execution",
+                        "command": command,
+                        "aggregated_output": output,
+                        "exit_code": exit_code,
+                        "status": "failed" if exit_code else "completed",
+                    },
+                }
+            }
+        )
+
+    audit = audit_fixed_prior_tool_calls(
+        job,
+        "\n".join(
+            [
+                event("fit-1", failed_command, 1, "IndexError: mask mismatch"),
+                event("fit-2", corrected_command, 0, "[1.0, 2.0]"),
+            ]
+        ),
+        stage=IMPLEMENTATION_STAGE,
+    )
+
+    assert audit["status"] == "ok"
+    assert audit["public_training_fit_calls"] == 1
+    assert audit["public_training_fit_failed_attempts"] == 1
+    assert audit["violations"] == []
 
 
 @pytest.mark.parametrize(

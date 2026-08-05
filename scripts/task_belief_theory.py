@@ -21,6 +21,81 @@ def _finite(value: object, field: str) -> float:
     return float(value)
 
 
+def gaussian_effect_posterior(
+    *,
+    prior_mean: float,
+    prior_variance: float,
+    observations: list[dict[str, float]],
+) -> dict[str, float]:
+    """Update a Normal effect prior from noisy normalized-gain observations.
+
+    Each observation models ``g_i | theta ~ Normal(theta, variance_i)``.
+    The returned posterior is the conjugate precision-weighted update used by
+    the living-prior implementation for both paper effects and task results.
+    """
+    mean = _finite(prior_mean, "prior_mean")
+    variance = _finite(prior_variance, "prior_variance")
+    if variance <= 0.0:
+        raise ValueError("prior_variance must be positive")
+    prior_precision = 1.0 / variance
+    observation_precision = 0.0
+    precision_weighted_gain = 0.0
+    for index, observation in enumerate(observations):
+        if not isinstance(observation, dict) or set(observation) != {
+            "normalized_gain",
+            "variance",
+        }:
+            raise ValueError("effect observations must contain gain and variance")
+        gain = _finite(observation["normalized_gain"], f"normalized_gain[{index}]")
+        noise_variance = _finite(observation["variance"], f"variance[{index}]")
+        if not -1.0 <= gain <= 1.0:
+            raise ValueError("normalized gains must be in [-1, 1]")
+        if noise_variance <= 0.0:
+            raise ValueError("observation variances must be positive")
+        precision = 1.0 / noise_variance
+        observation_precision += precision
+        precision_weighted_gain += precision * gain
+    total_precision = prior_precision + observation_precision
+    return {
+        "mean": (prior_precision * mean + precision_weighted_gain)
+        / total_precision,
+        "variance": 1.0 / total_precision,
+        "prior_precision": prior_precision,
+        "observation_precision": observation_precision,
+        "precision_weighted_gain": precision_weighted_gain,
+    }
+
+
+def open_mixture_support_bound(
+    *,
+    native_set_probability: float,
+    knowledge_set_probability: float,
+    native_base_mass: float,
+) -> dict[str, float | bool]:
+    """Evaluate support for any measurable native-supported hypothesis region.
+
+    For ``q = epsilon q_native + (1-epsilon) q_knowledge`` and any region A,
+    ``q(A) >= epsilon q_native(A)``. Thus a positive epsilon preserves every
+    region that has positive probability under the native research agent.
+    """
+    native = _finite(native_set_probability, "native_set_probability")
+    knowledge = _finite(knowledge_set_probability, "knowledge_set_probability")
+    base_mass = _finite(native_base_mass, "native_base_mass")
+    if not 0.0 < native <= 1.0:
+        raise ValueError("native_set_probability must be in (0, 1]")
+    if not 0.0 <= knowledge <= 1.0:
+        raise ValueError("knowledge_set_probability must be in [0, 1]")
+    if not 0.0 < base_mass <= 1.0:
+        raise ValueError("native_base_mass must be in (0, 1]")
+    lower_bound = base_mass * native
+    mixture = lower_bound + (1.0 - base_mass) * knowledge
+    return {
+        "mixture_set_probability": mixture,
+        "native_support_lower_bound": lower_bound,
+        "native_support_preserved": mixture >= lower_bound > 0.0,
+    }
+
+
 def bernoulli_kl(comparator_probability: float, prior_probability: float) -> float:
     q = _finite(comparator_probability, "comparator probability")
     p = _finite(prior_probability, "prior probability")

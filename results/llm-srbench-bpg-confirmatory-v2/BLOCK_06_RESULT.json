@@ -1,0 +1,62 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "06",
+  "task": "BPG9",
+  "framework": "autoresearch",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-06-v2",
+  "freeze_sha256": "771bd7bcc0bd861380545f2cc52cff10db58d82f54a0474f518e5e2aca67ddbc",
+  "status": "primary_endpoint_complete_secondary_partial",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.23468932605244,
+    "EVIDENCE_ONLY": 0.07324787548910813,
+    "LITERATURE_PRIOR": 0.0730791102192448
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.0732478754891085,
+    "EVIDENCE_ONLY": null,
+    "LITERATURE_PRIOR": 0.0638702181230181
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.688613404586983,
+    "literature_prior_vs_native_log10_gain": 0.506700086897828,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.00230402955357282,
+    "literature_prior_vs_evidence_log10_gain": 0.00100178183241164
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_relative_nmse_change": -0.128026339378059,
+    "literature_prior_vs_native_round2_log10_gain": 0.059496633438205,
+    "evidence_only_round2_status": "invalid_evidence_not_used"
+  },
+  "integrity": {
+    "valid_round1_agent_bindings": 3,
+    "valid_round1_owner_evaluations": 3,
+    "valid_agent_rounds_total": 5,
+    "valid_method_bindings_total": 6,
+    "valid_owner_evaluations_total": 5,
+    "tolerated_exploratory_command_failures": 2,
+    "unresolved_tool_failures": 0,
+    "automatic_retry": false,
+    "fallback_count": 0,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "evidence_only_round2_prior_use_status": "evidence_not_used"
+  },
+  "interpretation": {
+    "classification": "clean_positive_primary_mechanism_shift_secondary_partial",
+    "prior_outcome_round1": "supports",
+    "first_hypothesis_mechanism_shift": true,
+    "mechanism": {
+      "native_round1": "autonomous quadratic density dependence",
+      "evidence_only_round1": "autonomous quadratic density dependence",
+      "literature_prior_round1": "time-by-population interaction against a matched autonomous quadratic ablation",
+      "attribution": "The frozen property prior shifted the first Literature Prior hypothesis toward a time-varying mechanism. This materially improved over Native, but only marginally improved over raw evidence because Evidence Only independently fitted a much stronger autonomous quadratic law."
+    },
+    "system_diagnosis": "The task supports the mechanism-shift claim and the Literature-Prior-versus-Native comparison. It provides only weak incremental evidence over raw literature at round 1, so the three-arm ablation remains necessary."
+  },
+  "trial_ids": {
+    "NATIVE": "cell-168e0188b3385dd5",
+    "EVIDENCE_ONLY": "cell-6a6992ab800fff50",
+    "LITERATURE_PRIOR": "cell-53d68d08d226d23d"
+  }
+}

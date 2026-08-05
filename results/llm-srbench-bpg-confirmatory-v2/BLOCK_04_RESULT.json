@@ -1,0 +1,58 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "04",
+  "task": "BPG18",
+  "framework": "autoresearch",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-04-v2",
+  "freeze_sha256": "d5adba11d19c812ff4b89423188e4ee88c530012c8a28fec1016716e2606301e",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 1.00398808995109,
+    "EVIDENCE_ONLY": 1.00398808995109,
+    "LITERATURE_PRIOR": 0.9896777858800941
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 1.00398808995109,
+    "EVIDENCE_ONLY": 0.9713023122117879,
+    "LITERATURE_PRIOR": 0.9896777858800931
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.0142534599904397,
+    "literature_prior_vs_native_log10_gain": 0.00623473863454404,
+    "literature_prior_vs_evidence_relative_nmse_change": -0.0142534599904397,
+    "literature_prior_vs_evidence_log10_gain": 0.00623473863454404
+  },
+  "secondary_effect": {
+    "literature_prior_vs_native_round2_log10_gain": 0.00623473863454442,
+    "literature_prior_vs_evidence_round2_log10_gain": -0.00813939969587516,
+    "best_so_far_ood_nmse": {
+      "NATIVE": 1.00398808995109,
+      "EVIDENCE_ONLY": 0.9713023122117879,
+      "LITERATURE_PRIOR": 0.9896777858800931
+    }
+  },
+  "integrity": {
+    "trial_status": "complete",
+    "completed_rounds_per_arm": 2,
+    "valid_agent_rounds": 6,
+    "valid_method_bindings": 6,
+    "valid_owner_evaluations": 6,
+    "exploratory_command_failures": 0,
+    "fallback_count": 0,
+    "automatic_retry": false,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "paper_endpoint_counted": true
+  },
+  "interpretation": {
+    "classification": "clean_small_positive_round1_not_stable_round2",
+    "prior_outcome_round1": "inconclusive",
+    "first_hypothesis_mechanism_shift": false,
+    "system_diagnosis": "The literature prior correctly warned that a single autonomous quadratic logistic law may be insufficient, but the prior was not operational enough to make the agent test a time-varying mechanism. Literature Prior and Native both selected an autonomous quadratic construction in round 1; the small hidden improvement is therefore not evidence of a mechanism-level prior effect. Evidence Only found a better time-density construction only after public round-1 feedback, and that online route change is outside the frozen primary endpoint."
+  },
+  "trial_ids": {
+    "NATIVE": "cell-fe03629d7b1d772c",
+    "EVIDENCE_ONLY": "cell-5411869d630efe74",
+    "LITERATURE_PRIOR": "cell-9f9231dd32e67468"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.literature_calibrated_prior_admission.schema.v1",
+  "title": "EGAB Literature-Calibrated Prior Admission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "status", "reasons", "task_id", "property_id", "calibration_factor_id", "literature_direction", "empirical_direction", "probability_true", "neutral_distance", "literature_evidence_sha256", "literature_grounding_sha256", "reference_cases_sha256", "compiled_prior_sha256", "calibration_scope_sha256"],
+  "properties": {
+    "contract_version": {"const": "egab.literature_calibrated_prior_admission.v1"},
+    "status": {"enum": ["admitted", "abstained"]},
+    "reasons": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "task_id": {"type": "string", "minLength": 1},
+    "property_id": {"type": "string", "minLength": 1},
+    "calibration_factor_id": {"type": "string", "minLength": 1},
+    "literature_direction": {"enum": ["true", "false", "mixed"]},
+    "empirical_direction": {"enum": ["true", "false", "neutral"]},
+    "probability_true": {"type": "number", "minimum": 0, "maximum": 1},
+    "neutral_distance": {"type": "number", "minimum": 0, "maximum": 0.5},
+    "literature_evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "literature_grounding_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reference_cases_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "compiled_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "calibration_scope_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

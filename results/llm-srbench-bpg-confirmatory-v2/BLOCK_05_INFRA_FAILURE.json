@@ -1,0 +1,21 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_failure.v1",
+  "block_id": "05",
+  "task": "BPG1",
+  "framework": "deepscientist",
+  "freeze_sha256": "8b033ae6590a958297f45f8c0b3b26035a7de3d99e77d15fd4989896096fe70a",
+  "status": "invalid_infrastructure_failure",
+  "failure_stage": "before_agent_round_execution",
+  "error": "DeepScientist source skill conflicts with frozen EGAB stage",
+  "affected_arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "valid_scientific_rounds": 0,
+  "owner_evaluations": 0,
+  "paper_endpoint_counted": false,
+  "root_cause": "The invocation passed D:/My work/DeepScientist-current as --deepscientist-src, while the EGAB stage skill is located under D:/My work/DeepScientist-current/src/skills/egab-living-prior-round/SKILL.md. The runner therefore inspected the wrong source-level skill path.",
+  "repair": "Use D:/My work/DeepScientist-current/src as --deepscientist-src; keep the frozen source tree, task snapshot, prior arms, model, and all scientific settings unchanged.",
+  "preservation_rule": "Retain this failure artifact; do not reinterpret it as a scientific outcome."
+}

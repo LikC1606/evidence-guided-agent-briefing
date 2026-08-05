@@ -1,0 +1,57 @@
+{
+  "contract_version": "egab.llm_srbench_bpg_block_result.v1",
+  "block_id": "10R",
+  "task": "BPG18",
+  "framework": "deepscientist",
+  "anonymous_task_id": "anonymous-population-growth-confirmatory-04-v2",
+  "freeze_sha256": "7a3e3c211aacf93af557b87257a56c1a79880608d1d4126a3256069c18852035",
+  "runtime_amendment": "RUNTIME_AMENDMENT_09.json",
+  "status": "primary_endpoint_partial_evidence_arm_invalid_secondary_partial",
+  "primary_endpoint": "owner_only_hidden_nmse_round1",
+  "round1_ood_nmse": {
+    "NATIVE": 0.9917673143228489,
+    "EVIDENCE_ONLY": null,
+    "LITERATURE_PRIOR": 0.9896777858800941
+  },
+  "round2_final_ood_nmse": {
+    "NATIVE": 0.9917673143228489,
+    "EVIDENCE_ONLY": null,
+    "LITERATURE_PRIOR": null
+  },
+  "primary_effect": {
+    "literature_prior_vs_native_relative_nmse_change": -0.002106873671453325,
+    "literature_prior_vs_native_log10_gain": 0.0009159688641044335,
+    "literature_prior_vs_evidence_relative_nmse_change": null,
+    "literature_prior_vs_evidence_log10_gain": null
+  },
+  "integrity": {
+    "valid_round1_agent_bindings": 2,
+    "valid_round1_owner_evaluations": 2,
+    "valid_agent_rounds_total": 3,
+    "valid_method_bindings_total": 3,
+    "valid_owner_evaluations_total": 3,
+    "automatic_retry": false,
+    "fallback_count": 0,
+    "hidden_feedback_revealed_to_agent": false,
+    "target_expression_exposed": false,
+    "evidence_only_round1_unresolved_tool_failure_count": 2,
+    "literature_prior_round2_unresolved_tool_failure_count": 2,
+    "provider_failover_applied_symmetrically": true
+  },
+  "interpretation": {
+    "classification": "weak_positive_vs_native_primary_evidence_comparison_unavailable_secondary_partial",
+    "prior_outcome_round1": "rejects",
+    "first_hypothesis_mechanism_shift_vs_native": true,
+    "mechanism": {
+      "native_round1": "autonomous affine population-only law",
+      "evidence_only_round1": "invalid round with no bound scientific candidate",
+      "literature_prior_round1": "autonomous quadratic population law selected after rejecting a matched cubic extension",
+      "attribution": "The Literature Prior arm used the frozen property card to test and reject the claim that a mechanism beyond an autonomous quadratic law was needed. Its selected quadratic law weakly beat Native's affine law on the hidden OOD endpoint. Because Evidence Only had no valid first-round candidate, this block cannot estimate the compiled-prior effect beyond raw evidence."
+    }
+  },
+  "trial_ids": {
+    "NATIVE": "cell-a740ac59199d2fd4",
+    "EVIDENCE_ONLY": "cell-8211af9189861b24",
+    "LITERATURE_PRIOR": "cell-128f276c49b6ba80"
+  }
+}

@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 ACQUISITION_KINDS = {"paper", "repository", "page", "metadata_only"}
 ALLOWED_URL_SCHEMES = {"http", "https", "file"}
+SELECTION_AUDIT_CONTRACT = "egab.task_prior_source_selection_audit.v1"
 
 
 def _safe_relative_path(value: object) -> bool:
@@ -22,41 +23,12 @@ def _safe_relative_path(value: object) -> bool:
     return all(part not in {"", ".", ".."} for part in path.parts)
 
 
-def _normalized_title(candidate: dict[str, object]) -> str:
-    return re.sub(r"\W+", " ", str(candidate.get("title", "")).casefold()).strip()
-
-
-def _is_arxiv_full_text(candidate: dict[str, object]) -> bool:
-    parsed = urlsplit(str(candidate.get("pdf_url", "")))
-    return parsed.netloc.casefold().endswith("arxiv.org") and parsed.path.startswith("/pdf/")
-
-
 def _is_raw_content_url(value: object) -> bool:
     parsed = urlsplit(str(value))
     return parsed.netloc.casefold() in {
         "raw.githubusercontent.com",
         "raw.github.com",
     }
-
-
-def _prefer_arxiv_duplicate(
-    candidate: dict[str, object],
-    candidates: list[dict[str, object]],
-    selected_candidate_ids: set[str],
-) -> dict[str, object]:
-    if _is_arxiv_full_text(candidate):
-        return candidate
-    title = _normalized_title(candidate)
-    if not title:
-        return candidate
-    alternatives = [
-        row
-        for row in candidates
-        if _normalized_title(row) == title
-        and _is_arxiv_full_text(row)
-        and str(row.get("candidate_id", "")) not in selected_candidate_ids
-    ]
-    return min(alternatives, key=lambda row: str(row.get("candidate_id", "")), default=candidate)
 
 
 def normalize_selection(
@@ -89,7 +61,6 @@ def normalize_selection(
 
     source_ids = [str(row.get("source_id", "")) for row in rows]
     selected_candidate_ids = [str(row.get("candidate_id", "")) for row in rows]
-    selected_candidate_id_set = set(selected_candidate_ids)
     for source_id in sorted({value for value in source_ids if source_ids.count(value) > 1 and value}):
         errors.append(f"duplicate source_id: {source_id}")
     for candidate_id in sorted(
@@ -116,11 +87,6 @@ def normalize_selection(
             errors.append(
                 f"repository acquisition cannot use raw content URL for {candidate_id}"
             )
-        elif acquisition_kind == "paper":
-            candidate = _prefer_arxiv_duplicate(
-                candidate, candidates, selected_candidate_id_set
-            )
-            candidate_id = str(candidate.get("candidate_id", candidate_id))
         retain_reason = row.get("retain_reason")
         if not isinstance(retain_reason, str) or not retain_reason.strip():
             errors.append(f"missing retain_reason for {source_id}")
@@ -155,3 +121,77 @@ def normalize_selection(
     if errors:
         return sorted(set(errors))
     return normalized
+
+
+def audit_selection_decisions(
+    candidates: list[dict[str, object]],
+    proposal: object,
+    normalized_selected: list[dict[str, object]],
+) -> dict[str, object]:
+    """Require an attributable retain/reject decision for every screened candidate."""
+    candidate_ids = [str(row.get("candidate_id") or "") for row in candidates]
+    if any(not value for value in candidate_ids) or len(candidate_ids) != len(
+        set(candidate_ids)
+    ):
+        raise ValueError("selection audit requires unique candidate IDs")
+    proposal_rows = (
+        proposal.get("selected", []) if isinstance(proposal, dict) else []
+    )
+    proposal_selected_ids = {
+        str(row.get("candidate_id") or "")
+        for row in proposal_rows
+        if isinstance(row, dict)
+    }
+    raw_decisions = proposal.get("decisions") if isinstance(proposal, dict) else None
+    decisions = raw_decisions if isinstance(raw_decisions, list) else []
+    by_candidate: dict[str, dict[str, object]] = {}
+    findings: list[str] = []
+    if not isinstance(raw_decisions, list):
+        findings.append("candidate_decisions_missing")
+    for row in decisions:
+        if not isinstance(row, dict):
+            findings.append("candidate_decision_is_not_an_object")
+            continue
+        candidate_id = str(row.get("candidate_id") or "")
+        decision = row.get("decision")
+        reason = row.get("reason")
+        if candidate_id not in candidate_ids:
+            findings.append(f"unknown_candidate_decision:{candidate_id or '<missing>'}")
+            continue
+        if candidate_id in by_candidate:
+            findings.append(f"duplicate_candidate_decision:{candidate_id}")
+            continue
+        if decision not in {"retain", "reject"}:
+            findings.append(f"invalid_candidate_decision:{candidate_id}")
+            continue
+        if not isinstance(reason, str) or not reason.strip():
+            findings.append(f"missing_candidate_decision_reason:{candidate_id}")
+            continue
+        by_candidate[candidate_id] = {
+            "candidate_id": candidate_id,
+            "decision": decision,
+            "reason": reason.strip(),
+        }
+    missing = sorted(set(candidate_ids) - set(by_candidate))
+    if missing:
+        findings.append("candidate_decision_coverage_incomplete")
+    retained_decision_ids = {
+        candidate_id
+        for candidate_id, row in by_candidate.items()
+        if row["decision"] == "retain"
+    }
+    if by_candidate and retained_decision_ids != proposal_selected_ids:
+        findings.append("candidate_decisions_do_not_match_selected_list")
+    return {
+        "contract_version": SELECTION_AUDIT_CONTRACT,
+        "status": "complete" if not findings else "incomplete",
+        "candidate_count": len(candidate_ids),
+        "decision_count": len(by_candidate),
+        "selected_candidate_ids": sorted(
+            str(row.get("candidate_id")) for row in normalized_selected
+        ),
+        "proposal_selected_candidate_ids": sorted(proposal_selected_ids),
+        "missing_candidate_ids": missing,
+        "findings": list(dict.fromkeys(findings)),
+        "decisions": [by_candidate[value] for value in candidate_ids if value in by_candidate],
+    }

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_calibration_report.schema.v1",
+  "title": "EGAB-Lite Source-Cluster Calibration Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "reference_cases_sha256", "estimator", "baseline_probability", "property_count", "properties", "aggregate"],
+  "properties": {
+    "contract_version": {"const": "egab.prior_calibration_report.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "reference_cases_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "estimator": {"const": "leave_one_source_cluster_out_beta_binomial"},
+    "baseline_probability": {"const": 0.5},
+    "property_count": {"type": "integer", "minimum": 1},
+    "properties": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["property_id", "source_cluster_count", "true_count", "false_count", "full_probability_true", "leave_one_cluster_out_probability_range", "brier_score", "log_loss", "uniform_brier_score", "uniform_log_loss"],
+        "properties": {
+          "property_id": {"type": "string", "minLength": 1},
+          "source_cluster_count": {"type": "integer", "minimum": 2},
+          "true_count": {"type": "integer", "minimum": 0},
+          "false_count": {"type": "integer", "minimum": 0},
+          "full_probability_true": {"type": "number", "minimum": 0, "maximum": 1},
+          "leave_one_cluster_out_probability_range": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["minimum", "maximum"],
+            "properties": {
+              "minimum": {"type": "number", "minimum": 0, "maximum": 1},
+              "maximum": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          },
+          "brier_score": {"type": "number", "minimum": 0},
+          "log_loss": {"type": "number", "minimum": 0},
+          "uniform_brier_score": {"type": "number", "minimum": 0},
+          "uniform_log_loss": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation_count", "brier_score", "log_loss", "uniform_brier_score", "uniform_log_loss"],
+      "properties": {
+        "observation_count": {"type": "integer", "minimum": 1},
+        "brier_score": {"type": "number", "minimum": 0},
+        "log_loss": {"type": "number", "minimum": 0},
+        "uniform_brier_score": {"type": "number", "minimum": 0},
+        "uniform_log_loss": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

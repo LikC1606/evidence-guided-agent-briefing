@@ -23,6 +23,10 @@ from scripts.egab_v15 import (
     validate_v15_scope_audit,
     validate_v15_utility_bridge,
 )
+from scripts.evidence_use_contracts import (
+    OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT,
+    SCIENTIFIC_HYPOTHESIS_CONTRACT,
+)
 from scripts.generate_fixed_prior_arms import (
     build_compact_evidence_packet,
     build_frozen_evidence_packet,
@@ -44,6 +48,7 @@ from scripts.reference_class_predictive_prior import (
 )
 from scripts.task_belief_contracts import canonical_sha256
 from scripts.task_prior_contracts import atomic_write_json, canonical_json_bytes
+from scripts.source_bundle_binding import freeze_source_bundle
 
 
 V15_ARM_CONTRACT = "egab.predictive_prior_arm.v3"
@@ -63,6 +68,7 @@ V15_FIELDS = {
     "probability_mode",
     "model_calls_per_round",
     "prompt_profile",
+    "scientific_hypothesis_contract",
     "evidence_packet_sha256",
     "factor_text_sha256",
     "predictive_prior_sha256",
@@ -206,6 +212,11 @@ def validate_predictive_prior_v15_arm_manifest(payload: object) -> list[str]:
         errors.append("V15 arm prior timing is inconsistent")
     if payload.get("model_calls_per_round") != 2 or payload.get("prompt_profile") != "predictive_v15_open_posterior":
         errors.append("V15 arm execution profile is invalid")
+    if payload.get("scientific_hypothesis_contract") not in {
+        SCIENTIFIC_HYPOTHESIS_CONTRACT,
+        OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT,
+    }:
+        errors.append("V15 scientific hypothesis contract is invalid")
     for field in (
         "predictive_prior_sha256", "reference_cases_sha256", "scope_audit_sha256",
         "posterior_audit_sha256", "benchmark_admission_sha256", "evidence_store_sha256",
@@ -324,6 +335,20 @@ def generate_predictive_prior_v15_arms(
     }
     packet = build_compact_evidence_packet(package, store, projection)
     packet_hash = canonical_sha256(packet)
+    hypothesis_contract = (
+        OPERATIONAL_SCIENTIFIC_HYPOTHESIS_CONTRACT
+        if any(
+            isinstance(row, dict) and "operational_boundary" in row
+            for row in posterior_prior["factors"]
+        )
+        else SCIENTIFIC_HYPOTHESIS_CONTRACT
+    )
+    source_binding, _ = freeze_source_bundle(
+        source_root=package / "sources",
+        bundle_store_root=output.parent / "source_bundles",
+        evidence_snapshot_sha256=canonical_sha256(evidence),
+        evidence_store_sha256=canonical_sha256(store),
+    )
     output.mkdir(parents=True)
     arms = ("NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR")
     if include_permuted and sum(bool(row["informative"]) for row in posterior_prior["factors"]) >= 2:
@@ -343,6 +368,9 @@ def generate_predictive_prior_v15_arms(
         if arm != "NATIVE":
             evidence_store, store_file_count, store_bytes = _copy_full_store(package, arm_root)
             atomic_write_json(arm_root / "evidence_packet.json", packet)
+            atomic_write_json(
+                arm_root / "source_bundle_binding.json", source_binding
+            )
         card = cards.get(PRIOR_MODES.get(arm, ""))
         curation_hash = None
         if card is not None:
@@ -384,6 +412,7 @@ def generate_predictive_prior_v15_arms(
             "probability_mode": PRIOR_MODES.get(arm, "none"),
             "model_calls_per_round": 2,
             "prompt_profile": "predictive_v15_open_posterior",
+            "scientific_hypothesis_contract": hypothesis_contract,
             "evidence_packet_sha256": packet_hash if arm != "NATIVE" else None,
             "factor_text_sha256": card["factor_text_sha256"] if card else None,
             "predictive_prior_sha256": canonical_sha256(posterior_prior),

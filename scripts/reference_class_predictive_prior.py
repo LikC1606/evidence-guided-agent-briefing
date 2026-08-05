@@ -67,6 +67,11 @@ REFERENCE_FACTOR_FIELDS = {
     "scope_conditions",
     "cases",
 }
+OPERATIONAL_BOUNDARY_FIELDS = {
+    "supported_structure",
+    "required_invariants",
+    "unsupported_substitutions",
+}
 REFERENCE_CASE_FIELDS = {
     "case_id",
     "state",
@@ -76,6 +81,7 @@ REFERENCE_CASE_FIELDS = {
     "explicit_support",
     "locator",
 }
+REFERENCE_CASE_CLUSTER_FIELDS = {*REFERENCE_CASE_FIELDS, "source_cluster_id"}
 COMPILED_FIELDS = {
     "contract_version",
     "task_id",
@@ -211,6 +217,22 @@ def _string_list(value: object, *, nonempty: bool = False) -> bool:
     )
 
 
+def _operational_boundary_errors(value: object, *, context: str) -> list[str]:
+    if not isinstance(value, dict) or set(value) != OPERATIONAL_BOUNDARY_FIELDS:
+        return [f"{context} operational boundary fields do not match"]
+    errors: list[str] = []
+    for field in sorted(OPERATIONAL_BOUNDARY_FIELDS):
+        if not _string_list(value.get(field), nonempty=True):
+            errors.append(
+                f"{context} operational boundary {field} must be non-empty strings"
+            )
+        elif len(value[field]) != len(set(value[field])):
+            errors.append(
+                f"{context} operational boundary {field} must be unique"
+            )
+    return errors
+
+
 def validate_reference_class_cases(payload: object) -> list[str]:
     if (
         not isinstance(payload, dict)
@@ -236,7 +258,10 @@ def validate_reference_class_cases(payload: object) -> list[str]:
         factors = []
     factor_ids: list[str] = []
     for factor in factors:
-        if not isinstance(factor, dict) or set(factor) != REFERENCE_FACTOR_FIELDS:
+        if not isinstance(factor, dict) or set(factor) not in {
+            frozenset(REFERENCE_FACTOR_FIELDS),
+            frozenset({*REFERENCE_FACTOR_FIELDS, "operational_boundary"}),
+        }:
             errors.append("reference-class factor fields do not match the contract")
             continue
         factor_id = factor.get("factor_id")
@@ -262,14 +287,27 @@ def validate_reference_class_cases(payload: object) -> list[str]:
             errors.append("reference-class true and false observables must differ")
         if not _string_list(factor.get("scope_conditions"), nonempty=True):
             errors.append("reference-class scope conditions must be non-empty strings")
+        if "operational_boundary" in factor:
+            errors.extend(
+                _operational_boundary_errors(
+                    factor["operational_boundary"], context="reference-class factor"
+                )
+            )
         cases = factor.get("cases")
         if not isinstance(cases, list) or not cases:
             errors.append("reference-class factor cases must be non-empty")
             continue
         case_ids: list[str] = []
         counted_sources: list[str] = []
+        counted_clusters: dict[str, str] = {}
+        clustered_cases = any(
+            isinstance(case, dict) and "source_cluster_id" in case for case in cases
+        )
         for case in cases:
-            if not isinstance(case, dict) or set(case) != REFERENCE_CASE_FIELDS:
+            if not isinstance(case, dict) or set(case) not in {
+                frozenset(REFERENCE_CASE_FIELDS),
+                frozenset(REFERENCE_CASE_CLUSTER_FIELDS),
+            }:
                 errors.append("reference-class case fields do not match the contract")
                 continue
             if not _text(case.get("case_id")):
@@ -282,6 +320,12 @@ def validate_reference_class_cases(payload: object) -> list[str]:
             for field in ("source_id", "evidence_id"):
                 if not _text(case.get(field)):
                     errors.append(f"reference-class case {field} must be non-empty")
+            if "source_cluster_id" in case and not _text(
+                case.get("source_cluster_id")
+            ):
+                errors.append(
+                    "reference-class case source_cluster_id must be non-empty"
+                )
             if not isinstance(case.get("context_match"), bool):
                 errors.append("reference-class context_match must be boolean")
             if not isinstance(case.get("explicit_support"), bool):
@@ -298,6 +342,20 @@ def validate_reference_class_cases(payload: object) -> list[str]:
                 and _text(case.get("source_id"))
             ):
                 counted_sources.append(str(case["source_id"]))
+                if clustered_cases:
+                    cluster_id = case.get("source_cluster_id")
+                    if not _text(cluster_id):
+                        errors.append(
+                            "all counted reference cases require source_cluster_id "
+                            "when source clustering is used"
+                        )
+                    else:
+                        previous = counted_clusters.get(str(cluster_id))
+                        if previous is not None and previous != state:
+                            errors.append(
+                                "reference cases in one source cluster must share a state"
+                            )
+                        counted_clusters[str(cluster_id)] = str(state)
         if len(case_ids) != len(set(case_ids)):
             errors.append("reference-class case IDs must be unique within a factor")
         if len(counted_sources) != len(set(counted_sources)):
@@ -415,7 +473,7 @@ def _rounded(value: float) -> float:
 
 
 def _factor_text_projection(factor: dict[str, Any]) -> dict[str, object]:
-    return {
+    projection = {
         "factor_id": factor["factor_id"],
         "factor_type": factor["factor_type"],
         "question": factor["question"],
@@ -436,6 +494,11 @@ def _factor_text_projection(factor: dict[str, Any]) -> dict[str, object]:
             for row in factor["source_refs"]
         ],
     }
+    if "operational_boundary" in factor:
+        projection["operational_boundary"] = copy.deepcopy(
+            factor["operational_boundary"]
+        )
+    return projection
 
 
 def predictive_factor_text_sha256(factors: list[dict[str, Any]]) -> str:
@@ -460,9 +523,27 @@ def compile_reference_class_predictive_prior(
             and case["explicit_support"]
             and case["state"] in {"true", "false"}
         ]
-        if source_group_by_case is not None:
+        explicit_clusters = {
+            str(case["case_id"]): str(case["source_cluster_id"])
+            for case in matched
+            if "source_cluster_id" in case
+        }
+        if source_group_by_case is not None and explicit_clusters:
+            disagreements = [
+                case_id
+                for case_id, cluster_id in explicit_clusters.items()
+                if source_group_by_case.get(case_id) != cluster_id
+            ]
+            if disagreements:
+                raise ValueError(
+                    "source-group map disagrees with source_cluster_id values"
+                )
+        group_by_case = source_group_by_case or (
+            explicit_clusters if explicit_clusters else None
+        )
+        if group_by_case is not None:
             if any(
-                str(case["case_id"]) not in source_group_by_case for case in matched
+                str(case["case_id"]) not in group_by_case for case in matched
             ):
                 raise ValueError(
                     "source-group map does not cover matched reference cases"
@@ -475,12 +556,12 @@ def compile_reference_class_predictive_prior(
             for case in sorted(
                 matched,
                 key=lambda row: (
-                    str(source_group_by_case[str(row["case_id"])]),
+                    str(group_by_case[str(row["case_id"])]),
                     str(row["source_id"]),
                     str(row["case_id"]),
                 ),
             ):
-                group = str(source_group_by_case[str(case["case_id"])])
+                group = str(group_by_case[str(case["case_id"])])
                 if group in seen_groups:
                     continue
                 seen_groups.add(group)
@@ -529,8 +610,7 @@ def compile_reference_class_predictive_prior(
             reasons.append("leave_one_source_out_direction_is_unstable")
         informative = not reasons
         informative_count += int(informative)
-        compiled_factors.append(
-            {
+        compiled_factor: dict[str, object] = {
                 "factor_id": factor["factor_id"],
                 "factor_type": factor["factor_type"],
                 "question": factor["question"],
@@ -565,7 +645,11 @@ def compile_reference_class_predictive_prior(
                 "informative": informative,
                 "abstain_reasons": reasons,
             }
-        )
+        if "operational_boundary" in factor:
+            compiled_factor["operational_boundary"] = copy.deepcopy(
+                factor["operational_boundary"]
+            )
+        compiled_factors.append(compiled_factor)
     result: dict[str, object] = {
         "contract_version": PREDICTIVE_PRIOR_CONTRACT,
         "task_id": reference_cases["task_id"],
@@ -651,7 +735,10 @@ def validate_reference_class_predictive_prior(payload: object) -> list[str]:
     informative_count = 0
     factor_ids: list[str] = []
     for factor in factors:
-        if not isinstance(factor, dict) or set(factor) != COMPILED_FACTOR_FIELDS:
+        if not isinstance(factor, dict) or set(factor) not in {
+            frozenset(COMPILED_FACTOR_FIELDS),
+            frozenset({*COMPILED_FACTOR_FIELDS, "operational_boundary"}),
+        }:
             errors.append("predictive prior factor fields do not match the contract")
             continue
         if not _text(factor.get("factor_id")):
@@ -671,6 +758,12 @@ def validate_reference_class_predictive_prior(payload: object) -> list[str]:
             errors.append("predictive prior factor type is invalid")
         if not _string_list(factor.get("scope_conditions"), nonempty=True):
             errors.append("predictive prior scope conditions are invalid")
+        if "operational_boundary" in factor:
+            errors.extend(
+                _operational_boundary_errors(
+                    factor["operational_boundary"], context="predictive prior factor"
+                )
+            )
         for field in (
             "matched_true_count",
             "matched_false_count",
@@ -794,8 +887,7 @@ def build_predictive_prior_card(
                     "locator": copy.deepcopy(ref["locator"]),
                 }
             )
-        factors.append(
-            {
+        card_factor: dict[str, object] = {
                 "factor_id": source["factor_id"],
                 "factor_type": source["factor_type"],
                 "question": source["question"],
@@ -810,7 +902,11 @@ def build_predictive_prior_card(
                 "credible_interval": interval,
                 "source_refs": source_refs,
             }
-        )
+        if "operational_boundary" in source:
+            card_factor["operational_boundary"] = copy.deepcopy(
+                source["operational_boundary"]
+            )
+        factors.append(card_factor)
     card: dict[str, object] = {
         "contract_version": PREDICTIVE_PRIOR_CARD_CONTRACT,
         "task_id": compiled_prior["task_id"],
@@ -856,7 +952,10 @@ def validate_predictive_prior_card(payload: object) -> list[str]:
         errors.append("predictive prior card factor count mismatch")
     factor_ids: list[str] = []
     for factor in factors:
-        if not isinstance(factor, dict) or set(factor) != CARD_FACTOR_FIELDS:
+        if not isinstance(factor, dict) or set(factor) not in {
+            frozenset(CARD_FACTOR_FIELDS),
+            frozenset({*CARD_FACTOR_FIELDS, "operational_boundary"}),
+        }:
             errors.append("predictive prior card factor fields do not match")
             continue
         if not _text(factor.get("factor_id")):
@@ -876,6 +975,13 @@ def validate_predictive_prior_card(payload: object) -> list[str]:
             errors.append("predictive prior card factor type is invalid")
         if not _string_list(factor.get("scope_conditions"), nonempty=True):
             errors.append("predictive prior card scope conditions are invalid")
+        if "operational_boundary" in factor:
+            errors.extend(
+                _operational_boundary_errors(
+                    factor["operational_boundary"],
+                    context="predictive prior card factor",
+                )
+            )
         if (
             type(factor.get("reference_count")) is not int
             or int(factor.get("reference_count", -1)) < MIN_MATCHED_SOURCES

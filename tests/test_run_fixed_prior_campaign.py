@@ -7,11 +7,13 @@ from pathlib import Path
 import pytest
 
 import scripts.run_fixed_prior_campaign as campaign
+from scripts.collect_egab_lite_results import collect_egab_lite_results
 from scripts.generate_predictive_prior_arms import generate_predictive_prior_v13_arms
 from scripts.reference_class_predictive_prior import (
     compile_reference_class_predictive_prior,
 )
 from scripts.run_fixed_prior_agent_round import _bundle_inputs
+from scripts.task_prior_contracts import atomic_write_json
 from scripts.run_fixed_prior_campaign import (
     FixedPriorCampaignResources,
     FixedPriorCell,
@@ -102,6 +104,8 @@ def _agent(job):
     )
     return {
         "status": "ok",
+        "model_invocations": 2,
+        "metric_blind_repair_attempted": False,
         "evidence_packet_sha256": "b" * 64,
         "task_start_prior_sha256": "c" * 64,
         "startup_seed": None,
@@ -131,6 +135,7 @@ def _evaluate(plan):
 
 def test_fixed_campaign_freezes_one_prior_identity_across_rounds(tmp_path: Path) -> None:
     resources = _resources(tmp_path)
+    assert resources.metric_blind_repair_budget == 0
     cell = _cell()
 
     result = run_fixed_cell(cell, resources, agent=_agent, evaluate=_evaluate)
@@ -177,6 +182,93 @@ def test_fixed_campaign_freezes_one_prior_identity_across_rounds(tmp_path: Path)
             (root / "rounds").glob("*/candidate_edit_surface/method.py")
         )
     ] == ["VALUE = 2\n", "VALUE = 3\n"]
+
+
+def test_confirmatory_campaign_rejects_repair_augmented_budget(
+    tmp_path: Path,
+) -> None:
+    base_resources = _resources(tmp_path)
+    resources = FixedPriorCampaignResources(
+        **{**base_resources.__dict__, "metric_blind_repair_budget": 1}
+    )
+    base_cell = _cell()
+    cell = FixedPriorCell(**{**base_cell.__dict__, "phase": "confirmatory"})
+
+    with pytest.raises(ValueError, match="require metric-blind repair budget zero"):
+        campaign._validate_cell(cell, resources)
+
+
+def test_campaign_rejects_counted_nonconfirmatory_cell(tmp_path: Path) -> None:
+    resources = _resources(tmp_path)
+    base = _cell()
+    cell = FixedPriorCell(**{**base.__dict__, "counted": True})
+
+    with pytest.raises(ValueError, match="counted.*confirmatory"):
+        campaign._validate_cell(cell, resources)
+
+
+def test_collects_complete_multiround_cells_for_lite_analysis(tmp_path: Path) -> None:
+    resources = _resources(tmp_path)
+    for replicate in (1, 2):
+        for arm in ("NATIVE", "EVIDENCE_ONLY", "UNIFORM_PRIOR", "LITERATURE_PRIOR"):
+            base = _cell()
+            cell = FixedPriorCell(
+                **{
+                    **base.__dict__,
+                    "cell_id": f"fixture-{replicate}-{arm.lower()}",
+                    "arm": arm,
+                    "seed": replicate,
+                }
+            )
+            assert run_fixed_cell(
+                cell, resources, agent=_agent, evaluate=_evaluate
+            )["status"] == "complete"
+
+    with pytest.raises(ValueError, match="uncounted EGAB-Lite cell"):
+        collect_egab_lite_results(
+            [resources.campaign_root], metric_key="rmse"
+        )
+    result = collect_egab_lite_results(
+        [resources.campaign_root],
+        metric_key="rmse",
+        require_counted=False,
+    )
+
+    assert result["contract_version"] == "egab.egab_lite_result_collection.v1"
+    assert result["cell_count"] == 8
+    assert result["discovered_cell_count"] == 8
+    assert result["excluded_cell_count"] == 0
+    assert result["row_count"] == 16
+    assert {row["arm"] for row in result["rows"]} == {
+        "NATIVE",
+        "EVIDENCE_ONLY",
+        "UNIFORM_PRIOR",
+        "LITERATURE_PRIOR",
+    }
+    assert {row["round"] for row in result["rows"]} == {1, 2}
+    assert {row["model_invocations"] for row in result["rows"]} == {2}
+    assert not any(
+        row["metric_blind_repair_attempted"] for row in result["rows"]
+    )
+    assert not any(row["counted"] for row in result["rows"])
+
+
+def test_collector_rejects_counted_development_manifest(tmp_path: Path) -> None:
+    resources = _resources(tmp_path)
+    cell = _cell()
+    assert run_fixed_cell(
+        cell, resources, agent=_agent, evaluate=_evaluate
+    )["status"] == "complete"
+    cell_root = next(resources.campaign_root.glob("cell-*"))
+    manifest_path = cell_root / "cell_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["cell"]["counted"] = True
+    atomic_write_json(manifest_path, manifest)
+
+    with pytest.raises(ValueError, match="not confirmatory"):
+        collect_egab_lite_results(
+            [resources.campaign_root], metric_key="rmse"
+        )
 
 
 def test_fixed_campaign_accepts_v13_bundle_and_freezes_predictive_identity(

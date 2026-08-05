@@ -116,6 +116,80 @@ def test_store_detects_source_mutation_after_freeze(tmp_path: Path) -> None:
     assert any("content hash mismatch" in error for error in errors)
 
 
+def test_repository_store_keeps_go_and_tex_evidence_documents(tmp_path: Path) -> None:
+    source = tmp_path / "sources" / "S001"
+    repo = source / "repo"
+    repo.mkdir(parents=True)
+    documents = {
+        "engine/effectivefield.go": "func addThermalField() {}\n",
+        "manual/theory.tex": "Thermal and applied fields are additive.\n",
+    }
+    inventory_rows = []
+    for relative, content in documents.items():
+        path = repo / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        inventory_rows.append(
+            {
+                "path": relative,
+                "bytes": path.stat().st_size,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
+        )
+    (source / "repo_inventory.json").write_text(
+        json.dumps({"files": inventory_rows}) + "\n", encoding="utf-8"
+    )
+    (source / "source.json").write_text(
+        json.dumps(
+            {
+                "source_id": "S001",
+                "status": "retained",
+                "acquisition_kind": "repository",
+                "parsed_artifact": "repo_inventory.json",
+                "title": "Magnetic simulator",
+                "url": "https://example.test/repo",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    snapshot = {
+        "contract_version": EVIDENCE_CONTRACT,
+        "sources": [
+            {
+                "source_id": "S001",
+                "status": "retained",
+                "acquisition_kind": "repository",
+                "artifact": "repo",
+                "sha256": "a" * 64,
+            }
+        ],
+        "evidence": [
+            {
+                "evidence_id": f"E{index:03d}",
+                "source_id": "S001",
+                "evidence_kind": "fact",
+                "claim": "Repository source is queryable.",
+                "quote": content.strip(),
+                "locator": {"artifact": f"repo/{relative}"},
+                "task_relation": "The task uses source-grounded field structure.",
+                "route_implication": "The source describes a field structure.",
+                "limitations": [],
+                "review_status": "accepted",
+                "confidence": "high",
+            }
+            for index, (relative, content) in enumerate(documents.items(), start=1)
+        ],
+    }
+
+    store = build_local_evidence_store(tmp_path, snapshot)
+
+    assert {row["path"] for row in store["documents"]} == {
+        "sources/S001/repo/engine/effectivefield.go",
+        "sources/S001/repo/manual/theory.tex",
+    }
+
+
 def test_query_contract_keeps_native_without_external_queries() -> None:
     native = {
         "contract_version": EVIDENCE_QUERY_CONTRACT,

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.literature_grounding.schema.v1",
+  "title": "EGAB Literature Grounding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "property_id", "calibration_factor_id", "property", "state_true", "state_false", "observable_if_true", "observable_if_false", "scope_conditions", "literature_direction", "direction_rationale", "evidence_snapshot_sha256", "source_refs"],
+  "properties": {
+    "contract_version": {"const": "egab.literature_grounding.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "property_id": {"type": "string", "minLength": 1},
+    "calibration_factor_id": {"type": "string", "minLength": 1},
+    "property": {"type": "string", "minLength": 1},
+    "state_true": {"type": "string", "minLength": 1},
+    "state_false": {"type": "string", "minLength": 1},
+    "observable_if_true": {"type": "string", "minLength": 1},
+    "observable_if_false": {"type": "string", "minLength": 1},
+    "scope_conditions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "literature_direction": {"enum": ["true", "false", "mixed"]},
+    "direction_rationale": {"type": "string", "minLength": 1},
+    "evidence_snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "evidence_id", "locator", "stance"],
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1},
+          "evidence_id": {"type": "string", "minLength": 1},
+          "locator": {"type": "object", "minProperties": 1},
+          "stance": {"enum": ["supports_true", "supports_false", "boundary"]}
+        }
+      }
+    }
+  }
+}

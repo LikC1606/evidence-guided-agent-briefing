@@ -23,6 +23,7 @@ from scripts.run_fixed_prior_agent_round import (
     StageInvocationResult,
     _condition_evidence_packet,
     _install_agent_context,
+    _operational_prior_invariant_errors,
     audit_fixed_prior_tool_calls,
     render_fixed_prior_prompt,
     run_fixed_prior_agent_round,
@@ -52,6 +53,73 @@ def _v14_bundles(root: Path) -> tuple[Path, dict[str, object]]:
         output_root=output,
     )
     return output, compiled
+
+
+def _operational_v14_bundles(root: Path) -> Path:
+    package, evidence = _package(root / "predictive-package")
+    reference = _reference(evidence)
+    reference["factors"][0]["operational_boundary"] = {
+        "supported_structure": ["target-wise conditional prediction"],
+        "required_invariants": ["preserve directed source attribution"],
+        "unsupported_substitutions": ["unjustified residual direction proxy"],
+    }
+    compiled = compile_reference_class_predictive_prior(reference)
+    output = root / "predictive-v14-arms"
+    generate_predictive_prior_v14_arms(
+        package_root=package,
+        reference_cases=reference,
+        compiled_prior=compiled,
+        headroom_audit=_headroom(),
+        output_root=output,
+    )
+    return output
+
+
+def test_v14_operational_boundary_requires_an_executable_hypothesis_contract(
+    tmp_path: Path,
+) -> None:
+    bundles = _operational_v14_bundles(tmp_path)
+    job = _job(tmp_path, "LITERATURE_PRIOR", bundles)
+
+    prompt = render_fixed_prior_prompt(job)
+
+    assert '"contract_version": "egab.scientific_hypothesis.v2"' in prompt
+    assert '"operationalization"' in prompt
+    assert '"estimator_family"' in prompt
+    assert '"source_attribution_operator"' in prompt
+    assert '"direction_mapping"' in prompt
+    assert "copy every `required_invariants` string exactly" in prompt
+
+
+def test_used_operational_factor_must_freeze_its_required_invariants() -> None:
+    prior = {
+        "factors": [
+            {
+                "factor_id": "P001",
+                "operational_boundary": {
+                    "required_invariants": ["preserve directed source attribution"]
+                },
+            }
+        ]
+    }
+    hypothesis = {
+        "contract_version": "egab.scientific_hypothesis.v2",
+        "operationalization": {"implementation_invariants": ["some other invariant"]},
+    }
+    trace = {"prior_decision": "used", "property_ids_used": ["P001"]}
+
+    assert _operational_prior_invariant_errors(hypothesis, trace, prior) == [
+        "scientific hypothesis missing required operational invariant for P001: "
+        "preserve directed source attribution"
+    ]
+    hypothesis["operationalization"]["implementation_invariants"] = [
+        "preserve directed source attribution"
+    ]
+    assert _operational_prior_invariant_errors(hypothesis, trace, prior) == []
+
+    trace = {"prior_decision": "rejected", "property_ids_used": []}
+    hypothesis["operationalization"]["implementation_invariants"] = []
+    assert _operational_prior_invariant_errors(hypothesis, trace, prior) == []
 
 
 def test_v14_common_random_numbers_make_probability_causally_identifiable(

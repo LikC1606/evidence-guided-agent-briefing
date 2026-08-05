@@ -110,30 +110,33 @@ def _loo_brier(
         str(case["case_id"]): (
             case_source_groups[str(case["case_id"])]
             if case_source_groups is not None
-            else str(case["source_id"])
+            else str(case.get("source_cluster_id") or case["source_id"])
         )
         for case in cases
     }
-    source_groups = sorted(set(group_for.values()))
-    for source_group in source_groups:
+    outcomes_by_group: dict[str, str] = {}
+    for case in cases:
+        source_group = group_for[str(case["case_id"])]
+        state = str(case["state"])
+        previous = outcomes_by_group.get(source_group)
+        if previous is not None and previous != state:
+            raise ValueError(
+                "one source group cannot support conflicting reference states"
+            )
+        outcomes_by_group[source_group] = state
+    for source_group in sorted(outcomes_by_group):
         retained = [
-            case
-            for case in cases
-            if group_for[str(case["case_id"])] != source_group
+            state
+            for group, state in outcomes_by_group.items()
+            if group != source_group
         ]
-        held_out = [
-            case
-            for case in cases
-            if group_for[str(case["case_id"])] == source_group
-        ]
-        retained_true = sum(case["state"] == "true" for case in retained)
-        retained_false = sum(case["state"] == "false" for case in retained)
+        retained_true = sum(state == "true" for state in retained)
+        retained_false = sum(state == "false" for state in retained)
         probability = (ALPHA_PRIOR + retained_true) / (
             ALPHA_PRIOR + BETA_PRIOR + retained_true + retained_false
         )
-        for case in held_out:
-            truth = 1.0 if case["state"] == "true" else 0.0
-            errors.append((probability - truth) ** 2)
+        truth = 1.0 if outcomes_by_group[source_group] == "true" else 0.0
+        errors.append((probability - truth) ** 2)
     return sum(errors) / len(errors)
 
 

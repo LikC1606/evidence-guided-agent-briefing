@@ -2285,9 +2285,11 @@ def _analysis_method_binding_report(
                 errors.append("submitted method differs from analyzed method source")
             if (
                 contract.get("successful_method_binding_required") is True
-                and not exact_source_match
+                and not (exact_source_match or (is_v2 and normalized_ast_match))
             ):
-                errors.append("successful method binding requires exact source bytes")
+                errors.append(
+                    "successful method binding requires exact bytes or verified AST equivalence"
+                )
             if is_v1 and declared_hash != final_hash:
                 errors.append("submitted method hash differs from analysis binding")
 

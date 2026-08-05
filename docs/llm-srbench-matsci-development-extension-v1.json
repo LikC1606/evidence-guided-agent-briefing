@@ -1,0 +1,44 @@
+{
+  "contract_version": "egab.llm_srbench_matsci_development_extension.v1",
+  "status": "frozen_before_matsci9_formula_data_or_agent_inspection",
+  "created_at": "2026-08-06",
+  "source_split": "docs/llm-srbench-fresh-domain-split-v1.json",
+  "reason": "All three original development tasks have historical Native outcomes; the MatSci25 contamination was detected before the new treatment launch.",
+  "selection_rule": "Move exactly the first untouched task in the pre-frozen confirmatory order into a one-task development extension.",
+  "moved_to_development": "MatSci9",
+  "development_only": true,
+  "confirmatory_claim_allowed": false,
+  "historical_agent_trial_audit": {
+    "searched_root": "D:/My work/egab_runs",
+    "searched_exact_ids": [
+      "MatSci9",
+      "MatSci20",
+      "MatSci23",
+      "MatSci6",
+      "MatSci16",
+      "MatSci28",
+      "MatSci11",
+      "MatSci21",
+      "MatSci10",
+      "MatSci1"
+    ],
+    "matching_problem_or_task_id_records": 0
+  },
+  "remaining_confirmatory": [
+    "MatSci20",
+    "MatSci23",
+    "MatSci6",
+    "MatSci16",
+    "MatSci28",
+    "MatSci11",
+    "MatSci21",
+    "MatSci10",
+    "MatSci1"
+  ],
+  "remaining_confirmatory_count": 9,
+  "stop_rule": "Do not inspect another remaining confirmatory task unless the MatSci9 development gate passes exactly as frozen.",
+  "bindings": {
+    "dataset_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "domain_split_sha256": "84435ee62f5f82060c543b70a617edab7359b13205ad578b5041b973ed53460e"
+  }
+}

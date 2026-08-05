@@ -1414,6 +1414,37 @@ def test_v2_binding_accepts_docstring_and_signed_term_ast_equivalence(
     assert binding["source_binding_kind"] == "normalized_ast_equivalent"
 
 
+def test_required_v2_binding_accepts_verified_ast_equivalence(tmp_path: Path) -> None:
+    analyzed = (
+        "import numpy as np\n\n"
+        "def predict(X):\n"
+        "    p = np.asarray(X)[:, 1]\n"
+        "    return 1.0 * p ** 1 + -0.5 * p * p\n"
+    )
+    submitted = (
+        "import numpy as np\n\n"
+        "def predict(X):\n"
+        "    p = np.asarray(X)[:, 1]\n"
+        "    return 1.0 * p - 0.5 * p * p\n"
+    )
+    job, before, session_log = prepare_lite_round(
+        tmp_path,
+        analyzed_source=analyzed,
+        submitted_source=submitted,
+        candidate_contract="egab.analysis_method_candidate.v2",
+        execution_policy=True,
+    )
+
+    report = validate_round_outputs(
+        job, before, return_code=0, stdout="", stderr="", session_log=session_log
+    )
+
+    assert report["status"] == "ok"
+    assert report["analysis_method_binding"]["source_binding_kind"] == (
+        "normalized_ast_equivalent"
+    )
+
+
 def test_v2_binding_rejects_scientific_source_change(tmp_path: Path) -> None:
     job, before, session_log = prepare_lite_round(
         tmp_path,

@@ -1,0 +1,61 @@
+{
+  "contract_version": "egab.llm_srbench_matsci_prior_freeze.v2",
+  "status": "frozen_before_matsci9_formula_data_or_agent_inspection",
+  "created_at": "2026-08-06",
+  "domain": "LLM-SRBench LSR-Synth matsci",
+  "development_diagnosis": {
+    "source_task": "MatSci14",
+    "allowed_use": "establish Native startup headroom and identify the unresolved non-affinity axis only",
+    "forbidden_use": "MatSci14 cannot calibrate the property or count as prospective treatment evidence"
+  },
+  "prospective_development_target": {
+    "task": "MatSci9",
+    "selection_rule": "first untouched task in the confirmatory order frozen before formula inspection, explicitly moved into development",
+    "target_expression_seen": false,
+    "target_data_seen": false,
+    "agent_output_seen": false,
+    "treatment_outcome_seen": false
+  },
+  "property": {
+    "property_id": "P_stress_response_is_ood_nonaffine",
+    "question": "Does the stress response exhibit consequential non-affine strain-temperature dependence under OOD extrapolation?",
+    "state_true": "Non-affine strain-temperature dependence remains consequential outside observed support.",
+    "state_false": "A single affine strain-temperature interaction remains adequate outside observed support.",
+    "diagnostic": {
+      "fit": "least-squares span of 1, epsilon, T, and epsilon*T on official train",
+      "outcome": "NMSE on official ood_test",
+      "true_rule": "affine_interaction_ood_nmse > 0.05"
+    }
+  },
+  "calibration": {
+    "allowed_tasks": "the 12 matsci calibration IDs in the frozen domain split",
+    "development_or_confirmatory_data_allowed": false,
+    "base_prior": "Beta(1,1)",
+    "counts": {
+      "true": 10,
+      "false": 2
+    },
+    "posterior": "Beta(11,3)",
+    "probability_true": 0.7857142857142857,
+    "admission_rule": "admit only if both states occur, posterior mean is at least 0.65, and every leave-one-task-out mean is above 0.5"
+  },
+  "literature": {
+    "doi": "10.1016/j.procir.2022.03.022",
+    "url": "https://doi.org/10.1016/j.procir.2022.03.022",
+    "open_repository_url": "https://eprints.whiterose.ac.uk/188196/",
+    "exact_passage": "The original JC model has a poor fit with the experimental flow stress data, shown in Fig. 5, as it does not capture the significant increase in the thermal softening and strain rate sensitivity",
+    "claim_boundary": "The passage supports consequential nonlinearity as a plausible materials property; it does not identify the target equation or prescribe an operator family."
+  },
+  "agent_contract": {
+    "required_public_validation": "support_edge",
+    "candidate_or_route_list_allowed": false,
+    "proposal_space": "open_equation_program",
+    "online_prior_update_allowed": false
+  },
+  "bindings": {
+    "dataset_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "domain_split_sha256": "84435ee62f5f82060c543b70a617edab7359b13205ad578b5041b973ed53460e",
+    "calibration_result_sha256": "7fdcc5d58554609b2251d103c26421ac07851cd3aaabfd28707d78cdd6cbeebd",
+    "source_pdf_sha256": "196767f0231284ae21f0acef5f893f24f0b50f70bb06fd682aaac70ecc5d06fc"
+  }
+}

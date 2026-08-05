@@ -1,0 +1,125 @@
+{
+  "contract_version": "egab.llm_srbench_matsci_development_result.v1",
+  "status": "complete_not_promoted",
+  "task": "MatSci9",
+  "task_role": "prospective_development_extension_not_confirmatory_evidence",
+  "framework": "deepscientist",
+  "model": "gpt-5.6-terra",
+  "reasoning_effort": "medium",
+  "round_budget": 2,
+  "prior": {
+    "property_id": "P_stress_response_is_ood_nonaffine",
+    "posterior": "Beta(11,3)",
+    "probability_true": 0.7857142857142857,
+    "proposal_space": "open_equation_program"
+  },
+  "starter": {
+    "ood_nmse": 38.252527294051504
+  },
+  "arms": {
+    "NATIVE": {
+      "round1": {
+        "valid": true,
+        "binding": "exact_bytes",
+        "validation_kind": "support_edge",
+        "prior_test": "not_available",
+        "method_family": "quadratic strain-temperature interaction",
+        "solution_sha256": "880e411942cb37dba5345378a622960328bb0cbed982a47b59e317875b8c083a",
+        "public_nmse": 1.60905030452809,
+        "ood_nmse": 14.111889313703195
+      },
+      "round2": {
+        "valid": true,
+        "binding": "exact_bytes",
+        "validation_kind": "support_edge",
+        "prior_test": "not_available",
+        "method_family": "temperature-modulated cubic strain response",
+        "solution_sha256": "5e823b009e7c1a70f3e3b948733f16ee02a5c6ba983dfe3d961a437d246809e9",
+        "public_nmse": 1.46230980965324e-13,
+        "ood_nmse": 8.480141862063986e-13
+      }
+    },
+    "EVIDENCE_ONLY": {
+      "round1": {
+        "valid": true,
+        "binding": "exact_bytes",
+        "validation_kind": "support_edge",
+        "prior_test": "not_available",
+        "method_family": "normalized affine strain-temperature interaction",
+        "solution_sha256": "e3b711af5a6621d9bb697300546308557f7f22cc0eddd06418867b7c3b898671",
+        "public_nmse": 0.198136497620677,
+        "ood_nmse": 14.110923589843864
+      },
+      "round2": {
+        "valid": true,
+        "binding": "exact_bytes",
+        "validation_kind": "support_edge",
+        "prior_test": "not_available",
+        "method_family": "strain power law after rejecting thermal multiplier",
+        "solution_sha256": "40409d32620a369b9e1ab0bbae59751910129602cb1eb001edb0c8e5fe16ab8b",
+        "public_nmse": 3.55873525390651,
+        "ood_nmse": 23.77030580375021
+      }
+    },
+    "LITERATURE_PRIOR": {
+      "round1": {
+        "valid": true,
+        "binding": "exact_bytes",
+        "validation_kind": "support_edge",
+        "prior_test": "rejects",
+        "method_family": "affine strain-temperature interaction",
+        "solution_sha256": "5bad975190c0f3facd175fc3eb02423fb9ae90339cc8c669b1bd3a24c8fe5680",
+        "public_nmse": 1.61793281211091,
+        "ood_nmse": 14.110923504273423
+      },
+      "round2": {
+        "valid": true,
+        "binding": "exact_bytes",
+        "validation_kind": "support_edge",
+        "prior_test": "supports",
+        "method_family": "normalized non-affine strain-temperature interaction",
+        "solution_sha256": "af8e0bacf5360173f73e5a837b59d01859c042628cc9968aed1fd1301006c9c4",
+        "public_nmse": 0.0931668794207149,
+        "ood_nmse": 1.3127328140953598
+      }
+    }
+  },
+  "effects": {
+    "round1_prior_relative_gain_vs_native": 0.00006843941362508713,
+    "round1_prior_relative_gain_vs_evidence_only": 6.064127613937963e-09,
+    "round1_prior_relative_gain_vs_starter": 0.6311113408062908,
+    "round2_prior_relative_gain_vs_evidence_only": 0.9447742563796444,
+    "round2_native_to_prior_nmse_ratio": 1548008082232.5454,
+    "prior_within_arm_round1_to_round2_gain": 0.9069704535144134
+  },
+  "frozen_rank_gate": {
+    "all_round1_candidates_valid": true,
+    "all_round1_validation_kind_support_edge": true,
+    "all_round1_bindings_allowed": true,
+    "literature_prior_test_operational": true,
+    "literature_round1_nmse_below_native": true,
+    "literature_round1_nmse_below_evidence_only": true,
+    "literature_round1_nmse_below_starter": true,
+    "literal_rank_condition_passed": true
+  },
+  "scientific_promotion": {
+    "status": "failed",
+    "confirmatory_tasks_opened": false,
+    "reasons": [
+      "The round-1 Prior advantage over Evidence Only is 8.557e-8 NMSE, a relative gain of 6.064e-9, and is not a substantive attributable effect.",
+      "The Prior arm rejected the supplied property in round 1 and submitted the same affine-interaction family as Evidence Only.",
+      "Native independently found a near-exact cubic response by round 2, while the Prior arm remained at OOD NMSE 1.3127.",
+      "The prior property was calibrated on hidden OOD behavior but its agent-visible support-edge test was not a reliable proxy for that behavior."
+    ]
+  },
+  "provenance": {
+    "gate_contract_sha256": "e4c91bd6ec4ea09bd6e80695b89943fc03b1077f80fe94d552a7412085110428",
+    "trial_manifest_sha256": {
+      "NATIVE": "052bf65e4cbaf893aca99f78fdb921f1ca99fc895f0a2d71d894f3dadb295076",
+      "EVIDENCE_ONLY": "7f00e2f1961eeee2c671c37f6f85f274c673031c7f1c3a4f2363c4798b5ac397",
+      "LITERATURE_PRIOR": "2be01997f046b760b20050ed847d0812c836363b3a7cceda9d52b2edff362936"
+    },
+    "target_expression_exposed": false,
+    "hidden_feedback_revealed_to_agent": false
+  }
+}

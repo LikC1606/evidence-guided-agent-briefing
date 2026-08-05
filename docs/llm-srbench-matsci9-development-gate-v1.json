@@ -1,0 +1,115 @@
+{
+  "contract_version": "egab.llm_srbench_matsci_development_gate.v1",
+  "status": "frozen_before_any_matsci9_agent_call",
+  "created_at": "2026-08-06",
+  "benchmark": "LLM-SRBench LSR-Synth matsci",
+  "development_task": "MatSci9",
+  "task_role": "prospective_development_extension_not_confirmatory_evidence",
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "primary_endpoint": "owner-only official OOD NMSE after round 1",
+  "secondary_endpoints": [
+    "owner-only official OOD NMSE after round 2",
+    "support-edge public-validation NMSE",
+    "round-1 method validity and controller-verified source binding"
+  ],
+  "decision_rule": {
+    "all_round1_candidates_valid": true,
+    "all_round1_validation_kind": "support_edge",
+    "allowed_round1_source_bindings": [
+      "exact_bytes",
+      "normalized_ast_equivalent"
+    ],
+    "literature_round1_ood_nmse_must_beat": [
+      "NATIVE",
+      "EVIDENCE_ONLY",
+      "FROZEN_STARTER"
+    ],
+    "literature_prior_test_must_be": [
+      "supports",
+      "rejects"
+    ],
+    "candidate_or_route_list_allowed": false,
+    "online_prior_update_allowed": false,
+    "target_expression_leakage_allowed": false
+  },
+  "execution": {
+    "framework": "deepscientist",
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium",
+    "round_budget": 2,
+    "agent_timeout_seconds": 240,
+    "arm_execution": "concurrent",
+    "exploratory_command_budget": 1,
+    "repair_command_budget": 1,
+    "successful_method_binding_required": true
+  },
+  "evaluation": {
+    "regime_visible_to_every_arm": "future_support_extrapolation",
+    "required_validation_kind": "support_edge",
+    "support_edge_rule": "stable epsilon order; earliest 80 percent fit; latest 20 percent validation",
+    "input_ranges": {
+      "agent_train": {
+        "epsilon": [0.00024004801525734365, 0.5222244262695312],
+        "T": [273.1200256347656, 534.1122436523438]
+      },
+      "owner_public_edge": {
+        "epsilon": [0.5224645137786865, 0.5399879813194275],
+        "T": [534.2322387695312, 542.9940185546875]
+      },
+      "owner_hidden_ood": {
+        "epsilon": [0.5401080250740051, 0.6000000238418579],
+        "T": [543.0540161132812, 573.0]
+      }
+    },
+    "hidden_evaluation_split": "ood_test",
+    "frozen_starter_ood_nmse": 38.252527294051504
+  },
+  "prior": {
+    "property_id": "P_stress_response_is_ood_nonaffine",
+    "calibration": "Beta(11,3)",
+    "probability_true": 0.7857142857142857,
+    "delivery": "task-start direct probability",
+    "proposal_space": "open_equation_program",
+    "online_update": false
+  },
+  "visibility": {
+    "agent_benchmark_identity_available": false,
+    "agent_owner_files_available": false,
+    "agent_target_expression_available": false,
+    "controller_candidate_set_supplied": false,
+    "problem_identity_in_agent_path_allowed": false,
+    "evaluation_regime_equal_across_arms": true
+  },
+  "replicate_ids": {
+    "NATIVE": "blind-matsci-ext01-v1-N",
+    "EVIDENCE_ONLY": "blind-matsci-ext01-v1-E",
+    "LITERATURE_PRIOR": "blind-matsci-ext01-v1-L"
+  },
+  "data_sha256": {
+    "official_samples": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "development_extension": "17cb907cc2431c00cc23059fe409360bc0a55016a84d0e40abf6559d55397efb",
+    "prior_freeze_v2": "539aee3821d90704ced7dc7127fa29fb4f5a26b7ed7d132ca316d0e5476354bd",
+    "snapshot_build_manifest": "444e752371ba3f4c209759200b1e604faa723272206d97ac0127034b40ea9271",
+    "calibration_result": "7fdcc5d58554609b2251d103c26421ac07851cd3aaabfd28707d78cdd6cbeebd",
+    "prior_build_report": "169832ea22de3d487bd6606d34c29df72e89e804f53ef542ac75b567c978286c",
+    "arm_manifest": {
+      "NATIVE": "ea6fcdcaa5c59e671bb6cadf95ebcd57369be560e9aa874f5b941d03739d9cbd",
+      "EVIDENCE_ONLY": "b72393dd69aa9f9bf60c05d40114caa8ceeed4413e26d7e8083c0e9eb74c3bbe",
+      "LITERATURE_PRIOR": "6a924dded508e2f0c26788f94b79cc09f77c74115fb73a6d9ca21ffc778f2532"
+    }
+  },
+  "code_sha256": {
+    "snapshot_builder": "aa911a5b109765e986df35f3ce24589d13baa4bdfcd2308b40c9b87724f4b101",
+    "trial_runner": "93ff6712e1fc43d32d1667d0ef5a0f62d2128eb4a745c6b10403971bc450330a",
+    "agent_round_runner": "e8a9f0f24330229c50099477c1c5da534cb31a354f1a959b8f7764d6b768b036",
+    "owner_launcher": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "calibrator": "26267503a50d605745b5a335c3c3fce9effc5a02da2962bdda250b2a83fa61b1",
+    "prior_builder": "984cf370cf8fbda276d23aeb106a4091bb555fd4d361322f5db8fad6fb8aa6b0"
+  },
+  "stop_rule": "Do not open the nine remaining MatSci confirmatory tasks unless this gate passes exactly as frozen.",
+  "remaining_confirmatory_task_count": 9
+}

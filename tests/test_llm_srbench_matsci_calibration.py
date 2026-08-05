@@ -52,7 +52,7 @@ def test_affine_interaction_diagnostic_separates_nonaffinity() -> None:
 
 def test_calibration_uses_only_frozen_matsci_reference_tasks(tmp_path: Path) -> None:
     samples = tmp_path / "samples.hdf5"
-    calibration_ids = [f"Cal{i}" for i in range(6)]
+    calibration_ids = [f"Cal{i}" for i in range(7)]
     with h5py.File(samples, "w") as archive:
         group = archive.create_group("lsr_synth/matsci")
         for index, task_id in enumerate(calibration_ids):
@@ -79,19 +79,69 @@ def test_calibration_uses_only_frozen_matsci_reference_tasks(tmp_path: Path) -> 
 
     assert result["status"] == "admitted"
     assert result["successes"] == 5
-    assert result["failures"] == 1
-    assert result["posterior"] == {"alpha": 6, "beta": 2, "mean": 0.75}
+    assert result["failures"] == 2
+    assert result["posterior"] == {
+        "alpha": 6,
+        "beta": 3,
+        "mean": pytest.approx(2 / 3),
+    }
     assert result["development_or_confirmatory_data_read"] is False
     assert all(result["checks"].values())
+    assert result["prior_usability"]["status"] == "admitted"
+    assert result["agent_visible_proxy"]["target_data_used"] == "official train only"
     assert all(
         set(row) == {
             "case_index",
             "task_id_sha256",
             "affine_interaction_ood_nmse",
             "state",
+            "visible_proxy",
+            "visible_proxy_state",
         }
         for row in result["cases_controller_private"]
     )
+
+
+def test_calibration_abstains_when_visible_proxy_is_not_predictive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    samples = tmp_path / "samples.hdf5"
+    calibration_ids = [f"Cal{i}" for i in range(6)]
+    with h5py.File(samples, "w") as archive:
+        group = archive.create_group("lsr_synth/matsci")
+        for index, task_id in enumerate(calibration_ids):
+            train, ood = _rows(nonlinear=index < 5, offset=float(index))
+            task = group.create_group(task_id)
+            task.create_dataset("train", data=train)
+            task.create_dataset("ood_test", data=ood)
+    split = {
+        "status": "frozen_before_formula_inspection",
+        "benchmark": {"dataset_sha256": hashlib.sha256(samples.read_bytes()).hexdigest()},
+        "split": {
+            "matsci": {
+                "calibration": calibration_ids,
+                "development": ["Dev0"],
+                "confirmatory": ["Confirm0"],
+            }
+        },
+    }
+    split_path = tmp_path / "split.json"
+    split_path.write_text(json.dumps(split), encoding="utf-8")
+    monkeypatch.setattr(
+        "scripts.calibrate_llm_srbench_matsci_prior._agent_visible_support_edge_gain",
+        lambda _: {
+            "affine_interaction_nmse": 1.0,
+            "quadratic_response_surface_nmse": 1.0,
+            "cubic_response_surface_nmse": 1.0,
+            "best_nonaffine_log10_nmse_gain": 0.0,
+        },
+    )
+
+    result = calibrate(split_contract=split_path, samples=samples)
+
+    assert result["status"] == "abstain"
+    assert result["prior_usability"]["status"] == "abstain"
+    assert result["checks"]["agent_visible_proxy_predictive"] is False
 
 
 def test_calibration_rejects_dataset_hash_drift(tmp_path: Path) -> None:

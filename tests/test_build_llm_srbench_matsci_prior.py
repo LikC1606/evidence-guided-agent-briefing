@@ -29,11 +29,15 @@ def test_builds_open_space_matsci_prior_arms(tmp_path: Path) -> None:
         for i in range(12)
     ]
     calibration = {
-        "contract_version": "egab.llm_srbench_matsci_calibration.v1",
+        "contract_version": "egab.llm_srbench_matsci_calibration.v2",
         "status": "admitted",
         "property_id": "P_stress_response_is_ood_nonaffine",
         "samples_sha256": "a" * 64,
         "cases_controller_private": cases,
+        "prior_usability": {
+            "contract_version": "egab.prior_usability_gate.v1",
+            "status": "admitted",
+        },
     }
     calibration_path = tmp_path / "calibration.json"
     calibration_path.write_text(json.dumps(calibration), encoding="utf-8")
@@ -62,6 +66,7 @@ def test_builds_open_space_matsci_prior_arms(tmp_path: Path) -> None:
     assert "epsilon*t" not in prior_text
     assert "johnson-cook" not in prior_text
     assert "candidate list" not in prior_text
+    assert "official ood" not in prior_text
     parsed = (
         tmp_path
         / "output"
@@ -76,3 +81,29 @@ def test_builds_open_space_matsci_prior_arms(tmp_path: Path) -> None:
     row = evidence["evidence"][0]
     locator = row["locator"]
     assert parsed[locator["character_start"] : locator["character_end"]] == row["quote"]
+
+
+def test_rejects_matsci_prior_without_usable_visible_proxy(tmp_path: Path) -> None:
+    calibration_path = tmp_path / "calibration.json"
+    calibration_path.write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.llm_srbench_matsci_calibration.v2",
+                "status": "admitted",
+                "property_id": "P_stress_response_is_ood_nonaffine",
+                "prior_usability": {
+                    "contract_version": "egab.prior_usability_gate.v1",
+                    "status": "abstain",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="predictive agent-visible proxy"):
+        build_matsci_prior(
+            output_root=tmp_path / "output",
+            calibration_result=calibration_path,
+            source_dir=tmp_path / "unused",
+            task_id="anonymous-matsci-development-v1",
+        )

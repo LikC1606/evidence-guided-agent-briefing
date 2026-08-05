@@ -27,6 +27,10 @@ from scripts.literature_calibrated_prior import (
     LITERATURE_GROUNDING_CONTRACT,
 )
 from scripts.local_evidence_store import build_local_evidence_store
+from scripts.prior_usability_gate import (
+    USABILITY_GATE_CONTRACT,
+    agent_observable_errors,
+)
 from scripts.reference_class_predictive_prior import (
     compile_reference_class_predictive_prior,
 )
@@ -34,7 +38,7 @@ from scripts.task_belief_contracts import canonical_sha256
 from scripts.task_prior_contracts import atomic_write_json
 
 
-BUILD_CONTRACT = "egab.llm_srbench_matsci_prior_build.v1"
+BUILD_CONTRACT = "egab.llm_srbench_matsci_prior_build.v2"
 EXPECTED_PROBABILITY_TRUE = 11.0 / 14.0
 SOURCE_SPECS: tuple[dict[str, str], ...] = (
     {
@@ -193,10 +197,14 @@ def _reference_cases(calibration: dict[str, Any]) -> dict[str, Any]:
                     "outside observed support."
                 ),
                 "observable_if_true": (
-                    "An affine interaction fitted on observed rows has official OOD NMSE above 0.05."
+                    "On task-visible rows, a generic non-affine response surface "
+                    "improves support-edge NMSE over the affine interaction by more "
+                    "than 10^0.25."
                 ),
                 "observable_if_false": (
-                    "An affine interaction fitted on observed rows has official OOD NMSE at most 0.05."
+                    "On task-visible rows, generic non-affine response surfaces do not "
+                    "improve support-edge NMSE over the affine interaction by more "
+                    "than 10^0.25."
                 ),
                 "scope_conditions": [
                     "The task is drawn from the same frozen materials stress-law family.",
@@ -220,10 +228,17 @@ def build_matsci_prior(
     calibration = _load_object(calibration_path)
     if (
         calibration.get("contract_version") != CALIBRATION_CONTRACT
-        or calibration.get("status") != "admitted"
         or calibration.get("property_id") != PROPERTY_ID
     ):
-        raise ValueError("MatSci calibration is not admitted under the frozen property")
+        raise ValueError("MatSci calibration does not match the frozen property")
+    usability = calibration.get("prior_usability", {})
+    if (
+        usability.get("contract_version") != USABILITY_GATE_CONTRACT
+        or usability.get("status") != "admitted"
+    ):
+        raise ValueError("MatSci prior lacks a predictive agent-visible proxy")
+    if calibration.get("status") != "admitted":
+        raise ValueError("MatSci calibration is not admitted")
 
     output.mkdir(parents=True)
     package = output / "prior_package"
@@ -238,6 +253,14 @@ def build_matsci_prior(
         raise ValueError("compiled MatSci probability differs from the freeze")
 
     definition = reference["factors"][0]
+    observable_errors = agent_observable_errors(
+        definition["observable_if_true"], definition["observable_if_false"]
+    )
+    if observable_errors:
+        raise ValueError(
+            "MatSci prior observables are not agent-visible: "
+            + ",".join(observable_errors)
+        )
     grounding = {
         "contract_version": LITERATURE_GROUNDING_CONTRACT,
         "task_id": task_id,
@@ -309,6 +332,7 @@ def build_matsci_prior(
         "proposal_space": "open_equation_program",
         "prior_delivery_mode": "direct_probability",
         "online_prior_update": False,
+        "prior_usability_gate_sha256": canonical_sha256(usability),
     }
     atomic_write_json(output / "BUILD_REPORT.json", report)
     return report

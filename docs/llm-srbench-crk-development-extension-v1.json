@@ -1,0 +1,33 @@
+{
+  "contract_version": "egab.llm_srbench_crk_development_extension.v1",
+  "status": "frozen_before_crk2_formula_data_outcome_or_agent_inspection",
+  "created_at": "2026-08-06",
+  "reason": "All three original development tasks were consumed while diagnosing endpoint and validation defects. One untouched task is required to test the corrected system before any confirmatory campaign.",
+  "selection_rule": "Move the first task in the previously frozen confirmatory order to a one-task development extension without inspecting its formula, arrays, outcomes, or agent behavior.",
+  "development_extension": [
+    "CRK2"
+  ],
+  "remaining_confirmatory": [
+    "CRK7",
+    "CRK22",
+    "CRK13",
+    "CRK16",
+    "CRK20",
+    "CRK5",
+    "CRK14",
+    "CRK17",
+    "CRK3",
+    "CRK21",
+    "CRK18",
+    "CRK1",
+    "CRK10",
+    "CRK28"
+  ],
+  "development_extension_counts_as_confirmatory_evidence": false,
+  "gate_rule": "Do not open the remaining 14 tasks unless the frozen CRK2 three-arm gate passes.",
+  "bindings": {
+    "dataset_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "domain_split_sha256": "84435ee62f5f82060c543b70a617edab7359b13205ad578b5041b973ed53460e",
+    "stability_prior_freeze": "docs/llm-srbench-crk-stability-prior-freeze-v1.json"
+  }
+}

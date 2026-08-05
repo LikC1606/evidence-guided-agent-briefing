@@ -111,6 +111,7 @@ METHOD_CANDIDATE_V2_FIELDS = {
 }
 VALIDATION_KINDS = {
     "heldout",
+    "support_edge",
     "cross_validation",
     "leave_one_out",
     "bootstrap_oob",
@@ -584,6 +585,17 @@ def _validate_job(job: TaskPriorAgentRound) -> dict[str, Any]:
             for field, expected in execution_policy.items()
         ):
             raise ValueError("EGAB-Lite execution repair policy is incomplete or invalid")
+        required_validation_kind = contract.get("required_validation_kind")
+        if (
+            required_validation_kind is not None
+            and required_validation_kind not in VALIDATION_KINDS
+        ):
+            raise ValueError("EGAB-Lite required validation kind is invalid")
+        if (
+            contract.get("evaluation_regime") == "future_support_extrapolation"
+            and required_validation_kind != "support_edge"
+        ):
+            raise ValueError("future-support extrapolation requires support-edge validation")
     elif contract.get("prompt_profile") == "egab_living_prior_v2":
         forbidden = {"arm", "online_prior_update", "prior_timing"} & set(contract)
         if forbidden:
@@ -661,6 +673,9 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
     )
     is_lite = _is_lite_profile(contract)
     is_confirmatory = contract.get("protocol_phase") == "confirmatory"
+    required_validation_kind = str(
+        contract.get("required_validation_kind") or "cross_validation"
+    )
     repair_authorized = bool(
         is_lite
         and contract.get("exploratory_command_budget") == 1
@@ -949,7 +964,7 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "scientific objective or continue searching. At least one command must succeed and "
             "must call `_egab_public_analysis.emit_method_candidate(method_source, "
             "candidate_metric, reference_metric, prior_test_outcome, "
-            "validation_kind=\"cross_validation\")`. Change validation_kind only when using "
+            f"validation_kind=\"{required_validation_kind}\")`. Change validation_kind only when using "
             "another allowed validation design. For a condition without a mounted prior, use "
             "prior_test_outcome=\"not_available\"; otherwise use supports, rejects, or "
             "inconclusive. The submitted method must match that emitted source "
@@ -967,7 +982,7 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "a valid final submission under intention-to-treat rather than selecting only successful "
             "analysis draws. When the command succeeds, it must call "
             "`_egab_public_analysis.emit_method_candidate(method_source, candidate_metric, "
-            "reference_metric, prior_test_outcome, validation_kind=\"cross_validation\")` "
+            f"reference_metric, prior_test_outcome, validation_kind=\"{required_validation_kind}\")` "
             "with the exact source selected for submission. In the submission patch, write "
             "that emitted `method_source` to the editable method byte for byte; do not reformat, "
             "simplify, reassociate, or otherwise rewrite it. Change validation_kind only for "
@@ -1079,6 +1094,23 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             f"{submission_target_seconds} seconds. This compute boundary does not restrict the "
             "hypothesis space."
         )
+    if required_validation_kind == "support_edge":
+        validation_instruction = (
+            "In the successful public-data analysis, stably order visible rows by the "
+            "ordering_input named in the round contract, fit on the earliest 80 percent, "
+            "and validate on the latest 20 percent. This support-edge estimate is the "
+            "candidate selection metric; random folds may be secondary but cannot replace it. "
+            "Record `support_edge` as validation_kind. Training-set fit is not validation. "
+        )
+    else:
+        validation_instruction = (
+            "In the successful public-data analysis, use a held-out, cross-validation, "
+            "leave-one-out, bootstrap out-of-bag, or information-criterion estimate; "
+            "training-set fit is not validation. For validation_kind, use exactly one "
+            "machine value: `heldout`, `cross_validation`, `leave_one_out`, "
+            "`bootstrap_oob`, or `information_criterion`; encode details such as the number "
+            "of folds in the ledger, not in validation_kind. "
+        )
     lite_hypothesis_instruction = (
         "Write `scientific_hypothesis.json` with contract_version "
         "`egab.scientific_hypothesis.v2` and exactly these fields: contract_version, task_id, "
@@ -1093,14 +1125,10 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
         "operationalization or the ledger, never in those numeric fields. "
         "Set predicted_direction to exactly `increase` or `decrease`; put the expected "
         "comparison in statement or operationalization rather than in that enum field. "
-        "In the successful public-data analysis, use a held-out, cross-validation, leave-one-out, bootstrap "
-        "out-of-bag, or information-criterion estimate; training-set fit is not validation. "
-        "Estimate every submitted numeric constant from public data unless the hypothesis "
+        + validation_instruction
+        + "Estimate every submitted numeric constant from public data unless the hypothesis "
         "declares why no fitting is needed. Record the validation kind, candidate metric, "
         "matched reference metric, and parameter source in the ledger. "
-        "For validation_kind, use exactly one machine value: `heldout`, `cross_validation`, "
-        "`leave_one_out`, `bootstrap_oob`, or `information_criterion`; encode details such as "
-        "the number of folds in the ledger, not in validation_kind. "
         "For a mounted prior factor card, copy its property_id (direct-probability card) or "
         "factor_id (sampled-state card) and classify its test as supports, rejects, or "
         "inconclusive by applying "
@@ -2199,6 +2227,12 @@ def _analysis_method_binding_report(
                 errors.append(f"analysis method candidate {field} must be non-empty")
     if payload.get("validation_kind") not in VALIDATION_KINDS:
         errors.append("analysis method candidate lacks public generalization validation")
+    required_validation_kind = contract.get("required_validation_kind")
+    if (
+        required_validation_kind is not None
+        and payload.get("validation_kind") != required_validation_kind
+    ):
+        errors.append("analysis method candidate violates required validation design")
     if is_v1 and payload.get("metric_direction") not in {"increase", "decrease"}:
         errors.append("analysis method candidate metric direction is invalid")
     for field in ("candidate_metric", "reference_metric"):
@@ -2249,6 +2283,11 @@ def _analysis_method_binding_report(
                     normalized_ast_match = False
             if not (exact_source_match or normalized_ast_match):
                 errors.append("submitted method differs from analyzed method source")
+            if (
+                contract.get("successful_method_binding_required") is True
+                and not exact_source_match
+            ):
+                errors.append("successful method binding requires exact source bytes")
             if is_v1 and declared_hash != final_hash:
                 errors.append("submitted method hash differs from analysis binding")
 

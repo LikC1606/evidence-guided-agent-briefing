@@ -183,6 +183,46 @@ def test_prepares_anonymous_literature_workspace(tmp_path: Path) -> None:
     assert b"LLM-SRBench" not in text
 
 
+def test_anonymous_workspace_preserves_future_support_objective(tmp_path: Path) -> None:
+    snapshot = _snapshot(tmp_path)
+    task_path = snapshot / "agent_seed" / "task.json"
+    task = json.loads(task_path.read_text())
+    task.update(
+        {
+            "evaluation_regime": "future_support_extrapolation",
+            "ordering_input": "f",
+            "required_validation_kind": "support_edge",
+        }
+    )
+    _write_json(task_path, task)
+    contract_path = snapshot / "agent_seed" / "task_contract.json"
+    contract = json.loads(contract_path.read_text())
+    contract.update(
+        {
+            "evaluation_regime": "future_support_extrapolation",
+            "ordering_input": "f",
+            "required_validation_kind": "support_edge",
+        }
+    )
+    _write_json(contract_path, contract)
+    arm = _arm_fixture(tmp_path / "arms", "NATIVE")
+    workspace = tmp_path / "workspace"
+
+    prepare_anonymous_workspace(
+        snapshot=snapshot,
+        arm_root=arm,
+        workspace=workspace,
+        arm="NATIVE",
+    )
+
+    anonymous_contract = json.loads((workspace / "task_contract.json").read_text())
+    program = (workspace / "program.md").read_text()
+    assert anonymous_contract["evaluation_regime"] == "future_support_extrapolation"
+    assert anonymous_contract["required_validation_kind"] == "support_edge"
+    assert "earliest 80 percent" in program
+    assert 'validation_kind="support_edge"' in program
+
+
 def test_rejects_problem_identity_in_agent_workspace_path(tmp_path: Path) -> None:
     snapshot = _snapshot(tmp_path)
     arm = _arm_fixture(tmp_path / "arms", "NATIVE")

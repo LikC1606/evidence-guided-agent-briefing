@@ -20,6 +20,7 @@ METHOD_CANDIDATE_CONTRACT = "egab.analysis_method_candidate.v2"
 METHOD_CANDIDATE_PREFIX = "EGAB_METHOD_CANDIDATE_JSON="
 VALIDATION_KINDS = {
     "heldout",
+    "support_edge",
     "cross_validation",
     "leave_one_out",
     "bootstrap_oob",

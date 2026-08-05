@@ -96,6 +96,15 @@ def test_emits_v2_binding_with_simple_positional_api(capsys) -> None:
     assert capsys.readouterr().out.startswith(METHOD_CANDIDATE_PREFIX)
 
 
+def test_accepts_support_edge_validation_kind(capsys) -> None:
+    payload = emit_method_candidate(
+        "VALUE = 1\n", 0.2, 0.4, "supports", validation_kind="support_edge"
+    )
+
+    assert payload["validation_kind"] == "support_edge"
+    assert capsys.readouterr().out.startswith(METHOD_CANDIDATE_PREFIX)
+
+
 def test_accepts_natural_metric_aliases_and_runtime_details(capsys) -> None:
     payload = emit_method_candidate(
         "VALUE = 1\n",

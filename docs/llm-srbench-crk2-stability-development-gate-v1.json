@@ -1,0 +1,112 @@
+{
+  "contract_version": "egab.llm_srbench_crk_stability_development_gate.v1",
+  "status": "frozen_before_any_blind_dev05_agent_call",
+  "created_at": "2026-08-06",
+  "benchmark": "LLM-SRBench LSR-Synth chem_react",
+  "development_task": "CRK2",
+  "task_role": "development_extension_not_confirmatory_evidence",
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "primary_endpoint": "owner-only official OOD NMSE after round 1",
+  "secondary_endpoints": [
+    "owner-only official OOD NMSE after round 2",
+    "support-edge public-validation NMSE",
+    "round-1 method validity and exact source binding"
+  ],
+  "decision_rule": {
+    "all_round1_candidates_valid": true,
+    "all_round1_validation_kind": "support_edge",
+    "all_round1_source_bindings": "exact_bytes",
+    "literature_round1_ood_nmse_must_beat": [
+      "NATIVE",
+      "EVIDENCE_ONLY",
+      "FROZEN_STARTER"
+    ],
+    "literature_prior_test_must_be": [
+      "supports",
+      "rejects"
+    ],
+    "candidate_or_route_list_allowed": false,
+    "online_prior_update_allowed": false,
+    "target_expression_leakage_allowed": false
+  },
+  "execution": {
+    "framework": "deepscientist",
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium",
+    "round_budget": 2,
+    "agent_timeout_seconds": 240,
+    "arm_execution": "concurrent",
+    "agent_visible_path_label": "blind_dev_05",
+    "exploratory_command_budget": 1,
+    "repair_command_budget": 1,
+    "repair_trigger": "first_exploratory_command_failure_only",
+    "repair_scope": "correct_failed_command_only",
+    "scientific_hypothesis_change_during_repair": false,
+    "successful_method_binding_required": true
+  },
+  "evaluation": {
+    "regime_visible_to_every_arm": "future_support_extrapolation",
+    "required_validation_kind": "support_edge",
+    "support_edge_rule": "stable t order; earliest 80 percent fit; latest 20 percent validation",
+    "agent_train_t_range": [
+      0.024004800245165825,
+      52.31846237182617
+    ],
+    "owner_public_edge_t_range": [
+      52.34246826171875,
+      53.99879837036133
+    ],
+    "owner_hidden_ood_t_range": [
+      54.01080322265625,
+      60.0
+    ],
+    "hidden_evaluation_split": "ood_test"
+  },
+  "prior": {
+    "property_id": "P_near_future_rate_scale_is_nonexpansive",
+    "calibration": "Beta(18,2)",
+    "probability_true": 0.9,
+    "delivery": "task-start direct probability",
+    "proposal_space": "open_equation_program",
+    "online_update": false
+  },
+  "visibility": {
+    "agent_benchmark_identity_available": false,
+    "agent_owner_files_available": false,
+    "agent_target_expression_available": false,
+    "controller_candidate_set_supplied": false,
+    "problem_identity_in_agent_path_allowed": false,
+    "evaluation_regime_equal_across_arms": true
+  },
+  "replicate_ids": {
+    "NATIVE": "blind-dev05-v1-N",
+    "EVIDENCE_ONLY": "blind-dev05-v1-E",
+    "LITERATURE_PRIOR": "blind-dev05-v1-L"
+  },
+  "data_sha256": {
+    "official_samples": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "snapshot_build_manifest": "4dcb1d612c0e473ffbc364153aad0162b0a1791e4f1be1f316e77d429bf3b09e",
+    "stability_calibration_result": "8b285bac422dcf7b8824d7cb7dccff1eeecd6ea62a1871921e92e7a42e011072",
+    "stability_prior_build_report": "6fd57869210dd8f55a9a253c6264534435573402e04b79ba1c5ce5c446c11535",
+    "arm_manifest": {
+      "NATIVE": "9053c6013c3a87dbfc2ab514a5b62097173e54af3120e9dc3c7155cfa8441a39",
+      "EVIDENCE_ONLY": "7ef29b15f6f1b0a1d196970978492056e93f8a0d3be09e0699f78afe3cdb9b68",
+      "LITERATURE_PRIOR": "82bf64d2ede8f0a363f8b38412cbd45ef0c65740e91e977d10463e42e6ea4b04"
+    }
+  },
+  "code_sha256": {
+    "agent_public_analysis_runtime": "a7cecd665d733471b4747f78b0a66805b603ec88e28ed100f681d7d55cc589d5",
+    "snapshot_builder": "aa911a5b109765e986df35f3ce24589d13baa4bdfcd2308b40c9b87724f4b101",
+    "trial_runner": "93ff6712e1fc43d32d1667d0ef5a0f62d2128eb4a745c6b10403971bc450330a",
+    "agent_round_runner": "8440c3050569200729ebfe0fd856450165c99f677246f43ac924087467230187",
+    "owner_launcher": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "stability_calibrator": "9dc9eed89a290f0511298c31bfb8a005140093c7074ec274ee9e58db8c9a26cf",
+    "stability_prior_builder": "57918eae3713912c756cbd81dee4a02a141c0d2308bfd0fe7bf8247703eb372c"
+  },
+  "stop_rule": "Do not open the remaining 14 CRK confirmatory tasks unless this gate passes exactly as frozen.",
+  "remaining_confirmatory_task_count": 14
+}

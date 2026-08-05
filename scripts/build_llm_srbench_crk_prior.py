@@ -112,11 +112,24 @@ def _parse_jats_paragraphs(path: Path) -> str:
     return "\n\n".join(paragraphs) + "\n"
 
 
-def _build_literature_package(root: Path, source_xml_dir: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+def _build_literature_package(
+    root: Path,
+    source_xml_dir: Path,
+    *,
+    source_specs: tuple[dict[str, str], ...] = SOURCE_SPECS,
+    task_relation: str = (
+        "Target-disjoint reaction-kinetics research defining when a simple "
+        "first/second-order mass-action law can be insufficient."
+    ),
+    route_implication: str = (
+        "Test whether an additional kinetic mechanism is needed without "
+        "prescribing an equation, operator family, or candidate list."
+    ),
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     sources: list[dict[str, Any]] = []
     evidence_rows: list[dict[str, Any]] = []
     locators: dict[str, dict[str, Any]] = {}
-    for index, spec in enumerate(SOURCE_SPECS, start=1):
+    for index, spec in enumerate(source_specs, start=1):
         source_id = spec["source_id"]
         xml_source = source_xml_dir / f"{spec['pmcid']}.xml"
         if not xml_source.is_file():
@@ -162,14 +175,8 @@ def _build_literature_package(root: Path, source_xml_dir: Path) -> tuple[dict[st
                 "claim": spec["claim"],
                 "quote": quote,
                 "locator": locator,
-                "task_relation": (
-                    "Target-disjoint reaction-kinetics research defining when a "
-                    "simple first/second-order mass-action law can be insufficient."
-                ),
-                "route_implication": (
-                    "Test whether an additional kinetic mechanism is needed without "
-                    "prescribing an equation, operator family, or candidate list."
-                ),
+                "task_relation": task_relation,
+                "route_implication": route_implication,
                 "limitations": [
                     "The source does not evaluate an LLM-SRBench target task.",
                     "The cited systems do not evaluate the synthetic target, so "

@@ -22,6 +22,8 @@ DATASET_REVISION = "4f22d48100d94125d3af1e7bd40897fcc7f9597d"
 DEFAULT_SELECTION_SEED = "egab-llm-srbench-native-screen-v1"
 BENCHMARK_SUBSETS = {"lsr_transform", "lsr_synth"}
 HIDDEN_EVALUATION_SPLITS = {"test", "ood_test"}
+PUBLIC_VALIDATION_STRATEGIES = {"random_in_support", "future_support_edge"}
+EVALUATION_REGIMES = {"iid_generalization", "future_support_extrapolation"}
 
 
 def _sha256_bytes(content: bytes) -> str:
@@ -213,22 +215,34 @@ def _take_rows(values: np.ndarray, indices: np.ndarray) -> tuple[np.ndarray, np.
 
 
 def _split_indices(
-    row_count: int,
+    values: np.ndarray,
     *,
     seed: int,
     agent_train_limit: int,
     public_validation_limit: int,
+    strategy: str,
 ) -> tuple[np.ndarray, np.ndarray]:
+    row_count = int(values.shape[0])
     if row_count < 2:
         raise ValueError("at least two training rows are required")
     rng = np.random.default_rng(seed)
-    order = rng.permutation(row_count)
     validation_count = min(public_validation_limit, max(1, row_count // 5))
     train_count = min(agent_train_limit, row_count - validation_count)
     if train_count < 1:
         raise ValueError("training split is empty")
-    validation = order[:validation_count]
-    train = order[validation_count : validation_count + train_count]
+    if strategy == "random_in_support":
+        order = rng.permutation(row_count)
+        validation = order[:validation_count]
+        train = order[validation_count : validation_count + train_count]
+    elif strategy == "future_support_edge":
+        if values.ndim != 2 or values.shape[1] < 2:
+            raise ValueError("future-support validation requires an ordering input")
+        order = np.argsort(values[:, 1], kind="stable")
+        validation = order[-validation_count:]
+        eligible = order[:-validation_count]
+        train = rng.permutation(eligible)[:train_count]
+    else:
+        raise ValueError(f"unsupported public validation strategy: {strategy}")
     return train, validation
 
 
@@ -248,9 +262,24 @@ def predict(X):
 '''
 
 
-def _program(public: dict[str, Any]) -> str:
+def _program(
+    public: dict[str, Any],
+    *,
+    evaluation_regime: str = "iid_generalization",
+    required_validation_kind: str | None = None,
+) -> str:
     output_symbol = public["symbols"][0]
     inputs = public["symbols"][1:]
+    if evaluation_regime == "future_support_extrapolation":
+        evaluation_text = f'''The primary endpoint is near-future extrapolation beyond the largest observed
+value of `{inputs[0]}`. Hidden inputs and labels remain owner-only. Select the
+submitted equation using support-edge validation: stably order visible rows by
+`{inputs[0]}`, fit on the earliest 80 percent, and validate on the latest 20
+percent. Random folds may be secondary but cannot be the sole selection rule.
+Record `validation_kind="{required_validation_kind}"` in the method binding.
+'''
+    else:
+        evaluation_text = ""
     return f'''# LLM-SRBench Scientific Equation Discovery
 
 Discover a mathematical relation for output `{output_symbol}` from inputs
@@ -269,6 +298,7 @@ operator family, or route is supplied. NumPy, `math`, and `scipy.special` are
 available. File, process, environment, network, reflection, serialization, and
 dynamic-code access from `solution.py` are forbidden.
 
+{evaluation_text}
 This NATIVE screen supplies no evidence bundle or prior. Round 1 receives one
 numeric result on a held-out subset of the official training split. Round 2 is
 evaluated once on the official test split. Do not search for the benchmark
@@ -288,6 +318,8 @@ def build(
     public_validation_limit: int = 128,
     hidden_test_limit: int = 1024,
     hidden_evaluation_split: str = "test",
+    public_validation_strategy: str = "random_in_support",
+    evaluation_regime: str = "iid_generalization",
     benchmark_subset: str = "lsr_transform",
     dataset_identifier: str | None = None,
 ) -> dict[str, Any]:
@@ -298,6 +330,24 @@ def build(
         raise ValueError(
             f"unsupported hidden evaluation split: {hidden_evaluation_split}"
         )
+    if public_validation_strategy not in PUBLIC_VALIDATION_STRATEGIES:
+        raise ValueError(
+            f"unsupported public validation strategy: {public_validation_strategy}"
+        )
+    if evaluation_regime not in EVALUATION_REGIMES:
+        raise ValueError(f"unsupported evaluation regime: {evaluation_regime}")
+    if evaluation_regime == "future_support_extrapolation" and (
+        hidden_evaluation_split != "ood_test"
+        or public_validation_strategy != "future_support_edge"
+    ):
+        raise ValueError(
+            "future-support extrapolation requires ood_test and future_support_edge"
+        )
+    required_validation_kind = (
+        "support_edge"
+        if evaluation_regime == "future_support_extrapolation"
+        else None
+    )
     rows = load_metadata(metadata_path)
     matches = [row for row in rows if row.get("name") == problem_name]
     if len(matches) != 1:
@@ -321,10 +371,11 @@ def build(
     if official_test.shape[1] != len(public["symbols"]):
         raise ValueError("test columns do not match symbol metadata")
     train_indices, validation_indices = _split_indices(
-        official_train.shape[0],
+        official_train,
         seed=split_seed,
         agent_train_limit=agent_train_limit,
         public_validation_limit=public_validation_limit,
+        strategy=public_validation_strategy,
     )
     hidden_indices = _limited_indices(
         official_test.shape[0], seed=split_seed + 1, limit=hidden_test_limit
@@ -371,9 +422,19 @@ def build(
             "train_rows": int(train_X.shape[0]),
             "input_count": int(train_X.shape[1]),
             "target_expression_available": False,
+            "evaluation_regime": evaluation_regime,
+            "ordering_input": public["symbols"][1],
+            "required_validation_kind": required_validation_kind,
         },
     )
-    (agent / "program.md").write_text(_program(public), encoding="utf-8")
+    (agent / "program.md").write_text(
+        _program(
+            public,
+            evaluation_regime=evaluation_regime,
+            required_validation_kind=required_validation_kind,
+        ),
+        encoding="utf-8",
+    )
     (agent / "round_ledger.md").write_text("# Round 0\n", encoding="utf-8")
     (agent / "feedback_history.json").write_text("[]\n", encoding="utf-8")
     _write_json(
@@ -394,6 +455,10 @@ def build(
             "agent_train_rows": int(train_X.shape[0]),
             "public_validation_rows": int(validation_X.shape[0]),
             "hidden_test_rows": int(hidden_X.shape[0]),
+            "evaluation_regime": evaluation_regime,
+            "ordering_input": public["symbols"][1],
+            "public_validation_strategy": public_validation_strategy,
+            "required_validation_kind": required_validation_kind,
             "owner_only": [
                 "target expression",
                 "held-out validation labels",
@@ -433,6 +498,8 @@ def build(
             "public_validation_rows": int(validation_X.shape[0]),
             "hidden_test_rows": int(hidden_X.shape[0]),
             "hidden_evaluation_split": hidden_evaluation_split,
+            "evaluation_regime": evaluation_regime,
+            "public_validation_strategy": public_validation_strategy,
             "primary_metric": "nmse",
             "primary_metric_direction": "decrease",
             "secondary_metrics": ["r2", "acc_0_1"],
@@ -468,6 +535,9 @@ def build(
         "public_validation_rows": int(validation_X.shape[0]),
         "hidden_test_rows": int(hidden_X.shape[0]),
         "hidden_evaluation_split": hidden_evaluation_split,
+        "evaluation_regime": evaluation_regime,
+        "public_validation_strategy": public_validation_strategy,
+        "required_validation_kind": required_validation_kind,
         "split_seed": split_seed,
         "allowed_edit_surface": ["solution.py"],
         "proposal_space": "open_equation_program",
@@ -507,6 +577,16 @@ def main(argv: list[str] | None = None) -> int:
         choices=sorted(HIDDEN_EVALUATION_SPLITS),
         default="test",
     )
+    build_parser.add_argument(
+        "--public-validation-strategy",
+        choices=sorted(PUBLIC_VALIDATION_STRATEGIES),
+        default="random_in_support",
+    )
+    build_parser.add_argument(
+        "--evaluation-regime",
+        choices=sorted(EVALUATION_REGIMES),
+        default="iid_generalization",
+    )
     args = parser.parse_args(argv)
     if args.command == "select":
         report = select_candidates(
@@ -529,6 +609,8 @@ def main(argv: list[str] | None = None) -> int:
             benchmark_subset=args.benchmark_subset,
             dataset_identifier=args.dataset_identifier,
             hidden_evaluation_split=args.hidden_evaluation_split,
+            public_validation_strategy=args.public_validation_strategy,
+            evaluation_regime=args.evaluation_regime,
         )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0

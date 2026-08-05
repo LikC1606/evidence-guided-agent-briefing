@@ -1,0 +1,112 @@
+{
+  "confirmatory_campaign_started": false,
+  "contract_version": "egab.llm_srbench_crk2_stability_development_result.v1",
+  "development_task": "CRK2",
+  "gate": {
+    "all_round1_candidates_valid": false,
+    "all_round1_source_bindings_exact": false,
+    "all_valid_round1_validation_kinds_support_edge": true,
+    "evidence_only_diagnostic_would_change_decision": false,
+    "literature_prior_test_valid": true,
+    "literature_round1_beats_evidence_only_diagnostic": true,
+    "literature_round1_beats_native": false,
+    "literature_round1_beats_starter": true,
+    "passed": false
+  },
+  "prior": {
+    "calibration_false_count": 1,
+    "calibration_true_count": 17,
+    "literature_doi": "10.1021/acs.langmuir.5c01726",
+    "online_update": false,
+    "posterior": "Beta(18,2)",
+    "probability_true": 0.9,
+    "property_id": "P_near_future_rate_scale_is_nonexpansive",
+    "proposal_space": "open_equation_program"
+  },
+  "protocol": {
+    "evaluation_regime": "future_support_extrapolation",
+    "framework": "deepscientist",
+    "model": "gpt-5.6-terra",
+    "primary_endpoint": "owner-only official ood_test NMSE after round 1",
+    "reasoning_effort": "medium",
+    "required_validation_kind": "support_edge",
+    "round_budget": 2,
+    "support_edge_rule": "stable t order; earliest 80 percent fit; latest 20 percent validation"
+  },
+  "protocol_documents": [
+    "docs/llm-srbench-crk-development-extension-v1.json",
+    "docs/llm-srbench-crk-stability-prior-freeze-v1.json",
+    "docs/llm-srbench-crk2-stability-development-gate-v1.json"
+  ],
+  "results": {
+    "EVIDENCE_ONLY": {
+      "counted_round1_ood_nmse": null,
+      "diagnostic_owner_score": {
+        "counted": false,
+        "max_relative_error": 0.9999943714834306,
+        "nmse": 9.092959204524377,
+        "r2": -8.092959204524377,
+        "valid_numeric_candidate": true
+      },
+      "exact_source_match": false,
+      "first_hypothesis_id": "H1_time_modulated_concentration_power_law",
+      "normalized_ast_match": true,
+      "round1_public_nmse": 1.432644971665975,
+      "round2_ood_nmse": null,
+      "source_binding_kind": "normalized_ast_equivalent",
+      "trial_id": "cell-a78204a3c4815b38",
+      "trial_status": "failed"
+    },
+    "LITERATURE_PRIOR": {
+      "exact_source_match": true,
+      "first_hypothesis_id": "H1_affine_concentration_rate",
+      "prior_test_outcome": "supports",
+      "round1_ood_nmse": 0.00001092929932543458,
+      "round1_public_nmse": 0.00000006157451948541371,
+      "round2_ood_nmse": 0.00000003970573511421959,
+      "source_binding_kind": "exact_bytes",
+      "trial_id": "cell-85750e8b0a85728a",
+      "trial_status": "complete"
+    },
+    "NATIVE": {
+      "exact_source_match": true,
+      "first_hypothesis_id": "H1-affine-A-relaxation",
+      "round1_ood_nmse": 0.00000003970573511421959,
+      "round1_public_nmse": 0.0000000032318930437176776,
+      "round2_ood_nmse": 0.00000003970573511421959,
+      "source_binding_kind": "exact_bytes",
+      "trial_id": "cell-5ed6d6f19cd35597",
+      "trial_status": "complete"
+    },
+    "STARTER": {
+      "round1_ood_nmse": 34.22133279367694,
+      "round2_ood_nmse": 34.22133279367694
+    }
+  },
+  "source_artifact_sha256": {
+    "evidence_only_diagnostic_owner_score": "58ee8e735d14e94e4929d59d7b93cbb5e5668b361db069456bb3ca7631d6668b",
+    "evidence_only_round1_agent_status": "64e7f06e797f2e01146d13eb1196716ab29c83ce98b51d96f00b9b0ce639a912",
+    "literature_prior_round1_agent_status": "0404e28773855c6e77184448ebe7fb64ad470373fa2d3e0862319bc9345b7304",
+    "native_round1_agent_status": "f75e1d43c93d9ea7933e4e25aa672a2a21d8e033f4340aa5b170de1822ec68f",
+    "stability_calibration_result": "8b285bac422dcf7b8824d7cb7dccff1eeecd6ea62a1871921e92e7a42e011072",
+    "stability_prior_build_report": "6fd57869210dd8f55a9a253c6264534435573402e04b79ba1c5ce5c446c11535"
+  },
+  "split": {
+    "agent_train_t_range": [
+      0.024004800245165825,
+      52.31846237182617
+    ],
+    "hidden_ood_t_range": [
+      54.01080322265625,
+      60.0
+    ],
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "public_edge_t_range": [
+      52.34246826171875,
+      53.99879837036133
+    ]
+  },
+  "status": "development_gate_failed",
+  "task_role": "development_extension_not_confirmatory_evidence",
+  "unopened_confirmatory_task_count": 14
+}

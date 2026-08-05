@@ -239,6 +239,66 @@ def test_build_cli_forwards_owner_only_ood_endpoint(tmp_path: Path) -> None:
     assert manifest["hidden_evaluation_split"] == "ood_test"
 
 
+def test_build_future_support_contract_uses_public_support_edge(tmp_path: Path) -> None:
+    metadata_path, samples_path, rows = _fixture(
+        tmp_path,
+        benchmark_subset="lsr_synth",
+        dataset_identifier="chem_react",
+    )
+    output = tmp_path / "future-support-canary"
+
+    manifest = build(
+        output=output,
+        metadata_path=metadata_path,
+        samples_path=samples_path,
+        problem_name=rows[1]["name"],
+        launcher=ROOT / "scripts" / "llm_srbench_owner_launcher.py",
+        benchmark_subset="lsr_synth",
+        dataset_identifier="chem_react",
+        hidden_evaluation_split="ood_test",
+        public_validation_strategy="future_support_edge",
+        evaluation_regime="future_support_extrapolation",
+    )
+
+    task = json.loads((output / "agent_seed" / "task.json").read_text())
+    contract = json.loads(
+        (output / "agent_seed" / "task_contract.json").read_text()
+    )
+    program = (output / "agent_seed" / "program.md").read_text()
+    with np.load(output / "agent_seed" / "train_data.npz") as train, np.load(
+        output / "owner_eval" / "public_validation.npz"
+    ) as validation:
+        assert np.max(train["X"][:, 0]) <= np.min(validation["X"][:, 0])
+    assert task["evaluation_regime"] == "future_support_extrapolation"
+    assert contract["required_validation_kind"] == "support_edge"
+    assert manifest["public_validation_strategy"] == "future_support_edge"
+    assert "earliest 80 percent" in program
+    assert 'validation_kind="support_edge"' in program
+
+
+def test_future_support_contract_rejects_random_public_validation(
+    tmp_path: Path,
+) -> None:
+    metadata_path, samples_path, rows = _fixture(
+        tmp_path,
+        benchmark_subset="lsr_synth",
+        dataset_identifier="chem_react",
+    )
+
+    with __import__("pytest").raises(ValueError, match="requires ood_test"):
+        build(
+            output=tmp_path / "invalid-future-support",
+            metadata_path=metadata_path,
+            samples_path=samples_path,
+            problem_name=rows[1]["name"],
+            launcher=ROOT / "scripts" / "llm_srbench_owner_launcher.py",
+            benchmark_subset="lsr_synth",
+            dataset_identifier="chem_react",
+            hidden_evaluation_split="ood_test",
+            evaluation_regime="future_support_extrapolation",
+        )
+
+
 def test_owner_scorer_reports_official_numeric_metrics(tmp_path: Path) -> None:
     metadata_path, samples_path, rows = _fixture(tmp_path)
     problem = rows[3]

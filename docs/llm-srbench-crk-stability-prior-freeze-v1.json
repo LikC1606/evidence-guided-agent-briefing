@@ -1,0 +1,54 @@
+{
+  "contract_version": "egab.llm_srbench_crk_stability_prior_freeze.v1",
+  "status": "frozen_before_crk2_data_or_agent_inspection",
+  "created_at": "2026-08-06",
+  "domain": "LLM-SRBench LSR-Synth chem_react",
+  "development_diagnosis": {
+    "source_task": "CRK27",
+    "allowed_use": "identify the missing extrapolation-stability axis only",
+    "forbidden_use": "CRK27 cannot calibrate the new property or count as new evidence",
+    "observed_failure": "random in-support validation selected an unstable explicit-time continuation"
+  },
+  "property": {
+    "property_id": "P_near_future_rate_scale_is_nonexpansive",
+    "question": "Over the official near-future OOD interval, is the median absolute reaction-rate magnitude at most 1.5 times its median over the latest 20 percent of observed time support?",
+    "state_true": "The near-future rate scale remains nonexpansive relative to the observed support edge.",
+    "state_false": "The near-future rate scale expands by more than 50 percent relative to the observed support edge.",
+    "diagnostic": {
+      "fit": "none",
+      "observed_reference": "median absolute dA_dt over the latest 20 percent of official train rows ordered by t",
+      "future_outcome": "median absolute dA_dt over official ood_test",
+      "true_rule": "future_outcome <= 1.5 * observed_reference"
+    }
+  },
+  "calibration": {
+    "allowed_tasks": "the 18 chem_react calibration IDs in the frozen domain split",
+    "development_or_confirmatory_data_allowed": false,
+    "base_prior": "Beta(1,1)",
+    "expected_counts_from_frozen_calibration_audit": {
+      "true": 17,
+      "false": 1
+    },
+    "expected_posterior": "Beta(18,2)",
+    "expected_probability_true": 0.9,
+    "admission_rule": "admit only if both states occur, posterior mean is at least 0.65, and every leave-one-task-out mean is above 0.5"
+  },
+  "literature": {
+    "doi": "10.1021/acs.langmuir.5c01726",
+    "url": "https://doi.org/10.1021/acs.langmuir.5c01726",
+    "exact_passage": "Kopelman, in his seminal work about fractal reaction kinetics, assumed that the reaction rate, which was once thought to be constant, has a time dependence of the form k = k 1 t \u2013h , with 0 \u2264 h \u2264 1 for (t > 1). This time variation is equivalent to a shrinking of time.",
+    "claim_boundary": "The passage supports bounded or decaying time modulation as a scientifically plausible non-classical mechanism; it does not identify the target equation."
+  },
+  "agent_contract": {
+    "evaluation_regime_visible_to_every_arm": "future_support_extrapolation",
+    "required_public_validation": "support_edge",
+    "support_edge_rule": "fit on the earliest 80 percent and validate on the latest 20 percent after stable ordering by t",
+    "candidate_or_route_list_allowed": false,
+    "proposal_space": "open_equation_program",
+    "online_prior_update_allowed": false
+  },
+  "bindings": {
+    "dataset_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "domain_split_sha256": "84435ee62f5f82060c543b70a617edab7359b13205ad578b5041b973ed53460e"
+  }
+}

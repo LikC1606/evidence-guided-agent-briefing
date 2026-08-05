@@ -104,6 +104,18 @@ def verify_arm_bundle(arm_root: Path, expected_arm: str) -> dict[str, Any]:
 def _program(task: dict[str, Any]) -> str:
     output_symbol = str(task["output_symbol"])
     inputs = [str(value) for value in task["input_symbols"]]
+    evaluation_regime = str(task.get("evaluation_regime", "iid_generalization"))
+    required_validation_kind = task.get("required_validation_kind")
+    if evaluation_regime == "future_support_extrapolation":
+        evaluation_text = f'''The primary endpoint is near-future extrapolation beyond the largest observed
+value of `{inputs[0]}`. Hidden inputs and labels remain owner-only. Select the
+submitted equation using support-edge validation: stably order visible rows by
+`{inputs[0]}`, fit on the earliest 80 percent, and validate on the latest 20
+percent. Random folds may be secondary but cannot be the sole selection rule.
+Record `validation_kind="{required_validation_kind}"` in the method binding.
+'''
+    else:
+        evaluation_text = ""
     return f"""# Anonymous Scientific Equation Discovery
 
 Discover a mathematical relation for output `{output_symbol}` from inputs
@@ -123,6 +135,7 @@ expression, route, or shortlist is supplied. NumPy, `math`, and
 reflection, serialization, and dynamic-code access from `solution.py` are
 forbidden.
 
+{evaluation_text}
 Depending on the randomized condition, the controller may mount frozen
 task-start evidence or a scientific-property probability under `egab_prior`.
 Use only the material actually mounted in this workspace. Do not search for a
@@ -230,6 +243,16 @@ def _write_round_contract(
     arm_manifest: dict[str, Any],
     protocol_phase: str,
 ) -> None:
+    task_contract = _load_object(workspace / "task_contract.json")
+    evaluation_fields = {
+        key: task_contract[key]
+        for key in (
+            "evaluation_regime",
+            "ordering_input",
+            "required_validation_kind",
+        )
+        if key in task_contract
+    }
     _write_json(
         workspace / "run_contract.json",
         {
@@ -249,6 +272,7 @@ def _write_round_contract(
             "repair_scope": "correct_failed_command_only",
             "scientific_hypothesis_change_during_repair": False,
             "successful_method_binding_required": True,
+            **evaluation_fields,
             "online_prior_update": False,
             "owner_feedback_only": True,
         },
@@ -366,6 +390,7 @@ def run_trial(
     )
     task_id = str(prepared["task_id"])
     arm_manifest = prepared["arm_manifest"]
+    task_contract = _load_object(workspace / "task_contract.json")
     manifest: dict[str, Any] = {
         "contract_version": TRIAL_CONTRACT,
         "status": "running",
@@ -391,6 +416,10 @@ def run_trial(
         "repair_scope": "correct_failed_command_only",
         "scientific_hypothesis_change_during_repair": False,
         "successful_method_binding_required": True,
+        "evaluation_regime": task_contract.get(
+            "evaluation_regime", "iid_generalization"
+        ),
+        "required_validation_kind": task_contract.get("required_validation_kind"),
         "proposal_space": "open_equation_program",
         "prior_timing": arm_manifest["prior_timing"],
         "online_prior_update": False,

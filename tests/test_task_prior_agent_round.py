@@ -416,6 +416,67 @@ def test_development_lite_prompt_uses_simple_method_binding(tmp_path: Path) -> N
     assert "submit whichever" in prompt
 
 
+def test_future_support_prompt_requires_support_edge_validation(tmp_path: Path) -> None:
+    job, _before, _session_log = prepare_lite_round(
+        tmp_path,
+        execution_policy=True,
+        validation_kind="support_edge",
+    )
+    contract_path = job.workspace / "run_contract.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    contract.update(
+        {
+            "evaluation_regime": "future_support_extrapolation",
+            "ordering_input": "t",
+            "required_validation_kind": "support_edge",
+        }
+    )
+    contract_path.write_text(json.dumps(contract), encoding="utf-8")
+
+    prompt = render_prompt(job)
+
+    assert "fit on the earliest 80 percent" in prompt
+    assert "latest 20 percent" in prompt
+    assert 'validation_kind="support_edge"' in prompt
+    assert "random folds may be secondary" in prompt
+
+
+def test_future_support_output_audit_rejects_random_cv_binding(
+    tmp_path: Path,
+) -> None:
+    job, before, session_log = prepare_lite_round(
+        tmp_path,
+        execution_policy=True,
+        validation_kind="cross_validation",
+    )
+    contract_path = job.workspace / "run_contract.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    contract.update(
+        {
+            "evaluation_regime": "future_support_extrapolation",
+            "ordering_input": "t",
+            "required_validation_kind": "support_edge",
+        }
+    )
+    contract_path.write_text(json.dumps(contract), encoding="utf-8")
+    before["run_contract.json"] = hashlib.sha256(contract_path.read_bytes()).hexdigest()
+
+    report = validate_round_outputs(
+        job,
+        before,
+        return_code=0,
+        stdout="",
+        stderr="",
+        session_log=session_log,
+    )
+
+    assert report["status"] == "failed"
+    assert "invalid_analysis_method_binding" in report["errors"]
+    assert "analysis method candidate violates required validation design" in report[
+        "analysis_method_binding"
+    ]["errors"]
+
+
 def test_lite_native_prompt_does_not_invite_a_controller_route_id(
     tmp_path: Path,
 ) -> None:

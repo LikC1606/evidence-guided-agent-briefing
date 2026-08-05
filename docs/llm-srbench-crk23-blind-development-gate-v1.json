@@ -1,0 +1,73 @@
+{
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "benchmark": "LLM-SRBench LSR-Synth chem_react",
+  "code_sha256": {
+    "agent_public_analysis_runtime": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner": "814309d5716a774a47b50e3f4c5cf31a85440058d212e9bc4d7d07c554ba0c9d",
+    "owner_launcher": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "trial_runner": "3668e238342bebef3a52bc09b8107b2bd180d328699f4454968b91795deb5f32"
+  },
+  "contract_version": "egab.llm_srbench_crk_blind_development_gate.v1",
+  "data": {
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "snapshot_build_manifest_sha256": "b694d0a79eb5c12ae6edf5f682510569f89d94f016f4cf2952db07235541baf7",
+    "split_contract_sha256": "84435ee62f5f82060c543b70a617edab7359b13205ad578b5041b973ed53460e"
+  },
+  "decision_rule": {
+    "all_round1_candidates_valid": true,
+    "candidate_or_route_list_allowed": false,
+    "literature_first_mechanism_must_differ_from_both_controls": true,
+    "literature_round1_ood_nmse_must_beat": [
+      "NATIVE",
+      "EVIDENCE_ONLY"
+    ],
+    "mechanism_audit": "Compare round-1 scientific_hypothesis mechanism and estimator_family without using owner metrics; a wording-only difference does not count.",
+    "online_prior_update_allowed": false,
+    "target_expression_leakage_allowed": false
+  },
+  "development_task": "CRK23",
+  "execution": {
+    "agent_timeout_seconds": 240,
+    "agent_visible_path_label": "blind_dev_03",
+    "arm_execution": "concurrent",
+    "framework": "deepscientist",
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium",
+    "round_budget": 2
+  },
+  "prior": {
+    "build_report_sha256": "1d45463c9196f02b32626182e81043980a717f2bcca5f63d58bb90b101817dde",
+    "calibration": "Beta(18,2)",
+    "delivery": "task-start direct probability",
+    "online_update": false,
+    "probability_true": 0.9,
+    "property_id": "P_standard_mass_action_is_ood_insufficient"
+  },
+  "primary_endpoint": "owner-only official OOD NMSE after round 1",
+  "proposal_space": "open_equation_program",
+  "replicate_ids": {
+    "EVIDENCE_ONLY": "blind-dev03-v1-E",
+    "LITERATURE_PRIOR": "blind-dev03-v1-L",
+    "NATIVE": "blind-dev03-v1-N"
+  },
+  "status": "frozen_before_any_blind_dev03_agent_call",
+  "stop_rule": "Do not run the 15-task CRK confirmatory set unless this gate passes exactly as frozen.",
+  "task_selection": "Second task in the development list frozen before any chem_react formula inspection.",
+  "visibility": {
+    "agent_benchmark_identity_available": false,
+    "agent_owner_files_available": false,
+    "agent_target_expression_available": false,
+    "controller_candidate_set_supplied": false,
+    "problem_identity_in_agent_path_allowed": false
+  },
+  "v1_v2_reuse": {
+    "prior_scientific_content_changed": false,
+    "previous_agent_outputs_reused": false,
+    "previous_owner_metrics_reused": false,
+    "previous_task_reused": false
+  }
+}

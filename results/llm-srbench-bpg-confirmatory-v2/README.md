@@ -3,8 +3,16 @@
 This directory contains the compact, machine-auditable receipts for the
 preregistered EGAB-Lite confirmatory campaign completed on 2026-08-05.
 
+**Endpoint erratum:** the frozen builder populated the hidden endpoint from the
+official `test` split although protocol/result fields labeled it `ood_test`.
+Read `ENDPOINT_ERRATUM.md` before using these results. The paired statistics are
+valid for the official ID test split, but the preregistered OOD endpoint was not
+evaluated and the campaign is not an OOD confirmatory pass.
+
 - `CAMPAIGN_RESULT.md` is the human-readable result and claim boundary.
 - `CAMPAIGN_RESULT.json` contains all frozen primary and secondary statistics.
+- `ENDPOINT_ERRATUM.md` and `.json` supersede the endpoint labels without
+  changing the original receipts.
 - `CAMPAIGN_FREEZE.json` and `CROSS_FRAMEWORK_REPLICATION_FREEZE.json` bind the
   benchmark, tasks, frameworks, model contract, code hashes, and evaluation.
 - `BLOCK_*_RESULT.json` contains the 12 counted task-framework outcomes.

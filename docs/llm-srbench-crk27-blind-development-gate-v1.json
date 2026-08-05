@@ -1,0 +1,92 @@
+{
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "benchmark": "LLM-SRBench LSR-Synth chem_react",
+  "code_sha256": {
+    "agent_public_analysis_runtime": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner": "d216bea6cc880f54a239d4cbba6ea7d9c164e6a329f99941a899e04f4a46d104",
+    "owner_launcher": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "snapshot_builder": "8b1b9188d364ab357adbb992f2a6a8ed0f4e2bcac683740bd17341120f54aef4",
+    "trial_runner": "a7a572abe212799bec0b2655280dc44fc5540313600c943132210114dd717ff4"
+  },
+  "contract_version": "egab.llm_srbench_crk_blind_development_gate.v2",
+  "data": {
+    "arm_manifest_sha256": {
+      "EVIDENCE_ONLY": "696aff77db02efbb9645e938df7a1a7e0ddadcadd2bb64d56a56b2bb9f6d93c5",
+      "LITERATURE_PRIOR": "f150bef16ac4aef8e2a0eaaa2f45382faee4ec6ff0576c273a0c79fdf39d8c9a",
+      "NATIVE": "570bf75de0239265c00a511521a13bd4aeefe8ac4556b2356999262fce014eed"
+    },
+    "hidden_evaluation_split": "ood_test",
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "snapshot_build_manifest_sha256": "9bbe7cdd64417a350427bc52245de7884ec797dafeed1b26bd6574613ea697bf",
+    "split_contract_sha256": "84435ee62f5f82060c543b70a617edab7359b13205ad578b5041b973ed53460e"
+  },
+  "decision_rule": {
+    "all_round1_candidates_valid": true,
+    "candidate_or_route_list_allowed": false,
+    "literature_first_mechanism_must_differ_from_both_controls": true,
+    "literature_round1_ood_nmse_must_beat": [
+      "NATIVE",
+      "EVIDENCE_ONLY"
+    ],
+    "mechanism_audit": "Compare round-1 scientific_hypothesis mechanism and estimator_family without using owner metrics; a wording-only difference does not count.",
+    "online_prior_update_allowed": false,
+    "target_expression_leakage_allowed": false
+  },
+  "development_task": "CRK27",
+  "execution": {
+    "agent_timeout_seconds": 240,
+    "agent_visible_path_label": "blind_dev_04",
+    "arm_execution": "concurrent",
+    "exploratory_command_budget": 1,
+    "framework": "deepscientist",
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium",
+    "repair_command_budget": 1,
+    "repair_scope": "correct_failed_command_only",
+    "repair_trigger": "first_exploratory_command_failure_only",
+    "round_budget": 2,
+    "scientific_hypothesis_change_during_repair": false,
+    "successful_method_binding_required": true
+  },
+  "prior": {
+    "build_report_sha256": "1d45463c9196f02b32626182e81043980a717f2bcca5f63d58bb90b101817dde",
+    "calibration": "Beta(18,2)",
+    "delivery": "task-start direct probability",
+    "online_update": false,
+    "probability_true": 0.9,
+    "property_id": "P_standard_mass_action_is_ood_insufficient"
+  },
+  "primary_endpoint": "owner-only official OOD NMSE after round 1",
+  "prelaunch_correction": {
+    "agent_calls_before_correction": 0,
+    "discarded_snapshot_build_manifest_sha256": "3cb05c6c785229c6879ce67dcfa7a0fe2804772767d32b59bbb259a55fbda15e",
+    "reason": "Preflight found that the legacy builder defaulted the hidden endpoint to official test while this gate requires official ood_test. The builder received an explicit owner-only split selector and the snapshot was rebuilt before any agent call.",
+    "treatment_outputs_seen_before_correction": false
+  },
+  "proposal_space": "open_equation_program",
+  "replicate_ids": {
+    "EVIDENCE_ONLY": "blind-dev04-v1-E",
+    "LITERATURE_PRIOR": "blind-dev04-v1-L",
+    "NATIVE": "blind-dev04-v1-N"
+  },
+  "status": "frozen_before_any_blind_dev04_agent_call",
+  "stop_rule": "Do not run the 15-task CRK confirmatory set unless this gate passes exactly as frozen.",
+  "task_selection": "Third and final task in the development list, frozen before any CRK27 formula, task outcome, or agent output inspection.",
+  "visibility": {
+    "agent_benchmark_identity_available": false,
+    "agent_owner_files_available": false,
+    "agent_target_expression_available": false,
+    "controller_candidate_set_supplied": false,
+    "problem_identity_in_agent_path_allowed": false
+  },
+  "reuse": {
+    "prior_scientific_content_changed": false,
+    "previous_agent_outputs_reused": false,
+    "previous_owner_metrics_reused": false,
+    "previous_task_reused": false
+  }
+}

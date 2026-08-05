@@ -25,17 +25,19 @@ The main arms are `NATIVE`, `EVIDENCE_ONLY`, and `LITERATURE_PRIOR`. The primary
 contrast is Literature minus Evidence-only. `UNIFORM_PRIOR` is an optional
 probability ablation, not a required part of the first system result.
 
-The first preregistered EGAB-Lite confirmatory campaign now establishes a
-positive **startup-efficiency** result on LLM-SRBench population-growth tasks.
+The first preregistered EGAB-Lite campaign produced a positive
+**startup-efficiency** result on LLM-SRBench population-growth tasks.
 Across six tasks and both DeepScientist and AutoResearch, Literature Prior beat
 Native in `12/12` task-framework blocks and Evidence Only in all `11/11`
-estimable blocks on first-round hidden OOD NMSE. The mean paired log10 gains
+estimable blocks on first-round official ID test NMSE. The mean paired log10 gains
 were `0.7691` and `0.7931`; six-task cluster-bootstrap 95% intervals remained
 positive. Effects were heterogeneous and median gains were small, and the
 Literature arm did not consistently retain an endpoint advantage after round
-2. The supported claim is therefore better first hypotheses and early search,
-not a universally higher final search ceiling. See
+2. A post-run audit found that the snapshot builder used official `test` while
+the frozen protocol labeled the endpoint `ood_test`; therefore this is positive
+ID evidence, not a confirmatory OOD result. See
 [the confirmatory result package](results/llm-srbench-bpg-confirmatory-v2/README.md),
+[the endpoint erratum](results/llm-srbench-bpg-confirmatory-v2/ENDPOINT_ERRATUM.md),
 [the locked paper mainline](docs/egab-lite-paper-mainline.md), and
 [the current system audit](docs/egab-system-audit-20260804.md).
 

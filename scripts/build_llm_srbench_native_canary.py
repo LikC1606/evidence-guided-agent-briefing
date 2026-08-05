@@ -21,6 +21,7 @@ DATASET_URL = "https://huggingface.co/datasets/nnheui/llm-srbench"
 DATASET_REVISION = "4f22d48100d94125d3af1e7bd40897fcc7f9597d"
 DEFAULT_SELECTION_SEED = "egab-llm-srbench-native-screen-v1"
 BENCHMARK_SUBSETS = {"lsr_transform", "lsr_synth"}
+HIDDEN_EVALUATION_SPLITS = {"test", "ood_test"}
 
 
 def _sha256_bytes(content: bytes) -> str:
@@ -286,12 +287,17 @@ def build(
     agent_train_limit: int = 384,
     public_validation_limit: int = 128,
     hidden_test_limit: int = 1024,
+    hidden_evaluation_split: str = "test",
     benchmark_subset: str = "lsr_transform",
     dataset_identifier: str | None = None,
 ) -> dict[str, Any]:
     root = output.expanduser().resolve()
     if root.exists():
         raise FileExistsError(root)
+    if hidden_evaluation_split not in HIDDEN_EVALUATION_SPLITS:
+        raise ValueError(
+            f"unsupported hidden evaluation split: {hidden_evaluation_split}"
+        )
     rows = load_metadata(metadata_path)
     matches = [row for row in rows if row.get("name") == problem_name]
     if len(matches) != 1:
@@ -309,7 +315,7 @@ def build(
             dataset_identifier=dataset_identifier,
         )
         official_train = _split_array(group, "train")
-        official_test = _split_array(group, "test")
+        official_test = _split_array(group, hidden_evaluation_split)
     if official_train.shape[1] != len(public["symbols"]):
         raise ValueError("training columns do not match symbol metadata")
     if official_test.shape[1] != len(public["symbols"]):
@@ -426,6 +432,7 @@ def build(
             "dataset_revision": DATASET_REVISION,
             "public_validation_rows": int(validation_X.shape[0]),
             "hidden_test_rows": int(hidden_X.shape[0]),
+            "hidden_evaluation_split": hidden_evaluation_split,
             "primary_metric": "nmse",
             "primary_metric_direction": "decrease",
             "secondary_metrics": ["r2", "acc_0_1"],
@@ -460,6 +467,7 @@ def build(
         "agent_train_rows": int(train_X.shape[0]),
         "public_validation_rows": int(validation_X.shape[0]),
         "hidden_test_rows": int(hidden_X.shape[0]),
+        "hidden_evaluation_split": hidden_evaluation_split,
         "split_seed": split_seed,
         "allowed_edit_surface": ["solution.py"],
         "proposal_space": "open_equation_program",
@@ -494,6 +502,11 @@ def main(argv: list[str] | None = None) -> int:
         "--benchmark-subset", choices=sorted(BENCHMARK_SUBSETS), default="lsr_transform"
     )
     build_parser.add_argument("--dataset-identifier")
+    build_parser.add_argument(
+        "--hidden-evaluation-split",
+        choices=sorted(HIDDEN_EVALUATION_SPLITS),
+        default="test",
+    )
     args = parser.parse_args(argv)
     if args.command == "select":
         report = select_candidates(
@@ -515,6 +528,7 @@ def main(argv: list[str] | None = None) -> int:
             launcher=args.launcher,
             benchmark_subset=args.benchmark_subset,
             dataset_identifier=args.dataset_identifier,
+            hidden_evaluation_split=args.hidden_evaluation_split,
         )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0

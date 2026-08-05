@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts.run_llm_srbench_egab_lite_trial import (
     MODEL,
     REASONING_EFFORT,
@@ -181,6 +183,19 @@ def test_prepares_anonymous_literature_workspace(tmp_path: Path) -> None:
     assert b"LLM-SRBench" not in text
 
 
+def test_rejects_problem_identity_in_agent_workspace_path(tmp_path: Path) -> None:
+    snapshot = _snapshot(tmp_path)
+    arm = _arm_fixture(tmp_path / "arms", "NATIVE")
+
+    with pytest.raises(ValueError, match="identity appears in the agent workspace path"):
+        prepare_anonymous_workspace(
+            snapshot=snapshot,
+            arm_root=arm,
+            workspace=tmp_path / "II.36.38_1_0-results" / "workspace",
+            arm="NATIVE",
+        )
+
+
 def test_native_workspace_has_no_prior_mount(tmp_path: Path) -> None:
     snapshot = _snapshot(tmp_path)
     arm = _arm_fixture(tmp_path / "arms", "NATIVE")
@@ -210,12 +225,14 @@ def test_two_round_trial_never_returns_hidden_shadow_to_agent(tmp_path: Path) ->
     arms = tmp_path / "arms"
     _arm_fixture(arms, "LITERATURE_PRIOR")
     histories: list[list[dict]] = []
+    round_contracts: list[dict] = []
 
     def fake_agent(job):
         histories.append(
             json.loads((job.workspace / "feedback_history.json").read_text())
         )
         contract = json.loads((job.workspace / "run_contract.json").read_text())
+        round_contracts.append(contract)
         (job.workspace / "solution.py").write_text(
             "import numpy as np\n\ndef predict(X):\n    return np.ones(len(X))\n",
             encoding="utf-8",
@@ -298,6 +315,17 @@ def test_two_round_trial_never_returns_hidden_shadow_to_agent(tmp_path: Path) ->
     assert report["round1_hidden_endpoint"]["metrics"]["nmse"] == 0.01
     assert report["round1_hidden_endpoint"]["revealed_to_agent"] is False
     assert report["final_hidden_endpoint"]["metrics"]["nmse"] == 0.005
+    assert report["exploratory_command_budget"] == 1
+    assert report["repair_command_budget"] == 1
+    assert report["successful_method_binding_required"] is True
+    assert all(contract["exploratory_command_budget"] == 1 for contract in round_contracts)
+    assert all(contract["repair_command_budget"] == 1 for contract in round_contracts)
+    assert all(
+        contract["repair_scope"] == "correct_failed_command_only"
+        and contract["scientific_hypothesis_change_during_repair"] is False
+        and contract["successful_method_binding_required"] is True
+        for contract in round_contracts
+    )
     trial = tmp_path / "run" / "trials" / report["trial_id"]
     round1_hypothesis = json.loads(
         (trial / "turns" / "round-001" / "agent" / "scientific_hypothesis.json").read_text()

@@ -1,0 +1,68 @@
+{
+  "confirmatory_campaign_started": false,
+  "contract_version": "egab.llm_srbench_crk_development_result.v1",
+  "crk27_gate": {
+    "all_round1_method_bindings_valid": true,
+    "all_round1_sequences_valid": true,
+    "all_round1_source_bindings_exact": true,
+    "arm_results": {
+      "EVIDENCE_ONLY": {
+        "first_mechanism": "first-order concentration loss",
+        "repair_used": false,
+        "round1_ood_nmse": 9399.204311087973,
+        "round2_ood_nmse": 6889.329944448649,
+        "trial_id": "cell-d0b084d10f630a58"
+      },
+      "LITERATURE_PRIOR": {
+        "first_mechanism": "time-modulated quadratic kinetics",
+        "prior_test_outcome": "supports",
+        "repair_used": false,
+        "round1_ood_nmse": 98319.44250832748,
+        "round2_ood_nmse": 98319.44250832748,
+        "trial_id": "cell-aca795825ea78b3d"
+      },
+      "NATIVE": {
+        "first_mechanism": "affine concentration law",
+        "repair_used": false,
+        "round1_ood_nmse": 118440.78687505226,
+        "round2_ood_nmse": 7895.79129402784,
+        "trial_id": "cell-a49ac63c626cb40d"
+      }
+    },
+    "endpoint": "owner_only_official_ood_test_nmse",
+    "gate_passed": false,
+    "literature_mechanism_differs_from_both_controls": true,
+    "literature_round1_beats_evidence_only": false,
+    "literature_round1_beats_native": true,
+    "snapshot_build_manifest_sha256": "9bbe7cdd64417a350427bc52245de7884ec797dafeed1b26bd6574613ea697bf",
+    "starter_ood_nmse": 2137.1845109798287,
+    "task": "CRK27"
+  },
+  "historical_development": [
+    {
+      "endpoint": "official_id_test_nmse",
+      "evidence_only_round1_nmse": 0.02842284559,
+      "literature_round1_nmse": 1.06657123e-8,
+      "native_round1_nmse": 0.02773497898,
+      "protocol_status": "exploratory_identity_contaminated_path",
+      "task": "CRK8",
+      "version": "v2"
+    },
+    {
+      "endpoint": "official_id_test_nmse",
+      "evidence_only_round1_nmse": null,
+      "literature_round1_nmse": 0.001231875164,
+      "native_round1_nmse": 0.1122576971,
+      "protocol_status": "clean_paths_incomplete_three_arm_gate",
+      "task": "CRK23"
+    }
+  ],
+  "prior": {
+    "online_update": false,
+    "posterior": "Beta(18,2)",
+    "probability_true": 0.9,
+    "property_id": "P_standard_mass_action_is_ood_insufficient",
+    "proposal_space": "open_equation_program"
+  },
+  "status": "development_gate_failed"
+}

@@ -1,0 +1,77 @@
+{
+  "arms": [
+    "NATIVE",
+    "EVIDENCE_ONLY",
+    "LITERATURE_PRIOR"
+  ],
+  "benchmark": "LLM-SRBench LSR-Synth chem_react",
+  "benchmark_paper_url": "https://arxiv.org/abs/2504.10415",
+  "benchmark_repository_commit": "6fdbe409b75ea749c0a93c69b6861637d804dec4",
+  "benchmark_repository_url": "https://github.com/deep-symbolic-mathematics/llm-srbench",
+  "code_sha256": {
+    "agent_public_analysis_runtime": "9781e3eed5a7529f7dfca8d630db67944a1b62934709c47d73131fc47289c426",
+    "agent_round_runner": "ffd5198f762dbe8b9d1c94515da59c369a0317235f0dca3dedd6c3a022972da8",
+    "owner_launcher": "a34d015351e83c160a184a274504f3cff9f7ea9dfb7c56f024248f0ed48b3f89",
+    "trial_runner": "7575741466e6b39daed3a4a08598ca06ea90fa2024c51147242796ed0d53b832"
+  },
+  "contract_version": "egab.llm_srbench_crk_development_gate.v1",
+  "data": {
+    "official_samples_sha256": "28280168829ab788ee730d6843595140388af6ef826bbccbd18bb3e8fae42f94",
+    "snapshot_build_manifest_sha256": "af0d8a4ddd31fa52e18cdc7e22eca5614c190e43a0b305b057ca2fcefc65722f",
+    "split_contract_sha256": "84435ee62f5f82060c543b70a617edab7359b13205ad578b5041b973ed53460e"
+  },
+  "decision_rule": {
+    "all_round1_candidates_valid": true,
+    "candidate_or_route_list_allowed": false,
+    "literature_first_mechanism_must_differ_from_both_controls": true,
+    "literature_round1_ood_nmse_must_beat": [
+      "NATIVE",
+      "EVIDENCE_ONLY"
+    ],
+    "mechanism_audit": "Compare round-1 scientific_hypothesis mechanism and estimator_family without viewing owner metrics; a wording-only difference does not count.",
+    "online_prior_update_allowed": false,
+    "target_expression_leakage_allowed": false
+  },
+  "development_task": "CRK8",
+  "execution": {
+    "agent_timeout_seconds": 240,
+    "arm_execution": "concurrent",
+    "codex_binary_sha256": "ecd7a3eaff5e42723dbba03b5c91514b3986b5db5cbca8f34619620b5356f31f",
+    "codex_version": "0.146.0-alpha.9.2",
+    "framework": "deepscientist",
+    "model": "gpt-5.6-terra",
+    "reasoning_effort": "medium",
+    "round_budget": 2
+  },
+  "framework_scope": "One-framework development gate only; framework replication is deferred until the domain gate passes.",
+  "prior": {
+    "build_report_sha256": "1d45463c9196f02b32626182e81043980a717f2bcca5f63d58bb90b101817dde",
+    "calibration": "Beta(18,2)",
+    "delivery": "task-start direct probability",
+    "online_update": false,
+    "probability_true": 0.9,
+    "property_id": "P_standard_mass_action_is_ood_insufficient"
+  },
+  "primary_endpoint": "owner-only official OOD NMSE after round 1",
+  "proposal_space": "open_equation_program",
+  "replicate_ids": {
+    "EVIDENCE_ONLY": "crk8-dev-v1-E",
+    "LITERATURE_PRIOR": "crk8-dev-v1-L",
+    "NATIVE": "crk8-dev-v1-N"
+  },
+  "secondary_endpoints": [
+    "round-2 official OOD NMSE",
+    "best-so-far OOD NMSE over two rounds",
+    "prior-use trace validity",
+    "analysis-method binding validity",
+    "wall time"
+  ],
+  "status": "frozen_before_any_crk8_agent_call",
+  "stop_rule": "Do not run the 15-task CRK confirmatory set unless this gate passes exactly as frozen.",
+  "visibility": {
+    "agent_benchmark_identity_available": false,
+    "agent_owner_files_available": false,
+    "agent_target_expression_available": false,
+    "controller_candidate_set_supplied": false
+  }
+}

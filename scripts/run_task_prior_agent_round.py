@@ -70,7 +70,7 @@ Follow the trusted controller message as the complete round contract.
 - The controller has verified that this exact nested tool is available. A shortened
   skill or tool catalog does not mean it is absent; call it directly.
 - For an EGAB-Lite round, use one exploratory public-data command before submission.
-  A confirmatory controller contract may authorize exactly one repair command if the
+  The controller contract may authorize exactly one repair command if the
   first command fails. Then use one `apply_patch` to write a complete executable method,
   ledger, and trace artifacts. Stop after that patch; the controller validates and evaluates it.
 - Never fabricate a metric after a failed command. When a confirmatory repair is
@@ -570,6 +570,20 @@ def _validate_job(job: TaskPriorAgentRound) -> dict[str, Any]:
                 "EGAB-Lite run contract exposes treatment metadata: "
                 + ", ".join(sorted(forbidden))
             )
+        execution_policy = {
+            "exploratory_command_budget": 1,
+            "repair_command_budget": 1,
+            "repair_trigger": "first_exploratory_command_failure_only",
+            "repair_scope": "correct_failed_command_only",
+            "scientific_hypothesis_change_during_repair": False,
+            "successful_method_binding_required": True,
+        }
+        present_policy_fields = set(execution_policy) & set(contract)
+        if present_policy_fields and any(
+            contract.get(field) != expected
+            for field, expected in execution_policy.items()
+        ):
+            raise ValueError("EGAB-Lite execution repair policy is incomplete or invalid")
     elif contract.get("prompt_profile") == "egab_living_prior_v2":
         forbidden = {"arm", "online_prior_update", "prior_timing"} & set(contract)
         if forbidden:
@@ -647,6 +661,16 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
     )
     is_lite = _is_lite_profile(contract)
     is_confirmatory = contract.get("protocol_phase") == "confirmatory"
+    repair_authorized = bool(
+        is_lite
+        and contract.get("exploratory_command_budget") == 1
+        and contract.get("repair_command_budget") == 1
+        and contract.get("repair_trigger")
+        == "first_exploratory_command_failure_only"
+        and contract.get("repair_scope") == "correct_failed_command_only"
+        and contract.get("scientific_hypothesis_change_during_repair") is False
+        and contract.get("successful_method_binding_required") is True
+    )
     is_lite_state = _is_lite_state_profile(contract)
     is_living = contract.get("prompt_profile") in {
         "egab_living_prior_v1",
@@ -695,7 +719,10 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "The inlined `egab_prior/evidence_packet.json` and "
             "`egab_prior/evidence_store.json` are already read. Read their referenced source "
             "files inside the same combined public-data analysis command, before selecting the "
-            "method. No compiled "
+            "method. Every source path recorded in those JSON files is relative to "
+            "`egab_prior/`; for example, `evidence_store/sources/S001/parsed.md` must be "
+            "opened as `egab_prior/evidence_store/sources/S001/parsed.md`. Do not strip that "
+            "mount prefix. No compiled "
             "scientific-property prior is available in this arm. Generate and test a method "
             "freely from the complete open hypothesis space."
         )
@@ -720,7 +747,9 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "The inlined raw evidence in `egab_prior/evidence_packet.json` and frozen "
             "task-start scientific-property card in `egab_prior/task_start_prior.json` are "
             "already read. Read any referenced source files inside the same combined public-data "
-            "analysis command, before selecting the method. The card "
+            "analysis command, before selecting the method. Every source path recorded in the "
+            "inlined JSON is relative to `egab_prior/`; retain that mount prefix when opening "
+            "the source. The card "
             "assigns probability to a latent scientific property of this task; it does not name "
             "or rank equations, algorithms, routes, operators, or candidates. Condition your "
             "own open-space scientific reasoning on it, but reject it when the public training "
@@ -894,7 +923,7 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             submission_instruction = (
                 (
                     "Run the bounded exploratory public-data sequence authorized below to select one "
-                    if is_confirmatory
+                    if repair_authorized
                     else "Run exactly one bounded exploratory public-data command to select one "
                 )
                 +
@@ -924,10 +953,11 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "another allowed validation design. For a condition without a mounted prior, use "
             "prior_test_outcome=\"not_available\"; otherwise use supports, rejects, or "
             "inconclusive. The submitted method must match that emitted source "
-            "byte for byte. If the repair also fails, submit audit artifacts if possible but the "
+            "byte for byte; do not reformat, simplify, reassociate, or otherwise rewrite it. "
+            "If the repair also fails, submit audit artifacts if possible but the "
             "controller will count the round as invalid under intention-to-treat. "
         )
-        if is_lite and is_confirmatory
+        if repair_authorized
         else (
             f"Before submission, run exactly one exploratory public-data {analysis_tool} command. "
             "It may inspect public inputs, fit parameters, and estimate held-out behavior. A failed "
@@ -938,7 +968,9 @@ def render_prompt(job: TaskPriorAgentRound) -> str:
             "analysis draws. When the command succeeds, it must call "
             "`_egab_public_analysis.emit_method_candidate(method_source, candidate_metric, "
             "reference_metric, prior_test_outcome, validation_kind=\"cross_validation\")` "
-            "with the exact source selected for submission. Change validation_kind only for "
+            "with the exact source selected for submission. In the submission patch, write "
+            "that emitted `method_source` to the editable method byte for byte; do not reformat, "
+            "simplify, reassociate, or otherwise rewrite it. Change validation_kind only for "
             "another allowed validation design. Use prior_test_outcome=\"not_available\" when "
             "there is no mounted prior; otherwise use supports, rejects, or inconclusive. "
             if is_lite
@@ -1576,6 +1608,168 @@ def _autoresearch_single_failed_exploration_before_submission(
     )
 
 
+def _deepscientist_execution_attempts(session_log: str) -> list[dict[str, object]]:
+    """Return scientific execution attempts in call order, excluding stage bootstrap."""
+    calls: list[dict[str, object]] = []
+    by_id: dict[str, dict[str, object]] = {}
+
+    def visit(value: object) -> None:
+        if isinstance(value, list):
+            for child in value:
+                visit(child)
+            return
+        if not isinstance(value, dict):
+            return
+        if _is_execution_tool_call(value) and isinstance(value.get("call_id"), str):
+            call_id = str(value["call_id"])
+            raw_input = str(value.get("input") or "")
+            is_stage_bootstrap = bool(
+                DEEPSCIENTIST_STAGE_SKILL in raw_input
+                and PUBLIC_ANALYSIS_RUNTIME_NAME not in raw_input
+                and "train_data" not in raw_input
+            )
+            if call_id not in by_id:
+                attempt = {
+                    "call_id": call_id,
+                    "failed": None,
+                    "stage_bootstrap": is_stage_bootstrap,
+                }
+                by_id[call_id] = attempt
+                calls.append(attempt)
+            return
+        if value.get("type") == "custom_tool_call_output":
+            call_id = value.get("call_id")
+            if isinstance(call_id, str) and call_id in by_id:
+                by_id[call_id]["failed"] = _tool_output_failed(value.get("output"))
+            return
+        for child in value.values():
+            visit(child)
+
+    for line in session_log.splitlines():
+        try:
+            visit(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return [attempt for attempt in calls if not attempt["stage_bootstrap"]]
+
+
+def _autoresearch_execution_attempts(stdout: str) -> list[dict[str, object]]:
+    """Return direct-Codex command attempts in first-seen order."""
+    attempts: list[dict[str, object]] = []
+    by_id: dict[str, dict[str, object]] = {}
+
+    def visit(value: object) -> None:
+        if isinstance(value, list):
+            for child in value:
+                visit(child)
+            return
+        if not isinstance(value, dict):
+            return
+        if value.get("type") == "command_execution":
+            identifier = value.get("id")
+            call_id = str(identifier) if isinstance(identifier, str) else "command"
+            attempt = by_id.get(call_id)
+            if attempt is None:
+                attempt = {"call_id": call_id, "failed": None}
+                by_id[call_id] = attempt
+                attempts.append(attempt)
+            status = str(value.get("status") or "").strip().lower()
+            exit_code = value.get("exit_code")
+            output = value.get("aggregated_output", value.get("output"))
+            if (
+                status in {"failed", "declined", "rejected", "cancelled"}
+                or (isinstance(exit_code, int) and exit_code != 0)
+                or _tool_output_failed(output)
+            ):
+                attempt["failed"] = True
+            elif status == "completed" or exit_code == 0:
+                attempt["failed"] = False
+            return
+        for child in value.values():
+            visit(child)
+
+    for line in stdout.splitlines():
+        try:
+            visit(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return attempts
+
+
+def _lite_execution_sequence_report(
+    job: TaskPriorAgentRound,
+    contract: dict[str, Any],
+    *,
+    stdout: str,
+    session_log: str,
+    method_binding: dict[str, Any],
+) -> dict[str, object]:
+    policy_fields = {
+        "exploratory_command_budget",
+        "repair_command_budget",
+        "repair_trigger",
+        "repair_scope",
+        "scientific_hypothesis_change_during_repair",
+        "successful_method_binding_required",
+    }
+    if not policy_fields.issubset(contract):
+        return {
+            "status": "not_enforced",
+            "errors": [],
+            "attempt_count": None,
+            "repair_used": False,
+            "tolerable_failure_ids": [],
+        }
+
+    attempts = (
+        _deepscientist_execution_attempts(session_log)
+        if job.framework == "deepscientist"
+        else _autoresearch_execution_attempts(stdout)
+    )
+    errors: list[str] = []
+    exploratory_budget = int(contract["exploratory_command_budget"])
+    repair_budget = int(contract["repair_command_budget"])
+    maximum = exploratory_budget + repair_budget
+    if len(attempts) < exploratory_budget:
+        errors.append("missing exploratory command")
+    if len(attempts) > maximum:
+        errors.append("execution command budget exceeded")
+
+    repair_used = len(attempts) > exploratory_budget
+    tolerable_failure_ids: list[str] = []
+    if attempts:
+        first_failed = attempts[0]["failed"]
+        if first_failed is None:
+            errors.append("exploratory command completion is missing")
+        elif first_failed is False and repair_used:
+            errors.append("repair command used after successful exploration")
+        elif first_failed is True:
+            if repair_budget == 0:
+                errors.append("failed exploration has no repair budget")
+            elif not repair_used:
+                errors.append("failed exploration was not repaired")
+            elif len(attempts) >= 2:
+                if attempts[1]["failed"] is not False:
+                    errors.append("repair command did not complete successfully")
+                else:
+                    tolerable_failure_ids.append(str(attempts[0]["call_id"]))
+    if contract["successful_method_binding_required"] is True and method_binding.get(
+        "status"
+    ) != "valid":
+        errors.append("successful method binding is required")
+
+    return {
+        "status": "valid" if not errors else "invalid",
+        "errors": errors,
+        "attempt_count": len(attempts),
+        "attempts": attempts,
+        "exploratory_command_budget": exploratory_budget,
+        "repair_command_budget": repair_budget,
+        "repair_used": repair_used,
+        "tolerable_failure_ids": tolerable_failure_ids,
+    }
+
+
 def _text_fragments(value: object) -> list[str]:
     if isinstance(value, str):
         return [value]
@@ -2189,6 +2383,23 @@ def validate_round_outputs(
     )
     is_lite = _is_lite_profile(contract)
     is_confirmatory = contract.get("protocol_phase") == "confirmatory"
+    execution_sequence = (
+        _lite_execution_sequence_report(
+            job,
+            contract,
+            stdout=stdout,
+            session_log=session_log,
+            method_binding=method_binding,
+        )
+        if is_lite
+        else {
+            "status": "not_applicable",
+            "errors": [],
+            "attempt_count": None,
+            "repair_used": False,
+            "tolerable_failure_ids": [],
+        }
+    )
     failures_after_binding = (
         _deepscientist_failures_after_method_binding(session_log)
         if is_lite and job.framework == "deepscientist"
@@ -2202,6 +2413,7 @@ def validate_round_outputs(
     failed_exploration_fallback_retained = bool(
         is_lite
         and not is_confirmatory
+        and contract.get("successful_method_binding_required") is not True
         and job.framework == "autoresearch"
         and len(tool_execution_failures) == 1
         and int(method_binding.get("candidate_count") or 0) == 0
@@ -2209,23 +2421,36 @@ def validate_round_outputs(
             stdout, tool_execution_failures
         )
     )
-    tolerated_exploratory_failures = bool(
-        is_lite
-        and len(tool_execution_failures) == 1
-        and (
-            method_binding["status"] == "valid"
-            or failed_exploration_fallback_retained
+    if execution_sequence["status"] == "not_enforced":
+        tolerated_exploratory_failures = bool(
+            is_lite
+            and len(tool_execution_failures) == 1
+            and (
+                method_binding["status"] == "valid"
+                or failed_exploration_fallback_retained
+            )
+            and not failures_after_binding
+            and not failures_after_submission
         )
-        and not failures_after_binding
-        and not failures_after_submission
-    )
+    else:
+        tolerated_exploratory_failures = bool(
+            execution_sequence["status"] == "valid"
+            and sorted(tool_execution_failures)
+            == sorted(execution_sequence["tolerable_failure_ids"])
+            and not failures_after_binding
+            and not failures_after_submission
+        )
     if tool_execution_failures and not tolerated_exploratory_failures:
         errors.append("agent_tool_execution_failed")
+    if execution_sequence["status"] == "invalid":
+        errors.append("invalid_exploration_command_sequence")
     if is_lite and trace_status != "valid":
         errors.append("invalid_prior_use_trace")
     if is_lite and hypothesis["status"] != "valid":
         errors.append("invalid_scientific_hypothesis")
-    analysis_method_binding_required = bool(is_lite and is_confirmatory)
+    analysis_method_binding_required = bool(
+        is_lite and contract.get("successful_method_binding_required") is True
+    )
     if is_lite and (
         analysis_method_binding_required
         or int(method_binding.get("candidate_count") or 0) > 0
@@ -2248,6 +2473,7 @@ def validate_round_outputs(
         "scientific_hypothesis_errors": hypothesis["errors"],
         "analysis_method_binding": method_binding,
         "analysis_method_binding_required": analysis_method_binding_required,
+        "exploration_command_sequence": execution_sequence,
         "failed_exploration_fallback_retained": failed_exploration_fallback_retained,
         "living_prior_trace_status": living_trace["status"],
         "living_prior_trace_errors": living_trace["errors"],

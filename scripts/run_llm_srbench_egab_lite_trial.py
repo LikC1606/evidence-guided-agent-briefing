@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -31,7 +32,7 @@ MODEL = "gpt-5.6-terra"
 REASONING_EFFORT = "medium"
 EDIT_SURFACE = ("solution.py",)
 TRIAL_CONTRACT = "egab.llm_srbench_egab_lite_trial.v2"
-ROUND_CONTRACT = "egab.llm_srbench_egab_lite_round.v1"
+ROUND_CONTRACT = "egab.llm_srbench_egab_lite_round.v2"
 PROTOCOL_PHASES = {"development", "confirmatory"}
 FRAMEWORKS = {"deepscientist", "autoresearch"}
 CONFIRMATORY_FREEZE_STATUSES = {
@@ -155,6 +156,11 @@ def prepare_anonymous_workspace(
     if workspace.exists():
         raise FileExistsError(workspace)
     build_manifest = _load_object(source / "build_manifest.json")
+    problem_name = str(build_manifest["problem_name"])
+    path_token = re.sub(r"[^a-z0-9]+", "", str(workspace.resolve()).lower())
+    identity_token = re.sub(r"[^a-z0-9]+", "", problem_name.lower())
+    if identity_token and identity_token in path_token:
+        raise ValueError("benchmark identity appears in the agent workspace path")
     shutil.copytree(source / "agent_seed", workspace)
     arm_manifest = verify_arm_bundle(arm_root, arm)
     task_id = str(arm_manifest["task_id"])
@@ -192,7 +198,7 @@ def prepare_anonymous_workspace(
     _mount_arm(arm_root, workspace, arm)
 
     leaked_files: list[str] = []
-    forbidden = str(build_manifest["problem_name"]).encode("utf-8")
+    forbidden = problem_name.encode("utf-8")
     for path in workspace.rglob("*"):
         if path.is_file() and path.suffix.lower() in {".json", ".md", ".py", ".txt"}:
             if forbidden in path.read_bytes():
@@ -237,6 +243,12 @@ def _write_round_contract(
             "proposal_space": "open_equation_program",
             "prompt_profile": "egab_lite_open_property_prior",
             "protocol_phase": protocol_phase,
+            "exploratory_command_budget": 1,
+            "repair_command_budget": 1,
+            "repair_trigger": "first_exploratory_command_failure_only",
+            "repair_scope": "correct_failed_command_only",
+            "scientific_hypothesis_change_during_repair": False,
+            "successful_method_binding_required": True,
             "online_prior_update": False,
             "owner_feedback_only": True,
         },
@@ -373,6 +385,12 @@ def run_trial(
         "reasoning_effort": REASONING_EFFORT,
         "round_budget": round_budget,
         "automatic_retry": False,
+        "exploratory_command_budget": 1,
+        "repair_command_budget": 1,
+        "repair_trigger": "first_exploratory_command_failure_only",
+        "repair_scope": "correct_failed_command_only",
+        "scientific_hypothesis_change_during_repair": False,
+        "successful_method_binding_required": True,
         "proposal_space": "open_equation_program",
         "prior_timing": arm_manifest["prior_timing"],
         "online_prior_update": False,

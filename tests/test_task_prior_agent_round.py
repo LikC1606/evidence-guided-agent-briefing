@@ -84,6 +84,19 @@ def make_job(
     )
 
 
+def _enable_lite_execution_policy(contract: dict) -> None:
+    contract.update(
+        {
+            "exploratory_command_budget": 1,
+            "repair_command_budget": 1,
+            "repair_trigger": "first_exploratory_command_failure_only",
+            "repair_scope": "correct_failed_command_only",
+            "scientific_hypothesis_change_during_repair": False,
+            "successful_method_binding_required": True,
+        }
+    )
+
+
 def prepare_lite_round(
     tmp_path: Path,
     *,
@@ -96,12 +109,15 @@ def prepare_lite_round(
     include_hypothesis: bool = True,
     extra_trace_field: bool = False,
     candidate_contract: str = "egab.analysis_method_candidate.v1",
+    execution_policy: bool = False,
 ) -> tuple[TaskPriorAgentRound, dict[str, str], str]:
     job = make_job(tmp_path, framework=framework, arm="LITERATURE_PRIOR")
     contract_path = job.workspace / "run_contract.json"
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     contract["prompt_profile"] = "egab_lite_open_property_prior"
     contract.pop("arm")
+    if execution_policy:
+        _enable_lite_execution_policy(contract)
     contract_path.write_text(json.dumps(contract), encoding="utf-8")
     prior = job.workspace / "egab_prior"
     (prior / "evidence_packet.json").write_text("{}\n", encoding="utf-8")
@@ -341,6 +357,8 @@ def test_lite_evidence_only_prompt_makes_trace_semantics_explicit(
     prompt = render_prompt(job)
 
     assert "raw evidence but no compiled prior" in prompt
+    assert "relative to `egab_prior/`" in prompt
+    assert "Do not strip that mount prefix" in prompt
     assert "prior_read to false" in prompt
     assert "initial_route_id to null" in prompt
     assert "decision to independent_route" in prompt
@@ -355,6 +373,7 @@ def test_confirmatory_lite_prompt_allows_only_bound_failure_repair(
     contract["prompt_profile"] = "egab_lite_open_property_prior"
     contract["protocol_phase"] = "confirmatory"
     contract.pop("arm")
+    _enable_lite_execution_policy(contract)
     contract_path.write_text(json.dumps(contract), encoding="utf-8")
     prior = job.workspace / "egab_prior"
     (prior / "evidence_packet.json").write_text("{}\n", encoding="utf-8")
@@ -380,6 +399,7 @@ def test_development_lite_prompt_uses_simple_method_binding(tmp_path: Path) -> N
     contract["prompt_profile"] = "egab_lite_open_property_prior"
     contract["protocol_phase"] = "development"
     contract.pop("arm")
+    _enable_lite_execution_policy(contract)
     contract_path.write_text(json.dumps(contract), encoding="utf-8")
     prior = job.workspace / "egab_prior"
     (prior / "evidence_packet.json").write_text("{}\n", encoding="utf-8")
@@ -388,8 +408,11 @@ def test_development_lite_prompt_uses_simple_method_binding(tmp_path: Path) -> N
 
     prompt = render_prompt(job)
 
-    assert "When the command succeeds, it must call" in prompt
+    assert "At least one command must succeed" in prompt
     assert "emit_method_candidate(method_source" in prompt
+    assert "byte for byte" in prompt
+    assert "do not reformat" in prompt
+    assert "use exactly one repair command" in prompt
     assert "submit whichever" in prompt
 
 
@@ -1400,6 +1423,7 @@ def test_confirmatory_lite_output_audit_accepts_one_repaired_tool_failure(
     contract_path = job.workspace / "run_contract.json"
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     contract["protocol_phase"] = "confirmatory"
+    _enable_lite_execution_policy(contract)
     contract_path.write_text(json.dumps(contract), encoding="utf-8")
     before["run_contract.json"] = hashlib.sha256(contract_path.read_bytes()).hexdigest()
     failed_exploration = _custom_exec_session(
@@ -1432,6 +1456,7 @@ def test_confirmatory_lite_output_audit_rejects_unresolved_tool_failure(
     contract_path = job.workspace / "run_contract.json"
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     contract["protocol_phase"] = "confirmatory"
+    _enable_lite_execution_policy(contract)
     contract_path.write_text(json.dumps(contract), encoding="utf-8")
     failed_exploration = _custom_exec_session(
         call_id="call-exploration",
@@ -1454,6 +1479,69 @@ def test_confirmatory_lite_output_audit_rejects_unresolved_tool_failure(
     assert report["analysis_method_binding_required"] is True
 
 
+def test_lite_output_audit_rejects_repair_after_successful_exploration(
+    tmp_path: Path,
+) -> None:
+    job, before, successful_binding = prepare_lite_round(
+        tmp_path, execution_policy=True
+    )
+    unnecessary_repair = _custom_exec_session(
+        call_id="call-unnecessary-repair",
+        tool="mcp__bash_exec__bash_exec",
+        output=_bash_exec_output("second search completed"),
+    )
+
+    report = validate_round_outputs(
+        job,
+        before,
+        return_code=0,
+        stdout="",
+        stderr="",
+        session_log=successful_binding + "\n" + unnecessary_repair,
+    )
+
+    assert report["status"] == "failed"
+    assert "invalid_exploration_command_sequence" in report["errors"]
+    assert report["exploration_command_sequence"]["attempt_count"] == 2
+    assert "repair command used after successful exploration" in report[
+        "exploration_command_sequence"
+    ]["errors"]
+
+
+def test_lite_output_audit_rejects_more_than_one_repair_command(
+    tmp_path: Path,
+) -> None:
+    job, before, successful_binding = prepare_lite_round(
+        tmp_path, execution_policy=True
+    )
+    first_failure = _custom_exec_session(
+        call_id="call-exploration",
+        tool="mcp__bash_exec__bash_exec",
+        output=_bash_exec_output("syntax error", status="failed", exit_code=1),
+    )
+    failed_repair = _custom_exec_session(
+        call_id="call-repair",
+        tool="mcp__bash_exec__bash_exec",
+        output=_bash_exec_output("path error", status="failed", exit_code=1),
+    )
+
+    report = validate_round_outputs(
+        job,
+        before,
+        return_code=0,
+        stdout="",
+        stderr="",
+        session_log=first_failure + "\n" + failed_repair + "\n" + successful_binding,
+    )
+
+    assert report["status"] == "failed"
+    assert "invalid_exploration_command_sequence" in report["errors"]
+    assert report["exploration_command_sequence"]["attempt_count"] == 3
+    assert "execution command budget exceeded" in report[
+        "exploration_command_sequence"
+    ]["errors"]
+
+
 def test_confirmatory_lite_evidence_arm_must_use_mounted_evidence(
     tmp_path: Path,
 ) -> None:
@@ -1461,6 +1549,7 @@ def test_confirmatory_lite_evidence_arm_must_use_mounted_evidence(
     contract_path = job.workspace / "run_contract.json"
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     contract["protocol_phase"] = "confirmatory"
+    _enable_lite_execution_policy(contract)
     contract_path.write_text(json.dumps(contract), encoding="utf-8")
     trace_path = job.workspace / "prior_use_trace.json"
     trace = json.loads(trace_path.read_text(encoding="utf-8"))

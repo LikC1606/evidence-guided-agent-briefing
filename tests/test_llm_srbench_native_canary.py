@@ -8,7 +8,11 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from scripts.build_llm_srbench_native_canary import build, select_candidates
+from scripts.build_llm_srbench_native_canary import (
+    build,
+    main as build_main,
+    select_candidates,
+)
 from scripts.llm_srbench_owner_launcher import (
     audit_candidate_source,
     build_egab_lite_native_screen_artifact,
@@ -62,9 +66,11 @@ def _fixture(
             test_X = rng.normal(size=(60, 2))
             train_y = 2.0 * train_X[:, 0] - 0.5 * train_X[:, 1] + index
             test_y = 2.0 * test_X[:, 0] - 0.5 * test_X[:, 1] + index
+            ood_y = np.full(test_X.shape[0], 100.0 + index)
             group = root.create_group(name)
             group.create_dataset("train", data=np.column_stack([train_y, train_X]))
             group.create_dataset("test", data=np.column_stack([test_y, test_X]))
+            group.create_dataset("ood_test", data=np.column_stack([ood_y, test_X]))
     metadata_path.write_text(json.dumps(rows), encoding="utf-8")
     return metadata_path, samples_path, rows
 
@@ -127,6 +133,7 @@ def test_build_isolates_formula_and_hidden_data(tmp_path: Path) -> None:
     assert public_task["target_expression_available"] is False
     assert manifest["target_expression_visible_in_agent_seed"] is False
     assert manifest["owner_tree_visible_in_agent_seed"] is False
+    assert manifest["hidden_evaluation_split"] == "test"
     assert run_contract["starting_code_sha256"] == manifest["starter_sha256"]
     assert "agent-visible scientific evidence" in program
     assert "allowed and expected to load it" in program
@@ -163,6 +170,73 @@ def test_build_supports_official_lsr_synth_group_path(tmp_path: Path) -> None:
     assert task["benchmark_subset"] == "LSR-Synth"
     assert task["dataset_identifier"] == "phys_osc"
     assert "lsr-synth-phys-osc" in manifest["task_id"]
+
+
+def test_build_can_select_owner_only_ood_endpoint(tmp_path: Path) -> None:
+    metadata_path, samples_path, rows = _fixture(
+        tmp_path,
+        benchmark_subset="lsr_synth",
+        dataset_identifier="chem_react",
+    )
+    output = tmp_path / "ood-canary"
+
+    manifest = build(
+        output=output,
+        metadata_path=metadata_path,
+        samples_path=samples_path,
+        problem_name=rows[1]["name"],
+        launcher=ROOT / "scripts" / "llm_srbench_owner_launcher.py",
+        benchmark_subset="lsr_synth",
+        dataset_identifier="chem_react",
+        hidden_evaluation_split="ood_test",
+    )
+
+    owner_config = json.loads(
+        (output / "owner_eval" / "owner_config.json").read_text()
+    )
+    agent_contract = json.loads(
+        (output / "agent_seed" / "task_contract.json").read_text()
+    )
+    with np.load(output / "owner_eval" / "hidden_test.npz") as hidden:
+        assert np.all(hidden["y"] == 101.0)
+    assert manifest["hidden_evaluation_split"] == "ood_test"
+    assert owner_config["hidden_evaluation_split"] == "ood_test"
+    assert "hidden_evaluation_split" not in agent_contract
+
+
+def test_build_cli_forwards_owner_only_ood_endpoint(tmp_path: Path) -> None:
+    metadata_path, samples_path, rows = _fixture(
+        tmp_path,
+        benchmark_subset="lsr_synth",
+        dataset_identifier="chem_react",
+    )
+    output = tmp_path / "ood-cli-canary"
+
+    result = build_main(
+        [
+            "build",
+            "--metadata",
+            str(metadata_path),
+            "--samples",
+            str(samples_path),
+            "--problem-name",
+            rows[1]["name"],
+            "--launcher",
+            str(ROOT / "scripts" / "llm_srbench_owner_launcher.py"),
+            "--output",
+            str(output),
+            "--benchmark-subset",
+            "lsr_synth",
+            "--dataset-identifier",
+            "chem_react",
+            "--hidden-evaluation-split",
+            "ood_test",
+        ]
+    )
+
+    manifest = json.loads((output / "build_manifest.json").read_text())
+    assert result == 0
+    assert manifest["hidden_evaluation_split"] == "ood_test"
 
 
 def test_owner_scorer_reports_official_numeric_metrics(tmp_path: Path) -> None:

@@ -1,0 +1,61 @@
+{
+  "affected_campaign": "llm_srbench_bpg_confirmatory_v2_20260805",
+  "affected_tasks": [
+    {
+      "hidden_file_sha256": "7c863581b3f3243225cca082820e02ee66387d1f05425d5a5a235e1ef90a9fe3",
+      "manifest_sha256": "f3f5d13da17523073020a383a450e548381ca5870c3273a3e4686572ea05cd08",
+      "matches_official_ood_test": false,
+      "matches_official_test": true,
+      "task": "BPG12"
+    },
+    {
+      "hidden_file_sha256": "24ad5c5650d15b41d16352288a49bb02c99c027b9d95b3ec8ed9e97cb1dc93d9",
+      "manifest_sha256": "a1f0184e59d12256b7a48e6a5e56e9f0940faf1190d1205bb637e04e1ecac038",
+      "matches_official_ood_test": false,
+      "matches_official_test": true,
+      "task": "BPG2"
+    },
+    {
+      "hidden_file_sha256": "5ff0a45504e16972769155cf469bf5b4bc9a0c02826a03239a38844407b5be75",
+      "manifest_sha256": "cf6af2e0257d8e15fe10f1e1234f9d94581b095b606993371699954167cf6974",
+      "matches_official_ood_test": false,
+      "matches_official_test": true,
+      "task": "BPG6"
+    },
+    {
+      "hidden_file_sha256": "a72c5fa0311cf83a8fd451214c1f83910f65a7e74ce7b451af48a074b28c8d1c",
+      "manifest_sha256": "257d02b32c871102a3dc916c3a9b3a937e2eb39ceff326a901c1a8bf6d5b8738",
+      "matches_official_ood_test": false,
+      "matches_official_test": true,
+      "task": "BPG18"
+    },
+    {
+      "hidden_file_sha256": "f5818a203c66c137cdae65be83a9c4e41a8a3a58c8bc856518afdabb2bcc050d",
+      "manifest_sha256": "ff28d6d6d512bfc302afaf48f31c3a2afd5db1b9abd5b29a9ba8f8e608cef70f",
+      "matches_official_ood_test": false,
+      "matches_official_test": true,
+      "task": "BPG1"
+    },
+    {
+      "hidden_file_sha256": "446709c96eca2e7624ca5c10cf033edd7f31a8a6588e309c753c6e3bb740137c",
+      "manifest_sha256": "f3f554be091306b36989dbc884eed6f93e14c748528067d3cb471cac1897ecb1",
+      "matches_official_ood_test": false,
+      "matches_official_test": true,
+      "task": "BPG9"
+    }
+  ],
+  "campaign_statistics_changed": false,
+  "contract_version": "egab.llm_srbench_endpoint_erratum.v1",
+  "discovered_at": "2026-08-05",
+  "implemented_endpoint": "owner_only_official_id_test_nmse_after_round_1",
+  "impact": {
+    "id_startup_result": "The recorded paired statistics remain valid for the official ID test split.",
+    "ood_claim": "unsupported",
+    "preregistered_ood_success_rule": "not_evaluable_from_this_campaign",
+    "raw_metrics": "unchanged"
+  },
+  "intended_endpoint": "owner_only_official_ood_nmse_after_round_1",
+  "legacy_receipts_modified": false,
+  "root_cause": "The frozen snapshot builder loaded the official HDF5 split named test into owner_eval/hidden_test.npz without an explicit split selector, while protocol and result labels called it ood_test.",
+  "status": "ood_endpoint_label_invalidated_id_result_retained"
+}

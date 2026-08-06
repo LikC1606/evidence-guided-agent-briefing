@@ -23,6 +23,10 @@ from scripts.literature_calibrated_prior import (
     LITERATURE_GROUNDING_CONTRACT,
 )
 from scripts.local_evidence_store import build_local_evidence_store
+from scripts.prior_usability_gate import (
+    USABILITY_GATE_CONTRACT,
+    agent_observable_errors,
+)
 from scripts.reference_class_predictive_prior import (
     compile_reference_class_predictive_prior,
 )
@@ -32,7 +36,7 @@ from scripts.task_prior_contracts import atomic_write_json
 
 PROPERTY_ID = "P_single_logistic_law_is_ood_insufficient"
 CALIBRATION_CONTRACT = "egab.llm_srbench_bpg_calibration.v1"
-BUILD_CONTRACT = "egab.llm_srbench_bpg_prior_build.v1"
+BUILD_CONTRACT = "egab.llm_srbench_bpg_prior_build.v2"
 EXPECTED_PROBABILITY_TRUE = 11.0 / 14.0
 
 SOURCE_SPECS: tuple[dict[str, str], ...] = (
@@ -237,12 +241,12 @@ def _reference_cases(calibration: dict[str, Any]) -> dict[str, Any]:
                     "prediction."
                 ),
                 "observable_if_true": (
-                    "The fixed quadratic logistic diagnostic has official OOD NMSE "
-                    "greater than 0.05."
+                    "A task-visible in-support validation diagnostic shows that a "
+                    "non-baseline growth mechanism improves held-out prediction."
                 ),
                 "observable_if_false": (
-                    "The fixed quadratic logistic diagnostic has official OOD NMSE "
-                    "at most 0.05."
+                    "A task-visible in-support validation diagnostic does not show "
+                    "a reliable improvement from a non-baseline growth mechanism."
                 ),
                 "scope_conditions": [
                     "The task is drawn from the same frozen population-growth task "
@@ -263,10 +267,18 @@ def build_bpg_prior(
     if output.exists():
         raise FileExistsError(output)
     calibration = _load_object(calibration_result.expanduser().resolve())
-    if calibration.get("contract_version") != CALIBRATION_CONTRACT or calibration.get("status") != "admitted":
-        raise ValueError("BPG calibration is not admitted")
+    if calibration.get("contract_version") != CALIBRATION_CONTRACT:
+        raise ValueError("BPG calibration contract differs from the frozen contract")
     if calibration.get("property_id") != PROPERTY_ID:
         raise ValueError("BPG calibration property differs from the frozen property")
+    usability = calibration.get("prior_usability", {})
+    if (
+        usability.get("contract_version") != USABILITY_GATE_CONTRACT
+        or usability.get("status") != "admitted"
+    ):
+        raise ValueError("BPG prior lacks a predictive agent-visible proxy")
+    if calibration.get("status") != "admitted":
+        raise ValueError("BPG calibration is not admitted")
     output.mkdir(parents=True)
     package = output / "prior_package"
     package.mkdir()
@@ -278,6 +290,14 @@ def build_bpg_prior(
     factor = compiled["factors"][0]
     if abs(float(factor["probability_true"]) - EXPECTED_PROBABILITY_TRUE) > 1e-12:
         raise ValueError("compiled BPG probability differs from the frozen calibration")
+    observable_errors = agent_observable_errors(
+        factor["observable_if_true"], factor["observable_if_false"]
+    )
+    if observable_errors:
+        raise ValueError(
+            "BPG prior observables are not agent-visible: "
+            + ",".join(observable_errors)
+        )
     grounding = {
         "contract_version": LITERATURE_GROUNDING_CONTRACT,
         "task_id": task_id,
@@ -350,6 +370,7 @@ def build_bpg_prior(
         "proposal_space": "open_equation_program",
         "prior_delivery_mode": "direct_probability",
         "online_prior_update": False,
+        "prior_usability_gate_sha256": canonical_sha256(usability),
     }
     atomic_write_json(output / "BUILD_REPORT.json", report)
     return report

@@ -32,6 +32,10 @@ def test_builds_separated_direct_probability_arms(tmp_path: Path) -> None:
         "property_id": "P_single_logistic_law_is_ood_insufficient",
         "samples_sha256": "a" * 64,
         "cases_controller_private": cases,
+        "prior_usability": {
+            "contract_version": "egab.prior_usability_gate.v1",
+            "status": "admitted",
+        },
     }
     calibration_path = tmp_path / "calibration.json"
     calibration_path.write_text(json.dumps(calibration), encoding="utf-8")
@@ -59,3 +63,25 @@ def test_builds_separated_direct_probability_arms(tmp_path: Path) -> None:
     )
     assert "PRIVATE-" not in public_text
     assert "C0" not in public_text
+
+
+def test_rejects_bpg_prior_without_usable_visible_proxy(tmp_path: Path) -> None:
+    calibration_path = tmp_path / "calibration.json"
+    calibration_path.write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.llm_srbench_bpg_calibration.v1",
+                "status": "admitted",
+                "property_id": "P_single_logistic_law_is_ood_insufficient",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="predictive agent-visible proxy"):
+        build_bpg_prior(
+            output_root=tmp_path / "output",
+            calibration_result=calibration_path,
+            source_xml_dir=tmp_path / "unused",
+            task_id="must-not-build",
+        )

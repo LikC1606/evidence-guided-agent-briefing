@@ -86,9 +86,12 @@ Append events with `egab prior-ledger append`, attach frozen rubric/raw-trace
 provenance with `egab prior-ledger annotate`, and aggregate a JSON/JSONL
 run index with `egab prior-metrics --require-matched --require-frozen-artifacts`.
 Use `egab prior-pilot`,
-`egab prior-power`, `egab prior-confirmatory`, `egab prior-endpoints`, and
-`egab prior-gate` to verify mechanics, bind task-native results, and freeze launch
-decisions before confirmatory execution.
+`egab prior-power`, `egab prior-cohort`, `egab prior-confirmatory`, `egab
+prior-endpoints`, and `egab prior-gate` to verify mechanics, bind task-native
+results, and freeze launch decisions before confirmatory execution. Initialize
+the cohort from a complete outcome-free catalog, require independent review of
+every mechanically eligible task, deduplicate copied task identities, and bind
+the ready cohort into `egab prior-freeze`.
 
 ## Evaluation Contract
 

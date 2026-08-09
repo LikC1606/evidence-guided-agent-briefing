@@ -53,9 +53,11 @@ ARTIFACT_FIELDS = [
 ]
 EXECUTION_PATH_FIELDS = ["prompt", "tool_config", "launcher"]
 ANALYSIS_PATH_FIELDS = [
+    "task_catalog",
+    "task_selection_rules",
+    "task_cohort",
     "power_plan",
     "pilot_gate",
-    "task_selection_rules",
     "annotation_rubric",
     "exclusion_rules",
 ]
@@ -83,6 +85,12 @@ def nonempty(value: Any) -> bool:
 
 def number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
+
+
+def sha256_hash(value: Any) -> bool:
+    if not isinstance(value, str) or not value.startswith("sha256:") or len(value) != 71:
+        return False
+    return all(character in "0123456789abcdef" for character in value[7:])
 
 
 def require_keys(value: Any, required: set[str], label: str, errors: list[str]) -> bool:
@@ -190,6 +198,8 @@ def validate_spec(spec: Any) -> list[str]:
                     errors.append(f"spec.execution.resource_budget.{field} must be non-negative")
 
     analysis_fields = {
+        "task_catalog",
+        "task_cohort",
         "power_plan",
         "pilot_gate",
         "task_selection_rules",
@@ -228,6 +238,8 @@ def validate_spec(spec: Any) -> list[str]:
     task_fields = {
         "task_id",
         "task_family",
+        "cohort_catalog_key",
+        "cohort_identity_hash",
         "eligibility_rationale",
         "outcome_blind",
         "workspace_root",
@@ -242,6 +254,9 @@ def validate_spec(spec: Any) -> list[str]:
         for field in ["task_id", "task_family", "eligibility_rationale"]:
             if not nonempty(task.get(field)):
                 errors.append(f"{label}.{field} must be non-empty")
+        for field in ["cohort_catalog_key", "cohort_identity_hash"]:
+            if not sha256_hash(task.get(field)):
+                errors.append(f"{label}.{field} must be a sha256 hash")
         if nonempty(task.get("task_id")):
             task_ids.append(task["task_id"])
         if task.get("outcome_blind") is not True:
@@ -701,6 +716,8 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "task_id": task_id,
                 "task_family": task["task_family"],
+                "cohort_catalog_key": task["cohort_catalog_key"],
+                "cohort_identity_hash": task["cohort_identity_hash"],
                 "eligibility_rationale": task["eligibility_rationale"],
                 "outcome_blind": task["outcome_blind"],
                 "workspace_snapshot": workspace_record,
@@ -737,6 +754,67 @@ def main(argv: list[str] | None = None) -> int:
         "all frozen inputs are tracked by HEAD"
         if not untracked
         else "untracked frozen inputs: " + ", ".join(untracked),
+    )
+
+    cohort_payload: Any = None
+    cohort_path = analysis_paths.get("task_cohort")
+    selection_path = analysis_paths.get("task_selection_rules")
+    catalog_path = analysis_paths.get("task_catalog")
+    try:
+        if cohort_path and cohort_path.is_file():
+            cohort_payload = read_json(cohort_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        warnings.append(str(exc))
+    selected_rows = cohort_payload.get("selected", []) if isinstance(cohort_payload, dict) else []
+    selected_identities = {
+        (
+            row.get("task_id"),
+            row.get("task_family"),
+            row.get("catalog_key"),
+            row.get("identity_hash"),
+        )
+        for row in selected_rows
+        if isinstance(row, dict)
+    }
+    study_identities = {
+        (
+            task["task_id"],
+            task["task_family"],
+            task["cohort_catalog_key"],
+            task["cohort_identity_hash"],
+        )
+        for task in spec["tasks"]
+    }
+    cohort_hash_valid = False
+    if isinstance(cohort_payload, dict) and nonempty(cohort_payload.get("cohort_hash")):
+        unhashed = {key: value for key, value in cohort_payload.items() if key != "cohort_hash"}
+        cohort_hash_valid = cohort_payload["cohort_hash"] == sha256_payload(unhashed)
+    cohort_counts = cohort_payload.get("counts", {}) if isinstance(cohort_payload, dict) else {}
+    cohort_valid = (
+        isinstance(cohort_payload, dict)
+        and cohort_payload.get("contract_version") == "egab.prior_task_cohort.v1"
+        and cohort_payload.get("status") == "ready"
+        and cohort_payload.get("launch_eligible") is True
+        and cohort_hash_valid
+        and selection_path is not None
+        and selection_path.is_file()
+        and cohort_payload.get("source_spec_hash") == sha256_file(selection_path)
+        and catalog_path is not None
+        and catalog_path.is_file()
+        and cohort_payload.get("source_catalog_hash") == sha256_file(catalog_path)
+        and isinstance(selected_rows, list)
+        and len(selected_rows) == len(selected_identities)
+        and selected_identities == study_identities
+        and cohort_counts.get("selected_task_count") == len(spec["tasks"])
+    )
+    add_check(
+        checks,
+        blockers,
+        "task_cohort_contract",
+        cohort_valid,
+        "ready outcome-blind cohort hashes and exact selected candidates match the study"
+        if cohort_valid
+        else "task cohort is missing, blocked, stale, hash-invalid, or does not match study tasks",
     )
 
     power_payload: Any = None

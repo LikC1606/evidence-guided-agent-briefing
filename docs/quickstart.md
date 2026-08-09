@@ -138,13 +138,26 @@ For `FREE_TEXT`, initialize with `free_text_manifest.json`,
 `--visible-prior free_text_prior.md`, and `--structured-reference AGENTS.md`.
 For `NATIVE`, initialize with `native_manifest.json` and no visible-prior flag.
 
-### 6. Freeze power and go/no-go decisions
+### 6. Freeze the task cohort, power, and go/no-go decisions
 
 Pilot paired deltas may estimate variance, task heterogeneity, and within-task
 seed correlation. They must not select confirmatory tasks, rewrite cards, or
 change the primary metric.
 
 ```bash
+egab prior-cohort init \
+  --catalog <registration>/task_catalog.json \
+  --cohort-id <confirmatory_cohort_id> \
+  --selection-seed <selection_seed> \
+  --target-tasks 6 \
+  --min-families 3 \
+  --output <registration>/task_cohort_spec.json
+
+# Complete every mechanically eligible review row without consulting outcomes,
+# then record an independent human reviewer and approve the blind attestation.
+egab prior-cohort evaluate <registration>/task_cohort_spec.json \
+  --output <registration>/task_cohort.json
+
 egab prior-power \
   --pilot-deltas <development_pilot>/paired_deltas.json \
   --design-effect-size 0.4 \
@@ -166,13 +179,22 @@ egab prior-freeze <registration>/confirmatory_spec.json \
 The default power guide is `n_pairs ~= 7.84 / d^2`: 32, 49, and 88 pairs for
 `d=0.5`, `0.4`, and `0.3`. The confirmatory target remains 48-64 matched pairs
 across at least six tasks unless the frozen power plan requires more.
+Initialize the cohort before looking at pilot effects. The source catalog may
+contain task identity, executability, profile, endpoint, and resource fields,
+but no result, score, effect, delta, or arm-outcome fields. `prior-cohort`
+requires a frozen candidate universe, complete independent review, unique task
+identities, and predeclared coverage. Use `--report-only` to write a blocked
+gap report; never treat it as launch approval.
 The study specification must use `egab.prior_confirmatory_spec.v1` and be
 tracked by the same clean Git commit as every referenced input. `prior-freeze`
 verifies the complete initial task workspace trees, all three task profiles,
 source snapshots, model/backend settings,
-prompt, tools, launcher, evaluator/parser, budget, task-selection rules,
-annotation rubric, exclusions, power plan, and pilot gate. Do not launch unless
-the report is `ready` and `launch_authorized=true`.
+prompt, tools, launcher, evaluator/parser, budget, task catalog, cohort
+specification/report, annotation rubric, exclusions, power plan, and pilot
+gate. The cohort-selected `task_id` and `task_family` pairs must exactly match
+the study together with each `cohort_catalog_key` and `cohort_identity_hash`.
+Do not launch unless the report is `ready` and
+`launch_authorized=true`.
 
 ### 7. Run and aggregate the confirmatory arms
 

@@ -302,7 +302,29 @@ The method's strongest expected signal is in information-allocation metrics.
 Endpoint improvements are conditional outcomes and should be reported only
 when they survive matched analysis.
 
-### 3.7 Statistical analysis
+### 3.7 Outcome-blind task cohort
+
+We freeze a complete candidate catalog before task screening. The allowed
+selection fields describe task mechanics and feasibility: benchmark/task
+identity, task family, executable root, execution mode, domain pack, endpoint
+name and direction, and profile readiness. The catalog contract rejects arm
+outcomes, baseline or treatment values, deltas, effect sizes, p-values, and win
+rates. An independent human or domain expert then reviews every mechanically
+eligible task against eight fixed criteria: sequential decisions, bounded
+budget, observable feedback, common legal action space, a task-native endpoint,
+freezable evaluator/parser, feasible public prior sources, and no hidden-answer
+dependency.
+
+The executable `egab prior-cohort` audit hashes the complete universe, requires
+all eligible identities to be approved or explicitly excluded, collapses copied
+roots to one independent task, and selects by a pre-registered seeded
+family-round-robin rule. It enforces at least six tasks, three families, two
+execution modes, and two domain packs by default. No pilot, development, or
+historical arm effect may enter the selection table. The confirmatory freeze
+rechecks the catalog and cohort-spec hashes and requires the selected task
+identities and candidate keys to equal the launched study.
+
+### 3.8 Statistical analysis
 
 For each task and seed, compute the paired `STRUCTURED_PRIOR - FREE_TEXT` DRIY
 delta at the first half of the declared budget. Use task-blocked paired
@@ -375,13 +397,15 @@ endpoint and the information-allocation metrics. Include a placebo document if
 the paper makes a claim about source-grounded content rather than document
 presence alone.
 
-Materialize this pre-registration with `egab prior-freeze`. A launchable report
+Materialize task selection with `egab prior-cohort`, then materialize the full
+pre-registration with `egab prior-freeze`. A launchable report
 must bind the study specification, complete initial task workspace trees,
 three-arm task artifacts, source snapshots,
 execution prompt and tools, launcher, budgets, evaluator/parser, analysis
-rules, power plan, pilot gate, and deterministic within-block arm order to one
-clean Git commit. Any missing file, dirty tracked input, underpowered task set,
-threshold mismatch, or non-`GO` pilot leaves the study `BLOCKED`.
+rules, outcome-blind task catalog/cohort, power plan, pilot gate, and
+deterministic within-block arm order to one clean Git commit. Any missing file,
+dirty tracked input, stale cohort, underpowered task set, threshold mismatch,
+or non-`GO` pilot leaves the study `BLOCKED`.
 
 The confirmatory analysis must include all completed pairs, an exclusion table,
 per-seed metrics, paired deltas, and a separate process-metric table. The

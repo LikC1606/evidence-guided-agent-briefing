@@ -107,7 +107,16 @@ mapping is impossible, freeze an annotation rubric, blind annotators to arm,
 double-annotate a pre-declared sample, and report agreement.
 The annotation provenance must bind the frozen rubric and raw trace hashes.
 
-### 5. Use matched three-arm execution
+### 5. Freeze an outcome-blind task cohort
+
+Build the complete task catalog before screening and ensure it contains no
+outcome, score, arm, delta, or effect fields. Initialize the review spec with
+`egab prior-cohort init`, have an independent human or domain expert review
+every mechanically eligible identity, then run `egab prior-cohort evaluate`.
+Do not count copied roots as independent tasks or use pilot outcomes to choose
+among candidates. Continue only with a `ready` cohort.
+
+### 6. Use matched three-arm execution
 
 For each task/seed block, create clean workspaces and randomize arm order:
 
@@ -124,7 +133,7 @@ Use matched seeds and equal budget for every paired block. Current endpoint
 outcomes **must not use current ablation endpoint results** to rewrite the prior
 for that same comparison.
 
-### 6. Aggregate process and endpoint evidence
+### 7. Aggregate process and endpoint evidence
 
 Create a JSON or JSONL run index with required `bundle`, `ledger`, `manifest`,
 `workspace`, and `workspace_audit` paths. Include `task_contract` and
@@ -170,6 +179,10 @@ practical-effect threshold, and harm threshold with `egab prior-power`; evaluate
 the launch and paper gates with `egab prior-gate`. These tools may narrow the
 claim or require more pre-declared blocks, but they must not choose tasks from
 pilot endpoint results or recompile cards for the same ablation.
+Bind the task catalog, cohort specification/report, pilot gate, power plan, all
+three arm artifacts, execution settings, and evaluator/parser implementations
+with `egab prior-freeze`. Launch only when it returns `ready` with
+`launch_authorized=true`.
 
 ## Reproducibility Checklist
 

@@ -69,9 +69,10 @@
       "additionalProperties": false,
       "required": [
         "primary_horizon_fraction", "alpha", "minimum_families", "max_visible_word_delta",
-        "minimum_review_status", "power_plan", "pilot_gate", "task_selection_rules",
-        "annotation_rubric", "exclusion_rules", "power_recommendation",
-        "process_practical_effect", "process_harm_threshold", "randomization_seed_hash"
+        "minimum_review_status", "task_catalog", "task_selection_rules", "task_cohort",
+        "power_plan", "pilot_gate", "annotation_rubric", "exclusion_rules",
+        "power_recommendation", "process_practical_effect", "process_harm_threshold",
+        "randomization_seed_hash"
       ],
       "properties": {
         "primary_horizon_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
@@ -79,9 +80,11 @@
         "minimum_families": {"type": "integer", "minimum": 2},
         "max_visible_word_delta": {"type": "number", "minimum": 0, "maximum": 1},
         "minimum_review_status": {"enum": ["proxy_reviewed", "human_reviewed"]},
+        "task_catalog": {"$ref": "#/$defs/frozen_file"},
         "power_plan": {"$ref": "#/$defs/frozen_file"},
         "pilot_gate": {"$ref": "#/$defs/frozen_file"},
         "task_selection_rules": {"$ref": "#/$defs/frozen_file"},
+        "task_cohort": {"$ref": "#/$defs/frozen_file"},
         "annotation_rubric": {"$ref": "#/$defs/frozen_file"},
         "exclusion_rules": {"$ref": "#/$defs/frozen_file"},
         "power_recommendation": {
@@ -105,12 +108,15 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "task_id", "task_family", "eligibility_rationale", "outcome_blind",
-          "workspace_snapshot", "budget", "artifact_hashes", "endpoint"
+          "task_id", "task_family", "cohort_catalog_key", "cohort_identity_hash",
+          "eligibility_rationale", "outcome_blind", "workspace_snapshot", "budget",
+          "artifact_hashes", "endpoint"
         ],
         "properties": {
           "task_id": {"type": "string", "minLength": 1},
           "task_family": {"type": "string", "minLength": 1},
+          "cohort_catalog_key": {"$ref": "#/$defs/hash"},
+          "cohort_identity_hash": {"$ref": "#/$defs/hash"},
           "eligibility_rationale": {"type": "string", "minLength": 1},
           "outcome_blind": {"const": true},
           "workspace_snapshot": {"$ref": "#/$defs/workspace_snapshot"},

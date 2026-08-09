@@ -64,11 +64,13 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "power_plan", "pilot_gate", "task_selection_rules", "annotation_rubric",
-        "exclusion_rules", "primary_horizon_fraction", "alpha", "minimum_families",
-        "max_visible_word_delta", "minimum_review_status"
+        "task_catalog", "task_selection_rules", "task_cohort", "power_plan", "pilot_gate",
+        "annotation_rubric", "exclusion_rules", "primary_horizon_fraction", "alpha",
+        "minimum_families", "max_visible_word_delta", "minimum_review_status"
       ],
       "properties": {
+        "task_catalog": {"$ref": "#/$defs/path"},
+        "task_cohort": {"$ref": "#/$defs/path"},
         "power_plan": {"$ref": "#/$defs/path"},
         "pilot_gate": {"$ref": "#/$defs/path"},
         "task_selection_rules": {"$ref": "#/$defs/path"},
@@ -93,12 +95,15 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "task_id", "task_family", "eligibility_rationale", "outcome_blind", "workspace_root",
-        "budget", "artifacts", "endpoint"
+        "task_id", "task_family", "cohort_catalog_key", "cohort_identity_hash",
+        "eligibility_rationale", "outcome_blind", "workspace_root", "budget",
+        "artifacts", "endpoint"
       ],
       "properties": {
         "task_id": {"type": "string", "minLength": 1},
         "task_family": {"type": "string", "minLength": 1},
+        "cohort_catalog_key": {"$ref": "#/$defs/hash"},
+        "cohort_identity_hash": {"$ref": "#/$defs/hash"},
         "eligibility_rationale": {"type": "string", "minLength": 1},
         "outcome_blind": {"const": true},
         "workspace_root": {"$ref": "#/$defs/path"},
@@ -155,6 +160,7 @@
         "id": {"type": "string", "minLength": 1},
         "path": {"$ref": "#/$defs/path"}
       }
-    }
+    },
+    "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
   }
 }

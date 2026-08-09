@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_task_cohort.schema.v1",
+  "title": "Outcome-Blind Confirmatory Task Cohort Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "status", "launch_eligible", "cohort_id", "source_spec",
+    "source_spec_hash", "source_catalog", "source_catalog_hash", "policy",
+    "outcome_blindness", "reviewer", "counts", "selected", "candidate_audit",
+    "checks", "blockers", "warnings", "cohort_hash"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_task_cohort.v1"},
+    "status": {"enum": ["ready", "blocked"]},
+    "launch_eligible": {"type": "boolean"},
+    "cohort_id": {"type": "string", "minLength": 1},
+    "source_spec": {"type": "string", "minLength": 1},
+    "source_spec_hash": {"$ref": "#/$defs/hash"},
+    "source_catalog": {"type": "string", "minLength": 1},
+    "source_catalog_hash": {"$ref": "#/$defs/hash"},
+    "policy": {"$ref": "#/$defs/policy"},
+    "outcome_blindness": {"$ref": "#/$defs/outcome_blindness"},
+    "reviewer": {"$ref": "#/$defs/reviewer"},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog_candidate_count", "mechanically_eligible_candidate_count",
+        "mechanically_eligible_identity_count", "review_eligible_candidate_count",
+        "review_eligible_identity_count", "pending_review_identity_count",
+        "selected_task_count", "selected_task_family_count",
+        "selected_execution_mode_count", "selected_domain_pack_count",
+        "minimum_additional_mechanical_tasks_needed",
+        "minimum_additional_review_eligible_tasks_needed"
+      ],
+      "properties": {
+        "catalog_candidate_count": {"type": "integer", "minimum": 1},
+        "mechanically_eligible_candidate_count": {"type": "integer", "minimum": 0},
+        "mechanically_eligible_identity_count": {"type": "integer", "minimum": 0},
+        "review_eligible_candidate_count": {"type": "integer", "minimum": 0},
+        "review_eligible_identity_count": {"type": "integer", "minimum": 0},
+        "pending_review_identity_count": {"type": "integer", "minimum": 0},
+        "selected_task_count": {"type": "integer", "minimum": 0},
+        "selected_task_family_count": {"type": "integer", "minimum": 0},
+        "selected_execution_mode_count": {"type": "integer", "minimum": 0},
+        "selected_domain_pack_count": {"type": "integer", "minimum": 0},
+        "minimum_additional_mechanical_tasks_needed": {"type": "integer", "minimum": 0},
+        "minimum_additional_review_eligible_tasks_needed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "selected": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/selected_task"}
+    },
+    "candidate_audit": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/candidate_audit"}
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/check"}
+    },
+    "blockers": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "cohort_hash": {"$ref": "#/$defs/hash"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "ready"}}},
+      "then": {
+        "properties": {
+          "launch_eligible": {"const": true},
+          "blockers": {"maxItems": 0}
+        }
+      },
+      "else": {"properties": {"launch_eligible": {"const": false}}}
+    }
+  ],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_task_count", "minimum_task_families", "minimum_execution_modes",
+        "minimum_domain_packs", "maximum_tasks_per_family", "selection_seed",
+        "selection_algorithm"
+      ],
+      "properties": {
+        "target_task_count": {"type": "integer", "minimum": 1},
+        "minimum_task_families": {"type": "integer", "minimum": 1},
+        "minimum_execution_modes": {"type": "integer", "minimum": 1},
+        "minimum_domain_packs": {"type": "integer", "minimum": 1},
+        "maximum_tasks_per_family": {"type": "integer", "minimum": 1},
+        "selection_seed": {"type": "string", "minLength": 8},
+        "selection_algorithm": {"const": "family_round_robin_sha256_v1"}
+      }
+    },
+    "outcome_blindness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attestation_status", "task_outcomes_used_for_selection",
+        "pilot_effects_used_for_selection", "development_effects_used_for_selection",
+        "candidate_universe_changed_after_screening", "notes"
+      ],
+      "properties": {
+        "attestation_status": {"enum": ["pending", "approved"]},
+        "task_outcomes_used_for_selection": {"type": ["boolean", "null"]},
+        "pilot_effects_used_for_selection": {"type": ["boolean", "null"]},
+        "development_effects_used_for_selection": {"type": ["boolean", "null"]},
+        "candidate_universe_changed_after_screening": {"type": ["boolean", "null"]},
+        "notes": {"type": "string"}
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer_id", "reviewer_type", "review_protocol"],
+      "properties": {
+        "reviewer_id": {"type": "string", "minLength": 1},
+        "reviewer_type": {
+          "enum": ["independent_human", "domain_expert_human", "automated_preflight", "unassigned"]
+        },
+        "review_protocol": {"type": "string", "minLength": 1}
+      }
+    },
+    "selected_task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id", "catalog_key", "task_id", "identity_hash", "benchmark", "task",
+        "task_family", "task_root", "execution_mode", "domain_pack", "metric", "metric_direction"
+      ],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "catalog_key": {"$ref": "#/$defs/hash"},
+        "task_id": {"type": "string", "minLength": 1},
+        "identity_hash": {"$ref": "#/$defs/hash"},
+        "benchmark": {"type": "string", "minLength": 1},
+        "task": {"type": "string", "minLength": 1},
+        "task_family": {"type": "string", "minLength": 1},
+        "task_root": {"type": "string", "minLength": 1},
+        "execution_mode": {"type": "string", "minLength": 1},
+        "domain_pack": {"type": "string", "minLength": 1},
+        "metric": {"type": "string", "minLength": 1},
+        "metric_direction": {"enum": ["higher", "lower", "min", "max"]}
+      }
+    },
+    "candidate_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog_key", "candidate_id", "task_id", "identity_hash", "task_family",
+        "task_root", "profile_status", "review_status", "eligibility", "reasons"
+      ],
+      "properties": {
+        "catalog_key": {"$ref": "#/$defs/hash"},
+        "candidate_id": {"type": "string", "minLength": 1},
+        "task_id": {"type": "string", "minLength": 1},
+        "identity_hash": {"$ref": "#/$defs/hash"},
+        "task_family": {"type": "string"},
+        "task_root": {"type": "string", "minLength": 1},
+        "profile_status": {"type": "string", "minLength": 1},
+        "review_status": {"enum": ["pending", "approved", "rejected"]},
+        "eligibility": {
+          "enum": [
+            "mechanically_ineligible", "review_pending", "invalid_review",
+            "review_excluded", "eligible", "duplicate_identity", "selected"
+          ]
+        },
+        "reasons": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status", "detail"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "status": {"enum": ["pass", "fail"]},
+        "detail": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

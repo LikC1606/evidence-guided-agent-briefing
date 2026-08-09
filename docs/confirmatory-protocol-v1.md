@@ -150,6 +150,28 @@ Audit metrics:
 
 ## Sample Size and Power
 
+Freeze the confirmatory candidate universe before screening with `egab
+prior-cohort init`. The catalog may expose task mechanics needed for selection,
+including task identity, family, execution profile, endpoint name/direction,
+resource budget, and executability. It must not contain baseline values,
+treatment values, arm outcomes, deltas, effect sizes, p-values, or win rates.
+
+Have an independent human or domain expert review every mechanically eligible
+task against the fixed criteria: sequential decisions, a bounded budget,
+observable feedback, identical legal action space across arms, a task-native
+endpoint with freezable evaluator/parser, feasible public prior sources, and no
+dependence on hidden answers. Run `egab prior-cohort evaluate` only after the
+review and outcome-use attestation are complete. The command collapses copied
+roots to one task identity and uses a seeded family-round-robin rule; it does
+not rank tasks by expected or observed treatment gain. Require at least six
+selected tasks, three task families, two execution modes, and two domain packs
+unless a stricter registration is frozen.
+
+The candidate catalog, cohort specification, and ready cohort report are all
+confirmatory inputs. Keep excluded candidates and reasons in the report. Do
+not repair a coverage failure after looking at pilot effects; expand the
+outcome-free candidate universe and restart cohort review instead.
+
 Use a pilot only to estimate paired variance, task heterogeneity, and
 within-task seed correlation. Do not use pilot endpoint results to select
 confirmatory tasks or rewrite cards.
@@ -179,9 +201,11 @@ After the pilot gate returns `GO`, encode the complete pre-run registration as
 `egab.prior_confirmatory_spec.v1` and run `egab prior-freeze`. The command
 requires the specification, complete initial task workspace trees, and every referenced arm, source, execution,
 endpoint, and analysis file to be tracked by one clean Git commit. It validates
-the three task profiles, checks the power and pilot thresholds, verifies task
-and family coverage, and deterministically randomizes arm order within each
-task/seed block. Only an `egab.prior_confirmatory_freeze.v1` report with
+the three task profiles, binds the outcome-blind catalog/spec/report hashes,
+requires exact cohort-to-study task and candidate hashes, checks the power and pilot
+thresholds, verifies task and family coverage, and deterministically randomizes
+arm order within each task/seed block. Only an
+`egab.prior_confirmatory_freeze.v1` report with
 `status=ready` and `launch_authorized=true` permits the first treatment action.
 Keep the freeze report and schedule verifier-side.
 

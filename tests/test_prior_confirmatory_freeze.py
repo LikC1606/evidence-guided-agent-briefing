@@ -17,6 +17,7 @@ from scripts.prior_protocol import (
     render_free_text_prior,
     render_prior,
     sha256_file,
+    sha256_payload,
     source_fingerprint,
     write_json,
 )
@@ -121,6 +122,8 @@ def freeze_task(root: Path, index: int) -> dict[str, Any]:
     return {
         "task_id": task_id,
         "task_family": family,
+        "cohort_catalog_key": sha256_payload({"candidate": task_id}),
+        "cohort_identity_hash": sha256_payload({"identity": task_id}),
         "eligibility_rationale": "Selected from frozen task mechanics before treatment outcomes exist.",
         "outcome_blind": True,
         "workspace_root": workspace.relative_to(root).as_posix(),
@@ -146,7 +149,13 @@ def freeze_task(root: Path, index: int) -> dict[str, Any]:
     }
 
 
-def build_repository(root: Path, *, task_count: int = 6, dirty: bool = False) -> Path:
+def build_repository(
+    root: Path,
+    *,
+    task_count: int = 6,
+    dirty: bool = False,
+    stale_cohort: bool = False,
+) -> Path:
     execution = root / "execution"
     analysis = root / "analysis"
     execution.mkdir(parents=True)
@@ -197,6 +206,47 @@ def build_repository(root: Path, *, task_count: int = 6, dirty: bool = False) ->
         },
     )
     tasks = [freeze_task(root, index) for index in range(1, task_count + 1)]
+    task_catalog = analysis / "task-catalog.json"
+    task_selection = analysis / "task-selection.json"
+    task_cohort = analysis / "task-cohort.json"
+    write_json(
+        task_catalog,
+        {
+            "contract_version": "egab.task_catalog.v1",
+            "tasks": [
+                {"task_id": task["task_id"], "task_family": task["task_family"]}
+                for task in tasks
+            ],
+        },
+    )
+    write_json(
+        task_selection,
+        {
+            "contract_version": "egab.prior_task_cohort_spec.v1",
+            "cohort_id": "synthetic-confirmatory-cohort",
+        },
+    )
+    cohort_tasks = tasks[:-1] if stale_cohort else tasks
+    cohort_payload = {
+        "contract_version": "egab.prior_task_cohort.v1",
+        "status": "ready",
+        "launch_eligible": True,
+        "cohort_id": "synthetic-confirmatory-cohort",
+        "source_spec_hash": sha256_file(task_selection),
+        "source_catalog_hash": sha256_file(task_catalog),
+        "counts": {"selected_task_count": len(cohort_tasks)},
+        "selected": [
+            {
+                "task_id": task["task_id"],
+                "task_family": task["task_family"],
+                "catalog_key": task["cohort_catalog_key"],
+                "identity_hash": task["cohort_identity_hash"],
+            }
+            for task in cohort_tasks
+        ],
+    }
+    cohort_payload["cohort_hash"] = sha256_payload(cohort_payload)
+    write_json(task_cohort, cohort_payload)
     spec = {
         "contract_version": "egab.prior_confirmatory_spec.v1",
         "study_id": "synthetic-confirmatory-v1",
@@ -225,9 +275,11 @@ def build_repository(root: Path, *, task_count: int = 6, dirty: bool = False) ->
             },
         },
         "analysis": {
+            "task_catalog": "analysis/task-catalog.json",
+            "task_cohort": "analysis/task-cohort.json",
             "power_plan": "analysis/power-plan.json",
             "pilot_gate": "analysis/pilot-gate.json",
-            "task_selection_rules": "analysis/task-selection.md",
+            "task_selection_rules": "analysis/task-selection.json",
             "annotation_rubric": "analysis/annotation-rubric.md",
             "exclusion_rules": "analysis/exclusion-rules.md",
             "primary_horizon_fraction": 0.5,
@@ -350,3 +402,15 @@ def test_confirmatory_freeze_rejects_nonprimary_arm_contract(tmp_path: Path) -> 
     assert result.returncode == 1
     assert "spec.arms must equal" in result.stdout
     assert not output.exists()
+
+
+def test_confirmatory_freeze_blocks_stale_task_cohort(tmp_path: Path) -> None:
+    spec = build_repository(tmp_path, stale_cohort=True)
+    output = tmp_path / "freeze.json"
+
+    result = run_freeze(spec, output, "--report-only")
+
+    assert result.returncode == 0, result.stderr or result.stdout
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload["status"] == "blocked"
+    assert any("task_cohort_contract" in blocker for blocker in payload["blockers"])

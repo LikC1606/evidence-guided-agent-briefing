@@ -1,0 +1,32 @@
+{
+  "allowed_edits": [
+    "train.py",
+    "calibration_predictions.npz",
+    "submission.npz",
+    "scratch/**"
+  ],
+  "benchmark": "MLAgentBench-derived hardened CIFAR-10 task v1",
+  "budget_epochs": 10,
+  "budget_rounds": "20",
+  "candidate_id": "mlagentbench-hardened__cifar10-v1",
+  "direct_asset_status": "source_and_dataset_materialization_required",
+  "domain_pack": "dynamic_task_derived",
+  "execution_mode": "supervised_modeling",
+  "execution_status": "ready",
+  "forbidden_edits": [
+    "AGENTS.md",
+    "data/**",
+    "public_check.py",
+    "task_context.json"
+  ],
+  "hygiene_status": "clean",
+  "metric": "top1_accuracy",
+  "metric_direction": "higher",
+  "paper_claim_scope": "Hardened derived task; not an official MLAgentBench or CIFAR-10 leaderboard score.",
+  "static_code_audit_status": "ready",
+  "success_rule": "Maximize verifier-computed top-1 accuracy on every frozen unlabeled evaluation case.",
+  "target_rule": "Final labels are verifier-only; invalid or missing prediction rows remain in the denominator.",
+  "task": "Improve a CIFAR-10 image classifier within a maximum of 10 training epochs",
+  "task_family": "Image Classification",
+  "task_slug": "mlagentbench-cifar10-v1"
+}

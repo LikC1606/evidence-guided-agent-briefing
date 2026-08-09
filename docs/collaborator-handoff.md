@@ -116,6 +116,27 @@ every mechanically eligible identity, then run `egab prior-cohort evaluate`.
 Do not count copied roots as independent tasks or use pilot outcomes to choose
 among candidates. Continue only with a `ready` cohort.
 
+When expanding the catalog with the bundled program-optimization candidate,
+run `egab prior-task-vectorization`, catalog only the resulting
+`agent_workspace`, and keep `verifier_bundle` outside every agent mount. A
+materializer `ready` result confirms hashes, hygiene, and evaluator separation;
+it is not independent review. Never add its measured endpoint to the cohort
+catalog.
+
+For the failure-attribution candidate, run `egab prior-task-whoandwhen` against
+a local A2P checkout. Catalog only its generated `agent_workspace`. Keep the
+source audit, reserve identities, final labels, and evaluator in
+`verifier_bundle`; the public calibration labels may remain visible. The final
+endpoint uses strict joint agent-and-step equality and counts every frozen case,
+including missing or invalid predictions.
+
+For the CIFAR-10 candidate, provide both an audited MLAgentBench checkout and an
+already-present official dataset to `egab prior-task-cifar10`; the command must
+not download data. Catalog it only after full materialization succeeds. The
+agent may see training/calibration labels and final images, but final labels,
+source indices, parser, and replication reserve stay verifier-only. Freeze the
+10-epoch ceiling together with wall-clock, hardware, dependencies, and seeds.
+
 ### 6. Use matched three-arm execution
 
 For each task/seed block, create clean workspaces and randomize arm order:

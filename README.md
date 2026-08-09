@@ -60,6 +60,26 @@ freeze sample size and practical/harm thresholds, then `egab prior-gate` for
 pilot, confirmatory, and replication decisions. These gates can change launch
 scope or claim strength; they must not select tasks from pilot outcomes or
 rewrite cards from the current ablation.
+Use `egab prior-task-vectorization` to materialize the bundled
+MLAgentBench-derived systems candidate when expanding an outcome-blind catalog.
+The command separates the agent workspace from a hash-bound verifier bundle,
+rejects self-reported timing, and freezes Python/NumPy and single-thread timing
+settings. Its `ready` status is mechanical only; it does not replace independent
+cohort review or authorize a run.
+Use `egab prior-task-whoandwhen` with a local A2P checkout to materialize the
+Algorithm-Generated Who&When attribution candidate. It creates a fixed,
+path-seeded public-calibration/final-evaluation/reserve split, removes source
+identifiers and attribution labels from case inputs, and scores strict joint
+agent-and-step accuracy with missing or invalid rows retained in the
+denominator. Final labels remain verifier-only. This derived endpoint is not an
+official A2P result, and materializer readiness carries no efficacy claim.
+Use `egab prior-task-cifar10` only when both the audited MLAgentBench source and
+a local standard `cifar-10-batches-py` dataset are already present. The command
+never downloads data: it verifies official batch MD5 values, creates labeled
+train/calibration data plus unlabeled evaluation images, and keeps final labels,
+source indices, and a replication reserve verifier-only. Its strict NPZ parser
+counts missing, duplicate, and invalid rows as wrong. Static asset readiness
+without materialized data is not an executable sixth task.
 Before screening confirmatory tasks, run `egab prior-cohort init` on a complete
 catalog that contains task mechanics but no outcome fields. Have an independent
 human review every mechanically eligible task, then evaluate it with `egab

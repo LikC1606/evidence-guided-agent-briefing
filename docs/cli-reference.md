@@ -23,6 +23,12 @@ python egab.py prior-ledger init --bundle <task_root>/prior_cards.json --manifes
 python egab.py prior-metrics <run_index.json> --output-dir <analysis_dir>/information-efficiency --require-matched --require-frozen-artifacts
 python egab.py prior-pilot --output-dir artifacts/prior-protocol-pilot
 python egab.py prior-power --pilot-deltas <pilot>/paired_deltas.json --practical-effect <delta> --harm-threshold <delta> --output <registration>/power_plan.json
+python egab.py prior-task-vectorization --output-root <candidate_assets>/mlagentbench-vectorization-v1
+python egab.py prior-task-vectorization --check-only
+python egab.py prior-task-cifar10 --source-root <MLAgentBench_checkout> --dataset-root <cifar_root> --output-root <candidate_assets>/mlagentbench-cifar10-v1
+python egab.py prior-task-cifar10 --check-only
+python egab.py prior-task-whoandwhen --source-root <A2P_checkout> --output-root <candidate_assets>/whoandwhen-attribution-v1
+python egab.py prior-task-whoandwhen --check-only
 python egab.py prior-cohort init --catalog <registration>/task_catalog.json --cohort-id <id> --selection-seed <seed> --output <registration>/task_cohort_spec.json
 python egab.py prior-cohort evaluate <registration>/task_cohort_spec.json --output <registration>/task_cohort.json
 python egab.py prior-freeze <registration>/confirmatory_spec.json --output <registration>/confirmatory_freeze.json

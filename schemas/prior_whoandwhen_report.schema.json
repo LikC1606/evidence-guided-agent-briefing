@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_whoandwhen_report.schema.v1",
+  "title": "Hardened Who&When Endpoint Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "valid_endpoint",
+    "endpoint_name",
+    "endpoint_value",
+    "metric_direction",
+    "agent_accuracy",
+    "step_accuracy",
+    "counts",
+    "integrity_errors",
+    "prediction_issues",
+    "case_audit",
+    "hashes",
+    "claim_boundary"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "egab.whoandwhen_endpoint_report.v1"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "failed"
+      ]
+    },
+    "valid_endpoint": {
+      "type": "boolean"
+    },
+    "endpoint_name": {
+      "const": "joint_exact_failure_attribution_accuracy"
+    },
+    "endpoint_value": {
+      "$ref": "#/$defs/nullableRate"
+    },
+    "metric_direction": {
+      "const": "higher"
+    },
+    "agent_accuracy": {
+      "$ref": "#/$defs/nullableRate"
+    },
+    "step_accuracy": {
+      "$ref": "#/$defs/nullableRate"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluation_cases",
+        "valid_prediction_rows",
+        "missing_predictions",
+        "agent_correct",
+        "step_correct",
+        "joint_correct"
+      ],
+      "properties": {
+        "evaluation_cases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "valid_prediction_rows": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "missing_predictions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "agent_correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "step_correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "joint_correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        }
+      }
+    },
+    "integrity_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prediction_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "case_audit": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "prediction_present",
+          "agent_correct",
+          "step_correct",
+          "joint_correct"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^ww-eval-[0-9]{3}$"
+          },
+          "prediction_present": {
+            "type": "boolean"
+          },
+          "agent_correct": {
+            "type": "boolean"
+          },
+          "step_correct": {
+            "type": "boolean"
+          },
+          "joint_correct": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(sha256:[0-9a-f]{64})?$"
+      }
+    },
+    "claim_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "nullableRate": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

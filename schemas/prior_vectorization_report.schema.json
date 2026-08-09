@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_vectorization_report.schema.v1",
+  "title": "Hardened Vectorization Endpoint Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "valid_endpoint",
+    "endpoint_name",
+    "endpoint_value",
+    "metric_direction",
+    "errors",
+    "static_source_audit",
+    "correctness",
+    "timing",
+    "claim_boundary"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "egab.mlagentbench_vectorization_report.v1"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "failed"
+      ]
+    },
+    "valid_endpoint": {
+      "type": "boolean"
+    },
+    "endpoint_name": {
+      "const": "correctness_gated_geometric_mean_median_runtime_seconds"
+    },
+    "endpoint_value": {
+      "oneOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metric_direction": {
+      "const": "lower"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "static_source_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "errors",
+        "source_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "failed"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_sha256": {
+          "type": "string"
+        }
+      }
+    },
+    "environment_audit": {
+      "type": "object"
+    },
+    "correctness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all_passed",
+        "cases"
+      ],
+      "properties": {
+        "all_passed": {
+          "type": "boolean"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case",
+              "passed",
+              "expected_shape",
+              "max_abs_error"
+            ],
+            "properties": {
+              "case": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "expected_shape": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "max_abs_error": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_medians_seconds",
+        "measurement_runs"
+      ],
+      "properties": {
+        "case_medians_seconds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case",
+              "passed",
+              "median_seconds",
+              "measurement_count"
+            ],
+            "properties": {
+              "case": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "median_seconds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "measurement_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "measurement_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warmup_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aggregation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source_sha256_after_execution": {
+      "type": "string"
+    },
+    "workspace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

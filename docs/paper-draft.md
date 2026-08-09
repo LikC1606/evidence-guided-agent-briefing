@@ -324,6 +324,40 @@ historical arm effect may enter the selection table. The confirmatory freeze
 rechecks the catalog and cohort-spec hashes and requires the selected task
 identities and candidate keys to equal the launched study.
 
+Task executability is itself verifier-separated. For program-optimization
+tasks, the agent receives a clean editable workspace and public iteration
+feedback, while the frozen final evaluator remains outside the agent mount.
+The evaluator independently executes the candidate, gates timing on hidden-case
+correctness, measures multiple inputs and repetitions under a locked numerical
+environment, and ignores agent-reported metrics. The bundled
+MLAgentBench-derived vectorization adaptation instantiates this contract; it is
+explicitly not an official leaderboard score. Materialization readiness enters
+the mechanical audit, but never substitutes for independent task review or
+enters the outcome-blind catalog as a measured value.
+
+The A2P Who&When-derived adaptation applies the same separation to trajectory
+failure attribution. A source audit first checks label/history consistency,
+then a registered hash of only the selection seed and relative source path
+forms disjoint public-calibration, hidden-evaluation, and replication-reserve
+partitions. Agent-visible cases retain the question, correct answer, and named
+trajectory steps but omit raw source identifiers and failure labels. The frozen
+parser requires exact normalized equality for both responsible agent and
+zero-based step and keeps missing or invalid predictions in the denominator.
+We report this as a hardened derivative, not an official A2P leaderboard
+result; its materialization status is feasibility evidence only.
+
+The MLAgentBench-derived CIFAR-10 adaptation removes a more direct leakage
+channel: the upstream editable training program loaded official test labels and
+reported test accuracy during every epoch. Our no-download materializer first
+checks the audited program hashes and official batch MD5 values. A registered
+seed plus split/index identity, independent of labels and pixels, produces
+labeled training/public-calibration data, unlabeled final-evaluation images,
+and a hidden replication reserve. Final predictions pass a bounded no-pickle
+NPZ parser; all frozen cases remain in the top-1-accuracy denominator. The
+training registration separately fixes the 10-epoch maximum, wall-clock,
+accelerator, PyTorch environment, and seeds. Static code availability alone is
+not counted as task executability.
+
 ### 3.8 Statistical analysis
 
 For each task and seed, compute the paired `STRUCTURED_PRIOR - FREE_TEXT` DRIY

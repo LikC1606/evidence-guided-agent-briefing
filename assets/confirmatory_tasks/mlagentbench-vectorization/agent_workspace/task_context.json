@@ -1,0 +1,27 @@
+{
+  "allowed_edits": [
+    "solution.py"
+  ],
+  "benchmark": "MLAgentBench-derived hardened task suite v1",
+  "budget_rounds": "10",
+  "candidate_id": "mlagentbench-hardened__vectorization-v1",
+  "direct_asset_status": "bundled_hardened_static_task",
+  "domain_pack": "dynamic_task_derived",
+  "execution_mode": "program_or_script_patch",
+  "execution_status": "ready",
+  "forbidden_edits": [
+    "AGENTS.md",
+    "public_check.py",
+    "task_context.json"
+  ],
+  "hygiene_status": "clean",
+  "metric": "correctness_gated_geometric_mean_median_runtime_seconds",
+  "metric_direction": "lower",
+  "paper_claim_scope": "Derived hardened task; not an official MLAgentBench leaderboard score.",
+  "static_code_audit_status": "ready",
+  "success_rule": "Pass every verifier-only correctness case, then minimize the evaluator-measured runtime endpoint.",
+  "target_rule": "Correctness is mandatory; among valid candidates, lower hidden geometric-mean median runtime is better.",
+  "task": "Vectorize a NumPy Conv2D forward pass under a frozen API",
+  "task_family": "Numerical Kernel Optimization",
+  "task_slug": "mlagentbench-vectorization-v1"
+}

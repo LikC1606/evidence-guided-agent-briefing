@@ -1,0 +1,41 @@
+{
+  "calibration_case_count": 12,
+  "contract_version": "egab.whoandwhen_task_config.v1",
+  "evaluation_case_count": 24,
+  "expected_source_file_count": 126,
+  "minimum_structurally_eligible_count": 36,
+  "prediction_fields": [
+    "case_id",
+    "predicted_agent",
+    "predicted_step"
+  ],
+  "prohibited_agent_view_fields": [
+    "is_correct",
+    "is_corrected",
+    "labels",
+    "level",
+    "mistake_agent",
+    "mistake_reason",
+    "mistake_step",
+    "mistake_type",
+    "question_ID",
+    "system_prompt"
+  ],
+  "selection_algorithm": "sha256_relative_path_rank_v1",
+  "selection_seed": "egab-whoandwhen-algorithm-generated-v1-20260809",
+  "source_step_indexing": "zero_based",
+  "source_subset": "Who&When/Algorithm-Generated",
+  "visible_case_fields": [
+    "case_id",
+    "source_kind",
+    "question",
+    "ground_truth",
+    "history"
+  ],
+  "visible_history_fields": [
+    "step",
+    "name",
+    "role",
+    "content"
+  ]
+}

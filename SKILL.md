@@ -219,6 +219,31 @@ confirmatory, and replication gates with `egab prior-gate`. Pilot results may
 estimate variance, task heterogeneity, and within-task seed correlation only;
 they must not select confirmatory tasks, rewrite cards, or change the primary
 metric.
+When the outcome-free catalog needs a reproducible program-optimization task,
+materialize the bundled hardened candidate with `egab prior-task-vectorization`.
+Mount only its `agent_workspace` during agent action;
+keep the hash-bound verifier bundle outside that mount and write endpoint
+reports outside both directories. Treat materializer `ready` as mechanical
+executability, never as human approval or expected treatment benefit.
+When the catalog needs a failure-attribution task, run `egab prior-task-whoandwhen
+--source-root <A2P_checkout> --output-root <candidate>`.
+Use only the Algorithm-Generated subset accepted by the materializer. Mount
+only the generated `agent_workspace`; preserve its public calibration cases and
+labels, but never expose the sibling `verifier_bundle`, source audit, final
+labels, or reserve identities before the action budget closes. Score the frozen
+strict joint agent-and-step endpoint, with malformed, duplicate, empty, and
+missing predictions left in the denominator. Treat it as a hardened derivative,
+not an official A2P score or evidence that structured priors help.
+When a local official CIFAR-10 copy is already available, run `egab prior-task-cifar10
+--source-root <MLAgentBench_checkout> --dataset-root <cifar_root> --output-root
+<candidate>`. Do not trigger a dataset download.
+Require all upstream source hashes and official batch MD5 values to match.
+Mount only the generated `agent_workspace`, whose final evaluation archive has
+images and anonymous IDs but no labels. Keep evaluation labels, source indices,
+the parser, and replication reserve in `verifier_bundle`. Freeze the maximum 10
+epochs plus wall-clock, hardware, PyTorch environment, and seed policy in the
+study specification. Do not count `--check-only` or an unmaterialized data root
+as an executable cohort task.
 Before task screening, run `egab prior-cohort init` on the complete
 outcome-free task catalog. Give the generated specification to an independent
 human or domain expert, require a decision for every mechanically eligible task,

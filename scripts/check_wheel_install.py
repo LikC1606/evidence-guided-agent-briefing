@@ -89,6 +89,21 @@ def check_wheel_install() -> dict[str, object]:
             install,
             run_cli_check("egab_version", [str(egab), "--version"], env=isolated_env),
             run_cli_check("egab_doctor", [str(egab), "doctor"], env=isolated_env),
+            run_cli_check(
+                "vectorization_assets",
+                [str(egab), "prior-task-vectorization", "--check-only"],
+                env=isolated_env,
+            ),
+            run_cli_check(
+                "cifar10_assets",
+                [str(egab), "prior-task-cifar10", "--check-only"],
+                env=isolated_env,
+            ),
+            run_cli_check(
+                "whoandwhen_assets",
+                [str(egab), "prior-task-whoandwhen", "--check-only"],
+                env=isolated_env,
+            ),
             run_cli_check("egab_self_test", [str(egab), "self-test"], env=isolated_env),
         ]
         payload["wheel"] = str(wheels[0])

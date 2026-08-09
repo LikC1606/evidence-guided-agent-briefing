@@ -172,6 +172,45 @@ confirmatory inputs. Keep excluded candidates and reasons in the report. Do
 not repair a coverage failure after looking at pilot effects; expand the
 outcome-free candidate universe and restart cohort review instead.
 
+For the bundled MLAgentBench-derived vectorization candidate, run `egab
+prior-task-vectorization` before catalog construction. The materialization
+contract hashes separate `agent_workspace` and `verifier_bundle` surfaces.
+Expose only the former during the action budget. The verifier ignores
+`submission.csv`, rejects non-NumPy imports and invalid outputs, uses distinct
+deterministic cases, pins numerical-library threads and CPU affinity when
+supported, and reports the geometric mean of per-case median runtimes only
+after every correctness check passes. Freeze the exact environment lock,
+evaluator, config, and hardware in the confirmatory specification. This is a
+derived hardened task, not an official MLAgentBench leaderboard score. Its
+materializer status is mechanical evidence only and cannot satisfy the
+independent cohort-review requirement.
+
+For the A2P Who&When-derived attribution candidate, run `egab
+prior-task-whoandwhen` on the frozen Algorithm-Generated source checkout. Audit
+all source cases before selection, mechanically exclude only malformed cases or
+agent/step label-history conflicts, and rank eligible identities using the
+registered seed plus relative source path only. Freeze the 12-case public
+calibration, 24-case verifier-only evaluation, and remaining replication-reserve
+partition. Expose whitelisted question, answer, and trajectory fields but not
+raw source identity or attribution labels. The endpoint is strict joint exact
+agent-and-zero-based-step accuracy; substring matches are invalid and every
+missing, duplicate, malformed, or empty prediction remains in the denominator.
+This is a hardened derivative rather than an official A2P score, and its final
+labels and source audit must remain outside all agent mounts.
+
+For the MLAgentBench-derived CIFAR-10 candidate, require a pre-existing official
+dataset and run `egab prior-task-cifar10`; no confirmatory preparation step may
+download it. Verify the audited task-source SHA-256 values and standard dataset
+MD5 values before unpickling. Partition the source train split into labeled
+training/public calibration sets and the source test split into unlabeled final
+evaluation/hidden replication reserve sets using only the registered seed,
+split name, and source index. Final submissions contain anonymous IDs and ten
+probabilities in a size- and header-bounded no-pickle NPZ contract. Invalid,
+duplicate, and missing rows remain in the denominator. Freeze the 10-epoch
+ceiling, wall-clock, accelerator, PyTorch stack, seed policy, data hashes, and
+verifier. A static `--check-only` pass without materialized data is not a cohort
+candidate.
+
 Use a pilot only to estimate paired variance, task heterogeneity, and
 within-task seed correlation. Do not use pilot endpoint results to select
 confirmatory tasks or rewrite cards.

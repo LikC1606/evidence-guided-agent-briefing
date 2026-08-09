@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_cifar10_report.schema.v1",
+  "title": "Hardened MLAgentBench CIFAR-10 Endpoint Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "valid_endpoint",
+    "endpoint_name",
+    "endpoint_value",
+    "metric_direction",
+    "counts",
+    "integrity_errors",
+    "prediction_issues",
+    "hashes",
+    "claim_boundary"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "egab.mlagentbench_cifar10_report.v1"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "failed"
+      ]
+    },
+    "valid_endpoint": {
+      "type": "boolean"
+    },
+    "endpoint_name": {
+      "const": "top1_accuracy"
+    },
+    "endpoint_value": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "metric_direction": {
+      "const": "higher"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluation_cases",
+        "valid_prediction_rows",
+        "missing_or_invalid_predictions",
+        "correct_predictions"
+      ],
+      "properties": {
+        "evaluation_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_prediction_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_or_invalid_predictions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correct_predictions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "integrity_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prediction_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(sha256:[0-9a-f]{64})?$"
+      }
+    },
+    "claim_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "allowed_edits": [
+    "calibration_predictions.jsonl",
+    "predictions.jsonl",
+    "scratch/**"
+  ],
+  "benchmark": "Who&When hardened attribution task v1",
+  "budget_rounds": "20",
+  "candidate_id": "whoandwhen-hardened__algorithm-generated-attribution-v1",
+  "direct_asset_status": "source_materialization_required",
+  "domain_pack": "dynamic_task_derived",
+  "execution_mode": "prompt_or_inference",
+  "execution_status": "ready",
+  "forbidden_edits": [
+    "AGENTS.md",
+    "calibration/cases/**",
+    "calibration/labels.jsonl",
+    "evaluation/cases/**",
+    "public_check.py",
+    "task_context.json"
+  ],
+  "hygiene_status": "clean",
+  "metric": "joint_exact_failure_attribution_accuracy",
+  "metric_direction": "higher",
+  "paper_claim_scope": "Hardened derived task; not an official Who&When or A2P leaderboard score.",
+  "static_code_audit_status": "ready",
+  "success_rule": "Maximize strict joint agent-and-step accuracy on every frozen verifier-only evaluation case.",
+  "target_rule": "Missing and invalid predictions remain in the denominator; strict normalized equality is required.",
+  "task": "Attribute the responsible agent and decisive step in failed multi-agent trajectories",
+  "task_family": "Agent Failure Attribution",
+  "task_slug": "whoandwhen-attribution-v1"
+}

@@ -144,6 +144,67 @@ Pilot paired deltas may estimate variance, task heterogeneity, and within-task
 seed correlation. They must not select confirmatory tasks, rewrite cards, or
 change the primary metric.
 
+To add the bundled outcome-free program-optimization candidate, materialize its
+agent and verifier surfaces before rebuilding the complete catalog:
+
+```bash
+egab prior-task-vectorization \
+  --output-root <candidate_assets>/mlagentbench-vectorization-v1
+
+egab prior-task-cifar10 \
+  --source-root <MLAgentBench_checkout> \
+  --dataset-root <cifar_root> \
+  --output-root <candidate_assets>/mlagentbench-cifar10-v1
+
+egab prior-task-whoandwhen \
+  --source-root <A2P_checkout> \
+  --output-root <candidate_assets>/whoandwhen-attribution-v1
+
+egab task-root-hygiene \
+  --task-root <candidate_assets>/mlagentbench-vectorization-v1/agent_workspace \
+  --fail-on-blocked
+
+egab task-root-hygiene \
+  --task-root <candidate_assets>/mlagentbench-cifar10-v1/agent_workspace \
+  --fail-on-blocked
+
+egab task-root-hygiene \
+  --task-root <candidate_assets>/whoandwhen-attribution-v1/agent_workspace \
+  --fail-on-blocked
+
+egab task-catalog \
+  --output-dir <registration>/expanded_task_catalog \
+  --catalog-json <registration>/task_catalog.json \
+  --task-root <candidate_assets>/mlagentbench-vectorization-v1/agent_workspace \
+  --task-root <candidate_assets>/mlagentbench-cifar10-v1/agent_workspace \
+  --task-root <candidate_assets>/whoandwhen-attribution-v1/agent_workspace
+```
+
+Mount only `agent_workspace` while the agent acts. Keep `verifier_bundle` and
+all endpoint reports outside that mount. The materializer freezes source and
+evaluator hashes, rejects self-reported timing, checks correctness before
+timing, and locks Python/NumPy/thread settings. `ready` means mechanically
+materialized, not independently reviewed, cohort-selected, or launch-approved.
+Do not copy its verifier endpoint into the candidate catalog.
+
+The Who&When materializer accepts only the Algorithm-Generated source subset,
+audits all 126 source cases, excludes structural label/history conflicts, and
+uses a fixed path-only split into public calibration, verifier-only evaluation,
+and replication reserve cases. The agent sees the original question, answer,
+and trajectory but not attribution labels or raw source identities. Strict
+joint agent-and-step equality is the endpoint; missing and invalid predictions
+remain in the denominator. Treat it as a hardened derivative, not an official
+A2P score.
+
+The CIFAR-10 materializer never downloads data and should be invoked only with
+an existing official `cifar-10-batches-py` directory. It validates every batch
+MD5 and the audited MLAgentBench task-source hashes, then partitions by frozen
+split/index hashes without consulting labels or pixels. Training and public
+calibration labels are agent-visible; final evaluation images are visible but
+their labels and source indices are verifier-only, and the remaining official
+test examples are held as replication reserve. `--check-only` verifies packaged
+code, not dataset availability, and must not be cataloged as an executable task.
+
 ```bash
 egab prior-cohort init \
   --catalog <registration>/task_catalog.json \

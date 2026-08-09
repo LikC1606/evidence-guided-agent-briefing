@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_whoandwhen_materialization.schema.v1",
+  "title": "Hardened Who&When Task Materialization v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "task_identity",
+    "paths",
+    "partition",
+    "agent_visible_files",
+    "verifier_only_files",
+    "hygiene_audit",
+    "mount_contract",
+    "environment_lock",
+    "source_provenance",
+    "claim_boundary"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "egab.prior_whoandwhen_materialization.v1"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "blocked"
+      ]
+    },
+    "task_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "benchmark",
+        "task_slug",
+        "task_family"
+      ],
+      "properties": {
+        "benchmark": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_slug": {
+          "const": "whoandwhen-attribution-v1"
+        },
+        "task_family": {
+          "const": "Agent Failure Attribution"
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_workspace",
+        "verifier_bundle",
+        "task_context",
+        "evaluator",
+        "dataset_manifest",
+        "environment_lock"
+      ],
+      "properties": {
+        "agent_workspace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier_bundle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_context": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_manifest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment_lock": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "partition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_file_count",
+        "structurally_eligible_count",
+        "excluded_count",
+        "calibration_case_count",
+        "evaluation_case_count",
+        "reserve_case_count",
+        "selection_seed",
+        "selection_algorithm"
+      ],
+      "properties": {
+        "source_file_count": {
+          "const": 126
+        },
+        "structurally_eligible_count": {
+          "type": "integer",
+          "minimum": 36,
+          "maximum": 126
+        },
+        "excluded_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "calibration_case_count": {
+          "const": 12
+        },
+        "evaluation_case_count": {
+          "const": 24
+        },
+        "reserve_case_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selection_seed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection_algorithm": {
+          "const": "sha256_relative_path_rank_v1"
+        }
+      }
+    },
+    "agent_visible_files": {
+      "$ref": "#/$defs/fileRecords"
+    },
+    "verifier_only_files": {
+      "$ref": "#/$defs/fileRecords"
+    },
+    "hygiene_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "blocking_finding_count",
+        "findings"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "blocked"
+          ]
+        },
+        "blocking_finding_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "mount_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_mount",
+        "verifier_mount",
+        "parent_directory_agent_visible",
+        "evaluation_labels_agent_visible",
+        "missing_predictions_count_as_wrong",
+        "strict_equality_scoring"
+      ],
+      "properties": {
+        "agent_mount": {
+          "const": "agent_workspace only"
+        },
+        "verifier_mount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parent_directory_agent_visible": {
+          "const": false
+        },
+        "evaluation_labels_agent_visible": {
+          "const": false
+        },
+        "missing_predictions_count_as_wrong": {
+          "const": true
+        },
+        "strict_equality_scoring": {
+          "const": true
+        }
+      }
+    },
+    "environment_lock": {
+      "$ref": "#/$defs/environmentLock"
+    },
+    "source_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream_project",
+        "source_commit",
+        "source_subset",
+        "source_tree_sha256",
+        "adaptation",
+        "official_leaderboard_score"
+      ],
+      "properties": {
+        "upstream_project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_commit": {
+          "type": "string"
+        },
+        "source_subset": {
+          "const": "Who&When/Algorithm-Generated"
+        },
+        "source_tree_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "adaptation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "official_leaderboard_score": {
+          "const": false
+        }
+      }
+    },
+    "claim_boundary": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "fileRecords": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "environmentLock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "python_implementation",
+        "python_version",
+        "freeze_rule"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "egab.whoandwhen_environment.v1"
+        },
+        "python_implementation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "freeze_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

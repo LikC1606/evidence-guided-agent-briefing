@@ -1,0 +1,107 @@
+{
+  "contract_version": "egab.mlagentbench_vectorization_config.v1",
+  "cpu_affinity_policy": "pin_lowest_available_logical_cpu_when_supported",
+  "correctness_cases": [
+    {
+      "activation": "relu",
+      "batch": 2,
+      "channels": 1,
+      "filters": 2,
+      "height": 7,
+      "kernel": 1,
+      "padding": 0,
+      "seed": 7301,
+      "stride": 1,
+      "width": 9
+    },
+    {
+      "activation": null,
+      "batch": 1,
+      "channels": 3,
+      "filters": 4,
+      "height": 11,
+      "kernel": 3,
+      "padding": 0,
+      "seed": 7302,
+      "stride": 2,
+      "width": 10
+    },
+    {
+      "activation": "relu",
+      "batch": 3,
+      "channels": 2,
+      "filters": 3,
+      "height": 8,
+      "kernel": 2,
+      "padding": 1,
+      "seed": 7303,
+      "stride": 1,
+      "width": 12
+    },
+    {
+      "activation": null,
+      "batch": 2,
+      "channels": 2,
+      "filters": 2,
+      "height": 13,
+      "kernel": 5,
+      "padding": 2,
+      "seed": 7304,
+      "stride": 2,
+      "width": 9
+    }
+  ],
+  "measurement_runs": 5,
+  "numerical_tolerance": {
+    "atol": 1e-10,
+    "rtol": 1e-10
+  },
+  "thread_environment": {
+    "BLIS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "timeout_seconds": 120,
+  "timing_cases": [
+    {
+      "activation": "relu",
+      "batch": 4,
+      "channels": 3,
+      "filters": 6,
+      "height": 24,
+      "kernel": 3,
+      "padding": 1,
+      "seed": 7391,
+      "stride": 1,
+      "width": 24
+    },
+    {
+      "activation": null,
+      "batch": 6,
+      "channels": 4,
+      "filters": 5,
+      "height": 28,
+      "kernel": 3,
+      "padding": 1,
+      "seed": 7392,
+      "stride": 2,
+      "width": 24
+    },
+    {
+      "activation": "relu",
+      "batch": 2,
+      "channels": 2,
+      "filters": 8,
+      "height": 30,
+      "kernel": 5,
+      "padding": 2,
+      "seed": 7393,
+      "stride": 1,
+      "width": 32
+    }
+  ],
+  "warmup_runs": 2
+}

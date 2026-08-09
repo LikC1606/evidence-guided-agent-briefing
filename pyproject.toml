@@ -48,6 +48,42 @@ include-package-data = true
 [tool.setuptools.data-files]
 "configs" = ["configs/*.json"]
 "schemas" = ["schemas/*.json"]
+"assets/confirmatory_tasks/mlagentbench-vectorization" = [
+  "assets/confirmatory_tasks/mlagentbench-vectorization/*.md",
+]
+"assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace" = [
+  "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/*.md",
+  "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/*.json",
+  "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/*.py",
+]
+"assets/confirmatory_tasks/mlagentbench-vectorization/verifier_bundle" = [
+  "assets/confirmatory_tasks/mlagentbench-vectorization/verifier_bundle/*.json",
+  "assets/confirmatory_tasks/mlagentbench-vectorization/verifier_bundle/*.py",
+]
+"assets/confirmatory_tasks/mlagentbench-cifar10" = [
+  "assets/confirmatory_tasks/mlagentbench-cifar10/*.md",
+]
+"assets/confirmatory_tasks/mlagentbench-cifar10/agent_workspace" = [
+  "assets/confirmatory_tasks/mlagentbench-cifar10/agent_workspace/*.md",
+  "assets/confirmatory_tasks/mlagentbench-cifar10/agent_workspace/*.json",
+  "assets/confirmatory_tasks/mlagentbench-cifar10/agent_workspace/*.py",
+]
+"assets/confirmatory_tasks/mlagentbench-cifar10/verifier_bundle" = [
+  "assets/confirmatory_tasks/mlagentbench-cifar10/verifier_bundle/*.json",
+  "assets/confirmatory_tasks/mlagentbench-cifar10/verifier_bundle/*.py",
+]
+"assets/confirmatory_tasks/whoandwhen-attribution" = [
+  "assets/confirmatory_tasks/whoandwhen-attribution/*.md",
+]
+"assets/confirmatory_tasks/whoandwhen-attribution/agent_workspace" = [
+  "assets/confirmatory_tasks/whoandwhen-attribution/agent_workspace/*.md",
+  "assets/confirmatory_tasks/whoandwhen-attribution/agent_workspace/*.json",
+  "assets/confirmatory_tasks/whoandwhen-attribution/agent_workspace/*.py",
+]
+"assets/confirmatory_tasks/whoandwhen-attribution/verifier_bundle" = [
+  "assets/confirmatory_tasks/whoandwhen-attribution/verifier_bundle/*.json",
+  "assets/confirmatory_tasks/whoandwhen-attribution/verifier_bundle/*.py",
+]
 "examples/minimal" = ["examples/minimal/*.md", "examples/minimal/*.csv"]
 "examples/minimal/expected" = [
   "examples/minimal/expected/*.csv",

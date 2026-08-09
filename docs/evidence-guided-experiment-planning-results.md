@@ -24,6 +24,18 @@ active temperature factor. This is evidence that the compact document can
 change measurement allocation in the intended direction, but it is not yet a
 replicated or paper-level efficacy result.
 
+## Hardened Yelp Autoresearch Pilot
+
+The CPU-only v2 pilot ran `NATIVE`, `FREE_TEXT`, and `STRUCTURED_PRIOR` for
+three matched repeats and three autoresearch rounds per arm. The primary
+structured-minus-prose accuracy deltas were `-0.0052`, `-0.0064`, and
+`+0.0100`; their mean was `-0.000533` with wins/ties/losses `1/0/2`.
+
+This mixed result does not support structured-prior superiority. It validates
+an automated, no-human-gate execution path with harness-only calibration labels,
+a separately sealed endpoint, isolated candidate processes, and post-endpoint
+hash verification. See [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md).
+
 ## Scope and Limitations
 
 - The interaction rule is now card-triggered: test the rival pair named by a
@@ -34,5 +46,7 @@ replicated or paper-level efficacy result.
   but was not an efficacy experiment.
 - Raw run directories, transcripts, logs, and generated artifacts remain
   local and are intentionally excluded from this repository release.
+- The Yelp pilot is one task with repeated searches, not multi-task
+  confirmatory evidence.
 
-Skill SHA-256: `c81981fb6faa614008bfa6beabe588078ad36674342fa169c36503dac586684b`
+Skill SHA-256: `916888876e832ecbf038926d23e86365d8c4d2d9be7a3ac4cdf3e1a5075400bd`

@@ -3,7 +3,7 @@
     "train.py",
     "scratch/"
   ],
-  "benchmark": "Yelp Review Full hardened task v1",
+  "benchmark": "Yelp Review Full hardened task v2",
   "budget_rounds": "20",
   "direct_asset_status": "source_and_dataset_materialization_required",
   "domain_pack": "dynamic_task_derived",
@@ -12,7 +12,6 @@
   "forbidden_edits": [
     "AGENTS.md",
     "data/**",
-    "public_check.py",
     "task_context.json"
   ],
   "hygiene_status": "clean",
@@ -24,5 +23,5 @@
   "target_rule": "Final labels are verifier-only; invalid or missing prediction rows remain in the denominator.",
   "task": "Improve a CPU-executable five-class Yelp review-rating classifier",
   "task_family": "Text Classification",
-  "task_slug": "yelp-review-full-hardened-v1"
+  "task_slug": "yelp-review-full-hardened-v2"
 }

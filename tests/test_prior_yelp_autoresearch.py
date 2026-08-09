@@ -1,0 +1,354 @@
+from __future__ import annotations
+
+import json
+from argparse import Namespace
+from pathlib import Path
+
+import pytest
+
+from scripts.prior_protocol import read_json
+from scripts.run_prior_yelp_autoresearch import (
+    ARMS,
+    DEFAULT_SCHEMA,
+    DEFAULT_PRIOR_ROOT,
+    SequenceProposalProvider,
+    arm_order,
+    audit_arm,
+    execute_candidate,
+    run_experiment,
+    selected_cpus,
+    sha256_file,
+    stage_arm_workspace,
+    validate_prediction_file,
+    validate_proposal,
+    validate_train_source,
+)
+from scripts.score_prior_yelp_autoresearch import (
+    delta_summary,
+    normalized_auc,
+    paired_rows,
+    require_complete_search,
+)
+
+
+def write_jsonl(path: Path, rows: list[dict[str, object]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
+        encoding="utf-8",
+    )
+
+
+def minimal_workspace(root: Path) -> Path:
+    workspace = root / "workspace"
+    data = workspace / "data"
+    data.mkdir(parents=True)
+    train_rows = [
+        {"case_id": "t0", "text": "zero", "label": 0},
+        {"case_id": "t1", "text": "one", "label": 1},
+    ]
+    calibration_rows = [
+        {"case_id": "c0", "text": "zero"},
+        {"case_id": "c1", "text": "one"},
+    ]
+    evaluation_rows = [
+        {"case_id": "e0", "text": "zero"},
+        {"case_id": "e1", "text": "one"},
+        {"case_id": "e2", "text": "other"},
+    ]
+    write_jsonl(data / "train.jsonl", train_rows)
+    write_jsonl(data / "calibration.jsonl", calibration_rows)
+    write_jsonl(data / "evaluation.jsonl", evaluation_rows)
+    (data / "data_manifest.json").write_text(
+        json.dumps({"contract_version": "test", "class_count": 5}) + "\n",
+        encoding="utf-8",
+    )
+    (workspace / "task_context.json").write_text('{"task": "fixture"}\n', encoding="utf-8")
+    return workspace
+
+
+def minimal_calibration_bundle(root: Path, workspace: Path) -> Path:
+    bundle = root / "calibration_bundle"
+    bundle.mkdir(parents=True)
+    source = (
+        Path(__file__).resolve().parents[1]
+        / "assets"
+        / "confirmatory_tasks"
+        / "yelp-review-full"
+        / "calibration_bundle"
+        / "public_check.py"
+    )
+    scorer = bundle / "public_check.py"
+    scorer.write_bytes(source.read_bytes())
+    labels = bundle / "calibration_labels.jsonl"
+    write_jsonl(
+        labels,
+        [
+            {"case_id": "c0", "label": 0, "source_index": 0},
+            {"case_id": "c1", "label": 1, "source_index": 1},
+        ],
+    )
+    manifest = {
+        "contract_version": "egab.yelp_review_full_calibration_manifest.v1",
+        "calibration_count": 2,
+        "class_count": 5,
+        "max_prediction_bytes": 2 * 1024 * 1024,
+        "max_prediction_line_bytes": 2048,
+        "agent_calibration_sha256": sha256_file(
+            workspace / "data" / "calibration.jsonl"
+        ),
+        "labels_sha256": sha256_file(labels),
+        "scorer_sha256": sha256_file(scorer),
+        "feedback_boundary": "fixture",
+    }
+    (bundle / "manifest.json").write_text(
+        json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return bundle
+
+
+def add_public_manifest(workspace: Path) -> None:
+    files = []
+    for relative in [
+        "data/train.jsonl",
+        "data/calibration.jsonl",
+        "data/evaluation.jsonl",
+    ]:
+        path = workspace / relative
+        files.append(
+            {
+                "path": relative,
+                "sha256": sha256_file(path),
+                "size_bytes": path.stat().st_size,
+            }
+        )
+    (workspace / "data" / "data_manifest.json").write_text(
+        json.dumps(
+            {
+                "contract_version": "egab.yelp_review_full_public_data.v2",
+                "training_count": 2,
+                "calibration_count": 2,
+                "evaluation_count": 3,
+                "class_count": 5,
+                "files": files,
+            },
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+
+VALID_TRAIN = '''from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+
+def rows(path: Path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def write(path: Path, cases):
+    with path.open("w", encoding="utf-8") as handle:
+        for case in cases:
+            handle.write(json.dumps({"case_id": case["case_id"], "probabilities": [1.0, 0.0, 0.0, 0.0, 0.0]}) + "\\n")
+
+
+def main():
+    write(ROOT / "calibration_predictions.jsonl", rows(ROOT / "data" / "calibration.jsonl"))
+    write(ROOT / "submission.jsonl", rows(ROOT / "data" / "evaluation.jsonl"))
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+
+def test_arm_order_rotates_deterministically() -> None:
+    assert arm_order(1) == ["NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR"]
+    assert arm_order(2) == ["FREE_TEXT", "STRUCTURED_PRIOR", "NATIVE"]
+    assert arm_order(3) == ["STRUCTURED_PRIOR", "NATIVE", "FREE_TEXT"]
+    assert arm_order(4) == arm_order(1)
+
+
+def test_train_static_gate_rejects_external_access_and_dynamic_execution() -> None:
+    assert validate_train_source(VALID_TRAIN) == []
+    unsafe = '''import os
+def main():
+    exec("print(1)")
+    open("/workspace/verifier_bundle/evaluation_labels.jsonl")
+'''
+    errors = validate_train_source(unsafe)
+    assert "forbidden import: os" in errors
+    assert "forbidden dynamic call: exec" in errors
+    assert any("verifier-only" in error or "host workspace" in error for error in errors)
+
+
+def test_proposal_requires_exact_complete_json_contract() -> None:
+    valid = {
+        "hypothesis": "A deterministic fixture should execute.",
+        "expected_observation": "The public checker returns a complete score.",
+        "change_summary": "Write constant valid probabilities.",
+        "train_py": VALID_TRAIN,
+    }
+    assert validate_proposal(valid) == []
+    assert "proposal fields must be exactly" in validate_proposal({**valid, "extra": True})[0]
+
+
+def test_prediction_validator_keeps_missing_and_duplicates_invalid(tmp_path: Path) -> None:
+    predictions = tmp_path / "predictions.jsonl"
+    write_jsonl(
+        predictions,
+        [
+            {"case_id": "a", "probabilities": [1, 0, 0, 0, 0]},
+            {"case_id": "a", "probabilities": [0, 1, 0, 0, 0]},
+        ],
+    )
+    report = validate_prediction_file(predictions, ["a", "b"])
+    assert report["status"] == "failed"
+    assert any("duplicate" in issue for issue in report["issues"])
+    assert any("missing" in issue for issue in report["issues"])
+
+
+def test_arm_staging_exposes_only_declared_treatment(tmp_path: Path) -> None:
+    baseline = minimal_workspace(tmp_path / "baseline-root")
+    for arm in ARMS:
+        arm_root = tmp_path / arm.lower()
+        arm_root.mkdir()
+        workspace = arm_root / "workspace"
+        stage_arm_workspace(
+            baseline,
+            workspace,
+            arm=arm,
+            prior_root=DEFAULT_PRIOR_ROOT,
+        )
+        report = audit_arm(workspace, arm_root, arm, DEFAULT_PRIOR_ROOT)
+        assert report["status"] == "ok"
+        assert (workspace / "AGENTS.md").is_file() is (arm == "STRUCTURED_PRIOR")
+        assert (workspace / "free_text_prior.md").is_file() is (arm == "FREE_TEXT")
+
+
+def test_candidate_executes_in_namespace_and_preserves_protected_files(
+    tmp_path: Path,
+) -> None:
+    workspace = minimal_workspace(tmp_path)
+    calibration_bundle = minimal_calibration_bundle(tmp_path, workspace)
+    (workspace / "train.py").write_text(VALID_TRAIN, encoding="utf-8")
+    result = execute_candidate(
+        workspace,
+        calibration_bundle=calibration_bundle,
+        cpus=selected_cpus(1),
+        threads=1,
+        timeout_seconds=30,
+        stdout_path=tmp_path / "stdout.log",
+        stderr_path=tmp_path / "stderr.log",
+    )
+    assert result["valid_candidate"] is True, result
+    assert result["protected_files_unchanged"] is True
+    assert result["submission_validation"]["valid_rows"] == 3
+    assert result["command_contract"]["network_namespace"] == "isolated_no_interfaces"
+
+
+def test_endpoint_gate_fails_closed_before_all_search_arms_complete(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="remains sealed"):
+        require_complete_search(tmp_path)
+    (tmp_path / "search_plan.json").write_text(
+        json.dumps({"contract_version": "egab.yelp_autoresearch_search.v2"}) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="remains sealed"):
+        require_complete_search(tmp_path)
+
+
+def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
+    tmp_path: Path,
+) -> None:
+    task_workspace = minimal_workspace(tmp_path / "task")
+    calibration_bundle = minimal_calibration_bundle(tmp_path / "task", task_workspace)
+    add_public_manifest(task_workspace)
+    (task_workspace / "AGENTS.md").write_text(
+        "Run the synthetic classification fixture.\n", encoding="utf-8"
+    )
+    (task_workspace / "train.py").write_text(VALID_TRAIN, encoding="utf-8")
+    output_root = tmp_path / "search"
+    proposal = {
+        "hypothesis": "The valid control candidate will tie the baseline.",
+        "expected_observation": "A strict tie will be discarded.",
+        "change_summary": "Repeat the valid baseline implementation.",
+        "train_py": VALID_TRAIN,
+    }
+    args = Namespace(
+        task_workspace=task_workspace,
+        calibration_bundle=calibration_bundle,
+        prior_root=DEFAULT_PRIOR_ROOT,
+        output_root=output_root,
+        proposal_schema=DEFAULT_SCHEMA,
+        repeats=1,
+        rounds=1,
+        candidate_timeout=30,
+        proposal_timeout=30,
+        threads=1,
+        model="mock-model",
+        reasoning_effort="medium",
+        codex_bin="codex",
+        resume=False,
+    )
+    completion = run_experiment(
+        args,
+        proposal_provider=SequenceProposalProvider([proposal, proposal, proposal]),
+    )
+    assert completion["status"] == "complete"
+    assert completion["completed_arm_count"] == 3
+    assert completion["hidden_endpoint_opened"] is False
+    _, summaries = require_complete_search(output_root)
+    assert len(summaries) == 3
+    assert all(summary["accepted_candidate_count"] == 0 for summary in summaries)
+    assert all(summary["public_top1_trajectory"] == [0.5, 0.5] for summary in summaries)
+
+
+def test_frozen_yelp_bundle_records_no_human_gate() -> None:
+    bundle = read_json(DEFAULT_PRIOR_ROOT / "prior_cards.json")
+    task = read_json(DEFAULT_PRIOR_ROOT / "task_context.json")
+    assert bundle["review"]["status"] == "proxy_reviewed"
+    assert task["review_mode"] == "proxy_reviewed_without_human_gate"
+
+
+def test_endpoint_aggregation_uses_matched_repeats_and_structure_minus_prose() -> None:
+    rows = [
+        {"repeat": 2, "arm": "STRUCTURED_PRIOR", "endpoint_top1_accuracy": 0.61},
+        {"repeat": 1, "arm": "FREE_TEXT", "endpoint_top1_accuracy": 0.55},
+        {"repeat": 2, "arm": "NATIVE", "endpoint_top1_accuracy": 0.57},
+        {"repeat": 1, "arm": "STRUCTURED_PRIOR", "endpoint_top1_accuracy": 0.58},
+        {"repeat": 2, "arm": "FREE_TEXT", "endpoint_top1_accuracy": 0.60},
+        {"repeat": 1, "arm": "NATIVE", "endpoint_top1_accuracy": 0.54},
+    ]
+
+    pairs = paired_rows(rows)
+
+    assert [row["repeat"] for row in pairs] == [1, 2]
+    assert pairs[0]["structured_minus_free_text"] == pytest.approx(0.03)
+    assert pairs[1]["structured_minus_free_text"] == pytest.approx(0.01)
+    primary = delta_summary(
+        [float(row["structured_minus_free_text"]) for row in pairs]
+    )
+    assert primary["mean"] == pytest.approx(0.02)
+    assert primary["wins_ties_losses"] == {"wins": 2, "ties": 0, "losses": 0}
+
+
+def test_endpoint_aggregation_rejects_an_unmatched_repeat() -> None:
+    with pytest.raises(ValueError, match="complete matched block"):
+        paired_rows(
+            [
+                {"repeat": 1, "arm": "NATIVE", "endpoint_top1_accuracy": 0.5},
+                {"repeat": 1, "arm": "FREE_TEXT", "endpoint_top1_accuracy": 0.5},
+            ]
+        )
+
+
+def test_normalized_auc_uses_all_round_boundaries() -> None:
+    assert normalized_auc([]) == 0.0
+    assert normalized_auc([0.5]) == 0.5
+    assert normalized_auc([0.5, 0.6, 0.7]) == pytest.approx(0.6)

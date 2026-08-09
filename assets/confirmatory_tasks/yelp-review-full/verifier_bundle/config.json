@@ -1,7 +1,7 @@
 {
   "calibration_count": 2500,
   "class_count": 5,
-  "contract_version": "egab.yelp_review_full_config.v1",
+  "contract_version": "egab.yelp_review_full_config.v2",
   "evaluation_count": 5000,
   "expected_source_sha256": {
     "README.md": "sha256:0d1e54906d93dfe2c6b4138a38d2ec763dfe202a83e00ab118af4c7cbbc935fe",
@@ -11,10 +11,12 @@
   "max_prediction_line_bytes": 2048,
   "max_submission_bytes": 2097152,
   "reserve_count": 5000,
-  "selection_algorithm": "sha256_split_index_rank_v1",
+  "selection_algorithm": "sha256_split_index_rank_with_offsets_v2",
   "selection_seed": "egab-yelp-review-full-hardened-v1-20260809",
+  "test_rank_offset": 10000,
   "source_commit": "c1f9ee939b7d05667af864ee1cb066393154bf85",
   "source_test_count": 50000,
   "source_train_count": 650000,
+  "train_rank_offset": 17500,
   "training_count": 15000
 }

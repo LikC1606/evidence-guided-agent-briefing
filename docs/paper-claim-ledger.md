@@ -25,11 +25,14 @@ row, a development row with its boundary, or a planned row.
 | v8c shows a positive endpoint direction. | `development` | Ten trials per arm showed 7/10 versus 5/10 exact and mean RMSLE 0.1396 versus 0.2231; Fisher two-sided `p=0.6499`. |
 | v9 exposes a failure mode in all-pairs interaction guidance. | `development` | A one-pair diagnostic motivated the card-triggered interaction rule. |
 | v10 demonstrates a mechanism-development success case. | `development` | One matched pair completed the targeted `2x2` contrast and recovered the benchmark structure. |
+| The hardened Yelp v2 autoresearch process completed without agent-visible calibration labels or premature endpoint access. | `supported` as a process property | Nine matched arms and 27 proposals completed before the separate endpoint scorer ran; the post-endpoint hash audit passed. |
+| Structured priors outperform evidence-equivalent prose on hardened Yelp. | `unsupported` | Across three matched repeats, the mean accuracy delta was `-0.000533` with wins/ties/losses `1/0/2`; report this as mixed. |
+| The skill can be executed on a second task surface. | `development` | The CPU Yelp pilot validates execution and isolation on text classification, not beneficial cross-task transfer. |
 | The skill improves endpoint quality across tasks. | `planned` | Requires independent task instances, matched repeats, frozen priors, and complete curation. |
 | The skill improves endpoint quality universally. | `unsupported` | Do not claim universal superiority. |
 | The skill generalizes beyond ActiveSciBench-Chem. | `planned` | Requires a separate task family with the same document-only intervention and matched evaluation. |
 | Automatic card generation is reliable. | `planned` | Requires a separate study of card construction quality and cost. |
-| Model-assisted review is independent human validation. | `unsupported` | Call it proxy review unless an independent human actually edits or scores the document. |
+| Model-assisted review is independent human validation. | `unsupported` | Call it proxy review; human review is optional and was waived for Yelp v2. |
 | Current treatment outcomes may revise the treatment prior. | `unsupported` | Post-run analysis must not rewrite the prior for the same comparison. |
 | The old five-arm policy-IR experiment is the main evidence for this paper. | `unsupported` | Treat it as repository history or a separate future study. |
 
@@ -41,11 +44,11 @@ row, a development row with its boundary, or a planned row.
 | Information-allocation effect | Round-level records showing factor coverage, matched contrasts, interaction tests, redundant measurements, and feedback-based pivots. |
 | Source-grounded content effect | Native, evidence-guided, and preferably same-format placebo arms with the prior frozen before execution. |
 | Cross-task generalization | A second task family with its own source cards and no benchmark-specific leakage. |
-| Card-construction reliability | Independent review or repeat construction study with explicit agreement and failure analysis. |
+| Card-construction reliability | Outcome-independent repeat construction or blinded proxy/human audit with explicit agreement and failure analysis. |
 
 ## Writing Rule
 
 Use endpoint language only for endpoint tables. Use mechanism language for
-measurement allocation and feedback behavior. Label v8c, v9, and v10 as
-development evidence every time they appear. Do not pool them with future
+measurement allocation and feedback behavior. Label v8c, v9, v10, and Yelp v2
+as development evidence every time they appear. Do not pool them with future
 confirmatory runs without preserving study identifiers and analysis rules.

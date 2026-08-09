@@ -22,17 +22,18 @@ except ModuleNotFoundError:
     from audit_task_root_hygiene import audit_task_root
 
 
-CONTRACT_VERSION = "egab.prior_yelp_review_full_materialization.v1"
-DATASET_MANIFEST_VERSION = "egab.yelp_review_full_dataset_manifest.v1"
+CONTRACT_VERSION = "egab.prior_yelp_review_full_materialization.v2"
+DATASET_MANIFEST_VERSION = "egab.yelp_review_full_dataset_manifest.v2"
+CALIBRATION_MANIFEST_VERSION = "egab.yelp_review_full_calibration_manifest.v1"
 ENVIRONMENT_VERSION = "egab.yelp_review_full_environment.v1"
-CONFIG_VERSION = "egab.yelp_review_full_config.v1"
+CONFIG_VERSION = "egab.yelp_review_full_config.v2"
 ASSET_RELATIVE_PATH = Path("assets/confirmatory_tasks/yelp-review-full")
 REQUIRED_ASSET_FILES = [
     "THIRD_PARTY_NOTICE.md",
     "agent_workspace/AGENTS.md",
-    "agent_workspace/public_check.py",
     "agent_workspace/task_context.json",
     "agent_workspace/train.py",
+    "calibration_bundle/public_check.py",
     "verifier_bundle/config.json",
     "verifier_bundle/evaluate.py",
 ]
@@ -145,7 +146,10 @@ def check_assets() -> dict[str, Any]:
             validate_config(config)
         except ValueError as exc:
             errors.append(str(exc))
-    records = file_records(source)
+    records = [
+        record_file(source / relative, relative_to=source)
+        for relative in REQUIRED_ASSET_FILES
+    ]
     return {
         "contract_version": "egab.prior_yelp_review_full_asset_check.v1",
         "status": "ok" if not errors else "failed",
@@ -195,7 +199,7 @@ def validate_source_files(
 def validate_config(config: dict[str, Any]) -> None:
     if config.get("contract_version") != CONFIG_VERSION:
         raise ValueError("bundled Yelp verifier config is invalid")
-    integer_fields = [
+    positive_integer_fields = [
         "source_train_count",
         "source_test_count",
         "training_count",
@@ -208,18 +212,36 @@ def validate_config(config: dict[str, Any]) -> None:
     ]
     if any(
         not isinstance(config.get(field), int) or isinstance(config.get(field), bool)
-        for field in integer_fields
+        for field in positive_integer_fields
     ):
         raise ValueError("Yelp config integer fields are invalid")
-    if any(config[field] <= 0 for field in integer_fields):
+    if any(config[field] <= 0 for field in positive_integer_fields):
         raise ValueError("Yelp config integer fields must be positive")
-    if config["training_count"] + config["calibration_count"] > config["source_train_count"]:
+    offset_fields = ["train_rank_offset", "test_rank_offset"]
+    if any(
+        not isinstance(config.get(field), int)
+        or isinstance(config.get(field), bool)
+        or config[field] < 0
+        for field in offset_fields
+    ):
+        raise ValueError("Yelp config rank offsets must be non-negative integers")
+    if (
+        config["train_rank_offset"]
+        + config["training_count"]
+        + config["calibration_count"]
+        > config["source_train_count"]
+    ):
         raise ValueError("training and calibration samples exceed the source train split")
-    if config["evaluation_count"] + config["reserve_count"] > config["source_test_count"]:
+    if (
+        config["test_rank_offset"]
+        + config["evaluation_count"]
+        + config["reserve_count"]
+        > config["source_test_count"]
+    ):
         raise ValueError("evaluation and reserve samples exceed the source test split")
     if config["class_count"] != 5:
         raise ValueError("Yelp Review Full must use five classes")
-    if config.get("selection_algorithm") != "sha256_split_index_rank_v1":
+    if config.get("selection_algorithm") != "sha256_split_index_rank_with_offsets_v2":
         raise ValueError("Yelp selection algorithm is invalid")
     if not isinstance(config.get("selection_seed"), str) or not config["selection_seed"]:
         raise ValueError("Yelp selection seed is invalid")
@@ -283,18 +305,22 @@ def partition_indices(config: dict[str, Any]) -> dict[str, list[int]]:
     )
     training_count = int(config["training_count"])
     calibration_count = int(config["calibration_count"])
+    train_offset = int(config["train_rank_offset"])
     test_rank = ranked_indices(
         int(config["source_test_count"]), seed=seed, split="test"
     )
     evaluation_count = int(config["evaluation_count"])
     reserve_count = int(config["reserve_count"])
+    test_offset = int(config["test_rank_offset"])
     return {
-        "training": train_rank[:training_count],
+        "training": train_rank[train_offset : train_offset + training_count],
         "calibration": train_rank[
-            training_count : training_count + calibration_count
+            train_offset + training_count : train_offset + training_count + calibration_count
         ],
-        "evaluation": test_rank[:evaluation_count],
-        "reserve": test_rank[evaluation_count : evaluation_count + reserve_count],
+        "evaluation": test_rank[test_offset : test_offset + evaluation_count],
+        "reserve": test_rank[
+            test_offset + evaluation_count : test_offset + evaluation_count + reserve_count
+        ],
     }
 
 
@@ -411,7 +437,7 @@ def validate_existing_output(output_root: Path) -> None:
         not isinstance(manifest, dict)
         or manifest.get("contract_version") != CONTRACT_VERSION
         or manifest.get("task_identity", {}).get("task_slug")
-        != "yelp-review-full-hardened-v1"
+        != "yelp-review-full-hardened-v2"
     ):
         raise ValueError("refusing to overwrite a directory not owned by this materializer")
 
@@ -485,7 +511,7 @@ def materialize_selected_records(
         "training", train_records, indices["training"], include_labels=True
     )
     calibration_rows = public_rows(
-        "calibration", train_records, indices["calibration"], include_labels=True
+        "calibration", train_records, indices["calibration"], include_labels=False
     )
     evaluation_rows = public_rows(
         "evaluation", test_records, indices["evaluation"], include_labels=False
@@ -499,6 +525,16 @@ def materialize_selected_records(
             "source_index": source_index,
         }
         for source_index in indices["evaluation"]
+    ]
+    calibration_labels = [
+        {
+            "case_id": derived_case_id(
+                seed, partition="calibration", source_index=source_index
+            ),
+            "label": train_records[source_index]["label"],
+            "source_index": source_index,
+        }
+        for source_index in indices["calibration"]
     ]
     reserve_rows = [
         {
@@ -519,9 +555,15 @@ def materialize_selected_records(
     try:
         ignore_runtime_files = shutil.ignore_patterns("__pycache__", "*.pyc")
         agent_stage = staging / "agent_workspace"
+        calibration_stage = staging / "calibration_bundle"
         verifier_stage = staging / "verifier_bundle"
         shutil.copytree(
             assets / "agent_workspace", agent_stage, ignore=ignore_runtime_files
+        )
+        shutil.copytree(
+            assets / "calibration_bundle",
+            calibration_stage,
+            ignore=ignore_runtime_files,
         )
         shutil.copytree(
             assets / "verifier_bundle", verifier_stage, ignore=ignore_runtime_files
@@ -549,7 +591,7 @@ def materialize_selected_records(
             for path in [train_path, calibration_path, evaluation_path]
         ]
         public_manifest = {
-            "contract_version": "egab.yelp_review_full_public_data.v1",
+            "contract_version": "egab.yelp_review_full_public_data.v2",
             "training_count": len(training_rows),
             "calibration_count": len(calibration_rows),
             "evaluation_count": len(evaluation_rows),
@@ -557,7 +599,7 @@ def materialize_selected_records(
             "files": public_data_records,
             "label_visibility": {
                 "training": "public",
-                "calibration": "public",
+                "calibration": "runner_only_feedback",
                 "evaluation": "verifier_only",
             },
         }
@@ -567,6 +609,24 @@ def materialize_selected_records(
             "", encoding="utf-8"
         )
         (agent_stage / "submission.jsonl").write_text("", encoding="utf-8")
+
+        calibration_labels_path = calibration_stage / "calibration_labels.jsonl"
+        write_jsonl(calibration_labels_path, calibration_labels)
+        calibration_manifest = {
+            "contract_version": CALIBRATION_MANIFEST_VERSION,
+            "calibration_count": len(calibration_rows),
+            "class_count": int(config["class_count"]),
+            "max_prediction_bytes": int(config["max_submission_bytes"]),
+            "max_prediction_line_bytes": int(config["max_prediction_line_bytes"]),
+            "agent_calibration_sha256": sha256_file(calibration_path),
+            "labels_sha256": sha256_file(calibration_labels_path),
+            "scorer_sha256": sha256_file(calibration_stage / "public_check.py"),
+            "feedback_boundary": (
+                "Only aggregate accuracy, macro-F1, validity, and parser issues are "
+                "returned to an arm; labels and scorer files are never mounted."
+            ),
+        }
+        write_json(calibration_stage / "manifest.json", calibration_manifest)
 
         labels_path = verifier_stage / "evaluation_labels.jsonl"
         reserve_path = verifier_stage / "replication_reserve.jsonl"
@@ -588,7 +648,6 @@ def materialize_selected_records(
             record_file(path, relative_to=agent_stage)
             for path in [
                 agent_stage / "AGENTS.md",
-                agent_stage / "public_check.py",
                 agent_stage / "task_context.json",
             ]
         ]
@@ -596,6 +655,8 @@ def materialize_selected_records(
             "contract_version": DATASET_MANIFEST_VERSION,
             "selection_algorithm": config["selection_algorithm"],
             "selection_seed": seed,
+            "train_rank_offset": int(config["train_rank_offset"]),
+            "test_rank_offset": int(config["test_rank_offset"]),
             "source_train_count": int(config["source_train_count"]),
             "source_test_count": int(config["source_test_count"]),
             "training_count": len(training_rows),
@@ -616,13 +677,14 @@ def materialize_selected_records(
             "source_provenance_payload_sha256": sha256_payload(source_provenance),
             "selection_integrity": (
                 "Partition rank uses only the frozen seed, source split name, "
-                "and zero-based source index; labels and review text do not enter ranking."
+                "zero-based source index, and frozen rank offsets; labels and review "
+                "text do not enter ranking."
             ),
         }
         write_json(verifier_stage / "dataset_manifest.json", dataset_manifest)
         for executable in [
-            agent_stage / "public_check.py",
             agent_stage / "train.py",
+            calibration_stage / "public_check.py",
             verifier_stage / "evaluate.py",
         ]:
             executable.chmod(executable.stat().st_mode | 0o111)
@@ -632,12 +694,13 @@ def materialize_selected_records(
             "contract_version": CONTRACT_VERSION,
             "status": "ready" if hygiene["status"] == "ok" else "blocked",
             "task_identity": {
-                "benchmark": "Yelp Review Full hardened task v1",
-                "task_slug": "yelp-review-full-hardened-v1",
+                "benchmark": "Yelp Review Full hardened task v2",
+                "task_slug": "yelp-review-full-hardened-v2",
                 "task_family": "Text Classification",
             },
             "paths": {
                 "agent_workspace": str(output / "agent_workspace"),
+                "calibration_bundle": str(output / "calibration_bundle"),
                 "verifier_bundle": str(output / "verifier_bundle"),
                 "task_context": str(output / "agent_workspace" / "task_context.json"),
                 "evaluator": str(output / "verifier_bundle" / "evaluate.py"),
@@ -655,10 +718,13 @@ def materialize_selected_records(
                 "calibration_count": len(calibration_rows),
                 "evaluation_count": len(evaluation_rows),
                 "reserve_count": len(reserve_rows),
+                "train_rank_offset": int(config["train_rank_offset"]),
+                "test_rank_offset": int(config["test_rank_offset"]),
                 "selection_seed": seed,
                 "selection_algorithm": config["selection_algorithm"],
             },
             "agent_visible_files": file_records(agent_stage),
+            "calibration_only_files": file_records(calibration_stage),
             "verifier_only_files": file_records(verifier_stage),
             "hygiene_audit": {
                 "status": hygiene["status"],
@@ -667,12 +733,18 @@ def materialize_selected_records(
             },
             "mount_contract": {
                 "agent_mount": "agent_workspace only",
+                "calibration_mount": (
+                    "calibration_bundle is harness-only during search and is never "
+                    "mounted in an agent workspace"
+                ),
                 "verifier_mount": (
                     "verifier_bundle only after the agent action budget closes"
                 ),
                 "parent_directory_agent_visible": False,
                 "evaluation_labels_agent_visible": False,
+                "calibration_labels_agent_visible": False,
                 "replication_reserve_agent_visible": False,
+                "public_feedback_parser_harness_controlled": True,
                 "missing_or_invalid_predictions_count_as_wrong": True,
                 "submission_parser_verifier_controlled": True,
                 "network_download_permitted": False,

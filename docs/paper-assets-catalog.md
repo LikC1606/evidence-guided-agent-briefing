@@ -17,10 +17,10 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 - GPU budget guardrail: [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) is the source of truth for minimal/preferred/fallback run blocks, launch priority, and stop rules.
 - Failure-writing guardrail: [failure-result-writing-templates.md](failure-result-writing-templates.md) is the source of truth for conservative wording when results are weak, mixed, censored, proxy-only, contaminated, or unavailable.
 - Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
-- Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest matched evidence; longer-horizon, cross-task, and component results are supporting or exploratory.
+- Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest legacy-policy matched evidence; the simplified document-only Yelp structure test is a mixed single-task pilot.
 - Supported claim: EGAB operationalizes human/literature insight as an auditable pre-run prior and can improve early search trajectory under matched budgets.
 - Unsupported claim: current evidence does not prove universal endpoint superiority or independent human validation.
-- Escalation path: strengthen claims with more matched seeds, independent human review of memos/briefs, and a completed component ablation across the same seeds.
+- Escalation path: strengthen claims with more independent tasks and matched repeats, a frozen repeat-construction or blinded proxy-review audit, and a completed component ablation across the same blocks. Human review is optional.
 
 ## Main-Text Figures
 
@@ -41,6 +41,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | T4 | DeepScientist task-family transfer summary | Reports Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection warm-start validation. | Planned from [warm-start-table-templates.md](warm-start-table-templates.md) and `docs/deepscientist-aisb-run-matrix.md`. | Main experiments after runs complete | Label all proxy scores as public-dev/proxy unless organizer hidden replay is available. |
 | T5 | Supporting evidence summary | Compresses 100-round nanoGPT, process-control, ProteinBinding, BinaryClassEval, and component ablation. | `docs/experiment-evidence-audit.md` | Appendix bridge | Label legacy, negative, and exploratory results explicitly. |
 | T6 | Valid-run curation protocol | Shows inclusion/exclusion rules and prevents contaminated-run concerns. | `docs/paper-draft.md` Section 4.3 | Appendix / methods | Keep as protocol, not result. |
+| T7 | Hardened Yelp document-only pilot | Reports the primary structured-minus-prose comparison and all three matched repeats. | [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md) | Main experiments or limitations | Report the `-0.000533` mean and `1/0/2` wins/ties/losses; do not imply superiority. |
 
 ## Appendix Assets
 
@@ -59,6 +60,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | A11 | T1/T3 proxy smoke protocol | No-GPU proxy-smoke protocol for current local runnable surfaces; use [t1-t3-proxy-smoke-protocol.md](t1-t3-proxy-smoke-protocol.md) for claim boundaries and stop rules. |
 | A12 | Brief/policy quality rubric | No-GPU artifact-quality scoring surface; use [brief-policy-quality-rubric.md](brief-policy-quality-rubric.md) to support prior auditability claims. |
 | A13 | No-GPU proxy readiness report | Records that T1/T3 skeleton arm exposure passes while placeholder brief quality fails; use [no-gpu-proxy-readiness-report.md](no-gpu-proxy-readiness-report.md) as readiness evidence only. |
+| A14 | Yelp v2 integrity audit | Records v1 leakage invalidation, harness-only calibration labels, delayed endpoint opening, report hashes, and zero exclusions. |
 
 ## Recommended Paper Figure Set
 
@@ -79,4 +81,5 @@ Keep F4 and appendix tables as backup for reviewer concerns about heterogeneity,
 - For ProteinBinding, use "per-interface Pearson; higher is better".
 - For BinaryClassEval, use "target subgroup net benefit; higher is better".
 - For DeepScientist AISB, label scores as "public-dev" unless organizer hidden replay was performed.
+- For Yelp v2, use "hardened derivative top-1 accuracy" and state that it is one task with three repeated searches.
 - Do not use captions that imply universal improvement.

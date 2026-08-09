@@ -2,7 +2,7 @@
 
 Evidence-Guided Experiment Planning is a document-only skill for autonomous
 scientific agents that choose measurements under a finite budget. It turns
-reviewed source passages into a small set of falsifiable prior cards, renders a
+frozen source passages into a small set of falsifiable prior cards, renders a
 concise `AGENTS.md`, and records how feedback changes the agent's beliefs.
 
 The primary intervention is a **soft prior**. It may change attention and
@@ -64,8 +64,8 @@ Use `egab prior-task-vectorization` to materialize the bundled
 MLAgentBench-derived systems candidate when expanding an outcome-blind catalog.
 The command separates the agent workspace from a hash-bound verifier bundle,
 rejects self-reported timing, and freezes Python/NumPy and single-thread timing
-settings. Its `ready` status is mechanical only; it does not replace independent
-cohort review or authorize a run.
+settings. Its `ready` status is mechanical only; it does not replace a frozen
+cohort screen or authorize a run.
 Use `egab prior-task-whoandwhen` with a local A2P checkout to materialize the
 Algorithm-Generated Who&When attribution candidate. It creates a fixed,
 path-seeded public-calibration/final-evaluation/reserve split, removes source
@@ -82,14 +82,21 @@ counts missing, duplicate, and invalid rows as wrong. Static asset readiness
 without materialized data is not an executable sixth task.
 Use `egab prior-task-yelp` only with the pinned, already-present Hugging Face
 Yelp Review Full snapshot. The command verifies source hashes, performs a
-label/text-independent deterministic subset selection, and separates final
-labels, source indices, the strict parser, and a replication reserve from the
-agent workspace. The resulting CPU-sized task is a hardened derivative, not an
-official Yelp leaderboard endpoint; `--check-only` alone is not executable.
+label/text-independent deterministic subset selection, leaves calibration
+texts unlabeled in the agent workspace, and separates calibration labels,
+final labels, source indices, scorers, and a replication reserve into
+harness/verifier bundles. The resulting CPU-sized task is a hardened
+derivative, not an official Yelp leaderboard endpoint; `--check-only` alone is
+not executable.
+Run `egab prior-yelp-autoresearch` for the frozen three-arm search and
+`egab prior-yelp-autoresearch-score` only after every arm completes. The scorer's
+`--verify-existing` mode recomputes report, aggregation, completion-marker, and
+exclusion-audit integrity without reopening the endpoint.
 Before screening confirmatory tasks, run `egab prior-cohort init` on a complete
-catalog that contains task mechanics but no outcome fields. Have an independent
-human review every mechanically eligible task, then evaluate it with `egab
-prior-cohort evaluate`. The deterministic report deduplicates copied task roots and enforces
+catalog that contains task mechanics but no outcome fields. Complete every
+eligible row with a frozen human or `automated_preflight` rubric, then evaluate
+it with `egab prior-cohort evaluate`. Automated screening is not independent
+human validation. The deterministic report deduplicates copied task roots and enforces
 task-family, execution-mode, and domain-pack coverage. A blocked cohort is not
 a confirmatory sample.
 After a pilot `GO`, run `egab prior-freeze` on the tracked confirmatory study
@@ -127,9 +134,13 @@ Supported as artifact/protocol properties:
 - hashes, review status, ledger replay, exclusions, and process/endpoint
   separation are auditable.
 
-Current ActiveSciBench-Chem v8c-v10 records are development evidence only. They
-do not establish universal endpoint improvement, cross-task generalization, or
-causal efficacy. Proxy review is not independent human validation.
+Current ActiveSciBench-Chem v8c-v10 records and the hardened Yelp v2
+autoresearch pilot are development evidence only. On Yelp, the primary mean
+`STRUCTURED_PRIOR - FREE_TEXT` accuracy delta was `-0.000533` across three
+matched repeats (wins/ties/losses `1/0/2`). This mixed result does not support
+structured-prior superiority, universal endpoint improvement, or causal
+efficacy. Proxy review and automated screening are not independent human
+validation.
 
 ## Documentation
 
@@ -137,6 +148,7 @@ causal efficacy. Proxy review is not independent human validation.
   [docs/paper-story-lock.md](docs/paper-story-lock.md),
   [docs/paper-claim-ledger.md](docs/paper-claim-ledger.md)
 - Confirmatory protocol: [docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md)
+- Hardened Yelp pilot: [docs/yelp-autoresearch-pilot-v2.md](docs/yelp-autoresearch-pilot-v2.md)
 - Method card: [references/egab-method-card.md](references/egab-method-card.md)
 - CLI and collaborator guides: [docs/cli-reference.md](docs/cli-reference.md),
   [docs/collaborator-handoff.md](docs/collaborator-handoff.md)

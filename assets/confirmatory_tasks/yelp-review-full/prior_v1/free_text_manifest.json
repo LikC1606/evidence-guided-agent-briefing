@@ -1,0 +1,37 @@
+{
+  "action_space_unchanged": true,
+  "card_bundle_hash": "sha256:f49db30e7e23416e25846424741db39986d919d288930a7cec8a6c08820377f7",
+  "contract_version": "egab.free_text_prior.v1",
+  "prior_version": "yelp-autoresearch-prior-v1",
+  "relative_word_delta": 0.093439,
+  "rendered_text_hash": "sha256:8d5d19548bc532c1c731d8a3aa409883608cf9d0aae235519d1397ff515289a1",
+  "review": {
+    "notes": "Automated source-span entailment and task-contract review completed before any Yelp score was run. The user explicitly waived a human-review gate; this pilot must report that limitation.",
+    "reviewer_type": "proxy_llm",
+    "status": "proxy_reviewed"
+  },
+  "source_fingerprint": "sha256:f6063b347a21ac0d9c51172fdedfd1f494d09ef3435c55df0184aad604ca404b",
+  "structured_word_count": 1006,
+  "task_contract_hash": "sha256:584d7c600315fa905a857bba34a23501c221c2dde24de8fb647ea7fc62cabb7e",
+  "task_id": "yelp-review-full-hardened-v2-autoresearch-pilot",
+  "visibility": {
+    "agent_visible_artifacts": [
+      "free_text_prior.md"
+    ],
+    "forbidden_artifacts": [
+      "AGENTS.md",
+      "hidden_labels",
+      "owner_evaluator",
+      "sibling_arm_outputs",
+      "current_ablation_results"
+    ],
+    "verifier_only_artifacts": [
+      "prior_cards.json",
+      "free_text_manifest.json",
+      "source_snapshots/",
+      "belief_ledger.json"
+    ]
+  },
+  "visible_token_estimate": 1100,
+  "word_count": 1100
+}

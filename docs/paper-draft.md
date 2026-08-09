@@ -26,12 +26,15 @@ each measurement more informative than evidence-equivalent prose under a fixed
 budget. We define matched `NATIVE`, `FREE_TEXT`, and `STRUCTURED_PRIOR` runs,
 use DRIY (decision-relevant information yield) as the primary process estimand,
 and report scientific endpoints (exact structure recovery and RMSLE) separately.
-The current ActiveSciBench-Chem release contains a weak directional multi-trial
-result and two single-pair mechanism-development probes. These results motivate
-the method, but are not yet replicated paper-level efficacy evidence. The
-central claim is consequently methodological and conditional: a
-source-grounded soft prior is a testable interface for improving experimental
-information allocation without hard-coding a scientific answer.
+The current release contains ActiveSciBench-Chem development probes and a
+leakage-isolated CPU autoresearch pilot on a hardened Yelp Review Full
+derivative. Across three matched Yelp repeats, the mean primary
+`STRUCTURED_PRIOR - FREE_TEXT` accuracy delta was `-0.000533` with one win and
+two losses. This mixed result does not support structured-prior superiority and
+is not paper-level efficacy evidence. The central claim is consequently
+methodological and conditional: a source-grounded soft prior is a testable
+interface for changing experimental information allocation without
+hard-coding a scientific answer.
 
 ## 1. Introduction
 
@@ -309,11 +312,12 @@ selection fields describe task mechanics and feasibility: benchmark/task
 identity, task family, executable root, execution mode, domain pack, endpoint
 name and direction, and profile readiness. The catalog contract rejects arm
 outcomes, baseline or treatment values, deltas, effect sizes, p-values, and win
-rates. An independent human or domain expert then reviews every mechanically
-eligible task against eight fixed criteria: sequential decisions, bounded
-budget, observable feedback, common legal action space, a task-native endpoint,
-freezable evaluator/parser, feasible public prior sources, and no hidden-answer
-dependency.
+rates. Every mechanically eligible task is then screened against eight fixed
+criteria: sequential decisions, bounded budget, observable feedback, common
+legal action space, a task-native endpoint, freezable evaluator/parser,
+feasible public prior sources, and no hidden-answer dependency. Screening may
+use an independent human/domain reviewer or a frozen automated preflight. The
+latter is explicitly proxy screening rather than human validation.
 
 The executable `egab prior-cohort` audit hashes the complete universe, requires
 all eligible identities to be approved or explicitly excluded, collapses copied
@@ -332,8 +336,8 @@ correctness, measures multiple inputs and repetitions under a locked numerical
 environment, and ignores agent-reported metrics. The bundled
 MLAgentBench-derived vectorization adaptation instantiates this contract; it is
 explicitly not an official leaderboard score. Materialization readiness enters
-the mechanical audit, but never substitutes for independent task review or
-enters the outcome-blind catalog as a measured value.
+the mechanical audit, but never substitutes for the separate frozen task
+screen or enters the outcome-blind catalog as a measured value.
 
 The A2P Who&When-derived adaptation applies the same separation to trajectory
 failure attribution. A source audit first checks label/history consistency,
@@ -362,15 +366,16 @@ The Yelp Review Full adaptation supplies a CPU-executable text-classification
 endpoint without adding a download step. Its materializer accepts only one
 pinned Hugging Face dataset snapshot and verifies the dataset-card and Parquet
 content hashes before parsing. A registered seed plus split/index identity,
-independent of labels and review text, selects 15,000 training, 2,500 public
-calibration, 5,000 hidden-label evaluation, and 5,000 replication-reserve
-examples. The agent receives evaluation text and anonymous IDs but not final
-labels or source indices. A verifier-controlled, size- and line-bounded JSONL
-parser requires five finite probabilities and keeps every expected case in the
-top-1-accuracy denominator. Duplicate or invalid rows for an expected ID make
-that case wrong; malformed and unknown rows are reported and cannot replace a
-missing expected prediction. The environment registration binds Python, NumPy,
-SciPy, scikit-learn, CPU, wall-clock, action budget, and seeds. This is a
+independent of labels and review text, selects 15,000 training, 2,500
+public-feedback calibration, 5,000 hidden-label evaluation, and 5,000
+replication-reserve examples. In v2 the agent receives only `case_id,text` for
+calibration and evaluation. Calibration labels and the public scorer stay in a
+harness-only bundle; final labels and source indices remain verifier-only. A
+size- and line-bounded JSONL parser requires five finite probabilities and keeps
+every expected case in the top-1-accuracy denominator. Duplicate or invalid
+rows for an expected ID make that case wrong; malformed and unknown rows cannot
+replace a missing prediction. The environment registration binds Python,
+NumPy, SciPy, scikit-learn, CPU, wall-clock, action budget, and seeds. This is a
 hardened deterministic subset, not an official Yelp leaderboard score, and its
 mechanical readiness is not a treatment-effect result.
 
@@ -436,6 +441,27 @@ enzyme loading, and then finalized a correct structure; the native run found
 one coupling but omitted the active temperature factor. This is a useful case
 study, not evidence of replicated efficacy.
 
+The automated Yelp v2 pilot used three matched repeats, three arms, and three
+autoresearch rounds per arm. The prior was `proxy_reviewed` without a human
+gate. Candidate processes had no network interfaces, could not see the host
+workspace, and received calibration scores only through a harness whose labels
+were not agent-visible. The hidden endpoint was opened after all 27 proposals
+completed.
+
+| Repeat | `NATIVE` accuracy | `FREE_TEXT` accuracy | `STRUCTURED_PRIOR` accuracy | Structured - prose |
+|---:|---:|---:|---:|---:|
+| 1 | 0.5430 | 0.5524 | 0.5472 | -0.0052 |
+| 2 | 0.5532 | 0.5514 | 0.5450 | -0.0064 |
+| 3 | 0.5454 | 0.5444 | 0.5544 | +0.0100 |
+
+The primary mean delta was `-0.000533` (sample SD `0.009142`, median
+`-0.0052`, wins/ties/losses `1/0/2`). Secondary mean deltas were `+0.001667`
+for structured versus native and `+0.002200` for prose versus native. These
+descriptive results are mixed and do not support the hypothesis that structured
+cards outperform evidence-equivalent prose. They validate the automated
+three-arm execution and leakage controls on one task; repeated searches on one
+task are not independent task replications.
+
 ### 4.3 Confirmatory protocol
 
 Before promoting the result to a paper-level endpoint claim, run a frozen set of
@@ -459,8 +485,8 @@ or non-`GO` pilot leaves the study `BLOCKED`.
 
 The confirmatory analysis must include all completed pairs, an exclusion table,
 per-seed metrics, paired deltas, and a separate process-metric table. The
-current v8c-v10 development records must not be silently pooled with that
-confirmatory set.
+current v8c-v10 and Yelp v2 development records must not be silently pooled
+with that confirmatory set.
 
 ## 5. Discussion
 
@@ -499,22 +525,24 @@ format or verbosity.
 
 ## 6. Limitations
 
-1. **Development-scale evidence.** The current release has one multi-trial
-   study and two one-pair probes. It does not establish a general endpoint
-   advantage.
-2. **One demonstrated task family.** ActiveSciBench-Chem is the current
-   demonstration. Cross-domain transfer remains untested.
+1. **Development-scale evidence.** The current release has ActiveSciBench-Chem
+   development probes and one three-repeat Yelp task. It does not establish a
+   general endpoint advantage.
+2. **No positive cross-task result.** The skill can be executed on both
+   scientific-design and text-classification surfaces, but the Yelp structure
+   comparison is mixed. Cross-task efficacy remains untested.
 3. **Card construction cost.** The current cards are source-grounded and
    task-specific. The reliability and cost of generating them automatically
    are not evaluated here.
 4. **Model and runtime dependence.** The skill assumes the agent reads the
    task-local document and feedback in the specified order. An agent that
    ignores the document will not receive the intended intervention.
-5. **Human authorship boundary.** The current release does not provide an
-   independent human-versus-proxy review study. Any model-assisted editing
-   must be called proxy review.
-6. **Task-native metrics.** Exact recovery and RMSLE are meaningful for the
-   demonstration but do not cover all scientific discovery settings.
+5. **Automated review boundary.** The Yelp prior and task screen use automated
+   proxy review. This removes a required human gate but does not establish
+   domain-expert validity or card-construction reliability.
+6. **Task-native metrics.** Exact recovery, RMSLE, and hardened Yelp accuracy
+   are not directly comparable and do not cover all scientific discovery
+   settings.
 7. **Reproducibility packaging.** Raw transcripts and run directories are kept
    local in the current release. A paper release should provide sanitized
    per-run records, source hashes, and exclusion logs.
@@ -536,7 +564,7 @@ The paper does not support the following claims yet:
 
 - universal endpoint superiority;
 - a causal endpoint effect from the current one-pair or exploratory runs;
-- generalization beyond the demonstrated task family;
+- cross-task endpoint benefit;
 - automatic literature review quality without a separate validation study;
 - independent human validation from model-generated review;
 - a guarantee that every source-grounded prior is helpful.
@@ -569,9 +597,11 @@ intervention is small: a frozen document containing claims, rivals,
 discriminating tests, and falsification conditions. The agent remains free to
 propose legal hypotheses and to override the prior when feedback disagrees.
 
-The current ActiveSciBench-Chem results provide a plausible mechanism signal,
-not a finished efficacy claim. The next decisive step is a matched,
-pre-registered multi-instance evaluation that measures information allocation
-and endpoint quality separately. This keeps the paper's contribution focused:
-it is a method for making scientific-agent starting guidance explicit,
-testable, and useful under a finite experimental budget.
+The ActiveSciBench-Chem results provide a plausible mechanism signal, while the
+hardened Yelp autoresearch pilot provides a mixed, slightly negative primary
+structure comparison. Neither is a finished efficacy claim. The next decisive
+step is a matched, pre-registered multi-task evaluation that measures
+information allocation and endpoint quality separately. This keeps the paper's
+contribution focused: it is a method for making scientific-agent starting
+guidance explicit and testable under a finite experimental budget; whether it
+is beneficial is an empirical question rather than an assumption.

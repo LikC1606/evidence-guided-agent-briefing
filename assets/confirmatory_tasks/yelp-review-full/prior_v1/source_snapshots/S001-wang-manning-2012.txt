@@ -1,0 +1,45 @@
+Source: Sida Wang and Christopher D. Manning, "Baselines and Bigrams:
+Simple, Good Sentiment and Topic Classification," ACL 2012, pages 90-94.
+Locator: https://aclanthology.org/P12-2018/
+PDF: https://aclanthology.org/P12-2018.pdf
+Extraction: Plain-text excerpts extracted from the ACL Anthology PDF on
+2026-08-10. Ligatures and line wrapping were normalized to ASCII.
+
+Abstract excerpt
+
+Variants of Naive Bayes (NB) and Support Vector Machines (SVM) are often used
+as baseline methods for text classification, but their performance varies
+greatly depending on the model variant, features used and task/dataset. We show
+that: (i) the inclusion of word bigram features gives consistent gains on
+sentiment analysis tasks; (ii) for short snippet sentiment tasks, NB actually
+does better than SVMs (while for longer documents the opposite result holds);
+(iii) a simple but novel SVM variant using NB log-count ratios as feature
+values consistently performs well across tasks and datasets.
+
+Full-length review excerpt
+
+As seen in table 1, the RT-2k and IMDB datasets contain much longer reviews.
+Compared to the excellent performance of MNB on snippet datasets, the many
+poor assumptions of MNB pointed out in prior work become more crippling for
+these longer documents. SVM is much stronger than MNB for the 2 full-length
+sentiment analysis tasks. However, NBSVM either exceeds or approaches previous
+state-of-the-art methods, even the ones that use additional data.
+
+Bigram excerpt
+
+However, in both tables 2 and 3, adding bigrams always improved the
+performance, and often gives better results than previously published. This
+presumably reflects that in sentiment classification there are much bigger
+gains from bigrams, because they can capture modified verbs and nouns. However,
+adding trigrams hurts slightly.
+
+NBSVM robustness excerpt
+
+NBSVM performs well on snippets and longer documents, for sentiment, topic and
+subjectivity classification, and is often better than previously published
+results. Therefore, NBSVM seems to be an appropriate and very strong baseline
+for sophisticated methods aiming to beat a bag of features. One disadvantage
+of NBSVM is having the interpolation parameter beta. The performance on longer
+documents is virtually identical (within 0.1%) for beta in [1/4, 1], while
+beta = 1/4 is on average 0.5% better for snippets than beta = 1. Using beta in
+[1/4, 1/2] makes the NBSVM more robust than more extreme values.

@@ -1,0 +1,75 @@
+{
+  "contract_version": "egab.autoresearch_benchmark_selection.v1",
+  "audit_date": "2026-08-10",
+  "status": "selected_after_integrity_restart",
+  "selected_task": "yelp-review-full-hardened-v2",
+  "selection_mode": "automatic_mechanical_screen_no_human_review",
+  "outcomes_inspected_before_initial_selection": false,
+  "v1_public_outcomes_inspected_before_v2_restart": true,
+  "v2_restart_rule": "Restart only because the public-feedback target was directly readable; retain the same task family and untouched prior content, use disjoint rank offsets, and do not inspect any v1 hidden endpoint.",
+  "criteria": [
+    "already available locally without download",
+    "no GPU or paid benchmark API required",
+    "single editable implementation file",
+    "runner-only public labels separated from agent-visible calibration inputs and from a hidden final endpoint",
+    "fixed action and wall-clock budget can be shared across arms",
+    "task-relevant sources can support falsifiable soft priors",
+    "fresh v2 train/calibration/evaluation/reserve partitions are disjoint from invalidated v1 partitions"
+  ],
+  "candidates": [
+    {
+      "candidate": "karpathy-autoresearch-nanochat",
+      "decision": "reject_for_current_run",
+      "mechanical_reasons": [
+        "the official task requires one visible NVIDIA GPU",
+        "this execution environment exposes zero CUDA devices",
+        "local EGAB arm histories already exist for this task"
+      ]
+    },
+    {
+      "candidate": "legacy-proteinbinding-and-binaryclasseval",
+      "decision": "reject_for_current_run",
+      "mechanical_reasons": [
+        "local EGAB experiment histories already exist",
+        "reuse would be development replication rather than a fresh comparison"
+      ]
+    },
+    {
+      "candidate": "mlagentbench-vectorization-v1",
+      "decision": "hold_for_replication",
+      "mechanical_reasons": [
+        "CPU and verifier isolation are available",
+        "Yelp offers a larger public calibration surface and direct literature-to-model tests for the first pilot"
+      ]
+    },
+    {
+      "candidate": "yelp-review-full-hardened-v1",
+      "decision": "invalidate_before_endpoint",
+      "mechanical_reasons": [
+        "agent-visible calibration rows contained labels",
+        "a legal candidate copied those labels into predictions and reached public accuracy 1.0",
+        "the final endpoint was never opened and the entire partial block is excluded"
+      ]
+    },
+    {
+      "candidate": "yelp-review-full-hardened-v2",
+      "decision": "select_integrity_restart",
+      "mechanical_reasons": [
+        "15,000 labeled training and 2,500 unlabeled agent-visible calibration cases are frozen",
+        "calibration labels and scorer are harness-only",
+        "5,000 hidden-label evaluation and 5,000 reserve cases remain verifier-only",
+        "CPU-only scikit-learn execution is available",
+        "train.py plus public feedback matches the autoresearch keep-or-discard loop",
+        "frozen rank offsets make every v2 partition disjoint from v1"
+      ]
+    }
+  ],
+  "source_checks": {
+    "autoresearch_repository": "https://github.com/karpathy/autoresearch",
+    "autoresearch_master_commit": "228791fb499afffb54b46200aca536f79142f117",
+    "autoresearch_contract": "single editable train.py, fixed-budget experiments, native metric feedback",
+    "cuda_device_count": 0,
+    "yelp_source_commit": "c1f9ee939b7d05667af864ee1cb066393154bf85"
+  },
+  "claim_boundary": "Selection establishes pilot suitability only. The v1 public outcomes invalidate v1 and are not evidence for v2 treatment effects; v2 must be analyzed as a fresh disjoint integrity restart."
+}

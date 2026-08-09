@@ -33,8 +33,9 @@ an exact frozen source span, claim, rival, cheapest legal test, applicability,
 falsification, abstention, transfer limits, and pre-run state.
 
 Do not use hidden labels, evaluator internals, sibling-arm files, or current
-control/treatment results. A model review is `proxy_reviewed`, not independent
-human validation.
+control/treatment results. Human review is optional. Record a model review as
+`proxy_reviewed`, not independent human validation, and freeze that status
+before execution.
 
 ### 3. Render the two evidence-equivalent documents
 
@@ -158,7 +159,7 @@ egab prior-task-cifar10 \
 
 egab prior-task-yelp \
   --dataset-root <pinned_huggingface_snapshot> \
-  --output-root <candidate_assets>/yelp-review-full-hardened-v1
+  --output-root <candidate_assets>/yelp-review-full-hardened-v2
 
 egab prior-task-whoandwhen \
   --source-root <A2P_checkout> \
@@ -173,7 +174,7 @@ egab task-root-hygiene \
   --fail-on-blocked
 
 egab task-root-hygiene \
-  --task-root <candidate_assets>/yelp-review-full-hardened-v1/agent_workspace \
+  --task-root <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
   --fail-on-blocked
 
 egab task-root-hygiene \
@@ -185,7 +186,7 @@ egab task-catalog \
   --catalog-json <registration>/task_catalog.json \
   --task-root <candidate_assets>/mlagentbench-vectorization-v1/agent_workspace \
   --task-root <candidate_assets>/mlagentbench-cifar10-v1/agent_workspace \
-  --task-root <candidate_assets>/yelp-review-full-hardened-v1/agent_workspace \
+  --task-root <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
   --task-root <candidate_assets>/whoandwhen-attribution-v1/agent_workspace
 ```
 
@@ -216,11 +217,41 @@ code, not dataset availability, and must not be cataloged as an executable task.
 
 The Yelp Review Full materializer likewise performs no download. Point
 `egab prior-task-yelp` at the pinned Hugging Face dataset snapshot. It verifies
-the snapshot commit and Parquet hashes, selects a CPU-sized subset using only a
-frozen split/index hash, exposes labeled train/calibration reviews and unlabeled
-evaluation reviews, and keeps final labels, source indices, the strict JSONL
-parser, and a disjoint reserve verifier-only. Treat the resulting accuracy as a
-hardened derivative endpoint, not an official leaderboard score.
+the snapshot commit and Parquet hashes and selects a CPU-sized subset using only
+a frozen split/index hash. In v2, the agent sees labeled training reviews but
+only `case_id,text` for calibration and evaluation. Calibration labels and the
+public scorer stay in `calibration_bundle`; final labels, source indices, the
+strict JSONL parser, and a disjoint reserve stay in `verifier_bundle`. Treat the
+resulting accuracy as a hardened derivative endpoint, not an official
+leaderboard score.
+
+Run the isolated autoresearch pilot only after materialization:
+
+```bash
+egab prior-yelp-autoresearch \
+  --task-workspace <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
+  --calibration-bundle <candidate_assets>/yelp-review-full-hardened-v2/calibration_bundle \
+  --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
+  --output-root <pilot>/search --repeats 3 --rounds 3 --freeze-only
+
+egab prior-yelp-autoresearch \
+  --task-workspace <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
+  --calibration-bundle <candidate_assets>/yelp-review-full-hardened-v2/calibration_bundle \
+  --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
+  --output-root <pilot>/search --repeats 3 --rounds 3 --resume
+
+egab prior-yelp-autoresearch-score \
+  --search-root <pilot>/search \
+  --task-root <candidate_assets>/yelp-review-full-hardened-v2
+
+egab prior-yelp-autoresearch-score \
+  --search-root <pilot>/search --verify-existing
+```
+
+The search runner receives no verifier path and cannot open the final endpoint.
+Candidate code runs without network interfaces, with the host workspace hidden,
+and sees calibration scores only through the harness. The separate scorer fails
+closed until all matched arms have a frozen `search_complete.json`.
 
 ```bash
 egab prior-cohort init \
@@ -231,8 +262,9 @@ egab prior-cohort init \
   --min-families 3 \
   --output <registration>/task_cohort_spec.json
 
-# Complete every mechanically eligible review row without consulting outcomes,
-# then record an independent human reviewer and approve the blind attestation.
+# Complete every mechanically eligible row without consulting outcomes. Use
+# reviewer_type=automated_preflight when no human review is requested, and
+# approve the outcome-blind attestation before evaluation.
 egab prior-cohort evaluate <registration>/task_cohort_spec.json \
   --output <registration>/task_cohort.json
 
@@ -260,8 +292,8 @@ across at least six tasks unless the frozen power plan requires more.
 Initialize the cohort before looking at pilot effects. The source catalog may
 contain task identity, executability, profile, endpoint, and resource fields,
 but no result, score, effect, delta, or arm-outcome fields. `prior-cohort`
-requires a frozen candidate universe, complete independent review, unique task
-identities, and predeclared coverage. Use `--report-only` to write a blocked
+requires a frozen candidate universe, complete human or automated-preflight
+screening, unique task identities, and predeclared coverage. Use `--report-only` to write a blocked
 gap report; never treat it as launch approval.
 The study specification must use `egab.prior_confirmatory_spec.v1` and be
 tracked by the same clean Git commit as every referenced input. `prior-freeze`

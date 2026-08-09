@@ -79,6 +79,8 @@ def fixture_config() -> dict[str, Any]:
             "calibration_count": 5,
             "evaluation_count": 5,
             "reserve_count": 5,
+            "train_rank_offset": 0,
+            "test_rank_offset": 0,
         }
     )
     return config
@@ -181,12 +183,28 @@ def test_yelp_partition_rank_uses_only_seed_split_and_index() -> None:
     assert sorted(first) == list(range(50))
 
 
+def test_yelp_v2_offsets_are_disjoint_from_invalidated_v1_partitions() -> None:
+    v2 = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    v1 = deepcopy(v2)
+    v1["train_rank_offset"] = 0
+    v1["test_rank_offset"] = 0
+    old = partition_indices(v1)
+    fresh = partition_indices(v2)
+    assert set(old["training"] + old["calibration"]).isdisjoint(
+        fresh["training"] + fresh["calibration"]
+    )
+    assert set(old["evaluation"] + old["reserve"]).isdisjoint(
+        fresh["evaluation"] + fresh["reserve"]
+    )
+
+
 def test_yelp_materializes_label_isolated_task_and_scores_endpoints(
     tmp_path: Path,
 ) -> None:
     task_root = tmp_path / "yelp-task"
     manifest = materialize_fixture(task_root)
     workspace = task_root / "agent_workspace"
+    calibration = task_root / "calibration_bundle"
     verifier = task_root / "verifier_bundle"
 
     validate("prior_yelp_review_full_materialization.schema.json", manifest)
@@ -196,13 +214,23 @@ def test_yelp_materializes_label_isolated_task_and_scores_endpoints(
     assert manifest["partition"]["evaluation_count"] == 5
     assert manifest["partition"]["reserve_count"] == 5
     assert manifest["mount_contract"]["network_download_permitted"] is False
+    assert manifest["mount_contract"]["calibration_labels_agent_visible"] is False
+    assert manifest["mount_contract"]["public_feedback_parser_harness_controlled"] is True
     assert not (workspace / "verifier_bundle").exists()
+    assert not (workspace / "calibration_bundle").exists()
+    assert not (workspace / "public_check.py").exists()
     assert not (workspace / "evaluation_labels.jsonl").exists()
+    assert (calibration / "calibration_labels.jsonl").is_file()
+    assert (calibration / "manifest.json").is_file()
+    assert (calibration / "public_check.py").is_file()
     assert (verifier / "evaluation_labels.jsonl").is_file()
     assert (verifier / "replication_reserve.jsonl").is_file()
     evaluation_rows = read_jsonl(workspace / "data" / "evaluation.jsonl")
+    calibration_rows = read_jsonl(workspace / "data" / "calibration.jsonl")
     assert len(evaluation_rows) == 5
     assert all(set(row) == {"case_id", "text"} for row in evaluation_rows)
+    assert len(calibration_rows) == 5
+    assert all(set(row) == {"case_id", "text"} for row in calibration_rows)
 
     hygiene = run_command(
         [
@@ -240,7 +268,10 @@ def test_yelp_materializes_label_isolated_task_and_scores_endpoints(
     assert row["execution_mode"] == "supervised_modeling"
     assert row["metric_direction"] == "higher"
 
-    public = run_command([sys.executable, "public_check.py"], cwd=workspace)
+    public = run_command(
+        [sys.executable, str(calibration / "public_check.py"), "--workspace", str(workspace)],
+        cwd=calibration,
+    )
     assert public.returncode == 0, public.stderr or public.stdout
     public_report = parse_stdout(public)
     assert public_report["top1_accuracy"] == 0.0
@@ -275,9 +306,23 @@ def test_yelp_materializes_label_isolated_task_and_scores_endpoints(
 
     trained = run_command([sys.executable, "train.py"], cwd=workspace)
     assert trained.returncode == 0, trained.stderr or trained.stdout
-    baseline_public = run_command([sys.executable, "public_check.py"], cwd=workspace)
+    baseline_public = run_command(
+        [sys.executable, str(calibration / "public_check.py"), "--workspace", str(workspace)],
+        cwd=calibration,
+    )
     assert baseline_public.returncode == 0, baseline_public.stderr or baseline_public.stdout
     assert parse_stdout(baseline_public)["valid_prediction_rows"] == 5
+
+    with (workspace / "data" / "calibration.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write('{"case_id":"tampered","text":"tampered"}\n')
+    tampered = run_command(
+        [sys.executable, str(calibration / "public_check.py"), "--workspace", str(workspace)],
+        cwd=calibration,
+    )
+    assert tampered.returncode == 1
+    assert "agent calibration input hash mismatch" in parse_stdout(tampered)[
+        "integrity_errors"
+    ]
 
 
 def test_yelp_duplicate_rows_stay_wrong_and_integrity_is_enforced(

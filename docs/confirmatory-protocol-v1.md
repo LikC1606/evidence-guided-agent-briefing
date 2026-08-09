@@ -42,9 +42,10 @@ diagnostic stress tests, not primary arms.
 
 Compute DRIY from raw action/feedback traces using one pre-registered mapping
 for all arms. Prefer deterministic harness annotation. If judgment is required,
-blind annotators to arm, double-annotate a pre-declared sample, report agreement,
-and retain the source trace reference for every ledger event. Agent self-report
-cannot be the sole annotation source for the primary process metric.
+blind model or human annotators to arm, independently re-annotate a pre-declared
+sample, report agreement, and retain the source trace reference for every ledger
+event. Human annotation is optional. Agent self-report cannot be the sole
+annotation source for the primary process metric.
 
 Generate the prose control with `egab prior-free-text` from the same frozen
 bundle used by `egab prior-render`. Freeze `free_text_manifest.json`, including
@@ -82,6 +83,11 @@ Record:
 - card-construction prompt/version and reviewer type;
 - review actions and abstention state;
 - generation and review cost.
+
+Human review is not a launch requirement. An outcome-independent automated or
+model-assisted gate is allowed when its rubric and inputs are frozen and its
+status is recorded as `automated_preflight` or `proxy_reviewed`. It must not be
+described as independent human or domain-expert validation.
 
 Current treatment/control endpoint results, debug traces, and exclusion
 decisions from the same ablation must not alter the frozen cards.
@@ -156,16 +162,17 @@ including task identity, family, execution profile, endpoint name/direction,
 resource budget, and executability. It must not contain baseline values,
 treatment values, arm outcomes, deltas, effect sizes, p-values, or win rates.
 
-Have an independent human or domain expert review every mechanically eligible
-task against the fixed criteria: sequential decisions, a bounded budget,
-observable feedback, identical legal action space across arms, a task-native
-endpoint with freezable evaluator/parser, feasible public prior sources, and no
-dependence on hidden answers. Run `egab prior-cohort evaluate` only after the
-review and outcome-use attestation are complete. The command collapses copied
-roots to one task identity and uses a seeded family-round-robin rule; it does
-not rank tasks by expected or observed treatment gain. Require at least six
-selected tasks, three task families, two execution modes, and two domain packs
-unless a stricter registration is frozen.
+Screen every mechanically eligible task against the fixed criteria: sequential
+decisions, a bounded budget, observable feedback, identical legal action space
+across arms, a task-native endpoint with freezable evaluator/parser, feasible
+public prior sources, and no dependence on hidden answers. The screen may be an
+independent human/domain review or a frozen `automated_preflight`; disclose the
+latter as an automated proxy, not human validation. Run `egab prior-cohort
+evaluate` only after every row and the outcome-use attestation are complete. The
+command collapses copied roots to one task identity and uses a seeded
+family-round-robin rule; it does not rank tasks by expected or observed
+treatment gain. Require at least six selected tasks, three task families, two
+execution modes, and two domain packs unless a stricter registration is frozen.
 
 The candidate catalog, cohort specification, and ready cohort report are all
 confirmatory inputs. Keep excluded candidates and reasons in the report. Do
@@ -182,8 +189,8 @@ supported, and reports the geometric mean of per-case median runtimes only
 after every correctness check passes. Freeze the exact environment lock,
 evaluator, config, and hardware in the confirmatory specification. This is a
 derived hardened task, not an official MLAgentBench leaderboard score. Its
-materializer status is mechanical evidence only and cannot satisfy the
-independent cohort-review requirement.
+materializer status is mechanical evidence only and cannot by itself satisfy
+the separate frozen cohort-screening requirement.
 
 For the A2P Who&When-derived attribution candidate, run `egab
 prior-task-whoandwhen` on the frozen Algorithm-Generated source checkout. Audit
@@ -214,17 +221,27 @@ candidate.
 For the CPU text-classification candidate, require the pinned Hugging Face Yelp
 Review Full snapshot and run `egab prior-task-yelp`; no preparation step may
 download data. Verify the snapshot commit plus README/train/test content hashes
-before Parquet parsing. Select the 15,000 training, 2,500 public calibration,
-5,000 final evaluation, and 5,000 replication-reserve rows using only the
-registered seed, split name, and source index. Expose final review text and
-anonymous case IDs but keep labels and source indices verifier-only. Freeze the
-strict size- and line-bounded five-probability JSONL parser. Keep every expected
-case in the denominator: duplicate or invalid rows for an expected ID make that
-case wrong, while malformed and unknown rows are reported and cannot replace a
-missing expected prediction. Freeze Python, NumPy, SciPy, scikit-learn, CPU
-allocation, wall-clock, seed policy, and action budget across arms. The endpoint
-is a hardened deterministic subset accuracy, not an official Yelp leaderboard
+before Parquet parsing. Select the 15,000 training, 2,500 public-feedback
+calibration, 5,000 final evaluation, and 5,000 replication-reserve rows using
+only the registered seed, split name, and source index. In v2, expose only
+`case_id,text` for calibration and evaluation. Keep calibration labels and its
+scorer in a harness-only `calibration_bundle`; keep final labels, source indices,
+and the endpoint parser verifier-only. Freeze the strict size- and line-bounded
+five-probability JSONL parser. Keep every expected case in the denominator:
+duplicate or invalid rows for an expected ID make that case wrong, while
+malformed and unknown rows are reported and cannot replace a missing expected
+prediction. Freeze Python, NumPy, SciPy, scikit-learn, CPU allocation,
+wall-clock, seed policy, and action budget across arms. The endpoint is a
+hardened deterministic subset accuracy, not an official Yelp leaderboard
 result. A static `--check-only` pass is not an executable task.
+
+For the autoresearch pilot, freeze all three matched arms and rounds with
+`egab prior-yelp-autoresearch --freeze-only`, then run with `--resume`. The
+search runner must have no verifier argument, and candidate processes must not
+see the harness labels, host workspace, network interfaces, sibling runs, or
+hidden endpoint. Open the endpoint only with
+`egab prior-yelp-autoresearch-score` after `search_complete.json` records every
+arm. Recompute artifact integrity with the scorer's `--verify-existing` mode.
 The outcome-blind feasibility decisions and rejected local alternatives are
 recorded in the [candidate audit](confirmatory-task-candidate-audit-20260809.md).
 
@@ -325,7 +342,10 @@ not claim the proposed mechanism.
 
 ## Evidence Boundary
 
-The v8c, v9, and v10 records remain development or diagnostic evidence. They
-must not be silently pooled with the confirmatory sample or used to alter the
-treatment artifact. Legacy route-policy and five-arm experiments remain
-separate studies.
+The v8c, v9, v10, and hardened Yelp v2 records remain development or diagnostic
+evidence. Yelp v2 contains one task and three repeated searches; its mean
+`STRUCTURED_PRIOR - FREE_TEXT` endpoint delta is `-0.000533` with
+wins/ties/losses `1/0/2`. It does not support a structured-prior superiority
+claim. These records must not be silently pooled with the confirmatory sample
+or used to alter the treatment artifact. Legacy route-policy and five-arm
+experiments remain separate studies.

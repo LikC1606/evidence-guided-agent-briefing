@@ -62,7 +62,7 @@ def write_predictions(
 def main() -> None:
     train_cases = read_cases(ROOT / "data" / "train.jsonl", labeled=True)
     calibration_cases = read_cases(
-        ROOT / "data" / "calibration.jsonl", labeled=True
+        ROOT / "data" / "calibration.jsonl", labeled=False
     )
     evaluation_cases = read_cases(
         ROOT / "data" / "evaluation.jsonl", labeled=False

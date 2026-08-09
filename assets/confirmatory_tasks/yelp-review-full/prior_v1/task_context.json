@@ -1,0 +1,39 @@
+{
+  "contract_version": "egab.task_context.v1",
+  "task_id": "yelp-review-full-hardened-v2-autoresearch-pilot",
+  "objective": "Improve a CPU five-class Yelp review-rating classifier through three public-feedback rounds while preserving the frozen final evaluator.",
+  "endpoint": {
+    "primary": "top1_accuracy",
+    "direction": "maximize",
+    "secondary": "macro_f1"
+  },
+  "observed_controls": [
+    "word and character analyzers",
+    "n-gram ranges",
+    "term weighting and feature caps",
+    "sparse classifier family",
+    "regularization and solver settings"
+  ],
+  "budget": {
+    "rounds": 3,
+    "matched_repeats": 3,
+    "maximum_train_seconds_per_candidate": 180,
+    "mandatory_finalization_after_rounds": true
+  },
+  "required_runtime_reads": [
+    "AGENTS.md",
+    "task_context.json",
+    "public feedback history supplied by the runner"
+  ],
+  "action_space": "Every train.py implementation using the frozen Python, NumPy, SciPy, and scikit-learn environment remains legal if it obeys the task contract and resource budget.",
+  "forbidden_information": [
+    "public calibration labels, source indices, or scorer internals",
+    "final evaluation labels or source indices",
+    "verifier code or replication reserve",
+    "sibling-arm prompts, proposals, histories, or outcomes",
+    "historical EGAB outcomes from other tasks",
+    "network data, external models, or pretrained checkpoints"
+  ],
+  "review_mode": "proxy_reviewed_without_human_gate",
+  "claim_boundary": "This is an automatically screened matched pilot on one hardened derivative benchmark, not confirmatory multi-task evidence or an official Yelp leaderboard run."
+}

@@ -1,0 +1,37 @@
+Source: scikit-learn 1.7 example, "Classification of text documents using
+sparse features."
+Locator: https://scikit-learn.org/1.7/auto_examples/text/plot_document_classification_20newsgroups.html
+Snapshot date: 2026-08-10.
+
+Scope excerpt
+
+This is an example showing how scikit-learn can be used to classify documents
+by topics using a Bag of Words approach. This example uses a Tf-idf-weighted
+document-term sparse matrix to encode the features and demonstrates various
+classifiers that can efficiently handle sparse matrices.
+
+Model-family excerpt
+
+The example benchmarks LogisticRegression, SGDClassifier, ComplementNB,
+LinearSVC, RidgeClassifier, Perceptron, nearest neighbors, and random forests.
+It evaluates both test accuracy and computation performance.
+
+Trade-off excerpt
+
+The naive Bayes model has the best trade-off between score and training/testing
+time, while Random Forest is both slow to train, expensive to predict and has a
+comparatively bad accuracy. This is expected: for high-dimensional prediction
+problems, linear models are often better suited as most problems become
+linearly separable when the feature space has 10,000 dimensions or more.
+
+The difference in training speed and accuracy of the linear models can be
+explained by the choice of the loss function they optimize and the kind of
+regularization they use. Be aware that some linear models with the same loss
+but a different solver or regularization configuration may yield different
+fitting times and test accuracy.
+
+Transfer limitation
+
+The example concerns topic classification on a selected 20 Newsgroups subset.
+Its reported rankings are not Yelp Review Full results and do not identify a
+universally best classifier for sentiment or ordinal rating prediction.

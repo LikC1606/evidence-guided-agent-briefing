@@ -107,7 +107,11 @@ def initialize(catalog: Path, spec: Path, *, target: int = 6) -> subprocess.Comp
     )
 
 
-def approve_spec(spec_path: Path) -> None:
+def approve_spec(
+    spec_path: Path,
+    *,
+    reviewer_type: str = "independent_human",
+) -> None:
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     spec["outcome_blindness"] = {
         "attestation_status": "approved",
@@ -118,8 +122,8 @@ def approve_spec(spec_path: Path) -> None:
         "notes": "Reviewed from frozen task mechanics only.",
     }
     spec["reviewer"] = {
-        "reviewer_id": "independent-reviewer-1",
-        "reviewer_type": "independent_human",
+        "reviewer_id": "frozen-screening-review-1",
+        "reviewer_type": reviewer_type,
         "review_protocol": "Apply every criterion without inspecting task or treatment outcomes.",
     }
     for candidate in spec["candidates"]:
@@ -130,6 +134,24 @@ def approve_spec(spec_path: Path) -> None:
             "exclusion_reasons": [],
         }
     write_json(spec_path, spec)
+
+
+def test_prior_cohort_allows_disclosed_automated_preflight(tmp_path: Path) -> None:
+    catalog = build_catalog(tmp_path, task_count=6)
+    spec = tmp_path / "cohort_spec.json"
+    initialized = initialize(catalog, spec)
+    assert initialized.returncode == 0, initialized.stderr or initialized.stdout
+    approve_spec(spec, reviewer_type="automated_preflight")
+    output = tmp_path / "cohort.json"
+
+    result = run_cli("evaluate", str(spec), "--output", str(output))
+
+    assert result.returncode == 0, result.stderr or result.stdout
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    validate("prior_task_cohort.schema.json", output)
+    assert payload["status"] == "ready"
+    assert payload["reviewer"]["reviewer_type"] == "automated_preflight"
+    assert any("not be described as independent human" in row for row in payload["warnings"])
 
 
 def validate(schema_name: str, payload_path: Path) -> None:

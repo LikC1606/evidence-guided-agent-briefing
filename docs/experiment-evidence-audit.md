@@ -14,6 +14,26 @@ This note classifies existing EGAB experiment artifacts by paper trust level. It
 
 ## Trusted / Usable Results
 
+### E-1: Hardened Yelp v2 document-only autoresearch pilot
+
+- Source: [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md) and
+  local `artifacts/yelp-autoresearch-pilot-v2/endpoint/endpoint_summary.json`.
+- Tier: `diagnostic_negative`.
+- Task: CPU five-class Yelp Review Full hardened derivative.
+- Arms: `NATIVE`, `FREE_TEXT`, `STRUCTURED_PRIOR`.
+- Repeats/budget: three matched repeats, three proposal rounds per arm.
+- Metric: hidden top-1 accuracy, higher is better.
+- Main result:
+  - structured-minus-prose deltas: `-0.0052`, `-0.0064`, `+0.0100`;
+  - mean primary delta: `-0.000533`;
+  - wins/ties/losses: `1/0/2`.
+- Claim boundary:
+  - validates the automated three-arm execution, leakage isolation, and delayed
+    endpoint-opening process;
+  - does not support structured-prior superiority or multi-task efficacy;
+  - v1 was invalidated for calibration-label leakage before any hidden endpoint
+    was opened and is excluded entirely.
+
 ### E0: Three-arm routefix v3 pilot, nanoGPT, six seeds
 
 - Source: `<local-workspace>/autoresearch/paper_experiments/egab_three_arm_pilot_20260530T034844Z/03_analysis/routefix_v3_six_seed_aggregate/summary.md`

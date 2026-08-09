@@ -48,10 +48,11 @@ comparison.
 4. **Draft cards.** Convert retained evidence into 3-7 task-local cards. Each
    card must pass the card contract below. Do not mechanically cover every
    exposed variable.
-5. **Review and freeze.** Human review is preferred. If another model reviews
-   the material, label it `proxy_reviewed`, not human validation. Freeze source
-   snapshots, card JSON, rendered document, hashes, and review decisions before
-   execution.
+5. **Review and freeze.** Run an outcome-independent quality gate; human review
+   is optional. A deterministic or model-assisted gate may approve the bundle,
+   but label model judgment `proxy_reviewed` and never call it human validation.
+   Freeze source snapshots, card JSON, rendered document, hashes, review mode,
+   and decisions before execution.
 6. **Render both study documents.** Render a concise `AGENTS.md` and an
    evidence-equivalent `free_text_prior.md` from the same approved bundle.
    Match visible length approximately. Keep source snapshots, card JSON, and
@@ -106,11 +107,11 @@ each round record:
 
 The evaluation ledger is verifier-only. Never expose card IDs, card states, or
 the ledger to `NATIVE` or `FREE_TEXT`. Prefer one deterministic mapping from raw
-actions/observations to decision units for every arm. If mapping needs human or
-model judgment, blind annotators to arm, freeze the rubric before execution,
-retain raw trace references, double-annotate a pre-declared sample, and report
-agreement. Agent self-report is diagnostic and cannot be the sole primary DRIY
-annotation.
+actions/observations to decision units for every arm. If mapping needs model or
+human judgment, blind annotators to arm, freeze the rubric before execution,
+retain raw trace references, independently re-annotate a pre-declared sample,
+and report agreement. Human annotation is optional. Agent self-report is
+diagnostic and cannot be the sole primary DRIY annotation.
 
 Use the following state semantics:
 
@@ -248,17 +249,43 @@ When a pinned local Yelp Review Full Hugging Face snapshot is already present,
 run `egab prior-task-yelp --dataset-root <snapshot> --output-root <candidate>`.
 Do not download data. Require the snapshot commit and all bundled source hashes
 to match, and retain the frozen split/index selection that does not inspect
-labels or review text. Mount only `agent_workspace`; keep final labels, source
-indices, source provenance, the strict JSONL parser, and the disjoint reserve in
-`verifier_bundle`. Freeze Python, NumPy, SciPy, scikit-learn, CPU allocation,
-wall-clock, seeds, and action budget across all three arms. Treat its accuracy
-as a hardened derivative endpoint, never as an official Yelp score or treatment
-evidence.
+labels or review text. In the v2 contract, agent-visible calibration rows have
+only `case_id,text`; keep calibration labels and the public scorer in the
+harness-only `calibration_bundle`. Mount only `agent_workspace`; keep final
+labels, source indices, source provenance, the strict JSONL parser, and the
+disjoint reserve in `verifier_bundle`. Freeze Python, NumPy, SciPy,
+scikit-learn, CPU allocation, wall-clock, seeds, and action budget across all
+three arms. Treat its accuracy as a hardened derivative endpoint, never as an
+official Yelp score or treatment evidence.
+
+For the bundled CPU autoresearch pilot, use the frozen three-arm sequence:
+
+```bash
+egab prior-yelp-autoresearch \
+  --task-workspace <candidate>/agent_workspace \
+  --calibration-bundle <candidate>/calibration_bundle \
+  --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
+  --output-root <search_root> --repeats 3 --rounds 3 --freeze-only
+egab prior-yelp-autoresearch \
+  --task-workspace <candidate>/agent_workspace \
+  --calibration-bundle <candidate>/calibration_bundle \
+  --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
+  --output-root <search_root> --repeats 3 --rounds 3 --resume
+egab prior-yelp-autoresearch-score \
+  --search-root <search_root> --task-root <candidate>
+egab prior-yelp-autoresearch-score \
+  --search-root <search_root> --verify-existing
+```
+
+The search command has no hidden-evaluator argument. It may read calibration
+scores only through the harness and creates `search_complete.json` before the
+separate scorer can open the final endpoint. Never score a partial block.
 Before task screening, run `egab prior-cohort init` on the complete
-outcome-free task catalog. Give the generated specification to an independent
-human or domain expert, require a decision for every mechanically eligible task,
-and run `egab prior-cohort evaluate`. Do not add outcome fields, count copied
-roots as independent tasks, or hand-pick among eligible tasks. Require a
+outcome-free task catalog. Complete every mechanically eligible row with a
+frozen rubric and run `egab prior-cohort evaluate`. Human review is optional;
+use reviewer type `automated_preflight` for automatic screening and disclose
+that it is not independent domain validation. Do not add outcome fields, count
+copied roots as independent tasks, or hand-pick among eligible tasks. Require a
 `ready` cohort with the frozen task-family, execution-mode, and domain-pack
 coverage before building the confirmatory specification.
 After a pilot `GO`, run `egab prior-freeze` on a tracked
@@ -310,17 +337,17 @@ Report one primary decision-relevant information metric and separate:
 
 Use task-blocked paired permutation tests or a pre-registered hierarchical
 model. Report every pair, uncertainty intervals, heterogeneity, and exclusions.
-Do not call a small development sample confirmatory. Do not pool v8c, v9, or
-v10 with a future frozen confirmatory batch.
+Do not call a small development sample confirmatory. Do not pool v8c, v9, v10,
+or the hardened Yelp v2 pilot with a future frozen confirmatory batch.
 Endpoint evidence must use the same task/seed run identities and workspace
 audits as the process analysis. Preserve invalid endpoint records and reasons;
 do not silently drop a failed evaluator or unmatched arm.
 
 ## Source and Retrieval Profiles
 
-The minimal profile needs only local task understanding, a small reviewed source
-set, card construction, and rendering. Use the following optional references
-only when the request requires them:
+The minimal profile needs only local task understanding, a small frozen source
+set, card construction, and an outcome-independent quality gate. Use the
+following optional references only when the request requires them:
 
 - broad or unsettled topic discovery: `references/storm-integration.md`;
 - public MCP adapters: `references/mcp-source-integration.md`;

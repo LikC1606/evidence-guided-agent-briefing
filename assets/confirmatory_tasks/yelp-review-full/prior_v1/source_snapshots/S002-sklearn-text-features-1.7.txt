@@ -1,0 +1,45 @@
+Source: scikit-learn 1.7 text feature extraction documentation and the
+TfidfVectorizer 1.7.2 API docstring.
+Locator: https://scikit-learn.org/1.7/modules/feature_extraction.html
+API locator: https://scikit-learn.org/1.7/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
+Snapshot date: 2026-08-10.
+
+Bag-of-n-grams excerpt
+
+This specific strategy (tokenization, counting and normalization) is called
+the Bag of Words or "Bag of n-grams" representation. Documents are described
+by word occurrences while completely ignoring the relative position
+information of the words in the document.
+
+To preserve some of the local ordering information we can extract 2-grams of
+words in addition to the 1-grams (individual words). The vocabulary extracted
+by this vectorizer is hence much bigger and can now resolve ambiguities encoded
+in local positioning patterns.
+
+Sparse representation excerpt
+
+As most documents will typically use a very small subset of the words used in
+the corpus, the resulting matrix will have many feature values that are zeros
+(typically more than 99% of them). In order to be able to store such a matrix
+in memory but also to speed up algebraic operations, implementations will
+typically use a sparse representation such as the implementations available in
+the scipy.sparse package.
+
+TfidfVectorizer analyzer excerpt
+
+Whether the feature should be made of word or character n-grams. Option
+'char_wb' creates character n-grams only from text inside word boundaries;
+n-grams at the edges of words are padded with space.
+
+TfidfVectorizer range and cap excerpt
+
+The lower and upper boundary of the range of n-values for different n-grams to
+be extracted. All values of n such that min_n <= n <= max_n will be used. For
+example an ngram_range of (1, 1) means only unigrams, (1, 2) means unigrams and
+bigrams, and (2, 2) means only bigrams.
+
+If max_features is not None, build a vocabulary that only considers the top
+max_features ordered by term frequency across the corpus. Otherwise, all
+features are used.
+
+Apply sublinear tf scaling, i.e. replace tf with 1 + log(tf).

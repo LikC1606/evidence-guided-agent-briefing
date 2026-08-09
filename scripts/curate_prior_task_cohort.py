@@ -72,8 +72,12 @@ PROHIBITED_OUTCOME_FIELDS = [
     "treatment_value",
     "win_rate",
 ]
-READY_REVIEWER_TYPES = {"independent_human", "domain_expert_human"}
-REVIEWER_TYPES = READY_REVIEWER_TYPES | {"automated_preflight", "unassigned"}
+READY_REVIEWER_TYPES = {
+    "independent_human",
+    "domain_expert_human",
+    "automated_preflight",
+}
+REVIEWER_TYPES = READY_REVIEWER_TYPES | {"unassigned"}
 REVIEW_STATUSES = {"pending", "approved", "rejected"}
 
 
@@ -696,15 +700,26 @@ def evaluate(args: argparse.Namespace) -> int:
         else "outcome-blind attestation is incomplete or records forbidden outcome use",
     )
     reviewer_ready = spec["reviewer"]["reviewer_type"] in READY_REVIEWER_TYPES
+    automated_screen = spec["reviewer"]["reviewer_type"] == "automated_preflight"
     add_check(
         checks,
         blockers,
-        "independent_review",
+        "screening_review",
         reviewer_ready,
-        "screening was completed by an eligible human reviewer"
+        (
+            "screening was completed by a frozen automated preflight; "
+            "this is not independent human validation"
+        )
+        if automated_screen
+        else "screening was completed by an eligible human reviewer"
         if reviewer_ready
-        else "ready cohorts require an independent or domain-expert human reviewer",
+        else "ready cohorts require a completed human or automated-preflight review",
     )
+    if automated_screen:
+        warnings.append(
+            "Task screening used automated_preflight and must not be described as "
+            "independent human or domain-expert validation."
+        )
 
     audit: list[dict[str, Any]] = []
     mechanically_eligible: list[dict[str, Any]] = []

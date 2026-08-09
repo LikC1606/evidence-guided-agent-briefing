@@ -14,9 +14,9 @@ from typing import Any
 
 
 REPORT_VERSION = "egab.yelp_review_full_report.v1"
-MANIFEST_VERSION = "egab.yelp_review_full_dataset_manifest.v1"
+MANIFEST_VERSION = "egab.yelp_review_full_dataset_manifest.v2"
 ENVIRONMENT_VERSION = "egab.yelp_review_full_environment.v1"
-CONFIG_VERSION = "egab.yelp_review_full_config.v1"
+CONFIG_VERSION = "egab.yelp_review_full_config.v2"
 
 
 def read_json(path: Path) -> Any:
@@ -194,6 +194,7 @@ def read_evaluation_labels(
     class_count: int,
     expected_count: int,
     source_test_count: int,
+    test_rank_offset: int,
     seed: str,
 ) -> tuple[list[str], list[int], list[int], list[str]]:
     case_ids: list[str] = []
@@ -248,7 +249,7 @@ def read_evaluation_labels(
         errors.append("evaluation source indices must be unique")
     expected_indices = ranked_indices(
         source_test_count, seed=seed, split="test"
-    )[:expected_count]
+    )[test_rank_offset : test_rank_offset + expected_count]
     if source_indices != expected_indices:
         errors.append("evaluation source indices differ from the frozen split")
     expected_ids = [
@@ -327,7 +328,7 @@ def evaluate(
         if environment.get(field) != observed:
             integrity_errors.append(f"{package} version differs from the frozen lock")
 
-    integer_fields = [
+    positive_integer_fields = [
         "source_train_count",
         "source_test_count",
         "training_count",
@@ -340,19 +341,38 @@ def evaluate(
     ]
     if any(
         not isinstance(config.get(field), int) or isinstance(config.get(field), bool)
-        for field in integer_fields
+        for field in positive_integer_fields
     ):
         integrity_errors.append("task config integer fields are invalid")
         return report
-    integers = {field: config[field] for field in integer_fields}
+    integers = {field: config[field] for field in positive_integer_fields}
     if any(value <= 0 for value in integers.values()):
         integrity_errors.append("task config integer fields must be positive")
         return report
-    if integers["training_count"] + integers["calibration_count"] > integers["source_train_count"]:
+    offset_fields = ["train_rank_offset", "test_rank_offset"]
+    if any(
+        not isinstance(config.get(field), int)
+        or isinstance(config.get(field), bool)
+        or config[field] < 0
+        for field in offset_fields
+    ):
+        integrity_errors.append("task config rank offsets are invalid")
+        return report
+    if (
+        config["train_rank_offset"]
+        + integers["training_count"]
+        + integers["calibration_count"]
+        > integers["source_train_count"]
+    ):
         integrity_errors.append("task config train sample counts are inconsistent")
-    if integers["evaluation_count"] + integers["reserve_count"] > integers["source_test_count"]:
+    if (
+        config["test_rank_offset"]
+        + integers["evaluation_count"]
+        + integers["reserve_count"]
+        > integers["source_test_count"]
+    ):
         integrity_errors.append("task config test sample counts are inconsistent")
-    if config.get("selection_algorithm") != "sha256_split_index_rank_v1":
+    if config.get("selection_algorithm") != "sha256_split_index_rank_with_offsets_v2":
         integrity_errors.append("task config selection algorithm is invalid")
     seed = config.get("selection_seed")
     if not isinstance(seed, str) or not seed:
@@ -361,6 +381,8 @@ def evaluate(
     for field in [
         "selection_algorithm",
         "selection_seed",
+        "train_rank_offset",
+        "test_rank_offset",
         "source_train_count",
         "source_test_count",
         "training_count",
@@ -396,6 +418,7 @@ def evaluate(
         class_count=integers["class_count"],
         expected_count=integers["evaluation_count"],
         source_test_count=integers["source_test_count"],
+        test_rank_offset=int(config["test_rank_offset"]),
         seed=seed,
     )
     integrity_errors.extend(label_errors)

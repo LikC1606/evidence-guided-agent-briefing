@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "egab.prior_yelp_review_full_materialization.schema.v1",
-  "title": "Hardened Yelp Review Full Task Materialization v1",
+  "$id": "egab.prior_yelp_review_full_materialization.schema.v2",
+  "title": "Hardened Yelp Review Full Task Materialization v2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,6 +11,7 @@
     "paths",
     "partition",
     "agent_visible_files",
+    "calibration_only_files",
     "verifier_only_files",
     "hygiene_audit",
     "mount_contract",
@@ -20,7 +21,7 @@
   ],
   "properties": {
     "contract_version": {
-      "const": "egab.prior_yelp_review_full_materialization.v1"
+      "const": "egab.prior_yelp_review_full_materialization.v2"
     },
     "status": {
       "enum": ["ready", "blocked"]
@@ -31,10 +32,10 @@
       "required": ["benchmark", "task_slug", "task_family"],
       "properties": {
         "benchmark": {
-          "const": "Yelp Review Full hardened task v1"
+          "const": "Yelp Review Full hardened task v2"
         },
         "task_slug": {
-          "const": "yelp-review-full-hardened-v1"
+          "const": "yelp-review-full-hardened-v2"
         },
         "task_family": {
           "const": "Text Classification"
@@ -46,6 +47,7 @@
       "additionalProperties": false,
       "required": [
         "agent_workspace",
+        "calibration_bundle",
         "verifier_bundle",
         "task_context",
         "evaluator",
@@ -54,6 +56,7 @@
       ],
       "properties": {
         "agent_workspace": {"type": "string", "minLength": 1},
+        "calibration_bundle": {"type": "string", "minLength": 1},
         "verifier_bundle": {"type": "string", "minLength": 1},
         "task_context": {"type": "string", "minLength": 1},
         "evaluator": {"type": "string", "minLength": 1},
@@ -71,6 +74,8 @@
         "calibration_count",
         "evaluation_count",
         "reserve_count",
+        "train_rank_offset",
+        "test_rank_offset",
         "selection_seed",
         "selection_algorithm"
       ],
@@ -81,11 +86,14 @@
         "calibration_count": {"type": "integer", "minimum": 1},
         "evaluation_count": {"type": "integer", "minimum": 1},
         "reserve_count": {"type": "integer", "minimum": 1},
+        "train_rank_offset": {"type": "integer", "minimum": 0},
+        "test_rank_offset": {"type": "integer", "minimum": 0},
         "selection_seed": {"type": "string", "minLength": 1},
-        "selection_algorithm": {"const": "sha256_split_index_rank_v1"}
+        "selection_algorithm": {"const": "sha256_split_index_rank_with_offsets_v2"}
       }
     },
     "agent_visible_files": {"$ref": "#/$defs/fileRecords"},
+    "calibration_only_files": {"$ref": "#/$defs/fileRecords"},
     "verifier_only_files": {"$ref": "#/$defs/fileRecords"},
     "hygiene_audit": {
       "type": "object",
@@ -102,10 +110,13 @@
       "additionalProperties": false,
       "required": [
         "agent_mount",
+        "calibration_mount",
         "verifier_mount",
         "parent_directory_agent_visible",
+        "calibration_labels_agent_visible",
         "evaluation_labels_agent_visible",
         "replication_reserve_agent_visible",
+        "public_feedback_parser_harness_controlled",
         "missing_or_invalid_predictions_count_as_wrong",
         "submission_parser_verifier_controlled",
         "network_download_permitted",
@@ -113,10 +124,13 @@
       ],
       "properties": {
         "agent_mount": {"const": "agent_workspace only"},
+        "calibration_mount": {"type": "string", "minLength": 1},
         "verifier_mount": {"type": "string", "minLength": 1},
         "parent_directory_agent_visible": {"const": false},
+        "calibration_labels_agent_visible": {"const": false},
         "evaluation_labels_agent_visible": {"const": false},
         "replication_reserve_agent_visible": {"const": false},
+        "public_feedback_parser_harness_controlled": {"const": true},
         "missing_or_invalid_predictions_count_as_wrong": {"const": true},
         "submission_parser_verifier_controlled": {"const": true},
         "network_download_permitted": {"const": false},

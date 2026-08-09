@@ -92,6 +92,16 @@ include-package-data = true
   "assets/confirmatory_tasks/yelp-review-full/agent_workspace/*.json",
   "assets/confirmatory_tasks/yelp-review-full/agent_workspace/*.py",
 ]
+"assets/confirmatory_tasks/yelp-review-full/calibration_bundle" = [
+  "assets/confirmatory_tasks/yelp-review-full/calibration_bundle/*.py",
+]
+"assets/confirmatory_tasks/yelp-review-full/prior_v1" = [
+  "assets/confirmatory_tasks/yelp-review-full/prior_v1/*.json",
+  "assets/confirmatory_tasks/yelp-review-full/prior_v1/*.md",
+]
+"assets/confirmatory_tasks/yelp-review-full/prior_v1/source_snapshots" = [
+  "assets/confirmatory_tasks/yelp-review-full/prior_v1/source_snapshots/*.txt",
+]
 "assets/confirmatory_tasks/yelp-review-full/verifier_bundle" = [
   "assets/confirmatory_tasks/yelp-review-full/verifier_bundle/*.json",
   "assets/confirmatory_tasks/yelp-review-full/verifier_bundle/*.py",

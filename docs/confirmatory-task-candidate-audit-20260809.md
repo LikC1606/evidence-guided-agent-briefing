@@ -47,9 +47,9 @@ Both Parquet files expose exactly `label:int64` and `text:string`. These hashes,
 counts, types, and the source commit are now verifier config inputs rather than
 informal observations.
 
-## Frozen Adaptation
+## Original v1 Adaptation (Invalidated)
 
-The accepted task is `yelp-review-full-hardened-v1`, a CPU-sized deterministic
+The originally accepted task was `yelp-review-full-hardened-v1`, a CPU-sized deterministic
 derivative with top-1 accuracy as the primary endpoint. The frozen
 `sha256_split_index_rank_v1` selection uses only the seed, source split, and
 zero-based source index. It selects 15,000 labeled training rows, 2,500 labeled
@@ -66,5 +66,34 @@ external models, and external datasets are prohibited by the task contract.
 No real Yelp baseline, calibration metric, final endpoint, arm outcome, or
 historical score was run or inspected to make this selection. Synthetic test
 fixtures exercise parser and integrity behavior only. Independent human review
-and the outcome-blind attestation remain pending even after mechanical
-materialization succeeds.
+was not performed; this is not a blocker for an automated pilot that records
+proxy review explicitly.
+
+## Integrity Restart (2026-08-10)
+
+The v1 pilot was invalidated before opening its hidden endpoint. Agent-visible
+calibration rows contained labels, so a legal `NATIVE` proposal copied them into
+one-hot predictions and reached public accuracy `1.0`. The complete partial v1
+block is excluded and retained under
+`artifacts/yelp-autoresearch-invalid-label-leak-v1-20260810`; no v1 endpoint was
+opened.
+
+The replacement `yelp-review-full-hardened-v2` preserves the task family and
+unchanged prior but uses fresh rank offsets (`train=17500`, `test=10000`) so
+every v2 partition is disjoint from v1. Its agent-visible calibration and
+evaluation rows contain only `case_id,text`. Calibration labels and the public
+scorer moved to a harness-only `calibration_bundle`; final labels remain in
+`verifier_bundle`.
+
+The automatic mechanical screen selected v2 because it was already local,
+CPU-only, required no download, exposed a fixed three-round feedback loop, and
+supported a separately sealed endpoint. `karpathy-autoresearch-nanochat` was
+not used because the official task requires a visible NVIDIA GPU, which this
+environment did not expose. The selection record is frozen in
+`assets/confirmatory_tasks/yelp-review-full/prior_v1/benchmark_selection.json`.
+This screen is `automated_preflight`, not domain-expert or human validation.
+
+The v2 endpoint result is reported separately in
+[yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md). Benchmark
+selection establishes feasibility only and must not be cited as treatment
+evidence.

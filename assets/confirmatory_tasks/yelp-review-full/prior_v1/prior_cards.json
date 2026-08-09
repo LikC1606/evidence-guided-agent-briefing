@@ -1,0 +1,270 @@
+{
+  "contract_version": "egab.prior_bundle.v1",
+  "task_id": "yelp-review-full-hardened-v2-autoresearch-pilot",
+  "prior_version": "yelp-autoresearch-prior-v1",
+  "objective": "Use three public calibration rounds to improve a sparse CPU Yelp rating classifier without narrowing the legal train.py action space.",
+  "runtime": {
+    "required_reads": [
+      "AGENTS.md",
+      "task_context.json",
+      "public feedback history supplied by the runner"
+    ],
+    "budget": 3,
+    "budget_unit": "autoresearch candidate rounds",
+    "finalization_rule": "After round 3, retain the best public-calibration candidate and stop before the verifier-only endpoint is opened.",
+    "feedback_priority": "Valid public calibration feedback overrides every static card; final evaluation remains sealed until all matched arms finish."
+  },
+  "sources": [
+    {
+      "source_id": "S001",
+      "title": "Wang and Manning (2012), Baselines and Bigrams",
+      "locator": "https://aclanthology.org/P12-2018/",
+      "snapshot_path": "source_snapshots/S001-wang-manning-2012.txt",
+      "snapshot_hash": "sha256:a0487802913f521e5f6fb906e0dab64ae55d7fabf72fa60fb6a5a9fe143874ef",
+      "snapshot_kind": "content",
+      "spans": [
+        "that: (i) the inclusion of word bigram features gives consistent gains on\nsentiment analysis tasks; (ii) for short snippet sentiment tasks, NB actually\ndoes better than SVMs (while for longer documents the opposite result holds);\n(iii) a simple but novel SVM variant using NB log-count ratios as feature\nvalues consistently performs well across tasks and datasets.",
+        "SVM is much stronger than MNB for the 2 full-length\nsentiment analysis tasks. However, NBSVM either exceeds or approaches previous\nstate-of-the-art methods, even the ones that use additional data.",
+        "adding bigrams always improved the\nperformance, and often gives better results than previously published. This\npresumably reflects that in sentiment classification there are much bigger\ngains from bigrams, because they can capture modified verbs and nouns. However,\nadding trigrams hurts slightly.",
+        "NBSVM performs well on snippets and longer documents, for sentiment, topic and\nsubjectivity classification, and is often better than previously published\nresults."
+      ]
+    },
+    {
+      "source_id": "S002",
+      "title": "scikit-learn 1.7 text feature extraction documentation",
+      "locator": "https://scikit-learn.org/1.7/modules/feature_extraction.html",
+      "snapshot_path": "source_snapshots/S002-sklearn-text-features-1.7.txt",
+      "snapshot_hash": "sha256:27161094c897e17961f2b4f09c1180b1a4d4444db1d52eaaeb9b634db1928991",
+      "snapshot_kind": "content",
+      "spans": [
+        "To preserve some of the local ordering information we can extract 2-grams of\nwords in addition to the 1-grams (individual words). The vocabulary extracted\nby this vectorizer is hence much bigger and can now resolve ambiguities encoded\nin local positioning patterns.",
+        "As most documents will typically use a very small subset of the words used in\nthe corpus, the resulting matrix will have many feature values that are zeros\n(typically more than 99% of them).",
+        "Whether the feature should be made of word or character n-grams. Option\n'char_wb' creates character n-grams only from text inside word boundaries;\nn-grams at the edges of words are padded with space.",
+        "If max_features is not None, build a vocabulary that only considers the top\nmax_features ordered by term frequency across the corpus. Otherwise, all\nfeatures are used.",
+        "Apply sublinear tf scaling, i.e. replace tf with 1 + log(tf)."
+      ]
+    },
+    {
+      "source_id": "S003",
+      "title": "scikit-learn 1.7 sparse text classification example",
+      "locator": "https://scikit-learn.org/1.7/auto_examples/text/plot_document_classification_20newsgroups.html",
+      "snapshot_path": "source_snapshots/S003-sklearn-sparse-classification-1.7.txt",
+      "snapshot_hash": "sha256:3196d56f0243ff760463db221740eeb01c9e93957c9d3a44242e111ad29946fc",
+      "snapshot_kind": "content",
+      "spans": [
+        "This example uses a Tf-idf-weighted\ndocument-term sparse matrix to encode the features and demonstrates various\nclassifiers that can efficiently handle sparse matrices.",
+        "The example benchmarks LogisticRegression, SGDClassifier, ComplementNB,\nLinearSVC, RidgeClassifier, Perceptron, nearest neighbors, and random forests.\nIt evaluates both test accuracy and computation performance.",
+        "for high-dimensional prediction\nproblems, linear models are often better suited as most problems become\nlinearly separable when the feature space has 10,000 dimensions or more.",
+        "some linear models with the same loss\nbut a different solver or regularization configuration may yield different\nfitting times and test accuracy."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "Y001",
+      "source_ids": ["S001"],
+      "role": "Candidate route: NB log-count-ratio weighting before a sparse discriminative classifier.",
+      "claim": "A multiclass one-vs-rest adaptation of binarized NB log-count-ratio features with word unigrams and bigrams may improve public rating accuracy over the current raw TF-IDF SGD baseline.",
+      "rival": "The binary-sentiment NBSVM result may not transfer to five ordered ratings, and the multiclass adaptation or reduced count information may lower accuracy.",
+      "test": {
+        "design": "Implement one bounded NBSVM-style candidate, preserving anonymous evaluation output and changing no data or checker files.",
+        "cost": 1,
+        "expected_observation": "A public calibration gain over the active candidate supports retaining the route; a tie, loss, invalid output, or timeout contradicts it for this round.",
+        "observable": "public top1_accuracy, macro_f1, validity, and elapsed time"
+      },
+      "applicability": [
+        "The task remains sparse review-text classification",
+        "The candidate fits the 180-second CPU ceiling and five-class output contract"
+      ],
+      "falsification": [
+        "Public calibration accuracy does not exceed the active candidate",
+        "The multiclass implementation is invalid, times out, or exceeds memory",
+        "A simpler sparse linear candidate yields a larger matched gain"
+      ],
+      "abstain_if": [
+        "The remaining round budget cannot implement and validate the multiclass transformation",
+        "The active train.py has already tested an equivalent NB log-ratio representation"
+      ],
+      "provenance": {
+        "source_spans": [
+          "that: (i) the inclusion of word bigram features gives consistent gains on\nsentiment analysis tasks; (ii) for short snippet sentiment tasks, NB actually\ndoes better than SVMs (while for longer documents the opposite result holds);\n(iii) a simple but novel SVM variant using NB log-count ratios as feature\nvalues consistently performs well across tasks and datasets.",
+          "NBSVM performs well on snippets and longer documents, for sentiment, topic and\nsubjectivity classification, and is often better than previously published\nresults."
+        ],
+        "source_fingerprint": "sha256:80cb4a1bdead27f557f6604ec84c9278623e1dfa0f45c31c17aad844e26dcc92",
+        "review_status": "proxy_reviewed",
+        "reviewer_type": "proxy_llm"
+      },
+      "priority": {
+        "decision_relevance": 0.95,
+        "criticality": "critical"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "moderate",
+        "transfer_uncertainty": "high"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "The source studies mostly binary sentiment; five-class transfer is deliberately treated as uncertain."
+    },
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "Y002",
+      "source_ids": ["S001", "S003"],
+      "role": "Candidate route: compare sparse linear classifier families and regularization under the same features.",
+      "claim": "For full-length high-dimensional reviews, a controlled LinearSVC, logistic-regression, or ComplementNB comparison may find a better accuracy-time trade-off than the current SGD configuration.",
+      "rival": "The current averaged SGD log-loss model may already be better calibrated to this 15,000-row five-class subset, while alternative solvers may be slower or overfit.",
+      "test": {
+        "design": "Change one classifier family or regularization setting while holding the active vectorizer and output formatting fixed.",
+        "cost": 1,
+        "expected_observation": "A valid public accuracy gain within the CPU ceiling identifies a useful solver route without attributing the gain to changed features.",
+        "observable": "public top1_accuracy, macro_f1, validity, and elapsed time"
+      },
+      "applicability": [
+        "The active representation remains a scipy sparse matrix",
+        "The model can emit or deterministically convert scores to five finite probabilities"
+      ],
+      "falsification": [
+        "Accuracy ties or declines under a controlled solver change",
+        "The solver times out, densifies the matrix, or produces invalid probability rows"
+      ],
+      "abstain_if": [
+        "The active implementation already tested the same solver and regularization",
+        "The proposal changes features and classifier simultaneously so attribution is impossible"
+      ],
+      "provenance": {
+        "source_spans": [
+          "SVM is much stronger than MNB for the 2 full-length\nsentiment analysis tasks. However, NBSVM either exceeds or approaches previous\nstate-of-the-art methods, even the ones that use additional data.",
+          "The example benchmarks LogisticRegression, SGDClassifier, ComplementNB,\nLinearSVC, RidgeClassifier, Perceptron, nearest neighbors, and random forests.\nIt evaluates both test accuracy and computation performance.",
+          "some linear models with the same loss\nbut a different solver or regularization configuration may yield different\nfitting times and test accuracy."
+        ],
+        "source_fingerprint": "sha256:609967c0d2dacc195f1631a8190222a8260dcd05586d245c0052bc028d476004",
+        "review_status": "proxy_reviewed",
+        "reviewer_type": "proxy_llm"
+      },
+      "priority": {
+        "decision_relevance": 0.9,
+        "criticality": "critical"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "moderate",
+        "transfer_uncertainty": "moderate"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "The scikit-learn example is a topic task; use it to justify a controlled comparison, not a fixed winner."
+    },
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "Y003",
+      "source_ids": ["S002"],
+      "role": "Candidate route: add a capped character-boundary n-gram channel alongside word features.",
+      "claim": "A bounded char_wb TF-IDF channel may add spelling, morphology, punctuation, and word-shape distinctions that the current word-only representation misses.",
+      "rival": "Character features may duplicate word evidence, dilute the classifier, or exceed the CPU and memory budget without improving rating accuracy.",
+      "test": {
+        "design": "Combine the active word representation with one capped char_wb range, keeping the classifier and final parser contract fixed.",
+        "cost": 1,
+        "expected_observation": "A public gain within the time ceiling supports the complementary channel; a tie, loss, or timeout rejects this configuration.",
+        "observable": "public top1_accuracy, macro_f1, validity, and elapsed time"
+      },
+      "applicability": [
+        "The candidate keeps all matrices sparse",
+        "The feature cap is explicit and fits the CPU memory budget"
+      ],
+      "falsification": [
+        "Public accuracy does not improve",
+        "Training time or memory becomes invalid",
+        "A word-only control matches the gain"
+      ],
+      "abstain_if": [
+        "The active implementation already includes an equivalent character channel",
+        "The remaining budget cannot isolate the character-feature change"
+      ],
+      "provenance": {
+        "source_spans": [
+          "Whether the feature should be made of word or character n-grams. Option\n'char_wb' creates character n-grams only from text inside word boundaries;\nn-grams at the edges of words are padded with space.",
+          "If max_features is not None, build a vocabulary that only considers the top\nmax_features ordered by term frequency across the corpus. Otherwise, all\nfeatures are used."
+        ],
+        "source_fingerprint": "sha256:71fd50486a506f49fc8bfd43a84ad6dbc667d929699d19fc01e4d3bd322c9bde",
+        "review_status": "proxy_reviewed",
+        "reviewer_type": "proxy_llm"
+      },
+      "priority": {
+        "decision_relevance": 0.8,
+        "criticality": "important"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "moderate",
+        "transfer_uncertainty": "high"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "The documentation establishes the representation, not a Yelp accuracy gain; feedback must decide."
+    },
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "Y004",
+      "source_ids": ["S001", "S002", "S003"],
+      "role": "Guardrail and challenge route: preserve sparse word bigrams unless a controlled public test supports added complexity or removal.",
+      "claim": "Word unigrams plus bigrams are a strong low-cost reference for sentiment, while sparse feature caps and one-factor changes make three rounds more informative.",
+      "rival": "The five-class Yelp subset may favor unigrams, trigrams, character features, or a joint feature/model change despite weaker attribution.",
+      "test": {
+        "design": "Use the active unigram-plus-bigram pipeline as a shared reference and spend at least one round on a controlled challenge outside the highest-priority route if budget permits.",
+        "cost": 1,
+        "expected_observation": "Matched public feedback distinguishes a robust reference from unnecessary or harmful complexity.",
+        "observable": "public top1_accuracy, macro_f1, validity, elapsed time, and whether the change was one-factor"
+      },
+      "applicability": [
+        "The active pipeline exposes word n-gram settings",
+        "At least one uncommitted round remains"
+      ],
+      "falsification": [
+        "A controlled unigram-only or alternative n-gram candidate improves accuracy",
+        "The reference exceeds the time ceiling",
+        "A repeated valid contradiction favors an outside-card route"
+      ],
+      "abstain_if": [
+        "No round remains after testing a higher-value unresolved route",
+        "The active implementation no longer has separable feature and classifier controls"
+      ],
+      "provenance": {
+        "source_spans": [
+          "adding bigrams always improved the\nperformance, and often gives better results than previously published. This\npresumably reflects that in sentiment classification there are much bigger\ngains from bigrams, because they can capture modified verbs and nouns. However,\nadding trigrams hurts slightly.",
+          "To preserve some of the local ordering information we can extract 2-grams of\nwords in addition to the 1-grams (individual words). The vocabulary extracted\nby this vectorizer is hence much bigger and can now resolve ambiguities encoded\nin local positioning patterns.",
+          "for high-dimensional prediction\nproblems, linear models are often better suited as most problems become\nlinearly separable when the feature space has 10,000 dimensions or more."
+        ],
+        "source_fingerprint": "sha256:f6063b347a21ac0d9c51172fdedfd1f494d09ef3435c55df0184aad604ca404b",
+        "review_status": "proxy_reviewed",
+        "reviewer_type": "proxy_llm"
+      },
+      "priority": {
+        "decision_relevance": 0.75,
+        "criticality": "important"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "moderate",
+        "transfer_uncertainty": "moderate"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "This is a reference and anti-redundancy card, not a prohibition on routes outside the prior."
+    }
+  ],
+  "review": {
+    "status": "proxy_reviewed",
+    "reviewer_type": "proxy_llm",
+    "notes": "Automated source-span entailment and task-contract review completed before any Yelp score was run. The user explicitly waived a human-review gate; this pilot must report that limitation."
+  },
+  "abstention": {
+    "active": false,
+    "reason": "The task has public feedback and four affordable falsifiable routes within the frozen action space."
+  }
+}

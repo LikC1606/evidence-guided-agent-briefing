@@ -27,8 +27,12 @@ python egab.py prior-task-vectorization --output-root <candidate_assets>/mlagent
 python egab.py prior-task-vectorization --check-only
 python egab.py prior-task-cifar10 --source-root <MLAgentBench_checkout> --dataset-root <cifar_root> --output-root <candidate_assets>/mlagentbench-cifar10-v1
 python egab.py prior-task-cifar10 --check-only
-python egab.py prior-task-yelp --dataset-root <pinned_huggingface_snapshot> --output-root <candidate_assets>/yelp-review-full-hardened-v1
+python egab.py prior-task-yelp --dataset-root <pinned_huggingface_snapshot> --output-root <candidate_assets>/yelp-review-full-hardened-v2
 python egab.py prior-task-yelp --check-only
+python egab.py prior-yelp-autoresearch --task-workspace <candidate>/agent_workspace --calibration-bundle <candidate>/calibration_bundle --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 --output-root <search_root> --repeats 3 --rounds 3 --freeze-only
+python egab.py prior-yelp-autoresearch --task-workspace <candidate>/agent_workspace --calibration-bundle <candidate>/calibration_bundle --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 --output-root <search_root> --repeats 3 --rounds 3 --resume
+python egab.py prior-yelp-autoresearch-score --search-root <search_root> --task-root <candidate>
+python egab.py prior-yelp-autoresearch-score --search-root <search_root> --verify-existing
 python egab.py prior-task-whoandwhen --source-root <A2P_checkout> --output-root <candidate_assets>/whoandwhen-attribution-v1
 python egab.py prior-task-whoandwhen --check-only
 python egab.py prior-cohort init --catalog <registration>/task_catalog.json --cohort-id <id> --selection-seed <seed> --output <registration>/task_cohort_spec.json

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_confirmatory_analysis.schema.v1",
+  "title": "Evidence-Guided Prior Confirmatory Analysis v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "status", "estimand", "alpha", "task_count", "pair_count", "primary",
+    "task_means", "task_heterogeneity_sd", "approximate_task_prediction_interval",
+    "task_blocked_randomization", "task_cluster_bootstrap", "pair_weighted_sensitivity", "warnings", "guardrails"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_confirmatory_analysis.v1"},
+    "status": {"const": "ok"},
+    "estimand": {"type": "string", "minLength": 1},
+    "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "task_count": {"type": "integer", "minimum": 2},
+    "pair_count": {"type": "integer", "minimum": 2},
+    "primary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equal_task_mean_delta", "practical_effect", "harm_threshold", "exceeds_practical_effect", "positive_direction", "harmful_task_count", "harmful_tasks"],
+      "properties": {
+        "equal_task_mean_delta": {"type": "number"},
+        "practical_effect": {"type": "number", "minimum": 0},
+        "harm_threshold": {"type": "number", "minimum": 0},
+        "exceeds_practical_effect": {"type": "boolean"},
+        "positive_direction": {"type": "boolean"},
+        "harmful_task_count": {"type": "integer", "minimum": 0},
+        "harmful_tasks": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "task_means": {"type": "object", "minProperties": 2, "additionalProperties": {"type": "number"}},
+    "task_heterogeneity_sd": {"type": ["number", "null"], "minimum": 0},
+    "approximate_task_prediction_interval": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "task_blocked_randomization": {
+      "type": "object",
+      "required": ["method", "two_sided", "cluster_unit", "task_weighting", "observed_abs_mean", "assignments_or_repetitions", "p_value", "random_seed"],
+      "properties": {
+        "method": {"type": "string"},
+        "two_sided": {"const": true},
+        "cluster_unit": {"const": "task_id"},
+        "task_weighting": {"const": "equal"},
+        "observed_abs_mean": {"type": "number", "minimum": 0},
+        "assignments_or_repetitions": {"type": "integer", "minimum": 1},
+        "p_value": {"type": "number", "minimum": 0, "maximum": 1},
+        "random_seed": {"type": ["integer", "null"]}
+      }
+    },
+    "task_cluster_bootstrap": {"type": "object"},
+    "pair_weighted_sensitivity": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "guardrails": {"type": "object"}
+  }
+}

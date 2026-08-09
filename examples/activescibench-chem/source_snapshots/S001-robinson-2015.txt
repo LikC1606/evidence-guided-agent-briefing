@@ -1,0 +1,14 @@
+Source: Peter K. Robinson, "Enzymes: principles and biotechnological applications" (2015)
+Canonical locator: https://pmc.ncbi.nlm.nih.gov/articles/PMC4692135/
+Reading locations: "Enzyme kinetics" and "Enzyme inhibition" sections
+Accessed: 2026-08-09
+
+The relationship between enzyme concentration and the rate of the reaction is usually a simple one. If we repeat the experiment just described, but add 10% more enzyme, the reaction will be 10% faster, and if we double the enzyme concentration the reaction will proceed twice as fast. Thus there is a simple linear relationship between the reaction rate and the amount of enzyme available to catalyse the reaction (Figure 5).
+
+When we perform a series of enzyme assays using the same enzyme concentration, but with a range of different substrate concentrations, a slightly more complex relationship emerges, as shown in Figure 6. Initially, when the substrate concentration is increased, the rate of reaction increases considerably. However, as the substrate concentration is increased further the effects on the reaction rate start to decline, until a stage is reached where increasing the substrate concentration has little further effect on the reaction rate. At this point the enzyme is considered to be coming close to saturation with substrate, and demonstrating its maximal velocity (Vmax). Note that this maximal velocity is in fact a theoretical limit that will not be truly achieved in any experiment, although we might come very close to it.
+
+Such inhibitors in effect reduce the concentration of the active enzyme in solution, thereby reducing the Vmax of the reaction. However, they do not change the value of Km.
+
+The effects of temperature on enzyme activity are quite complex, and can be regarded as two forces acting simultaneously but in opposite directions. As the temperature is raised, the rate of molecular movement and hence the rate of reaction increases, but at the same time there is a progressive inactivation caused by denaturation of the enzyme protein. This becomes more pronounced as the temperature increases, so that an apparent temperature optimum (Topt) is observed (Figure 10).
+
+Allosteric enzymes are key regulatory enzymes that control the activities of metabolic pathways by responding to inhibitors and activators. These enzymes in fact show a sigmoidal (S-shaped) relationship between reaction rate and substrate concentration (Figure 11), rather than the usual hyperbolic relationship.

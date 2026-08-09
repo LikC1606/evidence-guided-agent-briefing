@@ -1,106 +1,79 @@
-# EGAB Task Prior
+# Evidence-Guided Experiment Planning Prior
 
-Use this compact source-grounded prior to improve information efficiency in an
-open-ended research task. It does not define an equation, candidate set,
-mechanism menu, or operator set. Keep the full legal hypothesis space in
-`program.md` open.
+<!-- prior_bundle_hash: sha256:687c6595e719adbc7f5bbab727d5a99cc487d6a4dbad42031f5ecf018069ead3 -->
 
-Read `program.md`, `run_contract.json`, and `feedback_history.json` before each
-turn. Observations override this document. A mandatory final turn must submit a
-final action, never another experiment.
+Objective: Allocate twelve measurements to distinguish task-local enzyme-rate effects without restricting the legal equation space.
 
-## Prior Beliefs
+This is a source-grounded soft prior. Keep the complete legal hypothesis
+and action spaces open. Observations and the task contract override this
+document. Use routes outside these cards when feedback supports them.
 
-Each card is a soft prior, not a template. `strong`, `moderate`, and `weak`
-describe transfer from the cited source to the current task; they are not
-probabilities.
+## Runtime Contract
 
-### E001: Enzyme loading
+- Read before every decision: program.md; run_contract.json; feedback_history.json.
+- Budget: 12 measurements.
+- Finalization: After the 4+4+4 measurement schedule, submit a final action instead of another experiment.
+- Preserve a common reference and use matched contrasts when feasible.
+- The experiment harness records card state changes and observation references in a verifier-side ledger.
+- Reserve a challenge or held-out check when the budget permits.
 
-- Source: S001, S003. Transfer: moderate.
-- Role: `Enz` is enzyme loading.
-- Claim: matched rates are locally approximately proportional to `Enz`.
-- Rival: loading saturation, assay drift, or chemistry interaction.
-- Cheapest test: three matched loadings. Falsify with inconsistent ratios or
-  systematic curvature.
+## Prior Cards
 
-### E002: Substrate-like concentration
+### E001: Enz is the task's enzyme-loading control.
 
-- Source: S001, S003. Transfer: moderate for saturation, weak for identity.
-- Role: map `C_A`, `C_B`, `C_I`, and `C_P` separately.
-- Claim: an active substrate-like input often has diminishing increments.
-- Rival: another concentration-like input is causal, or this input is null.
-- Cheapest test: low, reference, and high matched levels. Falsify with broad
-  proportional growth or a repeated matched null.
+- Sources: S001, S003.
+- Transfer: source reliability high; task fit moderate; uncertainty moderate.
+- Claim: Within a stable local assay regime, matched rate is approximately proportional to enzyme loading.
+- Rival: Loading changes aggregation, saturation, assay state, or another interaction, so proportional scaling fails.
+- Applicability: Enz is exposed and can be varied independently; Measurements refer to a comparable assay time or steady-state regime.
+- Cheapest test: Measure low, reference, and high Enz at otherwise identical conditions (cost 3); expect Stable rate-to-loading ratios support local proportionality.
+- Falsify with: Valid matched rate-to-loading ratios disagree beyond measurement tolerance; A repeated contrast shows systematic curvature or time dependence.
+- Abstain when: Enz is not an enzyme-loading variable; The feedback cannot distinguish assay time or measurement validity.
 
-### E003: Inhibitor-like control
+### E002: C_A, C_B, and C_P are separate concentration-like controls whose causal roles remain unresolved.
 
-- Source: S001. Transfer: moderate for attenuation, weak for mechanism form.
-- Role: a control named or described as inhibitor-like, such as `C_I`, is a
-  separate causal family.
-- Claim: increasing it can reduce a matched rate.
-- Rival: no inhibition or a substrate interaction.
-- Cheapest test: zero, intermediate, and high levels at fixed chemistry.
-  Falsify with stable matched rates across the accessible range.
+- Sources: S001, S003.
+- Transfer: source reliability high; task fit moderate; uncertainty high.
+- Claim: An active substrate-like control may show diminishing rate increments as its level increases.
+- Rival: The control is null, locally proportional, sigmoidal, time dependent, or active only through an interaction.
+- Applicability: The selected control can be varied while the other conditions remain fixed; At least three identifiable levels fit within the remaining budget.
+- Cheapest test: Use a shared reference plus two informative non-reference levels for one concentration-like control (cost 3); expect Successive matched increments distinguish saturation from null or local proportionality.
+- Falsify with: Repeated matched measurements are null; A proportional, sigmoidal, or time-dependent rival predicts a held-out level better.
+- Abstain when: No concentration-like control is independently adjustable; The budget cannot identify a nonlinear pattern.
 
-### E004: Temperature dependence
+### E003: C_I is labeled inhibitor-like by the task interface, but its mechanism is unknown.
 
-- Source: S002. Transfer: moderate for a nonconstant effect, weak for its form.
-- Role: `T` is temperature-like.
-- Claim: reciprocal-temperature, Arrhenius-like behavior is a useful soft
-  structural prior for enzyme rates.
-- Rival: local linearity, another open form, or thermal breakdown.
-- Cheapest test: reference plus low, intermediate, and high temperatures.
-  Falsify when a rival predicts held-out temperatures better.
+- Sources: S001.
+- Transfer: source reliability high; task fit low; uncertainty high.
+- Claim: Increasing an applicable inhibitor-like control can attenuate matched rate.
+- Rival: The control is null, activating, or inhibitory only in a substrate-dependent regime.
+- Applicability: C_I is independently adjustable; A fixed reference chemistry is available.
+- Cheapest test: Measure zero, intermediate, and high C_I at a fixed reference chemistry (cost 3); expect A repeatable matched decrease supports attenuation without identifying its mechanism.
+- Falsify with: Valid rates remain stable across the accessible C_I range; The direction reverses in a replicated matched contrast.
+- Abstain when: C_I is not an inhibitor-like control; The effect cannot be separated from a changing substrate condition.
 
-### E005: Other controls
+### E004: T is the task's temperature-like control.
 
-- Source: S001, S003. Transfer: weak and task-dependent.
-- Role: pH, product-like, and secondary-substrate-like inputs are separate
-  unresolved families.
-- Claim: an active family produces a matched contrast.
-- Rival: local null or an interaction outside the tested condition.
-- Cheapest test: one contrast after the core cards are covered.
+- Sources: S001, S002.
+- Transfer: source reliability high; task fit moderate; uncertainty high.
+- Claim: Temperature may produce a smooth, nonconstant, and curved matched rate response over the accessible range.
+- Rival: The accessible range is locally linear or null, or apparent curvature is caused by time-dependent thermal inactivation.
+- Applicability: T is independently adjustable; Assay duration and other chemistry can be held comparable.
+- Cheapest test: Measure a reference plus low, intermediate, and high T at matched chemistry and assay timing (cost 4); expect Multiple levels distinguish a local line from curvature and expose an apparent optimum.
+- Falsify with: A repeated matched null across the accessible range; A local linear or explicit time-inactivation rival predicts the held-out temperature better.
+- Abstain when: T is not temperature-like; Temperature and exposure duration are confounded.
 
-## Use Rule
+## Decision Rule
 
-1. Build a role map for every exposed control and record `supported`,
-   `contradicted`, or `unresolved` with the feedback row that supports it.
-2. Preserve a common reference and change one causal family per row.
-3. **Activity floor:** before finalization, E001-E004 must each have at least
-   one successful matched contrast, unless the task schema shows the card is
-   not applicable. One contrast establishes only activity, nullity, or
-   direction. It does not establish a nonlinear shape.
-4. **Shape floor:** before assigning a nonlinear form to any retained factor,
-   obtain a shared baseline plus at least two informative non-baseline levels,
-   or an equally identifiable design. If this floor is unmet, test that factor
-   before a weak secondary control. This constrains evidence, not the equation:
-   invent and fit any legal functional form after observing the data.
-5. **Interaction check:** treat interactions as card-triggered, not all-pairs.
-   When a card's rival names another causal family, test that named pair first
-   with a minimal matched `2x2` cross, or an equivalent contrast that tests
-   whether one factor's effect changes across levels of the other. Do not infer
-   coupling or separability from independent one-factor sweeps. Do not spend a
-   crossed design on an unlisted pair without residual evidence for that pair.
-6. After the floors are met, choose the cheapest experiment that separates the
-   most important unresolved claim from its rival. Do not test every card
-   mechanically; do not continue a supported card without residual or
-   interaction evidence.
-7. Under the available measurement budget, start with small matched batches
-   and reserve rows for a challenge or held-out check. Reallocate only when
-   feedback contradicts a core card. This allocates measurements, not
-   equations.
-8. Fit constants using all returned rows and inspect every prediction ratio or
-   log residual. Do not choose round constants by inspection. Check each
-   retained nonlinear term on a level not used to identify its shape.
-9. On the mandatory final turn, finalization overrides unresolved uncertainty.
-   State remaining uncertainty in the ledger instead of submitting experiment.
+1. Mark inapplicable cards dormant before allocating measurements.
+2. Prefer the affordable experiment that best separates an important unresolved claim from its rival.
+3. Do not continue a supported card without residual, challenge, or interaction evidence.
+4. Demote or retire a card after valid contradictory feedback; do not repeat it without a recorded reason.
+5. Do not assign a nonlinear shape or interaction without an identifiable design.
+6. Finalize when required and record unresolved uncertainty instead of issuing another experiment.
 
 ## Sources
 
-- S001: Robinson, "Enzymes: principles and biotechnological applications"
-  (2015), https://pmc.ncbi.nlm.nih.gov/articles/PMC4692135/
-- S002: Arcus et al., "On the Temperature Dependence of Enzyme-Catalyzed
-  Rates" (2016), https://doi.org/10.1021/acs.biochem.5b01094
-- S003: Rendon and Pardo, "Time-Dependent Kinetic Complexities in Enzyme
-  Assays" (2025), https://pmc.ncbi.nlm.nih.gov/articles/PMC12108978/
+- S001: Robinson (2015), Enzymes: principles and biotechnological applications. https://pmc.ncbi.nlm.nih.gov/articles/PMC4692135/
+- S002: Arcus et al. (2016), On the Temperature Dependence of Enzyme-Catalyzed Rates. https://doi.org/10.1021/acs.biochem.5b01094
+- S003: Rendon and Pardo (2025), Time-Dependent Kinetic Complexities in Enzyme Assays. https://pmc.ncbi.nlm.nih.gov/articles/PMC12108978/

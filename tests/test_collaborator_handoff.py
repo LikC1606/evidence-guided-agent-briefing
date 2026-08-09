@@ -14,7 +14,7 @@ def test_collaborator_handoff_exists_and_names_core_artifacts() -> None:
     text = HANDOFF.read_text(encoding="utf-8")
 
     required_terms = [
-        "Evidence-Guided Agent Briefing",
+        "Evidence-Guided Experiment Planning",
         "task_context.json",
         "project_context.md",
         "memo_for_review.md",

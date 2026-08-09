@@ -4,6 +4,7 @@
 
 - `SKILL.md`: executable Codex skill instructions.
 - `README.md`: method overview and usage guide.
+- `docs/confirmatory-protocol-v1.md`: frozen three-arm estimand, metrics, power, and go/no-go boundary.
 - `docs/contribution-upgrade.md`: paper-facing contribution framing and next high-impact experiment.
 - `docs/venue-readiness-roadmap.md`: venue-facing claim, experiment, metric, and go/no-go roadmap.
 - `docs/structure-vs-prose-theoretical-analysis.md`: pre-run causal viability and claim-boundary analysis for the three-arm structure-vs-prose experiment.
@@ -18,10 +19,24 @@
 - `docs/quickstart.md`: one-page install-to-ablation collaborator workflow.
 - `docs/collaborator-handoff.md`: shortest operational guide for collaborators.
 - `examples/minimal/`: synthetic runnable example for CLI, schema, audit, curation, and diagnosis checks.
+- `examples/activescibench-chem/`: frozen task-local card, source, structured-prior, prose-control, and manifest example.
 
 ## Executable utilities
 
 - `egab.py`: small CLI dispatcher for common EGAB commands.
+- `scripts/prior_protocol.py`: prior-card, source, manifest, prose, ledger, replay, and DRIY contracts.
+- `scripts/render_prior_bundle.py`: deterministic structured `AGENTS.md` renderer.
+- `scripts/render_free_text_prior.py`: evidence-equivalent prose renderer with visible-word audit.
+- `scripts/audit_prior_workspace.py`: recursive pre-execution audit of the actual agent-visible arm workspace.
+- `scripts/update_belief_ledger.py`: initialize, append, finalize, validate, and replay runtime belief state.
+- `scripts/aggregate_information_efficiency.py`: validated first-half/full DRIY and matched-pair aggregation.
+- `scripts/run_prior_protocol_pilot.py`: deterministic correct/wrong/prose/native/negative-control protocol fixture.
+- `scripts/plan_prior_power.py`: paired sample-size, variance, heterogeneity, and correlation plan.
+- `scripts/analyze_prior_confirmatory.py`: equal-task randomization test, task-cluster bootstrap, and heterogeneity analysis.
+- `scripts/analyze_prior_endpoints.py`: hash-bound three-arm task-native endpoint analysis and claim-scope decision.
+- `scripts/evaluate_prior_go_no_go.py`: contract, development, pilot, confirmatory, and replication gates.
+- `schemas/prior_card.schema.json`, `schemas/prior_bundle.schema.json`, `schemas/prior_manifest.schema.json`, `schemas/belief_ledger.schema.json`, and `schemas/ledger_annotation.schema.json`: primary method contracts.
+- `schemas/free_text_prior.schema.json`, `schemas/native_manifest.schema.json`, `schemas/prior_workspace_audit.schema.json`, `schemas/prior_run_index.schema.json`, `schemas/paired_deltas.schema.json`, `schemas/information_efficiency.schema.json`, `schemas/prior_pilot_report.schema.json`, `schemas/prior_power_plan.schema.json`, `schemas/prior_confirmatory_analysis.schema.json`, `schemas/prior_endpoint_observations.schema.json`, `schemas/prior_endpoint_analysis.schema.json`, and `schemas/prior_go_no_go.schema.json`: control, visibility, evaluation, endpoint, and decision contracts.
 - `python -m pip install -e .`: editable install that exposes the `egab` console command.
 - `python egab.py init <task_root>`: create a new task scaffold and task-context file.
 - `python egab.py self-test`: offline smoke check for CLI, minimal example, and release-safety guardrails.

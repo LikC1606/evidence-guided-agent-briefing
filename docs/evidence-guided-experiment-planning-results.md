@@ -1,6 +1,6 @@
-# EGAB-Lite: Latest Skill and Results
+# Evidence-Guided Experiment Planning: Latest Skill and Results
 
-This release contains the document-only EGAB intervention at
+This release contains the document-only experiment-planning intervention at
 `examples/activescibench-chem/AGENTS.md`. It supplies source-grounded soft
 priors while leaving the legal equation and action spaces open. It does not
 use a controller, fixed candidate list, equation menu, or prior-calculation

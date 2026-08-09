@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_endpoint_analysis.schema.v1",
+  "title": "Evidence-Guided Prior Endpoint Analysis v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "status", "estimand", "run_index_hash", "process_report_hash",
+    "parameters", "block_count", "valid_block_count", "excluded_block_count", "exclusion_rate",
+    "valid_task_count", "primary", "task_results", "paired_results", "excluded_blocks",
+    "native_secondary", "claim_recommendation", "claim_reasons", "guardrails"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_endpoint_analysis.v1"},
+    "status": {"const": "ok"},
+    "estimand": {"type": "string", "minLength": 1},
+    "run_index_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "process_report_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "parameters": {"type": "object"},
+    "block_count": {"type": "integer", "minimum": 1},
+    "valid_block_count": {"type": "integer", "minimum": 0},
+    "excluded_block_count": {"type": "integer", "minimum": 0},
+    "exclusion_rate": {"type": "number", "minimum": 0, "maximum": 1},
+    "valid_task_count": {"type": "integer", "minimum": 0},
+    "primary": {
+      "type": "object",
+      "required": [
+        "positive_task_count", "meaningful_task_count", "meaningful_task_fraction",
+        "positive_task_fraction_interval", "harmful_task_count", "harmful_tasks",
+        "positive_sign_test", "practical_sign_test"
+      ]
+    },
+    "task_results": {"type": "array"},
+    "paired_results": {"type": "array"},
+    "excluded_blocks": {"type": "array"},
+    "native_secondary": {"type": "object"},
+    "claim_recommendation": {
+      "enum": ["ENDPOINT_SUPPORTED", "PROCESS_ONLY", "INSUFFICIENT_VALID_DATA", "ENDPOINT_HARM"]
+    },
+    "claim_reasons": {"type": "array", "items": {"type": "string"}},
+    "guardrails": {"type": "object"}
+  }
+}

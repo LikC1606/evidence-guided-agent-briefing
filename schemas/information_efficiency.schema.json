@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.information_efficiency.schema.v1",
+  "title": "Evidence-Guided Information Efficiency Summary v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "status", "contract_gate_pass", "workspace_gate_pass", "checks", "horizon_fraction", "run_count", "metric_row_count", "workspace_audit_count", "by_arm", "primary_comparison"],
+  "properties": {
+    "contract_version": {"const": "egab.information_efficiency.v1"},
+    "status": {"const": "ok"},
+    "contract_gate_pass": {"type": "boolean"},
+    "workspace_gate_pass": {"type": "boolean"},
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frozen_artifact_contracts", "workspace_visibility_contracts"],
+      "properties": {
+        "frozen_artifact_contracts": {"type": "boolean"},
+        "workspace_visibility_contracts": {"type": "boolean"}
+      }
+    },
+    "horizon_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+    "run_count": {"type": "integer", "minimum": 1},
+    "metric_row_count": {"type": "integer", "minimum": 2},
+    "workspace_audit_count": {"type": "integer", "minimum": 0},
+    "by_arm": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["horizon", "arm", "run_count"],
+        "properties": {
+          "horizon": {"enum": ["primary", "full"]},
+          "arm": {"type": "string", "minLength": 1},
+          "run_count": {"type": "integer", "minimum": 1}
+        },
+        "additionalProperties": {"type": ["number", "null"]}
+      }
+    },
+    "primary_comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimand", "metric", "pair_count", "mean_delta", "median_delta", "wins", "ties", "losses",
+        "exploratory_sign_test_p", "unmatched_primary_count", "unmatched_comparison_count",
+        "unmatched_primary", "unmatched_comparison", "pairs"
+      ],
+      "properties": {
+        "estimand": {"type": "string", "minLength": 1},
+        "metric": {"type": "string", "minLength": 1},
+        "pair_count": {"type": "integer", "minimum": 0},
+        "mean_delta": {"type": ["number", "null"]},
+        "median_delta": {"type": ["number", "null"]},
+        "wins": {"type": "integer", "minimum": 0},
+        "ties": {"type": "integer", "minimum": 0},
+        "losses": {"type": "integer", "minimum": 0},
+        "exploratory_sign_test_p": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "unmatched_primary_count": {"type": "integer", "minimum": 0},
+        "unmatched_comparison_count": {"type": "integer", "minimum": 0},
+        "unmatched_primary": {"type": "array", "items": {"$ref": "#/$defs/identity"}},
+        "unmatched_comparison": {"type": "array", "items": {"$ref": "#/$defs/identity"}},
+        "pairs": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {"$ref": "#/$defs/identity"},
+              {"type": "object", "required": ["delta"], "properties": {"delta": {"type": "number"}}}
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "seed"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "seed": {"type": "string", "minLength": 1},
+        "delta": {"type": "number"}
+      }
+    }
+  }
+}

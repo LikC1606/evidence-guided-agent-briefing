@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.native_manifest.schema.v1",
+  "title": "Evidence-Guided Native Arm Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "task_id",
+    "prior_version",
+    "task_contract_hash",
+    "card_bundle_hash",
+    "source_fingerprint",
+    "action_space_unchanged",
+    "visibility",
+    "review"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.native_manifest.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "prior_version": {"type": "string", "minLength": 1},
+    "task_contract_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "card_bundle_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "source_fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "action_space_unchanged": {"const": true},
+    "visibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_visible_artifacts", "verifier_only_artifacts", "forbidden_artifacts"],
+      "properties": {
+        "agent_visible_artifacts": {"const": []},
+        "verifier_only_artifacts": {"type": "array", "items": {"type": "string"}},
+        "forbidden_artifacts": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reviewer_type"],
+      "properties": {
+        "status": {"type": "string"},
+        "reviewer_type": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

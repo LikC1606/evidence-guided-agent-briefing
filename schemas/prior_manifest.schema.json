@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_manifest.schema.v1",
+  "title": "Evidence-Guided Prior Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "prior_version", "task_contract_hash", "card_bundle_hash", "rendered_prior_hash", "source_fingerprint", "action_space_unchanged", "visibility", "review"],
+  "properties": {
+    "contract_version": {"const": "egab.prior_manifest.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "prior_version": {"type": "string", "minLength": 1},
+    "task_contract_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "card_bundle_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "rendered_prior_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "source_fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "generated_at": {"type": "string"},
+    "action_space_unchanged": {"type": "boolean", "const": true},
+    "visibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_visible_artifacts", "verifier_only_artifacts", "forbidden_artifacts"],
+      "properties": {
+        "agent_visible_artifacts": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "verifier_only_artifacts": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "forbidden_artifacts": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reviewer_type"],
+      "properties": {
+        "status": {"type": "string", "enum": ["unreviewed", "proxy_reviewed", "human_reviewed", "abstained"]},
+        "reviewer_type": {"type": "string", "enum": ["none", "proxy_llm", "human", "mixed"]},
+        "agreement": {"type": "number", "minimum": 0, "maximum": 1},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

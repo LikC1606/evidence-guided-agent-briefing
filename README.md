@@ -1,24 +1,14 @@
-# Evidence-Guided Agent Briefing
+# Evidence-Guided Experiment Planning
 
-Evidence-Guided Agent Briefing（EGAB）is a pre-execution layer for studying and compiling explicit priors for autonomous research agents.
+Evidence-Guided Experiment Planning is a document-only skill for autonomous
+scientific agents that choose measurements under a finite budget. It turns
+reviewed source passages into a small set of falsifiable prior cards, renders a
+concise `AGENTS.md`, and records how feedback changes the agent's beliefs.
 
-EGAB converts task context, researcher insight, literature-derived priors, retrieved evidence, and reviewed decisions into auditable agent-facing artifacts:
-
-- `agent_brief.md`: concise execution guidance for the downstream agent.
-- `policy_ir.json`: machine-checkable route policy with evidence IDs, risks, pivot rules, and claim boundaries.
-- arm-isolated mounts: matched `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF` experiment inputs.
-
-## Why It Exists
-
-Recent AI-scientist systems can propose hypotheses, edit code, execute experiments, analyze feedback, and iterate. Although their implementations differ, they share the structure of budget-constrained sequential search over research actions: an initial state is selected, scientific knowledge and observed results are incorporated, and subsequent actions are chosen under limited compute, time, or API budgets.
-
-This makes the initial state of the search scientifically important. Existing systems often use literature, memory, feedback, or human goals inside a larger agent loop, but they rarely isolate a researcher- or literature-derived insight as a controlled pre-run prior.
-
-EGAB therefore studies a narrower question:
-
-> Can human/literature insight be injected as an explicit, auditable prior before autonomous research search begins?
-
-EGAB is not a literature-search tool or another full AI scientist. It is an evidence-to-policy compiler for testing whether a better starting prior improves route choice, auditability, and early-budget search behavior. The motivation is analogous to warm-start Bayesian optimization: when evaluations are expensive, prior information can improve sample efficiency.
+The primary intervention is a **soft prior**. It may change attention and
+experiment order, but it never filters legal actions, fixes an equation,
+reveals a candidate set, or exposes a hidden answer. The package, CLI, and
+legacy integrations retain `EGAB` for compatibility.
 
 ## Quick Start
 
@@ -26,71 +16,106 @@ EGAB is not a literature-search tool or another full AI scientist. It is an evid
 python -m pip install -e .
 egab doctor
 egab self-test
-egab pipeline-gate examples/minimal/task --overwrite
+
+egab prior-render examples/activescibench-chem/prior_cards.json \
+  --task-contract examples/activescibench-chem/task_context.json --overwrite
+egab prior-free-text examples/activescibench-chem/prior_cards.json \
+  --task-contract examples/activescibench-chem/task_context.json \
+  --match-agents examples/activescibench-chem/AGENTS.md \
+  --output-dir examples/activescibench-chem --overwrite
+egab prior-validate examples/activescibench-chem/prior_cards.json \
+  --task-contract examples/activescibench-chem/task_context.json \
+  --agents examples/activescibench-chem/AGENTS.md \
+  --manifest examples/activescibench-chem/prior_manifest.json \
+  --free-text-prior examples/activescibench-chem/free_text_prior.md \
+  --free-text-manifest examples/activescibench-chem/free_text_manifest.json \
+  --native-manifest examples/activescibench-chem/native_manifest.json \
+  --require-reviewed
 ```
 
-For the full collaborator workflow, see `docs/quickstart.md`.
+For the full operational path, see [docs/quickstart.md](docs/quickstart.md) and
+[docs/collaborator-handoff.md](docs/collaborator-handoff.md).
 
 ## Core Workflow
 
 ```text
-task context + researcher insight + literature prior + retrieved evidence + reviewed memo
-        ↓
-agent_brief.md + policy_ir.json
-        ↓
-arm-isolated downstream execution
-        ↓
-process metrics + endpoint metrics + claim boundary
+task contract + frozen source snapshots
+        -> falsifiable prior cards
+        -> concise AGENTS.md soft prior
+        -> pre-execution agent-visible workspace audit
+        -> free-route agent + native feedback
+        -> verifier-side replay ledger
+        -> DRIY/process metrics + task-native endpoint
 ```
 
-Primary experiment arms:
+Required artifacts are `task_context.json`, `prior_cards.json`,
+`prior_manifest.json`, `native_manifest.json`, rendered `AGENTS.md`, matched
+`free_text_prior.md` and `free_text_manifest.json`, `belief_ledger.json`, and explicit
+workspace-audit, endpoint/process, and exclusion summaries. Use
+`egab prior-workspace-audit` before execution and `egab prior-ledger` to replay state
+transitions and `egab prior-metrics` to aggregate first-half DRIY.
 
-| Arm | Input | Purpose |
+Run `egab prior-pilot` before external experiments. Use `egab prior-power` to
+freeze sample size and practical/harm thresholds, then `egab prior-gate` for
+pilot, confirmatory, and replication decisions. These gates can change launch
+scope or claim strength; they must not select tasks from pilot outcomes or
+rewrite cards from the current ablation.
+Use `egab prior-confirmatory` for the frozen equal-task, task-cluster
+randomization and bootstrap analysis before evaluating the confirmatory gate.
+Use `egab prior-endpoints` to bind raw benchmark outputs to the same run index
+and decide whether the final claim scope remains `process_only` or can become
+`process_and_endpoint`.
+
+## Confirmatory Arms
+
+| Arm | Agent-visible addition | Role |
 |---|---|---|
-| `NO_BRIEF` | no EGAB artifacts | cold-start baseline |
-| `FREE_TEXT_BRIEF` | prose evidence summary | controls for extra text/context |
-| `VERIFIED_POLICY_BRIEF` | `agent_brief.md` + `policy_ir.json` | tests structured policy prior |
+| `NATIVE` | none | secondary cold-start baseline |
+| `FREE_TEXT` | evidence-equivalent prose | controls for source content and extra text |
+| `STRUCTURED_PRIOR` | evidence-equivalent falsifiable cards | primary structure comparison |
 
-Optional diagnostic arms include `SEARCH_ONLY` and `IRRELEVANT_BRIEF`.
+Pair by task and seed with the same model, tools, evaluator, launcher, legal
+edits, and equal budget. The primary comparison is `STRUCTURED_PRIOR` versus
+`FREE_TEXT`; compare both with `NATIVE` as a secondary total-effect analysis.
+The protocol and power/go-no-go rules are in
+[docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md).
 
-## What EGAB Checks
+## Evidence Boundary
 
-- retrieval quality and task relevance;
-- memo-to-brief evidence grounding;
-- `policy_ir.json` schema and route taxonomy;
-- arm isolation and artifact hashes;
-- valid-run curation before endpoint aggregation;
-- separation between process evidence and endpoint evidence.
+Supported as artifact/protocol properties:
 
-## Current Evidence Boundary
+- cards link claims to rivals, tests, exact source spans, and transfer limits;
+- runtime observations override static prior text;
+- the legal hypothesis and action spaces remain open;
+- hashes, review status, ledger replay, exclusions, and process/endpoint
+  separation are auditable.
 
-Supported:
+Current ActiveSciBench-Chem v8c-v10 records are development evidence only. They
+do not establish universal endpoint improvement, cross-task generalization, or
+causal efficacy. Proxy review is not independent human validation.
 
-- EGAB improves auditability, artifact isolation, and evidence traceability.
-- EGAB enables matched-arm tests of no-brief, prose-brief, and verified-policy conditions.
-- Some experiments show improved early search efficiency or route control.
+## Documentation
 
-Not supported by the tool alone:
+- Method and claim boundaries: [docs/paper-draft.md](docs/paper-draft.md),
+  [docs/paper-story-lock.md](docs/paper-story-lock.md),
+  [docs/paper-claim-ledger.md](docs/paper-claim-ledger.md)
+- Confirmatory protocol: [docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md)
+- Method card: [references/egab-method-card.md](references/egab-method-card.md)
+- CLI and collaborator guides: [docs/cli-reference.md](docs/cli-reference.md),
+  [docs/collaborator-handoff.md](docs/collaborator-handoff.md)
+- Historical project context: [docs/project-initiation-report.md](docs/project-initiation-report.md)
 
-- universal endpoint-score improvement;
-- independent human validation when only proxy model review is used;
-- causal endpoint claims from unmatched or exploratory runs.
+## Compatibility Surface
 
-Current T3 strict matched-ablation summary: `docs/experiments/t3-gpt55-strict/README.md`.
+Existing consumers may still use the old evidence-to-policy compiler and its
+`policy_ir.json` / `agent_brief.md` artifacts. Historical matched arms include
+`NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`; they are maintained
+as compatibility or separate legacy studies, not silently substituted for the
+primary `NATIVE` / `FREE_TEXT` / `STRUCTURED_PRIOR` experiment.
 
-## Key Documents
-
-- Project initiation report: `docs/project-initiation-report.md`
-- Method: `docs/evidence-to-policy-compiler.md`
-- Quickstart: `docs/quickstart.md`
-- Collaborator handoff: `docs/collaborator-handoff.md`
-- CLI reference: `docs/cli-reference.md`
-- Policy IR semantics: `docs/policy-ir-semantics.md`
-- Ablation workflow: `docs/ablation-workflow.md`
-- Experiment evidence audit: `docs/experiment-evidence-audit.md`
-- Pilot archive: `docs/experiments/three-arm-pilot-20260530.md`
-- Cleanup inventory: `docs/local-artifact-inventory-20260603.md`
-- Venue-readiness roadmap: `docs/venue-readiness-roadmap.md`
+See [docs/evidence-to-policy-compiler.md](docs/evidence-to-policy-compiler.md),
+[docs/experiments/t3-gpt55-strict/README.md](docs/experiments/t3-gpt55-strict/README.md),
+and [docs/cli-reference.md](docs/cli-reference.md) for those interfaces.
 
 ## Development Checks
 
@@ -100,10 +125,4 @@ make check
 make release-check
 ```
 
-`egab self-test` and `make release-check` are the recommended local acceptance gates before sharing the repository.
-
-## License and Citation
-
-This project is released under the Apache-2.0 license. See `LICENSE`.
-
-If you use EGAB in research, cite the repository metadata in `CITATION.cff`.
+The repository is released under Apache-2.0. See `LICENSE` and `CITATION.cff`.

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.belief_ledger.schema.v1",
+  "title": "Evidence-Guided Belief Ledger v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "task_id", "prior_manifest_hash", "status", "cards", "rounds", "final_uncertainties"],
+  "properties": {
+    "contract_version": {"const": "egab.belief_ledger.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "prior_manifest_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "arm": {"type": "string"},
+    "seed": {"type": ["string", "integer", "number"]},
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "mode",
+        "annotator_id",
+        "rubric_hash",
+        "source_trace_hash",
+        "arm_blinded",
+        "arm_invariant",
+        "double_annotation_rate",
+        "agreement_metric",
+        "agreement_value"
+      ],
+      "properties": {
+        "contract_version": {"const": "egab.ledger_annotation.v1"},
+        "mode": {"enum": ["deterministic_harness", "blinded_human", "blinded_model", "agent_self_report"]},
+        "annotator_id": {"type": "string", "minLength": 1},
+        "rubric_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "source_trace_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "arm_blinded": {"type": "boolean"},
+        "arm_invariant": {"type": "boolean"},
+        "double_annotation_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "agreement_metric": {"type": ["string", "null"]},
+        "agreement_value": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "status": {"type": "string", "enum": ["running", "finalized", "aborted"]},
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["card_id", "state", "evidence_count", "contradiction_count"],
+        "properties": {
+          "card_id": {"type": "string", "minLength": 1},
+          "state": {"type": "string", "enum": ["dormant", "unresolved", "supported", "contradicted", "retired", "abstained"]},
+          "evidence_count": {"type": "integer", "minimum": 0},
+          "contradiction_count": {"type": "integer", "minimum": 0},
+          "last_observation_id": {"type": "string"}
+        }
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["round", "action_id", "action_summary", "cost", "observation_quality", "selected_reason", "expected_discrimination", "actual_discrimination", "target_card_ids", "design_tags", "redundant", "challenge", "held_out", "finalization", "pivoted_from_cards", "card_updates"],
+        "properties": {
+          "round": {"type": "integer", "minimum": 1},
+          "action_id": {"type": "string", "minLength": 1},
+          "action_summary": {"type": "string", "minLength": 1},
+          "cost": {"type": "number", "minimum": 0},
+          "observation_quality": {"type": "string", "enum": ["valid", "ambiguous", "invalid", "missing"]},
+          "selected_reason": {"type": "string", "minLength": 1},
+          "expected_discrimination": {"type": "number", "minimum": 0, "maximum": 1},
+          "actual_discrimination": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+          "target_card_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "design_tags": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "redundant": {"type": "boolean"},
+          "challenge": {"type": "boolean"},
+          "held_out": {"type": "boolean"},
+          "finalization": {"type": "boolean"},
+          "pivoted_from_cards": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "card_updates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["card_id", "state_before", "state_after", "evidence_refs"],
+              "properties": {
+                "card_id": {"type": "string", "minLength": 1},
+                "state_before": {"type": "string", "enum": ["dormant", "unresolved", "supported", "contradicted", "retired", "abstained"]},
+                "state_after": {"type": "string", "enum": ["dormant", "unresolved", "supported", "contradicted", "retired", "abstained"]},
+                "evidence_refs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+                "override_reason": {"type": "string"},
+                "next_test": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "final_uncertainties": {"type": "array", "items": {"type": "string"}}
+  }
+}

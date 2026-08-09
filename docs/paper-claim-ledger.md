@@ -1,52 +1,51 @@
 # Paper Claim Ledger
 
-This ledger separates claims that are supported, planned, proxy-only, or unsupported. It is a writing guardrail for the current EGAB paper package.
+This ledger is the source of truth for the simplified Evidence-Guided
+Experiment Planning paper. Every empirical sentence must map to a supported
+row, a development row with its boundary, or a planned row.
 
 ## Status Labels
 
 | Status | Meaning |
 |---|---|
-| `supported` | The repo has matched evidence, protocol evidence, or implemented artifacts sufficient for the claim as worded. |
-| `planned` | The claim requires future matched GPU or API runs before it can appear as an empirical result. |
-| `proxy-only` | The claim may be made only for an explicitly labeled proxy track or process/auditability surface. |
-| `unsupported` | The claim should not be made in the paper. |
+| `supported` | The repository contains an artifact or result sufficient for the claim as worded. |
+| `development` | A real development observation exists, but it is too small or exploratory for a confirmatory claim. |
+| `planned` | The claim requires a frozen matched evaluation that has not yet been completed. |
+| `unsupported` | Do not make the claim in the paper. |
 
 ## Claim Ledger
 
-| Claim | Status | Required evidence | Safe wording |
-|---|---|---|---|
-| EGAB operationalizes pre-run human/literature insight as auditable artifacts. | supported | Method docs, policy IR, agent brief, artifact manifests. | EGAB is an auditable pre-run prior interface for autonomous research agents. |
-| EGAB does not modify the downstream DeepScientist-style agent, evaluator, budget, or allowed edit surface. | supported as protocol | Artifact isolation contract and run manifests. | EGAB is mounted as a prior layer; endpoint claims require matched downstream configuration. |
-| Warm-start efficiency is the primary empirical question. | supported as protocol | Target-lock templates and `target-metrics` CLI. | We test whether an arm reaches the same cold-start target in fewer rounds, time, or cost. |
-| Direct DeepScientist validation covers Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection. | planned | Direct task packages or official/compatible assets plus matched runs. | These are the paper-facing task families for planned/direct validation. |
-| `T1` is Agent Failure Attribution. | proxy-only / unsafe if unqualified | Direct mapping document. | `T1` is only a partial public-main reasoning/engineering proxy for Agent Failure Attribution. |
-| `T3` is one of the three DeepScientist paper tasks. | unsupported | N/A | Do not write this. `T3` is process proxy evidence only. |
-| Public-dev or package evaluator scores are official hidden leaderboard results. | unsupported | Official hidden replay would be required. | Public-dev scores are not official hidden-replay results unless stated and documented. |
-| EGAB universally improves final endpoint score. | unsupported | Would require broad matched evidence across tasks. | Endpoint gains are task-dependent; the paper focuses on warm-start efficiency and auditability. |
-| `VERIFIED_POLICY_BRIEF` is always better than `FREE_TEXT_BRIEF`. | unsupported | Would require consistent matched evidence. | Structured policy is a tested treatment; if results are mixed, report the boundary. |
-| Proxy/model-assisted memo review is independent human validation. | unsupported | Independent human reviewer edits or scores would be required. | Call it proxy review or model-assisted review unless independent humans are involved. |
-| Artifact contract reduces prompt-length, retrieval-only, and leakage confounds. | supported as design | `artifact-contract`, curation rules, diagnostic arms. | The protocol separates no-brief, free-text, verified-policy, search-only, and irrelevant-brief exposure. |
-| Censored and failed runs are retained for audit. | supported as protocol | Valid-run curation and target metrics outputs. | Excluded and censored runs are listed with explicit reasons instead of being deleted. |
-| GPU run count, launch order, and stop rules are predeclared before treatment aggregation. | supported as protocol | GPU run budget sheet and run manifests. | Run blocks and stop rules are fixed before treatment results are interpreted. |
-| Mixed or failed outcomes are interpreted with predeclared writing rules. | supported as protocol | Failure-result writing templates and claim ledger status. | Weak, mixed, proxy-only, unavailable, or contaminated results are reported as boundaries rather than hidden positives. |
+| Claim | Status | Safe wording |
+|---|---|---|
+| The method is a source-grounded soft prior for scientific experiment planning. | `supported` | The method turns source-grounded cards into a task-visible planning document. |
+| The prior leaves the legal equation and action spaces open. | `supported` as an artifact property | The document recommends tests and pivots but does not define a controller, candidate list, or equation menu. |
+| Prior cards link claims to rivals and discriminating tests. | `supported` | Each card records role, transfer strength, claim, rival, cheapest test, and falsification condition. |
+| Feedback overrides static prior text. | `supported` as a protocol property | The agent rereads task files and feedback before each decision; observations can demote a card. |
+| The document changes information allocation. | `development` | The v10 pair is consistent with earlier card-triggered interaction testing, but replication is required. |
+| v8c shows a positive endpoint direction. | `development` | Ten trials per arm showed 7/10 versus 5/10 exact and mean RMSLE 0.1396 versus 0.2231; Fisher two-sided `p=0.6499`. |
+| v9 exposes a failure mode in all-pairs interaction guidance. | `development` | A one-pair diagnostic motivated the card-triggered interaction rule. |
+| v10 demonstrates a mechanism-development success case. | `development` | One matched pair completed the targeted `2x2` contrast and recovered the benchmark structure. |
+| The skill improves endpoint quality across tasks. | `planned` | Requires independent task instances, matched repeats, frozen priors, and complete curation. |
+| The skill improves endpoint quality universally. | `unsupported` | Do not claim universal superiority. |
+| The skill generalizes beyond ActiveSciBench-Chem. | `planned` | Requires a separate task family with the same document-only intervention and matched evaluation. |
+| Automatic card generation is reliable. | `planned` | Requires a separate study of card construction quality and cost. |
+| Model-assisted review is independent human validation. | `unsupported` | Call it proxy review unless an independent human actually edits or scores the document. |
+| Current treatment outcomes may revise the treatment prior. | `unsupported` | Post-run analysis must not rewrite the prior for the same comparison. |
+| The old five-arm policy-IR experiment is the main evidence for this paper. | `unsupported` | Treat it as repository history or a separate future study. |
 
 ## Required Evidence Before Upgrading Planned Claims
 
 | Claim to upgrade | Minimum requirement |
 |---|---|
-| Direct Agent Failure Attribution result | Direct package or justified equivalent installed; 3 arms x at least 3 matched repeats; target-lock and curation complete. |
-| Direct LLM Inference Acceleration result | Direct or explicitly justified acceleration proxy asset; same three-arm matched protocol. |
-| Direct AI Text Detection result | Direct or explicitly justified detector-design proxy asset; same three-arm matched protocol. |
-| Structured policy beats prose | Matched `VERIFIED_POLICY_BRIEF` vs `FREE_TEXT_BRIEF` target metrics and endpoint/process evidence. |
-| Retrieval-only is insufficient | `SEARCH_ONLY` diagnostic arm compared against `VERIFIED_POLICY_BRIEF` under shared evidence fingerprint. |
+| Confirmatory endpoint effect | A pre-registered set of independent task instances with at least three matched repeats per instance, identical model/tool/budget, and complete exclusion logs. |
+| Information-allocation effect | Round-level records showing factor coverage, matched contrasts, interaction tests, redundant measurements, and feedback-based pivots. |
+| Source-grounded content effect | Native, evidence-guided, and preferably same-format placebo arms with the prior frozen before execution. |
+| Cross-task generalization | A second task family with its own source cards and no benchmark-specific leakage. |
+| Card-construction reliability | Independent review or repeat construction study with explicit agreement and failure analysis. |
 
 ## Writing Rule
 
-Every empirical sentence in the paper should be traceable to one of:
-
-- a supported result table;
-- a planned-results placeholder;
-- a proxy-only row with explicit label;
-- a protocol or method artifact.
-
-If a sentence cannot be traced to one of those surfaces, remove it or move it to future work.
+Use endpoint language only for endpoint tables. Use mechanism language for
+measurement allocation and feedback behavior. Label v8c, v9, and v10 as
+development evidence every time they appear. Do not pool them with future
+confirmatory runs without preserving study identifiers and analysis rules.

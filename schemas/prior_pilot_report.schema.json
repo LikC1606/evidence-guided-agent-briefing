@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_protocol_pilot.schema.v1",
+  "title": "Evidence-Guided Prior Protocol Pilot Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "status", "scope", "task_id", "checks", "development_gate_pass", "workspace_gate_pass",
+    "action_space_audit", "leakage_audit", "primary_process_delta", "scenarios", "artifact_hashes"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_protocol_pilot.v1"},
+    "status": {"enum": ["ok", "failed"]},
+    "scope": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "checks": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "boolean"}},
+    "development_gate_pass": {"type": "boolean"},
+    "workspace_gate_pass": {"type": "boolean"},
+    "action_space_audit": {"type": "object"},
+    "leakage_audit": {"type": "object"},
+    "primary_process_delta": {
+      "type": "object",
+      "required": ["estimand", "metric", "delta"],
+      "properties": {
+        "estimand": {"type": "string"},
+        "metric": {"type": "string"},
+        "delta": {"type": "number"}
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["scenario", "arm", "visible_artifact", "ledger", "workspace", "workspace_audit", "primary_metrics", "full_metrics"],
+        "properties": {
+          "scenario": {"type": "string"},
+          "arm": {"type": "string"},
+          "visible_artifact": {"type": ["string", "null"]},
+          "ledger": {"type": "string"},
+          "workspace": {"type": "string", "minLength": 1},
+          "workspace_audit": {"type": "string", "minLength": 1},
+          "primary_metrics": {"type": "object"},
+          "full_metrics": {"type": "object"}
+        }
+      }
+    },
+    "artifact_hashes": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}
+  }
+}

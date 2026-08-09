@@ -1,4 +1,4 @@
 interface:
-  display_name: "Evidence-Guided Agent Briefing"
-  short_description: "Explore, retrieve, parse, and compile literature context"
-  default_prompt: "Use $evidence-guided-agent-briefing to explore topics with STORM-style perspectives, execute reviewed search plans, parse local full-text with MinerU or Docling when available, and build a decision-ready literature context."
+  display_name: "Evidence-Guided Experiment Planning"
+  short_description: "Plan informative experiments with source-grounded priors"
+  default_prompt: "Use $evidence-guided-experiment-planning to build a source-grounded soft prior and plan informative experiments under the task's fixed budget."

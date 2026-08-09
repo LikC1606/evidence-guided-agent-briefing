@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_endpoint_observations.schema.v1",
+  "title": "Evidence-Guided Prior Endpoint Observations v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "run_index_hash", "observations"],
+  "properties": {
+    "contract_version": {"const": "egab.prior_endpoint_observations.v1"},
+    "run_index_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "observations": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id", "task_family", "seed", "arm", "endpoint_name", "endpoint_value",
+          "endpoint_unit", "score_direction", "practical_effect", "harm_threshold",
+          "budget_value", "budget_unit", "task_contract_hash", "workspace_audit_hash",
+          "evaluator_id", "evaluator_hash", "execution_fingerprint", "parser_id", "parser_hash",
+          "source_artifact", "source_artifact_hash", "valid", "exclusion_reason"
+        ],
+        "properties": {
+          "task_id": {"type": "string", "minLength": 1},
+          "task_family": {"type": "string", "minLength": 1},
+          "seed": {"type": ["string", "integer", "number"]},
+          "arm": {"enum": ["NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR"]},
+          "endpoint_name": {"type": "string", "minLength": 1},
+          "endpoint_value": {"type": ["number", "null"]},
+          "endpoint_unit": {"type": "string", "minLength": 1},
+          "score_direction": {"enum": ["min", "max"]},
+          "practical_effect": {"type": "number", "minimum": 0},
+          "harm_threshold": {"type": "number", "minimum": 0},
+          "budget_value": {"type": "number", "exclusiveMinimum": 0},
+          "budget_unit": {"type": "string", "minLength": 1},
+          "task_contract_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "workspace_audit_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "evaluator_id": {"type": "string", "minLength": 1},
+          "evaluator_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "execution_fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "parser_id": {"type": "string", "minLength": 1},
+          "parser_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "source_artifact": {"type": "string", "minLength": 1},
+          "source_artifact_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "valid": {"type": "boolean"},
+          "exclusion_reason": {"type": ["string", "null"]}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"valid": {"const": true}}},
+            "then": {
+              "properties": {
+                "endpoint_value": {"type": "number"},
+                "exclusion_reason": {"type": "null"}
+              }
+            },
+            "else": {
+              "properties": {
+                "endpoint_value": {"type": "null"},
+                "exclusion_reason": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

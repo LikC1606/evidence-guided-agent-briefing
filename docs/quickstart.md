@@ -1,6 +1,233 @@
-# EGAB Quickstart
+# Evidence-Guided Experiment Planning Quickstart
 
-This is the shortest safe path for a collaborator to use Evidence-Guided Agent Briefing on a new research-agent task.
+This is the shortest reproducible path for a collaborator to use the
+**Evidence-Guided Experiment Planning** skill on a budgeted scientific-agent
+task. `EGAB` remains the package and CLI name for compatibility.
+
+## Primary Skill Profile
+
+### 1. Install and inspect the example
+
+Run from the repository root:
+
+```bash
+python -m pip install -e .
+egab doctor
+egab self-test
+```
+
+`egab doctor` reports `console_root_match` and `installed_project_root`; fix a
+stale editable install before freezing any run.
+
+The checked-in chemistry example contains a task contract, four reviewed prior
+cards, frozen source snapshots, the structured document, an evidence-equivalent
+prose document, and all three arm manifests.
+
+### 2. Freeze the task, sources, and cards
+
+Create `task_context.json` before looking at current-ablation outcomes. It must
+lock the objective, benchmark-native endpoint and direction, legal action and
+edit spaces, feedback interface, budgets, finalization rule, and forbidden
+information. Build 3-7 falsifiable cards in `prior_cards.json`; every card needs
+an exact frozen source span, claim, rival, cheapest legal test, applicability,
+falsification, abstention, transfer limits, and pre-run state.
+
+Do not use hidden labels, evaluator internals, sibling-arm files, or current
+control/treatment results. A model review is `proxy_reviewed`, not independent
+human validation.
+
+### 3. Render the two evidence-equivalent documents
+
+```bash
+egab prior-render examples/activescibench-chem/prior_cards.json \
+  --task-contract examples/activescibench-chem/task_context.json --overwrite
+
+egab prior-free-text examples/activescibench-chem/prior_cards.json \
+  --task-contract examples/activescibench-chem/task_context.json \
+  --match-agents examples/activescibench-chem/AGENTS.md \
+  --output-dir examples/activescibench-chem --overwrite
+
+egab prior-validate examples/activescibench-chem/prior_cards.json \
+  --task-contract examples/activescibench-chem/task_context.json \
+  --agents examples/activescibench-chem/AGENTS.md \
+  --manifest examples/activescibench-chem/prior_manifest.json \
+  --free-text-prior examples/activescibench-chem/free_text_prior.md \
+  --free-text-manifest examples/activescibench-chem/free_text_manifest.json \
+  --native-manifest examples/activescibench-chem/native_manifest.json \
+  --require-reviewed
+```
+
+Mount only `AGENTS.md` in `STRUCTURED_PRIOR`, only `free_text_prior.md` in
+`FREE_TEXT`, and neither in `NATIVE`. Keep card JSON, manifests, source
+snapshots, `native_manifest.json`, review material, legacy `policy_ir.json`, and sibling-arm output
+verifier-only. The prose manifest records its own hash plus the relative
+visible-word difference from the structured document.
+
+Audit each staged agent-visible workspace before execution. Store the report
+outside that workspace:
+
+```bash
+egab prior-workspace-audit \
+  --workspace <run_root>/workspace \
+  --arm <NATIVE|FREE_TEXT|STRUCTURED_PRIOR> \
+  --bundle <task_root>/prior_cards.json \
+  --manifest <arm_manifest.json> \
+  --task-contract <task_root>/task_context.json \
+  --output <run_root>/prior_workspace_audit.json
+```
+
+The recursive audit rejects verifier-only files, sibling-arm documents,
+renamed bundle/snapshot copies, verifier protocol signatures, and external
+symlinks. Run it after staging mounts and before the first agent action.
+
+### 4. Run the deterministic protocol pilot
+
+```bash
+egab prior-pilot --output-dir artifacts/prior-protocol-pilot
+egab prior-metrics artifacts/prior-protocol-pilot/run_index.json \
+  --output-dir artifacts/prior-protocol-pilot/metrics \
+  --require-matched --require-frozen-artifacts
+```
+
+The pilot exercises correct prior, prose, no-prior, deliberately wrong prior,
+feedback override, anchored-prior negative control, and inefficient all-pairs
+behavior. It must pass action-space, leakage, replay, pivot, DRIY, redundancy,
+challenge, holdout, and finalization checks. It is a mechanics fixture, not
+paper-facing endpoint evidence.
+
+### 5. Initialize and update verifier-side run ledgers
+
+Create one clean workspace per task/arm/seed. The harness, not the control-arm
+agent, owns this ledger. For a structured run:
+
+```bash
+egab prior-ledger init \
+  --bundle <task_root>/prior_cards.json \
+  --manifest <task_root>/prior_manifest.json \
+  --task-contract <task_root>/task_context.json \
+  --agents <task_root>/AGENTS.md \
+  --output <run_root>/belief_ledger.json \
+  --arm STRUCTURED_PRIOR --seed 1
+
+egab prior-ledger append \
+  --bundle <task_root>/prior_cards.json \
+  --manifest <task_root>/prior_manifest.json \
+  --ledger <run_root>/belief_ledger.json \
+  --event <run_root>/round_event.json
+
+egab prior-ledger annotate \
+  --bundle <task_root>/prior_cards.json \
+  --manifest <task_root>/prior_manifest.json \
+  --ledger <run_root>/belief_ledger.json \
+  --annotation-manifest <run_root>/annotation_provenance.json
+```
+
+Use the same logging contract for every arm. Valid feedback overrides the
+static prior; ambiguous, invalid, or missing observations cannot change a card
+state. The last action must follow the frozen finalization rule.
+
+Never mount a card-indexed ledger into `NATIVE` or `FREE_TEXT`. Derive all arm
+ledgers from retained raw traces with one deterministic mapping. If annotation
+requires judgment, freeze the rubric, blind annotators to arm, double-annotate
+a pre-declared sample, and report agreement.
+The annotation provenance records the frozen rubric hash, raw trace hash,
+annotator identity, mode, arm blinding/invariance, double-annotation rate, and
+agreement result. It is mandatory under `--require-frozen-artifacts`.
+
+For `FREE_TEXT`, initialize with `free_text_manifest.json`,
+`--visible-prior free_text_prior.md`, and `--structured-reference AGENTS.md`.
+For `NATIVE`, initialize with `native_manifest.json` and no visible-prior flag.
+
+### 6. Freeze power and go/no-go decisions
+
+Pilot paired deltas may estimate variance, task heterogeneity, and within-task
+seed correlation. They must not select confirmatory tasks, rewrite cards, or
+change the primary metric.
+
+```bash
+egab prior-power \
+  --pilot-deltas <development_pilot>/paired_deltas.json \
+  --design-effect-size 0.4 \
+  --practical-effect <delta_practical> \
+  --harm-threshold <delta_harm> \
+  --output <registration>/power_plan.json
+
+egab prior-gate --stage pilot \
+  --paired-deltas <development_pilot>/paired_deltas.json \
+  --contract-report <development_pilot>/pilot_report.json \
+  --practical-effect <delta_practical> \
+  --harm-threshold <delta_harm> \
+  --output <registration>/pilot_gate.json
+```
+
+The default power guide is `n_pairs ~= 7.84 / d^2`: 32, 49, and 88 pairs for
+`d=0.5`, `0.4`, and `0.3`. The confirmatory target remains 48-64 matched pairs
+across at least six tasks unless the frozen power plan requires more.
+
+### 7. Run and aggregate the confirmatory arms
+
+Use matched task/seed blocks with the same model, backend, tools, evaluator,
+launcher, legal edits, retry policy, and equal budget. Randomize arm order. The
+primary comparison is `STRUCTURED_PRIOR - FREE_TEXT` at the first half of the
+declared budget; `NATIVE` is a secondary total-effect baseline.
+
+Create a JSON or JSONL run index with `bundle`, `ledger`, `manifest`,
+`workspace`, and `workspace_audit` for every run. Include `task_contract` and
+`visible_prior` to enable full rendered-artifact validation. Then run:
+
+```bash
+egab prior-metrics <confirmatory>/run_index.json \
+  --output-dir <confirmatory>/information-efficiency \
+  --primary-arm STRUCTURED_PRIOR --comparison-arm FREE_TEXT \
+  --horizon-fraction 0.5 --require-matched --require-frozen-artifacts
+
+egab prior-confirmatory \
+  --paired-deltas <confirmatory>/paired_deltas.json \
+  --practical-effect <delta_practical> \
+  --harm-threshold <delta_harm> \
+  --output <confirmatory>/confirmatory_analysis.json
+
+egab prior-endpoints \
+  --observations <confirmatory>/endpoint_observations.json \
+  --run-index <confirmatory>/run_index.json \
+  --process-report <confirmatory>/information-efficiency/information_efficiency_by_arm.json \
+  --output <confirmatory>/endpoint_analysis.json
+
+egab prior-gate --stage confirmatory \
+  --paired-deltas <confirmatory>/paired_deltas.json \
+  --contract-report <confirmatory>/information-efficiency/information_efficiency_by_arm.json \
+  --development-report <development_pilot>/pilot_report.json \
+  --analysis-report <confirmatory>/confirmatory_analysis.json \
+  --endpoint-report <confirmatory>/endpoint_analysis.json \
+  --practical-effect <delta_practical> \
+  --harm-threshold <delta_harm> \
+  --output <confirmatory>/confirmatory_gate.json
+```
+
+`endpoint_observations.json` uses `egab.prior_endpoint_observations.v1`. Each
+arm row records the task/seed identity, native endpoint value and direction,
+task-local practical/harm thresholds, equal budget, task-contract and workspace
+audit hashes, evaluator/parser hashes, execution fingerprint, and the hashed
+raw result file. Invalid outputs remain as rows with `valid=false` and an
+exclusion reason.
+
+Report DRIY and secondary process metrics separately from task-native endpoint
+metrics. Keep every invalid run and exclusion reason in the audit table. A
+process improvement without endpoint improvement supports an information
+allocation claim, not endpoint superiority. `prior-endpoints` preserves native
+units and never pools raw values across tasks; it compares within-task matched
+deltas against each task's frozen threshold and performs an exact task-level
+sign test. The final gate emits `process_only` unless that report returns
+`ENDPOINT_SUPPORTED`.
+
+## Compatibility Profile (Legacy Only)
+
+The remaining workflow supports existing evidence-to-policy integrations. It
+uses `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`, and may produce
+`memo_for_review.md`, `reviewed_memo_v2.md`, `policy_ir.json`, and
+`agent_brief.md`. These artifacts and route diagnostics are not the primary
+document-only intervention above and must not be substituted into its three-arm
+analysis.
 
 ## 0. Optional Public Mirror Clone
 

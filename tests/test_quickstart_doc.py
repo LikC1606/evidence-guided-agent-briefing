@@ -13,7 +13,7 @@ def test_quickstart_exists_and_covers_collaborator_flow() -> None:
     assert path.is_file()
     text = path.read_text(encoding="utf-8")
     required = [
-        "# EGAB Quickstart",
+        "# Evidence-Guided Experiment Planning Quickstart",
         "python -m pip install -e .",
         "egab self-test",
         "console_root_match",

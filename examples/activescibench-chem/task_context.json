@@ -1,0 +1,37 @@
+{
+  "contract_version": "egab.task_context.v1",
+  "task_id": "activescibench-chem-example",
+  "objective": "Infer a task-legal rate expression from sequential measurements while minimizing predictive error.",
+  "endpoint": {
+    "primary": "RMSLE",
+    "direction": "minimize",
+    "secondary": "exact structure recovery"
+  },
+  "observed_controls": [
+    "C_A",
+    "C_B",
+    "C_I",
+    "C_P",
+    "Enz",
+    "T",
+    "pH"
+  ],
+  "budget": {
+    "measurements": 12,
+    "schedule": [4, 4, 4],
+    "mandatory_finalization_after_schedule": true
+  },
+  "required_runtime_reads": [
+    "program.md",
+    "run_contract.json",
+    "feedback_history.json"
+  ],
+  "action_space": "All equations, hypotheses, and measurement proposals allowed by the benchmark program remain legal.",
+  "forbidden_information": [
+    "hidden labels or target equation",
+    "evaluator internals",
+    "sibling-arm artifacts",
+    "current-ablation outcomes"
+  ],
+  "example_boundary": "The benchmark runtime files are not redistributed here; this directory demonstrates the frozen prior artifact contract."
+}

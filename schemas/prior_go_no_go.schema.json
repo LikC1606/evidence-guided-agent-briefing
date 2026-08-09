@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_go_no_go.schema.v1",
+  "title": "Evidence-Guided Prior Go / No-Go Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "status", "stage", "recommendation", "claim_scope", "endpoint_claim", "estimand", "parameters", "statistics",
+    "predictive_probability_above_practical_effect", "positive_family_count", "harmful_families", "gates", "guardrails",
+    "frozen_analysis"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_go_no_go.v1"},
+    "status": {"const": "ok"},
+    "stage": {"enum": ["pilot", "confirmatory", "replication"]},
+    "recommendation": {"enum": ["GO", "NO_GO"]},
+    "claim_scope": {"enum": ["none", "process_only", "process_and_endpoint"]},
+    "endpoint_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "report_supplied", "recommendation", "reasons"],
+      "properties": {
+        "status": {"enum": ["not_evaluated", "not_eligible", "invalid", "not_supported", "supported"]},
+        "report_supplied": {"type": "boolean"},
+        "recommendation": {"type": ["string", "null"]},
+        "reasons": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "estimand": {"type": "string"},
+    "parameters": {"type": "object"},
+    "statistics": {"type": "object"},
+    "predictive_probability_above_practical_effect": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "positive_family_count": {"type": "integer", "minimum": 0},
+    "harmful_families": {"type": "array", "items": {"type": "string"}},
+    "gates": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status", "reasons"],
+        "properties": {
+          "name": {"type": "string"},
+          "status": {"enum": ["pass", "fail"]},
+          "reasons": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "frozen_analysis": {"type": ["object", "null"]},
+    "guardrails": {"type": "object"}
+  }
+}

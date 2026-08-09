@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_power_plan.schema.v1",
+  "title": "Evidence-Guided Prior Power Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "status", "estimand", "design", "reference_table", "pilot_summary", "recommendation", "warnings", "guardrails"],
+  "properties": {
+    "contract_version": {"const": "egab.prior_power_plan.v1"},
+    "status": {"const": "ok"},
+    "estimand": {"type": "string"},
+    "design": {"type": "object"},
+    "reference_table": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["standardized_effect_size", "required_pairs"],
+        "properties": {
+          "standardized_effect_size": {"type": "number", "exclusiveMinimum": 0},
+          "required_pairs": {"type": "integer", "minimum": 2}
+        }
+      }
+    },
+    "pilot_summary": {"type": ["object", "null"]},
+    "recommendation": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "guardrails": {"type": "object"}
+  }
+}

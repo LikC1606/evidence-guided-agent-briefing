@@ -1,14 +1,14 @@
 [project]
 name = "evidence-guided-agent-briefing"
 version = "0.1.0"
-description = "Evidence-to-policy briefing layer for autonomous research agents."
+description = "Source-grounded soft priors for budgeted autonomous scientific experiment planning."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [{ name = "EGAB Contributors" }]
 keywords = [
   "autonomous research agents",
-  "evidence-guided briefing",
+  "evidence-guided experiment planning",
   "agent evaluation",
   "reproducibility",
   "ablation study",
@@ -92,6 +92,13 @@ include-package-data = true
 "examples/minimal/task/arm_artifacts/SEARCH_ONLY" = [
   "examples/minimal/task/arm_artifacts/SEARCH_ONLY/*.md",
   "examples/minimal/task/arm_artifacts/SEARCH_ONLY/*.json",
+]
+"examples/activescibench-chem" = [
+  "examples/activescibench-chem/*.md",
+  "examples/activescibench-chem/*.json",
+]
+"examples/activescibench-chem/source_snapshots" = [
+  "examples/activescibench-chem/source_snapshots/*.txt",
 ]
 "references" = ["references/*.md"]
 "docs" = ["docs/*.md"]

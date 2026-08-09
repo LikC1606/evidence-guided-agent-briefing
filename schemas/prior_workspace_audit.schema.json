@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_workspace_audit.schema.v1",
+  "title": "Evidence-Guided Prior Workspace Audit v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "status", "audit_phase", "arm", "profile", "workspace", "recursive",
+    "manifest_hash", "bundle_hash", "expected_visible_artifacts", "visibility_contract_hash",
+    "path_inventory_hash", "scanned_file_count", "scanned_text_file_count", "symlink_count",
+    "relevant_artifacts", "findings"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_workspace_audit.v1"},
+    "status": {"enum": ["ok", "failed"]},
+    "audit_phase": {"const": "pre_execution"},
+    "arm": {"type": "string", "minLength": 1},
+    "profile": {"enum": ["NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR"]},
+    "workspace": {"type": "string", "minLength": 1},
+    "recursive": {"const": true},
+    "manifest_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "bundle_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "expected_visible_artifacts": {
+      "type": "object",
+      "maxProperties": 1,
+      "additionalProperties": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+    },
+    "visibility_contract_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "path_inventory_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "scanned_file_count": {"type": "integer", "minimum": 0},
+    "scanned_text_file_count": {"type": "integer", "minimum": 0},
+    "symlink_count": {"type": "integer", "minimum": 0},
+    "relevant_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "codes"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "codes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "path", "detail"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "minLength": 1},
+          "detail": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

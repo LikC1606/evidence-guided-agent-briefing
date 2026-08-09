@@ -1,0 +1,11 @@
+Source: Vickery L. Arcus et al., "On the Temperature Dependence of Enzyme-Catalyzed Rates" (2016)
+Canonical locator: https://doi.org/10.1021/acs.biochem.5b01094
+Accessible accepted manuscript: https://purehost.bath.ac.uk/ws/files/144952532/Published_Version.pdf
+Reading locations: opening theory discussion and "Macromolecular Rate Theory" section
+Accessed: 2026-08-09
+
+One of the critical variables that determine the rate of any reaction is temperature. For biological systems, the effects of temperature are convoluted with myriad (and often opposing) contributions from enzyme catalysis, protein stability, and temperature-dependent regulation, for example.
+
+It follows that for ΔCp‡ < 0, the rate of an enzyme catalyzed reaction initially rises with temperature and then reaches an optimum temperature (Topt) after which the rate falls again, in contrast to simple Arrhenius and Eyring kinetics (Figure 1B,C).
+
+Of course, the process of denaturation impacts on enzyme-catalyzed rates at high temperatures. However, decreases in rate above Topt occur even in the absence of denaturation/unfolding, as a direct consequence of MMRT (when ΔCp‡ < 0).

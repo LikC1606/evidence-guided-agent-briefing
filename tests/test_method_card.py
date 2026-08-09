@@ -12,8 +12,8 @@ METHOD_CARD = SKILL_ROOT / "references" / "egab-method-card.md"
 def test_method_card_exists_and_names_method_not_skill_only() -> None:
     assert METHOD_CARD.is_file()
     text = METHOD_CARD.read_text(encoding="utf-8")
-    assert "Evidence-Guided Agent Briefing" in text
-    assert "evidence-to-policy compiler" in text
+    assert "Evidence-Guided Experiment Planning" in text
+    assert "document-only prior compiler" in text
     assert "not a prompt-only skill" in text
 
 

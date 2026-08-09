@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Renamed the user-facing method and Codex skill to Evidence-Guided Experiment Planning while retaining the `egab` CLI and repository slug for compatibility.
+- Replaced the primary route-policy intervention with frozen source snapshots, falsifiable prior cards, a deterministic `AGENTS.md`, and a replayable belief ledger.
+- Added evidence-equivalent `FREE_TEXT`, `STRUCTURED_PRIOR`, and `NATIVE` evaluation contracts with first-half DRIY as the primary process estimand.
+- Added prose rendering, manifest binding, fail-closed aggregation, a deterministic wrong-prior/anchoring/all-pairs pilot, power planning, and staged go/no-go tools.
+- Added machine-readable schemas, an audited chemistry example, focused protocol tests, and wheel/repository release checks for the new artifacts.
+- Added recursive three-arm workspace preflight, frozen audit reports, and strict aggregation/gate binding to prevent agent-visible artifact contamination.
+- Added hash-bound task-native endpoint observations, equal-task endpoint inference, and explicit `process_only` versus `process_and_endpoint` claim gating.
+
 ## 0.1.0 - 2026-05-29
 
 First release candidate for the GitHub-ready EGAB reproducibility package.

@@ -1,0 +1,31 @@
+{
+  "action_space_unchanged": true,
+  "card_bundle_hash": "sha256:687c6595e719adbc7f5bbab727d5a99cc487d6a4dbad42031f5ecf018069ead3",
+  "contract_version": "egab.native_manifest.v1",
+  "prior_version": "chem-prior-v1",
+  "review": {
+    "notes": "Source passages were checked against accessible full text. Human approval remains required before confirmatory use.",
+    "reviewer_type": "proxy_llm",
+    "status": "proxy_reviewed"
+  },
+  "source_fingerprint": "sha256:1a542cd2be2bd194ca4d62e52631bc1bcfae610f21568b5d119a65c9e26dd90d",
+  "task_contract_hash": "sha256:78bbb264ecc08033fcf88740cee4c6a41982d4473d002c6096fd27b34ca0410e",
+  "task_id": "activescibench-chem-example",
+  "visibility": {
+    "agent_visible_artifacts": [],
+    "forbidden_artifacts": [
+      "AGENTS.md",
+      "free_text_prior.md",
+      "hidden_labels",
+      "owner_evaluator",
+      "sibling_arm_outputs",
+      "current_ablation_results"
+    ],
+    "verifier_only_artifacts": [
+      "prior_cards.json",
+      "native_manifest.json",
+      "source_snapshots/",
+      "belief_ledger.json"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_run_index.schema.v1",
+  "title": "Evidence-Guided Prior Run Index v1",
+  "oneOf": [
+    {"$ref": "#/$defs/runArray"},
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runs"],
+      "properties": {"runs": {"$ref": "#/$defs/runArray"}}
+    }
+  ],
+  "$defs": {
+    "runArray": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/run"}
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bundle", "ledger", "manifest"],
+      "properties": {
+        "bundle": {"type": "string", "minLength": 1},
+        "ledger": {"type": "string", "minLength": 1},
+        "manifest": {"type": "string", "minLength": 1},
+        "task_contract": {"type": "string", "minLength": 1},
+        "visible_prior": {"type": "string", "minLength": 1},
+        "structured_reference": {"type": "string", "minLength": 1},
+        "workspace": {"type": "string", "minLength": 1},
+        "workspace_audit": {"type": "string", "minLength": 1}
+      },
+      "dependentRequired": {
+        "visible_prior": ["task_contract"],
+        "structured_reference": ["task_contract", "visible_prior"],
+        "workspace": ["workspace_audit"],
+        "workspace_audit": ["workspace"]
+      }
+    }
+  }
+}

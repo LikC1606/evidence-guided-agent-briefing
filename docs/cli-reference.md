@@ -15,6 +15,17 @@ Common commands:
 
 ```bash
 python egab.py doctor
+python egab.py prior-render <task_root>/prior_cards.json --task-contract <task_root>/task_context.json --overwrite
+python egab.py prior-free-text <task_root>/prior_cards.json --task-contract <task_root>/task_context.json --match-agents <task_root>/AGENTS.md --output-dir <task_root> --overwrite
+python egab.py prior-validate <task_root>/prior_cards.json --task-contract <task_root>/task_context.json --agents <task_root>/AGENTS.md --manifest <task_root>/prior_manifest.json --free-text-prior <task_root>/free_text_prior.md --free-text-manifest <task_root>/free_text_manifest.json --native-manifest <task_root>/native_manifest.json --require-reviewed
+python egab.py prior-workspace-audit --workspace <run_root>/workspace --arm STRUCTURED_PRIOR --bundle <task_root>/prior_cards.json --manifest <task_root>/prior_manifest.json --task-contract <task_root>/task_context.json --output <run_root>/prior_workspace_audit.json
+python egab.py prior-ledger init --bundle <task_root>/prior_cards.json --manifest <task_root>/prior_manifest.json --task-contract <task_root>/task_context.json --agents <task_root>/AGENTS.md --output <run_root>/belief_ledger.json --arm STRUCTURED_PRIOR --seed 1
+python egab.py prior-metrics <run_index.json> --output-dir <analysis_dir>/information-efficiency --require-matched --require-frozen-artifacts
+python egab.py prior-pilot --output-dir artifacts/prior-protocol-pilot
+python egab.py prior-power --pilot-deltas <pilot>/paired_deltas.json --practical-effect <delta> --harm-threshold <delta> --output <registration>/power_plan.json
+python egab.py prior-confirmatory --paired-deltas <confirmatory>/paired_deltas.json --practical-effect <delta> --harm-threshold <delta> --output <confirmatory>/confirmatory_analysis.json
+python egab.py prior-endpoints --observations <confirmatory>/endpoint_observations.json --run-index <confirmatory>/run_index.json --process-report <confirmatory>/information-efficiency/information_efficiency_by_arm.json --output <confirmatory>/endpoint_analysis.json
+python egab.py prior-gate --stage pilot --paired-deltas <pilot>/paired_deltas.json --contract-report <pilot>/pilot_report.json --practical-effect <delta> --harm-threshold <delta> --output <registration>/pilot_gate.json
 python egab.py init literature/task-bootstrap/demo-task \
   --objective "Improve a benchmark under a fixed budget." \
   --decision "Choose evidence-grounded route priors."
@@ -82,9 +93,12 @@ Use `make release-check` as the local acceptance gate before sharing or publishi
 
 `scripts/public_clone_mirror.sh` is available for public GitHub clone failures only; do not use it for private repositories.
 
-## Paper-Facing Experiment Chain
+## Legacy Policy-Compiler Experiment Chain
 
-Use three arms: `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`.
+This section documents the compatibility experiment with `NO_BRIEF`,
+`FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF`. The primary simplified paper
+instead uses `NATIVE`, `FREE_TEXT`, and `STRUCTURED_PRIOR` through the
+`prior-*` commands above.
 
 1. Run `egab protocol` to freeze matched factors, claim boundaries, and `evidence_pool_control`.
 2. Run `egab pipeline-gate --overwrite` to compile the brief, refresh arm artifacts, verify manifests, and score brief quality.

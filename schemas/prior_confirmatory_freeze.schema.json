@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_confirmatory_freeze.schema.v1",
+  "title": "Evidence-Guided Confirmatory Freeze Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "status", "launch_authorized", "study_id", "stage",
+    "source_spec", "source_spec_hash", "repository", "protocol", "arms",
+    "primary_estimand", "counts", "execution", "analysis", "tasks", "schedule",
+    "checks", "blockers", "warnings", "freeze_hash"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_confirmatory_freeze.v1"},
+    "status": {"enum": ["ready", "blocked"]},
+    "launch_authorized": {"type": "boolean"},
+    "study_id": {"type": "string", "minLength": 1},
+    "stage": {"const": "confirmatory"},
+    "source_spec": {"type": "string", "minLength": 1},
+    "source_spec_hash": {"$ref": "#/$defs/hash"},
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "commit", "tracked_clean", "spec_tracked"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+        "tracked_clean": {"type": "boolean"},
+        "spec_tracked": {"type": "boolean"}
+      }
+    },
+    "protocol": {"$ref": "#/$defs/frozen_file"},
+    "arms": {"const": ["NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR"]},
+    "primary_estimand": {"const": "STRUCTURED_PRIOR - FREE_TEXT on pre-registered DRIY@h"},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_count", "task_family_count", "seed_count", "matched_pair_count", "run_count"],
+      "properties": {
+        "task_count": {"type": "integer", "minimum": 1},
+        "task_family_count": {"type": "integer", "minimum": 1},
+        "seed_count": {"type": "integer", "minimum": 1},
+        "matched_pair_count": {"type": "integer", "minimum": 1},
+        "run_count": {"type": "integer", "minimum": 3}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id", "agent_version", "model_id", "backend_id", "reasoning_setting",
+        "retry_policy", "resource_budget", "prompt", "tool_config", "launcher"
+      ],
+      "properties": {
+        "agent_id": {"type": "string", "minLength": 1},
+        "agent_version": {"type": "string", "minLength": 1},
+        "model_id": {"type": "string", "minLength": 1},
+        "backend_id": {"type": "string", "minLength": 1},
+        "reasoning_setting": {"type": "string", "minLength": 1},
+        "retry_policy": {"type": "string", "minLength": 1},
+        "resource_budget": {"$ref": "#/$defs/resource_budget"},
+        "prompt": {"$ref": "#/$defs/frozen_file"},
+        "tool_config": {"$ref": "#/$defs/frozen_file"},
+        "launcher": {"$ref": "#/$defs/frozen_file"}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_horizon_fraction", "alpha", "minimum_families", "max_visible_word_delta",
+        "minimum_review_status", "power_plan", "pilot_gate", "task_selection_rules",
+        "annotation_rubric", "exclusion_rules", "power_recommendation",
+        "process_practical_effect", "process_harm_threshold", "randomization_seed_hash"
+      ],
+      "properties": {
+        "primary_horizon_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "minimum_families": {"type": "integer", "minimum": 2},
+        "max_visible_word_delta": {"type": "number", "minimum": 0, "maximum": 1},
+        "minimum_review_status": {"enum": ["proxy_reviewed", "human_reviewed"]},
+        "power_plan": {"$ref": "#/$defs/frozen_file"},
+        "pilot_gate": {"$ref": "#/$defs/frozen_file"},
+        "task_selection_rules": {"$ref": "#/$defs/frozen_file"},
+        "annotation_rubric": {"$ref": "#/$defs/frozen_file"},
+        "exclusion_rules": {"$ref": "#/$defs/frozen_file"},
+        "power_recommendation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recommended_pairs", "minimum_tasks"],
+          "properties": {
+            "recommended_pairs": {"type": ["integer", "null"], "minimum": 1},
+            "minimum_tasks": {"type": ["integer", "null"], "minimum": 1}
+          }
+        },
+        "process_practical_effect": {"type": ["number", "null"], "minimum": 0},
+        "process_harm_threshold": {"type": ["number", "null"], "minimum": 0},
+        "randomization_seed_hash": {"$ref": "#/$defs/hash"}
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id", "task_family", "eligibility_rationale", "outcome_blind",
+          "workspace_snapshot", "budget", "artifact_hashes", "endpoint"
+        ],
+        "properties": {
+          "task_id": {"type": "string", "minLength": 1},
+          "task_family": {"type": "string", "minLength": 1},
+          "eligibility_rationale": {"type": "string", "minLength": 1},
+          "outcome_blind": {"const": true},
+          "workspace_snapshot": {"$ref": "#/$defs/workspace_snapshot"},
+          "budget": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "unit"],
+            "properties": {
+              "value": {"type": "number", "exclusiveMinimum": 0},
+              "unit": {"type": "string", "minLength": 1}
+            }
+          },
+          "artifact_hashes": {
+            "type": "object",
+            "minProperties": 7,
+            "additionalProperties": {"$ref": "#/$defs/frozen_file"}
+          },
+          "endpoint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name", "unit", "direction", "practical_effect", "harm_threshold",
+              "evaluator", "parser"
+            ],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "unit": {"type": "string", "minLength": 1},
+              "direction": {"enum": ["min", "max"]},
+              "practical_effect": {"type": "number", "minimum": 0},
+              "harm_threshold": {"type": "number", "minimum": 0},
+              "evaluator": {"$ref": "#/$defs/frozen_implementation"},
+              "parser": {"$ref": "#/$defs/frozen_implementation"}
+            }
+          }
+        }
+      }
+    },
+    "schedule": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["block_id", "task_id", "task_family", "seed", "arm_order"],
+        "properties": {
+          "block_id": {"type": "string", "minLength": 1},
+          "task_id": {"type": "string", "minLength": 1},
+          "task_family": {"type": "string", "minLength": 1},
+          "seed": {"type": "string", "minLength": 1},
+          "arm_order": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {"enum": ["NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR"]}
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status", "detail"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "status": {"enum": ["pass", "fail"]},
+          "detail": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "blockers": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "warnings": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "freeze_hash": {"$ref": "#/$defs/hash"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "ready"}}},
+      "then": {
+        "properties": {
+          "launch_authorized": {"const": true},
+          "blockers": {"maxItems": 0}
+        }
+      },
+      "else": {"properties": {"launch_authorized": {"const": false}}}
+    }
+  ],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "resource_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wall_clock_seconds", "token_budget", "api_cost_limit", "gpu_hours_limit"],
+      "properties": {
+        "wall_clock_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "token_budget": {"type": "integer", "minimum": 1},
+        "api_cost_limit": {"type": "number", "minimum": 0},
+        "gpu_hours_limit": {"type": "number", "minimum": 0}
+      }
+    },
+    "frozen_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {
+          "anyOf": [
+            {"$ref": "#/$defs/hash"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "workspace_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "file_count", "sha256"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "file_count": {"type": "integer", "minimum": 0},
+        "sha256": {
+          "anyOf": [
+            {"$ref": "#/$defs/hash"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "frozen_implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "sha256"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {
+          "anyOf": [
+            {"$ref": "#/$defs/hash"},
+            {"type": "null"}
+          ]
+        }
+      }
+    }
+  }
+}

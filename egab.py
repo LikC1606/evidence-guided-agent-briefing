@@ -199,6 +199,7 @@ COMMANDS = {
     "prior-metrics": "scripts/aggregate_information_efficiency.py",
     "prior-pilot": "scripts/run_prior_protocol_pilot.py",
     "prior-power": "scripts/plan_prior_power.py",
+    "prior-freeze": "scripts/freeze_prior_confirmatory.py",
     "prior-workspace-audit": "scripts/audit_prior_workspace.py",
     "prior-gate": "scripts/evaluate_prior_go_no_go.py",
     "prior-confirmatory": "scripts/analyze_prior_confirmatory.py",

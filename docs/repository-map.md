@@ -32,11 +32,12 @@
 - `scripts/aggregate_information_efficiency.py`: validated first-half/full DRIY and matched-pair aggregation.
 - `scripts/run_prior_protocol_pilot.py`: deterministic correct/wrong/prose/native/negative-control protocol fixture.
 - `scripts/plan_prior_power.py`: paired sample-size, variance, heterogeneity, and correlation plan.
+- `scripts/freeze_prior_confirmatory.py`: clean-commit binding, power/readiness checks, and deterministic confirmatory arm schedule.
 - `scripts/analyze_prior_confirmatory.py`: equal-task randomization test, task-cluster bootstrap, and heterogeneity analysis.
 - `scripts/analyze_prior_endpoints.py`: hash-bound three-arm task-native endpoint analysis and claim-scope decision.
 - `scripts/evaluate_prior_go_no_go.py`: contract, development, pilot, confirmatory, and replication gates.
 - `schemas/prior_card.schema.json`, `schemas/prior_bundle.schema.json`, `schemas/prior_manifest.schema.json`, `schemas/belief_ledger.schema.json`, and `schemas/ledger_annotation.schema.json`: primary method contracts.
-- `schemas/free_text_prior.schema.json`, `schemas/native_manifest.schema.json`, `schemas/prior_workspace_audit.schema.json`, `schemas/prior_run_index.schema.json`, `schemas/paired_deltas.schema.json`, `schemas/information_efficiency.schema.json`, `schemas/prior_pilot_report.schema.json`, `schemas/prior_power_plan.schema.json`, `schemas/prior_confirmatory_analysis.schema.json`, `schemas/prior_endpoint_observations.schema.json`, `schemas/prior_endpoint_analysis.schema.json`, and `schemas/prior_go_no_go.schema.json`: control, visibility, evaluation, endpoint, and decision contracts.
+- `schemas/free_text_prior.schema.json`, `schemas/native_manifest.schema.json`, `schemas/prior_workspace_audit.schema.json`, `schemas/prior_run_index.schema.json`, `schemas/paired_deltas.schema.json`, `schemas/information_efficiency.schema.json`, `schemas/prior_pilot_report.schema.json`, `schemas/prior_power_plan.schema.json`, `schemas/prior_confirmatory_spec.schema.json`, `schemas/prior_confirmatory_freeze.schema.json`, `schemas/prior_confirmatory_analysis.schema.json`, `schemas/prior_endpoint_observations.schema.json`, `schemas/prior_endpoint_analysis.schema.json`, and `schemas/prior_go_no_go.schema.json`: control, visibility, pre-registration, evaluation, endpoint, and decision contracts.
 - `python -m pip install -e .`: editable install that exposes the `egab` console command.
 - `python egab.py init <task_root>`: create a new task scaffold and task-context file.
 - `python egab.py self-test`: offline smoke check for CLI, minimal example, and release-safety guardrails.

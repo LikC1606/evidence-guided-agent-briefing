@@ -60,6 +60,10 @@ freeze sample size and practical/harm thresholds, then `egab prior-gate` for
 pilot, confirmatory, and replication decisions. These gates can change launch
 scope or claim strength; they must not select tasks from pilot outcomes or
 rewrite cards from the current ablation.
+After a pilot `GO`, run `egab prior-freeze` on the tracked confirmatory study
+specification. It binds every task workspace tree and three-arm artifact, execution setting,
+endpoint implementation, analysis rule, and deterministic arm schedule to one
+clean Git commit. A `BLOCKED` freeze report does not authorize launch.
 Use `egab prior-confirmatory` for the frozen equal-task, task-cluster
 randomization and bootstrap analysis before evaluating the confirmatory gate.
 Use `egab prior-endpoints` to bind raw benchmark outputs to the same run index

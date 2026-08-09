@@ -176,6 +176,7 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["prior-metrics"] == "scripts/aggregate_information_efficiency.py"
     assert payload["commands"]["prior-pilot"] == "scripts/run_prior_protocol_pilot.py"
     assert payload["commands"]["prior-power"] == "scripts/plan_prior_power.py"
+    assert payload["commands"]["prior-freeze"] == "scripts/freeze_prior_confirmatory.py"
     assert payload["commands"]["prior-workspace-audit"] == "scripts/audit_prior_workspace.py"
     assert payload["commands"]["prior-confirmatory"] == "scripts/analyze_prior_confirmatory.py"
     assert payload["commands"]["prior-endpoints"] == "scripts/analyze_prior_endpoints.py"

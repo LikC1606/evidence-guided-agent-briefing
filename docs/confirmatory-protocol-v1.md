@@ -175,6 +175,16 @@ rough formula, pair recommendation, practical effect, harm threshold, paired
 variance, task heterogeneity, and within-task seed correlation. Its output is a
 planning artifact, not permission to choose tasks from observed pilot outcomes.
 
+After the pilot gate returns `GO`, encode the complete pre-run registration as
+`egab.prior_confirmatory_spec.v1` and run `egab prior-freeze`. The command
+requires the specification, complete initial task workspace trees, and every referenced arm, source, execution,
+endpoint, and analysis file to be tracked by one clean Git commit. It validates
+the three task profiles, checks the power and pilot thresholds, verifies task
+and family coverage, and deterministically randomizes arm order within each
+task/seed block. Only an `egab.prior_confirmatory_freeze.v1` report with
+`status=ready` and `launch_authorized=true` permits the first treatment action.
+Keep the freeze report and schedule verifier-side.
+
 ## Statistical Analysis
 
 Use task-blocked paired permutation tests as the default robust analysis, with

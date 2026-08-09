@@ -23,6 +23,7 @@ python egab.py prior-ledger init --bundle <task_root>/prior_cards.json --manifes
 python egab.py prior-metrics <run_index.json> --output-dir <analysis_dir>/information-efficiency --require-matched --require-frozen-artifacts
 python egab.py prior-pilot --output-dir artifacts/prior-protocol-pilot
 python egab.py prior-power --pilot-deltas <pilot>/paired_deltas.json --practical-effect <delta> --harm-threshold <delta> --output <registration>/power_plan.json
+python egab.py prior-freeze <registration>/confirmatory_spec.json --output <registration>/confirmatory_freeze.json
 python egab.py prior-confirmatory --paired-deltas <confirmatory>/paired_deltas.json --practical-effect <delta> --harm-threshold <delta> --output <confirmatory>/confirmatory_analysis.json
 python egab.py prior-endpoints --observations <confirmatory>/endpoint_observations.json --run-index <confirmatory>/run_index.json --process-report <confirmatory>/information-efficiency/information_efficiency_by_arm.json --output <confirmatory>/endpoint_analysis.json
 python egab.py prior-gate --stage pilot --paired-deltas <pilot>/paired_deltas.json --contract-report <pilot>/pilot_report.json --practical-effect <delta> --harm-threshold <delta> --output <registration>/pilot_gate.json

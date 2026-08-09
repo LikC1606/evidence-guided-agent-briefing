@@ -375,6 +375,14 @@ endpoint and the information-allocation metrics. Include a placebo document if
 the paper makes a claim about source-grounded content rather than document
 presence alone.
 
+Materialize this pre-registration with `egab prior-freeze`. A launchable report
+must bind the study specification, complete initial task workspace trees,
+three-arm task artifacts, source snapshots,
+execution prompt and tools, launcher, budgets, evaluator/parser, analysis
+rules, power plan, pilot gate, and deterministic within-block arm order to one
+clean Git commit. Any missing file, dirty tracked input, underpowered task set,
+threshold mismatch, or non-`GO` pilot leaves the study `BLOCKED`.
+
 The confirmatory analysis must include all completed pairs, an exclusion table,
 per-seed metrics, paired deltas, and a separate process-metric table. The
 current v8c-v10 development records must not be silently pooled with that

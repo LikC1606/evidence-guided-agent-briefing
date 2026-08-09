@@ -219,6 +219,13 @@ confirmatory, and replication gates with `egab prior-gate`. Pilot results may
 estimate variance, task heterogeneity, and within-task seed correlation only;
 they must not select confirmatory tasks, rewrite cards, or change the primary
 metric.
+After a pilot `GO`, run `egab prior-freeze` on a tracked
+`egab.prior_confirmatory_spec.v1` file. Launch only when the resulting
+`egab.prior_confirmatory_freeze.v1` report is `ready`. This binds the task set,
+initial task workspace trees,
+all three arm artifacts, source snapshots, model/backend, prompt, tools,
+launcher, budgets, endpoint evaluator/parser, analysis rules, power plan,
+pilot gate, and deterministic arm order to one clean Git commit.
 Run `egab prior-confirmatory` on the frozen paired deltas before the
 confirmatory gate. Treat `task_id`, not individual seeds, as the independent
 randomization and resampling unit.

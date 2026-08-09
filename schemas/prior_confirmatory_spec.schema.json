@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_confirmatory_spec.schema.v1",
+  "title": "Evidence-Guided Confirmatory Study Specification v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "study_id", "stage", "repository", "protocol", "arms",
+    "primary_estimand", "randomization_seed", "seeds", "execution", "analysis", "tasks"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_confirmatory_spec.v1"},
+    "study_id": {"type": "string", "minLength": 1},
+    "stage": {"const": "confirmatory"},
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root"],
+      "properties": {
+        "root": {"type": "string", "minLength": 1}
+      }
+    },
+    "protocol": {"$ref": "#/$defs/path"},
+    "arms": {"const": ["NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR"]},
+    "primary_estimand": {"const": "STRUCTURED_PRIOR - FREE_TEXT on pre-registered DRIY@h"},
+    "randomization_seed": {"type": "string", "minLength": 8},
+    "seeds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id", "agent_version", "model_id", "backend_id", "reasoning_setting",
+        "prompt", "tool_config", "launcher", "retry_policy", "resource_budget"
+      ],
+      "properties": {
+        "agent_id": {"type": "string", "minLength": 1},
+        "agent_version": {"type": "string", "minLength": 1},
+        "model_id": {"type": "string", "minLength": 1},
+        "backend_id": {"type": "string", "minLength": 1},
+        "reasoning_setting": {"type": "string", "minLength": 1},
+        "prompt": {"$ref": "#/$defs/path"},
+        "tool_config": {"$ref": "#/$defs/path"},
+        "launcher": {"$ref": "#/$defs/path"},
+        "retry_policy": {"type": "string", "minLength": 1},
+        "resource_budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wall_clock_seconds", "token_budget", "api_cost_limit", "gpu_hours_limit"],
+          "properties": {
+            "wall_clock_seconds": {"type": "number", "exclusiveMinimum": 0},
+            "token_budget": {"type": "integer", "minimum": 1},
+            "api_cost_limit": {"type": "number", "minimum": 0},
+            "gpu_hours_limit": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "power_plan", "pilot_gate", "task_selection_rules", "annotation_rubric",
+        "exclusion_rules", "primary_horizon_fraction", "alpha", "minimum_families",
+        "max_visible_word_delta", "minimum_review_status"
+      ],
+      "properties": {
+        "power_plan": {"$ref": "#/$defs/path"},
+        "pilot_gate": {"$ref": "#/$defs/path"},
+        "task_selection_rules": {"$ref": "#/$defs/path"},
+        "annotation_rubric": {"$ref": "#/$defs/path"},
+        "exclusion_rules": {"$ref": "#/$defs/path"},
+        "primary_horizon_fraction": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "minimum_families": {"type": "integer", "minimum": 2},
+        "max_visible_word_delta": {"type": "number", "minimum": 0, "maximum": 1},
+        "minimum_review_status": {"enum": ["proxy_reviewed", "human_reviewed"]}
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/task"}
+    }
+  },
+  "$defs": {
+    "path": {"type": "string", "minLength": 1},
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id", "task_family", "eligibility_rationale", "outcome_blind", "workspace_root",
+        "budget", "artifacts", "endpoint"
+      ],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "task_family": {"type": "string", "minLength": 1},
+        "eligibility_rationale": {"type": "string", "minLength": 1},
+        "outcome_blind": {"const": true},
+        "workspace_root": {"$ref": "#/$defs/path"},
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "unit"],
+          "properties": {
+            "value": {"type": "number", "exclusiveMinimum": 0},
+            "unit": {"type": "string", "minLength": 1}
+          }
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task_contract", "prior_bundle", "structured_prior", "structured_manifest",
+            "free_text_prior", "free_text_manifest", "native_manifest"
+          ],
+          "properties": {
+            "task_contract": {"$ref": "#/$defs/path"},
+            "prior_bundle": {"$ref": "#/$defs/path"},
+            "structured_prior": {"$ref": "#/$defs/path"},
+            "structured_manifest": {"$ref": "#/$defs/path"},
+            "free_text_prior": {"$ref": "#/$defs/path"},
+            "free_text_manifest": {"$ref": "#/$defs/path"},
+            "native_manifest": {"$ref": "#/$defs/path"}
+          }
+        },
+        "endpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name", "unit", "direction", "practical_effect", "harm_threshold",
+            "evaluator", "parser"
+          ],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "unit": {"type": "string", "minLength": 1},
+            "direction": {"enum": ["min", "max"]},
+            "practical_effect": {"type": "number", "minimum": 0},
+            "harm_threshold": {"type": "number", "minimum": 0},
+            "evaluator": {"$ref": "#/$defs/implementation"},
+            "parser": {"$ref": "#/$defs/implementation"}
+          }
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "path": {"$ref": "#/$defs/path"}
+      }
+    }
+  }
+}

@@ -9,6 +9,7 @@
 - Added machine-readable schemas, an audited chemistry example, focused protocol tests, and wheel/repository release checks for the new artifacts.
 - Added recursive three-arm workspace preflight, frozen audit reports, and strict aggregation/gate binding to prevent agent-visible artifact contamination.
 - Added hash-bound task-native endpoint observations, equal-task endpoint inference, and explicit `process_only` versus `process_and_endpoint` claim gating.
+- Added a clean-commit confirmatory freeze contract that binds all pre-run inputs, enforces power/readiness gates, and emits a deterministic three-arm schedule.
 
 ## 0.1.0 - 2026-05-29
 

@@ -158,11 +158,21 @@ egab prior-gate --stage pilot \
   --practical-effect <delta_practical> \
   --harm-threshold <delta_harm> \
   --output <registration>/pilot_gate.json
+
+egab prior-freeze <registration>/confirmatory_spec.json \
+  --output <registration>/confirmatory_freeze.json
 ```
 
 The default power guide is `n_pairs ~= 7.84 / d^2`: 32, 49, and 88 pairs for
 `d=0.5`, `0.4`, and `0.3`. The confirmatory target remains 48-64 matched pairs
 across at least six tasks unless the frozen power plan requires more.
+The study specification must use `egab.prior_confirmatory_spec.v1` and be
+tracked by the same clean Git commit as every referenced input. `prior-freeze`
+verifies the complete initial task workspace trees, all three task profiles,
+source snapshots, model/backend settings,
+prompt, tools, launcher, evaluator/parser, budget, task-selection rules,
+annotation rubric, exclusions, power plan, and pilot gate. Do not launch unless
+the report is `ready` and `launch_authorized=true`.
 
 ### 7. Run and aggregate the confirmatory arms
 

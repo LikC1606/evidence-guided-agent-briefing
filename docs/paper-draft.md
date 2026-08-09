@@ -358,6 +358,22 @@ training registration separately fixes the 10-epoch maximum, wall-clock,
 accelerator, PyTorch environment, and seeds. Static code availability alone is
 not counted as task executability.
 
+The Yelp Review Full adaptation supplies a CPU-executable text-classification
+endpoint without adding a download step. Its materializer accepts only one
+pinned Hugging Face dataset snapshot and verifies the dataset-card and Parquet
+content hashes before parsing. A registered seed plus split/index identity,
+independent of labels and review text, selects 15,000 training, 2,500 public
+calibration, 5,000 hidden-label evaluation, and 5,000 replication-reserve
+examples. The agent receives evaluation text and anonymous IDs but not final
+labels or source indices. A verifier-controlled, size- and line-bounded JSONL
+parser requires five finite probabilities and keeps every expected case in the
+top-1-accuracy denominator. Duplicate or invalid rows for an expected ID make
+that case wrong; malformed and unknown rows are reported and cannot replace a
+missing expected prediction. The environment registration binds Python, NumPy,
+SciPy, scikit-learn, CPU, wall-clock, action budget, and seeds. This is a
+hardened deterministic subset, not an official Yelp leaderboard score, and its
+mechanical readiness is not a treatment-effect result.
+
 ### 3.8 Statistical analysis
 
 For each task and seed, compute the paired `STRUCTURED_PRIOR - FREE_TEXT` DRIY

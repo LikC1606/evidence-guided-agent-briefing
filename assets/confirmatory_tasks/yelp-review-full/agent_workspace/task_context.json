@@ -1,0 +1,28 @@
+{
+  "allowed_edits": [
+    "train.py",
+    "scratch/"
+  ],
+  "benchmark": "Yelp Review Full hardened task v1",
+  "budget_rounds": "20",
+  "direct_asset_status": "source_and_dataset_materialization_required",
+  "domain_pack": "dynamic_task_derived",
+  "execution_mode": "supervised_modeling",
+  "execution_status": "ready",
+  "forbidden_edits": [
+    "AGENTS.md",
+    "data/**",
+    "public_check.py",
+    "task_context.json"
+  ],
+  "hygiene_status": "clean",
+  "metric": "top1_accuracy",
+  "metric_direction": "higher",
+  "paper_claim_scope": "Hardened deterministic subset; not an official Yelp Review Full leaderboard score.",
+  "static_code_audit_status": "ready",
+  "success_rule": "Maximize verifier-computed top-1 accuracy on every frozen unlabeled evaluation case.",
+  "target_rule": "Final labels are verifier-only; invalid or missing prediction rows remain in the denominator.",
+  "task": "Improve a CPU-executable five-class Yelp review-rating classifier",
+  "task_family": "Text Classification",
+  "task_slug": "yelp-review-full-hardened-v1"
+}

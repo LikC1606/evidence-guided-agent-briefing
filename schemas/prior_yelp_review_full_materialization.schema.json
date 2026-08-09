@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_yelp_review_full_materialization.schema.v1",
+  "title": "Hardened Yelp Review Full Task Materialization v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "task_identity",
+    "paths",
+    "partition",
+    "agent_visible_files",
+    "verifier_only_files",
+    "hygiene_audit",
+    "mount_contract",
+    "environment_lock",
+    "source_provenance",
+    "claim_boundary"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "egab.prior_yelp_review_full_materialization.v1"
+    },
+    "status": {
+      "enum": ["ready", "blocked"]
+    },
+    "task_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["benchmark", "task_slug", "task_family"],
+      "properties": {
+        "benchmark": {
+          "const": "Yelp Review Full hardened task v1"
+        },
+        "task_slug": {
+          "const": "yelp-review-full-hardened-v1"
+        },
+        "task_family": {
+          "const": "Text Classification"
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_workspace",
+        "verifier_bundle",
+        "task_context",
+        "evaluator",
+        "dataset_manifest",
+        "environment_lock"
+      ],
+      "properties": {
+        "agent_workspace": {"type": "string", "minLength": 1},
+        "verifier_bundle": {"type": "string", "minLength": 1},
+        "task_context": {"type": "string", "minLength": 1},
+        "evaluator": {"type": "string", "minLength": 1},
+        "dataset_manifest": {"type": "string", "minLength": 1},
+        "environment_lock": {"type": "string", "minLength": 1}
+      }
+    },
+    "partition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_train_count",
+        "source_test_count",
+        "training_count",
+        "calibration_count",
+        "evaluation_count",
+        "reserve_count",
+        "selection_seed",
+        "selection_algorithm"
+      ],
+      "properties": {
+        "source_train_count": {"type": "integer", "minimum": 2},
+        "source_test_count": {"type": "integer", "minimum": 2},
+        "training_count": {"type": "integer", "minimum": 1},
+        "calibration_count": {"type": "integer", "minimum": 1},
+        "evaluation_count": {"type": "integer", "minimum": 1},
+        "reserve_count": {"type": "integer", "minimum": 1},
+        "selection_seed": {"type": "string", "minLength": 1},
+        "selection_algorithm": {"const": "sha256_split_index_rank_v1"}
+      }
+    },
+    "agent_visible_files": {"$ref": "#/$defs/fileRecords"},
+    "verifier_only_files": {"$ref": "#/$defs/fileRecords"},
+    "hygiene_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "blocking_finding_count", "findings"],
+      "properties": {
+        "status": {"enum": ["ok", "blocked"]},
+        "blocking_finding_count": {"type": "integer", "minimum": 0},
+        "findings": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "mount_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_mount",
+        "verifier_mount",
+        "parent_directory_agent_visible",
+        "evaluation_labels_agent_visible",
+        "replication_reserve_agent_visible",
+        "missing_or_invalid_predictions_count_as_wrong",
+        "submission_parser_verifier_controlled",
+        "network_download_permitted",
+        "external_models_or_datasets_permitted"
+      ],
+      "properties": {
+        "agent_mount": {"const": "agent_workspace only"},
+        "verifier_mount": {"type": "string", "minLength": 1},
+        "parent_directory_agent_visible": {"const": false},
+        "evaluation_labels_agent_visible": {"const": false},
+        "replication_reserve_agent_visible": {"const": false},
+        "missing_or_invalid_predictions_count_as_wrong": {"const": true},
+        "submission_parser_verifier_controlled": {"const": true},
+        "network_download_permitted": {"const": false},
+        "external_models_or_datasets_permitted": {"const": false}
+      }
+    },
+    "environment_lock": {"$ref": "#/$defs/environmentLock"},
+    "source_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream_project",
+        "upstream_dataset",
+        "source_snapshot_root",
+        "source_commit",
+        "source_files",
+        "adaptation",
+        "official_leaderboard_score",
+        "download_performed",
+        "selection_used_labels_or_text",
+        "historical_outcomes_used"
+      ],
+      "properties": {
+        "upstream_project": {"type": "string", "minLength": 1},
+        "upstream_dataset": {"type": "string", "minLength": 1},
+        "source_snapshot_root": {"type": "string", "minLength": 1},
+        "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "source_files": {"$ref": "#/$defs/fileRecords"},
+        "adaptation": {"type": "string", "minLength": 1},
+        "official_leaderboard_score": {"const": false},
+        "download_performed": {"const": false},
+        "selection_used_labels_or_text": {"const": false},
+        "historical_outcomes_used": {"const": false}
+      }
+    },
+    "claim_boundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "fileRecords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "size_bytes"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "size_bytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "environmentLock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "python_implementation",
+        "python_version",
+        "numpy_version",
+        "scipy_version",
+        "scikit_learn_version",
+        "freeze_rule"
+      ],
+      "properties": {
+        "contract_version": {"const": "egab.yelp_review_full_environment.v1"},
+        "python_implementation": {"type": "string", "minLength": 1},
+        "python_version": {"type": "string", "minLength": 1},
+        "numpy_version": {"type": "string", "minLength": 1},
+        "scipy_version": {"type": "string", "minLength": 1},
+        "scikit_learn_version": {"type": "string", "minLength": 1},
+        "freeze_rule": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

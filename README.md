@@ -80,6 +80,12 @@ train/calibration data plus unlabeled evaluation images, and keeps final labels,
 source indices, and a replication reserve verifier-only. Its strict NPZ parser
 counts missing, duplicate, and invalid rows as wrong. Static asset readiness
 without materialized data is not an executable sixth task.
+Use `egab prior-task-yelp` only with the pinned, already-present Hugging Face
+Yelp Review Full snapshot. The command verifies source hashes, performs a
+label/text-independent deterministic subset selection, and separates final
+labels, source indices, the strict parser, and a replication reserve from the
+agent workspace. The resulting CPU-sized task is a hardened derivative, not an
+official Yelp leaderboard endpoint; `--check-only` alone is not executable.
 Before screening confirmatory tasks, run `egab prior-cohort init` on a complete
 catalog that contains task mechanics but no outcome fields. Have an independent
 human review every mechanically eligible task, then evaluate it with `egab

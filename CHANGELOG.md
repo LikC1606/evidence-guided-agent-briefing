@@ -11,6 +11,7 @@
 - Added hash-bound task-native endpoint observations, equal-task endpoint inference, and explicit `process_only` versus `process_and_endpoint` claim gating.
 - Added a clean-commit confirmatory freeze contract that binds all pre-run inputs, enforces power/readiness gates, and emits a deterministic three-arm schedule.
 - Added an outcome-blind task-cohort contract with prohibited-result-field scans, independent review, task-identity deduplication, deterministic coverage selection, and confirmatory-freeze binding.
+- Added a no-download Yelp Review Full hardened task with pinned source hashes, label/text-independent CPU subset selection, verifier-only final labels and reserve data, strict JSONL scoring, and isolated-wheel checks.
 
 ## 0.1.0 - 2026-05-29
 

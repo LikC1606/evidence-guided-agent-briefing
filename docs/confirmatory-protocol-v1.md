@@ -211,6 +211,23 @@ ceiling, wall-clock, accelerator, PyTorch stack, seed policy, data hashes, and
 verifier. A static `--check-only` pass without materialized data is not a cohort
 candidate.
 
+For the CPU text-classification candidate, require the pinned Hugging Face Yelp
+Review Full snapshot and run `egab prior-task-yelp`; no preparation step may
+download data. Verify the snapshot commit plus README/train/test content hashes
+before Parquet parsing. Select the 15,000 training, 2,500 public calibration,
+5,000 final evaluation, and 5,000 replication-reserve rows using only the
+registered seed, split name, and source index. Expose final review text and
+anonymous case IDs but keep labels and source indices verifier-only. Freeze the
+strict size- and line-bounded five-probability JSONL parser. Keep every expected
+case in the denominator: duplicate or invalid rows for an expected ID make that
+case wrong, while malformed and unknown rows are reported and cannot replace a
+missing expected prediction. Freeze Python, NumPy, SciPy, scikit-learn, CPU
+allocation, wall-clock, seed policy, and action budget across arms. The endpoint
+is a hardened deterministic subset accuracy, not an official Yelp leaderboard
+result. A static `--check-only` pass is not an executable task.
+The outcome-blind feasibility decisions and rejected local alternatives are
+recorded in the [candidate audit](confirmatory-task-candidate-audit-20260809.md).
+
 Use a pilot only to estimate paired variance, task heterogeneity, and
 within-task seed correlation. Do not use pilot endpoint results to select
 confirmatory tasks or rewrite cards.

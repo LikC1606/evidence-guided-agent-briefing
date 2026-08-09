@@ -84,6 +84,18 @@ include-package-data = true
   "assets/confirmatory_tasks/whoandwhen-attribution/verifier_bundle/*.json",
   "assets/confirmatory_tasks/whoandwhen-attribution/verifier_bundle/*.py",
 ]
+"assets/confirmatory_tasks/yelp-review-full" = [
+  "assets/confirmatory_tasks/yelp-review-full/*.md",
+]
+"assets/confirmatory_tasks/yelp-review-full/agent_workspace" = [
+  "assets/confirmatory_tasks/yelp-review-full/agent_workspace/*.md",
+  "assets/confirmatory_tasks/yelp-review-full/agent_workspace/*.json",
+  "assets/confirmatory_tasks/yelp-review-full/agent_workspace/*.py",
+]
+"assets/confirmatory_tasks/yelp-review-full/verifier_bundle" = [
+  "assets/confirmatory_tasks/yelp-review-full/verifier_bundle/*.json",
+  "assets/confirmatory_tasks/yelp-review-full/verifier_bundle/*.py",
+]
 "examples/minimal" = ["examples/minimal/*.md", "examples/minimal/*.csv"]
 "examples/minimal/expected" = [
   "examples/minimal/expected/*.csv",

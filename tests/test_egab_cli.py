@@ -179,6 +179,7 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["prior-task-vectorization"] == "scripts/materialize_prior_vectorization_task.py"
     assert payload["commands"]["prior-task-whoandwhen"] == "scripts/materialize_prior_whoandwhen_task.py"
     assert payload["commands"]["prior-task-cifar10"] == "scripts/materialize_prior_cifar10_task.py"
+    assert payload["commands"]["prior-task-yelp"] == "scripts/materialize_prior_yelp_task.py"
     assert payload["commands"]["prior-cohort"] == "scripts/curate_prior_task_cohort.py"
     assert payload["commands"]["prior-freeze"] == "scripts/freeze_prior_confirmatory.py"
     assert payload["commands"]["prior-workspace-audit"] == "scripts/audit_prior_workspace.py"

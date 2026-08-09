@@ -244,6 +244,16 @@ the parser, and replication reserve in `verifier_bundle`. Freeze the maximum 10
 epochs plus wall-clock, hardware, PyTorch environment, and seed policy in the
 study specification. Do not count `--check-only` or an unmaterialized data root
 as an executable cohort task.
+When a pinned local Yelp Review Full Hugging Face snapshot is already present,
+run `egab prior-task-yelp --dataset-root <snapshot> --output-root <candidate>`.
+Do not download data. Require the snapshot commit and all bundled source hashes
+to match, and retain the frozen split/index selection that does not inspect
+labels or review text. Mount only `agent_workspace`; keep final labels, source
+indices, source provenance, the strict JSONL parser, and the disjoint reserve in
+`verifier_bundle`. Freeze Python, NumPy, SciPy, scikit-learn, CPU allocation,
+wall-clock, seeds, and action budget across all three arms. Treat its accuracy
+as a hardened derivative endpoint, never as an official Yelp score or treatment
+evidence.
 Before task screening, run `egab prior-cohort init` on the complete
 outcome-free task catalog. Give the generated specification to an independent
 human or domain expert, require a decision for every mechanically eligible task,

@@ -202,6 +202,7 @@ COMMANDS = {
     "prior-task-vectorization": "scripts/materialize_prior_vectorization_task.py",
     "prior-task-whoandwhen": "scripts/materialize_prior_whoandwhen_task.py",
     "prior-task-cifar10": "scripts/materialize_prior_cifar10_task.py",
+    "prior-task-yelp": "scripts/materialize_prior_yelp_task.py",
     "prior-cohort": "scripts/curate_prior_task_cohort.py",
     "prior-freeze": "scripts/freeze_prior_confirmatory.py",
     "prior-workspace-audit": "scripts/audit_prior_workspace.py",

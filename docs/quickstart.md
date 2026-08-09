@@ -156,6 +156,10 @@ egab prior-task-cifar10 \
   --dataset-root <cifar_root> \
   --output-root <candidate_assets>/mlagentbench-cifar10-v1
 
+egab prior-task-yelp \
+  --dataset-root <pinned_huggingface_snapshot> \
+  --output-root <candidate_assets>/yelp-review-full-hardened-v1
+
 egab prior-task-whoandwhen \
   --source-root <A2P_checkout> \
   --output-root <candidate_assets>/whoandwhen-attribution-v1
@@ -169,6 +173,10 @@ egab task-root-hygiene \
   --fail-on-blocked
 
 egab task-root-hygiene \
+  --task-root <candidate_assets>/yelp-review-full-hardened-v1/agent_workspace \
+  --fail-on-blocked
+
+egab task-root-hygiene \
   --task-root <candidate_assets>/whoandwhen-attribution-v1/agent_workspace \
   --fail-on-blocked
 
@@ -177,6 +185,7 @@ egab task-catalog \
   --catalog-json <registration>/task_catalog.json \
   --task-root <candidate_assets>/mlagentbench-vectorization-v1/agent_workspace \
   --task-root <candidate_assets>/mlagentbench-cifar10-v1/agent_workspace \
+  --task-root <candidate_assets>/yelp-review-full-hardened-v1/agent_workspace \
   --task-root <candidate_assets>/whoandwhen-attribution-v1/agent_workspace
 ```
 
@@ -204,6 +213,14 @@ calibration labels are agent-visible; final evaluation images are visible but
 their labels and source indices are verifier-only, and the remaining official
 test examples are held as replication reserve. `--check-only` verifies packaged
 code, not dataset availability, and must not be cataloged as an executable task.
+
+The Yelp Review Full materializer likewise performs no download. Point
+`egab prior-task-yelp` at the pinned Hugging Face dataset snapshot. It verifies
+the snapshot commit and Parquet hashes, selects a CPU-sized subset using only a
+frozen split/index hash, exposes labeled train/calibration reviews and unlabeled
+evaluation reviews, and keeps final labels, source indices, the strict JSONL
+parser, and a disjoint reserve verifier-only. Treat the resulting accuracy as a
+hardened derivative endpoint, not an official leaderboard score.
 
 ```bash
 egab prior-cohort init \

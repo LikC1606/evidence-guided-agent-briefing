@@ -137,6 +137,13 @@ agent may see training/calibration labels and final images, but final labels,
 source indices, parser, and replication reserve stay verifier-only. Freeze the
 10-epoch ceiling together with wall-clock, hardware, dependencies, and seeds.
 
+For the CPU text-classification candidate, run `egab prior-task-yelp` only on
+the pinned local Hugging Face snapshot. The materializer verifies all three
+source hashes and uses a label/text-independent index ranking. Catalog only its
+`agent_workspace`; final labels, source indices, parser, source provenance, and
+replication reserve stay in `verifier_bundle`. Freeze the Python, NumPy, SciPy,
+scikit-learn, CPU, wall-clock, seed, and action-budget settings across arms.
+
 ### 6. Use matched three-arm execution
 
 For each task/seed block, create clean workspaces and randomize arm order:

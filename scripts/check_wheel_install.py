@@ -104,6 +104,11 @@ def check_wheel_install() -> dict[str, object]:
                 [str(egab), "prior-task-whoandwhen", "--check-only"],
                 env=isolated_env,
             ),
+            run_cli_check(
+                "yelp_assets",
+                [str(egab), "prior-task-yelp", "--check-only"],
+                env=isolated_env,
+            ),
             run_cli_check("egab_self_test", [str(egab), "self-test"], env=isolated_env),
         ]
         payload["wheel"] = str(wheels[0])

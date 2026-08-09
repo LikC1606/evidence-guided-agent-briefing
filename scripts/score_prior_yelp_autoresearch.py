@@ -22,21 +22,26 @@ try:
         sha256_text,
         write_json,
     )
-    from scripts.run_prior_yelp_autoresearch import ARMS, SEARCH_VERSION
+    from scripts.run_prior_yelp_autoresearch import (
+        ARMS,
+        LEGACY_SEARCH_VERSION,
+        SEARCH_VERSION,
+    )
 except ModuleNotFoundError:
     from prior_protocol import read_json, sha256_file, sha256_payload, sha256_text, write_json
-    from run_prior_yelp_autoresearch import ARMS, SEARCH_VERSION
+    from run_prior_yelp_autoresearch import ARMS, LEGACY_SEARCH_VERSION, SEARCH_VERSION
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ENDPOINT_VERSION = "egab.yelp_autoresearch_endpoint.v2"
+LEGACY_ENDPOINT_VERSION = "egab.yelp_autoresearch_endpoint.v2"
+ENDPOINT_VERSION = "egab.yelp_autoresearch_endpoint.v3"
 DEFAULT_TASK_ROOT = (
     ROOT
     / "artifacts"
     / "prior-confirmatory-candidates"
-    / "yelp-review-full-hardened-v2"
+    / "yelp-review-full-hardened-v3"
 )
-DEFAULT_SEARCH_ROOT = ROOT / "artifacts" / "yelp-autoresearch-pilot-v2"
+DEFAULT_SEARCH_ROOT = ROOT / "artifacts" / "yelp-autoresearch-pilot-v3"
 
 
 def fail(message: str) -> int:
@@ -62,7 +67,8 @@ def require_complete_search(
         raise ValueError("hidden endpoint remains sealed until search_complete.json exists")
     plan = read_json(plan_path)
     complete = read_json(complete_path)
-    if plan.get("contract_version") != SEARCH_VERSION or complete.get("status") != "complete":
+    search_version = plan.get("contract_version")
+    if search_version not in {LEGACY_SEARCH_VERSION, SEARCH_VERSION} or complete.get("status") != "complete":
         raise ValueError("search plan or completion marker is invalid")
     if complete.get("freeze_hash") != plan.get("freeze_hash"):
         raise ValueError("search completion marker does not match the frozen plan")
@@ -74,6 +80,18 @@ def require_complete_search(
     expected = int(plan["repeats"]) * len(ARMS)
     if complete.get("completed_arm_count") != expected:
         raise ValueError("search completion marker has an incomplete arm count")
+    if search_version == SEARCH_VERSION:
+        if complete.get("process_contract_gate_pass") is not True:
+            raise ValueError("v3 search did not pass the frozen process-contract gate")
+        process_hashes = complete.get("process_artifact_hashes")
+        if not isinstance(process_hashes, dict) or not process_hashes:
+            raise ValueError("v3 search completion lacks process artifact hashes")
+        for relative, expected_hash in sorted(process_hashes.items()):
+            process_path = search_root / relative
+            if not process_path.is_file() or sha256_file(process_path) != expected_hash:
+                raise ValueError(
+                    f"process artifact is missing or changed after completion: {relative}"
+                )
     summaries: list[dict[str, Any]] = []
     frozen_hashes = complete.get("run_summary_hashes")
     if not isinstance(frozen_hashes, dict) or len(frozen_hashes) != expected:
@@ -221,10 +239,11 @@ def write_rows_csv(path: Path, rows: list[dict[str, Any]], fields: list[str]) ->
 
 
 def render_markdown(payload: dict[str, Any]) -> str:
+    repeat_count = len(payload["paired_results"])
     lines = [
         "# Yelp Autoresearch Pilot Results",
         "",
-        "This is one automatically screened hardened Yelp task with three matched repeats. "
+        f"This is one automatically screened hardened Yelp task with {repeat_count} matched repeats. "
         "It is a pilot, not multi-task confirmatory evidence or an official Yelp score.",
         "",
         "## Endpoint by repeat",
@@ -247,7 +266,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
             f"Wins/ties/losses: {primary['wins_ties_losses']['wins']}/"
             f"{primary['wins_ties_losses']['ties']}/{primary['wins_ties_losses']['losses']}",
             "",
-            "No significance or generalization claim is made from one task and three model repeats.",
+            f"No significance or generalization claim is made from one task and {repeat_count} model repeats.",
             "",
         ]
     )
@@ -273,7 +292,10 @@ def verify_existing_endpoint(
 
     summary = read_json(summary_path)
     completion = read_json(complete_path)
-    if summary.get("contract_version") != ENDPOINT_VERSION or summary.get("status") != "ok":
+    if summary.get("contract_version") not in {
+        LEGACY_ENDPOINT_VERSION,
+        ENDPOINT_VERSION,
+    } or summary.get("status") != "ok":
         raise ValueError("existing endpoint summary has an invalid contract or status")
     if summary.get("search_freeze_hash") != plan.get("freeze_hash"):
         raise ValueError("endpoint summary does not match the frozen search plan")

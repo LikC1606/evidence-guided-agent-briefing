@@ -149,6 +149,7 @@ validation.
   [docs/paper-claim-ledger.md](docs/paper-claim-ledger.md)
 - Confirmatory protocol: [docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md)
 - Hardened Yelp pilot: [docs/yelp-autoresearch-pilot-v2.md](docs/yelp-autoresearch-pilot-v2.md)
+- Hardened Yelp v3 preregistration: [docs/yelp-autoresearch-v3-preregistration.md](docs/yelp-autoresearch-v3-preregistration.md)
 - Method card: [references/egab-method-card.md](references/egab-method-card.md)
 - CLI and collaborator guides: [docs/cli-reference.md](docs/cli-reference.md),
   [docs/collaborator-handoff.md](docs/collaborator-handoff.md)

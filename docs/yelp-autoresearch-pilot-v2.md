@@ -85,6 +85,36 @@ hash audit can run end to end without a human gate. Three repeated searches on
 one task are not three independent benchmark tasks, so no significance or
 cross-task generalization claim is made.
 
+## Failure Diagnosis
+
+The `1/0/2` win/tie/loss pattern is not evidence that the structured arm has a
+higher failure probability. Under exchangeability, at least two negative signs
+in three paired repeats occur with probability `0.5`; the exact sign-flip
+test is `p=1.0`, and the descriptive 95% interval for the mean paired delta is
+approximately `[-0.0232, +0.0222]`. Both treatment arms retained five
+candidates, neither had an invalid proposal, and their mean public AUC differed
+by only `0.000022`.
+
+The more important defects were experimental:
+
+- proposal trajectories diverged into different model families, so most
+  rounds were not controlled tests of the prior's cards;
+- the runner completed all rounds of one arm before starting the next, and the
+  earlier arm won every primary pair;
+- the recorded `repeat_seed` was prompt text, not a verified proposal-model
+  sampling seed;
+- the proposal history discarded expected observations, and the runner did not
+  materialize the claimed verifier-side belief ledger, card-state trace, or
+  DRIY metrics;
+- three paired observations leave the primary effect estimate dominated by
+  proposal-model variance.
+
+Calibration selection itself was not the observed failure mode. In a
+post-endpoint diagnostic replay isolated from the repository, every retained
+intermediate candidate checked had an endpoint gain with the same sign as its
+calibration gain (`+0.0042`, `+0.0084`, `+0.0026`, `+0.0014`). These diagnostics
+must not be used to rewrite the v1 prior for another run on the same partition.
+
 ## Provenance
 
 - endpoint payload result hash:

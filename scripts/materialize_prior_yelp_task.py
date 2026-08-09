@@ -792,9 +792,20 @@ def materialize(
     output_root: Path,
     *,
     overwrite: bool,
+    selection_seed: str | None = None,
+    train_rank_offset: int | None = None,
+    test_rank_offset: int | None = None,
 ) -> dict[str, Any]:
     assets = asset_root().resolve()
-    config = read_json(assets / "verifier_bundle" / "config.json")
+    config = dict(read_json(assets / "verifier_bundle" / "config.json"))
+    if selection_seed is not None:
+        if not selection_seed.strip():
+            raise ValueError("selection seed override must be non-empty")
+        config["selection_seed"] = selection_seed
+    if train_rank_offset is not None:
+        config["train_rank_offset"] = train_rank_offset
+    if test_rank_offset is not None:
+        config["test_rank_offset"] = test_rank_offset
     validate_config(config)
     dataset = locate_dataset(dataset_root, config)
     output = output_root.expanduser().resolve()
@@ -844,6 +855,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path)
     parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--selection-seed")
+    parser.add_argument("--train-rank-offset", type=int)
+    parser.add_argument("--test-rank-offset", type=int)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--check-only", action="store_true")
     return parser.parse_args(argv)
@@ -853,7 +867,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         if args.check_only:
-            if args.dataset_root is not None or args.output_root is not None or args.overwrite:
+            if (
+                args.dataset_root is not None
+                or args.output_root is not None
+                or args.overwrite
+                or args.selection_seed is not None
+                or args.train_rank_offset is not None
+                or args.test_rank_offset is not None
+            ):
                 raise ValueError(
                     "--check-only cannot be combined with materialization options"
                 )
@@ -865,7 +886,12 @@ def main(argv: list[str] | None = None) -> int:
                     "--check-only is used"
                 )
             payload = materialize(
-                args.dataset_root, args.output_root, overwrite=args.overwrite
+                args.dataset_root,
+                args.output_root,
+                overwrite=args.overwrite,
+                selection_seed=args.selection_seed,
+                train_rank_offset=args.train_rank_offset,
+                test_rank_offset=args.test_rank_offset,
             )
     except (FileExistsError, FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"status": "failed", "errors": [str(exc)]}, sort_keys=True))

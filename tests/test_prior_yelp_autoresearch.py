@@ -5,6 +5,7 @@ from argparse import Namespace
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 
 from scripts.prior_protocol import read_json
 from scripts.run_prior_yelp_autoresearch import (
@@ -22,6 +23,11 @@ from scripts.run_prior_yelp_autoresearch import (
     validate_prediction_file,
     validate_proposal,
     validate_train_source,
+)
+from scripts.yelp_autoresearch_trace import (
+    RUBRIC_HASH,
+    annotate_action,
+    extract_action_profile,
 )
 from scripts.score_prior_yelp_autoresearch import (
     delta_summary,
@@ -169,9 +175,20 @@ if __name__ == "__main__":
 
 def test_arm_order_rotates_deterministically() -> None:
     assert arm_order(1) == ["NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR"]
-    assert arm_order(2) == ["FREE_TEXT", "STRUCTURED_PRIOR", "NATIVE"]
-    assert arm_order(3) == ["STRUCTURED_PRIOR", "NATIVE", "FREE_TEXT"]
-    assert arm_order(4) == arm_order(1)
+    assert arm_order(2) == ["NATIVE", "STRUCTURED_PRIOR", "FREE_TEXT"]
+    assert arm_order(3) == ["FREE_TEXT", "NATIVE", "STRUCTURED_PRIOR"]
+    assert arm_order(4) == ["FREE_TEXT", "STRUCTURED_PRIOR", "NATIVE"]
+    assert arm_order(5) == ["STRUCTURED_PRIOR", "NATIVE", "FREE_TEXT"]
+    assert arm_order(6) == ["STRUCTURED_PRIOR", "FREE_TEXT", "NATIVE"]
+    assert arm_order(7) == arm_order(1)
+    for left in ARMS:
+        for right in ARMS:
+            if left == right:
+                continue
+            assert sum(
+                arm_order(index).index(left) < arm_order(index).index(right)
+                for index in range(1, 7)
+            ) == 3
 
 
 def test_train_static_gate_rejects_external_access_and_dynamic_execution() -> None:
@@ -185,6 +202,43 @@ def main():
     assert "forbidden import: os" in errors
     assert "forbidden dynamic call: exec" in errors
     assert any("verifier-only" in error or "host workspace" in error for error in errors)
+
+
+def test_ast_annotator_maps_controlled_routes_without_arm_identity() -> None:
+    baseline = '''from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import SGDClassifier
+word = TfidfVectorizer(ngram_range=(1, 2), max_features=50000)
+model = SGDClassifier(alpha=0.0001)
+'''
+    char_candidate = baseline + '''
+char = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), max_features=30000)
+'''
+    classifier_candidate = baseline.replace("SGDClassifier", "LogisticRegression")
+    nb_candidate = '''from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.linear_model import LogisticRegression
+import numpy as np
+word = CountVectorizer(binary=True, ngram_range=(1, 2), max_features=100000)
+log_count_ratio = np.log(np.asarray([1.0]))
+model = LogisticRegression(C=1.0)
+'''
+
+    profile = extract_action_profile(baseline)
+    assert profile["classifier_families"] == ["SGDClassifier"]
+    char_trace = annotate_action(
+        active_source=baseline,
+        candidate_source=char_candidate,
+    )
+    assert char_trace["rubric_hash"] == RUBRIC_HASH
+    assert char_trace["controlled_card_id"] == "Y003"
+    assert "matched_contrast" in char_trace["design_tags"]
+    classifier_trace = annotate_action(
+        active_source=baseline,
+        candidate_source=classifier_candidate,
+    )
+    assert classifier_trace["controlled_card_id"] == "Y002"
+    nb_trace = annotate_action(active_source=baseline, candidate_source=nb_candidate)
+    assert nb_trace["controlled_card_id"] == "Y001"
+    assert "equivalent_discriminating_test" in nb_trace["design_tags"]
 
 
 def test_proposal_requires_exact_complete_json_contract() -> None:
@@ -287,7 +341,7 @@ def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
         output_root=output_root,
         proposal_schema=DEFAULT_SCHEMA,
         repeats=1,
-        rounds=1,
+        rounds=2,
         candidate_timeout=30,
         proposal_timeout=30,
         threads=1,
@@ -295,18 +349,47 @@ def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
         reasoning_effort="medium",
         codex_bin="codex",
         resume=False,
+        allow_incomplete_order_block=True,
     )
-    completion = run_experiment(
-        args,
-        proposal_provider=SequenceProposalProvider([proposal, proposal, proposal]),
-    )
+    provider = SequenceProposalProvider([proposal] * 6)
+    completion = run_experiment(args, proposal_provider=provider)
     assert completion["status"] == "complete"
     assert completion["completed_arm_count"] == 3
     assert completion["hidden_endpoint_opened"] is False
     _, summaries = require_complete_search(output_root)
     assert len(summaries) == 3
     assert all(summary["accepted_candidate_count"] == 0 for summary in summaries)
-    assert all(summary["public_top1_trajectory"] == [0.5, 0.5] for summary in summaries)
+    assert all(
+        summary["public_top1_trajectory"] == [0.5, 0.5, 0.5]
+        for summary in summaries
+    )
+    assert [
+        f"{path.parent.name}/{path.name}" for path in provider.calls
+    ] == [
+        "native/round-01",
+        "free_text/round-01",
+        "structured_prior/round-01",
+        "native/round-02",
+        "free_text/round-02",
+        "structured_prior/round-02",
+    ]
+    assert completion["execution_topology"] == "round_major_interleaved_within_repeat"
+    assert completion["process_contract_gate_pass"] is True
+    assert (output_root / "process_run_index.json").is_file()
+    assert (
+        output_root
+        / "information_efficiency"
+        / "information_efficiency_by_arm.json"
+    ).is_file()
+    assert len(list(output_root.glob("runs/repeat-*/*/belief_ledger.json"))) == 3
+    trace_schema = read_json(
+        Path(__file__).resolve().parents[1]
+        / "schemas"
+        / "yelp_autoresearch_process_trace.schema.json"
+    )
+    Draft202012Validator.check_schema(trace_schema)
+    for trace_path in output_root.glob("runs/repeat-*/*/process_trace.json"):
+        Draft202012Validator(trace_schema).validate(read_json(trace_path))
 
 
 def test_frozen_yelp_bundle_records_no_human_gate() -> None:

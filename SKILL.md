@@ -113,6 +113,12 @@ retain raw trace references, independently re-annotate a pre-declared sample,
 and report agreement. Human annotation is optional. Agent self-report is
 diagnostic and cannot be the sole primary DRIY annotation.
 
+Freeze any task-specific deterministic mapper before execution. Parse structured
+actions with a structured parser such as Python AST, retain the raw profile and
+rubric hash, and count a card as resolved only under a matched or equivalent
+discriminating test. Tag joint, redundant, or unidentified changes explicitly;
+do not award DRIY merely because an action mentions a card.
+
 Use the following state semantics:
 
 - `dormant`: applicability conditions are not met;
@@ -258,19 +264,27 @@ scikit-learn, CPU allocation, wall-clock, seeds, and action budget across all
 three arms. Treat its accuracy as a hardened derivative endpoint, never as an
 official Yelp score or treatment evidence.
 
-For the bundled CPU autoresearch pilot, use the frozen three-arm sequence:
+After any Yelp endpoint has been opened, materialize a future run only from a
+pre-declared disjoint rank window. Use `--train-rank-offset` and
+`--test-rank-offset`; record them in a preregistration before freezing search.
+Never choose a new window using text, labels, calibration results, or endpoint
+results.
+
+For the bundled v3 CPU autoresearch study, read
+`docs/yelp-autoresearch-v3-preregistration.md` and use the frozen three-arm
+sequence:
 
 ```bash
 egab prior-yelp-autoresearch \
   --task-workspace <candidate>/agent_workspace \
   --calibration-bundle <candidate>/calibration_bundle \
   --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
-  --output-root <search_root> --repeats 3 --rounds 3 --freeze-only
+  --output-root <search_root> --repeats 6 --rounds 3 --freeze-only
 egab prior-yelp-autoresearch \
   --task-workspace <candidate>/agent_workspace \
   --calibration-bundle <candidate>/calibration_bundle \
   --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
-  --output-root <search_root> --repeats 3 --rounds 3 --resume
+  --output-root <search_root> --repeats 6 --rounds 3 --resume
 egab prior-yelp-autoresearch-score \
   --search-root <search_root> --task-root <candidate>
 egab prior-yelp-autoresearch-score \
@@ -279,7 +293,11 @@ egab prior-yelp-autoresearch-score \
 
 The search command has no hidden-evaluator argument. It may read calibration
 scores only through the harness and creates `search_complete.json` before the
-separate scorer can open the final endpoint. Never score a partial block.
+separate scorer can open the final endpoint. It stages all arms before search,
+uses all six arm-order permutations, executes round-major, and writes verifier-
+side AST traces, belief ledgers, and DRIY reports automatically. Treat its
+repeat value as a prompt pairing label when the model interface lacks auditable
+sampling-seed control. Never score a partial block.
 Before task screening, run `egab prior-cohort init` on the complete
 outcome-free task catalog. Complete every mechanically eligible row with a
 frozen rubric and run `egab prior-cohort evaluate`. Human review is optional;

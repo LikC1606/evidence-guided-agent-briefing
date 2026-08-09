@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -33,6 +34,11 @@ try:
         validate_source_snapshots,
         write_json,
     )
+    from scripts.yelp_autoresearch_trace import (
+        RUBRIC_HASH,
+        annotate_action,
+        build_process_ledger,
+    )
 except ModuleNotFoundError:
     from audit_prior_workspace import audit_workspace
     from prior_protocol import (
@@ -46,25 +52,34 @@ except ModuleNotFoundError:
         validate_source_snapshots,
         write_json,
     )
+    from yelp_autoresearch_trace import (
+        RUBRIC_HASH,
+        annotate_action,
+        build_process_ledger,
+    )
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SEARCH_VERSION = "egab.yelp_autoresearch_search.v2"
-ROUND_VERSION = "egab.yelp_autoresearch_round.v2"
+SEARCH_VERSION = "egab.yelp_autoresearch_search.v3"
+ROUND_VERSION = "egab.yelp_autoresearch_round.v3"
+LEGACY_SEARCH_VERSION = "egab.yelp_autoresearch_search.v2"
 ARMS = ("NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR")
+ARM_ORDER_BLOCK = tuple(itertools.permutations(ARMS))
 DEFAULT_TASK_ROOT = (
     ROOT
     / "artifacts"
     / "prior-confirmatory-candidates"
-    / "yelp-review-full-hardened-v2"
+    / "yelp-review-full-hardened-v3"
 )
 DEFAULT_TASK_WORKSPACE = DEFAULT_TASK_ROOT / "agent_workspace"
 DEFAULT_CALIBRATION_BUNDLE = DEFAULT_TASK_ROOT / "calibration_bundle"
 DEFAULT_PRIOR_ROOT = (
     ROOT / "assets" / "confirmatory_tasks" / "yelp-review-full" / "prior_v1"
 )
-DEFAULT_OUTPUT_ROOT = ROOT / "artifacts" / "yelp-autoresearch-pilot-v2"
+DEFAULT_OUTPUT_ROOT = ROOT / "artifacts" / "yelp-autoresearch-pilot-v3"
 DEFAULT_SCHEMA = ROOT / "schemas" / "autoresearch_train_proposal.schema.json"
+DEFAULT_TRACE_SCHEMA = ROOT / "schemas" / "yelp_autoresearch_process_trace.schema.json"
+DEFAULT_PREREGISTRATION = ROOT / "docs" / "yelp-autoresearch-v3-preregistration.md"
 
 MUTABLE_ROOT_FILES = {
     "train.py",
@@ -161,8 +176,30 @@ def parse_json_line(text: str) -> dict[str, Any]:
 def arm_order(repeat_index: int) -> list[str]:
     if repeat_index < 1:
         raise ValueError("repeat_index must be positive")
-    offset = (repeat_index - 1) % len(ARMS)
-    return list(ARMS[offset:] + ARMS[:offset])
+    return list(ARM_ORDER_BLOCK[(repeat_index - 1) % len(ARM_ORDER_BLOCK)])
+
+
+def order_balance_report(repeats: int) -> dict[str, Any]:
+    orders = [arm_order(index) for index in range(1, repeats + 1)]
+    pair_counts: dict[str, dict[str, int]] = {}
+    for left, right in itertools.combinations(ARMS, 2):
+        left_first = sum(order.index(left) < order.index(right) for order in orders)
+        pair_counts[f"{left}|{right}"] = {
+            f"{left}_before_{right}": left_first,
+            f"{right}_before_{left}": repeats - left_first,
+        }
+    position_counts = {
+        arm: [sum(order[position] == arm for order in orders) for position in range(3)]
+        for arm in ARMS
+    }
+    return {
+        "permutation_block_size": len(ARM_ORDER_BLOCK),
+        "complete_permutation_blocks": repeats // len(ARM_ORDER_BLOCK),
+        "remainder_repeats": repeats % len(ARM_ORDER_BLOCK),
+        "fully_pairwise_balanced": repeats % len(ARM_ORDER_BLOCK) == 0,
+        "pairwise_precedence_counts": pair_counts,
+        "position_counts": position_counts,
+    }
 
 
 def selected_cpus(count: int) -> list[int]:
@@ -750,8 +787,10 @@ class SequenceProposalProvider:
 
     def __init__(self, proposals: list[dict[str, Any]]) -> None:
         self.proposals = list(proposals)
+        self.calls: list[Path] = []
 
     def propose(self, prompt: str, round_dir: Path) -> ProposalResult:
+        self.calls.append(round_dir)
         (round_dir / "mock_prompt.txt").write_text(prompt, encoding="utf-8")
         if not self.proposals:
             return ProposalResult(None, 1, False, 0.0, "mock proposal queue is empty")
@@ -801,7 +840,8 @@ The harness will AST-check the code, run it without network access in an isolate
 
 Available import roots are: __future__, collections, dataclasses, functools, itertools, json, math, numpy, pathlib, re, scipy, sklearn, statistics, time, typing, and warnings. Dynamic execution, networking, external paths, pretrained assets, and imports such as os, sys, subprocess, socket, requests, or urllib are rejected. Keep all reads and writes under the task workspace using paths derived from __file__.
 
-Matched repeat seed: {repeat_seed}
+Matched repeat label: {repeat_seed}
+Sampling-seed control: unavailable in the proposal-model interface; this label does not seed model sampling.
 Round: {round_index} of {rounds}
 
 <task_instructions>
@@ -947,6 +987,7 @@ def history_row(result: dict[str, Any]) -> dict[str, Any]:
     return {
         "round": result["round"],
         "hypothesis": proposal.get("hypothesis"),
+        "expected_observation": proposal.get("expected_observation"),
         "change_summary": proposal.get("change_summary"),
         "proposal_valid": result.get("proposal_valid"),
         "candidate_valid": candidate.get("valid_candidate", False),
@@ -963,10 +1004,13 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
     source_hashes = source_workspace_hashes(args.task_workspace)
     feedback_hashes = calibration_bundle_hashes(args.calibration_bundle)
     task_instructions = (args.task_workspace / "AGENTS.md").read_text(encoding="utf-8")
+    preregistration = getattr(args, "preregistration", DEFAULT_PREREGISTRATION)
+    if not preregistration.is_file():
+        raise ValueError(f"preregistration file is missing: {preregistration}")
     schedule = [
         {
             "repeat": repeat,
-            "repeat_seed": f"yelp-autoresearch-v1-repeat-{repeat:02d}",
+            "repeat_seed": f"yelp-autoresearch-v3-prompt-label-{repeat:02d}",
             "arm_order": arm_order(repeat),
         }
         for repeat in range(1, args.repeats + 1)
@@ -979,6 +1023,10 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
             "Automatically screened single-task hardened Yelp pilot; not an official Yelp "
             "leaderboard score or multi-task confirmatory evidence."
         ),
+        "preregistration": {
+            "path": str(preregistration),
+            "sha256": sha256_file(preregistration),
+        },
         "human_review_gate": "waived_by_user",
         "prior_review_status": "proxy_reviewed",
         "arms": list(ARMS),
@@ -986,6 +1034,15 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
         "repeats": args.repeats,
         "rounds_per_arm": args.rounds,
         "proposal_count": args.repeats * len(ARMS) * args.rounds,
+        "execution_topology": "round_major_interleaved_within_repeat",
+        "arm_staging": "all_three_arms_staged_before_round_1",
+        "order_balance": order_balance_report(args.repeats),
+        "proposal_sampling_seed_control": "unavailable",
+        "repeat_seed_semantics": "prompt_label_only",
+        "randomness_claim_boundary": (
+            "Repeat labels pair prompts and artifacts but do not seed or pair "
+            "proposal-model sampling randomness."
+        ),
         "strict_keep_rule": "candidate public top1_accuracy > active public top1_accuracy",
         "candidate_timeout_seconds": args.candidate_timeout,
         "proposal_timeout_seconds": args.proposal_timeout,
@@ -1001,6 +1058,15 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
             "sandbox": "read-only",
             "ephemeral": True,
             "host_workspace_hidden_from_proposal_process": True,
+        },
+        "process_annotation": {
+            "mode": "deterministic_harness",
+            "arm_invariant": True,
+            "arm_blinded": False,
+            "rubric_hash": RUBRIC_HASH,
+            "trace_schema_hash": sha256_file(DEFAULT_TRACE_SCHEMA),
+            "agent_visible": False,
+            "primary_metric": "DRIY",
         },
         "candidate_isolation": {
             "network_namespace": "no interfaces",
@@ -1054,11 +1120,458 @@ def initialize_or_resume(args: argparse.Namespace, prior_checks: dict[str, Any])
     return proposed
 
 
+def baseline_history(
+    baseline_score: float,
+    baseline_payload: dict[str, Any],
+) -> list[dict[str, Any]]:
+    return [
+        {
+            "round": 0,
+            "change_summary": "frozen shared baseline",
+            "candidate_valid": True,
+            "candidate_top1_accuracy": baseline_score,
+            "candidate_macro_f1": baseline_payload["execution"]["public_report"].get(
+                "macro_f1"
+            ),
+            "kept": True,
+            "active_top1_accuracy_after": baseline_score,
+        }
+    ]
+
+
+def arm_state_before_round(
+    *,
+    arm_root: Path,
+    round_index: int,
+    baseline_score: float,
+    baseline_payload: dict[str, Any],
+) -> tuple[list[dict[str, Any]], float, int, set[str]]:
+    history = baseline_history(baseline_score, baseline_payload)
+    active_score = baseline_score
+    accepted = 0
+    profile_hashes: set[str] = set()
+    for index in range(1, round_index):
+        result_path = arm_root / f"round-{index:02d}" / "round_result.json"
+        if not result_path.is_file():
+            raise ValueError(f"missing prior round result during resume: {result_path}")
+        result = read_json(result_path)
+        if result.get("contract_version") != ROUND_VERSION:
+            raise ValueError(f"invalid persisted round result: {result_path}")
+        history.append(history_row(result))
+        active_score = float(result["active_top1_accuracy_after"])
+        accepted += int(bool(result.get("kept")))
+        profile = (result.get("verifier_trace") or {}).get("candidate_profile")
+        if isinstance(profile, dict) and isinstance(profile.get("ast_hash"), str):
+            profile_hashes.add(profile["ast_hash"])
+    return history, active_score, accepted, profile_hashes
+
+
+def ensure_repeat_baseline(
+    *,
+    args: argparse.Namespace,
+    schedule_row: dict[str, Any],
+    cpus: list[int],
+) -> dict[str, Any]:
+    repeat = int(schedule_row["repeat"])
+    baseline_root = args.output_root / "runs" / f"repeat-{repeat:02d}" / "baseline"
+    baseline_workspace = baseline_root / "workspace"
+    baseline_result_path = baseline_root / "baseline_result.json"
+    if not baseline_result_path.is_file():
+        baseline_root.mkdir(parents=True, exist_ok=True)
+        if not baseline_workspace.exists():
+            copy_clean_workspace(args.task_workspace, baseline_workspace)
+            shutil.copy2(
+                args.prior_root / "task_context.json",
+                baseline_workspace / "task_context.json",
+            )
+        source = (baseline_workspace / "train.py").read_text(encoding="utf-8")
+        static_errors = validate_train_source(source)
+        if static_errors:
+            raise ValueError(f"baseline train.py failed static validation: {static_errors}")
+        execution = execute_candidate(
+            baseline_workspace,
+            calibration_bundle=args.calibration_bundle,
+            cpus=cpus,
+            threads=args.threads,
+            timeout_seconds=args.candidate_timeout,
+            stdout_path=baseline_root / "train_stdout.log",
+            stderr_path=baseline_root / "train_stderr.log",
+        )
+        if not execution["valid_candidate"]:
+            atomic_write_json(baseline_result_path, execution)
+            raise ValueError(f"repeat {repeat} baseline failed: {execution}")
+        baseline_payload = {
+            "status": "ok",
+            "repeat": repeat,
+            "repeat_seed": schedule_row["repeat_seed"],
+            "train_hash": sha256_file(baseline_workspace / "train.py"),
+            "calibration_predictions_hash": sha256_file(
+                baseline_workspace / "calibration_predictions.jsonl"
+            ),
+            "submission_hash": sha256_file(baseline_workspace / "submission.jsonl"),
+            "execution": execution,
+        }
+        atomic_write_json(baseline_result_path, baseline_payload)
+        print(
+            f"repeat {repeat}: baseline public accuracy {active_public_score(execution):.6f}",
+            flush=True,
+        )
+    baseline_payload = read_json(baseline_result_path)
+    if baseline_payload.get("status") != "ok":
+        raise ValueError(f"repeat {repeat} has an invalid persisted baseline")
+    return baseline_payload
+
+
+def stage_repeat_arms(
+    *,
+    args: argparse.Namespace,
+    schedule_row: dict[str, Any],
+    baseline_payload: dict[str, Any],
+) -> dict[str, Path]:
+    repeat = int(schedule_row["repeat"])
+    repeat_root = args.output_root / "runs" / f"repeat-{repeat:02d}"
+    baseline_workspace = repeat_root / "baseline" / "workspace"
+    baseline_hash = str(baseline_payload["train_hash"])
+    audit_paths: dict[str, Path] = {}
+    for arm in ARMS:
+        arm_root = repeat_root / arm.lower()
+        workspace = arm_root / "workspace"
+        arm_root.mkdir(parents=True, exist_ok=True)
+        if not workspace.exists():
+            stage_arm_workspace(
+                baseline_workspace,
+                workspace,
+                arm=arm,
+                prior_root=args.prior_root,
+            )
+        has_round = any(
+            (arm_root / f"round-{index:02d}" / "round_result.json").is_file()
+            for index in range(1, args.rounds + 1)
+        )
+        if not has_round and sha256_file(workspace / "train.py") != baseline_hash:
+            raise ValueError(f"{arm} did not start from the matched baseline")
+        audit_path = arm_root / "prior_workspace_audit.json"
+        if not audit_path.is_file():
+            audit_arm(workspace, arm_root, arm, args.prior_root)
+        elif read_json(audit_path).get("status") != "ok":
+            raise ValueError(f"persisted workspace audit failed: {audit_path}")
+        audit_paths[arm] = audit_path
+    return audit_paths
+
+
+def run_one_round(
+    *,
+    args: argparse.Namespace,
+    plan: dict[str, Any],
+    schedule_row: dict[str, Any],
+    arm: str,
+    round_index: int,
+    baseline_payload: dict[str, Any],
+    provider: ProposalProvider,
+    cpus: list[int],
+    task_instructions: str,
+) -> dict[str, Any]:
+    repeat = int(schedule_row["repeat"])
+    arm_root = args.output_root / "runs" / f"repeat-{repeat:02d}" / arm.lower()
+    workspace = arm_root / "workspace"
+    round_dir = arm_root / f"round-{round_index:02d}"
+    result_path = round_dir / "round_result.json"
+    if result_path.is_file():
+        result = read_json(result_path)
+        if result.get("contract_version") != ROUND_VERSION:
+            raise ValueError(f"invalid persisted round result: {result_path}")
+        print(f"repeat {repeat} {arm} round {round_index}: already complete", flush=True)
+        return result
+
+    baseline_score = active_public_score(baseline_payload["execution"])
+    history, active_score, _, profile_hashes = arm_state_before_round(
+        arm_root=arm_root,
+        round_index=round_index,
+        baseline_score=baseline_score,
+        baseline_payload=baseline_payload,
+    )
+    expected_active_hash = (
+        baseline_payload["train_hash"]
+        if round_index == 1
+        else read_json(
+            arm_root / f"round-{round_index - 1:02d}" / "round_result.json"
+        )["active_train_hash_after"]
+    )
+    if sha256_file(workspace / "train.py") != expected_active_hash:
+        raise ValueError(f"active train.py does not match persisted history: {workspace}")
+
+    round_dir.mkdir(parents=True, exist_ok=False)
+    prompt = build_prompt(
+        arm=arm,
+        repeat_seed=schedule_row["repeat_seed"],
+        round_index=round_index,
+        rounds=args.rounds,
+        workspace=workspace,
+        prior_root=args.prior_root,
+        task_instructions=task_instructions,
+        history=history,
+    )
+    (round_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
+    active_source = (workspace / "train.py").read_text(encoding="utf-8")
+    active_before_hash = sha256_text(active_source)
+    proposal_result = provider.propose(prompt, round_dir)
+    proposal = proposal_result.payload
+    proposal_errors = validate_proposal(proposal)
+    failure = proposal_result.error
+    candidate_execution: dict[str, Any] | None = None
+    candidate_hash: str | None = None
+    candidate_source: str | None = None
+    kept = False
+    candidate_root: Path | None = None
+    if proposal_errors:
+        failure = failure or "; ".join(proposal_errors)
+    elif proposal_result.error is None and proposal is not None:
+        candidate_source = proposal["train_py"]
+        (round_dir / "candidate_train.py").write_text(
+            candidate_source, encoding="utf-8"
+        )
+        candidate_hash = sha256_text(candidate_source)
+        temporary_parent = args.output_root / ".candidate-tmp"
+        temporary_parent.mkdir(exist_ok=True)
+        candidate_root = Path(
+            tempfile.mkdtemp(
+                prefix=f"r{repeat:02d}-{arm.lower()}-{round_index:02d}-",
+                dir=temporary_parent,
+            )
+        )
+        candidate_workspace = candidate_root / "workspace"
+        shutil.copytree(workspace, candidate_workspace)
+        (candidate_workspace / "train.py").write_text(
+            candidate_source, encoding="utf-8"
+        )
+        remove_runtime_outputs(candidate_workspace)
+        try:
+            candidate_execution = execute_candidate(
+                candidate_workspace,
+                calibration_bundle=args.calibration_bundle,
+                cpus=cpus,
+                threads=args.threads,
+                timeout_seconds=args.candidate_timeout,
+                stdout_path=round_dir / "train_stdout.log",
+                stderr_path=round_dir / "train_stderr.log",
+            )
+            if candidate_execution["valid_candidate"]:
+                candidate_score = active_public_score(candidate_execution)
+                kept = candidate_score > active_score + 1e-12
+                if kept:
+                    for name in MUTABLE_ROOT_FILES:
+                        source_path = candidate_workspace / name
+                        if source_path.is_file():
+                            shutil.copy2(source_path, workspace / name)
+                    active_score = candidate_score
+            else:
+                failure = failure or "candidate execution or prediction contract failed"
+        finally:
+            shutil.rmtree(candidate_root)
+
+    verifier_trace = annotate_action(
+        active_source=active_source,
+        candidate_source=candidate_source,
+        prior_candidate_profile_hashes=profile_hashes,
+    )
+    result = {
+        "contract_version": ROUND_VERSION,
+        "status": "ok",
+        "repeat": repeat,
+        "repeat_seed": schedule_row["repeat_seed"],
+        "arm": arm,
+        "round": round_index,
+        "execution_slot": {
+            "round_major": round_index,
+            "within_round_position": schedule_row["arm_order"].index(arm) + 1,
+        },
+        "prompt_hash": sha256_text(prompt),
+        "active_train_hash_before": active_before_hash,
+        "active_top1_accuracy_before": history[-1]["active_top1_accuracy_after"],
+        "proposal": proposal,
+        "proposal_valid": not proposal_errors and proposal_result.error is None,
+        "proposal_errors": proposal_errors,
+        "proposal_process": {
+            "returncode": proposal_result.returncode,
+            "timed_out": proposal_result.timed_out,
+            "wall_seconds": proposal_result.wall_seconds,
+            "error": proposal_result.error,
+        },
+        "candidate_train_hash": candidate_hash,
+        "candidate_execution": candidate_execution,
+        "kept": kept,
+        "failure": failure,
+        "active_train_hash_after": sha256_file(workspace / "train.py"),
+        "active_top1_accuracy_after": active_score,
+        "verifier_trace": verifier_trace,
+    }
+    atomic_write_json(result_path, result)
+    print(
+        f"repeat {repeat} {arm} round {round_index}: "
+        f"{'KEEP' if kept else 'discard'} active={active_score:.6f}",
+        flush=True,
+    )
+    return result
+
+
+def finalize_arm_run(
+    *,
+    args: argparse.Namespace,
+    plan: dict[str, Any],
+    schedule_row: dict[str, Any],
+    arm: str,
+    baseline_payload: dict[str, Any],
+    audit_path: Path,
+) -> dict[str, Any]:
+    repeat = int(schedule_row["repeat"])
+    arm_root = args.output_root / "runs" / f"repeat-{repeat:02d}" / arm.lower()
+    workspace = arm_root / "workspace"
+    result_paths = [
+        arm_root / f"round-{index:02d}" / "round_result.json"
+        for index in range(1, args.rounds + 1)
+    ]
+    if not all(path.is_file() for path in result_paths):
+        raise ValueError(f"cannot finalize incomplete arm: repeat {repeat} {arm}")
+    round_results = [read_json(path) for path in result_paths]
+    baseline_score = active_public_score(baseline_payload["execution"])
+    active_score = float(round_results[-1]["active_top1_accuracy_after"])
+    accepted = sum(bool(row.get("kept")) for row in round_results)
+    trace_path = arm_root / "process_trace.json"
+    ledger_path = arm_root / "belief_ledger.json"
+    process = build_process_ledger(
+        bundle_path=args.prior_root / "prior_cards.json",
+        manifest_path=arm_manifest_path(args.prior_root, arm),
+        arm=arm,
+        seed=schedule_row["repeat_seed"],
+        round_result_paths=result_paths,
+        trace_path=trace_path,
+        ledger_path=ledger_path,
+    )
+    trajectory = [baseline_score] + [
+        float(row["active_top1_accuracy_after"]) for row in round_results
+    ]
+    summary = {
+        "contract_version": SEARCH_VERSION,
+        "status": "complete",
+        "task_id": plan["task_id"],
+        "repeat": repeat,
+        "repeat_seed": schedule_row["repeat_seed"],
+        "repeat_seed_semantics": plan["repeat_seed_semantics"],
+        "arm": arm,
+        "round_count": args.rounds,
+        "baseline_train_hash": baseline_payload["train_hash"],
+        "baseline_top1_accuracy": baseline_score,
+        "accepted_candidate_count": accepted,
+        "public_top1_trajectory": trajectory,
+        "final_public_top1_accuracy": active_score,
+        "final_train_hash": sha256_file(workspace / "train.py"),
+        "final_calibration_predictions_hash": sha256_file(
+            workspace / "calibration_predictions.jsonl"
+        ),
+        "final_submission_hash": sha256_file(workspace / "submission.jsonl"),
+        "workspace": str(workspace),
+        "workspace_audit": str(audit_path),
+        "process_trace": str(trace_path),
+        "process_trace_hash": process["trace_hash"],
+        "belief_ledger": str(ledger_path),
+        "belief_ledger_hash": process["ledger_hash"],
+        "round_results": [str(path) for path in result_paths],
+    }
+    atomic_write_json(arm_root / "run_summary.json", summary)
+    return summary
+
+
+def _index_relative(index_path: Path, target: Path) -> str:
+    return os.path.relpath(target.resolve(), start=index_path.parent.resolve())
+
+
+def materialize_process_index(
+    *,
+    args: argparse.Namespace,
+    summaries: list[dict[str, Any]],
+) -> tuple[Path, dict[str, Any]]:
+    index_path = args.output_root / "process_run_index.json"
+    runs: list[dict[str, str]] = []
+    for summary in sorted(summaries, key=lambda row: (row["repeat"], row["arm"])):
+        arm = str(summary["arm"])
+        row = {
+            "bundle": _index_relative(index_path, args.prior_root / "prior_cards.json"),
+            "ledger": _index_relative(index_path, Path(summary["belief_ledger"])),
+            "manifest": _index_relative(
+                index_path, arm_manifest_path(args.prior_root, arm)
+            ),
+            "task_contract": _index_relative(
+                index_path, args.prior_root / "task_context.json"
+            ),
+            "workspace": _index_relative(index_path, Path(summary["workspace"])),
+            "workspace_audit": _index_relative(
+                index_path, Path(summary["workspace_audit"])
+            ),
+        }
+        if arm == "STRUCTURED_PRIOR":
+            row["visible_prior"] = _index_relative(
+                index_path, args.prior_root / "AGENTS.md"
+            )
+        elif arm == "FREE_TEXT":
+            row["visible_prior"] = _index_relative(
+                index_path, args.prior_root / "free_text_prior.md"
+            )
+            row["structured_reference"] = _index_relative(
+                index_path, args.prior_root / "AGENTS.md"
+            )
+        runs.append(row)
+    payload = {"runs": runs}
+    atomic_write_json(index_path, payload)
+    return index_path, payload
+
+
+def aggregate_process_metrics(args: argparse.Namespace, index_path: Path) -> dict[str, Any]:
+    output_dir = args.output_root / "information_efficiency"
+    stdout_path = args.output_root / "information_efficiency_stdout.log"
+    stderr_path = args.output_root / "information_efficiency_stderr.log"
+    command = [
+        sys.executable,
+        str(ROOT / "scripts" / "aggregate_information_efficiency.py"),
+        str(index_path),
+        "--output-dir",
+        str(output_dir),
+        "--require-matched",
+        "--require-frozen-artifacts",
+        "--overwrite",
+    ]
+    process = subprocess.run(
+        command,
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=300,
+    )
+    stdout_path.write_text(process.stdout, encoding="utf-8")
+    stderr_path.write_text(process.stderr, encoding="utf-8")
+    if process.returncode != 0:
+        raise ValueError(
+            "information-efficiency aggregation failed: "
+            + (process.stderr.strip() or process.stdout.strip())
+        )
+    return parse_json_line(process.stdout)
+
+
 def run_experiment(
     args: argparse.Namespace,
     *,
     proposal_provider: ProposalProvider | None = None,
 ) -> dict[str, Any]:
+    """Run the v3 round-major, order-balanced search contract."""
+
+    if (
+        args.repeats % len(ARM_ORDER_BLOCK) != 0
+        and not getattr(args, "allow_incomplete_order_block", False)
+    ):
+        raise ValueError(
+            f"--repeats must be a multiple of {len(ARM_ORDER_BLOCK)} to balance all "
+            "arm-order permutations; use --allow-incomplete-order-block only for smoke tests"
+        )
     if not namespace_available():
         raise ValueError("Linux user/mount/network namespaces are unavailable")
     _, prior_checks = validate_prior_inputs(args.prior_root)
@@ -1069,9 +1582,11 @@ def run_experiment(
             "freeze_hash": plan["freeze_hash"],
             "search_plan": str(args.output_root / "search_plan.json"),
             "public_score_opened": False,
+            "order_balance": plan["order_balance"],
         }
         print(json.dumps(payload, sort_keys=True), flush=True)
         return payload
+
     cpus = list(plan["cpu"]["affinity"])
     task_instructions = (args.task_workspace / "AGENTS.md").read_text(encoding="utf-8")
     provider = proposal_provider or CodexProposalProvider(
@@ -1082,246 +1597,73 @@ def run_experiment(
         schema_path=args.proposal_schema,
     )
     print(
-        f"frozen search: {args.repeats} repeats x {len(ARMS)} arms x {args.rounds} rounds",
+        f"frozen interleaved search: {args.repeats} repeats x "
+        f"{len(ARMS)} arms x {args.rounds} rounds",
         flush=True,
     )
+    baseline_by_repeat: dict[int, dict[str, Any]] = {}
+    audits_by_repeat: dict[int, dict[str, Path]] = {}
     for schedule_row in plan["schedule"]:
         repeat = int(schedule_row["repeat"])
-        repeat_root = args.output_root / "runs" / f"repeat-{repeat:02d}"
-        baseline_root = repeat_root / "baseline"
-        baseline_workspace = baseline_root / "workspace"
-        baseline_result_path = baseline_root / "baseline_result.json"
-        if not baseline_result_path.is_file():
-            baseline_root.mkdir(parents=True, exist_ok=True)
-            if not baseline_workspace.exists():
-                copy_clean_workspace(args.task_workspace, baseline_workspace)
-                shutil.copy2(args.prior_root / "task_context.json", baseline_workspace / "task_context.json")
-            source = (baseline_workspace / "train.py").read_text(encoding="utf-8")
-            static_errors = validate_train_source(source)
-            if static_errors:
-                raise ValueError(f"baseline train.py failed static validation: {static_errors}")
-            execution = execute_candidate(
-                baseline_workspace,
-                calibration_bundle=args.calibration_bundle,
-                cpus=cpus,
-                threads=args.threads,
-                timeout_seconds=args.candidate_timeout,
-                stdout_path=baseline_root / "train_stdout.log",
-                stderr_path=baseline_root / "train_stderr.log",
-            )
-            if not execution["valid_candidate"]:
-                atomic_write_json(baseline_result_path, execution)
-                raise ValueError(f"repeat {repeat} baseline failed: {execution}")
-            baseline_payload = {
-                "status": "ok",
-                "repeat": repeat,
-                "repeat_seed": schedule_row["repeat_seed"],
-                "train_hash": sha256_file(baseline_workspace / "train.py"),
-                "calibration_predictions_hash": sha256_file(
-                    baseline_workspace / "calibration_predictions.jsonl"
-                ),
-                "submission_hash": sha256_file(baseline_workspace / "submission.jsonl"),
-                "execution": execution,
-            }
-            atomic_write_json(baseline_result_path, baseline_payload)
-            print(
-                f"repeat {repeat}: baseline public accuracy {active_public_score(execution):.6f}",
-                flush=True,
-            )
-        baseline_payload = read_json(baseline_result_path)
-        if baseline_payload.get("status") != "ok":
-            raise ValueError(f"repeat {repeat} has an invalid persisted baseline")
-        baseline_score = active_public_score(baseline_payload["execution"])
-        baseline_hash = baseline_payload["train_hash"]
-        for arm in schedule_row["arm_order"]:
-            arm_root = repeat_root / arm.lower()
-            workspace = arm_root / "workspace"
-            summary_path = arm_root / "run_summary.json"
-            if summary_path.is_file():
-                summary = read_json(summary_path)
-                if summary.get("status") != "complete":
-                    raise ValueError(f"persisted run summary is not complete: {summary_path}")
-                print(f"repeat {repeat} {arm}: already complete", flush=True)
-                continue
-            arm_root.mkdir(parents=True, exist_ok=True)
-            if not workspace.exists():
-                stage_arm_workspace(
-                    baseline_workspace, workspace, arm=arm, prior_root=args.prior_root
-                )
-            if sha256_file(workspace / "train.py") != baseline_hash and not any(
-                (arm_root / f"round-{index:02d}" / "round_result.json").is_file()
-                for index in range(1, args.rounds + 1)
-            ):
-                raise ValueError(f"{arm} did not start from the matched baseline")
-            audit_path = arm_root / "prior_workspace_audit.json"
-            if not audit_path.is_file():
-                audit_arm(workspace, arm_root, arm, args.prior_root)
-            elif read_json(audit_path).get("status") != "ok":
-                raise ValueError(f"persisted workspace audit failed: {audit_path}")
-            history: list[dict[str, Any]] = [
-                {
-                    "round": 0,
-                    "change_summary": "frozen shared baseline",
-                    "candidate_valid": True,
-                    "candidate_top1_accuracy": baseline_score,
-                    "candidate_macro_f1": baseline_payload["execution"]["public_report"].get(
-                        "macro_f1"
-                    ),
-                    "kept": True,
-                    "active_top1_accuracy_after": baseline_score,
-                }
-            ]
-            active_score = baseline_score
-            accepted = 0
-            for round_index in range(1, args.rounds + 1):
-                round_dir = arm_root / f"round-{round_index:02d}"
-                result_path = round_dir / "round_result.json"
-                if result_path.is_file():
-                    result = read_json(result_path)
-                    if result.get("contract_version") != ROUND_VERSION:
-                        raise ValueError(f"invalid persisted round result: {result_path}")
-                    history.append(history_row(result))
-                    active_score = float(result["active_top1_accuracy_after"])
-                    accepted += int(bool(result.get("kept")))
-                    continue
-                round_dir.mkdir(parents=True, exist_ok=False)
-                prompt = build_prompt(
+        baseline = ensure_repeat_baseline(
+            args=args,
+            schedule_row=schedule_row,
+            cpus=cpus,
+        )
+        baseline_by_repeat[repeat] = baseline
+        audits_by_repeat[repeat] = stage_repeat_arms(
+            args=args,
+            schedule_row=schedule_row,
+            baseline_payload=baseline,
+        )
+
+    for round_index in range(1, args.rounds + 1):
+        for schedule_row in plan["schedule"]:
+            repeat = int(schedule_row["repeat"])
+            for arm in schedule_row["arm_order"]:
+                run_one_round(
+                    args=args,
+                    plan=plan,
+                    schedule_row=schedule_row,
                     arm=arm,
-                    repeat_seed=schedule_row["repeat_seed"],
                     round_index=round_index,
-                    rounds=args.rounds,
-                    workspace=workspace,
-                    prior_root=args.prior_root,
+                    baseline_payload=baseline_by_repeat[repeat],
+                    provider=provider,
+                    cpus=cpus,
                     task_instructions=task_instructions,
-                    history=history,
                 )
-                (round_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
-                active_before_hash = sha256_file(workspace / "train.py")
-                proposal_result = provider.propose(prompt, round_dir)
-                proposal = proposal_result.payload
-                proposal_errors = validate_proposal(proposal)
-                failure = proposal_result.error
-                candidate_execution: dict[str, Any] | None = None
-                candidate_hash: str | None = None
-                kept = False
-                candidate_root: Path | None = None
-                if proposal_errors:
-                    failure = failure or "; ".join(proposal_errors)
-                elif proposal is not None:
-                    candidate_source = proposal["train_py"]
-                    (round_dir / "candidate_train.py").write_text(
-                        candidate_source, encoding="utf-8"
-                    )
-                    candidate_hash = sha256_text(candidate_source)
-                    temporary_parent = args.output_root / ".candidate-tmp"
-                    temporary_parent.mkdir(exist_ok=True)
-                    candidate_root = Path(
-                        tempfile.mkdtemp(
-                            prefix=f"r{repeat:02d}-{arm.lower()}-{round_index:02d}-",
-                            dir=temporary_parent,
-                        )
-                    )
-                    candidate_workspace = candidate_root / "workspace"
-                    shutil.copytree(workspace, candidate_workspace)
-                    (candidate_workspace / "train.py").write_text(
-                        candidate_source, encoding="utf-8"
-                    )
-                    remove_runtime_outputs(candidate_workspace)
-                    candidate_execution = execute_candidate(
-                        candidate_workspace,
-                        calibration_bundle=args.calibration_bundle,
-                        cpus=cpus,
-                        threads=args.threads,
-                        timeout_seconds=args.candidate_timeout,
-                        stdout_path=round_dir / "train_stdout.log",
-                        stderr_path=round_dir / "train_stderr.log",
-                    )
-                    if candidate_execution["valid_candidate"]:
-                        candidate_score = active_public_score(candidate_execution)
-                        kept = candidate_score > active_score + 1e-12
-                        if kept:
-                            for name in MUTABLE_ROOT_FILES:
-                                source_path = candidate_workspace / name
-                                if source_path.is_file():
-                                    shutil.copy2(source_path, workspace / name)
-                            active_score = candidate_score
-                            accepted += 1
-                    if not candidate_execution["valid_candidate"]:
-                        failure = failure or "candidate execution or prediction contract failed"
-                result = {
-                    "contract_version": ROUND_VERSION,
-                    "status": "ok",
-                    "repeat": repeat,
-                    "repeat_seed": schedule_row["repeat_seed"],
-                    "arm": arm,
-                    "round": round_index,
-                    "prompt_hash": sha256_text(prompt),
-                    "active_train_hash_before": active_before_hash,
-                    "active_top1_accuracy_before": history[-1][
-                        "active_top1_accuracy_after"
-                    ],
-                    "proposal": proposal,
-                    "proposal_valid": not proposal_errors and proposal_result.error is None,
-                    "proposal_errors": proposal_errors,
-                    "proposal_process": {
-                        "returncode": proposal_result.returncode,
-                        "timed_out": proposal_result.timed_out,
-                        "wall_seconds": proposal_result.wall_seconds,
-                        "error": proposal_result.error,
-                    },
-                    "candidate_train_hash": candidate_hash,
-                    "candidate_execution": candidate_execution,
-                    "kept": kept,
-                    "failure": failure,
-                    "active_train_hash_after": sha256_file(workspace / "train.py"),
-                    "active_top1_accuracy_after": active_score,
-                }
-                atomic_write_json(result_path, result)
-                if candidate_root is not None:
-                    shutil.rmtree(candidate_root)
-                history.append(history_row(result))
-                print(
-                    f"repeat {repeat} {arm} round {round_index}: "
-                    f"{'KEEP' if kept else 'discard'} active={active_score:.6f}",
-                    flush=True,
+
+    summaries: list[dict[str, Any]] = []
+    for schedule_row in plan["schedule"]:
+        repeat = int(schedule_row["repeat"])
+        for arm in ARMS:
+            summaries.append(
+                finalize_arm_run(
+                    args=args,
+                    plan=plan,
+                    schedule_row=schedule_row,
+                    arm=arm,
+                    baseline_payload=baseline_by_repeat[repeat],
+                    audit_path=audits_by_repeat[repeat][arm],
                 )
-            round_results = [
-                read_json(arm_root / f"round-{index:02d}" / "round_result.json")
-                for index in range(1, args.rounds + 1)
-            ]
-            trajectory = [baseline_score] + [
-                float(row["active_top1_accuracy_after"]) for row in round_results
-            ]
-            summary = {
-                "contract_version": SEARCH_VERSION,
-                "status": "complete",
-                "task_id": plan["task_id"],
-                "repeat": repeat,
-                "repeat_seed": schedule_row["repeat_seed"],
-                "arm": arm,
-                "round_count": args.rounds,
-                "baseline_train_hash": baseline_hash,
-                "baseline_top1_accuracy": baseline_score,
-                "accepted_candidate_count": accepted,
-                "public_top1_trajectory": trajectory,
-                "final_public_top1_accuracy": active_score,
-                "final_train_hash": sha256_file(workspace / "train.py"),
-                "final_calibration_predictions_hash": sha256_file(
-                    workspace / "calibration_predictions.jsonl"
-                ),
-                "final_submission_hash": sha256_file(workspace / "submission.jsonl"),
-                "workspace": str(workspace),
-                "workspace_audit": str(audit_path),
-                "round_results": [
-                    str(arm_root / f"round-{index:02d}" / "round_result.json")
-                    for index in range(1, args.rounds + 1)
-                ],
-            }
-            atomic_write_json(summary_path, summary)
-    summaries = sorted((args.output_root / "runs").glob("repeat-*/*/run_summary.json"))
+            )
+
     expected = args.repeats * len(ARMS)
     if len(summaries) != expected:
         raise ValueError(f"search ended with {len(summaries)} of {expected} arm summaries")
+    index_path, _ = materialize_process_index(args=args, summaries=summaries)
+    process_report = aggregate_process_metrics(args, index_path)
+    summary_paths = sorted(
+        (args.output_root / "runs").glob("repeat-*/*/run_summary.json")
+    )
+    process_paths = sorted(
+        [
+            index_path,
+            *args.output_root.glob("runs/repeat-*/*/process_trace.json"),
+            *args.output_root.glob("runs/repeat-*/*/belief_ledger.json"),
+            *(args.output_root / "information_efficiency").glob("*"),
+        ]
+    )
     completion = {
         "contract_version": SEARCH_VERSION,
         "status": "complete",
@@ -1329,10 +1671,18 @@ def run_experiment(
         "completed_arm_count": len(summaries),
         "expected_arm_count": expected,
         "completed_proposal_count": args.repeats * len(ARMS) * args.rounds,
+        "execution_topology": plan["execution_topology"],
+        "order_balance": plan["order_balance"],
         "hidden_endpoint_opened": False,
+        "process_contract_gate_pass": bool(process_report.get("contract_gate_pass")),
         "run_summary_hashes": {
             path.relative_to(args.output_root).as_posix(): sha256_file(path)
-            for path in summaries
+            for path in summary_paths
+        },
+        "process_artifact_hashes": {
+            path.relative_to(args.output_root).as_posix(): sha256_file(path)
+            for path in process_paths
+            if path.is_file()
         },
     }
     atomic_write_json(args.output_root / "search_complete.json", completion)
@@ -1349,7 +1699,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prior-root", type=Path, default=DEFAULT_PRIOR_ROOT)
     parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT)
     parser.add_argument("--proposal-schema", type=Path, default=DEFAULT_SCHEMA)
-    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument(
+        "--preregistration",
+        type=Path,
+        default=DEFAULT_PREREGISTRATION,
+    )
+    parser.add_argument("--repeats", type=int, default=6)
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--candidate-timeout", type=int, default=180)
     parser.add_argument("--proposal-timeout", type=int, default=900)
@@ -1359,6 +1714,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--codex-bin", default="codex")
     parser.add_argument("--freeze-only", action="store_true")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--allow-incomplete-order-block",
+        action="store_true",
+        help="Allow an unbalanced repeat count for infrastructure smoke tests only.",
+    )
     args = parser.parse_args(argv)
     for name in ["repeats", "rounds", "candidate_timeout", "proposal_timeout", "threads"]:
         if getattr(args, name) < 1:
@@ -1368,6 +1728,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args.prior_root = args.prior_root.expanduser().resolve()
     args.output_root = args.output_root.expanduser().resolve()
     args.proposal_schema = args.proposal_schema.expanduser().resolve()
+    args.preregistration = args.preregistration.expanduser().resolve()
     return args
 
 

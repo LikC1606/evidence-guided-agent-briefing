@@ -159,7 +159,8 @@ egab prior-task-cifar10 \
 
 egab prior-task-yelp \
   --dataset-root <pinned_huggingface_snapshot> \
-  --output-root <candidate_assets>/yelp-review-full-hardened-v2
+  --output-root <candidate_assets>/yelp-review-full-hardened-v3 \
+  --train-rank-offset 35000 --test-rank-offset 20000
 
 egab prior-task-whoandwhen \
   --source-root <A2P_checkout> \
@@ -174,7 +175,7 @@ egab task-root-hygiene \
   --fail-on-blocked
 
 egab task-root-hygiene \
-  --task-root <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
+  --task-root <candidate_assets>/yelp-review-full-hardened-v3/agent_workspace \
   --fail-on-blocked
 
 egab task-root-hygiene \
@@ -186,7 +187,7 @@ egab task-catalog \
   --catalog-json <registration>/task_catalog.json \
   --task-root <candidate_assets>/mlagentbench-vectorization-v1/agent_workspace \
   --task-root <candidate_assets>/mlagentbench-cifar10-v1/agent_workspace \
-  --task-root <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
+  --task-root <candidate_assets>/yelp-review-full-hardened-v3/agent_workspace \
   --task-root <candidate_assets>/whoandwhen-attribution-v1/agent_workspace
 ```
 
@@ -229,20 +230,20 @@ Run the isolated autoresearch pilot only after materialization:
 
 ```bash
 egab prior-yelp-autoresearch \
-  --task-workspace <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
-  --calibration-bundle <candidate_assets>/yelp-review-full-hardened-v2/calibration_bundle \
+  --task-workspace <candidate_assets>/yelp-review-full-hardened-v3/agent_workspace \
+  --calibration-bundle <candidate_assets>/yelp-review-full-hardened-v3/calibration_bundle \
   --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
-  --output-root <pilot>/search --repeats 3 --rounds 3 --freeze-only
+  --output-root <pilot>/search --repeats 6 --rounds 3 --freeze-only
 
 egab prior-yelp-autoresearch \
-  --task-workspace <candidate_assets>/yelp-review-full-hardened-v2/agent_workspace \
-  --calibration-bundle <candidate_assets>/yelp-review-full-hardened-v2/calibration_bundle \
+  --task-workspace <candidate_assets>/yelp-review-full-hardened-v3/agent_workspace \
+  --calibration-bundle <candidate_assets>/yelp-review-full-hardened-v3/calibration_bundle \
   --prior-root assets/confirmatory_tasks/yelp-review-full/prior_v1 \
-  --output-root <pilot>/search --repeats 3 --rounds 3 --resume
+  --output-root <pilot>/search --repeats 6 --rounds 3 --resume
 
 egab prior-yelp-autoresearch-score \
   --search-root <pilot>/search \
-  --task-root <candidate_assets>/yelp-review-full-hardened-v2
+  --task-root <candidate_assets>/yelp-review-full-hardened-v3
 
 egab prior-yelp-autoresearch-score \
   --search-root <pilot>/search --verify-existing
@@ -251,7 +252,10 @@ egab prior-yelp-autoresearch-score \
 The search runner receives no verifier path and cannot open the final endpoint.
 Candidate code runs without network interfaces, with the host workspace hidden,
 and sees calibration scores only through the harness. The separate scorer fails
-closed until all matched arms have a frozen `search_complete.json`.
+closed until all matched arms have a frozen `search_complete.json`. The v3
+runner uses all six arm-order permutations, executes round-major, and emits
+verifier-only AST traces, belief ledgers, and information-efficiency reports.
+Its repeat label is not a proposal-model sampling seed.
 
 ```bash
 egab prior-cohort init \

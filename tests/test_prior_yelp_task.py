@@ -198,6 +198,29 @@ def test_yelp_v2_offsets_are_disjoint_from_invalidated_v1_partitions() -> None:
     )
 
 
+def test_yelp_next_offsets_define_a_fresh_disjoint_partition() -> None:
+    current = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    following = deepcopy(current)
+    following["train_rank_offset"] = (
+        current["train_rank_offset"]
+        + current["training_count"]
+        + current["calibration_count"]
+    )
+    following["test_rank_offset"] = (
+        current["test_rank_offset"]
+        + current["evaluation_count"]
+        + current["reserve_count"]
+    )
+    current_indices = partition_indices(current)
+    following_indices = partition_indices(following)
+    assert set(
+        current_indices["training"] + current_indices["calibration"]
+    ).isdisjoint(following_indices["training"] + following_indices["calibration"])
+    assert set(
+        current_indices["evaluation"] + current_indices["reserve"]
+    ).isdisjoint(following_indices["evaluation"] + following_indices["reserve"])
+
+
 def test_yelp_materializes_label_isolated_task_and_scores_endpoints(
     tmp_path: Path,
 ) -> None:

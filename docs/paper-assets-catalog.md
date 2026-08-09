@@ -17,7 +17,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 - GPU budget guardrail: [gpu-run-budget-sheet.md](gpu-run-budget-sheet.md) is the source of truth for minimal/preferred/fallback run blocks, launch priority, and stop rules.
 - Failure-writing guardrail: [failure-result-writing-templates.md](failure-result-writing-templates.md) is the source of truth for conservative wording when results are weak, mixed, censored, proxy-only, contaminated, or unavailable.
 - Evidence surface: both process and endpoint evidence are available; process/search-efficiency evidence is the primary surface.
-- Comparability verdict: the six-seed nanoGPT routefix v3 experiment is the cleanest legacy-policy matched evidence; the simplified document-only Yelp structure test is a mixed single-task pilot.
+- Comparability verdict: the six-seed nanoGPT routefix v3 experiment remains the cleanest legacy-policy matched evidence; the pre-registered Yelp v3 study is the cleanest document-only structure-versus-prose result, but remains a single-task pilot and trails native search.
 - Supported claim: EGAB operationalizes human/literature insight as an auditable pre-run prior and can improve early search trajectory under matched budgets.
 - Unsupported claim: current evidence does not prove universal endpoint superiority or independent human validation.
 - Escalation path: strengthen claims with more independent tasks and matched repeats, a frozen repeat-construction or blinded proxy-review audit, and a completed component ablation across the same blocks. Human review is optional.
@@ -41,7 +41,8 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | T4 | DeepScientist task-family transfer summary | Reports Agent Failure Attribution, LLM Inference Acceleration, and AI Text Detection warm-start validation. | Planned from [warm-start-table-templates.md](warm-start-table-templates.md) and `docs/deepscientist-aisb-run-matrix.md`. | Main experiments after runs complete | Label all proxy scores as public-dev/proxy unless organizer hidden replay is available. |
 | T5 | Supporting evidence summary | Compresses 100-round nanoGPT, process-control, ProteinBinding, BinaryClassEval, and component ablation. | `docs/experiment-evidence-audit.md` | Appendix bridge | Label legacy, negative, and exploratory results explicitly. |
 | T6 | Valid-run curation protocol | Shows inclusion/exclusion rules and prevents contaminated-run concerns. | `docs/paper-draft.md` Section 4.3 | Appendix / methods | Keep as protocol, not result. |
-| T7 | Hardened Yelp document-only pilot | Reports the primary structured-minus-prose comparison and all three matched repeats. | [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md) | Main experiments or limitations | Report the `-0.000533` mean and `1/0/2` wins/ties/losses; do not imply superiority. |
+| T7 | Hardened Yelp v3 document-only study | Reports the pre-registered primary structured-minus-prose comparison, all six chronological blocks, and DRIY diagnostics. | [yelp-autoresearch-pilot-v3.md](yelp-autoresearch-pilot-v3.md) | Main experiments plus limitations | Report `+0.006633`, `5/1/0`, and structured-minus-native `-0.005033` together; do not imply universal prior benefit or DRIY mediation. |
+| T8 | Hardened Yelp v2 precursor | Reports the mixed three-block precursor and the experimental defects corrected by v3. | [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md) | Appendix / limitations | Report `-0.000533` and `1/0/2`; do not pool v2 and v3 as nine exchangeable seeds. |
 
 ## Appendix Assets
 
@@ -61,6 +62,7 @@ This catalog fixes the paper-facing figures and tables for the current EGAB draf
 | A12 | Brief/policy quality rubric | No-GPU artifact-quality scoring surface; use [brief-policy-quality-rubric.md](brief-policy-quality-rubric.md) to support prior auditability claims. |
 | A13 | No-GPU proxy readiness report | Records that T1/T3 skeleton arm exposure passes while placeholder brief quality fails; use [no-gpu-proxy-readiness-report.md](no-gpu-proxy-readiness-report.md) as readiness evidence only. |
 | A14 | Yelp v2 integrity audit | Records v1 leakage invalidation, harness-only calibration labels, delayed endpoint opening, report hashes, and zero exclusions. |
+| A15 | Yelp v3 process and endpoint integrity package | Records the six arm-order permutations, 18 AST traces and belief ledgers, DRIY report, delayed endpoint opening, 18 endpoint report hashes, and zero exclusions. |
 
 ## Recommended Paper Figure Set
 

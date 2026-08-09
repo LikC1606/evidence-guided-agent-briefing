@@ -26,15 +26,16 @@ each measurement more informative than evidence-equivalent prose under a fixed
 budget. We define matched `NATIVE`, `FREE_TEXT`, and `STRUCTURED_PRIOR` runs,
 use DRIY (decision-relevant information yield) as the primary process estimand,
 and report scientific endpoints (exact structure recovery and RMSLE) separately.
-The current release contains ActiveSciBench-Chem development probes and a
-leakage-isolated CPU autoresearch pilot on a hardened Yelp Review Full
-derivative. Across three matched Yelp repeats, the mean primary
-`STRUCTURED_PRIOR - FREE_TEXT` accuracy delta was `-0.000533` with one win and
-two losses. This mixed result does not support structured-prior superiority and
-is not paper-level efficacy evidence. The central claim is consequently
-methodological and conditional: a source-grounded soft prior is a testable
-interface for changing experimental information allocation without
-hard-coding a scientific answer.
+The current release contains ActiveSciBench-Chem development probes and two
+leakage-isolated CPU autoresearch pilots on disjoint hardened Yelp Review Full
+partitions. The pre-registered v3 study produced a mean
+`STRUCTURED_PRIOR - FREE_TEXT` accuracy delta of `+0.006633` across six
+chronological matched blocks (`5/1/0`), reversing the mixed v2 precursor.
+However, structured trailed native search by `-0.005033`, and the DRIY process
+comparison was not consistently positive. This single-task result is not a
+general efficacy claim. The central claim remains methodological and
+conditional: a source-grounded soft prior is a testable interface for changing
+experimental information allocation without hard-coding a scientific answer.
 
 ## 1. Introduction
 
@@ -382,7 +383,9 @@ mechanical readiness is not a treatment-effect result.
 ### 3.8 Statistical analysis
 
 For each task and seed, compute the paired `STRUCTURED_PRIOR - FREE_TEXT` DRIY
-delta at the first half of the declared budget. Use task-blocked paired
+delta at an attainable pre-declared budget boundary. For unit-cost odd-round
+budgets, declare a round cutoff instead of silently flooring a fractional
+half-budget. Use task-blocked paired
 permutation tests as the primary inference and a hierarchical sensitivity model
 when the task count permits. Report every pair, win/tie/loss counts, uncertainty
 intervals, heterogeneity, and exclusions. `STRUCTURED_PRIOR - NATIVE` is a
@@ -462,6 +465,31 @@ cards outperform evidence-equivalent prose. They validate the automated
 three-arm execution and leakage controls on one task; repeated searches on one
 task are not independent task replications.
 
+The pre-registered Yelp v3 follow-up used a partition disjoint from v2, all six
+arm-order permutations, round-major execution, and 18 verifier-side AST traces
+and belief ledgers. The proposal interface exposed no auditable sampling seed;
+the repeats are therefore chronological matched prompt blocks.
+
+| Repeat | `NATIVE` accuracy | `FREE_TEXT` accuracy | `STRUCTURED_PRIOR` accuracy | Structured - prose |
+|---:|---:|---:|---:|---:|
+| 1 | 0.5640 | 0.5562 | 0.5644 | +0.0082 |
+| 2 | 0.5516 | 0.5516 | 0.5544 | +0.0028 |
+| 3 | 0.5626 | 0.5516 | 0.5516 | 0.0000 |
+| 4 | 0.5742 | 0.5516 | 0.5612 | +0.0096 |
+| 5 | 0.5732 | 0.5516 | 0.5646 | +0.0130 |
+| 6 | 0.5638 | 0.5568 | 0.5630 | +0.0062 |
+
+The v3 primary mean was `+0.006633` (sample SD `0.004705`, median
+`+0.0072`, wins/ties/losses `5/1/0`). The exploratory exact two-sided sign
+test over five non-ties is `p=0.0625`. Structured produced more controlled
+matched actions than prose (`14/18` versus `12/18`) and more retained
+candidates (`7` versus `3`). Nevertheless, native endpoint accuracy was highest
+on average: structured-minus-native was `-0.005033` with four losses in six
+blocks. Primary DRIY was also mixed (`2/3/1`), and full-budget mean DRIY was
+lower for structured than prose (`0.464` versus `0.564`). V3 therefore supports
+a narrow structure-versus-prose result, not benefit over no prior or a DRIY
+mediation claim.
+
 ### 4.3 Confirmatory protocol
 
 Before promoting the result to a paper-level endpoint claim, run a frozen set of
@@ -485,7 +513,7 @@ or non-`GO` pilot leaves the study `BLOCKED`.
 
 The confirmatory analysis must include all completed pairs, an exclusion table,
 per-seed metrics, paired deltas, and a separate process-metric table. The
-current v8c-v10 and Yelp v2 development records must not be silently pooled
+current v8c-v10 and Yelp v2/v3 development records must not be silently pooled
 with that confirmatory set.
 
 ## 5. Discussion
@@ -526,24 +554,28 @@ format or verbosity.
 ## 6. Limitations
 
 1. **Development-scale evidence.** The current release has ActiveSciBench-Chem
-   development probes and one three-repeat Yelp task. It does not establish a
-   general endpoint advantage.
-2. **No positive cross-task result.** The skill can be executed on both
-   scientific-design and text-classification surfaces, but the Yelp structure
-   comparison is mixed. Cross-task efficacy remains untested.
+   development probes and one Yelp task family with six unseeded v3 blocks. It
+   does not establish a general endpoint advantage.
+2. **No positive cross-task result.** Yelp v3 is positive for structure versus
+   evidence-equivalent prose, but structured trails native search and cross-task
+   efficacy remains untested.
 3. **Card construction cost.** The current cards are source-grounded and
    task-specific. The reliability and cost of generating them automatically
    are not evaluated here.
 4. **Model and runtime dependence.** The skill assumes the agent reads the
-   task-local document and feedback in the specified order. An agent that
-   ignores the document will not receive the intended intervention.
+   task-local document and feedback in the specified order. The Yelp proposal
+   interface exposed no auditable sampling seed, so repeat-level uncertainty is
+   descriptive rather than deterministic seeded replication.
 5. **Automated review boundary.** The Yelp prior and task screen use automated
    proxy review. This removes a required human gate but does not establish
    domain-expert validity or card-construction reliability.
 6. **Task-native metrics.** Exact recovery, RMSLE, and hardened Yelp accuracy
    are not directly comparable and do not cover all scientific discovery
    settings.
-7. **Reproducibility packaging.** Raw transcripts and run directories are kept
+7. **Process-measurement limitations.** Yelp v3 primary DRIY floors a fractional
+   half-budget to one unit-cost round, and the v1 AST mapper has a known NB-route
+   false negative. Full-horizon attribution is therefore diagnostic.
+8. **Reproducibility packaging.** Raw transcripts and run directories are kept
    local in the current release. A paper release should provide sanitized
    per-run records, source hashes, and exclusion logs.
 
@@ -598,10 +630,12 @@ discriminating tests, and falsification conditions. The agent remains free to
 propose legal hypotheses and to override the prior when feedback disagrees.
 
 The ActiveSciBench-Chem results provide a plausible mechanism signal, while the
-hardened Yelp autoresearch pilot provides a mixed, slightly negative primary
-structure comparison. Neither is a finished efficacy claim. The next decisive
-step is a matched, pre-registered multi-task evaluation that measures
-information allocation and endpoint quality separately. This keeps the paper's
-contribution focused: it is a method for making scientific-agent starting
-guidance explicit and testable under a finite experimental budget; whether it
-is beneficial is an empirical question rather than an assumption.
+pre-registered Yelp v3 pilot provides a positive structure-versus-prose result
+on a disjoint endpoint. Native search still performs best on average and the
+process evidence does not establish DRIY mediation. Neither surface is a
+finished efficacy claim. The next decisive step is a matched, pre-registered
+multi-task evaluation that measures information allocation and endpoint quality
+separately. This keeps the paper's contribution focused: it is a method for
+making scientific-agent starting guidance explicit and testable under a finite
+experimental budget; whether it is beneficial is an empirical question rather
+than an assumption.

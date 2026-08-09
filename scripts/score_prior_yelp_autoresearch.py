@@ -273,6 +273,16 @@ def render_markdown(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def interpretation_limit(repeat_count: int) -> str:
+    if repeat_count < 1:
+        raise ValueError("repeat_count must be positive")
+    return (
+        f"Descriptive single-task pilot only. {repeat_count} repeated LLM searches "
+        "are not independent benchmark tasks and do not establish a "
+        "top-conference efficacy claim."
+    )
+
+
 def verify_existing_endpoint(
     search_root: Path,
     *,
@@ -489,10 +499,7 @@ def score(args: argparse.Namespace) -> dict[str, Any]:
         },
         "paired_results": pairs,
         "run_results": rows,
-        "interpretation_limit": (
-            "Descriptive single-task pilot only. Three repeated LLM searches are not "
-            "independent benchmark tasks and do not establish a top-conference efficacy claim."
-        ),
+        "interpretation_limit": interpretation_limit(len(pairs)),
     }
     payload["result_hash"] = sha256_payload(payload)
     atomic_write_json(endpoint_root / "endpoint_summary.json", payload)

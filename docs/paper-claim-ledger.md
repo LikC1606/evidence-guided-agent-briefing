@@ -26,13 +26,16 @@ row, a development row with its boundary, or a planned row.
 | v9 exposes a failure mode in all-pairs interaction guidance. | `development` | A one-pair diagnostic motivated the card-triggered interaction rule. |
 | v10 demonstrates a mechanism-development success case. | `development` | One matched pair completed the targeted `2x2` contrast and recovered the benchmark structure. |
 | The hardened Yelp v2 autoresearch process completed without agent-visible calibration labels or premature endpoint access. | `supported` as a process property | Nine matched arms and 27 proposals completed before the separate endpoint scorer ran; the post-endpoint hash audit passed. |
-| Structured priors outperform evidence-equivalent prose on hardened Yelp. | `unsupported` | Across three matched repeats, the mean accuracy delta was `-0.000533` with wins/ties/losses `1/0/2`; report this as mixed. |
+| The hardened Yelp v3 process completed with balanced order, verifier ledgers, and delayed endpoint access. | `supported` as a process property | Eighteen arms, 54 proposals, all six order permutations, 18 ledgers, and the post-endpoint hash audit passed. |
+| Structured priors outperform evidence-equivalent prose on hardened Yelp v3. | `development` | On the disjoint pre-registered partition, mean accuracy delta was `+0.006633` with `5/1/0`; identify it as a single-task, unseeded-block result and report the negative native contrast. |
+| Structured priors outperform native search on hardened Yelp v3. | `unsupported` | Structured-minus-native averaged `-0.005033` and lost 4/6 blocks. |
+| DRIY mediates the Yelp v3 endpoint gain. | `unsupported` | Primary DRIY was `2/3/1`, full-budget DRIY was lower than prose, and the mapper has a known full-horizon false negative. |
 | The skill can be executed on a second task surface. | `development` | The CPU Yelp pilot validates execution and isolation on text classification, not beneficial cross-task transfer. |
 | The skill improves endpoint quality across tasks. | `planned` | Requires independent task instances, matched repeats, frozen priors, and complete curation. |
 | The skill improves endpoint quality universally. | `unsupported` | Do not claim universal superiority. |
 | The skill generalizes beyond ActiveSciBench-Chem. | `planned` | Requires a separate task family with the same document-only intervention and matched evaluation. |
 | Automatic card generation is reliable. | `planned` | Requires a separate study of card construction quality and cost. |
-| Model-assisted review is independent human validation. | `unsupported` | Call it proxy review; human review is optional and was waived for Yelp v2. |
+| Model-assisted review is independent human validation. | `unsupported` | Call it proxy review; human review is optional and was waived for Yelp v2 and v3. |
 | Current treatment outcomes may revise the treatment prior. | `unsupported` | Post-run analysis must not rewrite the prior for the same comparison. |
 | The old five-arm policy-IR experiment is the main evidence for this paper. | `unsupported` | Treat it as repository history or a separate future study. |
 
@@ -49,6 +52,6 @@ row, a development row with its boundary, or a planned row.
 ## Writing Rule
 
 Use endpoint language only for endpoint tables. Use mechanism language for
-measurement allocation and feedback behavior. Label v8c, v9, v10, and Yelp v2
+measurement allocation and feedback behavior. Label v8c, v9, v10, and Yelp v2/v3
 as development evidence every time they appear. Do not pool them with future
 confirmatory runs without preserving study identifiers and analysis rules.

@@ -134,13 +134,14 @@ Supported as artifact/protocol properties:
 - hashes, review status, ledger replay, exclusions, and process/endpoint
   separation are auditable.
 
-Current ActiveSciBench-Chem v8c-v10 records and the hardened Yelp v2
-autoresearch pilot are development evidence only. On Yelp, the primary mean
-`STRUCTURED_PRIOR - FREE_TEXT` accuracy delta was `-0.000533` across three
-matched repeats (wins/ties/losses `1/0/2`). This mixed result does not support
-structured-prior superiority, universal endpoint improvement, or causal
-efficacy. Proxy review and automated screening are not independent human
-validation.
+Current ActiveSciBench-Chem v8c-v10 records and the hardened Yelp pilots are
+development evidence only. Yelp v2 produced a mean `STRUCTURED_PRIOR -
+FREE_TEXT` accuracy delta of `-0.000533` over three blocks (`1/0/2`), while the
+pre-registered disjoint v3 partition produced `+0.006633` over six chronological
+blocks (`5/1/0`). V3 structured still trailed native search by `-0.005033`, and
+its process metrics did not establish DRIY mediation. These single-task results
+do not support universal superiority or causal generalization. Proxy review and
+automated screening are not independent human validation.
 
 ## Documentation
 
@@ -150,6 +151,7 @@ validation.
 - Confirmatory protocol: [docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md)
 - Hardened Yelp pilot: [docs/yelp-autoresearch-pilot-v2.md](docs/yelp-autoresearch-pilot-v2.md)
 - Hardened Yelp v3 preregistration: [docs/yelp-autoresearch-v3-preregistration.md](docs/yelp-autoresearch-v3-preregistration.md)
+- Hardened Yelp v3 results: [docs/yelp-autoresearch-pilot-v3.md](docs/yelp-autoresearch-pilot-v3.md)
 - Method card: [references/egab-method-card.md](references/egab-method-card.md)
 - CLI and collaborator guides: [docs/cli-reference.md](docs/cli-reference.md),
   [docs/collaborator-handoff.md](docs/collaborator-handoff.md)

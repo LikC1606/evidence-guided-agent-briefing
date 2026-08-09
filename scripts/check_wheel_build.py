@@ -53,6 +53,7 @@ REQUIRED_SUFFIXES = [
     "docs/confirmatory-protocol-v1.md",
     "docs/yelp-autoresearch-pilot-v2.md",
     "docs/yelp-autoresearch-v3-preregistration.md",
+    "docs/yelp-autoresearch-pilot-v3.md",
     "scripts/prior_protocol.py",
     "scripts/render_free_text_prior.py",
     "scripts/run_prior_protocol_pilot.py",

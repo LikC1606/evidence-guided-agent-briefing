@@ -36,6 +36,14 @@ an automated, no-human-gate execution path with harness-only calibration labels,
 a separately sealed endpoint, isolated candidate processes, and post-endpoint
 hash verification. See [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md).
 
+The pre-registered v3 follow-up used a disjoint partition, six balanced
+chronological blocks, round-major execution, and verifier-side AST/ledger
+metrics. Structured-minus-prose endpoint deltas were `+0.0082`, `+0.0028`,
+`0`, `+0.0096`, `+0.0130`, and `+0.0062`; mean `+0.006633`, W/T/L `5/1/0`.
+Structured nevertheless trailed native by `-0.005033`, and DRIY did not provide
+a consistent mediation signal. See
+[yelp-autoresearch-pilot-v3.md](yelp-autoresearch-pilot-v3.md).
+
 ## Scope and Limitations
 
 - The interaction rule is now card-triggered: test the rival pair named by a
@@ -49,4 +57,4 @@ hash verification. See [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v
 - The Yelp pilot is one task with repeated searches, not multi-task
   confirmatory evidence.
 
-Skill SHA-256: `916888876e832ecbf038926d23e86365d8c4d2d9be7a3ac4cdf3e1a5075400bd`
+Skill SHA-256: `4d3f9af995a79de4aa8557c93ffa6f18ff81417a1b752e7ba7c92a00eb08f8ff`

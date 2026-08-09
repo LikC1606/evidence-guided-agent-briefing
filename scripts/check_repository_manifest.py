@@ -126,6 +126,7 @@ REQUIRED_PATHS = [
     "scripts/audit_prior_workspace.py",
     "docs/yelp-autoresearch-pilot-v2.md",
     "docs/yelp-autoresearch-v3-preregistration.md",
+    "docs/yelp-autoresearch-pilot-v3.md",
     "assets/confirmatory_tasks/mlagentbench-vectorization/THIRD_PARTY_NOTICE.md",
     "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/AGENTS.md",
     "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/public_check.py",

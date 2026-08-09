@@ -14,6 +14,29 @@ This note classifies existing EGAB experiment artifacts by paper trust level. It
 
 ## Trusted / Usable Results
 
+### E-0: Hardened Yelp v3 pre-registered document-only study
+
+- Source: [yelp-autoresearch-pilot-v3.md](yelp-autoresearch-pilot-v3.md) and
+  local `artifacts/yelp-autoresearch-pilot-v3/endpoint/endpoint_summary.json`.
+- Tier: `supporting_main`.
+- Task: a fresh, disjoint CPU five-class Yelp Review Full hardened derivative.
+- Arms: `NATIVE`, `FREE_TEXT`, `STRUCTURED_PRIOR`.
+- Repeats/budget: six chronological matched prompt blocks, three rounds per arm;
+  all six arm-order permutations; proposal sampling seeds unavailable.
+- Primary endpoint result:
+  - structured-minus-prose mean `+0.006633` accuracy;
+  - paired deltas `+0.0082`, `+0.0028`, `0`, `+0.0096`, `+0.0130`, `+0.0062`;
+  - wins/ties/losses `5/1/0`; exploratory two-sided exact sign `p=0.0625`.
+- Required counterevidence:
+  - structured-minus-native mean `-0.005033`, with structured losing 4/6;
+  - primary DRIY difference `+0.15` but only `2/3/1`, while full-budget mean
+    DRIY was lower for structured (`0.464`) than prose (`0.564`).
+- Claim boundary:
+  - supports a single-task structure-versus-evidence-equivalent-prose result;
+  - does not establish benefit over native search, DRIY mediation, independent
+    seeded replication, or multi-task efficacy;
+  - do not pool the six blocks with Yelp v2 as exchangeable seeds.
+
 ### E-1: Hardened Yelp v2 document-only autoresearch pilot
 
 - Source: [yelp-autoresearch-pilot-v2.md](yelp-autoresearch-pilot-v2.md) and

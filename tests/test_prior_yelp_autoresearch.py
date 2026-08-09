@@ -31,6 +31,7 @@ from scripts.yelp_autoresearch_trace import (
 )
 from scripts.score_prior_yelp_autoresearch import (
     delta_summary,
+    interpretation_limit,
     normalized_auc,
     paired_rows,
     require_complete_search,
@@ -435,3 +436,9 @@ def test_normalized_auc_uses_all_round_boundaries() -> None:
     assert normalized_auc([]) == 0.0
     assert normalized_auc([0.5]) == 0.5
     assert normalized_auc([0.5, 0.6, 0.7]) == pytest.approx(0.6)
+
+
+def test_endpoint_interpretation_uses_actual_repeat_count() -> None:
+    assert "6 repeated LLM searches" in interpretation_limit(6)
+    with pytest.raises(ValueError, match="positive"):
+        interpretation_limit(0)

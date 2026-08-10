@@ -204,6 +204,7 @@ COMMANDS = {
     "prior-task-vectorization": "scripts/materialize_prior_vectorization_task.py",
     "prior-study-vectorization-smoke": "scripts/smoke_prior_vectorization_study.py",
     "prior-vectorization-autoresearch": "scripts/run_prior_vectorization_autoresearch.py",
+    "prior-vectorization-autoresearch-score": "scripts/score_prior_vectorization_autoresearch.py",
     "prior-task-whoandwhen": "scripts/materialize_prior_whoandwhen_task.py",
     "prior-task-cifar10": "scripts/materialize_prior_cifar10_task.py",
     "prior-task-yelp": "scripts/materialize_prior_yelp_task.py",

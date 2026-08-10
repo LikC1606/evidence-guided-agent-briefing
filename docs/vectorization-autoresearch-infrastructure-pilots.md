@@ -89,6 +89,21 @@ and artifact-manifest hash
 The endpoint remained unopened. Public-search completion is not an efficacy
 result; endpoint evaluation and preregistered contrast analysis remain separate.
 
+## Sealed Endpoint Audit Status
+
+The post-search scorer audited all 6,049 manifest entries, 96 final arm
+candidates, the search completion and plan hashes, and the materialized
+verifier evaluator/config/environment hashes without opening the endpoint. The
+audit returned `ready=true`. Endpoint execution remains gated on the tracked
+post-search, pre-endpoint analysis contract and the explicit separate `--open`
+command documented in `docs/vectorization-endpoint-scoring.md`.
+
+Because the numerical practical/harm thresholds were not present in the
+original pre-search registration, the tracked contract is disclosed as an
+addendum. The current endpoint result, when opened, is limited to a descriptive
+within-task claim and cannot be represented as pristine pre-search
+confirmation.
+
 ## Interpretation And Restart Rule
 
 The infrastructure pilots validate isolation and corrected failure accounting,

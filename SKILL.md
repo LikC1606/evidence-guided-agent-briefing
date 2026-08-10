@@ -394,6 +394,10 @@ result artifact. Never average raw endpoint magnitudes across incompatible
 task units. Use equal-task signs relative to each task's own threshold. Pass
 the endpoint report to `egab prior-gate --endpoint-report`; without
 `ENDPOINT_SUPPORTED`, the maximum claim scope is `process_only`.
+For a completed vectorization search, first run
+`egab prior-vectorization-autoresearch-score --audit-only`. Open its endpoint
+only in a disjoint output root with a frozen `--analysis-contract` and explicit
+`--open`; preserve failed observations and never modify the public-search tree.
 
 Use the existing EGAB `policy_ir.v1` and legacy `agent_brief.md` paths only
 when a downstream compatibility contract requires them. Link them to the

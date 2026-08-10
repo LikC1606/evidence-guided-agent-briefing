@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.vectorization_endpoint_observations.schema.v1",
+  "title": "Vectorization Four-Arm Endpoint Observations v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "search_complete_hash",
+    "materialization_manifest_hash",
+    "analysis_contract_hash",
+    "freeze_hash",
+    "observations"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.vectorization_endpoint_observations.v1"},
+    "status": {"const": "ok"},
+    "search_complete_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "materialization_manifest_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "analysis_contract_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "freeze_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "observations": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repeat",
+          "arm",
+          "candidate_id",
+          "candidate_path",
+          "candidate_sha256",
+          "public_score",
+          "report_path",
+          "report_sha256",
+          "status",
+          "valid_endpoint",
+          "endpoint_name",
+          "endpoint_value",
+          "metric_direction",
+          "errors"
+        ],
+        "properties": {
+          "repeat": {"type": "integer", "minimum": 1},
+          "arm": {
+            "enum": ["NATIVE", "EVIDENCE_PROSE", "STATIC_CARDS", "ADAPTIVE_PRIOR"]
+          },
+          "candidate_id": {"type": ["string", "null"]},
+          "candidate_path": {"type": "string", "minLength": 1},
+          "candidate_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "public_score": {"type": ["number", "null"]},
+          "report_path": {"type": "string", "minLength": 1},
+          "report_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "status": {"enum": ["ok", "failed"]},
+          "valid_endpoint": {"type": "boolean"},
+          "endpoint_name": {"type": ["string", "null"]},
+          "endpoint_value": {"type": ["number", "null"]},
+          "metric_direction": {"enum": ["lower", null]},
+          "errors": {"type": "array", "items": {"type": "string"}}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"valid_endpoint": {"const": true}}},
+            "then": {
+              "properties": {
+                "status": {"const": "ok"},
+                "endpoint_name": {"type": "string", "minLength": 1},
+                "endpoint_value": {"type": "number", "exclusiveMinimum": 0},
+                "metric_direction": {"const": "lower"}
+              }
+            },
+            "else": {"properties": {"endpoint_value": {"type": "null"}}}
+          }
+        ]
+      }
+    }
+  }
+}

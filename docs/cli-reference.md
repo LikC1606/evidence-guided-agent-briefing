@@ -35,6 +35,8 @@ python egab.py prior-task-vectorization --check-only
 python egab.py prior-study-vectorization-smoke --output-root <artifacts>/vectorization-mechanics-smoke
 python egab.py prior-vectorization-autoresearch --output-root <search_root> --repeats 24 --rounds 3 --freeze-only
 python egab.py prior-vectorization-autoresearch --output-root <search_root> --repeats 24 --rounds 3 --resume
+python egab.py prior-vectorization-autoresearch-score --search-root <search_root> --materialized-root <candidate> --output-root <audit_root> --audit-only
+python egab.py prior-vectorization-autoresearch-score --search-root <search_root> --materialized-root <candidate> --output-root <endpoint_root> --analysis-contract configs/vectorization_endpoint_analysis_contract.json --open
 python egab.py prior-vectorization-autoresearch --output-root <pilot_root> --repeats 1 --rounds 2 --allow-incomplete-order-block --freeze-only
 python egab.py prior-task-cifar10 --source-root <MLAgentBench_checkout> --dataset-root <cifar_root> --output-root <candidate_assets>/mlagentbench-cifar10-v1
 python egab.py prior-task-cifar10 --check-only

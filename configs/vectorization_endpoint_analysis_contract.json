@@ -1,0 +1,19 @@
+{
+  "alpha": 0.05,
+  "bootstrap_samples": 10000,
+  "claim_boundary": "This addendum was frozen after public-search completion but before sealed endpoint access. It supports a within-task descriptive endpoint contrast only, not a pristine preregistered or cross-task efficacy claim.",
+  "claim_scope": "within_task_endpoint_descriptive",
+  "contract_version": "egab.vectorization_endpoint_analysis_contract.v1",
+  "endpoint_name": "correctness_gated_geometric_mean_median_runtime_seconds",
+  "freeze_hash": "sha256:55b04c68e0b9a3c87f5d9908e83348f50d91ee2173e5b8c3967c22a290b69dae",
+  "frozen_before_endpoint": true,
+  "harm_relative_increase": 0.05,
+  "materialization_manifest_hash": "sha256:91a5c31dc7e5bffba2d2d318e6e55bd462cf8379ad92feb083edeec964413a6a",
+  "metric_direction": "lower",
+  "minimum_valid_blocks": 20,
+  "practical_relative_improvement": 0.05,
+  "primary_comparison": "ADAPTIVE_PRIOR - STATIC_CARDS",
+  "registration_timing": "post_public_search_pre_endpoint",
+  "search_complete_hash": "sha256:7fb1b717da45530e2cb9a11f8ca366e5c62c73dc37f30fb6f0a5465e2d80c53e",
+  "study_id": "vectorization-autoresearch-confirmatory-v1-20260810"
+}

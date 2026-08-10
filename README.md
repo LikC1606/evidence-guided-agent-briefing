@@ -97,6 +97,12 @@ Read `docs/vectorization-autoresearch-preregistration.md`, then use
 model-driven four-arm search. The runner freezes all 24 order permutations for
 confirmation, records invalid attempts, updates cards only in `ADAPTIVE_PRIOR`,
 and cannot open the endpoint. An incomplete order block is infrastructure-only.
+After a complete search, run `egab prior-vectorization-autoresearch-score
+--audit-only`; open the sealed endpoint only in a fresh output root with
+`--analysis-contract configs/vectorization_endpoint_analysis_contract.json
+--open`. The scorer verifies every search and verifier hash, retains invalid
+endpoint observations, and analyzes all four arms without modifying the search.
+See [docs/vectorization-endpoint-scoring.md](docs/vectorization-endpoint-scoring.md).
 Use `egab prior-task-whoandwhen` with a local A2P checkout to materialize the
 Algorithm-Generated Who&When attribution candidate. It creates a fixed,
 path-seeded public-calibration/final-evaluation/reserve split, removes source

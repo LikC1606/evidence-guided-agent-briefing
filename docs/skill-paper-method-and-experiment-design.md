@@ -601,6 +601,8 @@ The main implementation surfaces are:
 - `scripts/update_adaptive_prior.py`: deterministic adaptive updates;
 - `scripts/update_prior_study.py`: generic history updates;
 - `scripts/run_prior_vectorization_autoresearch.py`: four-arm isolated search;
+- `scripts/score_prior_vectorization_autoresearch.py`: fail-closed manifest
+  audit, sealed four-arm endpoint execution, and within-task paired analysis;
 - `scripts/run_prior_yelp_autoresearch.py`: shared Codex provider and static
   autoresearch runner;
 - `schemas/`: frozen contracts for cards, actions, feedback, runtime state,
@@ -614,12 +616,14 @@ The main implementation surfaces are:
 
 The repository implements the skill, deterministic compilers, four-arm runtime,
 public-feedback adapters, isolated vectorization runner, fail-stop provider
-accounting, and complete order balancing. A completed public search proves only
-that the frozen search contract executed. It is not an endpoint result.
+accounting, complete order balancing, and a separately gated endpoint scorer.
+The scorer's hash-only audit has passed, but the endpoint remains sealed. A
+completed public search and endpoint audit prove only that the contracts are
+ready; neither is an endpoint result.
 
 The next scientific milestones are:
 
-1. audit the completed public-search manifest;
+1. commit the endpoint scorer and post-search analysis addendum before access;
 2. open the vectorization endpoint with the separate sealed command;
 3. analyze the preregistered primary and secondary contrasts;
 4. replicate on additional scientific-agent task families;

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.vectorization_endpoint_analysis.schema.v1",
+  "title": "Vectorization Four-Arm Endpoint Analysis v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "estimand",
+    "endpoint_name",
+    "metric_direction",
+    "primary",
+    "secondary",
+    "claim_scope",
+    "claim_boundary",
+    "search_complete_hash",
+    "materialization_manifest_hash",
+    "analysis_contract_hash",
+    "freeze_hash",
+    "observation_count"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.vectorization_endpoint_analysis.v1"},
+    "status": {"const": "ok"},
+    "estimand": {"type": "string", "minLength": 1},
+    "endpoint_name": {"type": "string", "minLength": 1},
+    "metric_direction": {"const": "lower"},
+    "primary": {"$ref": "#/$defs/comparison"},
+    "secondary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "static_cards_vs_evidence_prose",
+        "evidence_prose_vs_native",
+        "adaptive_prior_vs_native"
+      ],
+      "properties": {
+        "static_cards_vs_evidence_prose": {"$ref": "#/$defs/comparison"},
+        "evidence_prose_vs_native": {"$ref": "#/$defs/comparison"},
+        "adaptive_prior_vs_native": {"$ref": "#/$defs/comparison"}
+      }
+    },
+    "claim_scope": {"const": "within_task_endpoint_descriptive"},
+    "claim_boundary": {"type": "string", "minLength": 1},
+    "search_complete_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "materialization_manifest_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "analysis_contract_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "freeze_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "observation_count": {"type": "integer", "minimum": 4}
+  },
+  "$defs": {
+    "comparison": {
+      "type": "object",
+      "required": [
+        "left",
+        "right",
+        "valid_block_count",
+        "excluded_block_count",
+        "wins_left_lower",
+        "ties",
+        "wins_right_lower",
+        "mean_relative_delta",
+        "median_relative_delta",
+        "mean_log_ratio",
+        "bootstrap_mean_relative_delta_95ci",
+        "sign_test_relative_delta",
+        "pairs"
+      ],
+      "properties": {
+        "left": {"enum": ["NATIVE", "EVIDENCE_PROSE", "STATIC_CARDS", "ADAPTIVE_PRIOR"]},
+        "right": {"enum": ["NATIVE", "EVIDENCE_PROSE", "STATIC_CARDS", "ADAPTIVE_PRIOR"]},
+        "valid_block_count": {"type": "integer", "minimum": 0},
+        "excluded_block_count": {"type": "integer", "minimum": 0},
+        "wins_left_lower": {"type": "integer", "minimum": 0},
+        "ties": {"type": "integer", "minimum": 0},
+        "wins_right_lower": {"type": "integer", "minimum": 0},
+        "mean_relative_delta": {"type": ["number", "null"]},
+        "median_relative_delta": {"type": ["number", "null"]},
+        "mean_log_ratio": {"type": ["number", "null"]},
+        "bootstrap_mean_relative_delta_95ci": {
+          "type": ["array", "null"],
+          "prefixItems": [{"type": "number"}, {"type": "number"}],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sign_test_relative_delta": {"type": "object"},
+        "pairs": {"type": "array"},
+        "practical_relative_improvement": {"type": "number", "minimum": 0, "maximum": 1},
+        "harm_relative_increase": {"type": "number", "minimum": 0, "maximum": 1},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+        "minimum_valid_blocks": {"type": "integer", "minimum": 1},
+        "recommendation": {
+          "enum": [
+            "ENDPOINT_IMPROVEMENT",
+            "NO_CLEAR_ENDPOINT_EFFECT",
+            "ENDPOINT_HARM",
+            "INSUFFICIENT_VALID_BLOCKS"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -182,6 +182,7 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["prior-task-vectorization"] == "scripts/materialize_prior_vectorization_task.py"
     assert payload["commands"]["prior-study-vectorization-smoke"] == "scripts/smoke_prior_vectorization_study.py"
     assert payload["commands"]["prior-vectorization-autoresearch"] == "scripts/run_prior_vectorization_autoresearch.py"
+    assert payload["commands"]["prior-vectorization-autoresearch-score"] == "scripts/score_prior_vectorization_autoresearch.py"
     assert payload["commands"]["prior-task-whoandwhen"] == "scripts/materialize_prior_whoandwhen_task.py"
     assert payload["commands"]["prior-task-cifar10"] == "scripts/materialize_prior_cifar10_task.py"
     assert payload["commands"]["prior-task-yelp"] == "scripts/materialize_prior_yelp_task.py"

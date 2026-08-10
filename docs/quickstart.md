@@ -356,6 +356,27 @@ runner uses all six arm-order permutations, executes round-major, and emits
 verifier-only AST traces, belief ledgers, and information-efficiency reports.
 Its repeat label is not a proposal-model sampling seed.
 
+For the completed four-arm vectorization search, audit before opening any
+verifier endpoint:
+
+```bash
+egab prior-vectorization-autoresearch-score \
+  --search-root <vectorization_search_root> \
+  --materialized-root <candidate_assets>/mlagentbench-vectorization-v1 \
+  --output-root <endpoint_audit_root> --audit-only
+
+egab prior-vectorization-autoresearch-score \
+  --search-root <vectorization_search_root> \
+  --materialized-root <candidate_assets>/mlagentbench-vectorization-v1 \
+  --output-root <fresh_endpoint_root> \
+  --analysis-contract configs/vectorization_endpoint_analysis_contract.json \
+  --open
+```
+
+The analysis contract is a post-public-search, pre-endpoint addendum and limits
+the result to a descriptive within-task claim. See
+[vectorization-endpoint-scoring.md](vectorization-endpoint-scoring.md).
+
 ```bash
 egab prior-cohort init \
   --catalog <registration>/task_catalog.json \

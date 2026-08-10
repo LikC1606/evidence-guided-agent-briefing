@@ -183,6 +183,13 @@ blocks (`5/1/0`). V3 structured still trailed native search by `-0.005033`, and
 its process metrics did not establish DRIY mediation. These results motivate
 runtime adaptation but provide no evidence for it. Proxy review and automated
 screening are not independent human validation.
+The four-arm vectorization endpoint has now been opened under a separate
+hash-bound addendum: all 96 observations were valid, but the primary
+`ADAPTIVE_PRIOR - STATIC_CARDS` contrast had mean relative runtime delta
+`-0.009361`, median `+0.017829`, 95% bootstrap CI `[-0.086637, +0.064188]`,
+and exact sign-test `p=0.541`. It is a descriptive within-task null result,
+not evidence of broad efficacy; see
+[docs/vectorization-endpoint-results.md](docs/vectorization-endpoint-results.md).
 
 ## Documentation
 
@@ -192,6 +199,9 @@ screening are not independent human validation.
   [docs/paper-story-lock.md](docs/paper-story-lock.md),
   [docs/paper-claim-ledger.md](docs/paper-claim-ledger.md)
 - Confirmatory protocol: [docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md)
+- Vectorization sealed endpoint procedure and results:
+  [docs/vectorization-endpoint-scoring.md](docs/vectorization-endpoint-scoring.md),
+  [docs/vectorization-endpoint-results.md](docs/vectorization-endpoint-results.md)
 - Hardened Yelp pilot: [docs/yelp-autoresearch-pilot-v2.md](docs/yelp-autoresearch-pilot-v2.md)
 - Hardened Yelp v3 preregistration: [docs/yelp-autoresearch-v3-preregistration.md](docs/yelp-autoresearch-v3-preregistration.md)
 - Hardened Yelp v3 results: [docs/yelp-autoresearch-pilot-v3.md](docs/yelp-autoresearch-pilot-v3.md)

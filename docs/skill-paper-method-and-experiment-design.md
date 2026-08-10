@@ -617,15 +617,15 @@ The main implementation surfaces are:
 The repository implements the skill, deterministic compilers, four-arm runtime,
 public-feedback adapters, isolated vectorization runner, fail-stop provider
 accounting, complete order balancing, and a separately gated endpoint scorer.
-The scorer's hash-only audit has passed, but the endpoint remains sealed. A
-completed public search and endpoint audit prove only that the contracts are
-ready; neither is an endpoint result.
+The scorer's hash-only audit and the separate endpoint execution have passed.
+All 96 endpoint observations were valid, but the primary comparison returned
+`NO_CLEAR_ENDPOINT_EFFECT`; this is a descriptive within-task result, not
+multi-task efficacy evidence.
 
 The next scientific milestones are:
 
-1. commit the endpoint scorer and post-search analysis addendum before access;
-2. open the vectorization endpoint with the separate sealed command;
-3. analyze the preregistered primary and secondary contrasts;
-4. replicate on additional scientific-agent task families;
-5. run the required mechanism and negative-transfer ablations;
-6. update the paper claim scope only after those gates pass.
+1. preserve the endpoint output and null result as a locked development record;
+2. replicate on additional scientific-agent task families;
+3. run the required mechanism and negative-transfer ablations;
+4. freeze a fresh multi-task confirmatory contract before any new endpoint access;
+5. update the paper claim scope only after independent replication.

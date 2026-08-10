@@ -86,23 +86,25 @@ and all 96 arm summaries. The completion marker records freeze hash
 `sha256:55b04c68e0b9a3c87f5d9908e83348f50d91ee2173e5b8c3967c22a290b69dae`
 and artifact-manifest hash
 `sha256:fc72a77f54038091509f670ee7fc6cfb9f65b9ef454c208e747f203fe82d0dc1`.
-The endpoint remained unopened. Public-search completion is not an efficacy
-result; endpoint evaluation and preregistered contrast analysis remain separate.
+The endpoint was then opened only through the separate scorer after the audit
+passed. All 96 endpoint observations were valid with zero exclusions. The
+primary `ADAPTIVE_PRIOR - STATIC_CARDS` result was a descriptive null:
+mean relative delta `-0.936%`, median `+1.783%`, bootstrap 95% CI
+`[-8.664%, +6.419%]`, and exact sign-test `p=0.541`. The endpoint output is
+not a broad efficacy result.
 
 ## Sealed Endpoint Audit Status
 
 The post-search scorer audited all 6,049 manifest entries, 96 final arm
 candidates, the search completion and plan hashes, and the materialized
 verifier evaluator/config/environment hashes without opening the endpoint. The
-audit returned `ready=true`. Endpoint execution remains gated on the tracked
-post-search, pre-endpoint analysis contract and the explicit separate `--open`
-command documented in `docs/vectorization-endpoint-scoring.md`.
+audit returned `ready=true`; the subsequent explicit `--open` execution
+completed all 96 evaluator calls.
 
 Because the numerical practical/harm thresholds were not present in the
 original pre-search registration, the tracked contract is disclosed as an
-addendum. The current endpoint result, when opened, is limited to a descriptive
-within-task claim and cannot be represented as pristine pre-search
-confirmation.
+addendum. The endpoint result is limited to a descriptive within-task claim and
+cannot be represented as pristine pre-search confirmation.
 
 ## Interpretation And Restart Rule
 

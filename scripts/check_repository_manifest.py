@@ -152,6 +152,7 @@ REQUIRED_PATHS = [
     "docs/vectorization-autoresearch-preregistration.md",
     "docs/vectorization-autoresearch-infrastructure-pilots.md",
     "docs/vectorization-endpoint-scoring.md",
+    "docs/vectorization-endpoint-results.md",
     "assets/confirmatory_tasks/mlagentbench-vectorization/THIRD_PARTY_NOTICE.md",
     "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/AGENTS.md",
     "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/public_check.py",

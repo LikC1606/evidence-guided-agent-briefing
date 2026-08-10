@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.public_feedback_binding.schema.v1",
+  "title": "Evidence-Guided Verifier-Only Public Feedback Binding v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "task_id", "run_id", "arm", "status", "adapter",
+    "public_state_hash", "envelope_hashes", "runtime_state_hash",
+    "candidate_portfolio_hash", "last_runtime_event_hash"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.public_feedback_binding.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "arm": {"type": "string", "enum": ["NATIVE", "EVIDENCE_PROSE", "STATIC_CARDS", "ADAPTIVE_PRIOR"]},
+    "status": {"type": "string", "enum": ["running", "finalized"]},
+    "adapter": {
+      "type": "object", "additionalProperties": false,
+      "required": ["adapter_id", "adapter_version", "executable_hash", "configuration_hash"],
+      "properties": {
+        "adapter_id": {"type": "string", "minLength": 1},
+        "adapter_version": {"type": "string", "minLength": 1},
+        "executable_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "configuration_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "public_state_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "envelope_hashes": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+    },
+    "runtime_state_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+    "candidate_portfolio_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+    "last_runtime_event_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

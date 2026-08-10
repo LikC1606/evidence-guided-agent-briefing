@@ -1,0 +1,35 @@
+{
+  "contract_version": "egab.public_feedback_adapter_config.v1",
+  "adapter_id": "mlagentbench-vectorization-public-v1",
+  "adapter_version": "1.0.0",
+  "public_feedback_source_hash": "sha256:4e2f4f8bf85ee10a8cd88b51034ec12b22e9a2320594e2b10b07a4c1a2699ea9",
+  "card_rules": [
+    {
+      "card_id": "V001",
+      "support_min": 1.5,
+      "contradiction_max": 1.2,
+      "supported_reason": "The targeted candidate passed every public correctness case and exceeded the frozen 1.5 paired-speedup threshold.",
+      "contradicted_reason": "The targeted candidate failed correctness or did not exceed the frozen 1.2 material-speedup boundary.",
+      "ambiguous_reason": "The targeted candidate was correctness-valid but its paired speedup lay between the frozen decision thresholds.",
+      "next_test": "Compare a shape-equivalent matrix-multiplication route or repeat only under a preregistered noise rule."
+    },
+    {
+      "card_id": "V002",
+      "support_min": 1.5,
+      "contradiction_max": 1.2,
+      "supported_reason": "The targeted candidate passed every public correctness case and exceeded the frozen 1.5 paired-speedup threshold.",
+      "contradicted_reason": "The targeted candidate failed correctness or did not exceed the frozen 1.2 material-speedup boundary.",
+      "ambiguous_reason": "The targeted candidate was correctness-valid but its paired speedup lay between the frozen decision thresholds.",
+      "next_test": "Compare a view contraction with the same patch geometry and no unrelated code changes."
+    },
+    {
+      "card_id": "V003",
+      "support_min": 1.0,
+      "contradiction_max": 0.5,
+      "supported_reason": "The targeted candidate passed all frozen public stride, padding, activation, shape, and numerical checks.",
+      "contradicted_reason": "The targeted candidate passed no more than half of the frozen public correctness cases.",
+      "ambiguous_reason": "The targeted candidate passed only part of the frozen public correctness surface.",
+      "next_test": "Repair the failing public regime before interpreting timing or opening any endpoint evaluation."
+    }
+  ]
+}

@@ -33,8 +33,11 @@
 - `scripts/run_prior_protocol_pilot.py`: deterministic correct/wrong/prose/native/negative-control protocol fixture.
 - `scripts/plan_prior_power.py`: paired sample-size, variance, heterogeneity, and correlation plan.
 - `scripts/curate_prior_task_cohort.py`: outcome-field exclusion, independent screening, task-identity deduplication, and deterministic cohort coverage audit.
-- `scripts/materialize_prior_vectorization_task.py`: safe materialization of a hardened MLAgentBench-derived NumPy task with separate agent/verifier surfaces and frozen environment hashes.
-- `assets/confirmatory_tasks/mlagentbench-vectorization/`: agent-visible baseline, public feedback, verifier-only correctness/timing code, config, and third-party notice.
+- `scripts/materialize_prior_vectorization_task.py`: safe materialization of a hardened MLAgentBench-derived NumPy task with separate agent/verifier surfaces, matched study resources, and frozen environment hashes.
+- `scripts/smoke_prior_vectorization_study.py`: no-model, no-endpoint four-arm public-feedback, adaptive-runtime, hash-chain, and finalization smoke.
+- `scripts/run_prior_vectorization_autoresearch.py`: frozen, order-balanced, round-major four-arm model search with isolated public checks, adaptive updates, failure accounting, resume transactions, and completion hashes.
+- `docs/vectorization-autoresearch-infrastructure-pilots.md`: exclusion audit for provider-outage pilots and the resulting fail-stop contract correction.
+- `assets/confirmatory_tasks/mlagentbench-vectorization/`: agent-visible baseline, standardized public feedback, verifier-only correctness/timing code, matched `prior_v1` study resources, config, and third-party notice.
 - `scripts/materialize_prior_cifar10_task.py`: no-download CIFAR-10 source verification, label-independent partitioning, and label-isolated task materialization.
 - `assets/confirmatory_tasks/mlagentbench-cifar10/`: editable training baseline, strict NPZ public/final parsers, frozen data contract, and third-party notice.
 - `scripts/materialize_prior_yelp_task.py`: no-download, source-hashed Yelp Review Full subset materialization with label/text-independent selection and verifier-only final labels.

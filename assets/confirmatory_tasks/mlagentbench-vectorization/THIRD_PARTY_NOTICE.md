@@ -13,6 +13,17 @@ correctness cases, measures repeated execution inside a verifier-controlled
 process, and separates agent-visible files from verifier-only files. It is not
 an official MLAgentBench leaderboard task or score.
 
+The `prior_v1/source_snapshots/` directory also contains short attributed
+excerpts from the NumPy 2.3 API documentation for `sliding_window_view`,
+`einsum`, and `matmul`:
+
+- Project: `https://numpy.org/`
+- Documentation: `https://numpy.org/doc/2.3/`
+- License: BSD-3-Clause (`https://numpy.org/doc/stable/license.html`)
+
+These excerpts are frozen as provenance evidence for falsifiable route cards;
+they do not assert task-specific correctness or speedup.
+
 The upstream distribution included the following MIT license text:
 
 > MIT License

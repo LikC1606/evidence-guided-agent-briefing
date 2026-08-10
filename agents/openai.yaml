@@ -1,4 +1,4 @@
 interface:
   display_name: "Evidence-Guided Experiment Planning"
-  short_description: "Plan informative experiments with source-grounded priors"
-  default_prompt: "Use $evidence-guided-experiment-planning to build a source-grounded soft prior and plan informative experiments under the task's fixed budget."
+  short_description: "Adapt scientific priors from experimental feedback"
+  default_prompt: "Use $evidence-guided-experiment-planning to build a falsifiable soft prior, update it from public feedback, and preserve outside-prior research options."

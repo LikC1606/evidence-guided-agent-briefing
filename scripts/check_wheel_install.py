@@ -95,6 +95,16 @@ def check_wheel_install() -> dict[str, object]:
                 env=isolated_env,
             ),
             run_cli_check(
+                "vectorization_study_smoke_help",
+                [str(egab), "prior-study-vectorization-smoke", "--help"],
+                env=isolated_env,
+            ),
+            run_cli_check(
+                "vectorization_autoresearch_help",
+                [str(egab), "prior-vectorization-autoresearch", "--help"],
+                env=isolated_env,
+            ),
+            run_cli_check(
                 "cifar10_assets",
                 [str(egab), "prior-task-cifar10", "--check-only"],
                 env=isolated_env,

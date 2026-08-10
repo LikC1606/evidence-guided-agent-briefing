@@ -10,6 +10,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 EGAB = ROOT / "egab.py"
+SMOKE = ROOT / "scripts" / "smoke_prior_vectorization_study.py"
 
 
 def run_command(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
@@ -54,10 +55,14 @@ def test_vectorization_asset_check_is_read_only() -> None:
     assert result.returncode == 0, result.stderr or result.stdout
     payload = parse_stdout(result)
     assert payload["status"] == "ok"
-    assert payload["required_file_count"] == 7
-    assert len(payload["files"]) == 7
+    assert payload["required_file_count"] == 19
+    assert len(payload["files"]) == 19
     assert any(
         row["path"] == "verifier_bundle/evaluate.py" for row in payload["files"]
+    )
+    assert any(
+        row["path"] == "prior_v1/public_feedback_adapter.json"
+        for row in payload["files"]
     )
 
 
@@ -68,11 +73,24 @@ def test_vectorization_task_materializes_and_passes_independent_baseline_checks(
     manifest = materialize(task_package)
     agent_workspace = task_package / "agent_workspace"
     verifier_bundle = task_package / "verifier_bundle"
+    study_bundle = task_package / "study_bundle"
 
     assert manifest["status"] == "ready"
     validate("prior_vectorization_materialization.schema.json", manifest)
     assert manifest["mount_contract"]["agent_mount"] == "agent_workspace only"
     assert manifest["mount_contract"]["submission_csv_used"] is False
+    assert manifest["mount_contract"]["study_surface_policy"] == {
+        "NATIVE": [],
+        "EVIDENCE_PROSE": ["free_text_prior.md"],
+        "STATIC_CARDS": ["AGENTS.md"],
+        "ADAPTIVE_PRIOR": [
+            "AGENTS.md",
+            "runtime-generated prior_planning_view.md",
+        ],
+    }
+    assert manifest["paths"]["study_bundle"] == str(study_bundle)
+    assert (study_bundle / "prior_cards.json").is_file()
+    assert (study_bundle / "public_feedback_adapter.json").is_file()
     assert {path.name for path in agent_workspace.iterdir()} == {
         "AGENTS.md",
         "public_check.py",
@@ -121,7 +139,12 @@ def test_vectorization_task_materializes_and_passes_independent_baseline_checks(
 
     public = run_command([sys.executable, "public_check.py"], cwd=agent_workspace)
     assert public.returncode == 0, public.stderr or public.stdout
-    assert parse_stdout(public)["status"] == "ok"
+    public_payload = parse_stdout(public)
+    validate("benchmark_public_feedback.schema.json", public_payload)
+    assert public_payload["public_payload"]["status"] == "ok"
+    assert public_payload["public_payload"]["correctness"]["all_passed"] is True
+    assert public_payload["public_payload"]["timing"]["measurement_runs"] == 3
+    assert public_payload["card_measurements"] == []
     assert not list(agent_workspace.rglob("*.pyc"))
 
     # A forged legacy submission is intentionally ignored by the hardened evaluator.
@@ -259,3 +282,82 @@ def test_vectorization_materializer_refuses_to_overwrite_unowned_directory(
     assert result.returncode == 1
     assert "refusing to overwrite" in result.stdout
     assert sentinel.read_text(encoding="utf-8") == "keep\n"
+
+
+def test_vectorization_public_checker_emits_targeted_and_finalize_feedback() -> None:
+    workspace = (
+        ROOT
+        / "assets"
+        / "confirmatory_tasks"
+        / "mlagentbench-vectorization"
+        / "agent_workspace"
+    )
+    targeted = run_command(
+        [
+            sys.executable,
+            "public_check.py",
+            "--target-card-id",
+            "V001",
+            "--target-card-id",
+            "V003",
+            "--observation-id",
+            "targeted-public-observation",
+        ],
+        cwd=workspace,
+    )
+    assert targeted.returncode == 0, targeted.stderr or targeted.stdout
+    payload = parse_stdout(targeted)
+    validate("benchmark_public_feedback.schema.json", payload)
+    assert payload["observation_id"] == "targeted-public-observation"
+    assert [row["card_id"] for row in payload["card_measurements"]] == [
+        "V001",
+        "V003",
+    ]
+    assert payload["card_measurements"][0]["value"] == payload["public_score"]
+    assert payload["card_measurements"][1]["value"] == 1.0
+
+    finalized = run_command(
+        [
+            sys.executable,
+            "public_check.py",
+            "--finalize",
+            "--observation-id",
+            "final-public-observation",
+        ],
+        cwd=workspace,
+    )
+    assert finalized.returncode == 0, finalized.stderr or finalized.stdout
+    final_payload = parse_stdout(finalized)
+    validate("benchmark_public_feedback.schema.json", final_payload)
+    assert final_payload["observation_quality"] == "missing"
+    assert final_payload["public_score"] is None
+    assert final_payload["card_measurements"] == []
+
+
+def test_vectorization_four_arm_mechanics_smoke(tmp_path: Path) -> None:
+    output_root = tmp_path / "vectorization-study-smoke"
+    result = run_command(
+        [sys.executable, str(SMOKE), "--output-root", str(output_root)]
+    )
+
+    assert result.returncode == 0, result.stderr or result.stdout
+    report = parse_stdout(result)
+    assert report["status"] == "ok"
+    assert report["mode"] == "mechanics_only_no_model_no_endpoint"
+    assert set(report["arms"]) == {
+        "NATIVE",
+        "EVIDENCE_PROSE",
+        "STATIC_CARDS",
+        "ADAPTIVE_PRIOR",
+    }
+    for arm in report["arms"].values():
+        assert arm["status"] == "finalized"
+        assert arm["round"] == 2
+        assert arm["envelope_chain_length"] == 2
+    assert report["arms"]["ADAPTIVE_PRIOR"]["card_states"] == {
+        "V001": "contradicted",
+        "V002": "unresolved",
+        "V003": "supported",
+    }
+    for arm in ["native", "evidence_prose", "static_cards"]:
+        assert not (output_root / arm / "adaptive").exists()

@@ -1,0 +1,37 @@
+{
+  "action_space_unchanged": true,
+  "card_bundle_hash": "sha256:151b4d20374c0e5f75f3b5539e8a8d761bf3bea0aaba98f2a8ea584ff8cc6fcd",
+  "contract_version": "egab.free_text_prior.v1",
+  "prior_version": "vectorization-adaptive-prior-v1",
+  "relative_word_delta": 0.079439,
+  "rendered_text_hash": "sha256:37113a0d3441b7fb511f467aa1edc1e378712ee20e8e0f3ef1a145beede5b804",
+  "review": {
+    "notes": "Source spans, task fit, falsifiability, and pre-outcome thresholds were checked automatically; no human-review claim is made.",
+    "reviewer_type": "proxy_llm",
+    "status": "proxy_reviewed"
+  },
+  "source_fingerprint": "sha256:1f0fc188be90f604d2769d9c1d25d7936b7c15bccd2f93b4dddc6a9071f1eec2",
+  "structured_word_count": 856,
+  "task_contract_hash": "sha256:6783c9e8fd02c48baa9332702e225c2d8d4f1156d611efff0137f7c8a83a6710",
+  "task_id": "mlagentbench-hardened__vectorization-v1",
+  "visibility": {
+    "agent_visible_artifacts": [
+      "free_text_prior.md"
+    ],
+    "forbidden_artifacts": [
+      "AGENTS.md",
+      "hidden_labels",
+      "owner_evaluator",
+      "sibling_arm_outputs",
+      "current_ablation_results"
+    ],
+    "verifier_only_artifacts": [
+      "prior_cards.json",
+      "free_text_manifest.json",
+      "source_snapshots/",
+      "belief_ledger.json"
+    ]
+  },
+  "visible_token_estimate": 924,
+  "word_count": 924
+}

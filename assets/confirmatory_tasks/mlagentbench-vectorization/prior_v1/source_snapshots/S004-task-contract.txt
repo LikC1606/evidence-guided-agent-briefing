@@ -1,0 +1,16 @@
+Source: bundled MLAgentBench-derived vectorization task contract
+Locator: ../agent_workspace/AGENTS.md and ../agent_workspace/task_context.json
+Frozen: 2026-08-10
+
+Optimize Conv2DLayer.forward in solution.py using NumPy vectorization.
+
+Preserve the Conv2DLayer constructor, attributes, and forward(features_batch)
+API. Preserve NHWC convolution semantics, integer padding, stride, optional
+ReLU, output shape, and float64 numerical behavior.
+
+Use NumPy only. The final evaluator uses different deterministic inputs,
+checks every returned array, controls timing, and ignores self-reported
+metrics.
+
+Correctness is mandatory; among valid candidates, lower independently
+measured runtime is better.

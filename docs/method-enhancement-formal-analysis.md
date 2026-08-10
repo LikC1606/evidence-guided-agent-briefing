@@ -1,567 +1,344 @@
-# EGAB Method Enhancement: Formal Analysis Framework
+# Adaptive Evidence-Guided Experiment Planning: Formal Analysis
 
-This document provides formal theoretical foundations for the EGAB method, strengthening Section 3 of the paper. These frameworks are designed to be inserted as new subsections or as a formal appendix.
+## Status And Scope
 
----
+This document defines the paper-facing formal model for Evidence-Guided
+Experiment Planning. It replaces the earlier action-masking, PAC, game-theory,
+and proxy-calibration arguments. Those arguments required assumptions that the
+current language-agent interface and evidence artifacts do not satisfy.
 
-## A. Regret Analysis: EGAB as Warm-Start for Sequential Research Search
+The method is an advisory intervention for a downstream research agent. It may
+change which legal experiments receive attention and when they are attempted.
+It does not remove legal actions, alter the evaluator, reveal hidden labels, or
+guarantee that the downstream language model follows the advice.
 
-### A.1 Sequential Decision Framework
+The formal claims below are deliberately limited to properties of the
+intervention contract. Endpoint benefit remains an empirical question.
 
-We model the downstream AI-scientist agent as a budget-constrained sequential search process. Let the agent execute $T$ rounds, where at each round $t = 1, \dots, T$, the agent selects a research action $a_t \in \mathcal{A}$ from its action space, receives a noisy reward $r_t = f(a_t) + \epsilon_t$ from the benchmark evaluator, and updates its internal state.
+## 1. Sequential Research Setting
 
-**Definition 1 (Research Search Protocol).** A research search protocol $\Pi$ is a tuple $(\mathcal{A}, \mathcal{T}, f, B, \mathcal{H})$ where:
-- $\mathcal{A}$ is the space of research actions (code edits, experiment configurations, analysis choices);
-- $\mathcal{T}$ is the task context (objective, metric, constraints);
-- $f: \mathcal{A} \to \mathbb{R}$ is the unknown benchmark reward function;
-- $B$ is the total budget (rounds, compute, or cost);
-- $\mathcal{H}$ is the agent's history-conditional policy.
+Let a task contract be
 
-The agent's objective is to maximize cumulative or final reward under budget $B$.
-
-**Definition 2 (Simple Regret).** After $T$ rounds, the simple regret of policy $\Pi$ is:
-
-$$R_T(\Pi) = \max_{a \in \mathcal{A}} f(a) - f(\hat{a}_T)$$
-
-where $\hat{a}_T$ is the best action found by $\Pi$ within $T$ rounds.
-
-**Definition 3 (Cumulative Regret).** The cumulative regret under budget $B$ is:
-
-$$\bar{R}_B(\Pi) = \sum_{t=1}^{B} \left(\max_{a \in \mathcal{A}} f(a) - f(a_t)\right)$$
-
-### A.2 Brief as Prior Policy
-
-EGAB's key intervention can be formalized as providing a **prior policy** $\pi_0: \mathcal{T} \times \mathcal{E} \to \Delta(\mathcal{A})$ derived from evidence $\mathcal{E}$ (retrieved papers, documentation, local artifacts). The prior $\pi_0$ is encoded in the briefing artifacts $(A, P)$ and made available to the downstream agent before round 1.
-
-**Definition 4 (EGAB Prior Policy).** Given task context $\mathcal{T}$ and evidence pool $\mathcal{E}$, the EGAB compiler produces a prior policy $\pi_0$ that:
-1. Concentrates probability mass on route clusters $\mathcal{R} \subset \mathcal{A}$ supported by evidence;
-2. Assigns zero mass to actions in the avoid list $\mathcal{A}_{\text{avoid}}$;
-3. Encodes pivot conditions $\mathcal{P}$ that trigger distribution shifts when evidence-linked routes fail.
-
-The downstream agent then executes a mixed policy:
-
-$$\pi_t^{\text{EGAB}}(a \mid h_{<t}) = \lambda_t \cdot \pi_0(a \mid \mathcal{T}, \mathcal{E}) + (1 - \lambda_t) \cdot \pi_{\text{explore}}(a \mid h_{<t})$$
-
-where $\lambda_t \in [0, 1]$ controls reliance on the prior versus free exploration, and decreases as the agent accumulates its own evidence from benchmark feedback.
-
-### A.3 Informational Value of Evidence
-
-The effectiveness of the prior $\pi_0$ depends on how much the evidence $\mathcal{E}$ reveals about the optimal action.
-
-**Definition 5 (Evidence-Task Mutual Information).** The informational value of evidence $\mathcal{E}$ for task $\mathcal{T}$ is:
-
-$$I(\mathcal{E}; a^* \mid \mathcal{T}) = H(a^* \mid \mathcal{T}) - H(a^* \mid \mathcal{E}, \mathcal{T})$$
-
-where $a^* = \arg\max_{a \in \mathcal{A}} f(a)$ is the optimal action and $H$ denotes entropy.
-
-**Proposition 1 (Abstention-Bound Connection).** When $I(\mathcal{E}; a^* \mid \mathcal{T}) < \tau$ for some threshold $\tau$, the EGAB compiler should abstain from providing a route recommendation. In this regime, $\pi_0$ degenerates to a uniform prior and the agent reduces to the `NO_BRIEF` baseline:
-
-$$\lim_{I \to 0} \pi_0(a \mid \mathcal{T}, \mathcal{E}) = \frac{1}{|\mathcal{A}|}, \quad \forall a \in \mathcal{A}$$
-
-This formalizes EGAB's abstention condition (Section 3.5): abstention occurs when evidence carries insufficient task-relevant information.
-
-### A.4 Regret Reduction Under Evidence-Task Alignment
-
-**Theorem 1 (Early-Regret Reduction).** Assume:
-1. The evidence pool $\mathcal{E}$ concentrates on a subset $\mathcal{R} \subset \mathcal{A}$ containing the optimal action $a^*$ with high probability;
-2. The downstream agent follows a best-arm identification strategy with prior $\pi_0$;
-3. The reward function $f$ is Lipschitz-continuous over $\mathcal{A}$ with constant $L$.
-
-Then for $T$ rounds, the expected simple regret satisfies:
-
-$$\mathbb{E}[R_T(\Pi^{\text{EGAB}})] \leq \mathbb{E}[R_T(\Pi^{\text{cold}})] - \Delta(T)$$
-
-where $\Delta(T) > 0$ for $T \leq T_0(\mathcal{E})$ (the evidence-informed regime), and the gap shrinks as $T \to \infty$.
-
-**Proof sketch.** The prior $\pi_0$ reduces the effective search space from $|\mathcal{A}|$ to $|\mathcal{R}|$, yielding a sample-complexity improvement proportional to $\log(|\mathcal{A}|/|\mathcal{R}|)$ in the finite-budget regime. As $T \to \infty$, both policies converge to $a^*$, and the initial prior advantage vanishes. $\square$
-
-**Corollary 1 (AUC-over-Budget Dominance).** Under the conditions of Theorem 1, EGAB achieves strictly lower cumulative regret in early rounds, implying:
-
-$$\text{AUC-best@}K(\Pi^{\text{EGAB}}) > \text{AUC-best@}K(\Pi^{\text{cold}})$$
-
-for $K$ below a task-dependent threshold. This matches the empirical pattern observed in nanoGPT experiments (Section 5.6).
-
-### A.5 When EGAB Fails: Negative Regret
-
-**Theorem 2 (Negative Regret Condition).** If the evidence-implied prior $\pi_0$ assigns high probability to suboptimal actions (a "misleading brief"), then for any $T$:
-
-$$\mathbb{E}[R_T(\Pi^{\text{EGAB}})] > \mathbb{E}[R_T(\Pi^{\text{cold}})]$$
-
-This occurs when $I(\mathcal{E}; a^* \mid \mathcal{T})$ is high but misaligned—the evidence is relevant but points to the wrong route. This formally captures the BinaryClassEval negative result (Section 5.6).
-
----
-
-## B. Causal Inference Framework
-
-### B.1 Causal Graph of EGAB
-
-We model the EGAB ablation as a causal intervention using Pearl's do-calculus. The causal DAG is:
-
-```
-  E (Evidence) ──→ M (Memo) ──→ B (Brief) ──→ S (Agent Search) ──→ Y (Endpoint)
-       ↑              ↑              ↑               ↑
-       │              │              │               │
-  T (Task) ──────────┴──────────────┴───────────────┤
-                                                     │
-  A (Agent Capability) ──────────────────────────────┘
-                                                     │
-  U (Unobserved: seed noise, API stochasticity) ─────┘
-```
-
-**Nodes:**
-- $T$: Task context (fixed per experiment)
-- $E$: Evidence pool (manipulated via retrieval)
-- $M$: Reviewed memo (manipulated via review protocol)
-- $B$: Briefing artifact (manipulated via arm assignment)
-- $S$: Agent search trajectory (intermediate outcome)
-- $Y$: Endpoint benchmark score (final outcome)
-- $A$: Agent capability (fixed per model/backend)
-- $U$: Unobserved stochastic factors
-
-### B.2 Causal Estimands
-
-**Definition 6 (Total Effect of Briefing).** The total causal effect of verified briefing (vs. no brief) on endpoint score:
-
-$$\text{TE} = \mathbb{E}[Y \mid do(B = \text{verified})] - \mathbb{E}[Y \mid do(B = \text{none})]$$
-
-Under the DAG, this is identified by the randomized arm assignment in EGAB's ablation protocol, provided the backdoor criterion is satisfied:
-
-$$\{T, A\} \text{ blocks all backdoor paths between } B \text{ and } Y$$
-
-**Definition 7 (Mediation via Route Choice).** The effect of briefing on endpoint that operates through changed search behavior:
-
-$$\text{NDE} = \mathbb{E}[Y_{B=\text{verified}, S_{B=\text{none}}}] - \mathbb{E}[Y_{B=\text{none}}]$$
-
-$$\text{NIE} = \mathbb{E}[Y_{B=\text{verified}, S_{B=\text{verified}}}] - \mathbb{E}[Y_{B=\text{verified}, S_{B=\text{none}}}]$$
-
-where NDE is the natural direct effect (briefing effect not via route change) and NIE is the natural indirect effect (briefing effect via route change). EGAB predicts NIE > NDE.
-
-### B.3 Experimental Identification
-
-**Proposition 2 (Identification Under EGAB's Ablation Protocol).** Under the artifact-isolation contract (Section 3.6):
-
-1. $\text{TE}$ is identified by comparing `VERIFIED_POLICY_BRIEF` vs. `NO_BRIEF` arms;
-2. The evidence-content effect is identified by comparing `FREE_TEXT_BRIEF` vs. `NO_BRIEF`;
-3. The structure effect (beyond content) is identified by comparing `VERIFIED_POLICY_BRIEF` vs. `FREE_TEXT_BRIEF`;
-4. The generic-context effect is identified by comparing `IRRELEVANT_BRIEF` vs. `NO_BRIEF`.
-
-**Proof.** Each comparison holds $T$ and $A$ fixed through matched protocol. Random seed assignment blocks unobserved confounding between arms. The artifact-isolation contract ensures no contamination. $\square$
-
-### B.4 Confounding Diagnostics
-
-**Threat 1 (Artifact Contamination).** If a `NO_BRIEF` run inadvertently reads EGAB artifacts, the backdoor path $B \to S \leftarrow B_{\text{leak}}$ opens, violating identification.
-
-**Mitigation:** Pre-run isolation checks and post-run read-trace audits.
-
-**Threat 2 (Evidence-Content Imbalance).** If `FREE_TEXT_BRIEF` and `VERIFIED_POLICY_BRIEF` use different evidence pools, the comparison confounds evidence amount with policy structure. The causal estimand changes from "structure effect" to "structure + extra evidence effect."
-
-**Mitigation:** Evidence fingerprint equality check (Section 3.6).
-
-**Threat 3 (Post-Hoc Contamination).** If endpoint outcomes from current runs inform treatment brief revision, the causal direction reverses ($Y \to B$), and the do-operator is no longer valid.
-
-**Mitigation:** Target-lock pre-registration (Section 4).
-
----
-
-## C. Policy IR Formal Semantics
-
-### C.1 Route Cluster Algebra
-
-**Definition 8 (Evidence Type System).** Each evidence card $e \in \mathcal{E}$ has a type:
-
-$$\text{type}(e) \in \{\text{Support}, \text{Contradiction}, \text{Limitation}, \text{Implementation}\}$$
-
-A route cluster $r \in \mathcal{R}$ is valid only if its supporting evidence set $E_r \subseteq \mathcal{E}$ satisfies:
-- $\exists e \in E_r: \text{type}(e) \in \{\text{Support}, \text{Implementation}\}$ (at least one positive evidence)
-- $\forall e \in E_r: \text{type}(e) \neq \text{Contradiction}$ (no contradiction in support set)
-
-**Definition 9 (Route Priority Partial Order).** For route clusters $r_1, r_2 \in \mathcal{R}$, define $r_1 \preceq r_2$ ($r_2$ dominates $r_1$) iff:
-
-1. $|\{e \in E_{r_2}: \text{type}(e) = \text{Support}\}| \geq |\{e \in E_{r_1}: \text{type}(e) = \text{Support}\}|$
-2. $|\{e \in E_{r_2}: \text{type}(e) = \text{Contradiction}\}| \leq |\{e \in E_{r_1}: \text{type}(e) = \text{Contradiction}\}|$
-
-The compiler should assign priority ranks consistent with $\preceq$.
-
-### C.2 Pivot Rule Operational Semantics
-
-**Definition 10 (Pivot Rule).** A pivot rule is a guarded transition:
-
-$$\langle r, \phi_{\text{fail}}(r, h_{<t}) \rangle \to \text{PIVOT}(r, r')$$
+$$
+C = (\mathcal{A}, \mathcal{O}, B, Y, F),
+$$
 
 where:
-- $r$ is the current route cluster;
-- $\phi_{\text{fail}}(r, h_{<t})$ is the failure condition over history $h_{<t}$;
-- $r'$ is the fallback route (often the next-highest-priority route in $\preceq$).
 
-**Failure conditions include:**
-- `evaluator_reject_count(r) > k_max`: route rejected $k_{\max}$ times;
-- `best_score_stagnant(r, w)`: no improvement for $w$ consecutive rounds;
-- `resource_exhausted(r, B_r)`: route-specific budget $B_r$ depleted.
+- $\mathcal{A}(h_t)$ is the set of legal actions after public history $h_t$;
+- $\mathcal{O}$ is the space of task-visible observations;
+- $B$ is the experiment, compute, token, or wall-clock budget;
+- $Y$ is the task-native endpoint and its direction;
+- $F$ is the set of forbidden information and edits.
 
-**Definition 11 (Policy IR Reduction).** Given agent state $(h_{<t}, r_{\text{current}})$ and policy IR $\mathcal{P}$, the next-round action set is:
+At round $t$, the native agent samples or selects an action from a
+history-conditional policy $\pi_t^N(a \mid h_t)$, receives a public observation
+$o_t$, and updates $h_{t+1} = h_t \cup \{a_t, o_t\}$. An action can be a
+measurement, code change, experimental configuration, analysis, or a decision
+to finalize.
+
+For tasks with independently evaluable candidates, let $f(a)$ denote expected
+task-native utility. The main endpoint is the best evaluated candidate at
+budget $B$:
+
+$$
+Y_B = \max_{a \in \mathcal{E}_B} f(a),
+$$
+
+where $\mathcal{E}_B$ is the set of valid candidates evaluated within budget.
+Simple regret $f(a^*) - Y_B$ is reportable only when a defensible reference
+$f(a^*)$ exists. Otherwise, report $Y_B$, best-at-budget, and cost-to-best
+without inventing an optimum.
 
-$$\text{allowed}(h_{<t}, \mathcal{P}) = \mathcal{A} \setminus \mathcal{A}_{\text{avoid}} \setminus \{a: \exists \text{ failed pivoted route } r \text{ with } a \in r\}$$
+## 2. Intervention Objects
 
-This reduction semantics makes the policy IR executable as a filter on the agent's action space.
+The adaptive skill has three distinct objects:
 
-### C.3 Verifier Soundness
+1. A frozen prior bundle $G$ compiled before treatment execution. Each card
+   contains a claim, rival, applicability conditions, a discriminating test,
+   falsification conditions, uncertainty, and provenance.
+2. An agent-visible planning state $S_t^A$ derived only from the treatment
+   agent's own public actions and observations.
+3. A verifier state $S_t^V$ derived from raw traces under one frozen annotation
+   rule shared across arms.
 
-**Theorem 3 (Verifier Soundness).** If the EGAB verifier passes on policy IR $\mathcal{P}$, then:
-1. All route clusters link to at least one evidence ID;
-2. No route cluster references contradictory evidence as support;
-3. Claim boundaries are present and non-empty;
-4. Arm manifest is consistent with the declared arm.
+The evidence and card content in $G$ remain frozen. Runtime adaptation changes
+only card state, influence, suggested tests, and candidate-portfolio state. It
+must not retrieve treatment outcomes from sibling arms, final labels, hidden
+evaluator state, or post-endpoint analysis.
 
-The verifier is **not complete**: a policy IR may be valid but suboptimal, over-constrained, or based on weak evidence. Soundness guarantees structural correctness, not route quality.
+$S_t^A$ and $S_t^V$ serve different purposes. The former allows the treatment
+agent to act on contradictions and diminishing value. The latter supports
+arm-invariant evaluation. Verifier-only labels, card mappings, and endpoint
+information may not be copied into $S_t^A$.
 
----
+## 3. Legal-Action Preservation
 
-## D. Proxy Review Reliability Theory
+The intervention contract requires
 
-### D.1 Review Fidelity Model
+$$
+\mathcal{A}^{G}(h_t) = \mathcal{A}^{N}(h_t).
+$$
 
-**Definition 12 (Proxy Review Fidelity).** Given a memo $M$ with reviewer actions $A = \{a_1, \dots, a_k\}$ (promote, demote, reject, constrain), let $H(M)$ be the actions a qualified human reviewer would take, and $\hat{H}(M)$ be the actions taken by a proxy (LLM-based) reviewer.
+An avoid list is therefore a caution list, not an action mask. A retired card
+means that the skill no longer recommends spending budget on that route without
+new evidence. It does not make the route illegal.
 
-**Definition 13 (Fidelity Metrics).**
+For analysis, represent the advisory intervention as a mixture between the
+native policy and a finite prior-guided recommendation policy $q_t$:
 
-- **Acceptance fidelity:** $F_{\text{acc}} = P(\hat{H} \text{ accepts route } r \mid H \text{ would accept } r)$
-- **Rejection fidelity:** $F_{\text{rej}} = P(\hat{H} \text{ rejects route } r \mid H \text{ would reject } r)$
-- **Overall agreement:** $\kappa = \text{Cohen's } \kappa(H, \hat{H})$
+$$
+\pi_t^G(a \mid h_t)
+= (1-\lambda_t)\pi_t^N(a \mid h_t)
++ \lambda_t q_t(a \mid G, S_t^A, h_t),
+\qquad 0 \leq \lambda_t < 1.
+$$
 
-### D.2 Calibration Protocol
+This is a behavioral abstraction, not a claim that a document-only language
+agent exposes or exactly implements token-level action probabilities.
 
-**Protocol 1 (Proxy-Human Calibration).**
-1. Select a calibration set of $n_{\text{cal}}$ memos spanning diverse task domains.
-2. Obtain independent human review actions $H(M_i)$ for each memo.
-3. Obtain proxy review actions $\hat{H}(M_i)$.
-4. Compute fidelity metrics $(F_{\text{acc}}, F_{\text{rej}}, \kappa)$.
-5. If $\kappa < \kappa_{\min}$, the proxy reviewer is not sufficiently calibrated; human review is required.
-6. If $\kappa \geq \kappa_{\min}$, the proxy reviewer is calibrated; proxy-only reviews carry a fidelity disclaimer.
+**Proposition 1 (Native-support preservation).** If
+$\pi_t^N(a \mid h_t) > 0$ and $\lambda_t < 1$, then
+$\pi_t^G(a \mid h_t) > 0$.
 
-### D.3 Error Propagation Bound
+**Proof.**
 
-**Proposition 3 (Ablation Robustness to Proxy Error).** Let $\Delta = \mathbb{E}[Y \mid B = \text{verified}] - \mathbb{E}[Y \mid B = \text{none}]$ be the true treatment effect with a human-reviewed policy. Let $\hat{\Delta}$ be the effect with a proxy-reviewed policy. Then:
+$$
+\pi_t^G(a \mid h_t)
+\geq (1-\lambda_t)\pi_t^N(a \mid h_t) > 0.
+$$
 
-$$|\Delta - \hat{\Delta}| \leq \alpha \cdot (1 - \kappa) + \beta \cdot P(\text{route mismatch})$$
+This proposition preserves support relative to the native policy. It does not
+claim positive probability for a legal action to which the native model itself
+assigns zero probability.
 
-where $\alpha$ captures the sensitivity of endpoint to review quality and $\beta$ captures the cost of missing the optimal route.
+## 4. Decay, Contradiction, And Backoff
 
-This bound shows that proxy review error attenuates but does not necessarily invert the treatment effect, provided $\kappa$ is sufficiently high.
+Let $n_t$ be the number of valid treatment observations available before round
+$t$. Define the global prior influence as
 
----
+$$
+\lambda_t = g_t \lambda_0 \frac{\beta}{\beta+n_t},
+\qquad 0 \leq g_t \leq 1, \quad 0 \leq \lambda_0 < 1, \quad \beta > 0.
+$$
 
-## E. Robustness and Adversarial Analysis
+The gate $g_t$ is high at cold start or after a predeclared stagnation event,
+and lower while the native search is improving. This design is inspired by
+decaying expert priors in prior-guided Bayesian optimization, but no Bayesian
+optimization convergence result is transferred to language agents.
 
-### E.1 Evidence Contamination Model
+Each card $j$ also has a state-dependent influence multiplier $c_{j,t}$:
 
-**Definition 14 (Contamination Model).** Let $\mathcal{E}_{\text{clean}}$ be the true evidence pool and $\mathcal{E}_{\text{contam}}$ be $k$ contaminated entries (misleading, fabricated, or irrelevant evidence injected into the pool). The agent receives $\mathcal{E} = \mathcal{E}_{\text{clean}} \cup \mathcal{E}_{\text{contam}}$.
+| State | Runtime meaning | Allowed influence |
+| --- | --- | ---: |
+| `dormant` | Applicability is not established | $0$ |
+| `unresolved` | Applicable and not adequately tested | $(0,1]$ |
+| `supported` | Valid observations favor the claim | $(0,1]$, decreasing after use |
+| `contradicted` | A valid discriminating observation favors the rival | $0$ until materially new evidence |
+| `retired` | Marginal decision value is exhausted | $0$ |
+| `abstained` | Fit or evidence quality is insufficient | $0$ |
 
-**Proposition 4 (Policy IR Resilience).** The EGAB compiler's robustness depends on:
+The prior-guided recommendation $q_t$ may use card influence
+$\lambda_t c_{j,t}$, expected discrimination, cost, redundancy, and risk. It
+must include an outside-prior option whenever the task permits one.
 
-1. **Triangulation**: If $|\mathcal{E}_{\text{clean}}| > 2k$, majority evidence voting can identify contaminated entries.
-2. **Type constraints**: Contradiction-type evidence cannot serve as support for any route, limiting the damage of misleading entries.
-3. **Pivot rules**: If a contaminated route is adopted, pivot rules will eventually redirect the agent when benchmark feedback contradicts the brief.
-4. **Abstention**: If contamination makes the evidence pool too noisy ($I(\mathcal{E}; a^* \mid \mathcal{T})$ drops below $\tau$), the compiler should abstain entirely.
+**Proposition 2 (Vanishing intervention).** If $g_t$ is bounded and the number
+of valid observations grows without bound, then $\lambda_t \to 0$.
 
-**Corollary 2 (Break-Even Contamination).** EGAB provides net positive value iff:
+**Proof.** The numerator is bounded and $\beta+n_t \to \infty$.
 
-$$|\mathcal{E}_{\text{clean}}| \cdot I_{\text{per-item}} - |\mathcal{E}_{\text{contam}}| \cdot C_{\text{per-item}} > 0$$
+**Proposition 3 (Bounded policy deviation).** For the mixture above,
 
-where $I_{\text{per-item}}$ is the average information gain per clean evidence item and $C_{\text{per-item}}$ is the average cost (in regret) per contaminated item.
+$$
+\operatorname{TV}(\pi_t^G, \pi_t^N) \leq \lambda_t,
+$$
 
-### E.2 Adversarial Brief Analysis
+where $\operatorname{TV}$ is total variation distance.
 
-**Definition 15 (Pivot-Rule Safety).** A pivot rule is $(\delta, \epsilon)$-safe if, when the brief recommends a suboptimal route $r_{\text{bad}}$, the agent pivots away after at most $\delta$ rounds with probability at least $1 - \epsilon$.
+**Proof.**
 
-**Theorem 4 (Safety Under Misleading Brief).** Under a brief recommending suboptimal route $r_{\text{bad}}$, an agent with $(\delta, \epsilon)$-safe pivot rules achieves:
+$$
+\operatorname{TV}((1-\lambda_t)\pi_t^N+\lambda_t q_t,\pi_t^N)
+= \lambda_t\operatorname{TV}(q_t,\pi_t^N) \leq \lambda_t.
+$$
 
-$$\mathbb{E}[R_T] \leq \delta \cdot \Delta_{\max} + \mathbb{E}[R_{T-\delta}(\Pi^{\text{cold}})] + \epsilon \cdot T \cdot \Delta_{\max}$$
+These propositions bound and decay the intervention itself. They do not prove
+lower regret, better endpoint performance, or recovery to the exact native
+trajectory after a harmful early action.
 
-where $\Delta_{\max} = \max_{a,b} |f(a) - f(b)|$. This shows that the damage from a misleading brief is bounded by the pivot latency $\delta$, and once the agent pivots, it recovers to cold-start performance.
+## 5. Candidate Portfolio
 
----
+A single active trajectory discards useful candidates and makes early
+anchoring difficult to reverse. Represent evaluated candidates as a directed
+acyclic graph $P_t=(V_t,E_t)$, where every node records:
 
-## F. Multi-Agent Deliberation Extension
+- candidate and artifact identity;
+- parent candidate;
+- changed experimental dimension;
+- stated hypothesis and rival;
+- public evaluation and validity;
+- whether it is the incumbent, retained, contradicted, or composable.
 
-### F.1 Deliberative Memo Review
+At minimum, preserve the baseline, the current incumbent, a prior-guided branch,
+and an outside-prior branch when each exists. A supported diagnostic change may
+be composed with another retained change during an explicit composition phase.
+Diagnostic rounds and composition/exploitation rounds must be distinguished in
+the task contract; controlled measurement is not itself the final objective.
 
-**Definition 16 (Deliberative Review Protocol).** Instead of a single reviewer (human or proxy), $K$ reviewers $\{R_1, \dots, R_K\}$ independently review the memo $M$, producing action sets $\{A_1, \dots, A_K\}$. A consensus function $C$ aggregates:
+The portfolio is an organizational interface. This paper does not claim that a
+particular tree-search policy is optimal.
 
-$$A_{\text{final}} = C(A_1, \dots, A_K)$$
+## 6. Falsification Contract
+
+For card $j$, a discriminating test is
 
-**Consensus functions:**
-- **Majority vote:** $C_{\text{maj}} = \text{mode}(A_1, \dots, A_K)$
-- **Unanimous:** $C_{\text{un}} = A$ if all agree, else escalate to human
-- **Weighted:** $C_{\text{w}} = \arg\max_a \sum_i w_i \cdot \mathbb{1}[a \in A_i]$
+$$
+T_j=(a_j, o_j^+, o_j^-, Q_j, c_j),
+$$
 
-### F.2 Deliberation Quality Bounds
+where $a_j$ is a legal action, $o_j^+$ and $o_j^-$ distinguish the claim and
+rival, $Q_j$ defines valid observation quality, and $c_j$ is cost.
 
-**Proposition 5 (Diversity Improves Fidelity).** Under independent reviewer errors with rate $p < 0.5$, majority voting with $K$ reviewers achieves:
+A card changes state only when $Q_j(o_t)$ is valid. Invalid, missing, or
+ambiguous observations do not count as contradictions. On noisy tasks, one
+unreplicated score decrease is not sufficient for statistical falsification;
+the task contract must predeclare replication, practical-effect, uncertainty,
+or sequential-testing rules appropriate to the endpoint.
 
-$$P(\text{error}) \leq \exp\left(-2K(0.5 - p)^2\right)$$
+Sequential Type-I error control is claimed only when an implemented test and
+its assumptions are explicitly present. The presence of a rival or a
+falsification sentence alone provides no statistical guarantee.
+
+## 7. Causal Estimands
+
+Use four matched arms for the adaptive study:
 
-by Hoeffding's inequality. With $K = 3$ and $p = 0.3$, the error rate drops from $0.3$ to approximately $0.216$.
-
-### F.3 Perspective Diversity
-
-**Definition 17 (Reviewer Perspective Coverage).** Each reviewer $R_i$ is assigned a perspective (e.g., methodology, implementation, evaluation, theory). The deliberation ensures coverage of all relevant dimensions:
-
-$$\text{Coverage} = \frac{|\bigcup_i \text{Perspective}(R_i)|}{|\text{Required Perspectives}|}$$
-
-Full coverage requires at least one reviewer per required perspective. Missing perspectives are flagged as deliberation gaps.
-
----
-
-## G. Integration into Paper Draft
-
-### G.1 Recommended New Sections
-
-The formal analysis should be integrated as follows:
-
-| Current Section | New/Enhanced Content | Source |
-|---|---|---|
-| 3.1 Problem formulation | Add regret framework (Def 1-4) | Section A.1-A.2 |
-| **New: 3.1.1** | **Informational value of evidence (Def 5, Prop 1)** | Section A.3 |
-| **New: 3.1.2** | **Regret reduction theorem (Thm 1, Cor 1)** | Section A.4 |
-| **New: 3.1.3** | **Negative regret conditions (Thm 2)** | Section A.5 |
-| **New: 3.2** | **Causal identification framework** | Section B |
-| 3.5 Policy IR | Add formal semantics (Def 8-11, Thm 3) | Section C |
-| **New: 3.7** | **Proxy review reliability theory** | Section D |
-| **New: 3.8** | **Robustness and safety analysis** | Section E |
-| **New: 3.9** | **Multi-agent deliberation extension** | Section F |
-
-### G.2 Paper-Facing Claim Upgrade
-
-With these formal foundations, EGAB's contributions are strengthened from:
-
-> "EGAB is an evidence-to-policy briefing method"
-
-to:
-
-> "EGAB is a theoretically-grounded framework that (1) formalizes human/literature guidance as a warm-start prior in sequential research search with provable early-regret reduction under evidence-task alignment; (2) provides a causal identification framework for isolating briefing effects; (3) defines formal semantics for machine-checkable research policy; (4) bounds the reliability of proxy review; and (5) characterizes robustness conditions under evidence contamination and misleading briefs."
-
----
-
-## H. Enhanced Theoretical Framework v2 (2026-06-14)
-
-This section adds seven new theoretical dimensions that strengthen EGAB's formal foundations beyond the original v1 framework. These are implemented in `scripts/formal_analysis_v2.py`.
-
-### H.1 Information-Theoretic Framework
-
-The evidence-to-policy compilation can be understood through information theory.
-
-**Definition 18 (Evidence Type Entropy).** Let $\mathcal{E}$ be the evidence pool. The evidence type distribution entropy is:
-
-$$H(\mathcal{E}) = -\sum_{t \in \mathcal{T}} p(t) \log_2 p(t)$$
-
-where $\mathcal{T} = \{\text{Support}, \text{Contradiction}, \text{Limitation}, \text{Implementation}\}$. Higher $H(\mathcal{E})$ indicates richer, more diverse evidence; lower $H(\mathcal{E})$ suggests evidence is concentrated in one type and may miss important perspectives.
-
-**Definition 19 (Evidence-Task Mutual Information, Operational).** Using confidence $c_i$ and task relevance $r_i$ as proxies for evidence quality:
-
-$$I(\mathcal{E}; \text{task}) \approx H(\{c_i\}) - H(\{c_i\} \mid \{r_i\})$$
-
-where $H(\{c_i\})$ is the entropy of the confidence distribution and $H(\{c_i\} \mid \{r_i\})$ is the conditional entropy given relevance. This operationalizes Definition 5 for settings where only proxy variables are available.
-
-**Proposition 6 (Rate-Distortion Bound for Brief Compilation).** Treating the memo→brief compilation as a rate-distortion problem: the compilation rate is $R = |\mathcal{E}| \cdot H(\mathcal{E})$ bits. The distortion lower bound is:
-
-$$D \geq 2^{-R/|\mathcal{E}|}$$
-
-with quality-adjusted distortion $D_{\text{quality}} = D / (\bar{c} \cdot \bar{r})$ where $\bar{c}, \bar{r}$ are mean confidence and relevance. When evidence quality is high ($\bar{c} \cdot \bar{r} \to 1$), the compiler can achieve low distortion at fixed rate—formalizing why high-quality evidence yields better briefs. When quality is low, rate must increase (longer brief) to maintain the same distortion.
-
-**Corollary 3 (Effective Information Density).** The effective information density of the evidence pool is:
-
-$$\rho_{\text{eff}} = \frac{\bar{c} \cdot \bar{r} \cdot |\mathcal{E}|}{R + 1}$$
-
-High $\rho_{\text{eff}}$ indicates that the evidence pool efficiently encodes task-relevant signal. The compiler should abstain when $\rho_{\text{eff}} < \rho_{\min}$.
-
-### H.2 PAC-Learning Framework
-
-EGAB's route recommendations can be analyzed through the lens of probably approximately correct (PAC) learning.
-
-**Definition 20 (Route Policy as Hypothesis Class).** A route policy partitions the action space $\mathcal{A}$ into $|\mathcal{R}|$ regions (route clusters). The VC-dimension of this hypothesis class is at most $|\mathcal{R}|$, as each route cluster is a single decision region.
-
-**Theorem 5 (PAC Generalization Bound for Route Policy).** For a route policy with $d = |\mathcal{R}|$ VC-dimension, trained on $n = |\mathcal{E}|$ evidence samples, with probability at least $1 - \delta$:
-
-$$\epsilon(n, \delta) = \sqrt{\frac{d \cdot (\log(2n/d) + 1) + \log(1/\delta)}{n}}$$
-
-The generalization error—the probability that the route policy recommends a suboptimal action on a new task from the same distribution—is at most $\epsilon(n, \delta)$.
-
-**Corollary 4 (Sample Complexity of Reliable Briefing).** To achieve generalization error $\epsilon$ with confidence $1 - \delta$, the evidence pool must contain at least:
-
-$$n \geq \frac{|\mathcal{R}| \cdot (\log(2|\mathcal{R}|) + 1) + \log(1/\delta)}{\epsilon^2}$$
-
-evidence cards. This provides a quantitative criterion for when evidence is sufficient.
-
-**Remark (Rademacher Complexity).** A tighter bound can be obtained via Rademacher complexity:
-
-$$\hat{\mathcal{R}}_n(\mathcal{H}) \leq \sqrt{\frac{2d \log(n + 1)}{n}}$$
-
-which yields a generalization error bound approximately $\sqrt{\frac{2|\mathcal{R}| \log(n + 1)}{n}}$ tighter than the VC-based bound for typical $n, d$.
-
-**Proposition 7 (Abstention as Selective Classification).** Abstention in EGAB corresponds to selective classification (learning with rejection) in PAC theory. For abstention rate $\alpha$ (fraction of tasks where the compiler refuses to recommend), the error on non-abstained tasks is at most:
-
-$$\epsilon_{\text{covered}} \leq \frac{\epsilon}{\alpha}$$
-
-This means: lower abstention rate (more recommendations) increases risk on covered cases; higher abstention rate improves reliability but reduces coverage. EGAB's abstention threshold $\tau$ controls this trade-off.
-
-### H.3 Game-Theoretic (Stackelberg) Framework
-
-EGAB can be modeled as a Stackelberg game between the compiler (leader) and the downstream agent (follower).
-
-**Definition 21 (Stackelberg Briefing Game).** The game proceeds as:
-1. **Compiler (leader):** Given task context $\mathcal{T}$ and evidence pool $\mathcal{E}$, chooses a route priority ordering $\pi: \mathcal{R} \to \{0, 1, \dots, |\mathcal{R}|-1\}$ and an abstention decision.
-2. **Agent (follower):** Given brief artifacts, follows highest-priority non-failed route, pivoting on failure.
-
-**Proposition 8 (Subgame Perfect Equilibrium).** A subgame perfect equilibrium (SPE) exists when:
-- The compiler orders routes by evidence strength: $\pi(r_1) \leq \pi(r_2) \iff \text{strength}(r_1) \geq \text{strength}(r_2)$
-- The agent's best response is to follow the priority order
-- Pivot rules respect the same ordering
-
-At SPE, the compiler's utility (expected agent performance) is maximized given the evidence constraints. Deviation from evidence-strength ordering reduces compiler utility, providing a formal justification for EGAB's route prioritization rule.
-
-**Corollary 5 (Misalignment Detection).** If the route priority ordering deviates from evidence-strength ordering (detected by comparing priority ranks to evidence-weighted scores), the policy is not at equilibrium. This serves as a diagnostic flag for suboptimal briefing.
-
-### H.4 MDP / Reinforcement Learning Formalization
-
-EGAB's briefing can be interpreted as modifying the agent's Markov Decision Process.
-
-**Definition 22 (EGAB-Augmented MDP).** The base MDP is $(S, A, P, R, \gamma)$. EGAB transforms it to $(S, A_{\text{mask}}, P, R + R_{\text{brief}}, \gamma)$ where:
-- $A_{\text{mask}} = A \setminus A_{\text{avoid}}$: action masking removes known-bad actions
-- $R_{\text{brief}}(s, a) = \alpha \cdot \mathbb{1}[a \in \mathcal{R}] - \beta \cdot \mathbb{1}[a \in A_{\text{avoid}}]$: reward shaping adds positive bias for route-aligned actions and negative bias for avoided actions
-- Initial state distribution is biased toward evidence-supported routes
-
-**Proposition 9 (Sample Complexity Improvement).** If the avoid list removes $k$ actions and routes concentrate on $m$ actions, the sample complexity for identifying the optimal action improves by a factor of:
-
-$$\eta_{\text{sample}} = \frac{\log |A|}{\log (|A| - k)} > 1$$
-
-**Proposition 10 (Policy Gradient Convergence Speedup).** With warm-start prior $\pi_0$, the policy gradient convergence rate improves from $O(1/\sqrt{T})$ to:
-
-$$O\left(\frac{1}{\sqrt{T}} \cdot \sqrt{\frac{|A|}{|A| - k}}\right)$$
-
-The speedup factor $\sqrt{|A|/(|A|-k)}$ quantifies how action-space reduction accelerates learning.
-
-### H.5 Conformal Prediction for Route Confidence
-
-EGAB can provide statistically rigorous prediction sets for route recommendations using conformal prediction.
-
-**Definition 23 (Conformal Prediction Set for Evidence Types).** Given evidence cards $\{e_1, \dots, e_n\}$ with confidence scores $\{c_i\}$, define the nonconformity score as $s_i = 1 - c_i$. For target miscoverage rate $\alpha$, compute the empirical quantile:
-
-$$\hat{q} = \text{quantile}(\{s_1, \dots, s_n\}, 1 - \alpha)$$
-
-The prediction set for a new evidence card $e_{\text{new}}$ is:
-
-$$C_\alpha(e_{\text{new}}) = \{t \in \mathcal{T} : s(e_{\text{new}}, t) \leq \hat{q}\}$$
-
-**Theorem 6 (Coverage Guarantee).** Under exchangeability of evidence cards:
-
-$$P(\text{true type} \in C_\alpha(e_{\text{new}})) \geq 1 - \alpha$$
-
-This provides a distribution-free, finite-sample guarantee: with probability at least $1 - \alpha$, the conformal prediction set contains the correct evidence type.
-
-**Application to Route Confidence.** For each route recommendation, conformal prediction on its supporting evidence cards yields a prediction set. The size of the prediction set quantifies uncertainty: a single-element set (e.g., only "support") indicates high confidence; a multi-element set indicates ambiguity.
-
-### H.6 Calibration of Evidence Confidence Scores
-
-Well-calibrated confidence scores are essential for reliable policy compilation.
-
-**Definition 24 (Expected Calibration Error).** Partition evidence cards into $B$ bins by confidence score. For bin $b$, compute:
-
-$$\text{ECE} = \sum_{b=1}^{B} \frac{|b|}{n} \cdot |\text{acc}(b) - \text{conf}(b)|$$
-
-where $\text{acc}(b)$ is the accuracy proxy (task relevance alignment) and $\text{conf}(b)$ is the mean confidence in bin $b$. $\text{ECE} < 0.1$ is considered well-calibrated.
-
-**Proposition 11 (Calibration and Safety).** An ill-calibrated evidence pool (high ECE) can produce two failure modes:
-1. **Overconfident evidence** (high confidence, low relevance): routes are promoted based on misleading evidence → increased risk of negative regret (Theorem 2)
-2. **Underconfident evidence** (low confidence, high relevance): high-quality evidence is ignored → missed opportunity for guidance
-
-The compiler should flag poorly calibrated evidence cards and require recalibration or human review before policy compilation.
-
-### H.7 Computational Complexity Analysis
-
-The EGAB pipeline must be computationally tractable for practical use.
-
-**Proposition 12 (Polynomial-Time Compilation).** The EGAB compilation runs in polynomial time:
-
-$$O(|\mathcal{E}| + |\mathcal{R}| \cdot \bar{e}_{\text{per route}})$$
-
-where $\bar{e}_{\text{per route}}$ is the average number of evidence cards per route cluster. Decomposed by stage:
-- Evidence type classification: $O(|\mathcal{E}|)$
-- Route-evidence linking: $O(|\mathcal{R}| \cdot \bar{e}_{\text{per route}})$
-- Pivot rule compilation: $O(|\mathcal{R}|)$
-- Verifier checks: $O(|\mathcal{E}| + |\mathcal{R}| \cdot (1 + \bar{e}_{\text{per route}}))$
-
-All subroutines are linear or near-linear in their inputs, confirming that EGAB scales to large evidence pools without computational bottlenecks.
-
-### H.8 Multiple Testing Correction for Evaluation
-
-EGAB's evaluation involves multiple process metrics across multiple task families, requiring correction for multiplicity.
-
-**Definition 25 (Benjamini-Hochberg Procedure).** For $m$ hypothesis tests (e.g., process metrics × task families), sort p-values $p_{(1)} \leq \dots \leq p_{(m)}$. Find largest $k$ such that $p_{(k)} \leq k \cdot \alpha / m$. Reject all hypotheses with $p \leq p_{(k)}$. This controls the false discovery rate (FDR) at level $\alpha$.
-
-**Recommendation.** When reporting EGAB's effect across process metrics (route adoption, invalid proposal rate, repeat failure rate, etc.) and task families (Agent Failure Attribution, LLM Inference Acceleration, AI Text Detection), apply Benjamini-Hochberg correction. Report both raw and adjusted significance to distinguish genuine effects from multiple-testing artifacts.
-
----
-
-## I. Updated Integration Map (v2)
-
-| Current Section | New/Enhanced Content | Source |
-|---|---|---|
-| 3.1 Problem formulation | Regret framework (Def 1-4) | Section A.1-A.2 |
-| **New: 3.1.1** | Informational value of evidence (Def 5, Prop 1) | Section A.3 |
-| **New: 3.1.2** | Regret reduction theorem (Thm 1, Cor 1) | Section A.4 |
-| **New: 3.1.3** | Negative regret conditions (Thm 2) | Section A.5 |
-| **New: 3.1.4** | Information-theoretic bounds (Def 18-19, Prop 6, Cor 3) | Section H.1 |
-| **New: 3.1.5** | PAC learnability of route policies (Def 20, Thm 5, Cor 4, Remark) | Section H.2 |
-| **New: 3.1.6** | Abstention as selective classification (Prop 7) | Section H.2 |
-| **New: 3.2** | Causal identification framework | Section B |
-| 3.5 Policy IR | Formal semantics (Def 8-11, Thm 3) | Section C |
-| **New: 3.6.1** | Stackelberg game interpretation (Def 21, Prop 8) | Section H.3 |
-| **New: 3.6.2** | MDP augmentation formalization (Def 22, Prop 9-10) | Section H.4 |
-| **New: 3.7** | Proxy review reliability theory | Section D |
-| **New: 3.8** | Robustness and safety analysis | Section E |
-| **New: 3.9** | Multi-agent deliberation extension | Section F |
-| **New: 3.10** | Conformal prediction for route confidence (Def 23, Thm 6) | Section H.5 |
-| **New: 3.11** | Calibration of evidence confidence (Def 24, Prop 11) | Section H.6 |
-| **New: 3.12** | Computational complexity (Prop 12) | Section H.7 |
-| **New: 3.13** | Multiple testing correction (Def 25) | Section H.8 |
-
-## J. Updated Contribution Statement (v2)
-
-With the enhanced v2 theoretical framework, EGAB's contributions are:
-
-> "EGAB is a theoretically-grounded framework for auditable human/literature guidance in autonomous research:
->
-> **1. Decision theory:** Formalizes briefing as a warm-start prior with provable early-regret reduction under evidence-task mutual information bounds (Theorems 1-2).
->
-> **2. Causal identification:** Provides a do-calculus framework with five-arm artifact-isolation protocol that isolates total effect, content effect, structure effect, and generic-context effect (Proposition 2).
->
-> **3. Information theory:** Derives rate-distortion bounds for memo→brief compilation and characterizes effective evidence information density (Proposition 6, Corollary 3).
->
-> **4. Statistical learning:** PAC-learnability bounds for route policies, sample complexity requirements for reliable briefing, abstention as selective classification (Theorem 5, Corollary 4, Proposition 7).
->
-> **5. Game theory:** Stackelberg equilibrium analysis of compiler-agent interaction with subgame perfect equilibrium condition (Proposition 8).
->
-> **6. MDP/RL:** Action-space reduction speedup bounds, policy gradient convergence acceleration, reward shaping interpretation (Propositions 9-10).
->
-> **7. Uncertainty quantification:** Conformal prediction sets with coverage guarantee, expected calibration error for evidence confidence scores (Theorem 6, Proposition 11).
->
-> **8. Computational tractability:** Polynomial-time compilation guarantee (Proposition 12).
->
-> **9. Statistical rigor:** Multiple testing correction framework for multi-metric, multi-task evaluation (Definition 25)."
-
-## K. Implementation
-
-The v2 theoretical framework is implemented in `scripts/formal_analysis_v2.py`. Usage:
-
-```bash
-# Run with default synthetic example
-python egab.py formal-v2
-
-# Run on a specific policy_ir.json
-python egab.py formal-v2 path/to/policy_ir.json
-
-# JSON output
-python egab.py formal-v2 path/to/policy_ir.json --json
-```
-
-The v1 framework (`scripts/formal_analysis.py`) remains available for backward compatibility.
+| Arm | Visible intervention | Identified role |
+| --- | --- | --- |
+| `NATIVE` | Original task and public feedback | Native reference |
+| `EVIDENCE_PROSE` | Frozen evidence-equivalent prose | Evidence-content effect |
+| `STATIC_CARDS` | Frozen falsifiable cards | Representation-structure effect |
+| `ADAPTIVE_PRIOR` | The same cards plus public-feedback state, decay, and backoff | Runtime-adaptation effect |
+
+Hold the task, evidence fingerprint, model, tools, evaluator, public feedback,
+budget, launcher, candidate-retention affordances, and exclusion rules fixed.
+If the adaptive arm receives a generic incumbent or history summary, all other
+arms must receive an evidence-free summary with the same fields and update
+timing. Only card-indexed state may differ.
+
+For endpoint $Y$ define:
+
+$$
+\tau_{content}=E[Y(EVIDENCE\_PROSE)-Y(NATIVE)],
+$$
+
+$$
+\tau_{structure}=E[Y(STATIC\_CARDS)-Y(EVIDENCE\_PROSE)],
+$$
+
+$$
+\tau_{adapt}=E[Y(ADAPTIVE\_PRIOR)-Y(STATIC\_CARDS)],
+$$
+
+$$
+\tau_{total}=E[Y(ADAPTIVE\_PRIOR)-Y(NATIVE)].
+$$
+
+The primary new estimand is $\tau_{adapt}$. The previous static three-arm study
+can estimate content, structure, and static total effects, but cannot estimate
+runtime adaptation.
+
+Randomize or balance arm order within task and seed. Treat task, not repeated
+trajectories from one task, as the main unit for cross-task inference. Natural
+direct and indirect effects are not identified merely by recording process
+metrics; mediation claims require additional assumptions and a separate
+analysis plan.
+
+## 8. Endpoint And Process Evaluation
+
+Use the benchmark-native endpoint as primary. For sequential optimization also
+report best-at-budget, AUC over an attainable budget grid, time/cost-to-best,
+and valid-candidate count.
+
+Use process metrics to test the proposed mechanism:
+
+- prior-induced first-action or route change;
+- valid discriminating-test yield;
+- contradiction-to-pivot latency;
+- post-contradiction repetition;
+- outside-prior exploration and portfolio diversity;
+- incumbent retention and composition success;
+- invalid actions, finalization, cost, and leakage audits.
+
+DRIY remains secondary until it demonstrates incremental construct validity and
+predictive value beyond benchmark-native progress and task-relevant-action
+metrics. Do not use a positive process metric to substitute for a negative or
+unresolved endpoint.
+
+### Implemented benchmark interface
+
+The bundled MLAgentBench-derived vectorization task now instantiates this
+contract mechanically. Its public checker emits a correctness pass rate and a
+same-process, paired reference-to-candidate speedup under
+`egab.benchmark_public_feedback.v1`. A pre-outcome adapter maps only targeted
+card measurements through frozen scalar thresholds. The materialized
+`study_bundle` binds the checker hash, three provenance-backed cards, the prose
+control, native/structured manifests, and the adapter configuration.
+
+A no-model four-arm smoke exercises initialization, one public observation,
+adaptive card transitions, planning-view refresh, verifier-only envelope hash
+chains, finalization, and replay validation. It does not edit a candidate, run
+a research model, open verifier-only cases, measure an endpoint treatment
+effect, or establish adaptive efficacy. Those empirical tests remain pending.
+
+## 9. Assumptions And Failure Modes
+
+The design depends on the following empirical assumptions:
+
+1. The downstream agent reads and can operationalize the planning state.
+2. Public observations are informative enough to distinguish at least some
+   claims and rivals.
+3. The deterministic or blinded mapper does not use arm identity or hidden
+   endpoint information.
+4. The task budget contains enough rounds for diagnosis, pivoting, composition,
+   and finalization.
+5. Candidate retention does not differ across arms.
+
+Violations should be reported as `brief_ignored`, `uninformative_feedback`,
+`state_mapping_failure`, `insufficient_adaptation_budget`, or
+`portfolio_affordance_mismatch`, rather than interpreted as evidence about the
+scientific value of priors.
+
+## 10. Claims Explicitly Excluded
+
+Do not claim from this framework alone that:
+
+- evidence cards reduce the effective legal action space;
+- a misleading prior cannot cause irreversible finite-budget harm;
+- the language agent implements the mixture policy exactly;
+- prior decay proves convergence or regret improvement for language agents;
+- evidence-card counts define a valid VC dimension or PAC sample complexity;
+- qualitative confidence labels are calibrated probabilities;
+- conformal coverage follows without exchangeable labeled calibration data;
+- proxy reviewers have independent errors or constitute human validation.
+
+The defensible theoretical contribution is narrower: a full-native-support,
+bounded, decaying advisory intervention with explicit observability and causal
+evaluation contracts.
+
+## 11. Paper Integration
+
+Use Sections 1-4 for the problem formulation and prior manager, Section 5 for
+the candidate portfolio, Section 6 for scientific rigor, and Section 7 for the
+experimental design. Put Propositions 1-3 and their assumptions in the method
+or appendix. Present prior-guided Bayesian optimization, sequential
+falsification, and evaluation-guided tree search as design influences, not as
+guarantees inherited by this system.
+
+The paper-facing contribution statement is:
+
+> Evidence-Guided Experiment Planning is a provenance-bound, falsifiable, and
+> reversible prior interface for complex research agents. It separates the
+> causal effects of evidence content, representation structure, runtime
+> adaptation, and total endpoint change while preserving the native legal
+> action space.

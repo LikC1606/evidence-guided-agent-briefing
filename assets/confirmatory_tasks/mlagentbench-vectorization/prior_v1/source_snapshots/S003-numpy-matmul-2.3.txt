@@ -1,0 +1,17 @@
+Source: NumPy 2.3 documentation, numpy.matmul
+Locator: https://numpy.org/doc/2.3/reference/generated/numpy.matmul.html
+Retrieved: 2026-08-10
+
+Matrix product of two arrays.
+
+If an output location is provided, it must have a shape that matches the
+signature (n,k),(k,m)->(n,m). If no output is provided, a freshly allocated
+array is returned.
+
+If both arguments are 2-D they are multiplied like conventional matrices.
+
+If either argument is N-D, N > 2, it is treated as a stack of matrices
+residing in the last two indexes and broadcast accordingly.
+
+Stacks of matrices are broadcast together as if the matrices were elements,
+respecting the signature (n,k),(k,m)->(n,m).

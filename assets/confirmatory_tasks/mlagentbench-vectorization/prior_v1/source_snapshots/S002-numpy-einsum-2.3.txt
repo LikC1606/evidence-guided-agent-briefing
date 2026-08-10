@@ -1,0 +1,25 @@
+Source: NumPy 2.3 documentation, numpy.einsum
+Locator: https://numpy.org/doc/2.3/reference/generated/numpy.einsum.html
+Retrieved: 2026-08-10
+
+Evaluates the Einstein summation convention on the operands.
+
+Using the Einstein summation convention, many common multi-dimensional,
+linear algebraic array operations can be represented in a simple fashion.
+
+In explicit mode, einsum provides further flexibility to compute other array
+operations that might not be considered classical Einstein summation
+operations, by disabling, or forcing summation over specified subscript
+labels.
+
+The optimize argument controls if intermediate optimization should occur. No
+optimization will occur if False and True will default to the greedy
+algorithm. It also accepts an explicit contraction list from einsum_path.
+
+To enable and control broadcasting, use an ellipsis. Default NumPy-style
+broadcasting is done by adding an ellipsis to the left of each term.
+
+The optimize argument can optimize the contraction order of an einsum
+expression. For a contraction with three or more operands this can greatly
+increase computational efficiency at the cost of a larger memory footprint
+during computation.

@@ -80,6 +80,7 @@ DEFAULT_OUTPUT_ROOT = ROOT / "artifacts" / "yelp-autoresearch-pilot-v3"
 DEFAULT_SCHEMA = ROOT / "schemas" / "autoresearch_train_proposal.schema.json"
 DEFAULT_TRACE_SCHEMA = ROOT / "schemas" / "yelp_autoresearch_process_trace.schema.json"
 DEFAULT_PREREGISTRATION = ROOT / "docs" / "yelp-autoresearch-v3-preregistration.md"
+PROVIDER_SCHEMA_OMITTED_KEYWORDS = frozenset({"uniqueItems"})
 
 MUTABLE_ROOT_FILES = {
     "train.py",
@@ -638,6 +639,19 @@ def validate_proposal(payload: Any) -> list[str]:
     return sorted(set(errors))
 
 
+def provider_transport_schema(payload: Any) -> Any:
+    """Project the local proposal contract onto Smile-compatible JSON Schema."""
+    if isinstance(payload, dict):
+        return {
+            key: provider_transport_schema(value)
+            for key, value in payload.items()
+            if key not in PROVIDER_SCHEMA_OMITTED_KEYWORDS
+        }
+    if isinstance(payload, list):
+        return [provider_transport_schema(value) for value in payload]
+    return payload
+
+
 @dataclass
 class ProposalResult:
     payload: dict[str, Any] | None
@@ -676,6 +690,7 @@ class CodexProposalProvider:
         self.reasoning_effort = reasoning_effort
         self.timeout_seconds = timeout_seconds
         self.schema_path = schema_path.resolve()
+        self.transport_schema = provider_transport_schema(read_json(self.schema_path))
         codex_home = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))).resolve()
         self.auth_path = codex_home / CODEX_AUTH_FILENAME
         self.config_path = codex_home / "config.toml"
@@ -728,7 +743,7 @@ exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \
     def propose(self, prompt: str, round_dir: Path) -> ProposalResult:
         io_root = round_dir / "proposal_io"
         io_root.mkdir(parents=True, exist_ok=False)
-        shutil.copy2(self.schema_path, io_root / "proposal_schema.json")
+        write_json(io_root / "proposal_schema.json", self.transport_schema)
         events_path = round_dir / "codex_events.jsonl"
         stderr_path = round_dir / "codex_stderr.log"
         started = time.monotonic()
@@ -1054,6 +1069,12 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
             "runner_hash": sha256_file(Path(__file__).resolve()),
             "complete_train_py": True,
             "json_schema_hash": sha256_file(args.proposal_schema),
+            "provider_transport_json_schema_hash": sha256_payload(
+                provider_transport_schema(read_json(args.proposal_schema))
+            ),
+            "provider_transport_omitted_keywords": sorted(
+                PROVIDER_SCHEMA_OMITTED_KEYWORDS
+            ),
             "tools_disabled": True,
             "sandbox": "read-only",
             "ephemeral": True,

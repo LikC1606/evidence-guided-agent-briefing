@@ -1,14 +1,21 @@
 # Evidence-Guided Experiment Planning
 
-Evidence-Guided Experiment Planning is a document-only skill for autonomous
-scientific agents that choose measurements under a finite budget. It turns
-frozen source passages into a small set of falsifiable prior cards, renders a
-concise `AGENTS.md`, and records how feedback changes the agent's beliefs.
+Evidence-Guided Experiment Planning is a prior interface for autonomous
+scientific agents that choose experiments under a finite budget. It turns
+frozen source passages into falsifiable prior cards, then updates their
+agent-visible influence from public feedback with deterministic decay, backoff,
+and candidate portfolios.
 
 The primary intervention is a **soft prior**. It may change attention and
 experiment order, but it never filters legal actions, fixes an equation,
 reveals a candidate set, or exposes a hidden answer. The package, CLI, and
 legacy integrations retain `EGAB` for compatibility.
+
+The CLI implements the frozen `STATIC_CARDS` compiler, matched prose/native
+controls, the `ADAPTIVE_PRIOR` runtime, a frozen-producer public-feedback
+adapter, an arm-invariant history/incumbent scaffold, and verifier-side replay.
+Current static experiments must not be described as efficacy evidence for the
+adaptive component.
 
 ## Quick Start
 
@@ -31,6 +38,13 @@ egab prior-validate examples/activescibench-chem/prior_cards.json \
   --free-text-manifest examples/activescibench-chem/free_text_manifest.json \
   --native-manifest examples/activescibench-chem/native_manifest.json \
   --require-reviewed
+
+egab prior-runtime init \
+  --bundle examples/activescibench-chem/prior_cards.json \
+  --manifest examples/activescibench-chem/prior_manifest.json \
+  --task-contract examples/activescibench-chem/task_context.json \
+  --agents examples/activescibench-chem/AGENTS.md \
+  --direction higher --output-dir artifacts/adaptive-run
 ```
 
 For the full operational path, see [docs/quickstart.md](docs/quickstart.md) and
@@ -41,19 +55,27 @@ For the full operational path, see [docs/quickstart.md](docs/quickstart.md) and
 ```text
 task contract + frozen source snapshots
         -> falsifiable prior cards
-        -> concise AGENTS.md soft prior
+        -> evidence-equivalent prose + static-card controls
+        -> frozen public checker + public-feedback envelope
+        -> arm-invariant public history/incumbent state
+        -> decaying prior + candidate portfolio
         -> pre-execution agent-visible workspace audit
         -> free-route agent + native feedback
         -> verifier-side replay ledger
-        -> DRIY/process metrics + task-native endpoint
+        -> process metrics + task-native endpoint
 ```
 
 Required artifacts are `task_context.json`, `prior_cards.json`,
 `prior_manifest.json`, `native_manifest.json`, rendered `AGENTS.md`, matched
-`free_text_prior.md` and `free_text_manifest.json`, `belief_ledger.json`, and explicit
-workspace-audit, endpoint/process, and exclusion summaries. Use
-`egab prior-workspace-audit` before execution and `egab prior-ledger` to replay state
-transitions and `egab prior-metrics` to aggregate first-half DRIY.
+`free_text_prior.md` and `free_text_manifest.json`, and explicit workspace-audit,
+endpoint/process, and exclusion summaries. Adaptive runs additionally maintain
+`prior_runtime_state.json`, `candidate_portfolio.json`, public runtime events,
+and `prior_planning_view.md`. Every arm maintains the same agent-visible
+`public_run_state.json` / `.md`; keep feedback envelopes,
+`public_feedback_binding.json`, and `belief_ledger.json` verifier-only. Use
+`egab prior-feedback` to normalize frozen-checker output, `egab prior-study` to
+update the shared scaffold, `egab prior-workspace-audit` before execution,
+`egab prior-ledger` for replay, and `egab prior-metrics` for first-half DRIY.
 
 Run `egab prior-pilot` before external experiments. Use `egab prior-power` to
 freeze sample size and practical/harm thresholds, then `egab prior-gate` for
@@ -64,8 +86,17 @@ Use `egab prior-task-vectorization` to materialize the bundled
 MLAgentBench-derived systems candidate when expanding an outcome-blind catalog.
 The command separates the agent workspace from a hash-bound verifier bundle,
 rejects self-reported timing, and freezes Python/NumPy and single-thread timing
-settings. Its `ready` status is mechanical only; it does not replace a frozen
-cohort screen or authorize a run.
+settings. It also emits a `study_bundle` containing matched structured, prose,
+native, and adaptive-feedback resources. Run `egab prior-study-vectorization-smoke
+--output-root <fresh_dir>` to verify the
+four-arm feedback mechanics without a model or endpoint. Its `ready` and smoke
+statuses are mechanical only; neither replaces a frozen cohort screen or
+authorizes a run.
+Read `docs/vectorization-autoresearch-preregistration.md`, then use
+`egab prior-vectorization-autoresearch --freeze-only` and `--resume` for the
+model-driven four-arm search. The runner freezes all 24 order permutations for
+confirmation, records invalid attempts, updates cards only in `ADAPTIVE_PRIOR`,
+and cannot open the endpoint. An incomplete order block is infrastructure-only.
 Use `egab prior-task-whoandwhen` with a local A2P checkout to materialize the
 Algorithm-Generated Who&When attribution candidate. It creates a fixed,
 path-seeded public-calibration/final-evaluation/reserve split, removes source
@@ -110,41 +141,47 @@ Use `egab prior-endpoints` to bind raw benchmark outputs to the same run index
 and decide whether the final claim scope remains `process_only` or can become
 `process_and_endpoint`.
 
-## Confirmatory Arms
+## Adaptive Study Arms
 
 | Arm | Agent-visible addition | Role |
 |---|---|---|
-| `NATIVE` | none | secondary cold-start baseline |
-| `FREE_TEXT` | evidence-equivalent prose | controls for source content and extra text |
-| `STRUCTURED_PRIOR` | evidence-equivalent falsifiable cards | primary structure comparison |
+| `NATIVE` | none | native reference |
+| `EVIDENCE_PROSE` | evidence-equivalent prose | evidence-content effect |
+| `STATIC_CARDS` | evidence-equivalent falsifiable cards | representation-structure effect |
+| `ADAPTIVE_PRIOR` | the same cards plus public-feedback state, decay, backoff, and portfolio | runtime-adaptation effect |
 
-Pair by task and seed with the same model, tools, evaluator, launcher, legal
-edits, and equal budget. The primary comparison is `STRUCTURED_PRIOR` versus
-`FREE_TEXT`; compare both with `NATIVE` as a secondary total-effect analysis.
-The protocol and power/go-no-go rules are in
-[docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md).
+Pair by task and seed with the same model, tools, public feedback, evaluator,
+launcher, legal edits, candidate-retention affordances, and equal budget. The
+primary new comparison is `ADAPTIVE_PRIOR` versus `STATIC_CARDS`. The current
+CLI and frozen studies use compatibility labels `FREE_TEXT` and
+`STRUCTURED_PRIOR` for the two static evidence arms. The runtime, generic
+producer, and arm-matched scaffold are implemented. Before an adaptive
+confirmatory study, freeze the selected benchmark's public checker, adapter
+configuration, mount contract, and matched execution harness.
 
 ## Evidence Boundary
 
 Supported as artifact/protocol properties:
 
 - cards link claims to rivals, tests, exact source spans, and transfer limits;
-- runtime observations override static prior text;
+- runtime observations must override static prior text in the adaptive profile;
 - the legal hypothesis and action spaces remain open;
 - hashes, review status, ledger replay, exclusions, and process/endpoint
   separation are auditable.
 
-Current ActiveSciBench-Chem v8c-v10 records and the hardened Yelp pilots are
-development evidence only. Yelp v2 produced a mean `STRUCTURED_PRIOR -
-FREE_TEXT` accuracy delta of `-0.000533` over three blocks (`1/0/2`), while the
+Current ActiveSciBench-Chem v8c-v10 records and the hardened Yelp pilots test
+static documents only. Yelp v2 produced a mean `STRUCTURED_PRIOR - FREE_TEXT`
+accuracy delta of `-0.000533` over three blocks (`1/0/2`), while the
 pre-registered disjoint v3 partition produced `+0.006633` over six chronological
 blocks (`5/1/0`). V3 structured still trailed native search by `-0.005033`, and
-its process metrics did not establish DRIY mediation. These single-task results
-do not support universal superiority or causal generalization. Proxy review and
-automated screening are not independent human validation.
+its process metrics did not establish DRIY mediation. These results motivate
+runtime adaptation but provide no evidence for it. Proxy review and automated
+screening are not independent human validation.
 
 ## Documentation
 
+- Complete skill, paper, method, and experiment design:
+  [docs/skill-paper-method-and-experiment-design.md](docs/skill-paper-method-and-experiment-design.md)
 - Method and claim boundaries: [docs/paper-draft.md](docs/paper-draft.md),
   [docs/paper-story-lock.md](docs/paper-story-lock.md),
   [docs/paper-claim-ledger.md](docs/paper-claim-ledger.md)

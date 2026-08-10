@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.prior_runtime_state.schema.v1",
+  "title": "Evidence-Guided Adaptive Prior Runtime State v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "task_id",
+    "prior_manifest_hash",
+    "arm",
+    "status",
+    "round",
+    "valid_observation_count",
+    "budget",
+    "policy",
+    "cards",
+    "suggestion",
+    "public_event_hashes",
+    "portfolio_hash"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.prior_runtime_state.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "prior_manifest_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "arm": {"const": "ADAPTIVE_PRIOR"},
+    "status": {"type": "string", "enum": ["running", "finalized"]},
+    "round": {"type": "integer", "minimum": 0},
+    "valid_observation_count": {"type": "integer", "minimum": 0},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "consumed", "remaining", "unit", "finalization_reserve"],
+      "properties": {
+        "total": {"type": "number", "exclusiveMinimum": 0},
+        "consumed": {"type": "number", "minimum": 0},
+        "remaining": {"type": "number", "minimum": 0},
+        "unit": {"type": "string", "minLength": 1},
+        "finalization_reserve": {"type": "number", "minimum": 0}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lambda_0",
+        "beta",
+        "normal_gate_multiplier",
+        "stagnation_window",
+        "gate",
+        "gate_multiplier",
+        "global_influence",
+        "no_improvement_count"
+      ],
+      "properties": {
+        "lambda_0": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+        "beta": {"type": "number", "exclusiveMinimum": 0},
+        "normal_gate_multiplier": {"type": "number", "minimum": 0, "maximum": 1},
+        "stagnation_window": {"type": "integer", "minimum": 1},
+        "gate": {"type": "string", "enum": ["cold_start", "normal", "stagnation", "backoff", "finalized"]},
+        "gate_multiplier": {"type": "number", "minimum": 0, "maximum": 1},
+        "global_influence": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+        "no_improvement_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "cards": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card_id",
+          "state",
+          "decision_relevance",
+          "use_count",
+          "evidence_count",
+          "contradiction_count",
+          "influence",
+          "last_public_observation_id",
+          "next_test",
+          "override_reason"
+        ],
+        "properties": {
+          "card_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{1,63}$"},
+          "state": {"type": "string", "enum": ["dormant", "unresolved", "supported", "contradicted", "retired", "abstained"]},
+          "decision_relevance": {"type": "number", "minimum": 0, "maximum": 1},
+          "use_count": {"type": "integer", "minimum": 0},
+          "evidence_count": {"type": "integer", "minimum": 0},
+          "contradiction_count": {"type": "integer", "minimum": 0},
+          "influence": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+          "last_public_observation_id": {"type": ["string", "null"]},
+          "next_test": {"type": ["string", "null"]},
+          "override_reason": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "recommended_card_ids", "outside_prior_required", "reason"],
+      "properties": {
+        "mode": {"type": "string", "enum": ["diagnose", "explore", "compose", "finalize", "backoff"]},
+        "recommended_card_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "outside_prior_required": {"type": "boolean"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "public_event_hashes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+    },
+    "portfolio_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

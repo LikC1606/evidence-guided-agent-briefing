@@ -1,154 +1,230 @@
 # Paper Story Lock
 
-This document freezes the simplified paper story. The older EGAB pipeline,
-DeepScientist task-family plans, five-arm protocol, and formal-theory appendix
-are implementation history or future extensions, not the main contribution of
-this paper.
+This document freezes the paper story for the adaptive method. Historical EGAB
+pipelines, five-arm policy-IR studies, static Yelp experiments, and unsupported
+formal extensions remain development history or diagnostic evidence. They are
+not silently presented as validation of the adaptive skill.
 
 ## Method Name
 
 **Evidence-Guided Experiment Planning**
 
-The repository and CLI retain `EGAB` as a compatibility identifier. Do not use
-the former release suffix in the paper, skill metadata, or result labels.
+The repository, Python package, and CLI retain `EGAB` identifiers for
+compatibility. The paper and user-facing skill use
+`evidence-guided-experiment-planning`.
 
 ## One-Sentence Thesis
 
-Evidence-Guided Experiment Planning turns source-grounded scientific insight
-into a falsifiable soft prior that helps an open-ended research agent allocate a
-finite experimental budget without restricting its legal hypothesis space.
+Evidence-Guided Experiment Planning supplies a complex research agent with a
+provenance-bound, falsifiable, and reversible soft prior whose influence adapts
+to the agent's own observations without restricting the native legal action
+space.
 
 ## Stable Research Question
 
-Under a fixed task contract, model, tool interface, and measurement budget, does
-adding a compact source-grounded prior change the agent's measurement choices in
-a more informative direction than the native agent, and does that process
-change sometimes improve task-native recovery?
+Under a fixed task, agent, tool interface, evaluator, public-feedback channel,
+and budget, how do evidence content, falsifiable representation, and runtime
+adaptation separately affect a research agent's experimental choices and
+task-native endpoint?
 
 ## Problem
 
-Scientific agents repeatedly choose experiments under limited budget. Papers and
-researcher knowledge can suggest which factors, controls, and rival mechanisms
-are worth testing, but a generic literature summary does not tell an agent how
-to spend the next measurement. Existing agent studies also tend to bundle task
-context, retrieval, memory, and human guidance with the downstream agent.
+Complex research agents make sequential decisions under limited measurement,
+compute, and context budgets. Literature and researcher knowledge can identify
+promising mechanisms, controls, and failure modes, but static summaries can
+anchor the agent after task-local feedback has become more informative.
 
-## Method
+Existing systems commonly bundle retrieval, memory, planning, execution, and
+evaluation. That makes it difficult to determine whether external scientific
+knowledge helped, whether its representation helped, or whether a stateful
+controller changed the legal search problem.
 
-The intervention is a frozen task-local document, normally `AGENTS.md`. It is
-constructed from source-grounded cards. Each card states:
+This work studies the interface between external scientific evidence and an
+otherwise unchanged downstream research agent.
 
-- a task-local role;
-- a falsifiable claim;
-- a competing explanation;
-- the cheapest matched test;
-- a falsification condition;
-- a qualitative transfer strength.
+## Intervention Boundary
 
-The runtime protocol requires the agent to read the task contract and feedback
-before every decision, preserve reference conditions when feasible, allocate
-task-declared coverage and challenge reserves, test card-named interactions
-before unrelated all-pairs designs, and finalize when the budget is exhausted.
-It does not impose a domain-specific activity or shape floor; if the budget
-cannot identify a shape, the ledger records that limitation. Feedback overrides
-the prior.
+The adaptive intervention has three objects:
 
-The card-indexed ledger is verifier-side and is derived from raw traces with a
-common frozen mapping. It is not mounted into `NATIVE` or `FREE_TEXT`; otherwise
-the control arms would receive the treatment ontology.
+1. **Frozen evidence prior.** Before treatment execution, task-local sources are
+   compiled into cards containing a claim, rival, applicability conditions,
+   discriminating test, falsification conditions, uncertainty, and provenance.
+2. **Agent-visible planning state.** During execution, a compact state is
+   updated only from that agent's public actions and observations. It records
+   support, contradiction, diminishing value, backoff, and candidate branches.
+3. **Verifier-side ledger.** A separate arm-invariant replay ledger maps raw
+   traces to process metrics. It may contain evaluator annotations that never
+   enter the agent-visible state.
 
-The document does not define an equation, candidate list, mechanism menu,
-controller, or hidden answer. It changes the starting information state only.
+Evidence content stays frozen. Runtime adaptation changes attention, influence,
+and suggested next tests, not source claims or provenance. The intervention
+does not define a hidden answer, candidate list, equation menu, evaluator,
+execution engine, or action filter.
 
-## Primary Experimental Contrast
+For every history $h_t$:
 
-| Arm | Visible intervention |
-|---|---|
-| `NATIVE` | Original task package and agent instructions. |
-| `FREE_TEXT` | Same retained evidence as an evidence-equivalent prose document. |
-| `STRUCTURED_PRIOR` | Same retained evidence rendered as frozen falsifiable cards. |
+```text
+legal_actions_adaptive(h_t) = legal_actions_native(h_t)
+```
 
-The primary comparison is `STRUCTURED_PRIOR` versus `FREE_TEXT`; `NATIVE` is a
-secondary total-effect baseline. The earlier `NO_BRIEF`, `FREE_TEXT_BRIEF`,
-`SEARCH_ONLY`, and `VERIFIED_POLICY_BRIEF` arms remain compatibility or
-diagnostic surfaces, not additional interventions in this paper.
+A contradicted or retired route stops receiving positive recommendation weight;
+it does not become illegal. The skill must retain an outside-prior option and
+back off when evidence is inapplicable, contradicted, exhausted, or harmful.
+
+## Runtime Logic
+
+The agent begins with a bounded evidence influence. The influence decays as
+valid task-local observations accumulate, rises only at cold start or a
+predeclared stagnation event, and becomes zero for a contradicted card until
+materially new public evidence appears.
+
+The skill maintains a candidate portfolio instead of one active trajectory.
+The portfolio preserves the baseline, incumbent, evidence-guided candidates,
+and outside-prior candidates when they exist. Diagnostic rounds isolate useful
+changes; an explicit composition phase may combine retained changes before
+finalization.
+
+The method recommends. The downstream agent remains responsible for choosing,
+implementing, and executing legal experiments.
+
+## Primary Experimental Design
+
+Use four matched arms:
+
+| Arm | Agent-visible intervention | Causal role |
+| --- | --- | --- |
+| `NATIVE` | Original task and public feedback | Native reference |
+| `EVIDENCE_PROSE` | Frozen evidence-equivalent prose | Evidence-content effect |
+| `STATIC_CARDS` | The same evidence as falsifiable cards | Representation-structure effect |
+| `ADAPTIVE_PRIOR` | The same cards plus public-feedback state, decay, backoff, and portfolio | Runtime-adaptation effect |
+
+The primary new comparison is `ADAPTIVE_PRIOR` versus `STATIC_CARDS`. Secondary
+comparisons identify structure (`STATIC_CARDS` versus `EVIDENCE_PROSE`), content
+(`EVIDENCE_PROSE` versus `NATIVE`), and total effect (`ADAPTIVE_PRIOR` versus
+`NATIVE`).
+
+All arms receive the same task files, model, tools, public feedback, generic
+history/incumbent scaffold, evaluator, launcher, candidate-retention
+affordances, budget, and exclusion rules. The adaptive arm alone receives
+card-indexed state. Evidence fingerprints remain equal across evidence arms.
 
 ## Evaluation Logic
 
-The primary endpoint is the benchmark-native scientific result, such as exact
-structure recovery or RMSLE. The primary mechanism evidence is information
-allocation:
+The primary outcome is the benchmark-native endpoint. For sequential search,
+also report best-at-budget, attainable AUC-over-budget, cost/time-to-best, and
+valid-candidate count.
 
-`DRIY@h = weighted resolved claim/rival distinctions through h / measured cost through h`.
+Primary mechanism measures are:
 
-Count a distinction only after a valid matched contrast (or pre-registered
-equivalent discriminating test) changes a card state with an evidence
-reference. Report DRIY at the first half of the fixed budget as the primary
-process estimand, then report coverage, redundancy, contradiction-to-pivot
-latency, challenge coverage, finalization, endpoint, and audit metrics
-separately.
+- prior-induced policy or first-action change;
+- valid discriminating-test yield;
+- contradiction-to-pivot latency;
+- post-contradiction repetition;
+- outside-prior exploration and candidate-portfolio diversity;
+- incumbent retention and composition success;
+- invalid actions, finalization, cost, and artifact leakage.
 
-- key-factor coverage;
-- successful matched contrasts;
-- card-triggered interaction coverage;
-- redundant or non-discriminating measurements;
-- continued use of a contradicted route;
-- finalization and uncertainty-ledger compliance.
+DRIY is secondary until it demonstrates incremental construct validity and
+predictive value beyond benchmark-native progress metrics. Do not infer
+mediation from metric ordering alone.
 
-Report endpoint, process, and audit evidence in separate tables. Pair runs by
-task and seed. Keep incomplete, contaminated, unmatched, and post-hoc runs in
-an exclusion table rather than silently dropping them.
-Endpoint values remain in their benchmark-native units. Compare arms within
-each task and use equal-task signs against frozen task-local practical/harm
-thresholds; do not average heterogeneous raw scores. The final gate must label
-the claim `process_only` unless the frozen endpoint analysis is supported.
+Pair runs by task and seed. Treat task, not repeated trajectories from one
+task, as the main inferential unit. Keep incomplete, contaminated, unmatched,
+and post-hoc runs in an exclusion table. Do not average incompatible raw
+endpoint units across tasks; use task-local direction, thresholds, normalized
+effects, or task-blocked signs as preregistered.
 
-## Current Demonstration
+## Benchmark Role
 
-The current example is ActiveSciBench-Chem with a maximum of 12 measurements
-(`4+4+4`, then finalization). The v8c ten-trial result is directional but not
-confirmatory (`p=0.6499`). v9 and v10 are one-pair mechanism-development
-probes. These artifacts motivate a confirmatory matched evaluation; they do not
-establish universal endpoint improvement.
+Use benchmarks that require sequential hypothesis testing and allow public
+feedback before final evaluation:
+
+1. DiscoveryWorld for controlled discovery, task-relevant actions, and
+   explanatory knowledge.
+2. MLAgentBench for iterative ML experimentation and negative-transfer stress
+   tests.
+3. Selected ScienceAgentBench tasks for cross-domain scientific-code
+   generalization when a valid multi-round wrapper exists.
+4. MLE-bench or RE-Bench for later expensive external validity.
+
+Yelp Review Full remains a low-cost mechanism-development task. Its three-round
+static-card results do not validate the adaptive state, decay, backoff, or
+portfolio components.
+
+## Current Evidence
+
+The frozen Yelp v3 study compared `NATIVE`, evidence-equivalent prose, and
+static structured cards. Structured cards beat prose by `+0.006633` absolute
+accuracy (`5/1/0`) but trailed native by `-0.005033` (`2/4`). Structured runs
+also repeated contradicted routes because the agent could not see verifier card
+state.
+
+This evidence supports two limited statements:
+
+- falsifiable structure can change how evidence is converted into valid
+  candidates relative to long prose;
+- static structure can anchor search and lose useful native composition.
+
+It motivates, but does not test, the adaptive method.
+
+The MLAgentBench-derived vectorization pack now validates implementation
+mechanics for the four-arm design: standardized public correctness and paired
+timing feedback, checker-bound pre-outcome thresholds, matched prior/prose/native
+resources, adaptive state transitions, verifier-only hash chaining, and
+finalization. The completed smoke uses the unchanged baseline and no research
+model; it is neither endpoint evidence nor evidence that `ADAPTIVE_PRIOR`
+outperforms any control. Model-backed, multi-task adaptive efficacy remains the
+next empirical stage.
 
 ## Contributions
 
-1. A compact source-grounded card format that links a scientific claim to its
-   rival and cheapest discriminating experiment.
-2. A document-only runtime protocol that keeps the downstream agent's legal
-   hypothesis and action spaces open.
-3. A matched evaluation framework that measures information allocation and
-   endpoint quality separately.
-4. An auditable development package that reports positive, negative, and
-   unresolved evidence without promoting exploratory runs to causal claims.
+1. A provenance-bound card interface connecting scientific claims, rivals,
+   applicability, discriminating tests, falsification, and transfer limits.
+2. A bounded, decaying, and reversible runtime prior derived only from the
+   treatment agent's public observations while preserving native legal actions.
+3. A candidate-portfolio protocol that separates diagnosis, outside-prior
+   exploration, composition, and finalization.
+4. A causal evaluation design separating evidence content, representation
+   structure, runtime adaptation, and total endpoint effect.
+
+Evidence-grounded retrieval, structured cards, reflection memory, falsification,
+tree search, and controlled experimentation are related-work components, not
+standalone novelty claims.
 
 ## Claims To Avoid
 
-- The prior always improves final score.
-- Literature evidence alone proves a scientific mechanism.
-- The skill is a controller or a fixed equation library.
-- One benchmark or one pair establishes generalization.
-- A model-edited document is independent human validation.
-- Current treatment outcomes can be used to rewrite the treatment prior.
-- The method has completed direct DeepScientist task-family validation.
+- The skill always improves the final score.
+- A prior cannot cause irreversible finite-budget harm.
+- Retired routes are removed from the legal action space.
+- The language agent exactly implements a probabilistic mixture policy.
+- Bayesian-optimization convergence or regret guarantees transfer to language
+  agents.
+- One noisy score decrease statistically falsifies a claim.
+- DRIY mediates endpoint improvement without a separate identification design.
+- Static Yelp results validate the adaptive skill.
+- Proxy/model review is independent human validation.
+- One benchmark or repeated runs on one task establish generalization.
 
 ## Abstract Guardrails
 
 The abstract should:
 
-- name the document-only soft prior;
-- define the card fields and free-route boundary;
-- state the fixed-budget matched comparison;
-- report information-allocation metrics separately from endpoint metrics;
-- label v8c-v10 as development evidence;
-- state that endpoint effects remain conditional and heterogeneous.
+- describe a reversible prior interface for complex research agents;
+- distinguish frozen evidence from adaptive public-feedback state;
+- state legal-action preservation and outside-prior backoff;
+- name the four matched arms and the primary adaptation comparison;
+- report endpoint and mechanism metrics separately;
+- describe static Yelp evidence as motivation only unless adaptive multi-task
+  results are available.
 
-The abstract should not describe the old five-arm policy-IR protocol as the
-main experiment or list unmeasured theoretical guarantees.
+The abstract should not describe the legacy policy-IR pipeline, unsupported
+theoretical guarantees, or the static three-arm study as the final method.
 
 ## Paper Verdict Template
 
-> Evidence-Guided Experiment Planning provides a source-grounded, falsifiable
-> soft prior for open-ended scientific agents. The current artifacts show a
-> plausible information-allocation mechanism, while replicated matched runs
-> are still required before making endpoint or cross-task claims.
+> Evidence-Guided Experiment Planning studies how external scientific priors
+> can safely intervene in complex research agents. Its contribution is a
+> provenance-bound, falsifiable, and reversible prior interface plus a matched
+> design that isolates evidence, representation, adaptation, and total endpoint
+> effects. Whether the interface improves research outcomes remains an empirical
+> multi-task question.

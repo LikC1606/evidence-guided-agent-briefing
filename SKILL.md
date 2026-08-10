@@ -1,14 +1,15 @@
 ---
 name: evidence-guided-experiment-planning
-description: Use when an autonomous scientific agent must choose experiments or measurements under a finite budget and task-local sources can provide a falsifiable, auditable soft prior. Build compact prior cards, preserve the legal action space, update beliefs from feedback, and leave a reproducible trace.
+description: Use when a scientific agent must choose experiments under a finite budget and task-local sources can provide a falsifiable soft prior. Compile provenance-bound cards, adapt their influence from the agent's public feedback, preserve native legal actions and outside-prior routes, and leave an auditable trace.
 ---
 
 # Evidence-Guided Experiment Planning
 
-Use this skill to turn task-visible scientific evidence into a small planning
-document that a downstream agent can read before and during a budgeted search.
-The intervention is a **soft prior**, not a controller, candidate filter,
-equation library, answer hint, or generic literature summary.
+Use this skill to turn task-visible scientific evidence into a falsifiable,
+reversible planning prior for a downstream agent's budgeted search. Keep frozen
+source content separate from runtime state derived from the treatment agent's
+own public observations. The intervention is a **soft prior**, not a controller,
+candidate filter, equation library, answer hint, or generic literature summary.
 
 The repository, package, CLI, and API retain `EGAB` and
 `evidence-guided-agent-briefing` identifiers for compatibility. The user-facing
@@ -24,10 +25,11 @@ Model the task as `C = (H, O, B, Y, F)`:
 - `Y`: the benchmark-native endpoint and direction;
 - `F`: forbidden information, files, labels, evaluator details, and edits.
 
-Construct a frozen prior `G` before the first treatment action. The downstream
-agent must retain the same legal action space: `A_G(s) = A_NATIVE(s)`. The
-document may change attention and experiment order, but must not remove legal
-choices or reveal a hidden answer.
+Construct a frozen prior `G` before the first treatment action. In the adaptive
+profile, maintain a separate agent-visible state `S_t` from public treatment
+feedback without rewriting `G`. The downstream agent must retain the same legal
+action space: `A_G(s) = A_NATIVE(s)`. A contradicted or retired card stops
+receiving positive recommendation weight; its route does not become illegal.
 
 Read the task contract and public project files before reading sources. Never
 use current control/treatment outcomes, hidden labels, evaluator internals,
@@ -53,21 +55,32 @@ comparison.
    but label model judgment `proxy_reviewed` and never call it human validation.
    Freeze source snapshots, card JSON, rendered document, hashes, review mode,
    and decisions before execution.
-6. **Render both study documents.** Render a concise `AGENTS.md` and an
+6. **Render matched static controls.** Render a concise `AGENTS.md` and an
    evidence-equivalent `free_text_prior.md` from the same approved bundle.
    Match visible length approximately. Keep source snapshots, card JSON, and
-   machine metadata outside both agent-visible documents.
-7. **Run the feedback loop.** Before every decision, read the task program,
-   execution contract, and native feedback history. Choose any legal action,
-   explain the expected distinction, and execute it. A common experiment
-   harness records the raw action and verifier-side card-state update.
+   machine metadata outside the static agent-visible documents.
+7. **Run the adaptive feedback loop.** Before every decision, read the task
+   program, execution contract, public feedback history, compact planning state,
+   and candidate portfolio. Update state only from that arm's public feedback,
+   decay prior influence, back off contradicted routes, preserve an outside-prior
+   option, and separate diagnostic from composition/finalization rounds. A
+   common harness records the raw action and verifier-side replay state.
 8. **Audit and report.** Preserve the decision trace, artifact hashes, costs,
    exclusions, process metrics, endpoint metrics, and remaining uncertainty.
 
 For the paper-facing protocol, read
 `docs/confirmatory-protocol-v1.md`. For detailed card and ledger contracts,
 read `schemas/prior_card.schema.json`, `schemas/belief_ledger.schema.json`, and
-`schemas/ledger_annotation.schema.json`.
+`schemas/ledger_annotation.schema.json`. When running the adaptive profile,
+also read `schemas/prior_runtime_state.schema.json`,
+`schemas/candidate_portfolio.schema.json`, and
+`schemas/prior_runtime_event.schema.json`. For benchmark adaptation, read
+`schemas/public_action_record.schema.json`,
+`schemas/benchmark_public_feedback.schema.json`,
+`schemas/public_feedback_adapter_config.schema.json`,
+`schemas/public_feedback_envelope.schema.json`,
+`schemas/public_feedback_binding.schema.json`, and
+`schemas/public_run_state.schema.json`.
 
 ## Prior Card Contract
 
@@ -96,8 +109,17 @@ falsifiable test, emit an abstention state instead of inventing guidance.
 
 ## Runtime Feedback Protocol
 
-Use `egab.belief_ledger.v1` or an equivalent trace with the same fields. For
-each round record:
+Maintain two non-interchangeable states. The adaptive agent-facing state uses
+only its public actions and observations to decide which cards remain useful.
+Maintain it as `egab.prior_runtime_state.v1` with an
+`egab.candidate_portfolio.v1`; apply one `egab.prior_runtime_event.v1` per
+contiguous round. Require `public_only: true`, reject repeated public
+observation hashes, and finalize both artifacts together. Treat this assertion
+as a contract check, not proof of provenance. Use `egab prior-feedback` with a
+frozen public checker and adapter configuration, then use `egab prior-study` to
+maintain the same arm-free public history/incumbent scaffold for all four arms.
+Use `egab.belief_ledger.v1` or an equivalent verifier trace for common process
+evaluation. For each round record:
 
 - action ID, action summary, and actual cost;
 - expected discrimination and observation quality;
@@ -105,13 +127,15 @@ each round record:
 - evidence references, contradiction references, and override reason;
 - the next unresolved claim or challenge test.
 
-The evaluation ledger is verifier-only. Never expose card IDs, card states, or
-the ledger to `NATIVE` or `FREE_TEXT`. Prefer one deterministic mapping from raw
-actions/observations to decision units for every arm. If mapping needs model or
-human judgment, blind annotators to arm, freeze the rubric before execution,
-retain raw trace references, independently re-annotate a pre-declared sample,
-and report agreement. Human annotation is optional. Agent self-report is
-diagnostic and cannot be the sole primary DRIY annotation.
+The evaluation ledger is verifier-only. Never expose it or its hidden mappings
+to any arm. The adaptive arm may receive a distinct compact card state only
+when every update is reproducible from its own public history. Give all arms the
+same generic history/incumbent fields and update timing. Prefer one deterministic
+mapping from raw actions and observations to decision units for every arm. If
+mapping needs model or human judgment, blind annotators to arm, freeze the
+rubric before execution, retain raw trace references, independently re-annotate
+a pre-declared sample, and report agreement. Agent self-report is diagnostic
+and cannot be the sole primary process annotation.
 
 Freeze any task-specific deterministic mapper before execution. Parse structured
 actions with a structured parser such as Python AST, retain the raw profile and
@@ -137,6 +161,11 @@ Choose the next experiment with a transparent heuristic:
 
 `decision_relevance * uncertainty * expected_discrimination / cost -
 redundancy_penalty - risk_penalty`
+
+Apply a bounded influence that decays with valid observations. Increase it only
+at cold start or a predeclared stagnation event. This is an advisory ranking;
+never claim that a document-level language agent exactly implements a
+probability mixture or inherits Bayesian-optimization convergence guarantees.
 
 Use dynamic `must_cover`, `nice_to_cover`, `challenge_reserve`, and
 `holdout_reserve` targets from the task contract. Do not impose domain-specific
@@ -165,11 +194,12 @@ Apply these controls before mounting a prior:
   and answer-revealing equation strings;
 - record a manifest with task, source, card, and rendered-document hashes.
 
-The primary document-only experiment should expose only the rendered prior to
-the agent. Keep `policy_ir.json`, source snapshots, review files, and mount
-manifests verifier-only unless a separate experiment explicitly studies their
-runtime effect. Give control and placebo arms the same logging and evaluation
-interfaces so the prior document is the only visible intervention.
+The static structure experiment exposes only the rendered prior to the agent.
+The adaptive experiment additionally exposes only the public-feedback planning
+state declared in its frozen arm contract. Keep `policy_ir.json`, source
+snapshots, review files, verifier mappings, and mount manifests verifier-only.
+Give controls the same generic state, logging, candidate-retention, and
+evaluation interfaces so card-indexed adaptation is the only runtime difference.
 
 ## Required Artifacts
 
@@ -182,6 +212,10 @@ For a task root, produce only the artifacts needed by the selected profile:
 - rendered `AGENTS.md` for the treatment arm;
 - `free_text_prior.md` and `free_text_manifest.json` for the prose arm;
 - verifier-side `prior_workspace_audit.json` for every agent-visible run workspace;
+- adaptive-only `prior_runtime_state.json`, `candidate_portfolio.json`, public
+  runtime events, and the rendered `prior_planning_view.md`;
+- arm-invariant `public_run_state.json` / `.md`, plus verifier-only public
+  feedback envelopes, producer binding, action records, and normalized feedback;
 - verifier-only `belief_ledger.json` plus the raw `decision_trace.jsonl` after execution;
 - `route_trajectory_summary.json` or task-specific process summary;
 - endpoint summary, valid-run table, and `excluded_runs_audit.csv`;
@@ -208,12 +242,33 @@ egab prior-workspace-audit \
   --manifest <task_root>/prior_manifest.json \
   --task-contract <task_root>/task_context.json \
   --output <run_root>/prior_workspace_audit.json
+egab prior-runtime init --bundle <task_root>/prior_cards.json \
+  --manifest <task_root>/prior_manifest.json \
+  --task-contract <task_root>/task_context.json \
+  --agents <task_root>/AGENTS.md --direction <higher|lower> \
+  --output-dir <run_root>/adaptive
+egab prior-study init --task-id <task_id> --run-id <run_id> \
+  --arm <arm> --budget <budget> --budget-unit <unit> --direction <higher|lower> \
+  --adapter-id <id> --adapter-version <version> \
+  --adapter-executable scripts/build_public_feedback_envelope.py \
+  --adapter-config <adapter.json> --public-output-dir <agent_public_dir> \
+  --verifier-output-dir <verifier_dir>
+egab prior-feedback --action <action.json> --public-feedback <feedback.json> \
+  --config <adapter.json> --public-feedback-source <public_checker> \
+  --output <verifier_dir>/feedback_envelope.json
+egab prior-study update --state <agent_public_dir>/public_run_state.json \
+  --binding <verifier_dir>/public_feedback_binding.json \
+  --envelope <verifier_dir>/feedback_envelope.json \
+  --adapter-executable scripts/build_public_feedback_envelope.py \
+  --adapter-config <adapter.json> --overwrite
 egab prior-ledger init --bundle <task_root>/prior_cards.json \
   --manifest <task_root>/prior_manifest.json --task-contract <task_root>/task_context.json \
   --agents <task_root>/AGENTS.md --output <task_root>/belief_ledger.json \
   --arm STRUCTURED_PRIOR --seed <seed>
 ```
 
+For `ADAPTIVE_PRIOR`, also pass `--runtime-state` and `--portfolio` to
+`prior-study init`, `update`, and `validate`; controls must never receive them.
 Append events with `egab prior-ledger append`, attach frozen rubric/raw-trace
 provenance with `egab prior-ledger annotate`, and aggregate a JSON/JSONL run index with
 `egab prior-metrics --require-matched --require-frozen-artifacts`.
@@ -232,6 +287,21 @@ Mount only its `agent_workspace` during agent action;
 keep the hash-bound verifier bundle outside that mount and write endpoint
 reports outside both directories. Treat materializer `ready` as mechanical
 executability, never as human approval or expected treatment benefit.
+Run `egab prior-study-vectorization-smoke --output-root <fresh_dir>` to verify
+four-arm mechanics only; never report that smoke as endpoint or efficacy evidence.
+Before a model-driven vectorization study, read
+`docs/vectorization-autoresearch-preregistration.md`. Freeze, then resume the
+same order-balanced four-arm plan:
+
+```bash
+egab prior-vectorization-autoresearch --output-root <search_root> \
+  --repeats 24 --rounds 3 --freeze-only
+egab prior-vectorization-autoresearch --output-root <search_root> \
+  --repeats 24 --rounds 3 --resume
+```
+
+Use `--allow-incomplete-order-block` only for an infrastructure pilot. Treat
+`search_complete.json` as public-search completion, never endpoint evidence.
 When the catalog needs a failure-attribution task, run `egab prior-task-whoandwhen
 --source-root <A2P_checkout> --output-root <candidate>`.
 Use only the Algorithm-Generated subset accepted by the materializer. Mount
@@ -328,26 +398,34 @@ the endpoint report to `egab prior-gate --endpoint-report`; without
 Use the existing EGAB `policy_ir.v1` and legacy `agent_brief.md` paths only
 when a downstream compatibility contract requires them. Link them to the
 prior manifest; do not make the legacy route policy silently replace the
-document-only intervention.
+soft-prior intervention.
 
 ## Evaluation Contract
 
-For the main structure test, use three matched arms:
+For the adaptive study, use four matched arms:
 
-1. `NATIVE`: no prior document;
-2. `FREE_TEXT`: the same retained evidence rendered as prose;
-3. `STRUCTURED_PRIOR`: the same evidence rendered as falsifiable cards.
+1. `NATIVE`: no evidence prior;
+2. `EVIDENCE_PROSE`: the same retained evidence rendered as prose;
+3. `STATIC_CARDS`: the same evidence rendered as frozen falsifiable cards;
+4. `ADAPTIVE_PRIOR`: the same cards plus public-feedback state, decay,
+   backoff, and candidate portfolio.
 
-The primary comparison is `STRUCTURED_PRIOR` versus `FREE_TEXT`; compare both
-with `NATIVE` as a secondary total-effect analysis. Pair by task and seed.
-Freeze tasks, sources, cards, model, backend, tools, evaluator, launcher,
-budget, and exclusion rules before confirmation.
+The primary new comparison is `ADAPTIVE_PRIOR` versus `STATIC_CARDS`.
+`STATIC_CARDS` versus `EVIDENCE_PROSE` identifies representation structure;
+`EVIDENCE_PROSE` versus `NATIVE` identifies evidence content; and
+`ADAPTIVE_PRIOR` versus `NATIVE` estimates total effect. Current CLI labels
+`FREE_TEXT` and `STRUCTURED_PRIOR` remain compatibility names for the two static
+arms. Implemented runtime mechanics alone are not efficacy evidence. Pair by
+task and seed. Freeze tasks,
+sources, cards, model, backend, tools, public-feedback scaffold, evaluator,
+launcher, candidate-retention affordances, budget, and exclusion rules.
 
-Report one primary decision-relevant information metric and separate:
+Use the task-native endpoint as primary and report separately:
 
 - factor coverage and matched-contrast yield;
 - redundancy and post-contradiction repetition;
-- contradiction-to-pivot latency and challenge coverage;
+- contradiction-to-pivot latency, outside-prior exploration, and portfolio diversity;
+- incumbent retention and composition success;
 - finalization/ledger compliance;
 - endpoint score, exact recovery, AUC, best-at-budget, and time-to-best;
 - prior construction cost, downstream cost, and total cost;
@@ -360,6 +438,9 @@ or the hardened Yelp v2 pilot with a future frozen confirmatory batch.
 Endpoint evidence must use the same task/seed run identities and workspace
 audits as the process analysis. Preserve invalid endpoint records and reasons;
 do not silently drop a failed evaluator or unmatched arm.
+
+Treat DRIY as secondary until it demonstrates incremental construct validity
+and endpoint-predictive value beyond benchmark-native progress measures.
 
 ## Source and Retrieval Profiles
 
@@ -405,4 +486,4 @@ The old evidence-to-policy compiler, route-family scorer, STORM/MCP adapters,
 DeepScientist handoff, and existing CLI/API remain available for compatibility.
 They are optional references and separate experimental surfaces. Do not present
 them as additional interventions in the simplified Evidence-Guided Experiment
-Planning paper or silently mount them in the primary document-only arm.
+Planning paper or silently mount them in any primary study arm.

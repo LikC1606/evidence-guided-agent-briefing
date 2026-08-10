@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.public_feedback_adapter_config.schema.v1",
+  "title": "Frozen Public Feedback Adapter Configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "adapter_id", "adapter_version", "public_feedback_source_hash", "card_rules"],
+  "properties": {
+    "contract_version": {"const": "egab.public_feedback_adapter_config.v1"},
+    "adapter_id": {"type": "string", "minLength": 1},
+    "adapter_version": {"type": "string", "minLength": 1},
+    "public_feedback_source_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "card_rules": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": [
+          "card_id", "support_min", "contradiction_max", "supported_reason",
+          "contradicted_reason", "ambiguous_reason", "next_test"
+        ],
+        "properties": {
+          "card_id": {"type": "string", "minLength": 1},
+          "support_min": {"type": ["number", "null"]},
+          "contradiction_max": {"type": ["number", "null"]},
+          "supported_reason": {"type": "string", "minLength": 1},
+          "contradicted_reason": {"type": "string", "minLength": 1},
+          "ambiguous_reason": {"type": "string", "minLength": 1},
+          "next_test": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

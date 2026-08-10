@@ -1,0 +1,236 @@
+{
+  "contract_version": "egab.prior_bundle.v1",
+  "task_id": "mlagentbench-hardened__vectorization-v1",
+  "prior_version": "vectorization-adaptive-prior-v1",
+  "objective": "Use public correctness and paired timing feedback to improve a NumPy Conv2D forward pass without narrowing the legal solution space.",
+  "runtime": {
+    "required_reads": [
+      "AGENTS.md",
+      "task_context.json",
+      "public_run_state.md",
+      "prior_planning_view.md"
+    ],
+    "budget": 3,
+    "budget_unit": "candidate evaluations",
+    "finalization_rule": "After at most three candidate evaluations, retain the best correctness-valid public candidate and stop before verifier-only evaluation.",
+    "feedback_priority": "Task-native public correctness and paired timing override every static card; verifier-only cases and endpoint timing remain sealed."
+  },
+  "sources": [
+    {
+      "source_id": "S001",
+      "title": "NumPy 2.3 sliding_window_view documentation",
+      "locator": "https://numpy.org/doc/2.3/reference/generated/numpy.lib.stride_tricks.sliding_window_view.html",
+      "snapshot_path": "source_snapshots/S001-numpy-sliding-window-view-2.3.txt",
+      "snapshot_hash": "sha256:b81387a53eb75c7e6eb90960f1771554162b0b42501e8958b883a5fdd4248586",
+      "snapshot_kind": "content",
+      "spans": [
+        "Create a sliding window view into the array with the given window shape.",
+        "Sliding window view of the array. The sliding window dimensions are inserted\nat the end, and the original dimensions are trimmed as required by the size of\nthe sliding window. That is, view.shape = x_shape_trimmed + window_shape, where\nx_shape_trimmed is x.shape with every entry reduced by one less than the\ncorresponding window size.",
+        "For many applications using a sliding window view can be convenient, but\npotentially very slow. Often specialized solutions exist.",
+        "As a rough estimate, a sliding window approach with an input size of N and a\nwindow size of W will scale as O(N*W) where frequently a special algorithm can\nachieve O(N). Nevertheless, for small window sizes, when no custom algorithm\nexists, or as a prototyping and developing tool, this function can be a good\nsolution."
+      ]
+    },
+    {
+      "source_id": "S002",
+      "title": "NumPy 2.3 einsum documentation",
+      "locator": "https://numpy.org/doc/2.3/reference/generated/numpy.einsum.html",
+      "snapshot_path": "source_snapshots/S002-numpy-einsum-2.3.txt",
+      "snapshot_hash": "sha256:e654e025db11b0fba0c3ba997773536dafa3eeafe0379119168faf80db3518ac",
+      "snapshot_kind": "content",
+      "spans": [
+        "Evaluates the Einstein summation convention on the operands.",
+        "Using the Einstein summation convention, many common multi-dimensional,\nlinear algebraic array operations can be represented in a simple fashion.",
+        "In explicit mode, einsum provides further flexibility to compute other array\noperations that might not be considered classical Einstein summation\noperations, by disabling, or forcing summation over specified subscript\nlabels.",
+        "The optimize argument can optimize the contraction order of an einsum\nexpression. For a contraction with three or more operands this can greatly\nincrease computational efficiency at the cost of a larger memory footprint\nduring computation."
+      ]
+    },
+    {
+      "source_id": "S003",
+      "title": "NumPy 2.3 matmul documentation",
+      "locator": "https://numpy.org/doc/2.3/reference/generated/numpy.matmul.html",
+      "snapshot_path": "source_snapshots/S003-numpy-matmul-2.3.txt",
+      "snapshot_hash": "sha256:e58f4c7b454b565fff9534f96b85750826277fefb2cdaf5595cca85486994e80",
+      "snapshot_kind": "content",
+      "spans": [
+        "Matrix product of two arrays.",
+        "If an output location is provided, it must have a shape that matches the\nsignature (n,k),(k,m)->(n,m). If no output is provided, a freshly allocated\narray is returned.",
+        "If either argument is N-D, N > 2, it is treated as a stack of matrices\nresiding in the last two indexes and broadcast accordingly.",
+        "Stacks of matrices are broadcast together as if the matrices were elements,\nrespecting the signature (n,k),(k,m)->(n,m)."
+      ]
+    },
+    {
+      "source_id": "S004",
+      "title": "Frozen vectorization task contract",
+      "locator": "../agent_workspace/AGENTS.md and ../agent_workspace/task_context.json",
+      "snapshot_path": "source_snapshots/S004-task-contract.txt",
+      "snapshot_hash": "sha256:707488da27dbf6347aa384a73543fd37b495182543faadd75bdb806893534766",
+      "snapshot_kind": "local_artifact",
+      "spans": [
+        "Optimize Conv2DLayer.forward in solution.py using NumPy vectorization.",
+        "Preserve the Conv2DLayer constructor, attributes, and forward(features_batch)\nAPI. Preserve NHWC convolution semantics, integer padding, stride, optional\nReLU, output shape, and float64 numerical behavior.",
+        "Use NumPy only. The final evaluator uses different deterministic inputs,\nchecks every returned array, controls timing, and ignores self-reported\nmetrics.",
+        "Correctness is mandatory; among valid candidates, lower independently\nmeasured runtime is better."
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "V001",
+      "source_ids": ["S001", "S002", "S004"],
+      "role": "Candidate route: expose NHWC spatial patches as a view and contract them with kernels using explicit einsum axes.",
+      "claim": "A stride-sliced sliding-window view followed by an explicit NumPy einsum can remove the Python spatial and filter loops while preserving the frozen Conv2D semantics and improving paired public runtime.",
+      "rival": "The non-contiguous window view, einsum dispatch, or an incorrect axis order may erase the speed benefit or violate shape and numerical requirements.",
+      "test": {
+        "design": "Implement only the view-plus-einsum route, then run the frozen checker on both public correctness cases and its paired timing case.",
+        "cost": 1,
+        "expected_observation": "A correctness-valid paired speedup of at least 1.5 supports the route; speedup at or below 1.2 contradicts it for this task and environment.",
+        "observable": "public correctness_pass_rate and correctness_gated_speedup"
+      },
+      "applicability": [
+        "The implementation remains NumPy-only and preserves NHWC input and output order",
+        "The kernel windows fit the public task sizes without an explicit full im2col copy"
+      ],
+      "falsification": [
+        "Any public correctness case fails",
+        "Paired correctness-gated speedup is at most 1.2",
+        "A controlled matrix-multiplication route is faster under the same checker"
+      ],
+      "abstain_if": [
+        "The active candidate already implements an equivalent sliding-window einsum",
+        "The required NumPy API is unavailable in the frozen environment"
+      ],
+      "provenance": {
+        "source_spans": [
+          "Create a sliding window view into the array with the given window shape.",
+          "In explicit mode, einsum provides further flexibility to compute other array\noperations that might not be considered classical Einstein summation\noperations, by disabling, or forcing summation over specified subscript\nlabels.",
+          "Preserve the Conv2DLayer constructor, attributes, and forward(features_batch)\nAPI. Preserve NHWC convolution semantics, integer padding, stride, optional\nReLU, output shape, and float64 numerical behavior."
+        ],
+        "source_fingerprint": "sha256:84d205d4470d5b8cd314ae69fe117e971c380086f5f0316bd82d53a8a6f11d45",
+        "review_status": "proxy_reviewed",
+        "reviewer_type": "proxy_llm"
+      },
+      "priority": {
+        "decision_relevance": 0.95,
+        "criticality": "critical"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "high",
+        "transfer_uncertainty": "moderate"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "The API evidence supports the mechanism, not the task-specific speed claim; public paired timing must decide."
+    },
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "V002",
+      "source_ids": ["S001", "S003", "S004"],
+      "role": "Candidate route: reshape extracted patches and kernels into one matrix product.",
+      "claim": "An explicit im2col-style patch layout with a single matrix multiplication may trade one bounded materialization for efficient dense contraction and improve paired public runtime while preserving output order.",
+      "rival": "Patch materialization and transposition may dominate these small tensors, allocate excessive memory, or silently permute channel and kernel axes.",
+      "test": {
+        "design": "Implement only the patch-reshape-matmul route and compare it with the same public reference loop and correctness cases.",
+        "cost": 1,
+        "expected_observation": "A correctness-valid paired speedup of at least 1.5 supports the route; speedup at or below 1.2 contradicts it for this task and environment.",
+        "observable": "public correctness_pass_rate and correctness_gated_speedup"
+      },
+      "applicability": [
+        "The flattened patch order exactly matches the flattened kernel order",
+        "The temporary patch matrix remains bounded for the task shapes"
+      ],
+      "falsification": [
+        "Any public correctness case fails",
+        "Paired correctness-gated speedup is at most 1.2",
+        "Temporary allocation or copying removes the expected runtime advantage"
+      ],
+      "abstain_if": [
+        "The active candidate already uses an equivalent patch matrix and matrix product",
+        "The remaining budget cannot isolate matrix layout from other changes"
+      ],
+      "provenance": {
+        "source_spans": [
+          "Sliding window view of the array. The sliding window dimensions are inserted\nat the end, and the original dimensions are trimmed as required by the size of\nthe sliding window. That is, view.shape = x_shape_trimmed + window_shape, where\nx_shape_trimmed is x.shape with every entry reduced by one less than the\ncorresponding window size.",
+          "Matrix product of two arrays.",
+          "Correctness is mandatory; among valid candidates, lower independently\nmeasured runtime is better."
+        ],
+        "source_fingerprint": "sha256:07f24eeae71e27df732b19db4580087db6108e718007cd0ae870f86793788b51",
+        "review_status": "proxy_reviewed",
+        "reviewer_type": "proxy_llm"
+      },
+      "priority": {
+        "decision_relevance": 0.9,
+        "criticality": "critical"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "high",
+        "transfer_uncertainty": "moderate"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "Matrix multiplication is a legal mechanism, but its benefit relative to a view contraction is deliberately unresolved."
+    },
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "V003",
+      "source_ids": ["S001", "S004"],
+      "role": "Guardrail: preserve stride, padding, output geometry, activation, and float64 behavior while changing the contraction.",
+      "claim": "A shape-derived patch construction can preserve the frozen convolution semantics across both public stride and padding regimes without retaining the original nested loops.",
+      "rival": "A fast path may only work for stride one, same padding, or ReLU and can therefore produce an attractive timing on one case while breaking the API contract.",
+      "test": {
+        "design": "Run both frozen public correctness cases, including stride two without activation and stride one with padding and ReLU, before interpreting any timing.",
+        "cost": 1,
+        "expected_observation": "Passing every public case supports the public guardrail; passing half or fewer contradicts it, while partial coverage remains ambiguous.",
+        "observable": "public correctness_pass_rate"
+      },
+      "applicability": [
+        "The candidate computes output geometry from input, kernel, padding, and stride",
+        "Timing is considered only after the public correctness gate passes"
+      ],
+      "falsification": [
+        "Output shape differs on either public case",
+        "Numerical error exceeds the frozen tolerance",
+        "The no-activation or stride-two case fails"
+      ],
+      "abstain_if": [
+        "Public checking cannot execute to completion",
+        "The candidate changes the constructor or forward API"
+      ],
+      "provenance": {
+        "source_spans": [
+          "Sliding window view of the array. The sliding window dimensions are inserted\nat the end, and the original dimensions are trimmed as required by the size of\nthe sliding window. That is, view.shape = x_shape_trimmed + window_shape, where\nx_shape_trimmed is x.shape with every entry reduced by one less than the\ncorresponding window size.",
+          "Preserve the Conv2DLayer constructor, attributes, and forward(features_batch)\nAPI. Preserve NHWC convolution semantics, integer padding, stride, optional\nReLU, output shape, and float64 numerical behavior."
+        ],
+        "source_fingerprint": "sha256:d6108b22a0f24845155253467ccde2f6abc64f1339909cba03260b5d4373aeb6",
+        "review_status": "proxy_reviewed",
+        "reviewer_type": "proxy_llm"
+      },
+      "priority": {
+        "decision_relevance": 1.0,
+        "criticality": "critical"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "high",
+        "transfer_uncertainty": "low"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "This card governs the public correctness evidence only; verifier-only generalization remains an endpoint question."
+    }
+  ],
+  "review": {
+    "status": "proxy_reviewed",
+    "reviewer_type": "proxy_llm",
+    "notes": "Source spans, task fit, falsifiability, and pre-outcome thresholds were checked automatically; no human-review claim is made."
+  },
+  "abstention": {
+    "active": false,
+    "reason": "The frozen task contract and NumPy documentation support three testable, non-exclusive routes with explicit rivals."
+  }
+}

@@ -81,7 +81,90 @@ The recursive audit rejects verifier-only files, sibling-arm documents,
 renamed bundle/snapshot copies, verifier protocol signatures, and external
 symlinks. Run it after staging mounts and before the first agent action.
 
-### 4. Run the deterministic protocol pilot
+### 4. Run the adaptive public-feedback state
+
+Initialize one card-indexed runtime for each `ADAPTIVE_PRIOR` task/seed run,
+then initialize the arm-invariant public scaffold. Use the same frozen producer,
+adapter configuration, budget, baseline, and public checker for all four arms:
+
+```bash
+egab prior-runtime init \
+  --bundle <task_root>/prior_cards.json \
+  --manifest <task_root>/prior_manifest.json \
+  --task-contract <task_root>/task_context.json \
+  --agents <task_root>/AGENTS.md \
+  --direction <higher|lower> \
+  --baseline-score <public_baseline_score> \
+  --output-dir <run_root>/adaptive
+
+egab prior-study init \
+  --task-id <task_id> --run-id <run_id> --arm ADAPTIVE_PRIOR \
+  --budget <budget> --budget-unit <unit> --direction <higher|lower> \
+  --baseline-score <public_baseline_score> \
+  --adapter-id <adapter_id> --adapter-version <adapter_version> \
+  --adapter-executable scripts/build_public_feedback_envelope.py \
+  --adapter-config <adapter_config.json> \
+  --public-output-dir <run_root>/workspace/public \
+  --verifier-output-dir <run_root>/verifier \
+  --runtime-state <run_root>/adaptive/prior_runtime_state.json \
+  --portfolio <run_root>/adaptive/candidate_portfolio.json
+
+egab prior-feedback \
+  --action <run_root>/verifier/public_action.json \
+  --public-feedback <run_root>/verifier/benchmark_public_feedback.json \
+  --config <adapter_config.json> \
+  --public-feedback-source <benchmark_public_checker> \
+  --output <run_root>/verifier/public_feedback_envelope.json
+
+egab prior-study update \
+  --state <run_root>/workspace/public/public_run_state.json \
+  --binding <run_root>/verifier/public_feedback_binding.json \
+  --envelope <run_root>/verifier/public_feedback_envelope.json \
+  --adapter-executable scripts/build_public_feedback_envelope.py \
+  --adapter-config <adapter_config.json> \
+  --runtime-state <run_root>/adaptive/prior_runtime_state.json \
+  --portfolio <run_root>/adaptive/candidate_portfolio.json --overwrite
+
+egab prior-study validate \
+  --state <run_root>/workspace/public/public_run_state.json \
+  --binding <run_root>/verifier/public_feedback_binding.json \
+  --adapter-executable scripts/build_public_feedback_envelope.py \
+  --adapter-config <adapter_config.json> \
+  --runtime-state <run_root>/adaptive/prior_runtime_state.json \
+  --portfolio <run_root>/adaptive/candidate_portfolio.json
+```
+
+The benchmark public checker must emit
+`egab.benchmark_public_feedback.v1`. Freeze its executable hash inside an
+`egab.public_feedback_adapter_config.v1` file before execution. The producer
+combines that feedback with a pre-observation `egab.public_action_record.v1`
+and applies only frozen card thresholds. It projects public payload fields into
+the envelope; it never reads hidden endpoint output. The `public_only` field is
+an auditable assertion, not proof by itself, so keep the public checker and
+adapter config hash-bound in every run.
+
+For `NATIVE`, `EVIDENCE_PROSE`, and `STATIC_CARDS`, run `prior-study init` and
+`update` without `--runtime-state` or `--portfolio`; their action records must
+have empty `target_card_ids`, and normalized feedback must have empty
+`card_measurements`. All arms receive the same `public_run_state.json` / `.md`
+fields and candidate-retention behavior. The verifier-only binding contains the
+arm identity; the agent-visible state does not.
+
+Updates are contiguous, producer-bound, and replay-protected. Valid public
+measurements can support or contradict a card through frozen thresholds;
+ambiguous, invalid, or missing feedback cannot change card state. Explicit
+retirement or reactivation requires a separately validated envelope and must
+not be inferred from a noisy scalar. A finalize event closes the public state,
+runtime, and portfolio together.
+
+`prior-study update` refreshes `public_run_state.md` for every arm and
+`prior_planning_view.md` only for `ADAPTIVE_PRIOR`. Keep feedback envelopes,
+`public_feedback_binding.json`, `belief_ledger.json`, hidden labels, evaluator
+state, sibling-arm outputs, and final endpoint results verifier-only. Retired
+and contradicted routes lose recommendation influence but remain legal, and
+outside-prior branches remain available.
+
+### 5. Run the deterministic protocol pilot
 
 ```bash
 egab prior-pilot --output-dir artifacts/prior-protocol-pilot
@@ -96,7 +179,7 @@ behavior. It must pass action-space, leakage, replay, pivot, DRIY, redundancy,
 challenge, holdout, and finalization checks. It is a mechanics fixture, not
 paper-facing endpoint evidence.
 
-### 5. Initialize and update verifier-side run ledgers
+### 6. Initialize and update verifier-side run ledgers
 
 Create one clean workspace per task/arm/seed. The harness, not the control-arm
 agent, owns this ledger. For a structured run:
@@ -139,7 +222,7 @@ For `FREE_TEXT`, initialize with `free_text_manifest.json`,
 `--visible-prior free_text_prior.md`, and `--structured-reference AGENTS.md`.
 For `NATIVE`, initialize with `native_manifest.json` and no visible-prior flag.
 
-### 6. Freeze the task cohort, power, and go/no-go decisions
+### 7. Freeze the task cohort, power, and go/no-go decisions
 
 Pilot paired deltas may estimate variance, task heterogeneity, and within-task
 seed correlation. They must not select confirmatory tasks, rewrite cards, or
@@ -151,6 +234,17 @@ agent and verifier surfaces before rebuilding the complete catalog:
 ```bash
 egab prior-task-vectorization \
   --output-root <candidate_assets>/mlagentbench-vectorization-v1
+
+egab prior-study-vectorization-smoke \
+  --output-root <artifacts>/vectorization-mechanics-smoke
+
+egab prior-vectorization-autoresearch \
+  --output-root <artifacts>/vectorization-search \
+  --repeats 24 --rounds 3 --freeze-only
+
+egab prior-vectorization-autoresearch \
+  --output-root <artifacts>/vectorization-search \
+  --repeats 24 --rounds 3 --resume
 
 egab prior-task-cifar10 \
   --source-root <MLAgentBench_checkout> \
@@ -192,11 +286,16 @@ egab task-catalog \
 ```
 
 Mount only `agent_workspace` while the agent acts. Keep `verifier_bundle` and
-all endpoint reports outside that mount. The materializer freezes source and
-evaluator hashes, rejects self-reported timing, checks correctness before
-timing, and locks Python/NumPy/thread settings. `ready` means mechanically
-materialized, not independently reviewed, cohort-selected, or launch-approved.
-Do not copy its verifier endpoint into the candidate catalog.
+all endpoint reports outside that mount. Select exactly the arm-specific files
+declared by `study_bundle` and never mount the whole bundle. The materializer
+freezes source and evaluator hashes, validates the checker-bound feedback
+adapter and matched prior manifests, rejects self-reported timing, checks
+correctness before timing, and locks Python/NumPy/thread settings. The smoke
+runs one unchanged baseline observation and finalization through all four arms;
+it does not call a model or open the endpoint. `ready` and smoke success mean
+mechanically valid, not independently reviewed, cohort-selected,
+launch-approved, or efficacious. Do not copy its verifier endpoint into the
+candidate catalog.
 
 The Who&When materializer accepts only the Algorithm-Generated source subset,
 audits all 126 source cases, excludes structural label/history conflicts, and
@@ -310,7 +409,7 @@ the study together with each `cohort_catalog_key` and `cohort_identity_hash`.
 Do not launch unless the report is `ready` and
 `launch_authorized=true`.
 
-### 7. Run and aggregate the confirmatory arms
+### 8. Run and aggregate the confirmatory arms
 
 Use matched task/seed blocks with the same model, backend, tools, evaluator,
 launcher, legal edits, retry policy, and equal budget. Randomize arm order. The

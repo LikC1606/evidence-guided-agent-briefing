@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.vectorization_autoresearch_proposal.schema.v1",
+  "title": "Vectorization Autoresearch Proposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hypothesis",
+    "rival",
+    "expected_observation",
+    "change_summary",
+    "changed_dimensions",
+    "target_card_ids",
+    "solution_py"
+  ],
+  "properties": {
+    "hypothesis": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "rival": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "expected_observation": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "change_summary": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "changed_dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 160}
+    },
+    "target_card_ids": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": ["V001", "V002", "V003"]}
+    },
+    "solution_py": {"type": "string", "minLength": 1, "maxLength": 120000}
+  }
+}

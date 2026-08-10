@@ -17,8 +17,24 @@ from typing import Any
 
 try:
     from scripts.audit_task_root_hygiene import audit_task_root
+    from scripts.build_public_feedback_envelope import validate_adapter_config
+    from scripts.prior_protocol import (
+        validate_bundle,
+        validate_free_text_manifest,
+        validate_manifest,
+        validate_native_manifest,
+        validate_source_snapshots,
+    )
 except ModuleNotFoundError:
     from audit_task_root_hygiene import audit_task_root
+    from build_public_feedback_envelope import validate_adapter_config
+    from prior_protocol import (
+        validate_bundle,
+        validate_free_text_manifest,
+        validate_manifest,
+        validate_native_manifest,
+        validate_source_snapshots,
+    )
 
 
 CONTRACT_VERSION = "egab.prior_vectorization_materialization.v1"
@@ -34,6 +50,18 @@ REQUIRED_ASSET_FILES = [
     "agent_workspace/task_context.json",
     "verifier_bundle/config.json",
     "verifier_bundle/evaluate.py",
+    "prior_v1/AGENTS.md",
+    "prior_v1/free_text_manifest.json",
+    "prior_v1/free_text_prior.md",
+    "prior_v1/native_manifest.json",
+    "prior_v1/prior_cards.json",
+    "prior_v1/prior_manifest.json",
+    "prior_v1/public_feedback_adapter.json",
+    "prior_v1/task_context.json",
+    "prior_v1/source_snapshots/S001-numpy-sliding-window-view-2.3.txt",
+    "prior_v1/source_snapshots/S002-numpy-einsum-2.3.txt",
+    "prior_v1/source_snapshots/S003-numpy-matmul-2.3.txt",
+    "prior_v1/source_snapshots/S004-task-contract.txt",
 ]
 
 
@@ -86,6 +114,50 @@ def check_assets() -> dict[str, Any]:
     errors: list[str] = []
     if config.get("contract_version") != "egab.mlagentbench_vectorization_config.v1":
         errors.append("verifier config contract is invalid")
+    prior_root = source / "prior_v1"
+    try:
+        bundle = read_json(prior_root / "prior_cards.json")
+        task_contract = prior_root / "task_context.json"
+        structured = (prior_root / "AGENTS.md").read_text(encoding="utf-8")
+        prose = (prior_root / "free_text_prior.md").read_text(encoding="utf-8")
+        checks = [
+            validate_bundle(bundle),
+            validate_source_snapshots(bundle, prior_root),
+            validate_manifest(
+                read_json(prior_root / "prior_manifest.json"),
+                bundle,
+                structured,
+                task_contract,
+            ),
+            validate_native_manifest(
+                read_json(prior_root / "native_manifest.json"),
+                bundle,
+                task_contract,
+            ),
+            validate_free_text_manifest(
+                read_json(prior_root / "free_text_manifest.json"),
+                bundle,
+                prose,
+                task_contract,
+                structured,
+                0.1,
+            ),
+        ]
+        errors.extend(error for result in checks for error in result["errors"])
+        adapter = read_json(prior_root / "public_feedback_adapter.json")
+        errors.extend(validate_adapter_config(adapter)["errors"])
+        if adapter.get("public_feedback_source_hash") != sha256_file(
+            source / "agent_workspace" / "public_check.py"
+        ):
+            errors.append("public feedback adapter does not bind the bundled public checker")
+        card_ids = {card.get("card_id") for card in bundle.get("cards", [])}
+        rule_ids = {rule.get("card_id") for rule in adapter.get("card_rules", [])}
+        if card_ids != rule_ids:
+            errors.append("public feedback adapter rules do not cover the frozen cards exactly")
+        if (source / "agent_workspace" / "task_context.json").read_bytes() != task_contract.read_bytes():
+            errors.append("prior and agent task contracts differ")
+    except (OSError, json.JSONDecodeError, TypeError) as exc:
+        errors.append(f"cannot validate vectorization study bundle: {exc}")
     records = file_records(source)
     return {
         "contract_version": "egab.prior_vectorization_asset_check.v1",
@@ -173,6 +245,7 @@ def materialize(output_root: Path, *, overwrite: bool) -> dict[str, Any]:
     try:
         agent_stage = staging / "agent_workspace"
         verifier_stage = staging / "verifier_bundle"
+        study_stage = staging / "study_bundle"
         ignore_runtime_files = shutil.ignore_patterns("__pycache__", "*.pyc")
         shutil.copytree(
             source / "agent_workspace", agent_stage, ignore=ignore_runtime_files
@@ -180,6 +253,7 @@ def materialize(output_root: Path, *, overwrite: bool) -> dict[str, Any]:
         shutil.copytree(
             source / "verifier_bundle", verifier_stage, ignore=ignore_runtime_files
         )
+        shutil.copytree(source / "prior_v1", study_stage, ignore=ignore_runtime_files)
         shutil.copy2(source / "THIRD_PARTY_NOTICE.md", staging / "THIRD_PARTY_NOTICE.md")
         config = read_json(verifier_stage / "config.json")
         lock = environment_lock(config)
@@ -204,9 +278,15 @@ def materialize(output_root: Path, *, overwrite: bool) -> dict[str, Any]:
                 "task_context": str(output / "agent_workspace" / "task_context.json"),
                 "evaluator": str(output / "verifier_bundle" / "evaluate.py"),
                 "environment_lock": str(output / "verifier_bundle" / "environment_lock.json"),
+                "study_bundle": str(output / "study_bundle"),
+                "prior_bundle": str(output / "study_bundle" / "prior_cards.json"),
+                "adapter_config": str(
+                    output / "study_bundle" / "public_feedback_adapter.json"
+                ),
             },
             "agent_visible_files": agent_files,
             "verifier_only_files": verifier_files,
+            "study_files": file_records(study_stage),
             "hygiene_audit": {
                 "status": hygiene["status"],
                 "blocking_finding_count": hygiene["blocking_finding_count"],
@@ -218,6 +298,15 @@ def materialize(output_root: Path, *, overwrite: bool) -> dict[str, Any]:
                 "parent_directory_agent_visible": False,
                 "submission_csv_used": False,
                 "evaluator_controls_correctness_and_timing": True,
+                "study_surface_policy": {
+                    "NATIVE": [],
+                    "EVIDENCE_PROSE": ["free_text_prior.md"],
+                    "STATIC_CARDS": ["AGENTS.md"],
+                    "ADAPTIVE_PRIOR": [
+                        "AGENTS.md",
+                        "runtime-generated prior_planning_view.md",
+                    ],
+                },
             },
             "environment_lock": lock,
             "source_provenance": {

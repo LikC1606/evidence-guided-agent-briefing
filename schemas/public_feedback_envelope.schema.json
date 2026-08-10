@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "egab.public_feedback_envelope.schema.v1",
+  "title": "Evidence-Guided Public Feedback Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version", "task_id", "run_id", "round", "event_type", "phase",
+    "public_only", "producer", "action_id", "observation_id", "action_summary",
+    "selected_reason", "cost", "observation_quality", "expected_discrimination",
+    "target_card_ids", "public_payload", "card_signals", "candidate",
+    "final_uncertainties"
+  ],
+  "properties": {
+    "contract_version": {"const": "egab.public_feedback_envelope.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "round": {"type": "integer", "minimum": 1},
+    "event_type": {"type": "string", "enum": ["experiment", "finalize"]},
+    "phase": {"type": "string", "enum": ["diagnose", "explore", "compose", "finalize"]},
+    "public_only": {"const": true},
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter_id", "adapter_version", "executable_hash", "configuration_hash"],
+      "properties": {
+        "adapter_id": {"type": "string", "minLength": 1},
+        "adapter_version": {"type": "string", "minLength": 1},
+        "executable_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "configuration_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "action_id": {"type": "string", "minLength": 1},
+    "observation_id": {"type": "string", "minLength": 1},
+    "action_summary": {"type": "string", "minLength": 1},
+    "selected_reason": {"type": "string", "minLength": 1},
+    "cost": {"type": "number", "minimum": 0},
+    "observation_quality": {"type": "string", "enum": ["valid", "ambiguous", "invalid", "missing"]},
+    "expected_discrimination": {"type": "number", "minimum": 0, "maximum": 1},
+    "target_card_ids": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "public_payload": {},
+    "card_signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["card_id", "outcome", "evidence_refs", "reason", "next_test", "materially_new_evidence"],
+        "properties": {
+          "card_id": {"type": "string", "minLength": 1},
+          "outcome": {"type": "string", "enum": ["supported", "contradicted", "ambiguous", "retired", "reactivated", "no_change"]},
+          "evidence_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "reason": {"type": "string", "minLength": 1},
+          "next_test": {"type": ["string", "null"]},
+          "materially_new_evidence": {"type": "boolean"}
+        }
+      }
+    },
+    "candidate": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidate_id", "parent_ids", "artifact_ref", "artifact_hash", "hypothesis",
+            "rival", "changed_dimensions", "public_score", "retain"
+          ],
+          "properties": {
+            "candidate_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"},
+            "parent_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+            "artifact_ref": {"type": ["string", "null"], "minLength": 1},
+            "artifact_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+            "hypothesis": {"type": "string", "minLength": 1},
+            "rival": {"type": "string", "minLength": 1},
+            "changed_dimensions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+            "public_score": {"type": ["number", "null"]},
+            "retain": {"type": "boolean"}
+          }
+        }
+      ]
+    },
+    "final_uncertainties": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

@@ -1,0 +1,24 @@
+Source: NumPy 2.3 documentation, numpy.lib.stride_tricks.sliding_window_view
+Locator: https://numpy.org/doc/2.3/reference/generated/numpy.lib.stride_tricks.sliding_window_view.html
+Retrieved: 2026-08-10
+
+Create a sliding window view into the array with the given window shape.
+
+Also known as rolling or moving window, the window slides across all
+dimensions of the array and extracts subsets of the array at all window
+positions.
+
+Sliding window view of the array. The sliding window dimensions are inserted
+at the end, and the original dimensions are trimmed as required by the size of
+the sliding window. That is, view.shape = x_shape_trimmed + window_shape, where
+x_shape_trimmed is x.shape with every entry reduced by one less than the
+corresponding window size.
+
+For many applications using a sliding window view can be convenient, but
+potentially very slow. Often specialized solutions exist.
+
+As a rough estimate, a sliding window approach with an input size of N and a
+window size of W will scale as O(N*W) where frequently a special algorithm can
+achieve O(N). Nevertheless, for small window sizes, when no custom algorithm
+exists, or as a prototyping and developing tool, this function can be a good
+solution.

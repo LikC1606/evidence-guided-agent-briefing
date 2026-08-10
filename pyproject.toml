@@ -60,6 +60,13 @@ include-package-data = true
   "assets/confirmatory_tasks/mlagentbench-vectorization/verifier_bundle/*.json",
   "assets/confirmatory_tasks/mlagentbench-vectorization/verifier_bundle/*.py",
 ]
+"assets/confirmatory_tasks/mlagentbench-vectorization/prior_v1" = [
+  "assets/confirmatory_tasks/mlagentbench-vectorization/prior_v1/*.json",
+  "assets/confirmatory_tasks/mlagentbench-vectorization/prior_v1/*.md",
+]
+"assets/confirmatory_tasks/mlagentbench-vectorization/prior_v1/source_snapshots" = [
+  "assets/confirmatory_tasks/mlagentbench-vectorization/prior_v1/source_snapshots/*.txt",
+]
 "assets/confirmatory_tasks/mlagentbench-cifar10" = [
   "assets/confirmatory_tasks/mlagentbench-cifar10/*.md",
 ]

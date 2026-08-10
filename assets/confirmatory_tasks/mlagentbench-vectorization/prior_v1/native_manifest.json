@@ -1,0 +1,31 @@
+{
+  "action_space_unchanged": true,
+  "card_bundle_hash": "sha256:151b4d20374c0e5f75f3b5539e8a8d761bf3bea0aaba98f2a8ea584ff8cc6fcd",
+  "contract_version": "egab.native_manifest.v1",
+  "prior_version": "vectorization-adaptive-prior-v1",
+  "review": {
+    "notes": "Source spans, task fit, falsifiability, and pre-outcome thresholds were checked automatically; no human-review claim is made.",
+    "reviewer_type": "proxy_llm",
+    "status": "proxy_reviewed"
+  },
+  "source_fingerprint": "sha256:1f0fc188be90f604d2769d9c1d25d7936b7c15bccd2f93b4dddc6a9071f1eec2",
+  "task_contract_hash": "sha256:6783c9e8fd02c48baa9332702e225c2d8d4f1156d611efff0137f7c8a83a6710",
+  "task_id": "mlagentbench-hardened__vectorization-v1",
+  "visibility": {
+    "agent_visible_artifacts": [],
+    "forbidden_artifacts": [
+      "AGENTS.md",
+      "free_text_prior.md",
+      "hidden_labels",
+      "owner_evaluator",
+      "sibling_arm_outputs",
+      "current_ablation_results"
+    ],
+    "verifier_only_artifacts": [
+      "prior_cards.json",
+      "native_manifest.json",
+      "source_snapshots/",
+      "belief_ledger.json"
+    ]
+  }
+}

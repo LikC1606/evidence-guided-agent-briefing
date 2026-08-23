@@ -1,9 +1,10 @@
 # EGAB: Evidence-Guided Optimization for Autonomous Agents
 
-EGAB is an outer optimization layer for autonomous scientific agents. It helps
-an agent spend a finite experiment, compute, or fitting budget on useful search:
-choose informative experiments, avoid repeated or low-value routes, retain
-promising candidates, and pivot when public feedback contradicts a prior.
+EGAB is an outer optimization layer for autonomous scientific agents. It gives
+an agent a short source-grounded prior, then combines it with public online
+feedback so a finite experiment, compute, or fitting budget is spent on useful
+search. The prior ranks untested routes; observed results decide whether to
+continue or pivot.
 
 The downstream agent remains responsible for proposing hypotheses, choosing
 legal actions, executing experiments, and submitting the result. EGAB changes
@@ -21,12 +22,14 @@ The central question is workflow efficiency under a fixed budget:
 > With the same agent, task, public feedback, evaluator, seed, and budget, can
 > EGAB produce more useful decisions with less wasted search?
 
-The method has only three mechanisms: a three-event current-vs-incumbent
-feedback window, one proposed action, and incumbent retention. Evidence cards,
-decay, backoff, and candidate portfolios belong to the legacy advisor and are
-not EGAB runtime components. The primary evidence is cost-to-success,
-fixed-budget utility, incumbent trajectory, and decision reliability; final
-endpoint scores are reported separately and only under matched runs.
+The method has only four pieces: an optional short external prior, a three-event
+current-vs-incumbent feedback window, one proposed action, and incumbent
+retention. The prior is advisory and public feedback overrides it. Evidence-card
+graphs, weights, decay, backoff, and candidate portfolios belong to the legacy
+advisor and are not EGAB runtime components. The primary evidence is
+cost-to-success, fixed-budget utility, incumbent trajectory, and decision
+reliability; final endpoint scores are reported separately and only under
+matched runs.
 
 ## Current EGAB Runtime
 
@@ -39,7 +42,9 @@ cannot replace the incumbent, but remains active so a later edit can complete a
 multi-step improvement. The quality target records cost-to-success without
 ending the run early. Each proposal sees an explicit current-vs-incumbent score
 and configuration contrast, so it can reverse a failed direction without
-re-reading an unbounded trajectory.
+re-reading an unbounded trajectory. When provided, the same proposal also sees
+one frozen `external_prior` containing at most four falsifiable recommendations
+and their HTTPS sources. Only the `EGAB` arm receives this object.
 
 Run a deterministic replay with:
 
@@ -73,12 +78,15 @@ egab experiment examples/minimal/agenthpobench_tabmini_codex_input.json \
 ```
 
 This validates strict proposal output, legal action decoding, and the handoff
-of public history/incumbent state between rounds. It is not a paper effectiveness
-result; use a pre-registered multi-seed matched study for that claim.
+of the external prior plus public history/incumbent state between rounds. The
+checked-in TabMini prior is based on the PMLBmini low-data study and the TabMini
+task definition; it is a route-ordering hypothesis, not benchmark ground truth.
+This is not a paper effectiveness result; use a pre-registered multi-seed
+matched study for that claim.
 
-The older selective prior advisor and its many study commands remain as
-legacy/compatibility surfaces; they are not additional components of the
-minimal runtime.
+The older multi-component selective prior advisor and its many study commands
+remain as legacy/compatibility surfaces; they are not additional components of
+the minimal runtime.
 
 ## Paper Evaluation
 
@@ -87,7 +95,7 @@ The first matched study uses only three arms:
 | Arm | Controller behavior | Purpose |
 |---|---|---|
 | `Base` | existing agent loop | native reference |
-| `EGAB` | short feedback, one proposal, keep-best | proposed runtime |
+| `EGAB` | short external prior + online feedback, one proposal, keep-best | proposed runtime |
 | `No-reflection` | the same checks and budget, default action order | reflection ablation |
 
 Keep task, model, seed, public feedback, execution settings, and budget

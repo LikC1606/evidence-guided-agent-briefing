@@ -24,13 +24,17 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from scripts.minimal_controller import ControllerConfig, run_loop
+    from scripts.minimal_controller import (
+        ControllerConfig,
+        normalize_external_prior,
+        run_loop,
+    )
 except ModuleNotFoundError:
-    from minimal_controller import ControllerConfig, run_loop
+    from minimal_controller import ControllerConfig, normalize_external_prior, run_loop
 
 
 ARMS = ("Base", "EGAB", "No-reflection")
-VERSION = "egab.matched_experiment.v2"
+VERSION = "egab.matched_experiment.v3"
 
 
 def _load_adapter(path: Path) -> Any:
@@ -56,6 +60,8 @@ def _read_specs(path: Path) -> list[dict[str, Any]]:
             raise ValueError(f"runs[{index}] must contain task_id, seed, and budget")
         if float(item["budget"]) <= 0:
             raise ValueError(f"runs[{index}].budget must be positive")
+        if "external_prior" in item:
+            item["external_prior"] = normalize_external_prior(item["external_prior"])
     return specs
 
 
@@ -64,7 +70,11 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     seed = int(spec["seed"])
     arm_root = output_root / task_id / f"seed-{seed}" / arm
     arm_root.mkdir(parents=True, exist_ok=False)
-    adapter = factory(task_id, seed, arm, arm_root, spec)
+    arm_spec = dict(spec)
+    external_prior = arm_spec.pop("external_prior", None)
+    if arm == "EGAB" and external_prior is not None:
+        arm_spec["external_prior"] = external_prior
+    adapter = factory(task_id, seed, arm, arm_root, arm_spec)
     valid_actions = adapter.valid_actions()
     direction = spec.get("direction", getattr(adapter, "direction", "higher"))
     if getattr(adapter, "direction", direction) != direction:
@@ -109,6 +119,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         adapter.execute,
         task_id=task_id,
         initial_result=initial,
+        external_prior=external_prior if arm == "EGAB" else None,
     )
     baseline_score = float(initial["score"])
     best_score = float(state["best_score"])

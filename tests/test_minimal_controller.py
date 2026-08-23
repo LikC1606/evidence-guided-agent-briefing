@@ -2,15 +2,49 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from scripts.minimal_controller import (
     ControllerConfig,
     choose_action,
     compact_summary,
     new_state,
+    normalize_external_prior,
     run_loop,
     update_state,
 )
 from scripts.run_minimal_controller import main as run_minimal_main
+
+
+def test_external_prior_is_validated_and_copied_into_public_state() -> None:
+    prior = {
+        "guidance": ["Test one cheap route, then pivot if its score is worse."],
+        "sources": ["https://example.org/paper"],
+    }
+    state = new_state(ControllerConfig(budget=1), external_prior=prior)
+    prior["guidance"][0] = "mutated after initialization"
+
+    summary = compact_summary(state)
+    assert summary["external_prior"]["guidance"] == [
+        "Test one cheap route, then pivot if its score is worse."
+    ]
+    summary["external_prior"]["guidance"][0] = "mutated proposal view"
+    assert state["external_prior"]["guidance"][0].startswith("Test one cheap route")
+
+
+@pytest.mark.parametrize(
+    "prior",
+    [
+        {},
+        {"guidance": [], "sources": ["https://example.org"]},
+        {"guidance": ["route"] * 5, "sources": ["https://example.org"]},
+        {"guidance": ["route"], "sources": ["http://example.org"]},
+        {"guidance": ["route"], "sources": []},
+    ],
+)
+def test_external_prior_rejects_unbounded_or_untraceable_input(prior) -> None:
+    with pytest.raises(ValueError):
+        normalize_external_prior(prior)
 
 
 def test_choose_action_rejects_repeat_without_fallback() -> None:
@@ -199,6 +233,10 @@ def test_replay_runner_writes_auditable_state(tmp_path, capsys) -> None:
                 "task_id": "demo",
                 "valid_actions": {"improve": 1},
                 "config": {"budget": 1, "quality_threshold": 5},
+                "external_prior": {
+                    "guidance": ["Try the cheapest falsifiable change first."],
+                    "sources": ["https://example.org/prior"],
+                },
                 "steps": [
                     {
                         "proposal": {"next_action": "improve"},
@@ -215,6 +253,7 @@ def test_replay_runner_writes_auditable_state(tmp_path, capsys) -> None:
     assert state["best_candidate"] == "best"
     assert state["stop_reason"] == "budget_exhausted"
     assert state["history"][0]["best_score"] == 5
+    assert state["external_prior"]["sources"] == ["https://example.org/prior"]
     assert json.loads(capsys.readouterr().out) == state
 
 

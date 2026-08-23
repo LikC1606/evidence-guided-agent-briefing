@@ -4,10 +4,56 @@ import json
 import csv
 from pathlib import Path
 
-from scripts.run_egab_experiment import main
+from scripts.run_egab_experiment import ARMS, _run_arm, main
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_external_prior_is_isolated_to_egab_arm(tmp_path) -> None:
+    seen_specs = {}
+
+    class Adapter:
+        direction = "higher"
+
+        def __init__(self, arm, run_spec):
+            self.arm = arm
+            seen_specs[arm] = run_spec
+
+        def valid_actions(self):
+            return {"change": 1}
+
+        def initial_result(self):
+            return {"score": 0, "candidate": "baseline"}
+
+        def propose(self, summary, actions):
+            return {"next_action": actions[0]}
+
+        def propose_base(self, summary, actions):
+            return {"next_action": actions[0]}
+
+        def execute(self, action, cost):
+            return {"score": 1, "candidate": f"{self.arm}-candidate"}
+
+    def factory(_task_id, _seed, arm, _output_dir, run_spec):
+        return Adapter(arm, run_spec)
+
+    prior = {
+        "guidance": ["Test one cheap route."],
+        "sources": ["https://example.org/paper"],
+    }
+    spec = {"task_id": "demo", "seed": 1, "budget": 1, "external_prior": prior}
+    states = {
+        arm: _run_arm(factory, spec, arm, tmp_path)
+        for arm in ARMS
+    }
+
+    assert seen_specs["EGAB"]["external_prior"] == prior
+    assert "external_prior" not in seen_specs["Base"]
+    assert "external_prior" not in seen_specs["No-reflection"]
+    assert states["EGAB"]["external_prior"] == prior
+    assert states["Base"]["external_prior"] is None
+    assert states["No-reflection"]["external_prior"] is None
 
 
 def test_matched_runner_executes_three_arms(tmp_path, capsys) -> None:

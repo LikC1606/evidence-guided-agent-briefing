@@ -8,7 +8,18 @@
       "quality_threshold": 0.99,
       "provider": "codex",
       "model": "gpt-5.6-sol",
-      "reasoning_effort": "medium"
+      "reasoning_effort": "medium",
+      "external_prior": {
+        "guidance": [
+          "Treat the low-data logistic incumbent as credible. Spend at most one action on a one-factor linear calibration such as C or scaler.",
+          "If that diagnostic does not improve public ROC-AUC, test model_family=forest or model_family=extra_trees as a one-factor complexity change.",
+          "After a model-family gain, preserve that family and tune one applicable tree parameter; do not spend tree-model actions on logistic-only controls such as scaler or C."
+        ],
+        "sources": [
+          "https://arxiv.org/html/2409.01635v1",
+          "https://github.com/RicardoKnauer/TabMini"
+        ]
+      }
     }
   ]
 }

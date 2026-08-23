@@ -65,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         execute,
         task_id=str(payload.get("task_id", "task")),
         initial_result=payload.get("initial_result"),
+        external_prior=payload.get("external_prior"),
     )
     rendered = json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.output:

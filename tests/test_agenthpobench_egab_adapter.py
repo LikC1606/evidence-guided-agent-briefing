@@ -42,6 +42,10 @@ def test_agenthpobench_request_uses_bounded_controller_feedback() -> None:
             "feedback": "auc=0.6",
         }
     ]
+    external_prior = {
+        "guidance": ["Try one linear calibration before changing model family."],
+        "sources": ["https://example.org/paper"],
+    }
 
     request = adapter._public_summary(
         {
@@ -51,6 +55,7 @@ def test_agenthpobench_request_uses_bounded_controller_feedback() -> None:
             "current_objective_delta": -0.05,
             "budget_remaining": 1.0,
             "recent_history": recent,
+            "external_prior": external_prior,
         },
         [_action_id("C", 4.0)],
     )
@@ -61,8 +66,10 @@ def test_agenthpobench_request_uses_bounded_controller_feedback() -> None:
     assert request["current_vs_best"] == {"C": {"current": 3.0, "best": 2.0}}
     assert request["history"] == recent
     assert request["legal_actions"] == [_action_id("C", 4.0)]
+    assert request["external_prior"] == external_prior
 
     base_request = adapter._public_summary({}, [_action_id("C", 4.0)])
     assert base_request["history"] == [
         {"step": 0, "config": {"C": 1.0}, "score": 0.5}
     ]
+    assert "external_prior" not in base_request

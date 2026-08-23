@@ -1,8 +1,9 @@
 """Small feedback loop for improving an existing autonomous agent.
 
-EGAB deliberately does four things only: show compact public feedback, accept
-one proposed next action, retain the best result, and use the full evaluation
-budget. It is an outer controller, not a planner or search algorithm.
+EGAB deliberately does four things only: show a short external prior with
+compact public feedback, accept one proposed next action, retain the best
+result, and use the full evaluation budget. It is an outer controller, not a
+planner or search algorithm.
 """
 
 from __future__ import annotations
@@ -11,9 +12,13 @@ from copy import deepcopy
 from dataclasses import dataclass
 from math import isfinite
 from typing import Any, Callable, Mapping, Sequence
+from urllib.parse import urlparse
 
 
-MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v2"
+MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v3"
+MAX_PRIOR_GUIDANCE_ITEMS = 4
+MAX_PRIOR_GUIDANCE_LENGTH = 500
+MAX_PRIOR_SOURCES = 5
 
 
 @dataclass(frozen=True)
@@ -75,12 +80,64 @@ def _actions(valid_actions: Mapping[str, float] | Sequence[str]) -> dict[str, fl
     return actions
 
 
-def new_state(config: ControllerConfig, *, task_id: str = "task") -> dict[str, Any]:
+def normalize_external_prior(external_prior: Any) -> dict[str, list[str]] | None:
+    """Validate a small, frozen source-grounded prior for one run."""
+    if external_prior is None:
+        return None
+    if not isinstance(external_prior, Mapping):
+        raise ValueError("external_prior must be an object")
+    if set(external_prior) != {"guidance", "sources"}:
+        raise ValueError("external_prior must contain only guidance and sources")
+
+    guidance = external_prior.get("guidance")
+    if (
+        not isinstance(guidance, Sequence)
+        or isinstance(guidance, (str, bytes))
+        or not 1 <= len(guidance) <= MAX_PRIOR_GUIDANCE_ITEMS
+    ):
+        raise ValueError("external_prior.guidance must contain 1 to 4 strings")
+    normalized_guidance: list[str] = []
+    for item in guidance:
+        if not isinstance(item, str) or not item.strip():
+            raise ValueError("external_prior.guidance entries must be non-empty strings")
+        text = item.strip()
+        if len(text) > MAX_PRIOR_GUIDANCE_LENGTH:
+            raise ValueError("external_prior.guidance entries must be at most 500 characters")
+        normalized_guidance.append(text)
+
+    sources = external_prior.get("sources")
+    if (
+        not isinstance(sources, Sequence)
+        or isinstance(sources, (str, bytes))
+        or not 1 <= len(sources) <= MAX_PRIOR_SOURCES
+    ):
+        raise ValueError("external_prior.sources must contain 1 to 5 HTTPS URLs")
+    normalized_sources: list[str] = []
+    for item in sources:
+        if not isinstance(item, str) or not item.strip():
+            raise ValueError("external_prior.sources entries must be HTTPS URLs")
+        source = item.strip()
+        parsed = urlparse(source)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError("external_prior.sources entries must be HTTPS URLs")
+        normalized_sources.append(source)
+
+    return {"guidance": normalized_guidance, "sources": normalized_sources}
+
+
+def new_state(
+    config: ControllerConfig,
+    *,
+    task_id: str = "task",
+    external_prior: Any = None,
+) -> dict[str, Any]:
+    prior = normalize_external_prior(external_prior)
     return {
         "contract_version": MINIMAL_CONTROLLER_VERSION,
         "task_id": task_id,
         "direction": config.direction,
         "budget_remaining": float(config.budget),
+        "external_prior": prior,
         "current_candidate": None,
         "current_score": None,
         "best_candidate": None,
@@ -125,6 +182,7 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
             state.get("best_score"),
             str(state.get("direction", "higher")),
         ),
+        "external_prior": deepcopy(state.get("external_prior")),
         "actions_used": len(history) if isinstance(history, Sequence) else 0,
         "recent_history": recent_history,
     }
@@ -227,10 +285,11 @@ def run_loop(
     *,
     task_id: str = "task",
     initial_result: Mapping[str, Any] | None = None,
+    external_prior: Any = None,
 ) -> dict[str, Any]:
     """Run ``observe -> propose -> execute -> keep-best`` until budget exhaustion."""
     actions = _actions(valid_actions)
-    state = new_state(config, task_id=task_id)
+    state = new_state(config, task_id=task_id, external_prior=external_prior)
     if initial_result is not None:
         try:
             initial_score = float(initial_result["score"])

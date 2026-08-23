@@ -161,7 +161,7 @@ class AgentHPOBenchAdapter:
                 for key in sorted(set(self.current) | set(best_config))
                 if self.current.get(key) != best_config.get(key)
             }
-        return {
+        request = {
             "task_id": self.task_id,
             "seed": self.seed,
             "metric": self.metric,
@@ -176,6 +176,10 @@ class AgentHPOBenchAdapter:
             "history": recent_history,
             "legal_actions": legal_actions,
         }
+        external_prior = summary.get("external_prior")
+        if isinstance(external_prior, dict):
+            request["external_prior"] = external_prior
+        return request
 
     def propose(self, summary, actions):
         legal_actions = [action for action in actions if self.is_action_applicable(action)]
@@ -191,6 +195,13 @@ class AgentHPOBenchAdapter:
             json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        prior_rule = ""
+        if "external_prior" in request:
+            prior_rule = (
+                "Use external_prior only to rank routes that public evidence has not "
+                "tested. It is advisory, not ground truth. If observed public scores "
+                "contradict it, change direction and do not blindly repeat it. "
+            )
         prompt = (
             "You are choosing one legal hyperparameter intervention for a fixed-budget "
             "AgentHPOBench task. Use only the public JSON below. Return one JSON object "
@@ -201,7 +212,9 @@ class AgentHPOBenchAdapter:
             "not improve, change direction or explicitly justify why current_vs_best is "
             "a useful intermediate state. If it improved, preserve that gain and test "
             "one complementary factor. current_objective_delta is direction-normalized: "
-            "positive is better and negative is worse. Return only one action.\n\n"
+            "positive is better and negative is worse. "
+            + prior_rule
+            + "Return only one action.\n\n"
             + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
         )
         result = self.provider.propose(prompt, step_dir)

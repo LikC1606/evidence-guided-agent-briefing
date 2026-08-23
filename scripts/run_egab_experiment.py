@@ -4,9 +4,10 @@
 The adapter is the only benchmark-specific code. It must expose:
 
     create_adapter(task_id, seed, arm, output_dir, run_spec)
+    adapter.initial_result() -> baseline score and candidate
     adapter.valid_actions() -> mapping or sequence
     adapter.propose(summary, valid_actions) -> proposal
-    adapter.execute(action, cost) -> result mapping
+    adapter.execute(action, cost) -> result mapping with score and candidate
 
 ``propose`` is the real agent integration point. The runner supplies the
 compact public summary for EGAB, and an empty summary for the no-reflection
@@ -29,7 +30,7 @@ except ModuleNotFoundError:
 
 
 ARMS = ("Base", "EGAB", "No-reflection")
-VERSION = "egab.matched_experiment.v1"
+VERSION = "egab.matched_experiment.v2"
 
 
 def _load_adapter(path: Path) -> Any:
@@ -73,12 +74,16 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     threshold = spec.get("quality_threshold")
     config = ControllerConfig(
         budget=float(spec["budget"]),
-        patience=int(spec.get("patience", 3)),
         quality_threshold=float(threshold) if threshold is not None else None,
         direction=direction,
     )
 
-    initial = adapter.initial_result() if hasattr(adapter, "initial_result") else None
+    initial_result = getattr(adapter, "initial_result", None)
+    if not callable(initial_result):
+        raise ValueError("adapter must define initial_result() for incumbent safety")
+    initial = initial_result()
+    if not isinstance(initial, dict) or initial.get("candidate") is None:
+        raise ValueError("initial_result() must return score and a non-null candidate")
     if arm == "EGAB":
         propose = adapter.propose
     elif arm == "No-reflection":
@@ -97,47 +102,22 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         def propose(_summary, actions):
             return native_propose({}, actions)
 
-    loop_config = config
-    if arm == "Base":
-        loop_config = ControllerConfig(
-            budget=config.budget,
-            patience=1_000_000,
-            quality_threshold=None,
-            direction=config.direction,
-        )
-    restore_incumbent = (
-        getattr(adapter, "restore_incumbent", None) if arm != "Base" else None
-    )
-    if not callable(restore_incumbent):
-        restore_incumbent = None
     state = run_loop(
-        loop_config,
+        config,
         valid_actions,
         propose,
         adapter.execute,
         task_id=task_id,
         initial_result=initial,
-        restore_incumbent=restore_incumbent,
     )
-    if arm == "Base" and config.quality_threshold is not None:
-        spent = 0.0
-        if initial is not None and (
-            (config.direction == "higher" and float(initial["score"]) >= config.quality_threshold)
-            or (config.direction == "lower" and float(initial["score"]) <= config.quality_threshold)
-        ):
-            state["cost_to_success"] = 0.0
-        else:
-            for event in state["history"]:
-                spent += float(event["cost"])
-                if (
-                    config.direction == "higher"
-                    and float(event["best_score"]) >= config.quality_threshold
-                ) or (
-                    config.direction == "lower"
-                    and float(event["best_score"]) <= config.quality_threshold
-                ):
-                    state["cost_to_success"] = spent
-                    break
+    baseline_score = float(initial["score"])
+    best_score = float(state["best_score"])
+    state["baseline_score"] = baseline_score
+    state["gain_over_baseline"] = (
+        best_score - baseline_score
+        if direction == "higher"
+        else baseline_score - best_score
+    )
     state["arm"] = arm
     state["seed"] = seed
     state["direction"] = direction
@@ -188,9 +168,10 @@ def main(argv: list[str] | None = None) -> int:
             "arm",
             "budget",
             "actions_used",
+            "baseline_score",
             "best_score",
+            "gain_over_baseline",
             "cost_to_success",
-            "wasted_actions",
             "stop_reason",
         ]
         writer = csv.DictWriter(handle, fieldnames=columns)
@@ -203,9 +184,10 @@ def main(argv: list[str] | None = None) -> int:
                     "arm": row["arm"],
                     "budget": row["budget"],
                     "actions_used": len(row["history"]),
+                    "baseline_score": row["baseline_score"],
                     "best_score": row["best_score"],
+                    "gain_over_baseline": row["gain_over_baseline"],
                     "cost_to_success": row["cost_to_success"],
-                    "wasted_actions": row["wasted_actions"],
                     "stop_reason": row["stop_reason"],
                 }
             )

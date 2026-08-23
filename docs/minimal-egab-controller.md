@@ -8,30 +8,29 @@ The loop is:
 
 ```text
 observe public feedback -> propose one action -> validate -> execute
--> accept improvement or restore incumbent
--> stop on quality, budget, or patience
+-> update the incumbent if improved
+-> repeat until the shared budget is exhausted
 ```
 
 The controller only exposes a compact state summary: the task id, remaining
-budget, best public candidate and score, the last three public trial records,
-and the number of rounds without improvement. It advertises the current
-affordable non-repeat actions to the proposer and accepts exactly one proposal.
+budget, current candidate, best public candidate and score, and the last three
+public trial records. It advertises the current affordable non-repeat actions
+to the proposer and accepts exactly one proposal.
 An unknown, unaffordable, repeated, malformed, or failed proposal stops the loop;
 EGAB never substitutes an arbitrary fallback action. Older edits are not
 globally banned because they can produce a new candidate after another field
 changes.
 
-When an adapter implements the optional `restore_incumbent(candidate)` hook,
-EGAB withdraws an edit that does not improve the public score and restores the
-best known candidate before the next proposal. The failed action, its proposal
-reason, score, and rollback marker remain in the three-event feedback window so
-the proposer can diagnose the mismatch and change direction. Restoration does
-not consume evaluation budget and must only be exposed by adapters where
-reverting local agent state is itself free. An adapter without this hook retains
-the best result for final selection but does not mutate its execution state.
+The initial agent output is the incumbent. EGAB only replaces it after a strict
+public-score improvement, so the returned candidate cannot be worse than that
+starting baseline. A worse intermediate edit remains in the active execution
+state and in the three-event feedback window. This preserves delayed and
+compositional improvements that require more than one edit; only the final
+selection is greedy.
 
-The only stagnation parameter is `patience`, which defaults to three consecutive
-failed edits. There is no separate warm-up schedule or search-policy sweep.
+There is no patience rule, rollback hook, warm-up schedule, or search-policy
+sweep. The quality threshold records the first-success cost but does not stop
+the run. Every matched arm receives the same full evaluation budget.
 
 The implementation is intentionally small:
 
@@ -42,8 +41,9 @@ The implementation is intentionally small:
 - `egab.py minimal-loop <input.json> --output <result.json>` runs the replay.
 
 To connect a real Agent, implement `create_adapter(task_id, seed, arm,
-output_dir, run_spec)` with `valid_actions`, `propose`, and `execute` methods.
-Reversible adapters may additionally implement `restore_incumbent`. Then run:
+output_dir, run_spec)` with `initial_result`, `valid_actions`, `propose`, and
+`execute` methods. `initial_result` and every execution result must contain a
+score and a non-null candidate. Then run:
 
 ```bash
 egab experiment examples/minimal/egab_demo_input.json \
@@ -83,24 +83,24 @@ arms.
 For the bundled adapter, both `Base` and `EGAB` use the same Codex proposer;
 `Base` receives the benchmark's raw public history and runs the full budget,
 while `EGAB` receives the current and best configurations, the compact
-controller state, and only the last three public trials. It may stop early.
-The adapter removes edits that already match the restored current configuration
-before proposing, so rollback cannot turn an older action into a paid no-op.
+controller state, and only the last three public trials. Both use the full
+budget. The adapter removes edits that already match the current configuration
+before proposing, so an intervention cannot become a paid no-op.
 `No-reflection` uses the same state-changing filter and a fixed action order.
 
 The first matched study should use three arms: `Base`, `EGAB`, and a
 `No-reflection` ablation. Keep task instances, model, seeds, public feedback,
 execution settings, and budget identical. Report fixed-budget quality,
-cost-to-success, wasted actions, and rollbacks. The replay result exposes
-`cost_to_success` and `wasted_actions`; rollbacks are the history events marked
-`rolled_back`. An action is counted as wasted when it reports a failure or does
-not improve the public best score. Do not add candidate graphs, posterior
-models, MCTS, Pareto archives, or multi-agent supervision to this first study.
+cost-to-success, incumbent AUC, and `gain_over_baseline`. Incumbent retention
+makes `gain_over_baseline >= 0` a runtime invariant. Do not label every temporary
+score decrease as wasted: it may be part of a later compositional gain. Do not
+add candidate graphs, posterior models, MCTS, Pareto archives, or multi-agent
+supervision to this first study.
 
 The three-seed TabMini development block is recorded in
 `docs/agenthpobench-egab-development-v1.md`. It shows the intended action
 savings but also a delayed-gain failure under `patience=2`; use it to select a
-stopping-policy frontier before making an endpoint claim.
+full-budget policy before making an endpoint claim.
 
 The repository's selective scientific prior advisor remains available for
 legacy studies and compatibility. It is not required by the minimal EGAB
@@ -110,17 +110,17 @@ runtime and should not be used to enlarge the main claim.
 
 The related work supports two mechanisms only. Reflexion and ProTeGi motivate a
 short textual record connecting the previous proposal to its observed result.
-AgentOptimizer motivates withdrawing a degraded update, retaining that failure
-for the next proposal, and stopping after consecutive failures. MIPRO reinforces
-grounding the proposal in the task, metric, incumbent, and legal action set.
-EGAB implements these ideas with one proposal and one incumbent; it does not
-import beam search, surrogate models, DFS, archives, or language
-backpropagation.
+AgentOptimizer motivates retaining a degraded update in feedback and protecting
+the best known result. Its rollback and consecutive-failure stop are omitted
+because they can block delayed gains. MIPRO reinforces grounding the proposal
+in the task, metric, incumbent, and legal action set. EGAB implements these
+ideas with one proposal and one incumbent; it does not import beam search,
+surrogate models, DFS, archives, or language backpropagation.
 
-Freeze `patience=3` for the first study rather than tuning controller structure.
 Later evaluation should report `best@budget`, incumbent AUC over actions,
-actions-to-threshold, cost-to-success, wasted actions, and rollback rate under
-matched Base, EGAB, and No-reflection runs.
+actions-to-threshold, cost-to-success, and gain over the starting baseline under
+matched Base, EGAB, and No-reflection runs. The strict claim `EGAB > Base`
+remains an empirical hypothesis, not a controller invariant.
 
 References: Reflexion (<https://arxiv.org/abs/2303.11366v4>), ProTeGi
 (<https://ar5iv.labs.arxiv.org/html/2305.03495>), AgentOptimizer

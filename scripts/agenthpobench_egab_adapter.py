@@ -10,9 +10,8 @@ from __future__ import annotations
 
 import json
 import os
-from copy import deepcopy
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 from urllib.parse import quote, unquote
 
 try:
@@ -112,8 +111,7 @@ class AgentHPOBenchAdapter:
             if key not in self.search_space:
                 continue
             for value in self.search_space[key]["choices"]:
-                if self.current.get(key) != value:
-                    actions.append(_action_id(key, value))
+                actions.append(_action_id(key, value))
         if not actions:
             raise ValueError(f"no mutable actions for {self.task_id}")
         return actions
@@ -124,15 +122,6 @@ class AgentHPOBenchAdapter:
     def initial_result(self):
         metric = float(self.history[0]["metrics"][self.metric])
         return {"score": metric, "candidate": dict(self.current), "feedback": f"baseline {self.metric}={metric:.6f}"}
-
-    def restore_incumbent(self, candidate: Any) -> None:
-        if not isinstance(candidate, Mapping):
-            raise TypeError("AgentHPOBench incumbent must be a configuration mapping")
-        restored = deepcopy(dict(candidate))
-        for key, spec in self.search_space.items():
-            if key not in restored or restored[key] not in spec["choices"]:
-                raise ValueError(f"invalid incumbent value for {key!r}")
-        self.current = restored
 
     def is_action_applicable(self, action: str) -> bool:
         key, value = _decode_action(action)
@@ -173,7 +162,6 @@ class AgentHPOBenchAdapter:
             "best_config": summary.get("best_candidate"),
             "best_score": summary.get("best_score"),
             "budget_remaining": summary.get("budget_remaining"),
-            "no_improvement_rounds": summary.get("no_improvement_rounds", 0),
             "history": recent_history,
             "legal_actions": legal_actions,
         }
@@ -197,9 +185,10 @@ class AgentHPOBenchAdapter:
             "AgentHPOBench task. Use only the public JSON below. Return one JSON object "
             "with next_action from legal_actions and a short reason. Never use "
             "hidden labels, benchmark source files, or endpoint information. A history "
-            "entry marked rolled_back is a rejected edit. Compare its proposal_reason "
-            "with the observed score, then use reason to explain why the next change "
-            "takes a different direction from current_config.\n\n"
+            "entry connects a proposal_reason to its observed score. Use that evidence "
+            "to choose one change expected to beat best_score. Distinguish current_config "
+            "from best_config: a weak current trial may still be a useful intermediate "
+            "state, but it must not lower the final acceptance target.\n\n"
             + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
         )
         result = self.provider.propose(prompt, step_dir)

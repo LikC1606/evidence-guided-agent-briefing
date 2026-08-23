@@ -17,13 +17,14 @@ class DemoAdapter:
     def valid_actions(self):
         return {"repair": 1, "improve": 1}
 
+    def initial_result(self):
+        return {"score": 0.0, "candidate": f"{self.arm}-baseline"}
+
     def propose_base(self, summary, actions):
-        return {"next_action": "repair"}
+        return {"next_action": actions[0]}
 
     def propose(self, summary, actions):
-        if self.arm == "No-reflection" or not summary:
-            return {"next_action": "repair"}
-        return {"next_action": "improve" if summary["no_improvement_rounds"] else "repair"}
+        return {"next_action": actions[0]}
 
     def execute(self, action, cost):
         self.step += 1

@@ -19,7 +19,10 @@ def test_matched_runner_executes_three_arms(tmp_path, capsys) -> None:
     assert payload["arms"] == ["Base", "EGAB", "No-reflection"]
     by_arm = {row["arm"]: row for row in payload["runs"]}
     assert by_arm["EGAB"]["best_score"] == 2.0
+    assert by_arm["EGAB"]["baseline_score"] == 0.0
+    assert by_arm["EGAB"]["gain_over_baseline"] == 2.0
     assert by_arm["EGAB"]["cost_to_success"] == 2.0
+    assert by_arm["EGAB"]["stop_reason"] == "budget_exhausted"
     assert by_arm["Base"]["stop_reason"] == "budget_exhausted"
     assert by_arm["Base"]["budget_remaining"] == 0.0
     with (output / "summary.csv").open(encoding="utf-8", newline="") as handle:

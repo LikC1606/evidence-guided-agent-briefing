@@ -34,8 +34,8 @@ def test_choose_action_rejects_invalid_proposal() -> None:
     assert metadata == "invalid_action"
 
 
-def test_update_state_keeps_best_and_stops_on_patience() -> None:
-    config = ControllerConfig(budget=3, patience=2, quality_threshold=10)
+def test_update_state_keeps_best_until_budget_exhaustion() -> None:
+    config = ControllerConfig(budget=3, quality_threshold=10)
     state = new_state(config)
     state = update_state(state, {"action": "a", "cost": 1, "score": 3, "candidate": "c1"}, config)
     state = update_state(state, {"action": "b", "cost": 1, "score": 2, "candidate": "c2"}, config)
@@ -43,10 +43,9 @@ def test_update_state_keeps_best_and_stops_on_patience() -> None:
     assert state["best_candidate"] == "c1"
     assert state["stop_reason"] is None
     state = update_state(state, {"action": "c", "cost": 1, "score": 1, "candidate": "c3"}, config)
-    assert state["stop_reason"] == "patience"
+    assert state["stop_reason"] == "budget_exhausted"
     assert state["history"][-1]["best_score"] == 3
-    assert state["history"][-1]["stop_reason"] == "patience"
-    assert state["wasted_actions"] == 2
+    assert state["history"][-1]["stop_reason"] == "budget_exhausted"
 
 
 def test_cost_to_success_and_lower_direction() -> None:
@@ -55,9 +54,8 @@ def test_cost_to_success_and_lower_direction() -> None:
     state = update_state(
         state, {"action": "try", "cost": 1, "score": 0.4, "candidate": "best"}, config
     )
-    assert state["stop_reason"] == "quality_threshold"
+    assert state["stop_reason"] is None
     assert state["cost_to_success"] == 1.0
-    assert state["wasted_actions"] == 0
 
 
 def test_actions_rejects_a_single_string() -> None:
@@ -71,7 +69,7 @@ def test_actions_rejects_a_single_string() -> None:
 
 
 def test_run_loop_stops_after_proposal_error() -> None:
-    config = ControllerConfig(budget=3, patience=2, quality_threshold=5)
+    config = ControllerConfig(budget=3, quality_threshold=5)
     calls = {"propose": 0, "execute": 0}
 
     def propose(summary, valid_actions):
@@ -117,7 +115,7 @@ def test_compact_summary_exposes_short_public_trajectory() -> None:
     assert all("private" not in item for item in summary["recent_history"])
 
 
-def test_patience_allows_delayed_recovery() -> None:
+def test_full_budget_allows_delayed_recovery() -> None:
     scores = iter([9, 8, 11])
 
     def propose(_summary, actions):
@@ -133,7 +131,7 @@ def test_patience_allows_delayed_recovery() -> None:
         }
 
     state = run_loop(
-        ControllerConfig(budget=3, patience=3),
+        ControllerConfig(budget=3),
         ["a", "b", "c"],
         propose,
         execute,
@@ -144,7 +142,6 @@ def test_patience_allows_delayed_recovery() -> None:
     assert state["history"][1]["stop_reason"] is None
     assert state["best_score"] == 11
     assert state["best_candidate"] == "candidate-11"
-    assert state["no_improvement_rounds"] == 0
     assert state["stop_reason"] == "budget_exhausted"
 
 
@@ -157,18 +154,20 @@ def test_zero_budget_stops_without_proposing_or_executing() -> None:
     assert state["history"] == []
 
 
-def test_initial_result_is_kept_without_spending_budget() -> None:
+def test_initial_result_is_kept_when_every_action_is_worse() -> None:
     state = run_loop(
         ControllerConfig(budget=2, quality_threshold=5),
-        ["improve"],
-        lambda *_: {"next_action": "improve"},
-        lambda *_: {"score": 0},
+        ["a", "b"],
+        lambda _summary, actions: {"next_action": actions[0]},
+        lambda action, _cost: {"score": 0, "candidate": f"worse-{action}"},
         initial_result={"score": 5, "candidate": "baseline", "feedback": "ready"},
     )
     assert state["best_candidate"] == "baseline"
+    assert state["current_candidate"] == "worse-b"
     assert state["cost_to_success"] == 0.0
-    assert state["budget_remaining"] == 2.0
-    assert state["history"] == []
+    assert state["budget_remaining"] == 0.0
+    assert len(state["history"]) == 2
+    assert state["stop_reason"] == "budget_exhausted"
 
 
 def test_run_loop_rejects_executor_action_mismatch() -> None:
@@ -209,7 +208,7 @@ def test_replay_runner_writes_auditable_state(tmp_path, capsys) -> None:
     assert run_minimal_main([str(input_path), "--output", str(output_path)]) == 0
     state = json.loads(output_path.read_text(encoding="utf-8"))
     assert state["best_candidate"] == "best"
-    assert state["stop_reason"] == "quality_threshold"
+    assert state["stop_reason"] == "budget_exhausted"
     assert state["history"][0]["best_score"] == 5
     assert json.loads(capsys.readouterr().out) == state
 

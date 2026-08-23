@@ -28,7 +28,6 @@ def main(argv: list[str] | None = None) -> int:
     raw_threshold = config_payload.get("quality_threshold")
     config = ControllerConfig(
         budget=float(config_payload["budget"]),
-        patience=int(config_payload.get("patience", 3)),
         quality_threshold=float(raw_threshold) if raw_threshold is not None else None,
         direction=config_payload.get("direction", "higher"),
     )
@@ -65,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         propose_and_prepare,
         execute,
         task_id=str(payload.get("task_id", "task")),
+        initial_result=payload.get("initial_result"),
     )
     rendered = json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.output:

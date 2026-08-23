@@ -19,6 +19,9 @@ The exact input is
 `examples/minimal/agenthpobench_tabmini_codex_development_input.json` and the
 raw output is ignored under
 `artifacts/egab-agenthpobench-tabmini-codex-development-v1/`.
+The historical controller implementation is preserved at commit `b4321dd`;
+running the same input against the current v2 controller intentionally uses the
+new full-budget policy instead.
 
 ## Results
 
@@ -38,14 +41,14 @@ the EGAB patience stop ended before that recovery. The other two seeds tied.
 
 The block validates the intended closed loop: legal Codex proposals, public
 history handoff, incumbent retention, and measurable action savings. It also
-falsifies the stronger current stopping choice as a default endpoint policy:
-`patience=2` can terminate before a useful delayed intervention. The defensible
-claim is therefore mechanism-level only: EGAB can reduce search actions, while
-the quality/efficiency tradeoff depends on a pre-registered stopping policy.
+falsifies early patience stopping as a default endpoint policy: `patience=2`
+can terminate before a useful delayed intervention. The defensible claim from
+this block is therefore mechanism-level only; the current controller responds
+by using the full matched budget.
 
-Do not use this block to claim a positive endpoint effect. Before a paper-facing
-study, freeze a small patience sensitivity (`1`, `2`, and `3` or an equivalent
-quality target), keep all other fields fixed, and report the paired frontier of
-best score versus actions consumed. Add at least one non-tabular task and
-multiple seeds only after this stopping policy is selected without looking at
-holdout endpoints.
+Do not use this block to claim a positive endpoint effect. This failure motivated
+the current full-budget controller: patience and execution-state rollback were
+removed, while the best candidate is still retained for final output. The next
+paper-facing study should keep budgets fixed and test whether feedback improves
+`best@budget`, actions-to-threshold, and incumbent AUC. Add at least one
+non-tabular task and multiple seeds before making a general claim.

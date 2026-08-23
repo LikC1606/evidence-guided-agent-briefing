@@ -89,3 +89,10 @@ of universal scientific performance.
 EGAB improves autonomous-agent optimization efficiency by allocating limited
 evidence to unresolved decisions and making prior influence reversible when
 public feedback says the route is wrong.
+
+## Current status
+
+The interface, artifact contract, and matched-study protocol are specified, but
+the adaptive efficiency effect is not yet established. The required gaps,
+acceptance criteria, and ordered execution plan are tracked in
+[`PAPER_GAPS_AND_NEXT_STEPS.md`](PAPER_GAPS_AND_NEXT_STEPS.md).

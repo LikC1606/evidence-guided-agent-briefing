@@ -212,6 +212,7 @@ not evidence of broad efficacy; see
   [docs/skill-paper-method-and-experiment-design.md](docs/skill-paper-method-and-experiment-design.md)
 - Method and claim boundaries: [docs/paper-draft.md](docs/paper-draft.md),
   [docs/PAPER_STORYLINE.md](docs/PAPER_STORYLINE.md),
+  [docs/PAPER_GAPS_AND_NEXT_STEPS.md](docs/PAPER_GAPS_AND_NEXT_STEPS.md),
   [docs/paper-story-lock.md](docs/paper-story-lock.md),
   [docs/paper-claim-ledger.md](docs/paper-claim-ledger.md)
 - Confirmatory protocol: [docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md)

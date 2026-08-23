@@ -1,8 +1,9 @@
 """Small feedback loop for improving an existing autonomous agent.
 
 EGAB deliberately does four things only: show compact public feedback, accept
-one proposed next action, keep the best result, and stop after success or
-stagnation. It is an outer controller, not a planner or search algorithm.
+one proposed next action, restore the best result after a failed edit, and stop
+after success or stagnation. It is an outer controller, not a planner or search
+algorithm.
 """
 
 from __future__ import annotations
@@ -88,6 +89,7 @@ def new_state(config: ControllerConfig, *, task_id: str = "task") -> dict[str, A
         "last_action": None,
         "last_feedback": None,
         "no_improvement_rounds": 0,
+        "rollback_count": 0,
         "cost_to_success": None,
         "wasted_actions": 0,
         "stop_reason": None,
@@ -102,6 +104,7 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
     if isinstance(history, Sequence) and not isinstance(history, (str, bytes)):
         for item in history[-3:]:
             if isinstance(item, Mapping):
+                action_meta = item.get("action_meta")
                 recent_history.append(
                     {
                         "round": item.get("round"),
@@ -110,6 +113,11 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
                         "improved": item.get("improved"),
                         "best_score": item.get("best_score"),
                         "feedback": item.get("feedback"),
+                        "failure": item.get("failure"),
+                        "rolled_back": item.get("rolled_back", False),
+                        "proposal_reason": action_meta.get("proposal_reason")
+                        if isinstance(action_meta, Mapping)
+                        else None,
                     }
                 )
     return {
@@ -120,6 +128,7 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
         "last_action": state.get("last_action"),
         "last_feedback": state.get("last_feedback"),
         "no_improvement_rounds": state.get("no_improvement_rounds", 0),
+        "rollback_count": state.get("rollback_count", 0),
         "actions_used": len(history) if isinstance(history, Sequence) else 0,
         "evaluated_actions": [
             item.get("action")
@@ -207,7 +216,9 @@ def update_state(
     remaining = float(next_state.get("budget_remaining", 0))
     if cost > remaining + 1e-9:
         raise ValueError("result cost exceeds remaining budget")
-    improved = _better(score, next_state.get("best_score"), config.direction)
+    improved = not bool(result.get("failure")) and _better(
+        score, next_state.get("best_score"), config.direction
+    )
     next_state["budget_remaining"] = max(0.0, remaining - cost)
     next_state["last_action"] = action
     next_state["last_feedback"] = result.get("feedback")
@@ -245,6 +256,7 @@ def update_state(
             "candidate": result.get("candidate"),
             "feedback": result.get("feedback"),
             "failure": result.get("failure"),
+            "rolled_back": False,
             "reason": reason,
             "best_score": next_state["best_score"],
             "budget_remaining": next_state["budget_remaining"],
@@ -264,8 +276,9 @@ def run_loop(
     *,
     task_id: str = "task",
     initial_result: Mapping[str, Any] | None = None,
+    restore_incumbent: Callable[[Any], None] | None = None,
 ) -> dict[str, Any]:
-    """Run ``observe -> propose -> execute -> keep-best`` until stopping."""
+    """Run ``observe -> propose -> execute -> keep-or-restore`` until stopping."""
     actions = _actions(valid_actions)
     state = new_state(config, task_id=task_id)
     if initial_result is not None:
@@ -322,4 +335,13 @@ def run_loop(
         if reflection_reason != "proposed":
             selection["proposal_errors"] = [reflection_reason, *selection["proposal_errors"]]
         state = update_state(state, result, config, reason=reason, action_meta=selection)
+        event = state["history"][-1]
+        if (
+            restore_incumbent is not None
+            and not event["improved"]
+            and state["best_candidate"] is not None
+        ):
+            restore_incumbent(deepcopy(state["best_candidate"]))
+            event["rolled_back"] = True
+            state["rollback_count"] = int(state.get("rollback_count", 0)) + 1
     return state

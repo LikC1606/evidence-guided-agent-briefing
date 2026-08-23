@@ -83,7 +83,13 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     if arm == "EGAB":
         propose = adapter.propose
     elif arm == "No-reflection":
-        propose = lambda _summary, _actions: {}
+        is_action_applicable = getattr(adapter, "is_action_applicable", None)
+
+        def propose(_summary, actions):
+            for action in actions:
+                if not callable(is_action_applicable) or is_action_applicable(action):
+                    return {"next_action": action, "reason": "fixed legal-action order"}
+            return {"_stop": "no_state_changing_action"}
     else:
         native_propose = getattr(adapter, "propose_base", None)
         if not callable(native_propose):
@@ -105,6 +111,11 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
             quality_threshold=None,
             direction=config.direction,
         )
+    restore_incumbent = (
+        getattr(adapter, "restore_incumbent", None) if arm != "Base" else None
+    )
+    if not callable(restore_incumbent):
+        restore_incumbent = None
     state = run_loop(
         loop_config,
         valid_actions,
@@ -112,6 +123,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         adapter.execute,
         task_id=task_id,
         initial_result=initial,
+        restore_incumbent=restore_incumbent,
     )
     if arm == "Base" and config.quality_threshold is not None:
         spent = 0.0
@@ -185,6 +197,7 @@ def main(argv: list[str] | None = None) -> int:
             "best_score",
             "cost_to_success",
             "wasted_actions",
+            "rollback_count",
             "stop_reason",
         ]
         writer = csv.DictWriter(handle, fieldnames=columns)
@@ -200,6 +213,7 @@ def main(argv: list[str] | None = None) -> int:
                     "best_score": row["best_score"],
                     "cost_to_success": row["cost_to_success"],
                     "wasted_actions": row["wasted_actions"],
+                    "rollback_count": row.get("rollback_count", 0),
                     "stop_reason": row["stop_reason"],
                 }
             )

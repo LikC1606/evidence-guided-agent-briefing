@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import json
 import os
+from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 from urllib.parse import quote, unquote
 
 try:
@@ -124,6 +125,19 @@ class AgentHPOBenchAdapter:
         metric = float(self.history[0]["metrics"][self.metric])
         return {"score": metric, "candidate": dict(self.current), "feedback": f"baseline {self.metric}={metric:.6f}"}
 
+    def restore_incumbent(self, candidate: Any) -> None:
+        if not isinstance(candidate, Mapping):
+            raise TypeError("AgentHPOBench incumbent must be a configuration mapping")
+        restored = deepcopy(dict(candidate))
+        for key, spec in self.search_space.items():
+            if key not in restored or restored[key] not in spec["choices"]:
+                raise ValueError(f"invalid incumbent value for {key!r}")
+        self.current = restored
+
+    def is_action_applicable(self, action: str) -> bool:
+        key, value = _decode_action(action)
+        return key in self.search_space and self.current.get(key) != value
+
     def _first_action(self) -> str:
         for action in self._actions:
             key, value = _decode_action(action)
@@ -165,10 +179,13 @@ class AgentHPOBenchAdapter:
         }
 
     def propose(self, summary, actions):
+        legal_actions = [action for action in actions if self.is_action_applicable(action)]
+        if not legal_actions:
+            return {"_stop": "no_state_changing_action"}
         if self.provider_kind == "scripted":
             # A deterministic public-feedback policy for smoke and regression tests.
-            return {"next_action": self._actions[min(self._step, len(self._actions) - 1)]}
-        request = self._public_summary(summary, list(actions))
+            return {"next_action": legal_actions[0]}
+        request = self._public_summary(summary, legal_actions)
         step_dir = self.output_dir / "agent_steps" / f"step-{self._step + 1:02d}"
         step_dir.mkdir(parents=True, exist_ok=False)
         (step_dir / "agent_visible_request.json").write_text(
@@ -179,15 +196,24 @@ class AgentHPOBenchAdapter:
             "You are choosing one legal hyperparameter intervention for a fixed-budget "
             "AgentHPOBench task. Use only the public JSON below. Return one JSON object "
             "with next_action from legal_actions and a short reason. Never use "
-            "hidden labels, benchmark source files, or endpoint information.\n\n"
+            "hidden labels, benchmark source files, or endpoint information. A history "
+            "entry marked rolled_back is a rejected edit. Compare its proposal_reason "
+            "with the observed score, then use reason to explain why the next change "
+            "takes a different direction from current_config.\n\n"
             + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
         )
         result = self.provider.propose(prompt, step_dir)
         if result.error or not result.payload:
-            raise RuntimeError(result.error or "codex returned no proposal")
+            return {
+                "next_action": legal_actions[0],
+                "reason": f"deterministic fallback after proposer error: {result.error}",
+            }
         action = result.payload.get("next_action")
-        if action not in self.valid_actions():
-            raise ValueError(f"Codex proposed an illegal action: {action!r}")
+        if action not in legal_actions:
+            return {
+                "next_action": legal_actions[0],
+                "reason": f"deterministic fallback after inapplicable proposal: {action!r}",
+            }
         return {"next_action": action, "reason": str(result.payload["reason"])}
 
     def execute(self, action: str, cost: float):

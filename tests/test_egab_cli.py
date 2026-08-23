@@ -166,10 +166,13 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["benchmark-mounts"] == "scripts/prepare_benchmark_arm_mounts.py"
     assert payload["commands"]["benchmark-launch"] == "scripts/generate_benchmark_launch_plan.py"
     assert payload["commands"]["patch-mlagentbench"] == "scripts/patch_mlagentbench_for_egab.py"
+    assert payload["commands"]["minimal-loop"] == "scripts/run_minimal_controller.py"
+    assert payload["commands"]["experiment"] == "scripts/run_egab_experiment.py"
     assert payload["commands"]["mlagentbench-trace-audit"] == "scripts/audit_mlagentbench_traces.py"
     assert payload["commands"]["trace-replay"] == "scripts/replay_trace_brief_compiler.py"
     assert payload["commands"]["policy-bundle"] == "scripts/score_and_balance_evidence.py"
     assert payload["commands"]["prior-render"] == "scripts/render_prior_bundle.py"
+    assert payload["commands"]["prior-compile"] == "scripts/compile_prior_advice_decision.py"
     assert payload["commands"]["prior-free-text"] == "scripts/render_free_text_prior.py"
     assert payload["commands"]["prior-feedback"] == "scripts/build_public_feedback_envelope.py"
     assert payload["commands"]["prior-validate"] == "scripts/validate_prior_bundle.py"
@@ -182,6 +185,28 @@ def test_cli_lists_commands() -> None:
     assert payload["commands"]["prior-task-vectorization"] == "scripts/materialize_prior_vectorization_task.py"
     assert payload["commands"]["prior-study-vectorization-smoke"] == "scripts/smoke_prior_vectorization_study.py"
     assert payload["commands"]["prior-vectorization-autoresearch"] == "scripts/run_prior_vectorization_autoresearch.py"
+    assert payload["commands"]["prior-vectorization-autoresearch-v2"] == "scripts/run_prior_vectorization_autoresearch_v2.py"
+    assert payload["commands"]["prior-vectorization-autoresearch-v3"] == "scripts/run_prior_vectorization_autoresearch_v3.py"
+    assert payload["commands"]["prior-vectorization-autoresearch-v4"] == "scripts/run_prior_vectorization_autoresearch_v4.py"
+    assert payload["commands"]["agenthpobench-tabmini-v3-materialize"] == "scripts/eval_agenthpobench_tabmini_v3.py"
+    assert payload["commands"]["agenthpobench-tabmini-v3-run"] == "scripts/run_agenthpobench_tabmini_protocol_v3.py"
+    assert payload["commands"]["agenthpobench-tabmini-v3-score"] == "scripts/score_agenthpobench_tabmini_protocol_v3.py"
+    assert payload["commands"]["agenthpobench-v3-audit"] == "scripts/audit_agenthpobench_protocol_v3.py"
+    assert payload["commands"]["discoveryworld-reactor-development"] == "scripts/run_discoveryworld_reactor_development.py"
+    assert payload["commands"]["discoveryworld-reactor-audit"] == "scripts/audit_discoveryworld_reactor_development.py"
+    assert payload["commands"]["biodiscoveryagent-development"] == "scripts/run_biodiscoveryagent_development.py"
+    assert payload["commands"]["biodiscoveryagent-study-plan"] == "scripts/plan_biodiscoveryagent_study.py"
+    assert payload["commands"]["biodiscoveryagent-study-launch"] == "scripts/launch_biodiscoveryagent_study.py"
+    assert payload["commands"]["biodiscoveryagent-study-gate"] == "scripts/gate_biodiscoveryagent_study.py"
+    assert payload["commands"]["biodiscoveryagent-study-score"] == "scripts/score_biodiscoveryagent_study.py"
+    assert payload["commands"]["biodiscoveryagent-study-analyze"] == "scripts/analyze_biodiscoveryagent_study.py"
+    assert payload["commands"]["biodiscoveryagent-score"] == "scripts/score_biodiscoveryagent_development.py"
+    assert payload["commands"]["biodiscoveryagent-audit"] == "scripts/audit_biodiscoveryagent_development.py"
+    assert payload["commands"]["biodiscoveryagent-uptake"] == "scripts/analyze_biodiscoveryagent_uptake.py"
+    assert payload["commands"]["biodiscoveryagent-advisor-v2"] == "scripts/run_biodiscoveryagent_advisor_v2.py"
+    assert payload["commands"]["biodiscoveryagent-advisor-v2-audit"] == "scripts/audit_biodiscoveryagent_advisor_v2.py"
+    assert payload["commands"]["biodiscoveryagent-advisor-v2-plan"] == "scripts/plan_biodiscoveryagent_advisor_v2.py"
+    assert payload["commands"]["biodiscoveryagent-advisor-v2-study"] == "scripts/biodiscoveryagent_advisor_v2_study.py"
     assert payload["commands"]["prior-vectorization-autoresearch-score"] == "scripts/score_prior_vectorization_autoresearch.py"
     assert payload["commands"]["prior-task-whoandwhen"] == "scripts/materialize_prior_whoandwhen_task.py"
     assert payload["commands"]["prior-task-cifar10"] == "scripts/materialize_prior_cifar10_task.py"
@@ -284,6 +309,75 @@ def test_cli_forwards_validate_help() -> None:
     assert completed.returncode == 0
     assert "Validate EGAB versioned artifact contracts." in completed.stdout
     assert "--policy-ir" in completed.stdout
+
+
+def test_cli_compiles_advice_without_changing_semantics(tmp_path: Path) -> None:
+    raw = {
+        "contract_version": "egab.prior_advice_decision.v1",
+        "decision": "ADVISE",
+        "gates": {
+            gate: {
+                "status": "PASS",
+                "rationale": (
+                    "The inputs exclude sibling-arm outputs."
+                    if gate == "endpoint_isolation"
+                    else f"The visible inputs satisfy {gate}."
+                ),
+                "evidence_refs": ["S001"],
+            }
+            for gate in [
+                "task_fit",
+                "evidence_independence",
+                "actionability",
+                "transfer_fit",
+                "falsifiability",
+                "opportunity_cost",
+                "endpoint_isolation",
+            ]
+        },
+        "value_assessment": {
+            "upside": "HIGH",
+            "downside": "LOW",
+            "opportunity_cost": "LOW",
+            "rationale": "The frozen comparison favors the prior test.",
+        },
+        "eligible_card_ids": ["C001"],
+        "reason_codes": [],
+        "summary": "Expose the eligible card.",
+    }
+    bundle = {
+        "sources": [{"source_id": "S001"}],
+        "cards": [{"card_id": "C001"}],
+    }
+    raw_path = tmp_path / "raw.json"
+    bundle_path = tmp_path / "bundle.json"
+    compiled_path = tmp_path / "compiled.json"
+    record_path = tmp_path / "compilation.json"
+    raw_path.write_text(json.dumps(raw), encoding="utf-8")
+    bundle_path.write_text(json.dumps(bundle), encoding="utf-8")
+
+    completed = run_cli(
+        "prior-compile",
+        str(raw_path),
+        "--bundle",
+        str(bundle_path),
+        "--compiled-output",
+        str(compiled_path),
+        "--record-output",
+        str(record_path),
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    compiled = json.loads(compiled_path.read_text(encoding="utf-8"))
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    assert record["status"] == "ok"
+    assert record["semantics_preserved"] is True
+    assert compiled["decision"] == raw["decision"]
+    assert compiled["eligible_card_ids"] == raw["eligible_card_ids"]
+    assert {
+        gate: payload["status"] for gate, payload in compiled["gates"].items()
+    } == {gate: payload["status"] for gate, payload in raw["gates"].items()}
+    assert "sibling-arm" not in json.dumps(compiled)
 
 
 def test_cli_forwards_safety_check() -> None:

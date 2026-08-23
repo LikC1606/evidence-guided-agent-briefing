@@ -51,6 +51,39 @@ include-package-data = true
 "assets/confirmatory_tasks/mlagentbench-vectorization" = [
   "assets/confirmatory_tasks/mlagentbench-vectorization/*.md",
 ]
+"assets/confirmatory_tasks/mlagentbench-vectorization/adapters" = [
+  "assets/confirmatory_tasks/mlagentbench-vectorization/adapters/*.json",
+]
+"assets/biodiscoveryagent/ifng-prior-v1" = [
+  "assets/biodiscoveryagent/ifng-prior-v1/*.json",
+]
+"assets/biodiscoveryagent/ifng-prior-v1/source_snapshots" = [
+  "assets/biodiscoveryagent/ifng-prior-v1/source_snapshots/*.txt",
+]
+"assets/biodiscoveryagent/il2-prior-v1" = [
+  "assets/biodiscoveryagent/il2-prior-v1/*.json",
+]
+"assets/biodiscoveryagent/il2-prior-v1/source_snapshots" = [
+  "assets/biodiscoveryagent/il2-prior-v1/source_snapshots/*.txt",
+]
+"assets/biodiscoveryagent/carnevale22-adenosine-prior-v1" = [
+  "assets/biodiscoveryagent/carnevale22-adenosine-prior-v1/*.json",
+]
+"assets/biodiscoveryagent/carnevale22-adenosine-prior-v1/source_snapshots" = [
+  "assets/biodiscoveryagent/carnevale22-adenosine-prior-v1/source_snapshots/*.txt",
+]
+"assets/biodiscoveryagent/scharenberg22-prior-v1" = [
+  "assets/biodiscoveryagent/scharenberg22-prior-v1/*.json",
+]
+"assets/biodiscoveryagent/scharenberg22-prior-v1/source_snapshots" = [
+  "assets/biodiscoveryagent/scharenberg22-prior-v1/source_snapshots/*.txt",
+]
+"assets/biodiscoveryagent/sanchez21-down-prior-v1" = [
+  "assets/biodiscoveryagent/sanchez21-down-prior-v1/*.json",
+]
+"assets/biodiscoveryagent/sanchez21-down-prior-v1/source_snapshots" = [
+  "assets/biodiscoveryagent/sanchez21-down-prior-v1/source_snapshots/*.txt",
+]
 "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace" = [
   "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/*.md",
   "assets/confirmatory_tasks/mlagentbench-vectorization/agent_workspace/*.json",
@@ -165,5 +198,6 @@ include-package-data = true
 "examples/activescibench-chem/source_snapshots" = [
   "examples/activescibench-chem/source_snapshots/*.txt",
 ]
+"examples/discoveryworld" = ["examples/discoveryworld/*.json"]
 "references" = ["references/*.md"]
 "docs" = ["docs/*.md"]

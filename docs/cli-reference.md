@@ -15,6 +15,8 @@ Common commands:
 
 ```bash
 python egab.py doctor
+python egab.py minimal-loop <input.json> --output <result.json>
+python egab.py experiment <input.json> --output <fresh_output_dir>
 python egab.py prior-render <task_root>/prior_cards.json --task-contract <task_root>/task_context.json --overwrite
 python egab.py prior-free-text <task_root>/prior_cards.json --task-contract <task_root>/task_context.json --match-agents <task_root>/AGENTS.md --output-dir <task_root> --overwrite
 python egab.py prior-validate <task_root>/prior_cards.json --task-contract <task_root>/task_context.json --agents <task_root>/AGENTS.md --manifest <task_root>/prior_manifest.json --free-text-prior <task_root>/free_text_prior.md --free-text-manifest <task_root>/free_text_manifest.json --native-manifest <task_root>/native_manifest.json --require-reviewed
@@ -38,6 +40,30 @@ python egab.py prior-vectorization-autoresearch --output-root <search_root> --re
 python egab.py prior-vectorization-autoresearch-score --search-root <search_root> --materialized-root <candidate> --output-root <audit_root> --audit-only
 python egab.py prior-vectorization-autoresearch-score --search-root <search_root> --materialized-root <candidate> --output-root <endpoint_root> --analysis-contract configs/vectorization_endpoint_analysis_contract.json --open
 python egab.py prior-vectorization-autoresearch --output-root <pilot_root> --repeats 1 --rounds 2 --allow-incomplete-order-block --freeze-only
+python egab.py prior-vectorization-autoresearch-v2 --output-root <v2_pilot_root> --repeats 1 --rounds 2 --allow-incomplete-order-block --freeze-only
+python egab.py prior-vectorization-autoresearch-v3 --output-root <v3_pilot_root> --repeats 1 --rounds 3 --allow-incomplete-order-block --freeze-only
+python egab.py prior-vectorization-autoresearch-v3 --output-root <v3_pilot_root> --repeats 1 --rounds 3 --allow-incomplete-order-block --resume
+python egab.py prior-vectorization-autoresearch-v4 --output-root <v4_pilot_root> --repeats 1 --rounds 3 --allow-incomplete-order-block --freeze-only
+python egab.py prior-vectorization-autoresearch-v4 --output-root <v4_pilot_root> --repeats 1 --rounds 3 --allow-incomplete-order-block --resume
+python egab.py agenthpobench-tabmini-v3-materialize materialize --x-file <TabMini_X.csv> --y-file <TabMini_y.csv> --output-root <split_root> --split-seed 1200 --endpoint-fraction 0.25
+python egab.py agenthpobench-tabmini-v3-run --public-data-root <split_root>/public --output-root <v3_root> --arms NO_BRIEF,FREE_TEXT,STRUCTURED_PRIOR,ADAPTIVE_STRUCTURED,IRRELEVANT_PRIOR --seeds 1200 --interventions 5 --provider scripted
+python egab.py agenthpobench-v3-audit --input-root <v3_root> --output <v3_root>/protocol_audit.json
+python egab.py agenthpobench-tabmini-v3-score --public-x-file <split_root>/public/X.csv --public-y-file <split_root>/public/y.csv --endpoint-x-file <split_root>/verifier_only/X_endpoint.csv --endpoint-y-file <split_root>/verifier_only/y_endpoint.csv --verifier-manifest <split_root>/verifier_only/split_manifest.json --search-complete <v3_root>/seed-1200-structured_prior/search_complete.json --output <v3_root>/endpoint.json --seed 1200
+<discoveryworld_checkout>/.venv/bin/python egab.py discoveryworld-reactor-development --discoveryworld-root <discoveryworld_checkout> --mode mechanical-smoke --difficulty Normal --seed 25 --output-root <new_smoke_root>
+python egab.py discoveryworld-reactor-audit <new_smoke_root>
+<discoveryworld_checkout>/.venv/bin/python egab.py discoveryworld-reactor-development --discoveryworld-root <discoveryworld_checkout> --mode codex --difficulty Normal --seed 25 --max-steps 1000 --instrument-order-index 0 --output-root <new_codex_root>
+python egab.py discoveryworld-reactor-audit <new_codex_root>
+python egab.py biodiscoveryagent-development --upstream-root <biodiscoveryagent_checkout> --dataset IFNG --mode mechanical-smoke --rounds 2 --batch-size 4 --output-root <new_biodiscovery_smoke_root>
+python egab.py biodiscoveryagent-study-plan --output-root <new_matrix_root> --run-output-root <new_runs_root>
+python egab.py biodiscoveryagent-study-launch --matrix <study_matrix.json>
+python egab.py biodiscoveryagent-study-launch --matrix <study_matrix.json> --execute --max-runs 1 --log <new_launch_log.json>
+python egab.py biodiscoveryagent-study-gate --matrix <study_matrix.json> --upstream-root <biodiscoveryagent_checkout> --output <new_study_gate.json>
+python egab.py biodiscoveryagent-study-score --study-gate <study_gate.json> --upstream-root <biodiscoveryagent_checkout> --output <new_scoring_report.json>
+python egab.py biodiscoveryagent-study-analyze --study-gate <study_gate.json> --upstream-root <biodiscoveryagent_checkout> --output <new_analysis.json>
+python egab.py biodiscoveryagent-audit <new_biodiscovery_smoke_root> --upstream-root <biodiscoveryagent_checkout>
+python egab.py biodiscoveryagent-uptake <no_brief_root> <free_text_root> <structured_root> <adaptive_root> <irrelevant_root> --prior-protocol assets/biodiscoveryagent/ifng-prior-v1/prior_protocol.json --output <uptake_report.json>
+python egab.py biodiscoveryagent-score <new_biodiscovery_smoke_root> --upstream-root <biodiscoveryagent_checkout>
+python egab.py biodiscoveryagent-audit <new_biodiscovery_smoke_root> --upstream-root <biodiscoveryagent_checkout>
 python egab.py prior-task-cifar10 --source-root <MLAgentBench_checkout> --dataset-root <cifar_root> --output-root <candidate_assets>/mlagentbench-cifar10-v1
 python egab.py prior-task-cifar10 --check-only
 python egab.py prior-task-yelp --dataset-root <pinned_huggingface_snapshot> --output-root <candidate_assets>/yelp-review-full-hardened-v3 --train-rank-offset 35000 --test-rank-offset 20000
@@ -338,7 +364,11 @@ python ../../egab.py validate \
 
 Full example details: `examples/minimal/README.md`.
 
-## DeepScientist-Oriented Literature Bootstrap
+## Legacy DeepScientist Literature Bootstrap
+
+This section is compatibility documentation for explicitly requested legacy
+reproduction or artifact inspection. Do not use these commands to start a new
+experiment; new experimental execution uses an autoresearch harness.
 
 Start a new literature quest:
 

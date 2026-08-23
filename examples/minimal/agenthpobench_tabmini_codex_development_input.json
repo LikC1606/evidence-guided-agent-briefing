@@ -1,0 +1,35 @@
+{
+  "adapter": "../../scripts/agenthpobench_egab_adapter.py",
+  "runs": [
+    {
+      "task_id": "tabmini_molecular_biology_promoters_auc",
+      "seed": 1011,
+      "budget": 3,
+      "patience": 2,
+      "quality_threshold": 0.99,
+      "provider": "codex",
+      "model": "gpt-5.6-sol",
+      "reasoning_effort": "medium"
+    },
+    {
+      "task_id": "tabmini_molecular_biology_promoters_auc",
+      "seed": 1012,
+      "budget": 3,
+      "patience": 2,
+      "quality_threshold": 0.99,
+      "provider": "codex",
+      "model": "gpt-5.6-sol",
+      "reasoning_effort": "medium"
+    },
+    {
+      "task_id": "tabmini_molecular_biology_promoters_auc",
+      "seed": 1013,
+      "budget": 3,
+      "patience": 2,
+      "quality_threshold": 0.99,
+      "provider": "codex",
+      "model": "gpt-5.6-sol",
+      "reasoning_effort": "medium"
+    }
+  ]
+}

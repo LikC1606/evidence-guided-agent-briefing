@@ -1,0 +1,12 @@
+{
+  "adapter": "egab_demo_adapter.py",
+  "runs": [
+    {
+      "task_id": "demo-task",
+      "seed": 1,
+      "budget": 3,
+      "patience": 2,
+      "quality_threshold": 2
+    }
+  ]
+}

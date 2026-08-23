@@ -1,0 +1,202 @@
+"""AgentHPOBench adapter for the minimal EGAB three-arm runner.
+
+This adapter keeps benchmark-specific code at the edge. The controller sees
+only action ids, public metric feedback, and the current incumbent. Set
+``provider`` to ``codex`` for a real proposer or ``scripted`` for a deterministic
+CPU smoke run.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote, unquote
+
+try:
+    from scripts.run_agenthpobench_sequential_pilot import (
+        CodexProposalProvider,
+        TASKS,
+        load_task_module,
+        run_task_eval,
+        task_base_config,
+        task_search_space,
+    )
+except ModuleNotFoundError:
+    from run_agenthpobench_sequential_pilot import (
+        CodexProposalProvider,
+        TASKS,
+        load_task_module,
+        run_task_eval,
+        task_base_config,
+        task_search_space,
+    )
+
+
+BENCHMARK_ROOT = Path(os.environ.get("EGAB_AGENTHPOBENCH_ROOT", "/workspace/external/agenthpobench"))
+
+
+def _action_id(key: str, value: Any) -> str:
+    encoded = quote(json.dumps(value, ensure_ascii=False, sort_keys=True), safe="")
+    return f"set:{quote(key, safe='')}={encoded}"
+
+
+def _decode_action(action: str) -> tuple[str, Any]:
+    if not action.startswith("set:") or "=" not in action:
+        raise ValueError(f"invalid AgentHPOBench action: {action}")
+    key, raw = action[4:].split("=", 1)
+    return unquote(key), json.loads(unquote(raw))
+
+
+def _proposal_schema(actions: list[str]) -> dict[str, Any]:
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["next_action", "reason"],
+        "properties": {
+            "next_action": {"type": "string", "enum": actions},
+            "reason": {"type": "string", "minLength": 1, "maxLength": 500},
+        },
+    }
+
+
+class AgentHPOBenchAdapter:
+    name = "agenthpobench-minimal-adapter"
+
+    def __init__(self, task_id: str, seed: int, arm: str, output_dir: Path, run_spec: dict[str, Any]):
+        if task_id not in TASKS:
+            raise ValueError(f"unsupported AgentHPOBench task: {task_id}")
+        self.task_id = task_id
+        self.seed = seed
+        self.arm = arm
+        self.output_dir = Path(output_dir)
+        self.run_spec = run_spec
+        self.task = TASKS[task_id]
+        self.module = load_task_module(BENCHMARK_ROOT, task_id, self.output_dir, seed)
+        self.search_space = task_search_space(self.task, self.module)
+        self.current = task_base_config(self.task, self.module, self.search_space)
+        self.metric = self.task["metric"]
+        self.direction = "higher" if self.task["direction"] == "higher_is_better" else "lower"
+        self.history: list[dict[str, Any]] = []
+        baseline = run_task_eval(task_id, self.module, "baseline", 0, self.current)
+        self.history.append(baseline)
+        self._step = 0
+        self._actions = self._build_actions()
+        self.provider_kind = str(run_spec.get("provider", "scripted"))
+        self.provider = None
+        self.schema_path = self.output_dir / "action_schema.json"
+        self.schema_path.write_text(
+            json.dumps(_proposal_schema(self._actions), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        if self.provider_kind == "codex":
+            self.provider = CodexProposalProvider(
+                codex_bin=str(run_spec.get("codex_bin", "codex")),
+                model=str(run_spec.get("model", os.environ.get("AGENTHPOBENCH_MODEL", "gpt-5.6-sol"))),
+                reasoning_effort=str(run_spec.get("reasoning_effort", "medium")),
+                timeout_seconds=int(run_spec.get("timeout_seconds", 180)),
+                schema_path=self.schema_path,
+            )
+        elif self.provider_kind != "scripted":
+            raise ValueError("provider must be 'scripted' or 'codex'")
+
+    def _build_actions(self) -> list[str]:
+        actions: list[str] = []
+        # Put a useful one-factor change first for deterministic controls.
+        preferred = ["scaler", "down_sampling_layers", "ycond", "n_t", "C"]
+        keys = preferred + [key for key in self.search_space if key not in preferred]
+        for key in keys:
+            if key not in self.search_space:
+                continue
+            for value in self.search_space[key]["choices"]:
+                if self.current.get(key) != value:
+                    actions.append(_action_id(key, value))
+        if not actions:
+            raise ValueError(f"no mutable actions for {self.task_id}")
+        return actions
+
+    def valid_actions(self):
+        return {action: 1.0 for action in self._actions}
+
+    def initial_result(self):
+        metric = float(self.history[0]["metrics"][self.metric])
+        return {"score": metric, "candidate": dict(self.current), "feedback": f"baseline {self.metric}={metric:.6f}"}
+
+    def _first_action(self) -> str:
+        for action in self._actions:
+            key, value = _decode_action(action)
+            if self.current.get(key) != value:
+                return action
+        return self._actions[0]
+
+    def propose_base(self, summary, actions):
+        if self.provider_kind == "codex":
+            return self.propose({}, actions)
+        return {"next_action": self._first_action()}
+
+    def _public_summary(self, summary: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "task_id": self.task_id,
+            "seed": self.seed,
+            "metric": self.metric,
+            "direction": self.direction,
+            "current_config": dict(self.current),
+            "best_score": summary.get("best_score"),
+            "budget_remaining": summary.get("budget_remaining"),
+            "no_improvement_rounds": summary.get("no_improvement_rounds", 0),
+            "history": [
+                {"step": item["trial"], "config": item["config"], "score": item["metrics"][self.metric]}
+                for item in self.history
+            ],
+            "legal_actions": list(self._actions),
+        }
+
+    def propose(self, summary, actions):
+        if self.provider_kind == "scripted":
+            # A deterministic public-feedback policy for smoke and regression tests.
+            return {"next_action": self._actions[min(self._step, len(self._actions) - 1)]}
+        request = self._public_summary(summary)
+        step_dir = self.output_dir / "agent_steps" / f"step-{self._step + 1:02d}"
+        step_dir.mkdir(parents=True, exist_ok=False)
+        (step_dir / "agent_visible_request.json").write_text(
+            json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        prompt = (
+            "You are choosing one legal hyperparameter intervention for a fixed-budget "
+            "AgentHPOBench task. Use only the public JSON below. Return one JSON object "
+            "with next_action from legal_actions and a short reason. Never use "
+            "hidden labels, benchmark source files, or endpoint information.\n\n"
+            + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
+        )
+        result = self.provider.propose(prompt, step_dir)
+        if result.error or not result.payload:
+            raise RuntimeError(result.error or "codex returned no proposal")
+        action = result.payload.get("next_action")
+        if action not in self.valid_actions():
+            raise ValueError(f"Codex proposed an illegal action: {action!r}")
+        return {"next_action": action, "reason": str(result.payload["reason"])}
+
+    def execute(self, action: str, cost: float):
+        key, value = _decode_action(action)
+        if key not in self.search_space or value not in self.search_space[key]["choices"]:
+            raise ValueError(f"action is outside search space: {action}")
+        self.current = dict(self.current)
+        self.current[key] = value
+        self._step += 1
+        trial = run_task_eval(self.task_id, self.module, f"intervention_{self._step}", self._step, self.current)
+        self.history.append(trial)
+        metric = float(trial["metrics"][self.metric])
+        return {
+            "action": action,
+            "cost": cost,
+            "score": metric,
+            "candidate": dict(self.current),
+            "feedback": f"{self.metric}={metric:.6f}",
+        }
+
+
+def create_adapter(task_id, seed, arm, output_dir, run_spec):
+    return AgentHPOBenchAdapter(task_id, seed, arm, output_dir, run_spec)

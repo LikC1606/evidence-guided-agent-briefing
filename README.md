@@ -21,20 +21,22 @@ The central question is workflow efficiency under a fixed budget:
 > With the same agent, task, public feedback, evaluator, seed, and budget, can
 > EGAB produce more useful decisions with less wasted search?
 
-Evidence cards, public-feedback adaptation, decay, backoff, and candidate
-portfolios are implementation mechanisms for this claim. The primary evidence
-is cost-to-success, fixed-budget utility, search waste, and decision reliability;
-final endpoint scores are reported separately and only under matched runs.
+The method has only four mechanisms: a three-event feedback window, one proposed
+action, incumbent rollback, and simple stopping. Evidence cards, decay, backoff,
+and candidate portfolios belong to the legacy advisor and are not EGAB runtime
+components. The primary evidence is cost-to-success, fixed-budget utility,
+search waste, and decision reliability; final endpoint scores are reported
+separately and only under matched runs.
 
 ## Current EGAB Runtime
 
 The paper's primary system is the lightweight feedback controller described in
 [docs/minimal-egab-controller.md](docs/minimal-egab-controller.md). It wraps an
 existing agent, summarizes public feedback, selects the next affordable
-non-immediate-repeat action, keeps the best candidate, and restores that
-candidate after a failed edit when the adapter supports rollback. It stops
-after a quality target, budget exhaustion, or a warm-up-protected no-improvement
-patience window.
+non-immediate-repeat action proposed by the agent, keeps the best candidate,
+and restores that candidate after a failed edit when the adapter supports
+rollback. It stops after a quality target, budget exhaustion, or three
+consecutive failed edits by default.
 
 Run a deterministic replay with:
 
@@ -82,12 +84,12 @@ The first matched study uses only three arms:
 | Arm | Controller behavior | Purpose |
 |---|---|---|
 | `Base` | existing agent loop | native reference |
-| `EGAB` | feedback routing, keep-best, patience stop | proposed runtime |
+| `EGAB` | short feedback, one proposal, rollback, patience | proposed runtime |
 | `No-reflection` | the same checks and stopping, default action order | reflection ablation |
 
-Keep task, model, seed, public feedback, retry policy, and budget identical.
-Report fixed-budget quality, cost-to-success, and wasted actions. These are the
-only required components and metrics for the initial paper result.
+Keep task, model, seed, public feedback, execution settings, and budget
+identical. Report fixed-budget quality, cost-to-success, and wasted actions.
+These are the only required components and metrics for the initial paper result.
 
 ## Legacy Extension: Selective Prior Advisor
 

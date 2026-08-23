@@ -20,28 +20,23 @@ MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v1"
 @dataclass(frozen=True)
 class ControllerConfig:
     budget: float
-    patience: int = 2
-    min_rounds_before_patience: int = 3
+    patience: int = 3
     quality_threshold: float | None = None
     direction: str = "higher"
 
     def __post_init__(self) -> None:
         budget = float(self.budget)
         patience = int(self.patience)
-        min_rounds = int(self.min_rounds_before_patience)
         threshold = (
             float(self.quality_threshold) if self.quality_threshold is not None else None
         )
         object.__setattr__(self, "budget", budget)
         object.__setattr__(self, "patience", patience)
-        object.__setattr__(self, "min_rounds_before_patience", min_rounds)
         object.__setattr__(self, "quality_threshold", threshold)
         if not isfinite(budget) or budget < 0:
             raise ValueError("budget must be a finite non-negative number")
         if patience < 1:
             raise ValueError("patience must be at least 1")
-        if min_rounds < 0:
-            raise ValueError("min_rounds_before_patience must be non-negative")
         if self.direction not in {"higher", "lower"}:
             raise ValueError("direction must be 'higher' or 'lower'")
         if threshold is not None and not isfinite(threshold):
@@ -54,8 +49,8 @@ def _better(score: float, incumbent: float | None, direction: str) -> bool:
     return score > incumbent if direction == "higher" else score < incumbent
 
 
-def _reached(score: float, config: ControllerConfig) -> bool:
-    if config.quality_threshold is None:
+def _reached(score: float | None, config: ControllerConfig) -> bool:
+    if score is None or config.quality_threshold is None:
         return False
     return (
         score >= config.quality_threshold
@@ -87,9 +82,7 @@ def new_state(config: ControllerConfig, *, task_id: str = "task") -> dict[str, A
         "best_candidate": None,
         "best_score": None,
         "last_action": None,
-        "last_feedback": None,
         "no_improvement_rounds": 0,
-        "rollback_count": 0,
         "cost_to_success": None,
         "wasted_actions": 0,
         "stop_reason": None,
@@ -104,20 +97,16 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
     if isinstance(history, Sequence) and not isinstance(history, (str, bytes)):
         for item in history[-3:]:
             if isinstance(item, Mapping):
-                action_meta = item.get("action_meta")
                 recent_history.append(
                     {
                         "round": item.get("round"),
                         "action": item.get("action"),
                         "score": item.get("score"),
                         "improved": item.get("improved"),
-                        "best_score": item.get("best_score"),
                         "feedback": item.get("feedback"),
                         "failure": item.get("failure"),
                         "rolled_back": item.get("rolled_back", False),
-                        "proposal_reason": action_meta.get("proposal_reason")
-                        if isinstance(action_meta, Mapping)
-                        else None,
+                        "proposal_reason": item.get("proposal_reason"),
                     }
                 )
     return {
@@ -125,18 +114,8 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
         "budget_remaining": state.get("budget_remaining"),
         "best_candidate": state.get("best_candidate"),
         "best_score": state.get("best_score"),
-        "last_action": state.get("last_action"),
-        "last_feedback": state.get("last_feedback"),
         "no_improvement_rounds": state.get("no_improvement_rounds", 0),
-        "rollback_count": state.get("rollback_count", 0),
         "actions_used": len(history) if isinstance(history, Sequence) else 0,
-        "evaluated_actions": [
-            item.get("action")
-            for item in history
-            if isinstance(item, Mapping) and isinstance(item.get("action"), str)
-        ]
-        if isinstance(history, Sequence) and not isinstance(history, (str, bytes))
-        else [],
         "recent_history": recent_history,
     }
 
@@ -145,8 +124,8 @@ def choose_action(
     proposal: Any,
     state: Mapping[str, Any],
     valid_actions: Mapping[str, float] | Sequence[str],
-) -> tuple[str | None, dict[str, Any]]:
-    """Accept one proposed action or choose the first safe fallback.
+) -> tuple[str | None, str]:
+    """Validate the single proposed action.
 
     The proposer owns prioritisation. EGAB only enforces the action allow-list,
     budget, and exact-repeat rule.
@@ -154,42 +133,16 @@ def choose_action(
     actions = _actions(valid_actions)
     remaining = float(state.get("budget_remaining", 0))
     previous = state.get("last_action")
-    errors: list[str] = []
-    candidates = proposal if isinstance(proposal, list) else [proposal]
-    for item in candidates:
-        if not isinstance(item, Mapping):
-            errors.append("proposal must be an object")
-            continue
-        name = str(item.get("next_action", ""))
-        retry = bool(item.get("transient_retry", False))
-        if name not in actions:
-            errors.append(f"unknown action: {name or '<empty>'}")
-            continue
-        if actions[name] > remaining:
-            errors.append(f"action exceeds remaining budget: {name}")
-            continue
-        if name == previous and not retry:
-            errors.append(f"exact repeat rejected: {name}")
-            continue
-        return name, {
-            "fallback": False,
-            "reason": "proposed",
-            "proposal_reason": item.get("reason"),
-            "proposal_errors": errors,
-        }
-
-    for name, cost in actions.items():
-        if cost <= remaining and name != previous:
-            return name, {
-                "fallback": True,
-                "reason": "fallback",
-                "proposal_errors": errors or ["no valid proposal"],
-            }
-    return None, {
-        "fallback": True,
-        "reason": "no_affordable_action",
-        "proposal_errors": errors or ["no affordable non-repeat action"],
-    }
+    if not isinstance(proposal, Mapping):
+        return None, "invalid_proposal"
+    name = str(proposal.get("next_action", ""))
+    if name not in actions:
+        return None, "invalid_action"
+    if actions[name] > remaining:
+        return None, "action_exceeds_budget"
+    if name == previous:
+        return None, "immediate_repeat"
+    return name, "proposed"
 
 
 def update_state(
@@ -197,8 +150,7 @@ def update_state(
     result: Mapping[str, Any],
     config: ControllerConfig,
     *,
-    reason: str = "proposed",
-    action_meta: Mapping[str, Any] | None = None,
+    proposal_reason: Any = None,
 ) -> dict[str, Any]:
     """Record one result, retain the best candidate, and apply stop rules."""
     next_state = deepcopy(dict(state))
@@ -221,7 +173,6 @@ def update_state(
     )
     next_state["budget_remaining"] = max(0.0, remaining - cost)
     next_state["last_action"] = action
-    next_state["last_feedback"] = result.get("feedback")
     if improved:
         next_state["best_score"] = score
         next_state["best_candidate"] = result.get("candidate")
@@ -237,10 +188,7 @@ def update_state(
         next_state["stop_reason"] = "quality_threshold"
         if next_state["cost_to_success"] is None:
             next_state["cost_to_success"] = config.budget - next_state["budget_remaining"]
-    elif (
-        len(next_state["history"]) + 1 >= config.min_rounds_before_patience
-        and next_state["no_improvement_rounds"] >= config.patience
-    ):
+    elif next_state["no_improvement_rounds"] >= config.patience:
         next_state["stop_reason"] = "patience"
     elif next_state["budget_remaining"] <= 0:
         next_state["stop_reason"] = "budget_exhausted"
@@ -257,14 +205,12 @@ def update_state(
             "feedback": result.get("feedback"),
             "failure": result.get("failure"),
             "rolled_back": False,
-            "reason": reason,
+            "proposal_reason": proposal_reason,
             "best_score": next_state["best_score"],
             "budget_remaining": next_state["budget_remaining"],
             "stop_reason": next_state["stop_reason"],
         }
     )
-    if action_meta:
-        next_state["history"][-1]["action_meta"] = deepcopy(dict(action_meta))
     return next_state
 
 
@@ -290,7 +236,6 @@ def run_loop(
             raise ValueError("initial_result must contain a finite score")
         state["best_score"] = initial_score
         state["best_candidate"] = initial_result.get("candidate")
-        state["last_feedback"] = initial_result.get("feedback")
         if _reached(initial_score, config):
             state["cost_to_success"] = 0.0
             state["stop_reason"] = "quality_threshold"
@@ -309,17 +254,16 @@ def run_loop(
             break
         try:
             proposal = propose(compact_summary(state), available)
-            reflection_reason = "proposed"
-        except Exception as error:  # reflection is optional; execution can continue
-            proposal = {}
-            reflection_reason = f"reflection_error:{type(error).__name__}:{error}"
+        except Exception:
+            state["stop_reason"] = "proposal_error"
+            break
 
         if isinstance(proposal, Mapping) and proposal.get("_stop"):
             state["stop_reason"] = str(proposal["_stop"])
             break
         action, selection = choose_action(proposal, state, actions)
         if action is None:
-            state["stop_reason"] = selection["reason"]
+            state["stop_reason"] = selection
             break
 
         raw_result = execute(action, actions[action])
@@ -331,10 +275,12 @@ def run_loop(
             raise ValueError(f"execute returned action {returned_action!r}, expected {action!r}")
         result["action"] = action
         result.setdefault("cost", actions[action])
-        reason = reflection_reason if reflection_reason != "proposed" else selection["reason"]
-        if reflection_reason != "proposed":
-            selection["proposal_errors"] = [reflection_reason, *selection["proposal_errors"]]
-        state = update_state(state, result, config, reason=reason, action_meta=selection)
+        state = update_state(
+            state,
+            result,
+            config,
+            proposal_reason=proposal.get("reason"),
+        )
         event = state["history"][-1]
         if (
             restore_incumbent is not None
@@ -343,5 +289,4 @@ def run_loop(
         ):
             restore_incumbent(deepcopy(state["best_candidate"]))
             event["rolled_back"] = True
-            state["rollback_count"] = int(state.get("rollback_count", 0)) + 1
     return state

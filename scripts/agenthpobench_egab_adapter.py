@@ -204,16 +204,10 @@ class AgentHPOBenchAdapter:
         )
         result = self.provider.propose(prompt, step_dir)
         if result.error or not result.payload:
-            return {
-                "next_action": legal_actions[0],
-                "reason": f"deterministic fallback after proposer error: {result.error}",
-            }
+            return {"_stop": "proposal_error"}
         action = result.payload.get("next_action")
         if action not in legal_actions:
-            return {
-                "next_action": legal_actions[0],
-                "reason": f"deterministic fallback after inapplicable proposal: {action!r}",
-            }
+            return {"_stop": "invalid_action"}
         return {"next_action": action, "reason": str(result.payload["reason"])}
 
     def execute(self, action: str, cost: float):

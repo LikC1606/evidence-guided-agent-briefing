@@ -73,8 +73,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     threshold = spec.get("quality_threshold")
     config = ControllerConfig(
         budget=float(spec["budget"]),
-        patience=int(spec.get("patience", 2)),
-        min_rounds_before_patience=int(spec.get("min_rounds_before_patience", 3)),
+        patience=int(spec.get("patience", 3)),
         quality_threshold=float(threshold) if threshold is not None else None,
         direction=direction,
     )
@@ -96,18 +95,13 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
             native_propose = lambda _summary, actions: adapter.propose({}, actions)
 
         def propose(_summary, actions):
-            proposal = native_propose({}, actions)
-            if isinstance(proposal, dict):
-                proposal = dict(proposal)
-                proposal["transient_retry"] = True
-            return proposal
+            return native_propose({}, actions)
 
     loop_config = config
     if arm == "Base":
         loop_config = ControllerConfig(
             budget=config.budget,
             patience=1_000_000,
-            min_rounds_before_patience=config.min_rounds_before_patience,
             quality_threshold=None,
             direction=config.direction,
         )
@@ -197,7 +191,6 @@ def main(argv: list[str] | None = None) -> int:
             "best_score",
             "cost_to_success",
             "wasted_actions",
-            "rollback_count",
             "stop_reason",
         ]
         writer = csv.DictWriter(handle, fieldnames=columns)
@@ -213,7 +206,6 @@ def main(argv: list[str] | None = None) -> int:
                     "best_score": row["best_score"],
                     "cost_to_success": row["cost_to_success"],
                     "wasted_actions": row["wasted_actions"],
-                    "rollback_count": row.get("rollback_count", 0),
                     "stop_reason": row["stop_reason"],
                 }
             )

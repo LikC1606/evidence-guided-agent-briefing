@@ -13,42 +13,25 @@ from scripts.minimal_controller import (
 from scripts.run_minimal_controller import main as run_minimal_main
 
 
-def test_choose_action_prefers_improvement_per_cost_and_rejects_repeat() -> None:
+def test_choose_action_rejects_repeat_without_fallback() -> None:
     state = new_state(ControllerConfig(budget=3), task_id="x")
     state["last_action"] = "slow"
     state["budget_remaining"] = 2
     action, metadata = choose_action(
-        [
-            {"next_action": "slow", "expected_improvement": 100},
-            {"next_action": "fast", "expected_improvement": 1},
-        ],
+        {"next_action": "slow", "reason": "retry the last edit"},
         state,
         {"slow": 2, "fast": 1},
     )
-    assert action == "fast"
-    assert metadata["fallback"] is False
-    assert any("repeat" in item for item in metadata["proposal_errors"])
+    assert action is None
+    assert metadata == "immediate_repeat"
 
 
-def test_choose_action_preserves_proposal_order_when_priorities_tie() -> None:
-    state = new_state(ControllerConfig(budget=2))
-    action, _ = choose_action(
-        [
-            {"next_action": "first", "expected_improvement": 1},
-            {"next_action": "second", "expected_improvement": 1},
-        ],
-        state,
-        {"first": 1, "second": 1},
-    )
-    assert action == "first"
-
-
-def test_choose_action_stops_when_only_repeat_is_affordable() -> None:
+def test_choose_action_rejects_invalid_proposal() -> None:
     state = new_state(ControllerConfig(budget=2))
     state["last_action"] = "only"
     action, metadata = choose_action({}, state, {"only": 1})
     assert action is None
-    assert metadata["fallback"] is True
+    assert metadata == "invalid_action"
 
 
 def test_update_state_keeps_best_and_stops_on_patience() -> None:
@@ -87,24 +70,23 @@ def test_actions_rejects_a_single_string() -> None:
         raise AssertionError("a string must not be split into character actions")
 
 
-def test_run_loop_falls_back_after_reflection_error_and_stops_at_quality() -> None:
+def test_run_loop_stops_after_proposal_error() -> None:
     config = ControllerConfig(budget=3, patience=2, quality_threshold=5)
     calls = {"propose": 0, "execute": 0}
 
     def propose(summary, valid_actions):
         calls["propose"] += 1
-        if calls["propose"] == 1:
-            raise RuntimeError("bad reflection")
-        return {"next_action": "improve", "expected_improvement": 1}
+        raise RuntimeError("bad reflection")
 
     def execute(action, cost):
         calls["execute"] += 1
         return {"action": action, "cost": cost, "score": 5, "candidate": "best"}
 
     state = run_loop(config, {"improve": 1}, propose, execute)
-    assert state["stop_reason"] == "quality_threshold"
-    assert state["best_candidate"] == "best"
-    assert "reflection_error" in state["history"][0]["action_meta"]["proposal_errors"][0]
+    assert state["stop_reason"] == "proposal_error"
+    assert state["best_candidate"] is None
+    assert state["history"] == []
+    assert calls == {"propose": 1, "execute": 0}
 
 
 def test_compact_summary_does_not_expose_full_history() -> None:
@@ -131,12 +113,11 @@ def test_compact_summary_exposes_short_public_trajectory() -> None:
     ]
     summary = compact_summary(state)
     assert summary["actions_used"] == 4
-    assert summary["evaluated_actions"] == ["a1", "a2", "a3", "a4"]
     assert [item["action"] for item in summary["recent_history"]] == ["a2", "a3", "a4"]
     assert all("private" not in item for item in summary["recent_history"])
 
 
-def test_patience_has_a_minimum_exploration_warmup() -> None:
+def test_patience_allows_delayed_recovery() -> None:
     scores = iter([9, 8, 11])
 
     def propose(_summary, actions):
@@ -152,7 +133,7 @@ def test_patience_has_a_minimum_exploration_warmup() -> None:
         }
 
     state = run_loop(
-        ControllerConfig(budget=3, patience=1, min_rounds_before_patience=3),
+        ControllerConfig(budget=3, patience=3),
         ["a", "b", "c"],
         propose,
         execute,
@@ -216,7 +197,7 @@ def test_replay_runner_writes_auditable_state(tmp_path, capsys) -> None:
                 "config": {"budget": 1, "quality_threshold": 5},
                 "steps": [
                     {
-                        "proposal": {"next_action": "improve", "expected_improvement": 1},
+                        "proposal": {"next_action": "improve"},
                         "result": {"score": 5, "candidate": "best"},
                     }
                 ],

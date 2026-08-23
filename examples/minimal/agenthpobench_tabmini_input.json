@@ -5,7 +5,6 @@
       "task_id": "tabmini_molecular_biology_promoters_auc",
       "seed": 1001,
       "budget": 2,
-      "patience": 2,
       "quality_threshold": 0.99,
       "provider": "scripted"
     }

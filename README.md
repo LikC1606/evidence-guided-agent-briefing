@@ -31,8 +31,9 @@ final endpoint scores are reported separately and only under matched runs.
 The paper's primary system is the lightweight feedback controller described in
 [docs/minimal-egab-controller.md](docs/minimal-egab-controller.md). It wraps an
 existing agent, summarizes public feedback, selects the next affordable
-non-repeat action, keeps the best candidate, and stops after a quality target,
-budget exhaustion, or a short no-improvement patience window.
+non-immediate-repeat action, keeps the best candidate, and stops after a
+quality target, budget exhaustion, or a warm-up-protected no-improvement
+patience window.
 
 Run a deterministic replay with:
 

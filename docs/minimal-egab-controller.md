@@ -12,11 +12,19 @@ observe public feedback -> reflect and propose -> choose an affordable action
 ```
 
 The controller only exposes a compact state summary: the task id, remaining
-budget, best public candidate and score, last feedback, recent failures, and
-the number of rounds without improvement. It rejects unknown, unaffordable,
-and exact-repeat actions. The first valid proposal is used; if the proposal is
-invalid, EGAB takes the first affordable non-repeat action. If no such action
-fits, the loop stops instead of silently repeating an action.
+budget, best public candidate and score, the last three public trial records,
+and the number of rounds without improvement. It rejects unknown,
+unaffordable, and immediate exact-repeat actions, and advertises the current
+affordable non-repeat actions to the proposer. The first valid proposal is
+used; if the proposal is invalid, EGAB takes the first affordable non-repeat
+action. If no such action fits, the loop stops instead of silently repeating
+an action. The summary still lists all evaluated actions, but does not ban an
+older field edit that may form a new candidate after other fields change.
+
+Patience is a bounded exploration rule rather than an immediate stop: the
+default controller completes three rounds before a no-improvement stop can
+fire. This prevents a bad first intervention followed by one ambiguous trial
+from ending the search before a delayed recovery route is attempted.
 
 The implementation is intentionally small:
 
@@ -66,8 +74,9 @@ evidence only; the paper result requires a pre-registered matched multi-seed
 study with the same task, model, retry policy, and budget in all three arms.
 For the bundled adapter, both `Base` and `EGAB` use the same Codex proposer;
 `Base` receives the benchmark's raw public history and runs the full budget,
-while `EGAB` additionally receives the compact controller state and may stop
-early. `No-reflection` uses the fixed legal-action order.
+while `EGAB` receives the current and best configurations, the compact
+controller state, and only the last three public trials. It may stop early.
+`No-reflection` uses the fixed legal-action order.
 
 The first matched study should use three arms: `Base`, `EGAB`, and a
 `No-reflection` ablation. Keep task instances, model, seeds, public feedback,
@@ -87,15 +96,28 @@ The repository's selective scientific prior advisor remains available for
 legacy studies and compatibility. It is not required by the minimal EGAB
 runtime and should not be used to enlarge the main claim.
 
-## Design Precedents
+## Experiment Design
 
-The minimal choices follow existing agent-optimization work: Reflexion motivates
-short feedback memory, GEPA motivates feedback-guided updates and best-candidate
-retention, and AFlow motivates budget curves and early stopping. EGAB borrows
-these simple mechanisms without importing genetic search, MCTS, or a Bayesian
-model.
+The next experiment should evaluate the controller as a fixed-budget optimizer,
+not only compare one final score. Reflexion motivates converting scalar or
+free-form feedback into a short episodic memory; OPRO motivates exposing an
+optimization trajectory of past solutions and scores; GEPA motivates extracting
+natural-language lessons from rollouts while retaining exploration instead of
+following one greedy incumbent. These ideas support the current three-round
+warm-up and three-event public trajectory, but do not require importing their
+larger search algorithms.
 
-- Reflexion: <https://arxiv.org/abs/2303.11366>
-- GEPA: <https://arxiv.org/abs/2507.19457>
-- AFlow: <https://proceedings.iclr.cc/paper_files/paper/2025/file/5492ecbce4439401798dcd2c90be94cd-Paper-Conference.pdf>
-- Cost-aware Bayesian optimization: <https://arxiv.org/abs/2011.11456v2>
+Use a development-only patience sweep with all other fields frozen:
+`min_rounds_before_patience` in `{2, 3, 4}` and patience in `{1, 2}`. Select the
+rule on development seeds using the paired frontier of best score versus
+actions consumed. Freeze that rule before holdout evaluation. Report
+`best@budget`, incumbent AUC over actions, actions-to-threshold,
+cost-to-success, wasted actions, and delayed-recovery rate. Include Base,
+EGAB, and No-reflection under identical task, model, seed, evaluator, retry,
+and budget settings. Keep the final endpoint and the efficiency frontier as
+separate tables.
+
+References: Reflexion (<https://arxiv.org/abs/2303.11366v4>), OPRO
+(<https://arxiv.org/abs/2309.03409>), GEPA
+(<https://arxiv.org/abs/2507.19457>), and AFlow
+(<https://proceedings.iclr.cc/paper_files/paper/2025/file/5492ecbce4439401798dcd2c90be94cd-Paper-Conference.pdf>).

@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from scripts.agenthpobench_egab_adapter import _action_id, _decode_action, _proposal_schema
+from scripts.agenthpobench_egab_adapter import (
+    AgentHPOBenchAdapter,
+    _action_id,
+    _decode_action,
+    _proposal_schema,
+)
 
 
 def test_agenthpobench_action_ids_round_trip() -> None:
@@ -15,3 +20,44 @@ def test_agenthpobench_proposal_schema_is_strict_output_compatible() -> None:
     schema = _proposal_schema([_action_id("C", 1.0)])
     assert set(schema["required"]) == set(schema["properties"])
     assert schema["properties"]["reason"]["minLength"] == 1
+
+
+def test_agenthpobench_request_uses_bounded_controller_feedback() -> None:
+    adapter = AgentHPOBenchAdapter.__new__(AgentHPOBenchAdapter)
+    adapter.task_id = "demo"
+    adapter.seed = 7
+    adapter.metric = "auc"
+    adapter.direction = "higher"
+    adapter.current = {"C": 2.0}
+    adapter.history = [
+        {"trial": 0, "config": {"C": 1.0}, "metrics": {"auc": 0.5}}
+    ]
+    recent = [
+        {
+            "round": 2,
+            "action": _action_id("C", 2.0),
+            "score": 0.6,
+            "improved": True,
+            "best_score": 0.6,
+            "feedback": "auc=0.6",
+        }
+    ]
+
+    request = adapter._public_summary(
+        {
+            "best_candidate": {"C": 2.0},
+            "best_score": 0.6,
+            "budget_remaining": 1.0,
+            "recent_history": recent,
+        },
+        [_action_id("C", 3.0)],
+    )
+
+    assert request["best_config"] == {"C": 2.0}
+    assert request["history"] == recent
+    assert request["legal_actions"] == [_action_id("C", 3.0)]
+
+    base_request = adapter._public_summary({}, [_action_id("C", 3.0)])
+    assert base_request["history"] == [
+        {"step": 0, "config": {"C": 1.0}, "score": 0.5}
+    ]

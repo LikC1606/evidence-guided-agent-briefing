@@ -136,28 +136,39 @@ class AgentHPOBenchAdapter:
             return self.propose({}, actions)
         return {"next_action": self._first_action()}
 
-    def _public_summary(self, summary: dict[str, Any]) -> dict[str, Any]:
+    def _public_summary(
+        self, summary: dict[str, Any], legal_actions: list[str]
+    ) -> dict[str, Any]:
+        recent_history = summary.get("recent_history")
+        if not isinstance(recent_history, list):
+            # Base keeps its native trajectory; EGAB supplies a bounded one.
+            recent_history = [
+                {
+                    "step": item["trial"],
+                    "config": item["config"],
+                    "score": item["metrics"][self.metric],
+                }
+                for item in self.history
+            ]
         return {
             "task_id": self.task_id,
             "seed": self.seed,
             "metric": self.metric,
             "direction": self.direction,
             "current_config": dict(self.current),
+            "best_config": summary.get("best_candidate"),
             "best_score": summary.get("best_score"),
             "budget_remaining": summary.get("budget_remaining"),
             "no_improvement_rounds": summary.get("no_improvement_rounds", 0),
-            "history": [
-                {"step": item["trial"], "config": item["config"], "score": item["metrics"][self.metric]}
-                for item in self.history
-            ],
-            "legal_actions": list(self._actions),
+            "history": recent_history,
+            "legal_actions": legal_actions,
         }
 
     def propose(self, summary, actions):
         if self.provider_kind == "scripted":
             # A deterministic public-feedback policy for smoke and regression tests.
             return {"next_action": self._actions[min(self._step, len(self._actions) - 1)]}
-        request = self._public_summary(summary)
+        request = self._public_summary(summary, list(actions))
         step_dir = self.output_dir / "agent_steps" / f"step-{self._step + 1:02d}"
         step_dir.mkdir(parents=True, exist_ok=False)
         (step_dir / "agent_visible_request.json").write_text(

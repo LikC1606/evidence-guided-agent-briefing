@@ -20,22 +20,27 @@ MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v1"
 class ControllerConfig:
     budget: float
     patience: int = 2
+    min_rounds_before_patience: int = 3
     quality_threshold: float | None = None
     direction: str = "higher"
 
     def __post_init__(self) -> None:
         budget = float(self.budget)
         patience = int(self.patience)
+        min_rounds = int(self.min_rounds_before_patience)
         threshold = (
             float(self.quality_threshold) if self.quality_threshold is not None else None
         )
         object.__setattr__(self, "budget", budget)
         object.__setattr__(self, "patience", patience)
+        object.__setattr__(self, "min_rounds_before_patience", min_rounds)
         object.__setattr__(self, "quality_threshold", threshold)
         if not isfinite(budget) or budget < 0:
             raise ValueError("budget must be a finite non-negative number")
         if patience < 1:
             raise ValueError("patience must be at least 1")
+        if min_rounds < 0:
+            raise ValueError("min_rounds_before_patience must be non-negative")
         if self.direction not in {"higher", "lower"}:
             raise ValueError("direction must be 'higher' or 'lower'")
         if threshold is not None and not isfinite(threshold):
@@ -92,6 +97,21 @@ def new_state(config: ControllerConfig, *, task_id: str = "task") -> dict[str, A
 
 def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
     """Return only the public state needed for the next proposal."""
+    history = state.get("history", [])
+    recent_history = []
+    if isinstance(history, Sequence) and not isinstance(history, (str, bytes)):
+        for item in history[-3:]:
+            if isinstance(item, Mapping):
+                recent_history.append(
+                    {
+                        "round": item.get("round"),
+                        "action": item.get("action"),
+                        "score": item.get("score"),
+                        "improved": item.get("improved"),
+                        "best_score": item.get("best_score"),
+                        "feedback": item.get("feedback"),
+                    }
+                )
     return {
         "task_id": state.get("task_id"),
         "budget_remaining": state.get("budget_remaining"),
@@ -100,6 +120,15 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
         "last_action": state.get("last_action"),
         "last_feedback": state.get("last_feedback"),
         "no_improvement_rounds": state.get("no_improvement_rounds", 0),
+        "actions_used": len(history) if isinstance(history, Sequence) else 0,
+        "evaluated_actions": [
+            item.get("action")
+            for item in history
+            if isinstance(item, Mapping) and isinstance(item.get("action"), str)
+        ]
+        if isinstance(history, Sequence) and not isinstance(history, (str, bytes))
+        else [],
+        "recent_history": recent_history,
     }
 
 
@@ -133,7 +162,12 @@ def choose_action(
         if name == previous and not retry:
             errors.append(f"exact repeat rejected: {name}")
             continue
-        return name, {"fallback": False, "reason": "proposed", "proposal_errors": errors}
+        return name, {
+            "fallback": False,
+            "reason": "proposed",
+            "proposal_reason": item.get("reason"),
+            "proposal_errors": errors,
+        }
 
     for name, cost in actions.items():
         if cost <= remaining and name != previous:
@@ -145,7 +179,7 @@ def choose_action(
     return None, {
         "fallback": True,
         "reason": "no_affordable_action",
-        "proposal_errors": errors or ["no affordable action"],
+        "proposal_errors": errors or ["no affordable non-repeat action"],
     }
 
 
@@ -192,7 +226,10 @@ def update_state(
         next_state["stop_reason"] = "quality_threshold"
         if next_state["cost_to_success"] is None:
             next_state["cost_to_success"] = config.budget - next_state["budget_remaining"]
-    elif next_state["no_improvement_rounds"] >= config.patience:
+    elif (
+        len(next_state["history"]) + 1 >= config.min_rounds_before_patience
+        and next_state["no_improvement_rounds"] >= config.patience
+    ):
         next_state["stop_reason"] = "patience"
     elif next_state["budget_remaining"] <= 0:
         next_state["stop_reason"] = "budget_exhausted"
@@ -248,8 +285,17 @@ def run_loop(
         state["stop_reason"] = "budget_exhausted"
 
     while state["stop_reason"] is None:
+        available = tuple(
+            name
+            for name, cost in actions.items()
+            if cost <= float(state["budget_remaining"])
+            and name != state.get("last_action")
+        )
+        if not available:
+            state["stop_reason"] = "no_affordable_action"
+            break
         try:
-            proposal = propose(compact_summary(state), tuple(actions))
+            proposal = propose(compact_summary(state), available)
             reflection_reason = "proposed"
         except Exception as error:  # reflection is optional; execution can continue
             proposal = {}

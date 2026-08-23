@@ -115,6 +115,58 @@ def test_compact_summary_does_not_expose_full_history() -> None:
     assert summary["budget_remaining"] == 2.0
 
 
+def test_compact_summary_exposes_short_public_trajectory() -> None:
+    state = new_state(ControllerConfig(budget=4))
+    state["history"] = [
+        {
+            "round": i,
+            "action": f"a{i}",
+            "score": i,
+            "improved": i == 1,
+            "best_score": i,
+            "feedback": f"score={i}",
+            "private": "hidden",
+        }
+        for i in range(1, 5)
+    ]
+    summary = compact_summary(state)
+    assert summary["actions_used"] == 4
+    assert summary["evaluated_actions"] == ["a1", "a2", "a3", "a4"]
+    assert [item["action"] for item in summary["recent_history"]] == ["a2", "a3", "a4"]
+    assert all("private" not in item for item in summary["recent_history"])
+
+
+def test_patience_has_a_minimum_exploration_warmup() -> None:
+    scores = iter([9, 8, 11])
+
+    def propose(_summary, actions):
+        return {"next_action": actions[0]}
+
+    def execute(action, cost):
+        score = next(scores)
+        return {
+            "action": action,
+            "cost": cost,
+            "score": score,
+            "candidate": f"candidate-{score}",
+        }
+
+    state = run_loop(
+        ControllerConfig(budget=3, patience=1, min_rounds_before_patience=3),
+        ["a", "b", "c"],
+        propose,
+        execute,
+        initial_result={"score": 10, "candidate": "baseline"},
+    )
+
+    assert [event["score"] for event in state["history"]] == [9, 8, 11]
+    assert state["history"][1]["stop_reason"] is None
+    assert state["best_score"] == 11
+    assert state["best_candidate"] == "candidate-11"
+    assert state["no_improvement_rounds"] == 0
+    assert state["stop_reason"] == "budget_exhausted"
+
+
 def test_zero_budget_stops_without_proposing_or_executing() -> None:
     def unexpected_call(*args):
         raise AssertionError("zero-budget run must not call the agent")

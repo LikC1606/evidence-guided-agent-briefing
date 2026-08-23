@@ -29,6 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     config = ControllerConfig(
         budget=float(config_payload["budget"]),
         patience=int(config_payload.get("patience", 2)),
+        min_rounds_before_patience=int(
+            config_payload.get("min_rounds_before_patience", 3)
+        ),
         quality_threshold=float(raw_threshold) if raw_threshold is not None else None,
         direction=config_payload.get("direction", "higher"),
     )

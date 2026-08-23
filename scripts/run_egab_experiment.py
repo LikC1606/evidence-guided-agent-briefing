@@ -74,6 +74,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     config = ControllerConfig(
         budget=float(spec["budget"]),
         patience=int(spec.get("patience", 2)),
+        min_rounds_before_patience=int(spec.get("min_rounds_before_patience", 3)),
         quality_threshold=float(threshold) if threshold is not None else None,
         direction=direction,
     )
@@ -100,6 +101,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         loop_config = ControllerConfig(
             budget=config.budget,
             patience=1_000_000,
+            min_rounds_before_patience=config.min_rounds_before_patience,
             quality_threshold=None,
             direction=config.direction,
         )

@@ -248,6 +248,7 @@ use task as the independent unit, and retain every negative or invalid run.
 
 ## Documentation
 
+- Getting started: [docs/quickstart.md](docs/quickstart.md)
 - Current runtime and AgentHPOBench integration:
   [docs/minimal-egab-controller.md](docs/minimal-egab-controller.md),
   [docs/agenthpobench-egab-development-v1.md](docs/agenthpobench-egab-development-v1.md)

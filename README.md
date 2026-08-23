@@ -248,6 +248,9 @@ use task as the independent unit, and retain every negative or invalid run.
 
 ## Documentation
 
+- Related-paper experimental protocols and direct-use assessment:
+  [docs/related-work-experimental-methods.md](docs/related-work-experimental-methods.md),
+  [docs/five-paper-egab-reuse-experiment-plan.md](docs/five-paper-egab-reuse-experiment-plan.md)
 - Current runtime and AgentHPOBench integration:
   [docs/minimal-egab-controller.md](docs/minimal-egab-controller.md),
   [docs/agenthpobench-egab-development-v1.md](docs/agenthpobench-egab-development-v1.md)

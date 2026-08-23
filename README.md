@@ -1,15 +1,30 @@
-# Evidence-Guided Experiment Planning
+# EGAB: Evidence-Guided Optimization for Autonomous Agents
 
-Evidence-Guided Experiment Planning is a prior interface for autonomous
-scientific agents that choose experiments under a finite budget. It turns
-frozen source passages into falsifiable prior cards, then updates their
-agent-visible influence from public feedback with deterministic decay, backoff,
-and candidate portfolios.
+EGAB is an outer optimization layer for autonomous scientific agents. It helps
+an agent spend a finite experiment, compute, or fitting budget on useful search:
+choose informative experiments, avoid repeated or low-value routes, retain
+promising candidates, and pivot when public feedback contradicts a prior.
 
-The primary intervention is a **soft prior**. It may change attention and
-experiment order, but it never filters legal actions, fixes an equation,
-reveals a candidate set, or exposes a hidden answer. The package, CLI, and
-legacy integrations retain `EGAB` for compatibility.
+The downstream agent remains responsible for proposing hypotheses, choosing
+legal actions, executing experiments, and submitting the result. EGAB changes
+the information and routing state around that loop; it does not replace the
+agent, close the hypothesis space, reveal hidden answers, or claim a universal
+endpoint improvement.
+
+The package, CLI, and legacy integrations retain `EGAB` for compatibility. The
+paper-facing method is Evidence-Guided Experiment Planning.
+
+## Paper positioning
+
+The central question is workflow efficiency under a fixed budget:
+
+> With the same agent, task, public feedback, evaluator, seed, and budget, can
+> EGAB produce more useful decisions with less wasted search?
+
+Evidence cards, public-feedback adaptation, decay, backoff, and candidate
+portfolios are implementation mechanisms for this claim. The primary evidence
+is cost-to-success, fixed-budget utility, search waste, and decision reliability;
+final endpoint scores are reported separately and only under matched runs.
 
 The CLI implements the frozen `STATIC_CARDS` compiler, matched prose/native
 controls, the `ADAPTIVE_PRIOR` runtime, a frozen-producer public-feedback
@@ -196,6 +211,7 @@ not evidence of broad efficacy; see
 - Complete skill, paper, method, and experiment design:
   [docs/skill-paper-method-and-experiment-design.md](docs/skill-paper-method-and-experiment-design.md)
 - Method and claim boundaries: [docs/paper-draft.md](docs/paper-draft.md),
+  [docs/PAPER_STORYLINE.md](docs/PAPER_STORYLINE.md),
   [docs/paper-story-lock.md](docs/paper-story-lock.md),
   [docs/paper-claim-ledger.md](docs/paper-claim-ledger.md)
 - Confirmatory protocol: [docs/confirmatory-protocol-v1.md](docs/confirmatory-protocol-v1.md)

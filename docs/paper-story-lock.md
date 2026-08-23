@@ -1,4 +1,4 @@
-# Paper Story Lock
+# Paper Story Lock: EGAB Optimizes Agent Efficiency
 
 This document freezes the paper story for the adaptive method. Historical EGAB
 pipelines, five-arm policy-IR studies, static Yelp experiments, and unsupported
@@ -15,32 +15,33 @@ compatibility. The paper and user-facing skill use
 
 ## One-Sentence Thesis
 
-Evidence-Guided Experiment Planning supplies a complex research agent with a
-provenance-bound, falsifiable, and reversible soft prior whose influence adapts
-to the agent's own observations without restricting the native legal action
-space.
+Under the same task, agent, public-feedback channel, evaluator, seed, and
+finite budget, EGAB improves autonomous-agent search efficiency by directing
+attention toward unresolved decisions and by making prior influence reversible
+when public feedback contradicts it, without restricting the native legal
+action space.
 
 ## Stable Research Question
 
 Under a fixed task, agent, tool interface, evaluator, public-feedback channel,
-and budget, how do evidence content, falsifiable representation, and runtime
-adaptation separately affect a research agent's experimental choices and
-task-native endpoint?
+and budget, does EGAB reduce wasted search and improve useful decisions per
+unit cost, and which of evidence representation, public-feedback adaptation,
+and candidate routing accounts for the effect?
 
 ## Problem
 
 Complex research agents make sequential decisions under limited measurement,
-compute, and context budgets. Literature and researcher knowledge can identify
-promising mechanisms, controls, and failure modes, but static summaries can
-anchor the agent after task-local feedback has become more informative.
+compute, and context budgets. They can waste those resources by repeating
+settled tests, missing a discriminating intervention, retaining a weak route,
+or continuing after a prior has been contradicted.
 
 Existing systems commonly bundle retrieval, memory, planning, execution, and
-evaluation. That makes it difficult to determine whether external scientific
-knowledge helped, whether its representation helped, or whether a stateful
-controller changed the legal search problem.
+evaluation. That makes it difficult to determine whether a change improved the
+agent's search efficiency or merely changed its prompt, tools, or legal action
+space.
 
-This work studies the interface between external scientific evidence and an
-otherwise unchanged downstream research agent.
+This work studies EGAB as the interface and control layer around an otherwise
+unchanged downstream research agent.
 
 ## Intervention Boundary
 

@@ -1,41 +1,26 @@
-# Evidence-Guided Experiment Planning: Source-Grounded Soft Priors for Open-Ended Scientific Agents
+# EGAB: Evidence-Guided Optimization for Autonomous Scientific Agents
 
 ## Abstract
 
-Open-ended scientific agents must decide which experiment to run next while
-observations and evaluation opportunities are limited. A useful starting point
-is often available in papers, documentation, and researcher knowledge, but
-current agent evaluations usually bundle that information with the rest of the
-agent system. It is therefore difficult to tell whether an agent is making
-progress because it chose informative experiments or because it received an
-uncontrolled prompt, tool, or memory advantage.
+Autonomous scientific agents choose experiments, code changes, and candidate
+routes under limited compute, time, and measurement budgets. We study EGAB as an
+outer optimization layer for that loop. EGAB turns source evidence and task
+constraints into falsifiable cards, updates their influence from public feedback,
+and preserves an outside-prior option when the current route is contradicted.
+The downstream agent still chooses legal actions and submits the result.
 
-We study a narrower intervention: a compact, source-grounded soft prior that is
-placed in the task workspace before an agent starts. Evidence-Guided Experiment
-Planning represents each prior as a card containing a task-local role, a
-testable claim, a competing explanation, and the cheapest experiment that can
-separate them. The resulting `AGENTS.md` document guides measurement allocation
-but leaves the legal equation space, candidate space, and action space open.
-The agent rereads the task contract and feedback before every decision;
-observations can override the prior. The method therefore changes the agent's
-starting information state, not its evaluator, controller, or hypothesis
-language.
+The primary question is workflow efficiency: under matched tasks, agents,
+seeds, evaluators, public feedback, and budgets, does EGAB produce more useful
+decisions with less wasted search? Structured cards, public-feedback adaptation,
+decay, backoff, and candidate portfolios are mechanisms for this question, not
+separate headline contributions. We report cost-to-success, fixed-budget
+utility, search waste, and decision reliability; endpoint scores are secondary
+and are interpreted only under matched evaluation.
 
-The primary research question is whether structured source-grounded cards make
-each measurement more informative than evidence-equivalent prose under a fixed
-budget. We define matched `NATIVE`, `FREE_TEXT`, and `STRUCTURED_PRIOR` runs,
-use DRIY (decision-relevant information yield) as the primary process estimand,
-and report scientific endpoints (exact structure recovery and RMSLE) separately.
-The current release contains ActiveSciBench-Chem development probes and two
-leakage-isolated CPU autoresearch pilots on disjoint hardened Yelp Review Full
-partitions. The pre-registered v3 study produced a mean
-`STRUCTURED_PRIOR - FREE_TEXT` accuracy delta of `+0.006633` across six
-chronological matched blocks (`5/1/0`), reversing the mixed v2 precursor.
-However, structured trailed native search by `-0.005033`, and the DRIY process
-comparison was not consistently positive. This single-task result is not a
-general efficacy claim. The central claim remains methodological and
-conditional: a source-grounded soft prior is a testable interface for changing
-experimental information allocation without hard-coding a scientific answer.
+The current release contains ActiveSciBench-Chem development probes and CPU
+autoresearch pilots. These artifacts establish the evaluation surface and
+failure modes, but they do not prove universal endpoint improvement or adaptive
+efficacy. Legacy and development results remain bounded evidence.
 
 ## 1. Introduction
 

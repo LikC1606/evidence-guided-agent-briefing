@@ -21,6 +21,11 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Install EGAB CLI
         run: python -m pip install -e .
+      - name: Enable test namespaces
+        run: |
+          if sysctl kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
       - name: Run offline self-test
         run: python scripts/run_self_test_with_summary.py
       - name: Run tests

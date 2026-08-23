@@ -480,7 +480,7 @@ mount --bind "$1" /mnt/task
 mount --bind "$2" /mnt/site-packages
 mount -o remount,bind,ro /mnt/site-packages
 mount -t tmpfs -o size=512m tmpfs /tmp
-mount -t tmpfs -o size=4m tmpfs /workspace
+if [ -d /workspace ]; then mount -t tmpfs -o size=4m tmpfs /workspace; fi
 cd /mnt/task
 export PYTHONPATH=/mnt/site-packages
 exec "$3" train.py
@@ -709,7 +709,7 @@ mount --bind "$4" /mnt/node-runtime
 mount -o remount,bind,ro /mnt/codex
 mount -o remount,bind,ro /mnt/node-runtime
 mount -t tmpfs -o size=512m tmpfs /tmp
-mount -t tmpfs -o size=4m tmpfs /workspace
+if [ -d /workspace ]; then mount -t tmpfs -o size=4m tmpfs /workspace; fi
 cd /mnt/io
 export CODEX_HOME=/mnt/codex-home
 exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \

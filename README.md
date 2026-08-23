@@ -46,6 +46,44 @@ re-reading an unbounded trajectory. When provided, the same proposal also sees
 one frozen `external_prior` containing at most four falsifiable recommendations
 and their HTTPS sources. Only the `EGAB` arm receives this object.
 
+### System Flow
+
+```text
+frozen external prior (EGAB only) + baseline incumbent
+                         |
+                         v
+current candidate/score + best candidate/score + signed score delta
++ last 3 public trials + legal actions + remaining budget
+                         |
+                         v
+same agent proposes exactly one next action and a short reason
+                         |
+                         v
+validate allow-list, cost, immediate repeat, and adapter no-op
+                         |
+                         v
+execute the action and observe its public score/feedback
+                         |
+                         v
+advance current state; replace best only on a strict valid improvement
+                         |
+                         v
+repeat to the matched budget, then return the best retained candidate
+```
+
+The external prior is frozen before the run and is never treated as ground
+truth. It ranks untested routes at cold start; current public evidence overrides
+it after execution. A contradicted recommendation should cause a pivot, not a
+retry. Invalid, unaffordable, repeated, or malformed proposals stop the loop
+without a fallback action. Because the starting baseline remains an eligible
+incumbent, the returned EGAB candidate has `gain_over_baseline >= 0`, although a
+strict improvement over a full-budget `Base` run remains an empirical question.
+
+The matched arms isolate the treatment: `Base` uses the agent's native public
+history, `EGAB` alone receives the external prior and compact contrastive state,
+and `No-reflection` follows a fixed legal-action order. All three use the same
+task, evaluator, seed, and full evaluation budget.
+
 Run a deterministic replay with:
 
 ```bash
@@ -107,6 +145,28 @@ Incumbent retention guarantees that EGAB does not return a candidate worse than
 the starting baseline. It cannot guarantee a strict gain over a full-budget
 `Base` trajectory before evaluation; that is the primary matched empirical
 hypothesis.
+
+## Recommended Related Work
+
+These papers are the closest methodological references for the minimal runtime.
+The table distinguishes the idea EGAB keeps from the larger mechanism it omits.
+
+| Paper | Why it is relevant to EGAB | What EGAB keeps | What EGAB deliberately omits |
+|---|---|---|---|
+| [PMLBmini: A Tabular Classification Benchmark Suite for Data-Scarce Applications](https://arxiv.org/html/2409.01635v1) (Knauer et al., 2024) | Shows why low-data tabular optimization should retain a credible simple baseline and treat HPO gains as conditional. | A short, falsifiable route prior for the bundled TabMini task. | Any claim that logistic calibration or a complex model family is universally best. |
+| [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) (Shinn et al., 2023) | Uses task feedback and short verbal reflection to improve later agent decisions without updating model weights. | Recent proposal reasons and observed public outcomes inform the next action. | An unbounded episodic memory or a separate reflection call. |
+| [Automatic Prompt Optimization with "Gradient Descent" and Beam Search](https://ar5iv.labs.arxiv.org/html/2305.03495) (Pryzant et al., 2023) | Demonstrates that natural-language criticism can guide iterative optimization. | Directional textual feedback tied to measured results. | Beam search, bandit selection, and multiple prompt candidates. |
+| [Offline Training of Language Model Agents with Functions as Learnable Weights](https://arxiv.org/abs/2402.11359) (Zhang et al., 2024) | Treats agent functions as optimizable parameters and uses downstream performance to improve an agent without changing LLM weights. | The outer optimization view and protection of the best observed result. | Function synthesis, rollback, and early stopping, which can block delayed multi-step gains in EGAB's setting. |
+| [Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs](https://arxiv.org/html/2406.11695v1) (Opsahl-Ong et al., 2024) | Grounds proposals in the program, data, and downstream metric while optimizing LM pipelines. | Task-, metric-, incumbent-, and legal-action-aware proposals. | Surrogate models, stochastic minibatch search, and joint multi-module optimization. |
+
+Recommended reading order is AgentOptimizer for the overall agent-optimization
+framing, Reflexion for online feedback, PMLBmini for the external-prior example,
+then ProTeGi and MIPRO for broader automatic-optimization context. EGAB's method
+is intentionally the intersection of these ideas, not their combined systems:
+
+```text
+short external prior + compact online evidence + one proposal + keep-best
+```
 
 ## Legacy Extension: Selective Prior Advisor
 

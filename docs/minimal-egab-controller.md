@@ -13,9 +13,11 @@ observe public feedback -> propose one action -> validate -> execute
 ```
 
 The controller only exposes a compact state summary: the task id, remaining
-budget, current candidate, best public candidate and score, and the last three
-public trial records. It advertises the current affordable non-repeat actions
-to the proposer and accepts exactly one proposal.
+budget, current candidate and score, best public candidate and score, their
+direction-normalized score difference, and the last three public trial records.
+Each trial includes its signed gain over the incumbent at that time. It
+advertises the current affordable non-repeat actions to the proposer and accepts
+exactly one proposal.
 An unknown, unaffordable, repeated, malformed, or failed proposal stops the loop;
 EGAB never substitutes an arbitrary fallback action. Older edits are not
 globally banned because they can produce a new candidate after another field
@@ -27,6 +29,13 @@ starting baseline. A worse intermediate edit remains in the active execution
 state and in the three-event feedback window. This preserves delayed and
 compositional improvements that require more than one edit; only the final
 selection is greedy.
+
+For structured candidates, the adapter may render the fields that differ
+between the current and best candidates. The bundled AgentHPOBench adapter uses
+this contrast directly: after a non-improvement, the proposer must change
+direction or justify the current configuration as a useful intermediate state;
+after an improvement, it preserves the gain and tests one complementary factor.
+This is still one proposal call, not a second reflection component.
 
 There is no patience rule, rollback hook, warm-up schedule, or search-policy
 sweep. The quality threshold records the first-success cost but does not stop

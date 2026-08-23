@@ -43,6 +43,13 @@ def _better(score: float, incumbent: float | None, direction: str) -> bool:
     return score > incumbent if direction == "higher" else score < incumbent
 
 
+def _objective_delta(score: float | None, reference: float | None, direction: str) -> float | None:
+    """Return a signed delta where positive always means better."""
+    if score is None or reference is None:
+        return None
+    return score - reference if direction == "higher" else reference - score
+
+
 def _reached(score: float | None, config: ControllerConfig) -> bool:
     if score is None or config.quality_threshold is None:
         return False
@@ -72,8 +79,10 @@ def new_state(config: ControllerConfig, *, task_id: str = "task") -> dict[str, A
     return {
         "contract_version": MINIMAL_CONTROLLER_VERSION,
         "task_id": task_id,
+        "direction": config.direction,
         "budget_remaining": float(config.budget),
         "current_candidate": None,
+        "current_score": None,
         "best_candidate": None,
         "best_score": None,
         "last_action": None,
@@ -95,6 +104,9 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
                         "round": item.get("round"),
                         "action": item.get("action"),
                         "score": item.get("score"),
+                        "objective_delta_from_incumbent": item.get(
+                            "objective_delta_from_incumbent"
+                        ),
                         "improved": item.get("improved"),
                         "feedback": item.get("feedback"),
                         "failure": item.get("failure"),
@@ -105,8 +117,14 @@ def compact_summary(state: Mapping[str, Any]) -> dict[str, Any]:
         "task_id": state.get("task_id"),
         "budget_remaining": state.get("budget_remaining"),
         "current_candidate": state.get("current_candidate"),
+        "current_score": state.get("current_score"),
         "best_candidate": state.get("best_candidate"),
         "best_score": state.get("best_score"),
+        "current_objective_delta": _objective_delta(
+            state.get("current_score"),
+            state.get("best_score"),
+            str(state.get("direction", "higher")),
+        ),
         "actions_used": len(history) if isinstance(history, Sequence) else 0,
         "recent_history": recent_history,
     }
@@ -163,12 +181,15 @@ def update_state(
     remaining = float(next_state.get("budget_remaining", 0))
     if cost > remaining + 1e-9:
         raise ValueError("result cost exceeds remaining budget")
+    previous_best = next_state.get("best_score")
+    objective_delta = _objective_delta(score, previous_best, config.direction)
     improved = not bool(result.get("failure")) and _better(
-        score, next_state.get("best_score"), config.direction
+        score, previous_best, config.direction
     )
     next_state["budget_remaining"] = max(0.0, remaining - cost)
     next_state["last_action"] = action
     next_state["current_candidate"] = candidate
+    next_state["current_score"] = score
     if improved:
         next_state["best_score"] = score
         next_state["best_candidate"] = candidate
@@ -184,6 +205,7 @@ def update_state(
             "action": action,
             "cost": cost,
             "score": score,
+            "objective_delta_from_incumbent": objective_delta,
             "improved": improved,
             "candidate": candidate,
             "feedback": result.get("feedback"),
@@ -218,6 +240,7 @@ def run_loop(
             raise ValueError("initial_result must contain a finite score")
         state["best_score"] = initial_score
         state["current_candidate"] = initial_result.get("candidate")
+        state["current_score"] = initial_score
         state["best_candidate"] = initial_result.get("candidate")
         if _reached(initial_score, config):
             state["cost_to_success"] = 0.0

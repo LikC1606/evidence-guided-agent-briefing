@@ -153,14 +153,25 @@ class AgentHPOBenchAdapter:
                 }
                 for item in self.history
             ]
+        best_config = summary.get("best_candidate")
+        current_vs_best = {}
+        if isinstance(best_config, dict):
+            current_vs_best = {
+                key: {"current": self.current.get(key), "best": best_config.get(key)}
+                for key in sorted(set(self.current) | set(best_config))
+                if self.current.get(key) != best_config.get(key)
+            }
         return {
             "task_id": self.task_id,
             "seed": self.seed,
             "metric": self.metric,
             "direction": self.direction,
             "current_config": dict(self.current),
-            "best_config": summary.get("best_candidate"),
+            "current_score": summary.get("current_score"),
+            "best_config": best_config,
             "best_score": summary.get("best_score"),
+            "current_objective_delta": summary.get("current_objective_delta"),
+            "current_vs_best": current_vs_best,
             "budget_remaining": summary.get("budget_remaining"),
             "history": recent_history,
             "legal_actions": legal_actions,
@@ -186,9 +197,11 @@ class AgentHPOBenchAdapter:
             "with next_action from legal_actions and a short reason. Never use "
             "hidden labels, benchmark source files, or endpoint information. A history "
             "entry connects a proposal_reason to its observed score. Use that evidence "
-            "to choose one change expected to beat best_score. Distinguish current_config "
-            "from best_config: a weak current trial may still be a useful intermediate "
-            "state, but it must not lower the final acceptance target.\n\n"
+            "to choose one change expected to beat best_score. If the latest trial did "
+            "not improve, change direction or explicitly justify why current_vs_best is "
+            "a useful intermediate state. If it improved, preserve that gain and test "
+            "one complementary factor. current_objective_delta is direction-normalized: "
+            "positive is better and negative is worse. Return only one action.\n\n"
             + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
         )
         result = self.provider.propose(prompt, step_dir)

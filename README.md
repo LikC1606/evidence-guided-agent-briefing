@@ -21,12 +21,12 @@ The central question is workflow efficiency under a fixed budget:
 > With the same agent, task, public feedback, evaluator, seed, and budget, can
 > EGAB produce more useful decisions with less wasted search?
 
-The method has only three mechanisms: a three-event feedback window, one
-proposed action, and incumbent retention. Evidence cards, decay, backoff, and
-candidate portfolios belong to the legacy advisor and are not EGAB runtime
-components. The primary evidence is cost-to-success, fixed-budget utility,
-incumbent trajectory, and decision reliability; final endpoint scores are reported
-separately and only under matched runs.
+The method has only three mechanisms: a three-event current-vs-incumbent
+feedback window, one proposed action, and incumbent retention. Evidence cards,
+decay, backoff, and candidate portfolios belong to the legacy advisor and are
+not EGAB runtime components. The primary evidence is cost-to-success,
+fixed-budget utility, incumbent trajectory, and decision reliability; final
+endpoint scores are reported separately and only under matched runs.
 
 ## Current EGAB Runtime
 
@@ -37,7 +37,9 @@ non-immediate-repeat action proposed by the agent, keeps the best candidate,
 and uses the same evaluation budget as the baseline. A worse intermediate edit
 cannot replace the incumbent, but remains active so a later edit can complete a
 multi-step improvement. The quality target records cost-to-success without
-ending the run early.
+ending the run early. Each proposal sees an explicit current-vs-incumbent score
+and configuration contrast, so it can reverse a failed direction without
+re-reading an unbounded trajectory.
 
 Run a deterministic replay with:
 

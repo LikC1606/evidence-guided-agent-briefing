@@ -28,7 +28,7 @@ def test_agenthpobench_request_uses_bounded_controller_feedback() -> None:
     adapter.seed = 7
     adapter.metric = "auc"
     adapter.direction = "higher"
-    adapter.current = {"C": 2.0}
+    adapter.current = {"C": 3.0}
     adapter.history = [
         {"trial": 0, "config": {"C": 1.0}, "metrics": {"auc": 0.5}}
     ]
@@ -47,17 +47,22 @@ def test_agenthpobench_request_uses_bounded_controller_feedback() -> None:
         {
             "best_candidate": {"C": 2.0},
             "best_score": 0.6,
+            "current_score": 0.55,
+            "current_objective_delta": -0.05,
             "budget_remaining": 1.0,
             "recent_history": recent,
         },
-        [_action_id("C", 3.0)],
+        [_action_id("C", 4.0)],
     )
 
     assert request["best_config"] == {"C": 2.0}
+    assert request["current_score"] == 0.55
+    assert request["current_objective_delta"] == -0.05
+    assert request["current_vs_best"] == {"C": {"current": 3.0, "best": 2.0}}
     assert request["history"] == recent
-    assert request["legal_actions"] == [_action_id("C", 3.0)]
+    assert request["legal_actions"] == [_action_id("C", 4.0)]
 
-    base_request = adapter._public_summary({}, [_action_id("C", 3.0)])
+    base_request = adapter._public_summary({}, [_action_id("C", 4.0)])
     assert base_request["history"] == [
         {"step": 0, "config": {"C": 1.0}, "score": 0.5}
     ]

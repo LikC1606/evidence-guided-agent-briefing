@@ -41,6 +41,8 @@ def test_update_state_keeps_best_until_budget_exhaustion() -> None:
     state = update_state(state, {"action": "b", "cost": 1, "score": 2, "candidate": "c2"}, config)
     assert state["best_score"] == 3
     assert state["best_candidate"] == "c1"
+    assert state["current_score"] == 2
+    assert state["history"][-1]["objective_delta_from_incumbent"] == -1
     assert state["stop_reason"] is None
     state = update_state(state, {"action": "c", "cost": 1, "score": 1, "candidate": "c3"}, config)
     assert state["stop_reason"] == "budget_exhausted"
@@ -56,6 +58,7 @@ def test_cost_to_success_and_lower_direction() -> None:
     )
     assert state["stop_reason"] is None
     assert state["cost_to_success"] == 1.0
+    assert compact_summary(state)["current_objective_delta"] == 0
 
 
 def test_actions_rejects_a_single_string() -> None:
@@ -142,6 +145,8 @@ def test_full_budget_allows_delayed_recovery() -> None:
     assert state["history"][1]["stop_reason"] is None
     assert state["best_score"] == 11
     assert state["best_candidate"] == "candidate-11"
+    assert state["history"][-1]["objective_delta_from_incumbent"] == 1
+    assert compact_summary(state)["current_objective_delta"] == 0
     assert state["stop_reason"] == "budget_exhausted"
 
 

@@ -31,6 +31,23 @@ cost-to-success, fixed-budget utility, incumbent trajectory, and decision
 reliability; final endpoint scores are reported separately and only under
 matched runs.
 
+## Development Evidence
+
+Controlled development studies provide two positive signals for the ideas that
+EGAB carries into its lightweight runtime:
+
+| Study | Matched comparison | Positive result | Claim boundary |
+|---|---|---|---|
+| [Hardened Yelp v3](docs/yelp-autoresearch-pilot-v3.md) | structured source-grounded cards vs. evidence-equivalent prose | `+0.663` accuracy percentage points on average; `5` wins, `1` tie, `0` losses across six balanced chronological blocks | Single-task development evidence; the native arm remained higher. |
+| [ActiveSciBench-Chem v8c](docs/evidence-guided-experiment-planning-results.md) | evidence-guided planning document vs. native planning | `7/10` vs. `5/10` exact recoveries; mean RMSLE `0.1396` vs. `0.2231` | Positive development direction, not a confirmatory effect (`p=0.6499`). |
+
+The supported takeaway is narrow: compact source-grounded structure can change
+how an agent allocates experiments and, in one controlled development setting,
+converted evidence into successful candidates more reliably than an equivalent
+prose brief. These studies motivate the current minimal controller; they do not
+establish that the current runtime or EGAB in general outperforms a full-budget
+`Base` agent. That remains the primary matched evaluation target.
+
 ## Current EGAB Runtime
 
 The paper's primary system is the lightweight feedback controller described in

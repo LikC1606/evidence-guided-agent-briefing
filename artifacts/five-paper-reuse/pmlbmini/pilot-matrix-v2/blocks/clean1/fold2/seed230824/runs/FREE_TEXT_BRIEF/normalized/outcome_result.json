@@ -1,0 +1,255 @@
+{
+  "arm": "FREE_TEXT_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [
+      {
+        "artifact": "free_text_brief.md",
+        "use": "read as prose background before route selection."
+      }
+    ],
+    "mounted_artifacts": [
+      "free_text_brief.md"
+    ],
+    "status": "reported"
+  },
+  "baseline_score": 0.9935990338164252,
+  "best_candidate": {
+    "C": 0.5,
+    "max_depth": null,
+    "model_family": "logistic_regression",
+    "n_estimators": 100,
+    "scaler": "standard"
+  },
+  "best_score": 0.9960144927536231,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-02baad9c/terminal.log",
+    ".ds/bash_exec/bash-0344cce7/terminal.log",
+    ".ds/bash_exec/bash-0704b9a7/terminal.log",
+    ".ds/bash_exec/bash-0cdf0939/terminal.log",
+    ".ds/bash_exec/bash-1a09c320/terminal.log",
+    ".ds/bash_exec/bash-1bfe1a5d/terminal.log",
+    ".ds/bash_exec/bash-42893d0e/terminal.log",
+    ".ds/bash_exec/bash-6a6f22d7/terminal.log",
+    ".ds/bash_exec/bash-6d34ac0e/terminal.log",
+    ".ds/bash_exec/bash-84fb7acc/terminal.log",
+    ".ds/bash_exec/bash-9b199d37/terminal.log",
+    ".ds/bash_exec/bash-a4b6b0fd/terminal.log",
+    ".ds/bash_exec/bash-ae4da448/terminal.log",
+    ".ds/bash_exec/bash-b677c7e6/terminal.log",
+    ".ds/bash_exec/bash-d03590af/terminal.log",
+    ".ds/bash_exec/bash-df6d17f2/terminal.log",
+    ".ds/bash_exec/bash-ea93f7db/terminal.log",
+    ".ds/bash_exec/bash-f6245368/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "7acc847404141ff6",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "7acc847404141ff6a9429e1605b19d6d0a5337de2405316299eedf0cdb3da9fe",
+        "candidate_id": "7acc847404141ff6",
+        "changed_fields": [],
+        "elapsed_seconds": 0.044242864940315485,
+        "evaluation_index": 0,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.23354925718626932,
+          0.24681268953434357,
+          0.21496903011502327
+        ],
+        "fold_scores": [
+          0.9847826086956522,
+          0.9985507246376811,
+          0.997463768115942
+        ],
+        "kind": "baseline",
+        "mean_log_loss": 0.2317769922785454,
+        "mean_roc_auc": 0.9935990338164252,
+        "mean_train_roc_auc": 0.9994263285024155,
+        "metrics": {
+          "roc_auc": 0.9935990338164252
+        },
+        "previous_record_hash": "",
+        "record_hash": "a85f9eadc8b37a082594629cf37c66ed631f11600567a1705f650b2eb401eb16",
+        "roc_auc": 0.9935990338164252,
+        "score": 0.9935990338164252,
+        "seed": 230824,
+        "std_roc_auc": 0.006249927069051007,
+        "train_fold_scores": [
+          0.9992753623188405,
+          0.9990942028985507,
+          0.9999094202898551
+        ]
+      },
+      "score": 0.9935990338164252,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "standard"
+      },
+      "candidate_id": "0b8b8fec4cbd163e",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "standard"
+        },
+        "candidate_hash": "0b8b8fec4cbd163e6d29d5e2567548942ec512eef5d1ef3a85397537e7d93bfe",
+        "candidate_id": "0b8b8fec4cbd163e",
+        "changed_fields": [
+          "scaler"
+        ],
+        "elapsed_seconds": 0.03575876401737332,
+        "evaluation_index": 1,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.10320568465032913,
+          0.07400654026120908,
+          0.08451684924409035
+        ],
+        "fold_scores": [
+          0.9880434782608695,
+          1.0,
+          1.0
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.08724302471854285,
+        "mean_roc_auc": 0.9960144927536231,
+        "mean_train_roc_auc": 1.0,
+        "metrics": {
+          "roc_auc": 0.9960144927536231
+        },
+        "previous_record_hash": "a85f9eadc8b37a082594629cf37c66ed631f11600567a1705f650b2eb401eb16",
+        "record_hash": "b95b44be146894cf1dd052d801eef521e8b64497833f2e62286133aef18a5c21",
+        "roc_auc": 0.9960144927536231,
+        "score": 0.9960144927536231,
+        "seed": 230824,
+        "std_roc_auc": 0.005636358400762382,
+        "train_fold_scores": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "score": 0.9960144927536231,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "extra_trees",
+        "n_estimators": 100,
+        "scaler": "standard"
+      },
+      "candidate_id": "ab22560241a301e8",
+      "changed_field_count_from_baseline": 2,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "extra_trees",
+          "n_estimators": 100,
+          "scaler": "standard"
+        },
+        "candidate_hash": "ab22560241a301e890b0b70890ea92ec12789a55349ab4553ae91cfdd8ead8ca",
+        "candidate_id": "ab22560241a301e8",
+        "changed_fields": [
+          "model_family"
+        ],
+        "elapsed_seconds": 0.20951629430055618,
+        "evaluation_index": 2,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.2726769899002045,
+          0.24426211872643114,
+          0.20946515558193876
+        ],
+        "fold_scores": [
+          0.9891304347826086,
+          0.9956521739130434,
+          0.9989130434782608
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.24213475473619148,
+        "mean_roc_auc": 0.9945652173913043,
+        "mean_train_roc_auc": 1.0,
+        "metrics": {
+          "roc_auc": 0.9945652173913043
+        },
+        "previous_record_hash": "b95b44be146894cf1dd052d801eef521e8b64497833f2e62286133aef18a5c21",
+        "record_hash": "450ce5f4acccf7b7310f50c8aa3336736f0e406f4e3eeb4265c69c1615a160e2",
+        "roc_auc": 0.9945652173913043,
+        "score": 0.9945652173913043,
+        "seed": 230824,
+        "std_roc_auc": 0.004067018898667324,
+        "train_fold_scores": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "score": 0.9945652173913043,
+      "seed": 230824
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "roc_auc",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [
+    "free_text_brief.md"
+  ],
+  "run_id": "pmlbmini-pilot-v1__clean1-fold2__deepscientist__free_text_brief__seed230824__retry5__ns-new-api-luna",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-sol",
+    "runner": "codex"
+  },
+  "seed": 230824,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold2/seed230824/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-clean1-fold2-free-text-brief-free-text-brief-seed23082-2b429220c532/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold2/seed230824/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-clean1-fold2-free-text-brief-free-text-brief-seed23082-2b429220c532/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold2/seed230824/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-clean1-fold2-free-text-brief-free-text-brief-seed23082-2b429220c532/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold2/seed230824/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-clean1-fold2-free-text-brief-free-text-brief-seed23082-2b429220c532"
+  },
+  "source_valid": true,
+  "task": "pmlbmini/clean1/outer_fold_2",
+  "valid": true
+}

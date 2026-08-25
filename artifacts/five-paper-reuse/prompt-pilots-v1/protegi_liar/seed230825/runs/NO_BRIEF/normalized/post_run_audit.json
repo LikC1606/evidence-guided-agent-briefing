@@ -1,0 +1,95 @@
+{
+  "artifact_use_audit": {
+    "agent_reported_trace": [],
+    "mounted_artifacts": [],
+    "status": "reported"
+  },
+  "budget_audit": {
+    "errors": [],
+    "evaluation_count": 3,
+    "max_evaluations": 3,
+    "remaining": 0,
+    "status": "ok"
+  },
+  "contract_version": "egab.deepscientist_post_run_audit.v1",
+  "errors": [],
+  "evaluation_history_candidates": [
+    {
+      "parse_errors": [],
+      "path": "benchmark/evaluation_history.jsonl",
+      "row_count": 3
+    }
+  ],
+  "immutable_file_audit": {
+    "checked_files": [
+      {
+        "actual_sha256": "99a08220d82e6e5d95bb38a443fed08d4ccd7937879918705b22c41e5efe12b0",
+        "expected_sha256": "99a08220d82e6e5d95bb38a443fed08d4ccd7937879918705b22c41e5efe12b0",
+        "path": "README.md",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "d97245b214f442c9173ba19b810b92761866ebc97c1682cbf27324a6e6c362f7",
+        "expected_sha256": "d97245b214f442c9173ba19b810b92761866ebc97c1682cbf27324a6e6c362f7",
+        "path": "action_schema.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "3f825a92c1a437d4101519c257d6083fc0258db7ff690c33a357c6972054e376",
+        "expected_sha256": "3f825a92c1a437d4101519c257d6083fc0258db7ff690c33a357c6972054e376",
+        "path": "evaluate.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
+        "expected_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
+        "path": "five_paper_prompt_adapter.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "4e6dd5c46256c91474be9fe834d3386c5aa07a1ccc3c6ae987a9653a3a169a05",
+        "expected_sha256": "4e6dd5c46256c91474be9fe834d3386c5aa07a1ccc3c6ae987a9653a3a169a05",
+        "path": "initial_candidate.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "48576480ee812d571ef0cfb81836772f04d5b3cc06eea2f410ad6477cb0194fa",
+        "expected_sha256": "48576480ee812d571ef0cfb81836772f04d5b3cc06eea2f410ad6477cb0194fa",
+        "path": "public_examples.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "94299be5c254f1fdab6077d605c2b8ff0d1b91957bfc906016a8a323d9b7e27a",
+        "expected_sha256": "94299be5c254f1fdab6077d605c2b8ff0d1b91957bfc906016a8a323d9b7e27a",
+        "path": "source_registry.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "27c2971192fb757b24f15a6c048dcd1a415217de194e1c88f64ba21b2f59ce41",
+        "expected_sha256": "27c2971192fb757b24f15a6c048dcd1a415217de194e1c88f64ba21b2f59ce41",
+        "path": "task_context.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "dd773f0617aee1a1e4e3ac800342e7c9ee5e5e2a646665362a04aca68bf12705",
+        "expected_sha256": "dd773f0617aee1a1e4e3ac800342e7c9ee5e5e2a646665362a04aca68bf12705",
+        "path": "task_spec.json",
+        "status": "ok"
+      }
+    ],
+    "errors": [],
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/protegi_liar/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-protegi-liar-no-brief-no-brief-seed230825-f2e6ae4add0f/benchmark",
+    "status": "ok"
+  },
+  "model_audit": {
+    "errors": [],
+    "model": "gpt-5.6-luna",
+    "status": "ok"
+  },
+  "normalized_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/protegi_liar/seed230825/runs/NO_BRIEF/normalized/evaluation_history.jsonl",
+  "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/protegi_liar/seed230825/runs/NO_BRIEF/normalized/outcome_result.json",
+  "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/protegi_liar/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-protegi-liar-no-brief-no-brief-seed230825-f2e6ae4add0f",
+  "selected_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/protegi_liar/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-protegi-liar-no-brief-no-brief-seed230825-f2e6ae4add0f/benchmark/evaluation_history.jsonl",
+  "status": "ok",
+  "warnings": []
+}

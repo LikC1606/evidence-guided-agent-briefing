@@ -1,0 +1,393 @@
+{
+  "all_dataset_metadata": [
+    {
+      "dataset_id": "analcatdata_aids",
+      "feature_sha256": "2fa11c025ce8406cc757f076228bceafe1812c64a6cc07690f1326d36bf49740",
+      "features": 4,
+      "minority_majority_ratio": 1.0,
+      "rows": 50,
+      "target_sha256": "668663656e366733b07e0e04366cef857ebac02ddc87afd247a03b1e960ee0ba"
+    },
+    {
+      "dataset_id": "analcatdata_asbestos",
+      "feature_sha256": "a2728818eca2afd5ddb7c6cdcd5f5048ec2a517e0af52d8d172e0c0cde0e421e",
+      "features": 3,
+      "minority_majority_ratio": 0.8043478260869565,
+      "rows": 83,
+      "target_sha256": "3784cad2407743a78dbec94a3f70a8c00297a5d09afe88d734e5ca52e1753fc2"
+    },
+    {
+      "dataset_id": "analcatdata_bankruptcy",
+      "feature_sha256": "ebc8a87fd067047f2ce48d79559ce702415907957f2461b5420a834d79a8d6b7",
+      "features": 6,
+      "minority_majority_ratio": 1.0,
+      "rows": 50,
+      "target_sha256": "668663656e366733b07e0e04366cef857ebac02ddc87afd247a03b1e960ee0ba"
+    },
+    {
+      "dataset_id": "analcatdata_boxing1",
+      "feature_sha256": "6c1925b9dfbcc07f229778d32dfa37e48337557683b608c8f0bb3a77e15d119c",
+      "features": 3,
+      "minority_majority_ratio": 0.5384615384615384,
+      "rows": 120,
+      "target_sha256": "f64fdc226f58a665e3ba0183e2193fd6afc6a918e8a3b2a4b7b939a89acd5afb"
+    },
+    {
+      "dataset_id": "analcatdata_boxing2",
+      "feature_sha256": "b895e7fd53c98bac8b71901eed49b69e987f60ca254bd0c70d5694dffd7a614d",
+      "features": 3,
+      "minority_majority_ratio": 0.8591549295774648,
+      "rows": 132,
+      "target_sha256": "d89cf74f8d7b2493d26656db57027644c2bf3adcd7f168a5a5d1ac5f27170aa7"
+    },
+    {
+      "dataset_id": "analcatdata_creditscore",
+      "feature_sha256": "5d5db8aa7213ffa0f8595243eb0f65a390db2d95a98e95a909e65a5f91f6f178",
+      "features": 6,
+      "minority_majority_ratio": 0.3698630136986301,
+      "rows": 100,
+      "target_sha256": "bd5ac363004353817a95b0a0e6401152306f08dfb38dda897b4dad937db553c3"
+    },
+    {
+      "dataset_id": "analcatdata_cyyoung8092",
+      "feature_sha256": "3d53cccaa0d0d81294739eb42cc02c927c03173e86ecac07a62826a25401f6dd",
+      "features": 10,
+      "minority_majority_ratio": 0.3287671232876712,
+      "rows": 97,
+      "target_sha256": "8a87a55c569ab5811a7c249c104e5d6b490e93c589c0346471c979a1d9cb33bd"
+    },
+    {
+      "dataset_id": "analcatdata_cyyoung9302",
+      "feature_sha256": "e7d669c28ced9bd1a5cc159a9f801123b8639dc549e22dd2966233afa03b8d29",
+      "features": 10,
+      "minority_majority_ratio": 0.2602739726027397,
+      "rows": 92,
+      "target_sha256": "8489632d9832e79dd3dc1ce8e48a83f785277bfab848757dfe6fd83c038c72e2"
+    },
+    {
+      "dataset_id": "analcatdata_fraud",
+      "feature_sha256": "db046993db9883ea5f3945e17d6dfdd01ba5392d29414b6ca5e50cfdc3af3ca0",
+      "features": 11,
+      "minority_majority_ratio": 0.4482758620689655,
+      "rows": 42,
+      "target_sha256": "24a4133610b5f5e851da8d66c10ee6bbcf7438092fde6b6dc38d2c70d70e01ad"
+    },
+    {
+      "dataset_id": "analcatdata_japansolvent",
+      "feature_sha256": "d3260737a1b2f10771b1fc5a40d0f310fa3e20c7d19dcfbf46e77c7ae205d963",
+      "features": 9,
+      "minority_majority_ratio": 0.9259259259259259,
+      "rows": 52,
+      "target_sha256": "057e379c04fee1241cd3263dd10a64c4d8cd9a64bd1573af43cdcbeef201d283"
+    },
+    {
+      "dataset_id": "analcatdata_lawsuit",
+      "feature_sha256": "69104a0ffa1456a0b2c939ec885ca4f7c542d9364f56738581036dd148319463",
+      "features": 4,
+      "minority_majority_ratio": 0.07755102040816327,
+      "rows": 264,
+      "target_sha256": "6a43976d37d5d483c39668762c1687a470c0155f64b0c10bffbf6be1b0825b55"
+    },
+    {
+      "dataset_id": "appendicitis",
+      "feature_sha256": "89f03ae562075503b333650a8091adfa24c172c07317a033d3c9e64cb6071713",
+      "features": 7,
+      "minority_majority_ratio": 0.24705882352941178,
+      "rows": 106,
+      "target_sha256": "dca7abd6e09f2f324e4fb5922f5556fcb68e052cd7ec82dcffe25cdeaa7374be"
+    },
+    {
+      "dataset_id": "backache",
+      "feature_sha256": "f401dab25199641a15ca3b97abf8472c230fe30a207e26b95da3c28f80965018",
+      "features": 32,
+      "minority_majority_ratio": 0.16129032258064516,
+      "rows": 180,
+      "target_sha256": "79b08d31902837f5e833845f9b170f1fd44fecf7154fbfd7169d8e6b606b605b"
+    },
+    {
+      "dataset_id": "biomed",
+      "feature_sha256": "afc122240a249d344f25b67abc3e55503d2e2b0ed954eab3ac4f7ca1cad77f1c",
+      "features": 8,
+      "minority_majority_ratio": 0.5597014925373134,
+      "rows": 209,
+      "target_sha256": "ead5736e6111c9a8495e95a12a9e1f8ce30db12ebb1ad819b26c0b200b5870e3"
+    },
+    {
+      "dataset_id": "breast_cancer",
+      "feature_sha256": "5956d255423e6660e50109f0aa82386d4e0ce70bb069e70f5889a467f98b216b",
+      "features": 9,
+      "minority_majority_ratio": 0.4228855721393035,
+      "rows": 286,
+      "target_sha256": "04e4c969151a6280735866c1dbab0eef12ea755afa89ccbef0cebe744d7062f5"
+    },
+    {
+      "dataset_id": "bupa",
+      "feature_sha256": "3b2205430230cfa907dece59f12c022a816c1c7684c7d779c9d610fd3f18d1d1",
+      "features": 5,
+      "minority_majority_ratio": 0.9602272727272727,
+      "rows": 345,
+      "target_sha256": "ee0c65de478c9995fa855b0ba9debfa946c1eb07699a41b443ec7dc05871cb7b"
+    },
+    {
+      "dataset_id": "clean1",
+      "feature_sha256": "b2f5ec08e056eaf93c52b385988f2f33b66d00fe90bf0db7ff0611279e24d583",
+      "features": 168,
+      "minority_majority_ratio": 0.7695167286245354,
+      "rows": 476,
+      "target_sha256": "2bac3903f9276f10462fe8998695a948d783c50760b778e88832d4056b624124"
+    },
+    {
+      "dataset_id": "cleve",
+      "feature_sha256": "365733c19773ae8c9ce029b6e03fd41f17c91e5aa3c31b44b14e1255d4f59a69",
+      "features": 13,
+      "minority_majority_ratio": 0.8363636363636363,
+      "rows": 303,
+      "target_sha256": "943ab84f3561eaafe82a1a22d0b51f1c27183fe238cf436440d2489fde60e044"
+    },
+    {
+      "dataset_id": "colic",
+      "feature_sha256": "1f4ae6383c68d92a846e07709d8e818c95b777845a509f44e92938fda6e2368e",
+      "features": 22,
+      "minority_majority_ratio": 0.5862068965517241,
+      "rows": 368,
+      "target_sha256": "1ff4b6ade748d546b8e72b36dca8812b11b627c59cf0bc11879fad68a3b1c3e2"
+    },
+    {
+      "dataset_id": "corral",
+      "feature_sha256": "9122d83a04007e13b4e717bbe72a8247ab2a2c4817989a00c6f26f1d7bfb8fdf",
+      "features": 6,
+      "minority_majority_ratio": 0.7777777777777778,
+      "rows": 160,
+      "target_sha256": "3daaa505c8a27a9eefddb829c2551be9c8dfcb57ce55cc748913a9f239e64544"
+    },
+    {
+      "dataset_id": "glass2",
+      "feature_sha256": "220a36b3c07d1b9b8dcd2186624abe05c00b96dda2fdad5b2c5eea2ae6c91758",
+      "features": 9,
+      "minority_majority_ratio": 0.8735632183908046,
+      "rows": 163,
+      "target_sha256": "cd254aa26b0bb1583329370c98fbe2dd04c19370b92263544abada735abfcbc0"
+    },
+    {
+      "dataset_id": "haberman",
+      "feature_sha256": "700b1ea9c4d949c3277ab7c89691945fd1c00197c03983bc90b59563d3ed64af",
+      "features": 3,
+      "minority_majority_ratio": 0.36,
+      "rows": 306,
+      "target_sha256": "366ce4761762bf8ce5f90bf3a4034858549a633ff0c6b368bc9f986b76da110a"
+    },
+    {
+      "dataset_id": "heart_c",
+      "feature_sha256": "b5a2f4f983c45c41c9648e84deb1dcbe58758d8787d9637ec342b9324b3b8596",
+      "features": 13,
+      "minority_majority_ratio": 0.8363636363636363,
+      "rows": 303,
+      "target_sha256": "0f86efcee6b43d8541bf135ed8e546415d8553c551c9966ce89848c29c51c743"
+    },
+    {
+      "dataset_id": "heart_h",
+      "feature_sha256": "e5691e9264c25b07d627c029e96c747e5649338a9a352e3d67c904e7436b19ee",
+      "features": 13,
+      "minority_majority_ratio": 0.5638297872340425,
+      "rows": 294,
+      "target_sha256": "8fdcba4a7325d72ffb5542c86e79f066b77af388347c286a21b8d464de5ce28d"
+    },
+    {
+      "dataset_id": "heart_statlog",
+      "feature_sha256": "6227c81bf611b9b27d8547a297fe1ca0e3c55f33221e2b200c1965adc047919d",
+      "features": 13,
+      "minority_majority_ratio": 0.8,
+      "rows": 270,
+      "target_sha256": "18d2a36576bda1ca81db2889e8ada16ae2e4a52a6bb3de2c35c4d398cb183cfb"
+    },
+    {
+      "dataset_id": "hepatitis",
+      "feature_sha256": "eb73f834fc39be73aeba23067eb58857515c079c75d160a2fcc83ef13cb477a4",
+      "features": 19,
+      "minority_majority_ratio": 0.2601626016260163,
+      "rows": 155,
+      "target_sha256": "def9babe1d54e5c56795591337af6d8aca1b28090bc010aff799d11cfed11404"
+    },
+    {
+      "dataset_id": "horse_colic",
+      "feature_sha256": "d096727cd847867c80962682cb2287d401b5e72a2b8e9b0c2ee380f8e3efc480",
+      "features": 22,
+      "minority_majority_ratio": 0.5862068965517241,
+      "rows": 368,
+      "target_sha256": "4eb6fcc8da4458a789652a21a0f231a743b1db8996e21b4f7ce55485a2eb0176"
+    },
+    {
+      "dataset_id": "house_votes_84",
+      "feature_sha256": "6243a98cff1f26f68429311b4a5ab3cb1ffb085539cdbcb1882b781ef743a869",
+      "features": 16,
+      "minority_majority_ratio": 0.6292134831460674,
+      "rows": 435,
+      "target_sha256": "f213a4ab069845325e38052a3612de8cffc3e80a27e986acf1bb4590f2e71e77"
+    },
+    {
+      "dataset_id": "hungarian",
+      "feature_sha256": "82206ef67d2ce07365bbef87265107a8e96d2e416b86f528f53f018d2e32f458",
+      "features": 13,
+      "minority_majority_ratio": 0.5638297872340425,
+      "rows": 294,
+      "target_sha256": "a46197a86d517fbda3e8db7e42cad11ce81a7e40d77c77950417f6b550545e3b"
+    },
+    {
+      "dataset_id": "ionosphere",
+      "feature_sha256": "61a9e04e2099c01edf220bec085dd46f67537ca484b695e4a2868b6a76efd2c5",
+      "features": 34,
+      "minority_majority_ratio": 0.56,
+      "rows": 351,
+      "target_sha256": "b70af913355443d858d5683b51f57dec86b4461ac05fde4099a82b80b13f4efb"
+    },
+    {
+      "dataset_id": "irish",
+      "feature_sha256": "c4b41a97f3990be67b222cbaef2cc7722d5cd897e9235a6cbd886aced07529b7",
+      "features": 5,
+      "minority_majority_ratio": 0.7985611510791367,
+      "rows": 500,
+      "target_sha256": "5329a0943cbbbd7aa1529da43b7514b3fc4aa11f6aa41ec1801dd5cf74ab4455"
+    },
+    {
+      "dataset_id": "labor",
+      "feature_sha256": "1a50b13a4a8653509eb0d1c947772a935b94c86740b553eab70435707d1a6b9a",
+      "features": 16,
+      "minority_majority_ratio": 0.5405405405405406,
+      "rows": 57,
+      "target_sha256": "e56ccb5d4bb5416e777f69358c4f6461b5aceff63bd64db39ce92faeb3669bfd"
+    },
+    {
+      "dataset_id": "lupus",
+      "feature_sha256": "b2f57c7591c8c6d918754072eaf887f50012dc71afbf9de3cbf2762b4d29cd3d",
+      "features": 3,
+      "minority_majority_ratio": 0.6730769230769231,
+      "rows": 87,
+      "target_sha256": "18ed4bbae1e10e83a087baab9c803c48ad2e9e5bf954fe46b8e0abe97c6dcd60"
+    },
+    {
+      "dataset_id": "molecular_biology_promoters",
+      "feature_sha256": "e1ad563cdf15a0b05678ef246ddfce2151e2fb9c0208b75f89ae62ba977a0e90",
+      "features": 57,
+      "minority_majority_ratio": 1.0,
+      "rows": 106,
+      "target_sha256": "f9482809063a139078e222c812c08417a80dac4ee441b2fb641fb5444596f95d"
+    },
+    {
+      "dataset_id": "mux6",
+      "feature_sha256": "0353a86845dffb70c7645eb4a453389c6d8de9eb3dafd0a47f44e44d782d5179",
+      "features": 6,
+      "minority_majority_ratio": 1.0,
+      "rows": 128,
+      "target_sha256": "cb552c4a756f4bc90fa7ae65e634732041887b233a8ffe7dd712f667cbdcd8ae"
+    },
+    {
+      "dataset_id": "parity5",
+      "feature_sha256": "63f309d3f041de5e56e720e49ccc8c59e73dc68955d8d24ae86f5a2b7a7a1c58",
+      "features": 5,
+      "minority_majority_ratio": 1.0,
+      "rows": 32,
+      "target_sha256": "6ef6465285abdfe37d4fece111185c5e6453835c8c8e7220ffeada8e90110187"
+    },
+    {
+      "dataset_id": "postoperative_patient_data",
+      "feature_sha256": "4c620709cf7ce63db03363be1ab7259e3e5ef9117db9ef5b53cbc66dfc2daf3e",
+      "features": 8,
+      "minority_majority_ratio": 0.375,
+      "rows": 88,
+      "target_sha256": "36c98ae50c94d8e4cd0afbd3ee0916df20e2afbf562c7342a563efb7d392cc1f"
+    },
+    {
+      "dataset_id": "prnn_crabs",
+      "feature_sha256": "27ffed227af67dc97fb298a4edc112f9e9cb8387add195d21c8cdc4fd2c89d5d",
+      "features": 7,
+      "minority_majority_ratio": 1.0,
+      "rows": 200,
+      "target_sha256": "7d11ca82c2fd7b0251b4d58060aede8144c7a4f5d332495223ccb9b0e1c2b4d2"
+    },
+    {
+      "dataset_id": "prnn_synth",
+      "feature_sha256": "300ea696e8efb24a7841511737fc42e298de03d474ee9a448b76f603c54c602b",
+      "features": 2,
+      "minority_majority_ratio": 1.0,
+      "rows": 250,
+      "target_sha256": "08f54c7101dc6f930e84aba53a3054c550417c4df1e4c4567567a7c21043986b"
+    },
+    {
+      "dataset_id": "saheart",
+      "feature_sha256": "3408674ffe0da638b9d9362ae3da360d8d4aa2e87860e7d0a45199b45344d1b8",
+      "features": 9,
+      "minority_majority_ratio": 0.5298013245033113,
+      "rows": 462,
+      "target_sha256": "73f5e703b400f84b7f3a35c7fcae6666dea40258553aec35aabc531a478bfa57"
+    },
+    {
+      "dataset_id": "sonar",
+      "feature_sha256": "6f98f1ffacceda239cc385076695d6eb9de08244bf52ba15cf389a358dedcb90",
+      "features": 60,
+      "minority_majority_ratio": 0.8738738738738738,
+      "rows": 208,
+      "target_sha256": "e7000be2f7dd9c7421cfeb7262d99c9fb3af4f428f4da35f17f1eac204171d6f"
+    },
+    {
+      "dataset_id": "spect",
+      "feature_sha256": "9427fdb2d1ccb04918f1982f5e410c9175987e67736eea607a1f69b62e5ca8fc",
+      "features": 22,
+      "minority_majority_ratio": 0.25943396226415094,
+      "rows": 267,
+      "target_sha256": "0f5b950d7b779c624aad7a3ae8fd8f95f372a024de1e6a4afbd09ee1c624ae02"
+    },
+    {
+      "dataset_id": "spectf",
+      "feature_sha256": "3eedfb8a8a192befe1d7cfe96aa2c7b332b2f3fdbd11d424743b2557ceb0273b",
+      "features": 44,
+      "minority_majority_ratio": 0.37401574803149606,
+      "rows": 349,
+      "target_sha256": "8ce64b056075b997e778a2ab5f4a066d0e3929358de9a368e3e501d60fd78119"
+    },
+    {
+      "dataset_id": "vote",
+      "feature_sha256": "2f77d64e6dc51302905c0b53bf2bbad234ea7f9309ce7f4f1c8040bdf3d8f596",
+      "features": 16,
+      "minority_majority_ratio": 0.6292134831460674,
+      "rows": 435,
+      "target_sha256": "3050c78efcf6ab5406ae815aa1f051dabfa5dd3211503bd7a35669120f48dcae"
+    }
+  ],
+  "contract_version": "egab.pmlbmini_pilot_matrix.v2",
+  "selected_datasets": [
+    {
+      "dataset_id": "parity5",
+      "feature_sha256": "63f309d3f041de5e56e720e49ccc8c59e73dc68955d8d24ae86f5a2b7a7a1c58",
+      "features": 5,
+      "minority_majority_ratio": 1.0,
+      "rows": 32,
+      "selection_stratum": "minimum_sample_size",
+      "target_sha256": "6ef6465285abdfe37d4fece111185c5e6453835c8c8e7220ffeada8e90110187"
+    },
+    {
+      "dataset_id": "clean1",
+      "feature_sha256": "b2f5ec08e056eaf93c52b385988f2f33b66d00fe90bf0db7ff0611279e24d583",
+      "features": 168,
+      "minority_majority_ratio": 0.7695167286245354,
+      "rows": 476,
+      "selection_stratum": "maximum_feature_count",
+      "target_sha256": "2bac3903f9276f10462fe8998695a948d783c50760b778e88832d4056b624124"
+    },
+    {
+      "dataset_id": "analcatdata_lawsuit",
+      "feature_sha256": "69104a0ffa1456a0b2c939ec885ca4f7c542d9364f56738581036dd148319463",
+      "features": 4,
+      "minority_majority_ratio": 0.07755102040816327,
+      "rows": 264,
+      "selection_stratum": "minimum_minority_majority_ratio",
+      "target_sha256": "6a43976d37d5d483c39668762c1687a470c0155f64b0c10bffbf6be1b0825b55"
+    }
+  ],
+  "selection_rule": [
+    "minimum sample size",
+    "maximum feature count among remaining datasets",
+    "minimum minority/majority ratio among remaining datasets"
+  ],
+  "selection_uses_arm_or_endpoint_outcomes": false,
+  "source_commit": "7350c02b7cddc5fdba1e211d3b3aa2804916d4e0"
+}

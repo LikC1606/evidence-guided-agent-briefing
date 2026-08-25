@@ -1,0 +1,64 @@
+{
+  "arm_results": [
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "resumed": true,
+      "status": "ok"
+    },
+    {
+      "arm": "NO_BRIEF",
+      "command": [
+        "/run/determined/workdir/DeepScientist/runtime/python-env/bin/python",
+        "/run/determined/workdir/data/EGABnew/scripts/run_deepscientist_outcome_run.py",
+        "--task-root",
+        "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold2/seed230824/search_task",
+        "--workspace",
+        "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold2/seed230824/runs/NO_BRIEF",
+        "--arm",
+        "NO_BRIEF",
+        "--seed",
+        "230824",
+        "--device",
+        "cpu",
+        "--budget",
+        "one frozen paper baseline plus 2 atomic candidate evaluations",
+        "--run-id",
+        "pmlbmini-pilot-v1__clean1-fold2__deepscientist__no_brief__seed230824__retry6__ns-new-api-luna-seq3",
+        "--ds-repo",
+        "/run/determined/workdir/.nvm/versions/node/v24.19.0/lib/node_modules/@researai/deepscientist",
+        "--model",
+        "gpt-5.6-luna",
+        "--reasoning-effort",
+        "low",
+        "--benchmark-python",
+        "/run/determined/workdir/data/EGABnew/artifacts/pmlbmini-venv/bin/python",
+        "--max-evaluations",
+        "3",
+        "--skill",
+        "optimize"
+      ],
+      "error": "arm exceeded timeout of 900.0 seconds",
+      "returncode": -15,
+      "status": "failed",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "resumed": true,
+      "status": "ok"
+    }
+  ],
+  "block": {
+    "agent_seed": 230824,
+    "arm_order": [
+      "VERIFIED_POLICY_BRIEF",
+      "NO_BRIEF",
+      "FREE_TEXT_BRIEF"
+    ],
+    "block_id": "clean1__fold2__seed230824",
+    "dataset_id": "clean1",
+    "outer_fold": 2,
+    "status": "planned"
+  }
+}

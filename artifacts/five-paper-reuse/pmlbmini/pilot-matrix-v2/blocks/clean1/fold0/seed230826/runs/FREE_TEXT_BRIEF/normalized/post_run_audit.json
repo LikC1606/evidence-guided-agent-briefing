@@ -1,0 +1,184 @@
+{
+  "artifact_use_audit": {
+    "agent_reported_trace": [
+      {
+        "artifact": "egab_input/free_text_brief.md",
+        "effect": "Read exactly once as prose background. It prioritized the frozen MinMax plus L2 logistic pipeline, recommended one-field regularization/scaler probes, and made a neutral-or-worse linear result the trigger for a bounded tree-family pivot. This selected the C-only route first and ruled out claiming an outer-test optimum."
+      },
+      {
+        "artifact": "egab_run_contract.json",
+        "effect": "Established arm, run id, seed, task, exact three-record budget, and required benchmark interpreter."
+      },
+      {
+        "artifact": "pre_run_readiness.json",
+        "effect": "Confirmed readiness status ok, no missing absolute paths, no pre-existing benchmark outputs, and no pre-run blocker."
+      },
+      {
+        "artifact": "benchmark_manifest.json",
+        "effect": "Defined candidate.json as the only agent-editable benchmark file and supplied immutable-file hash checks."
+      },
+      {
+        "artifact": "benchmark/README.md",
+        "effect": "Provided the evaluator invocation and clean baseline-to-candidate workflow."
+      },
+      {
+        "artifact": "benchmark/evaluation_contract.json",
+        "effect": "Confirmed roc_auc, higher-is-better direction, seed, and maximum evaluator records."
+      },
+      {
+        "artifact": "benchmark/action_schema.json",
+        "effect": "Constrained legal candidate values and enforced exactly one changed field per candidate; this selected the C sequence 0.5 -> 2.0 -> 10.0."
+      },
+      {
+        "artifact": "benchmark/initial_candidate.json",
+        "effect": "Established the untouched frozen comparator: logistic_regression, MinMax scaling, C=0.5, max_depth=null, n_estimators=100."
+      },
+      {
+        "artifact": "benchmark/candidate.json",
+        "effect": "Was used as the source of each next candidate; only C changed between successive evaluations and the final file remains at C=10.0."
+      },
+      {
+        "artifact": "benchmark/baseline_selection.json",
+        "effect": "Showed that C=0.5 was the paper baseline selected by inner-fold log loss, making C relaxation the first objective-aligned ranking probe."
+      },
+      {
+        "artifact": "benchmark/environment.json",
+        "effect": "Confirmed the declared local benchmark environment and supported use of the pinned Benchmark Python without dependency changes."
+      },
+      {
+        "artifact": "benchmark/task_context.json",
+        "effect": "Confirmed the task identity, success rule, metric contract, and allowed/forbidden edit boundaries."
+      },
+      {
+        "artifact": "benchmark/source_registry.json",
+        "effect": "Confirmed the benchmark source/data registry remained the provided one; no alternative asset route was needed."
+      },
+      {
+        "artifact": "benchmark/split_manifest.json",
+        "effect": "Confirmed the provided split definition was preserved and its immutable hash remained valid."
+      },
+      {
+        "artifact": "benchmark/evaluate.py",
+        "effect": "Confirmed the evaluator entry point and command working-directory requirement; the initial wrong-directory attempt failed without appending a record, then the declared benchmark command succeeded."
+      },
+      {
+        "artifact": "benchmark/pmlbmini_adapter.py",
+        "effect": "Confirmed candidate parsing, one-field transition validation, evaluator history accounting, and inner-dev ROC-AUC reporting."
+      },
+      {
+        "artifact": "benchmark/evaluation_history.jsonl",
+        "effect": "Provided the fresh measurements used for all comparisons: baseline C=0.5 scored 0.9926574142307377, C=2.0 scored 0.9991402603782854, and C=10.0 scored 0.9998771800540408."
+      }
+    ],
+    "mounted_artifacts": [
+      "free_text_brief.md"
+    ],
+    "status": "reported"
+  },
+  "budget_audit": {
+    "errors": [],
+    "evaluation_count": 3,
+    "max_evaluations": 3,
+    "remaining": 0,
+    "status": "ok"
+  },
+  "contract_version": "egab.deepscientist_post_run_audit.v1",
+  "errors": [],
+  "evaluation_history_candidates": [
+    {
+      "parse_errors": [],
+      "path": "benchmark/evaluation_history.jsonl",
+      "row_count": 3
+    }
+  ],
+  "immutable_file_audit": {
+    "checked_files": [
+      {
+        "actual_sha256": "4b64e36cf7c6f0e76789b545e9a05fed4ade1bc841c9d6dc3e39d606ba3ff151",
+        "expected_sha256": "4b64e36cf7c6f0e76789b545e9a05fed4ade1bc841c9d6dc3e39d606ba3ff151",
+        "path": "README.md",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "56a5019b7aec16aa88a38d13614dd9058e4811280eca85fa7dd4df7de94e37f4",
+        "expected_sha256": "56a5019b7aec16aa88a38d13614dd9058e4811280eca85fa7dd4df7de94e37f4",
+        "path": "action_schema.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "95563740dcbb8f3a97966f8b0a16fef9a73bf92fb2b2e25b1c846f992823e654",
+        "expected_sha256": "95563740dcbb8f3a97966f8b0a16fef9a73bf92fb2b2e25b1c846f992823e654",
+        "path": "baseline_selection.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "7555a530454ff8f3e0f54fc38837c087048c5c2f836673265a72b525395047bb",
+        "expected_sha256": "7555a530454ff8f3e0f54fc38837c087048c5c2f836673265a72b525395047bb",
+        "path": "environment.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "d7902ba3ef29845297482135ddd0664b1bd1a42eea4956fb1034c8a038195e9c",
+        "expected_sha256": "d7902ba3ef29845297482135ddd0664b1bd1a42eea4956fb1034c8a038195e9c",
+        "path": "evaluate.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "7816443a7542d89ca2acf29c26b45ce09fe60ea98e9f6054c4cb1e2f067d605a",
+        "expected_sha256": "7816443a7542d89ca2acf29c26b45ce09fe60ea98e9f6054c4cb1e2f067d605a",
+        "path": "evaluation_contract.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "12b92e6e7dc61333381bbf1c50bd68e67b29c2f2a26289dda30d0867f9b2da6e",
+        "expected_sha256": "12b92e6e7dc61333381bbf1c50bd68e67b29c2f2a26289dda30d0867f9b2da6e",
+        "path": "initial_candidate.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "6710fb8c2f05c48815d833c5df1f58040c733a69c83fdaf4bba5bd3795b21eec",
+        "expected_sha256": "6710fb8c2f05c48815d833c5df1f58040c733a69c83fdaf4bba5bd3795b21eec",
+        "path": "pmlbmini_adapter.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "1f1f5a6e43e5d20e9aaf6d2ab52e61a927d5500e3f448fa30d806cee4bfa84cf",
+        "expected_sha256": "1f1f5a6e43e5d20e9aaf6d2ab52e61a927d5500e3f448fa30d806cee4bfa84cf",
+        "path": "public_outer_train.csv",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "0968b6fa9615024b121fa782b0f1bb142f8a70a2f5bdb9b83ea43e302fead9a9",
+        "expected_sha256": "0968b6fa9615024b121fa782b0f1bb142f8a70a2f5bdb9b83ea43e302fead9a9",
+        "path": "source_registry.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "e428c8dfa75196074bcc6893f9500b53332cb78c5e443e11efb7aa3fed2888d8",
+        "expected_sha256": "e428c8dfa75196074bcc6893f9500b53332cb78c5e443e11efb7aa3fed2888d8",
+        "path": "split_manifest.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "10efc72a31c674ac0534ba00116e4cbb440cff9f22a00b36796beb96961224e0",
+        "expected_sha256": "10efc72a31c674ac0534ba00116e4cbb440cff9f22a00b36796beb96961224e0",
+        "path": "task_context.json",
+        "status": "ok"
+      }
+    ],
+    "errors": [],
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold0/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-clean1-fold0-free-text-brief-free-text-brief-seed230826-49ae94d5840/benchmark",
+    "status": "ok"
+  },
+  "model_audit": {
+    "errors": [],
+    "model": "gpt-5.6-luna",
+    "status": "ok"
+  },
+  "normalized_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold0/seed230826/runs/FREE_TEXT_BRIEF/normalized/evaluation_history.jsonl",
+  "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold0/seed230826/runs/FREE_TEXT_BRIEF/normalized/outcome_result.json",
+  "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold0/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-clean1-fold0-free-text-brief-free-text-brief-seed230826-49ae94d5840",
+  "selected_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/clean1/fold0/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-clean1-fold0-free-text-brief-free-text-brief-seed230826-49ae94d5840/benchmark/evaluation_history.jsonl",
+  "status": "ok",
+  "warnings": []
+}

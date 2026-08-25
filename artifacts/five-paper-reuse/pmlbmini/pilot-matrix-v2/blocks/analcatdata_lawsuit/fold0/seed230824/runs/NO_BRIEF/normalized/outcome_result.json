@@ -1,0 +1,246 @@
+{
+  "arm": "NO_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [],
+    "mounted_artifacts": [],
+    "status": "reported"
+  },
+  "baseline_score": 0.9457912457912458,
+  "best_candidate": {
+    "C": 0.5,
+    "max_depth": null,
+    "model_family": "extra_trees",
+    "n_estimators": 100,
+    "scaler": "minmax"
+  },
+  "best_score": 0.9842873176206509,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-0db77332/terminal.log",
+    ".ds/bash_exec/bash-1520ca30/terminal.log",
+    ".ds/bash_exec/bash-302e7f9f/terminal.log",
+    ".ds/bash_exec/bash-42e0702c/terminal.log",
+    ".ds/bash_exec/bash-43f9699a/terminal.log",
+    ".ds/bash_exec/bash-476a9594/terminal.log",
+    ".ds/bash_exec/bash-4e09783f/terminal.log",
+    ".ds/bash_exec/bash-5789b6f7/terminal.log",
+    ".ds/bash_exec/bash-60e5dec1/terminal.log",
+    ".ds/bash_exec/bash-631f3c6c/terminal.log",
+    ".ds/bash_exec/bash-739b7609/terminal.log",
+    ".ds/bash_exec/bash-755390a4/terminal.log",
+    ".ds/bash_exec/bash-9f368eb9/terminal.log",
+    ".ds/bash_exec/bash-a4e6a461/terminal.log",
+    ".ds/bash_exec/bash-a6cfe62d/terminal.log",
+    ".ds/bash_exec/bash-aaf411fb/terminal.log",
+    ".ds/bash_exec/bash-e117ef89/terminal.log",
+    ".ds/bash_exec/bash-e3e341ae/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "7acc847404141ff6",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "7acc847404141ff6a9429e1605b19d6d0a5337de2405316299eedf0cdb3da9fe",
+        "candidate_id": "7acc847404141ff6",
+        "changed_fields": [],
+        "elapsed_seconds": 0.0198205579072237,
+        "evaluation_index": 0,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.18268954337843668,
+          0.23669189174142824,
+          0.1748030852474642
+        ],
+        "fold_scores": [
+          0.9818181818181818,
+          0.8555555555555555,
+          1.0
+        ],
+        "kind": "baseline",
+        "mean_log_loss": 0.19806150678910972,
+        "mean_roc_auc": 0.9457912457912458,
+        "mean_train_roc_auc": 0.9651605819206908,
+        "metrics": {
+          "roc_auc": 0.9457912457912458
+        },
+        "previous_record_hash": "",
+        "record_hash": "5d9a7d85b92007225e6ba04ad0bd7a209c55e76592e6b9b193caa3dea5a5f61a",
+        "roc_auc": 0.9457912457912458,
+        "score": 0.9457912457912458,
+        "seed": 230824,
+        "std_roc_auc": 0.06423656524821751,
+        "train_fold_scores": [
+          0.9547325102880658,
+          0.9896788990825689,
+          0.9510703363914373
+        ]
+      },
+      "score": 0.9457912457912458,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "extra_trees",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "b13aaed355aa3b2f",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "extra_trees",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "b13aaed355aa3b2f99ad045444af0c1c99d3fbc923f2a19a216a656602732669",
+        "candidate_id": "b13aaed355aa3b2f",
+        "changed_fields": [
+          "model_family"
+        ],
+        "elapsed_seconds": 0.15062579698860645,
+        "evaluation_index": 1,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.08256800781311012,
+          0.14085854085063446,
+          0.06900584116582222
+        ],
+        "fold_scores": [
+          0.9954545454545454,
+          0.9666666666666668,
+          0.9907407407407407
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.09747746327652225,
+        "mean_roc_auc": 0.9842873176206509,
+        "mean_train_roc_auc": 1.0,
+        "metrics": {
+          "roc_auc": 0.9842873176206509
+        },
+        "previous_record_hash": "5d9a7d85b92007225e6ba04ad0bd7a209c55e76592e6b9b193caa3dea5a5f61a",
+        "record_hash": "7e825f9c107330a8ec8087e280c988736e50dbb25f974bf0912801ae1f14a79d",
+        "roc_auc": 0.9842873176206509,
+        "score": 0.9842873176206509,
+        "seed": 230824,
+        "std_roc_auc": 0.012607418285850045,
+        "train_fold_scores": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "score": 0.9842873176206509,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "random_forest",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "4ebbb330d513a498",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "random_forest",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "4ebbb330d513a498e61c1ba975eb408eeee670dad4e2aa73139cf28d878ddae5",
+        "candidate_id": "4ebbb330d513a498",
+        "changed_fields": [
+          "model_family"
+        ],
+        "elapsed_seconds": 0.20241675106808543,
+        "evaluation_index": 2,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.0898082938122919,
+          0.11446163758927452,
+          0.07625904714977384
+        ],
+        "fold_scores": [
+          0.9863636363636363,
+          0.9703703703703703,
+          0.9907407407407407
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.09350965951711342,
+        "mean_roc_auc": 0.9824915824915825,
+        "mean_train_roc_auc": 1.0,
+        "metrics": {
+          "roc_auc": 0.9824915824915825
+        },
+        "previous_record_hash": "7e825f9c107330a8ec8087e280c988736e50dbb25f974bf0912801ae1f14a79d",
+        "record_hash": "e871e444bf6b3dbfe7eb11a7021929758435d54f7d552df1121ff7154f8192f5",
+        "roc_auc": 0.9824915824915825,
+        "score": 0.9824915824915825,
+        "seed": 230824,
+        "std_roc_auc": 0.00875528785544604,
+        "train_fold_scores": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "score": 0.9824915824915825,
+      "seed": 230824
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "roc_auc",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [],
+  "run_id": "pmlbmini-pilot-v1__analcatdata_lawsuit-fold0__deepscientist__no_brief__seed230824__retry5__ns-new-api-luna-seq17",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230824,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold0/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold0-no-brief-no-brief-seed230824-3d1f3ae7eef0/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold0/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold0-no-brief-no-brief-seed230824-3d1f3ae7eef0/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold0/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold0-no-brief-no-brief-seed230824-3d1f3ae7eef0/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold0/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold0-no-brief-no-brief-seed230824-3d1f3ae7eef0"
+  },
+  "source_valid": true,
+  "task": "pmlbmini/analcatdata_lawsuit/outer_fold_0",
+  "valid": true
+}

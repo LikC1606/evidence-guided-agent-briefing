@@ -1,0 +1,52 @@
+{
+  "arms": [
+    {
+      "arm": "NO_BRIEF",
+      "candidate_hash": "4ebbb330d513a498e61c1ba975eb408eeee670dad4e2aa73139cf28d878ddae5",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold2/seed230825/endpoint_results/NO_BRIEF.json",
+      "endpoint_result_sha256": "7416a4d629d2700650b773fbba320df08d70c57df54119f36db778f11f412d20",
+      "generalization_gap": 0.02821869488536155,
+      "outer_test_roc_auc": 0.9717813051146384,
+      "outer_train_roc_auc": 1.0,
+      "public_best_roc_auc": 0.9969696969696971
+    },
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold2/seed230825/endpoint_results/FREE_TEXT_BRIEF.json",
+      "endpoint_result_sha256": "e975c976ac9378ffb1fe041950a5be4b389b9878a82bcfde608cdb9468350a7e",
+      "generalization_gap": 0.011329418849744033,
+      "outer_test_roc_auc": 0.9876543209876544,
+      "outer_train_roc_auc": 0.9989837398373984,
+      "public_best_roc_auc": 0.9908529741863076
+    },
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold2/seed230825/endpoint_results/VERIFIED_POLICY_BRIEF.json",
+      "endpoint_result_sha256": "090a87390e85eb700e4a36a1568a1449b4bbb4b60ed57534bd026abe9c0f57b4",
+      "generalization_gap": 0.011329418849744033,
+      "outer_test_roc_auc": 0.9876543209876544,
+      "outer_train_roc_auc": 0.9989837398373984,
+      "public_best_roc_auc": 0.9908529741863076
+    }
+  ],
+  "claim_boundary": "One dataset, one outer fold, and one agent seed is an engineering pilot, not confirmatory evidence.",
+  "comparisons": [
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - NO_BRIEF",
+      "outer_test_delta": 0.015873015873015928,
+      "public_delta": -0.006116722783389483
+    },
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - FREE_TEXT_BRIEF",
+      "outer_test_delta": 0.0,
+      "public_delta": 0.0
+    }
+  ],
+  "contract_version": "egab.pmlbmini_matched_endpoint_summary.v1",
+  "dataset_id": "analcatdata_lawsuit",
+  "outer_fold": 2,
+  "split_hash": "91066c8496d0fc03bcba962b16ce743070977baa7d6f3728e368525247bb508a",
+  "status": "ok"
+}

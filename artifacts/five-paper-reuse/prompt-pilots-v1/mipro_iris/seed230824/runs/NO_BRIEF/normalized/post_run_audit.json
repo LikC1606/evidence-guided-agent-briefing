@@ -1,0 +1,95 @@
+{
+  "artifact_use_audit": {
+    "agent_reported_trace": [],
+    "mounted_artifacts": [],
+    "status": "reported"
+  },
+  "budget_audit": {
+    "errors": [],
+    "evaluation_count": 3,
+    "max_evaluations": 3,
+    "remaining": 0,
+    "status": "ok"
+  },
+  "contract_version": "egab.deepscientist_post_run_audit.v1",
+  "errors": [],
+  "evaluation_history_candidates": [
+    {
+      "parse_errors": [],
+      "path": "benchmark/evaluation_history.jsonl",
+      "row_count": 3
+    }
+  ],
+  "immutable_file_audit": {
+    "checked_files": [
+      {
+        "actual_sha256": "af8d8ee29f0d53e97ef381cd2a01883ad91d01199979aec72c5a102f1a745eff",
+        "expected_sha256": "af8d8ee29f0d53e97ef381cd2a01883ad91d01199979aec72c5a102f1a745eff",
+        "path": "README.md",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "7001768761a3d3e945e4a9b813896b803cbbccbc1837aaeb43f733517020cc7b",
+        "expected_sha256": "7001768761a3d3e945e4a9b813896b803cbbccbc1837aaeb43f733517020cc7b",
+        "path": "action_schema.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "3f825a92c1a437d4101519c257d6083fc0258db7ff690c33a357c6972054e376",
+        "expected_sha256": "3f825a92c1a437d4101519c257d6083fc0258db7ff690c33a357c6972054e376",
+        "path": "evaluate.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
+        "expected_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
+        "path": "five_paper_prompt_adapter.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "8d790411bab4b24f4bbefd3e4765fe4fc4914ce3b21094a28848cb1f8b1304ec",
+        "expected_sha256": "8d790411bab4b24f4bbefd3e4765fe4fc4914ce3b21094a28848cb1f8b1304ec",
+        "path": "initial_candidate.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "1b96a3bb10ddf6adba0c99eb63db6c31bd783d425d8b5bc102e95319fa6e1561",
+        "expected_sha256": "1b96a3bb10ddf6adba0c99eb63db6c31bd783d425d8b5bc102e95319fa6e1561",
+        "path": "public_examples.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "18c9bfeb784341b36afd89d3fe2a8c472b1f0e100ff93f11f6a5471f0326d67f",
+        "expected_sha256": "18c9bfeb784341b36afd89d3fe2a8c472b1f0e100ff93f11f6a5471f0326d67f",
+        "path": "source_registry.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "94a2d8bf0d15e0587d3cf14118631b9ccb245d13beb7130e3aa80275a07afecd",
+        "expected_sha256": "94a2d8bf0d15e0587d3cf14118631b9ccb245d13beb7130e3aa80275a07afecd",
+        "path": "task_context.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "bd2b849fe7f01cc19d008cf90e35bca2b8cbae1e9c79deb02b90dbf872c29ad8",
+        "expected_sha256": "bd2b849fe7f01cc19d008cf90e35bca2b8cbae1e9c79deb02b90dbf872c29ad8",
+        "path": "task_spec.json",
+        "status": "ok"
+      }
+    ],
+    "errors": [],
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-iris-no-brief-no-brief-seed230824-6c3a7d81654a/benchmark",
+    "status": "ok"
+  },
+  "model_audit": {
+    "errors": [],
+    "model": "gpt-5.6-luna",
+    "status": "ok"
+  },
+  "normalized_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230824/runs/NO_BRIEF/normalized/evaluation_history.jsonl",
+  "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230824/runs/NO_BRIEF/normalized/outcome_result.json",
+  "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-iris-no-brief-no-brief-seed230824-6c3a7d81654a",
+  "selected_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-iris-no-brief-no-brief-seed230824-6c3a7d81654a/benchmark/evaluation_history.jsonl",
+  "status": "ok",
+  "warnings": []
+}

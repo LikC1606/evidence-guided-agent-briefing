@@ -1,0 +1,257 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [
+      {
+        "artifact": "agent_brief.md",
+        "use": "read before route selection; control-stage recovery preserves the recorded route."
+      },
+      {
+        "artifact": "policy_ir.json",
+        "use": "read as the audit surface; control-stage recovery preserves the recorded route."
+      }
+    ],
+    "mounted_artifacts": [
+      "agent_brief.md",
+      "policy_ir.json"
+    ],
+    "status": "reported"
+  },
+  "baseline_score": 0.9257575757575758,
+  "best_candidate": {
+    "C": 10.0,
+    "max_depth": null,
+    "model_family": "logistic_regression",
+    "n_estimators": 100,
+    "scaler": "minmax"
+  },
+  "best_score": 0.9863075196408531,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-0c149da5/terminal.log",
+    ".ds/bash_exec/bash-22eb939b/terminal.log",
+    ".ds/bash_exec/bash-294a1a21/terminal.log",
+    ".ds/bash_exec/bash-3db7ddfa/terminal.log",
+    ".ds/bash_exec/bash-44ea1c1d/terminal.log",
+    ".ds/bash_exec/bash-5065a715/terminal.log",
+    ".ds/bash_exec/bash-54430d9f/terminal.log",
+    ".ds/bash_exec/bash-5cebff54/terminal.log",
+    ".ds/bash_exec/bash-680f278c/terminal.log",
+    ".ds/bash_exec/bash-79c06f45/terminal.log",
+    ".ds/bash_exec/bash-9a0c7848/terminal.log",
+    ".ds/bash_exec/bash-9d443fec/terminal.log",
+    ".ds/bash_exec/bash-de867545/terminal.log",
+    ".ds/bash_exec/bash-fb85309f/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "7acc847404141ff6",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "7acc847404141ff6a9429e1605b19d6d0a5337de2405316299eedf0cdb3da9fe",
+        "candidate_id": "7acc847404141ff6",
+        "changed_fields": [],
+        "elapsed_seconds": 0.01978107774630189,
+        "evaluation_index": 0,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.19003435212865685,
+          0.20462381666485402,
+          0.189215868370237
+        ],
+        "fold_scores": [
+          0.9500000000000001,
+          0.8272727272727273,
+          1.0
+        ],
+        "kind": "baseline",
+        "mean_log_loss": 0.1946246790545826,
+        "mean_roc_auc": 0.9257575757575758,
+        "mean_train_roc_auc": 0.9664442591048096,
+        "metrics": {
+          "roc_auc": 0.9257575757575758
+        },
+        "previous_record_hash": "",
+        "record_hash": "2992efaa3e3203c739a0f99f305fda5f7eb1cc856356a99ed19ea4a770b5e2fd",
+        "roc_auc": 0.9257575757575758,
+        "score": 0.9257575757575758,
+        "seed": 230824,
+        "std_roc_auc": 0.0725692728171397,
+        "train_fold_scores": [
+          0.9598623853211009,
+          0.9667431192660552,
+          0.9727272727272727
+        ]
+      },
+      "score": 0.9257575757575758,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "C": 2.0,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "4fd4453e592bdc5a",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 2.0,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "4fd4453e592bdc5a0e7a5d1f427b04fdb79873c02ed37308e2c52c8d70e5dff0",
+        "candidate_id": "4fd4453e592bdc5a",
+        "changed_fields": [
+          "C"
+        ],
+        "elapsed_seconds": 0.020285397302359343,
+        "evaluation_index": 1,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.14011225789421425,
+          0.16288672372259186,
+          0.13998417420166476
+        ],
+        "fold_scores": [
+          0.9818181818181818,
+          0.9090909090909092,
+          1.0
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.14766105193949028,
+        "mean_roc_auc": 0.9636363636363637,
+        "mean_train_roc_auc": 0.9885425354462053,
+        "metrics": {
+          "roc_auc": 0.9636363636363637
+        },
+        "previous_record_hash": "2992efaa3e3203c739a0f99f305fda5f7eb1cc856356a99ed19ea4a770b5e2fd",
+        "record_hash": "fcf242147af93c1d5dc435f6df9abe8d1b7f2f1400a54f12cd88e7fd0cd69f07",
+        "roc_auc": 0.9636363636363637,
+        "score": 0.9636363636363637,
+        "seed": 230824,
+        "std_roc_auc": 0.03927721635398699,
+        "train_fold_scores": [
+          0.9873853211009175,
+          0.981651376146789,
+          0.9965909090909092
+        ]
+      },
+      "score": 0.9636363636363637,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "C": 10.0,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "b95ba353c9ec61e4",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 10.0,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "b95ba353c9ec61e4e9c25bda81b33899c12b9c86ae153569abb61ec91237fcc8",
+        "candidate_id": "b95ba353c9ec61e4",
+        "changed_fields": [
+          "C"
+        ],
+        "elapsed_seconds": 0.02032657992094755,
+        "evaluation_index": 2,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.08597587862547368,
+          0.11065892579146366,
+          0.09902635206298642
+        ],
+        "fold_scores": [
+          1.0,
+          0.9681818181818181,
+          0.9907407407407408
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.09855371882664125,
+        "mean_roc_auc": 0.9863075196408531,
+        "mean_train_roc_auc": 0.9977098971365027,
+        "metrics": {
+          "roc_auc": 0.9863075196408531
+        },
+        "previous_record_hash": "fcf242147af93c1d5dc435f6df9abe8d1b7f2f1400a54f12cd88e7fd0cd69f07",
+        "record_hash": "a8fcda9729145df53ec0d203b71ed204ab8e15715512e09f0aca6cbd9e385942",
+        "roc_auc": 0.9863075196408531,
+        "score": 0.9863075196408531,
+        "seed": 230824,
+        "std_roc_auc": 0.013362616024917864,
+        "train_fold_scores": [
+          0.9977064220183487,
+          0.9965596330275229,
+          0.9988636363636364
+        ]
+      },
+      "score": 0.9863075196408531,
+      "seed": 230824
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "roc_auc",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [
+    "agent_brief.md",
+    "policy_ir.json"
+  ],
+  "run_id": "pmlbmini-pilot-v1__analcatdata_lawsuit-fold2__deepscientist__verified_policy_brief__seed230824__retry1__ns-new-api-luna-seq13",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230824,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold2/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold2-verified-policy-brief-verifi-4223fbe0cd55/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold2/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold2-verified-policy-brief-verifi-4223fbe0cd55/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold2/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold2-verified-policy-brief-verifi-4223fbe0cd55/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v2/blocks/analcatdata_lawsuit/fold2/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold2-verified-policy-brief-verifi-4223fbe0cd55"
+  },
+  "source_valid": true,
+  "task": "pmlbmini/analcatdata_lawsuit/outer_fold_2",
+  "valid": true
+}

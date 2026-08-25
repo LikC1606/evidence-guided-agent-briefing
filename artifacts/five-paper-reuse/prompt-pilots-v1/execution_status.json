@@ -1,0 +1,204 @@
+{
+  "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+  "rows": [
+    {
+      "experiment": "E",
+      "seed": 230824,
+      "status": "ok",
+      "summary": {
+        "arms": {
+          "FREE_TEXT_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          },
+          "NO_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          },
+          "VERIFIED_POLICY_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          }
+        },
+        "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",
+        "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+        "paired_deltas": {
+          "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF": 0.0,
+          "VERIFIED_POLICY_BRIEF_minus_NO_BRIEF": 0.0
+        },
+        "status": "ok",
+        "task_id": "mipro_iris"
+      },
+      "task_id": "mipro_iris"
+    },
+    {
+      "experiment": "E",
+      "seed": 230825,
+      "status": "ok",
+      "summary": {
+        "arms": {
+          "FREE_TEXT_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          },
+          "NO_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          },
+          "VERIFIED_POLICY_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          }
+        },
+        "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",
+        "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+        "paired_deltas": {
+          "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF": 0.0,
+          "VERIFIED_POLICY_BRIEF_minus_NO_BRIEF": 0.0
+        },
+        "status": "ok",
+        "task_id": "mipro_iris"
+      },
+      "task_id": "mipro_iris"
+    },
+    {
+      "experiment": "E",
+      "seed": 230826,
+      "status": "ok",
+      "summary": {
+        "arms": {
+          "FREE_TEXT_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          },
+          "NO_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          },
+          "VERIFIED_POLICY_BRIEF": {
+            "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+            "endpoint": 0.0,
+            "public_best": 0.0
+          }
+        },
+        "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",
+        "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+        "paired_deltas": {
+          "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF": 0.0,
+          "VERIFIED_POLICY_BRIEF_minus_NO_BRIEF": 0.0
+        },
+        "status": "ok",
+        "task_id": "mipro_iris"
+      },
+      "task_id": "mipro_iris"
+    },
+    {
+      "experiment": "E",
+      "seed": 230824,
+      "status": "ok",
+      "summary": {
+        "arms": {
+          "FREE_TEXT_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.55,
+            "public_best": 0.6
+          },
+          "NO_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.5,
+            "public_best": 0.6
+          },
+          "VERIFIED_POLICY_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.65,
+            "public_best": 0.6
+          }
+        },
+        "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",
+        "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+        "paired_deltas": {
+          "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF": 0.09999999999999998,
+          "VERIFIED_POLICY_BRIEF_minus_NO_BRIEF": 0.15000000000000002
+        },
+        "status": "ok",
+        "task_id": "mipro_hotpotqa"
+      },
+      "task_id": "mipro_hotpotqa"
+    },
+    {
+      "experiment": "E",
+      "seed": 230825,
+      "status": "ok",
+      "summary": {
+        "arms": {
+          "FREE_TEXT_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.55,
+            "public_best": 0.55
+          },
+          "NO_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.6,
+            "public_best": 0.55
+          },
+          "VERIFIED_POLICY_BRIEF": {
+            "candidate_hash": "98da15481d538a8207fa851d2ad9b3a36b8ee9bdfc7b796f6231801d0f99b983",
+            "endpoint": 0.55,
+            "public_best": 0.55
+          }
+        },
+        "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",
+        "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+        "paired_deltas": {
+          "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF": 0.0,
+          "VERIFIED_POLICY_BRIEF_minus_NO_BRIEF": -0.04999999999999993
+        },
+        "status": "ok",
+        "task_id": "mipro_hotpotqa"
+      },
+      "task_id": "mipro_hotpotqa"
+    },
+    {
+      "experiment": "E",
+      "seed": 230826,
+      "status": "ok",
+      "summary": {
+        "arms": {
+          "FREE_TEXT_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.4,
+            "public_best": 0.55
+          },
+          "NO_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.4,
+            "public_best": 0.55
+          },
+          "VERIFIED_POLICY_BRIEF": {
+            "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+            "endpoint": 0.4,
+            "public_best": 0.6
+          }
+        },
+        "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",
+        "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+        "paired_deltas": {
+          "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF": 0.0,
+          "VERIFIED_POLICY_BRIEF_minus_NO_BRIEF": 0.0
+        },
+        "status": "ok",
+        "task_id": "mipro_hotpotqa"
+      },
+      "task_id": "mipro_hotpotqa"
+    }
+  ],
+  "status": "ok"
+}

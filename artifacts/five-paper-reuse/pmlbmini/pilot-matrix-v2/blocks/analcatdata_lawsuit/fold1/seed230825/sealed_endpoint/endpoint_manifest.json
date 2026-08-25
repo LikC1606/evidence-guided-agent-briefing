@@ -1,0 +1,9 @@
+{
+  "contract_version": "egab.pmlbmini_endpoint_manifest.v1",
+  "dataset_id": "analcatdata_lawsuit",
+  "outer_fold": 1,
+  "outer_test_csv_sha256": "4047b10449944cec14d744b77a8139b39e88a2fd80dcea0d608e788119584bd4",
+  "outer_test_row_ids_hash": "9cc84875d00c821dc403faed28c8c95190299c29d76bf83f09280d6991806235",
+  "single_open_per_arm": true,
+  "split_hash": "5440831de3e16e7670d9ad0a57a7f9cd7f16c1da773c40bf015787b87b27ac4c"
+}

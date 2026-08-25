@@ -1,0 +1,107 @@
+{
+  "artifact_use_audit": {
+    "agent_reported_trace": [
+      {
+        "artifact": "agent_brief.md",
+        "use": "read before route selection; control-stage recovery preserves the recorded route."
+      },
+      {
+        "artifact": "policy_ir.json",
+        "use": "read as the audit surface; control-stage recovery preserves the recorded route."
+      }
+    ],
+    "mounted_artifacts": [
+      "agent_brief.md",
+      "policy_ir.json"
+    ],
+    "status": "reported"
+  },
+  "budget_audit": {
+    "errors": [],
+    "evaluation_count": 3,
+    "max_evaluations": 3,
+    "remaining": 0,
+    "status": "ok"
+  },
+  "contract_version": "egab.deepscientist_post_run_audit.v1",
+  "errors": [],
+  "evaluation_history_candidates": [
+    {
+      "parse_errors": [],
+      "path": "benchmark/evaluation_history.jsonl",
+      "row_count": 3
+    }
+  ],
+  "immutable_file_audit": {
+    "checked_files": [
+      {
+        "actual_sha256": "dac0ea02138cf340f3bcafe5a76b3ed73c14e96f67d8d0615108a2505a030d02",
+        "expected_sha256": "dac0ea02138cf340f3bcafe5a76b3ed73c14e96f67d8d0615108a2505a030d02",
+        "path": "README.md",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "bbd0319c758b4c4d4e227b0c7a466b1f8af661e7072e1000ba37427e186d61cf",
+        "expected_sha256": "bbd0319c758b4c4d4e227b0c7a466b1f8af661e7072e1000ba37427e186d61cf",
+        "path": "action_schema.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "3f825a92c1a437d4101519c257d6083fc0258db7ff690c33a357c6972054e376",
+        "expected_sha256": "3f825a92c1a437d4101519c257d6083fc0258db7ff690c33a357c6972054e376",
+        "path": "evaluate.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
+        "expected_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
+        "path": "five_paper_prompt_adapter.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "4614774231c93c692d3c024a420f087b082f1fbb3a45ca976793aaa14df06a53",
+        "expected_sha256": "4614774231c93c692d3c024a420f087b082f1fbb3a45ca976793aaa14df06a53",
+        "path": "initial_candidate.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "e37cbefb6791d21ba0d5a2533d39e7ffa9db22a471e5c71314ffcfdbd15f6763",
+        "expected_sha256": "e37cbefb6791d21ba0d5a2533d39e7ffa9db22a471e5c71314ffcfdbd15f6763",
+        "path": "public_examples.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "a1f5b108fc6daad77b2b2f28fdd19b44a6a7586075b999ee49bfb803c15af4ea",
+        "expected_sha256": "a1f5b108fc6daad77b2b2f28fdd19b44a6a7586075b999ee49bfb803c15af4ea",
+        "path": "source_registry.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "ed7d9a1756557f7afa0c1db47c2f2ff06e7406cbd93211ca5cdd8a9b5236a866",
+        "expected_sha256": "ed7d9a1756557f7afa0c1db47c2f2ff06e7406cbd93211ca5cdd8a9b5236a866",
+        "path": "task_context.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "68afaa3da6e6b1158642f335146b2c3e1384fbff4d025bad65f429070f121cf5",
+        "expected_sha256": "68afaa3da6e6b1158642f335146b2c3e1384fbff4d025bad65f429070f121cf5",
+        "path": "task_spec.json",
+        "status": "ok"
+      }
+    ],
+    "errors": [],
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/agentoptimizer_tabmwp/seed230826/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-verified-policy-brief-verified-p-9d07b4a951b3/benchmark",
+    "status": "ok"
+  },
+  "model_audit": {
+    "errors": [],
+    "model": "gpt-5.6-luna",
+    "status": "ok"
+  },
+  "normalized_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/agentoptimizer_tabmwp/seed230826/runs/VERIFIED_POLICY_BRIEF/normalized/evaluation_history.jsonl",
+  "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/agentoptimizer_tabmwp/seed230826/runs/VERIFIED_POLICY_BRIEF/normalized/outcome_result.json",
+  "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/agentoptimizer_tabmwp/seed230826/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-verified-policy-brief-verified-p-9d07b4a951b3",
+  "selected_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/agentoptimizer_tabmwp/seed230826/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-verified-policy-brief-verified-p-9d07b4a951b3/benchmark/evaluation_history.jsonl",
+  "status": "ok",
+  "warnings": []
+}

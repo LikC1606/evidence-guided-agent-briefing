@@ -1,0 +1,264 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [
+      {
+        "artifact": "agent_brief.md",
+        "use": "read before route selection; control-stage recovery preserves the recorded route."
+      },
+      {
+        "artifact": "policy_ir.json",
+        "use": "read as the audit surface; control-stage recovery preserves the recorded route."
+      }
+    ],
+    "mounted_artifacts": [
+      "agent_brief.md",
+      "policy_ir.json"
+    ],
+    "status": "reported"
+  },
+  "baseline_score": 0.0,
+  "best_candidate": {
+    "demonstration_policy": "Compare petal dimensions first and use sepal dimensions only to resolve overlap.",
+    "module_instruction": "Classify each Iris measurement into setosa, versicolor, or virginica using the frozen demonstrations.",
+    "parser_constraint": "Return the lowercase species name exactly: setosa, versicolor, or virginica."
+  },
+  "best_score": 0.0,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-19908f7d/terminal.log",
+    ".ds/bash_exec/bash-19cedc58/terminal.log",
+    ".ds/bash_exec/bash-23dae379/terminal.log",
+    ".ds/bash_exec/bash-276537ea/terminal.log",
+    ".ds/bash_exec/bash-324da26a/terminal.log",
+    ".ds/bash_exec/bash-3a29a4c0/terminal.log",
+    ".ds/bash_exec/bash-3d299535/terminal.log",
+    ".ds/bash_exec/bash-64856f4a/terminal.log",
+    ".ds/bash_exec/bash-6b057e6c/terminal.log",
+    ".ds/bash_exec/bash-85b98967/terminal.log",
+    ".ds/bash_exec/bash-861c9add/terminal.log",
+    ".ds/bash_exec/bash-88eaf9dd/terminal.log",
+    ".ds/bash_exec/bash-9f3d4cb2/terminal.log",
+    ".ds/bash_exec/bash-ae4b14dc/terminal.log",
+    ".ds/bash_exec/bash-c633e727/terminal.log",
+    ".ds/bash_exec/bash-cc01eb2d/terminal.log",
+    ".ds/bash_exec/bash-e60addc1/terminal.log",
+    ".ds/bash_exec/bash-fbd5c5fe/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "demonstration_policy": "Compare petal dimensions first and use sepal dimensions only to resolve overlap.",
+        "module_instruction": "Classify each Iris measurement into setosa, versicolor, or virginica using the frozen demonstrations.",
+        "parser_constraint": "Return the lowercase species name exactly: setosa, versicolor, or virginica."
+      },
+      "candidate_id": "candidate_00",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/actor_logs/evaluation_00/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/actor_logs/evaluation_00/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 18.20340126659721,
+          "prediction_count": 25,
+          "request_sha256": "09a1d9a122d32432c1889bfc9e35446f60a5724b153ca2f4a1f3bd5607a65d9c",
+          "response_sha256": "b754c5dfc7c46d23c08909a52b2380e7cad4a66325c23723e8fe5e0bbea5a130",
+          "returncode": 0
+        },
+        "candidate": {
+          "demonstration_policy": "Compare petal dimensions first and use sepal dimensions only to resolve overlap.",
+          "module_instruction": "Classify each Iris measurement into setosa, versicolor, or virginica using the frozen demonstrations.",
+          "parser_constraint": "Return the lowercase species name exactly: setosa, versicolor, or virginica."
+        },
+        "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
+        "candidate_id": "candidate_00",
+        "classification_accuracy": 0.0,
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 0,
+        "example_evaluations": 25,
+        "kind": "baseline",
+        "metric": "classification_accuracy",
+        "metric_details": {
+          "correct": 0,
+          "missing_prediction_count": 0,
+          "total": 25
+        },
+        "score": 0.0,
+        "seed": 230825,
+        "task_model_calls": 1
+      },
+      "score": 0.0,
+      "seed": 230825
+    },
+    {
+      "candidate": {
+        "demonstration_policy": "Compare petal dimensions first and use sepal dimensions only to resolve overlap.",
+        "module_instruction": "For each Iris measurement, compare petal length and petal width with the frozen demonstrations first, use sepal dimensions only to resolve overlap, and then classify it as setosa, versicolor, or virginica.",
+        "parser_constraint": "Return the lowercase species name exactly: setosa, versicolor, or virginica."
+      },
+      "candidate_id": "candidate_01",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/actor_logs/evaluation_01/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/actor_logs/evaluation_01/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 18.85813690535724,
+          "prediction_count": 25,
+          "request_sha256": "52febb92867665816b964e57d26b01a301a412edebd5b1023c024b72ab0ec6ba",
+          "response_sha256": "b754c5dfc7c46d23c08909a52b2380e7cad4a66325c23723e8fe5e0bbea5a130",
+          "returncode": 0
+        },
+        "candidate": {
+          "demonstration_policy": "Compare petal dimensions first and use sepal dimensions only to resolve overlap.",
+          "module_instruction": "For each Iris measurement, compare petal length and petal width with the frozen demonstrations first, use sepal dimensions only to resolve overlap, and then classify it as setosa, versicolor, or virginica.",
+          "parser_constraint": "Return the lowercase species name exactly: setosa, versicolor, or virginica."
+        },
+        "candidate_hash": "e919a412c6ef19c469eb377a7acd0ba0ff75f8bbe9531629a1869239da2a0c2a",
+        "candidate_id": "candidate_01",
+        "classification_accuracy": 0.0,
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 1,
+        "example_evaluations": 25,
+        "kind": "candidate",
+        "metric": "classification_accuracy",
+        "metric_details": {
+          "correct": 0,
+          "missing_prediction_count": 0,
+          "total": 25
+        },
+        "score": 0.0,
+        "seed": 230825,
+        "task_model_calls": 1
+      },
+      "score": 0.0,
+      "seed": 230825
+    },
+    {
+      "candidate": {
+        "demonstration_policy": "Use the frozen demonstrations as nearest prototypes by petal length and petal width; use sepal dimensions only when the nearest petal profiles overlap.",
+        "module_instruction": "For each Iris measurement, compare petal length and petal width with the frozen demonstrations first, use sepal dimensions only to resolve overlap, and then classify it as setosa, versicolor, or virginica.",
+        "parser_constraint": "Return the lowercase species name exactly: setosa, versicolor, or virginica."
+      },
+      "candidate_id": "candidate_02",
+      "changed_field_count_from_baseline": 2,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/actor_logs/evaluation_02/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/actor_logs/evaluation_02/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 18.473564098589122,
+          "prediction_count": 25,
+          "request_sha256": "a6c060f039bd1db131b16e58ca54a850accdcddb280a69dad9b53775e1aef051",
+          "response_sha256": "b754c5dfc7c46d23c08909a52b2380e7cad4a66325c23723e8fe5e0bbea5a130",
+          "returncode": 0
+        },
+        "candidate": {
+          "demonstration_policy": "Use the frozen demonstrations as nearest prototypes by petal length and petal width; use sepal dimensions only when the nearest petal profiles overlap.",
+          "module_instruction": "For each Iris measurement, compare petal length and petal width with the frozen demonstrations first, use sepal dimensions only to resolve overlap, and then classify it as setosa, versicolor, or virginica.",
+          "parser_constraint": "Return the lowercase species name exactly: setosa, versicolor, or virginica."
+        },
+        "candidate_hash": "b933529f3188c21c67281c3bca68eeb58a14bf6e936b46fb9598752e28b6fe5b",
+        "candidate_id": "candidate_02",
+        "classification_accuracy": 0.0,
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 2,
+        "example_evaluations": 25,
+        "kind": "candidate",
+        "metric": "classification_accuracy",
+        "metric_details": {
+          "correct": 0,
+          "missing_prediction_count": 0,
+          "total": 25
+        },
+        "score": 0.0,
+        "seed": 230825,
+        "task_model_calls": 1
+      },
+      "score": 0.0,
+      "seed": 230825
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "classification_accuracy",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [
+    "agent_brief.md",
+    "policy_ir.json"
+  ],
+  "run_id": "five-paper-pilot-v1__mipro_iris__deepscientist__verified_policy_brief__seed230825__recovered",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230825,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd"
+  },
+  "source_valid": true,
+  "task": "mipro_iris",
+  "valid": true
+}

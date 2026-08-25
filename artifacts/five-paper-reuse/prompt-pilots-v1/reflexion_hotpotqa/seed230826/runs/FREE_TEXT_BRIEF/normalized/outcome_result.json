@@ -1,0 +1,258 @@
+{
+  "arm": "FREE_TEXT_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [
+      {
+        "artifact": "free_text_brief.md",
+        "use": "read as prose background before route selection."
+      }
+    ],
+    "mounted_artifacts": [
+      "free_text_brief.md"
+    ],
+    "status": "reported"
+  },
+  "baseline_score": 0.7,
+  "best_candidate": {
+    "answer_instruction": "Return a concise answer phrase with no explanation.",
+    "reasoning_instruction": "Resolve entity aliases and connect the relevant entities step by step across the supplied evidence.",
+    "retrieval_instruction": "Select the most question-relevant supplied evidence before reasoning."
+  },
+  "best_score": 0.75,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-1a76ce0a/terminal.log",
+    ".ds/bash_exec/bash-1f58fde4/terminal.log",
+    ".ds/bash_exec/bash-2917baee/terminal.log",
+    ".ds/bash_exec/bash-2b49edb8/terminal.log",
+    ".ds/bash_exec/bash-48de79b5/terminal.log",
+    ".ds/bash_exec/bash-49048ec6/terminal.log",
+    ".ds/bash_exec/bash-5306690b/terminal.log",
+    ".ds/bash_exec/bash-6560def7/terminal.log",
+    ".ds/bash_exec/bash-6da72db0/terminal.log",
+    ".ds/bash_exec/bash-6eb11ff2/terminal.log",
+    ".ds/bash_exec/bash-824c5f0f/terminal.log",
+    ".ds/bash_exec/bash-9cce44ca/terminal.log",
+    ".ds/bash_exec/bash-9e591db2/terminal.log",
+    ".ds/bash_exec/bash-bcf1acf2/terminal.log",
+    ".ds/bash_exec/bash-dd07cf62/terminal.log",
+    ".ds/bash_exec/bash-f2424938/terminal.log",
+    ".ds/bash_exec/bash-f3bb5a0a/terminal.log",
+    ".ds/bash_exec/bash-f5dcecf0/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "answer_instruction": "Return a concise answer phrase with no explanation.",
+        "reasoning_instruction": "Resolve the multi-hop question by connecting named entities across evidence.",
+        "retrieval_instruction": "Select the most question-relevant supplied evidence before reasoning."
+      },
+      "candidate_id": "candidate_00",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark/actor_logs/evaluation_00/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark/actor_logs/evaluation_00/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 29.428695573937148,
+          "prediction_count": 20,
+          "request_sha256": "d2c2a591cb6a965f29af2cae049110179869c0dacee36ea967abfd98b86527ef",
+          "response_sha256": "e8d6ed904528703bcdd729a1d883b1054f79db42c5b9f8ec8da071809d2e2e56",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_instruction": "Return a concise answer phrase with no explanation.",
+          "reasoning_instruction": "Resolve the multi-hop question by connecting named entities across evidence.",
+          "retrieval_instruction": "Select the most question-relevant supplied evidence before reasoning."
+        },
+        "candidate_hash": "336dcdb1bcf813c25c1e2cbbe4c5af0dce9a622d6422d48de97051e0cf025380",
+        "candidate_id": "candidate_00",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 0,
+        "exact_match": 0.7,
+        "example_evaluations": 20,
+        "kind": "baseline",
+        "metric": "exact_match",
+        "metric_details": {
+          "correct": 14,
+          "missing_prediction_count": 0,
+          "total": 20
+        },
+        "score": 0.7,
+        "seed": 230826,
+        "task_model_calls": 1
+      },
+      "score": 0.7,
+      "seed": 230826
+    },
+    {
+      "candidate": {
+        "answer_instruction": "Return a concise answer phrase with no explanation.",
+        "reasoning_instruction": "Resolve entity aliases and connect the relevant entities step by step across the supplied evidence.",
+        "retrieval_instruction": "Select the most question-relevant supplied evidence before reasoning."
+      },
+      "candidate_id": "candidate_01",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark/actor_logs/evaluation_01/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark/actor_logs/evaluation_01/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 80.14229229418561,
+          "prediction_count": 20,
+          "request_sha256": "9f35417394d451e1dbd0657ef4601a26fdea29de2c31bc6b08be742b9ea5273d",
+          "response_sha256": "860c9ec6bdfa17e294ddbf182a02b4e86bcc0d3c9ab298ba8be6c5cdafc2a11b",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_instruction": "Return a concise answer phrase with no explanation.",
+          "reasoning_instruction": "Resolve entity aliases and connect the relevant entities step by step across the supplied evidence.",
+          "retrieval_instruction": "Select the most question-relevant supplied evidence before reasoning."
+        },
+        "candidate_hash": "8d74f1f71e1735b8ae0c45850999b23637f0146ace04a38264f548c7e589346d",
+        "candidate_id": "candidate_01",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 1,
+        "exact_match": 0.75,
+        "example_evaluations": 20,
+        "kind": "candidate",
+        "metric": "exact_match",
+        "metric_details": {
+          "correct": 15,
+          "missing_prediction_count": 0,
+          "total": 20
+        },
+        "score": 0.75,
+        "seed": 230826,
+        "task_model_calls": 1
+      },
+      "score": 0.75,
+      "seed": 230826
+    },
+    {
+      "candidate": {
+        "answer_instruction": "Return only the shortest exact answer phrase, preserving the source wording and adding no explanation.",
+        "reasoning_instruction": "Resolve entity aliases and connect the relevant entities step by step across the supplied evidence.",
+        "retrieval_instruction": "Select the most question-relevant supplied evidence before reasoning."
+      },
+      "candidate_id": "candidate_02",
+      "changed_field_count_from_baseline": 2,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark/actor_logs/evaluation_02/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark/actor_logs/evaluation_02/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 29.690143923275173,
+          "prediction_count": 20,
+          "request_sha256": "1f74159eabcd9968e767821e5f412df166bd0f204cc04b72d50bbb4d13761e0e",
+          "response_sha256": "6d2acaba73692841bd16d57deaf6931c58cfa59e0a642a08d06e321f803f0ae6",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_instruction": "Return only the shortest exact answer phrase, preserving the source wording and adding no explanation.",
+          "reasoning_instruction": "Resolve entity aliases and connect the relevant entities step by step across the supplied evidence.",
+          "retrieval_instruction": "Select the most question-relevant supplied evidence before reasoning."
+        },
+        "candidate_hash": "b99e0318e35b454fd0368fd57b915aacc9974a4be4f85828e2d38662aa6d6e38",
+        "candidate_id": "candidate_02",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 2,
+        "exact_match": 0.65,
+        "example_evaluations": 20,
+        "kind": "candidate",
+        "metric": "exact_match",
+        "metric_details": {
+          "correct": 13,
+          "missing_prediction_count": 0,
+          "total": 20
+        },
+        "score": 0.65,
+        "seed": 230826,
+        "task_model_calls": 1
+      },
+      "score": 0.65,
+      "seed": 230826
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "exact_match",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [
+    "free_text_brief.md"
+  ],
+  "run_id": "five-paper-pilot-v1__reflexion_hotpotqa__deepscientist__free_text_brief__seed230826__recovered",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230826,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/reflexion_hotpotqa/seed230826/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-reflexion-hotpotqa-free-text-brief-free-text-brief-see-85d6a0f6970e"
+  },
+  "source_valid": true,
+  "task": "reflexion_hotpotqa",
+  "valid": true
+}

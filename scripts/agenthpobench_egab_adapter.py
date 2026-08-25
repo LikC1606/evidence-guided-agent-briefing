@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+from math import isfinite
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote, unquote
@@ -47,6 +48,40 @@ def _decode_action(action: str) -> tuple[str, Any]:
     return unquote(key), json.loads(unquote(raw))
 
 
+def _action_key(action: Any) -> str | None:
+    """Return the changed hyperparameter key for a well-formed action."""
+    if not isinstance(action, str):
+        return None
+    try:
+        return _decode_action(action)[0]
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+
+def _minimum_public_gain(run_spec: dict[str, Any], arm: str) -> float:
+    """Return the preregistered public-effect floor for the EGAB arm only."""
+    try:
+        value = float(run_spec.get("minimum_public_gain", 0.0))
+    except (TypeError, ValueError) as error:
+        raise ValueError("minimum_public_gain must be numeric") from error
+    if not isfinite(value) or value < 0:
+        raise ValueError("minimum_public_gain must be finite and non-negative")
+    return value if arm == "EGAB" else 0.0
+
+
+def _meaningful_public_improvement(
+    score: float,
+    incumbent: float | None,
+    direction: str,
+    minimum_gain: float,
+) -> bool:
+    """Accept a candidate only when its public gain clears the frozen floor."""
+    if incumbent is None:
+        return True
+    delta = score - incumbent if direction == "higher" else incumbent - score
+    return delta > minimum_gain
+
+
 def _proposal_schema(actions: list[str]) -> dict[str, Any]:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -56,8 +91,127 @@ def _proposal_schema(actions: list[str]) -> dict[str, Any]:
         "properties": {
             "next_action": {"type": "string", "enum": actions},
             "reason": {"type": "string", "minLength": 1, "maxLength": 500},
+            "route": {"type": "string", "minLength": 1, "maxLength": 200},
+            "prior_used": {"type": "boolean"},
+            "revisit": {"type": "boolean"},
         },
     }
+
+
+def _prioritize_routes(actions: list[str], summary: dict[str, Any]) -> list[str]:
+    """Order, but never remove, legal actions using compact public memory."""
+    memory = summary.get("route_memory")
+    prior = summary.get("external_prior")
+    hints = prior.get("route_hints", []) if isinstance(prior, dict) else []
+    if isinstance(prior, dict) and prior.get("contract_version") == "egab.external_prior.v2":
+        # Search cards are not evidence.  Only a read, action-bound v2 hint at
+        # medium/high confidence may alter the route order.
+        evidence_by_id = {
+            item.get("evidence_id"): item
+            for item in prior.get("evidence", [])
+            if isinstance(item, dict)
+            and isinstance(item.get("evidence_id"), str)
+            and item.get("read_status") == "read"
+        }
+        hints = [
+            item
+            for item in hints
+            if isinstance(item, dict)
+            and item.get("confidence") in {"medium", "high"}
+            and isinstance(item.get("evidence_ids"), list)
+            and bool(item["evidence_ids"])
+            and all(evidence_id in evidence_by_id for evidence_id in item["evidence_ids"])
+            and all(
+                evidence_by_id[evidence_id].get("guidance_index")
+                == item.get("guidance_index")
+                for evidence_id in item["evidence_ids"]
+            )
+        ]
+    hint_order = {
+        item.get("action"): index
+        for index, item in enumerate(hints)
+        if isinstance(item, dict) and isinstance(item.get("action"), str)
+    }
+    memory_items = memory if isinstance(memory, list) else []
+    if not isinstance(memory, list) and not hint_order:
+        return list(actions)
+    status_by_action = {
+        item.get("action"): item.get("status")
+        for item in memory_items
+        if isinstance(item, dict) and isinstance(item.get("action"), str)
+    }
+    action_costs = summary.get("action_costs", {})
+    if not isinstance(action_costs, dict):
+        action_costs = {}
+    priority = {
+        None: 0,  # untested route
+        "improved": 1,
+        "tentative_improvement": 2,
+        "neutral": 3,
+        "regressed": 4,
+        "failed": 5,
+    }
+    original_order = {action: index for index, action in enumerate(actions)}
+    decision_focus = summary.get("decision_focus")
+    anchor = summary.get("incumbent_anchor")
+    anchor_action = anchor.get("action") if isinstance(anchor, dict) else summary.get("best_action")
+    anchor_key = _action_key(anchor_action)
+    feedback_signal = summary.get("feedback_signal")
+    last_action = (
+        feedback_signal.get("last_action")
+        if isinstance(feedback_signal, dict)
+        else None
+    )
+    last_key = _action_key(last_action)
+
+    def focus_priority(action: str) -> int:
+        key = _action_key(action)
+        if decision_focus in {"refine_same_factor", "test_complementary_change"} and anchor_key is not None:
+            return 0 if key == anchor_key else 1
+        if decision_focus in {
+            "test_nearby_sibling",
+            "explore_without_composition",
+            "pivot_from_regression",
+        } and last_key is not None:
+            return 0 if key == last_key else 1
+        return 0
+
+    def safe_cost(action: str) -> float:
+        try:
+            cost = float(action_costs.get(action, 1.0))
+        except (TypeError, ValueError):
+            return 1.0
+        return cost if isfinite(cost) and cost > 0 else 1.0
+
+    has_feedback_focus = decision_focus in {
+        "refine_same_factor",
+        "test_nearby_sibling",
+        "explore_without_composition",
+        # Retain compatibility with already frozen v1 traces.
+        "test_complementary_change",
+        "pivot_from_regression",
+    }
+
+    def hint_priority(action: str) -> tuple[int, int]:
+        if action not in hint_order or action in status_by_action:
+            return (1, len(hint_order))
+        return (0, hint_order[action])
+
+    return sorted(
+        actions,
+        key=lambda action: (
+            # Once public feedback exists, the same-factor recovery/refinement
+            # focus outranks an untested prior hint in another factor. At cold
+            # start every action ties here and the admitted prior leads.
+            focus_priority(action) if has_feedback_focus else 0,
+            # A prior is a cold-start hint, not a license to repeat a route
+            # that public feedback has already tested and contradicted.
+            *hint_priority(action),
+            priority.get(status_by_action.get(action), 0),
+            safe_cost(action),
+            original_order[action],
+        ),
+    )
 
 
 class AgentHPOBenchAdapter:
@@ -161,6 +315,17 @@ class AgentHPOBenchAdapter:
                 for key in sorted(set(self.current) | set(best_config))
                 if self.current.get(key) != best_config.get(key)
             }
+        raw_costs = summary.get("action_costs", {})
+        if not isinstance(raw_costs, dict):
+            raw_costs = {}
+
+        def visible_cost(action: str) -> float:
+            try:
+                cost = float(raw_costs.get(action, 1.0))
+            except (TypeError, ValueError):
+                return 1.0
+            return cost if isfinite(cost) and cost > 0 else 1.0
+
         request = {
             "task_id": self.task_id,
             "seed": self.seed,
@@ -170,19 +335,36 @@ class AgentHPOBenchAdapter:
             "current_score": summary.get("current_score"),
             "best_config": best_config,
             "best_score": summary.get("best_score"),
+            "best_action": summary.get("best_action"),
+            "best_route": summary.get("best_route"),
+            "incumbent_anchor": summary.get("incumbent_anchor"),
             "current_objective_delta": summary.get("current_objective_delta"),
             "current_vs_best": current_vs_best,
             "budget_remaining": summary.get("budget_remaining"),
+            "minimum_evidence_gain": summary.get("minimum_evidence_gain", 0.0),
+            "action_costs": {
+                action: visible_cost(action)
+                for action in legal_actions
+            },
+            "feedback_signal": summary.get("feedback_signal"),
+            "decision_focus": summary.get("decision_focus"),
+            "route_memory": summary.get("route_memory", []),
+            "search_metrics": summary.get("search_metrics", {}),
             "history": recent_history,
             "legal_actions": legal_actions,
         }
         external_prior = summary.get("external_prior")
         if isinstance(external_prior, dict):
             request["external_prior"] = external_prior
+        if "external_prior_hash" in summary:
+            request["external_prior_hash"] = summary.get("external_prior_hash")
+            request["prior_available"] = bool(summary.get("prior_available", False))
+            request["prior_exposed"] = bool(summary.get("prior_exposed", False))
         return request
 
     def propose(self, summary, actions):
         legal_actions = [action for action in actions if self.is_action_applicable(action)]
+        legal_actions = _prioritize_routes(legal_actions, summary)
         if not legal_actions:
             return {"_stop": "no_state_changing_action"}
         if self.provider_kind == "scripted":
@@ -209,12 +391,39 @@ class AgentHPOBenchAdapter:
             "hidden labels, benchmark source files, or endpoint information. A history "
             "entry connects a proposal_reason to its observed score. Use that evidence "
             "to choose one change expected to beat best_score. If the latest trial did "
-            "not improve, change direction or explicitly justify why current_vs_best is "
-            "a useful intermediate state. If it improved, preserve that gain and test "
-            "one complementary factor. current_objective_delta is direction-normalized: "
-            "positive is better and negative is worse. "
+            "not improve, restore the incumbent and compare an untried value in the "
+            "same factor before leaving that factor. If it improved meaningfully, "
+            "preserve the gain and compare one untried sibling in the same factor. "
+            "current_objective_delta is direction-normalized: positive is better and "
+            "negative is worse. "
+            "After a regression, demote only the exact action and test an untried "
+            "sibling value in the same factor before leaving that factor. A small "
+            "positive delta below minimum_evidence_gain is tentative: do not stack "
+            "another factor on it. "
+            "Use route_memory as a compact public log and prefer untested actions. "
+            "If you select a regressed or failed action, set revisit=true and explain "
+            "why that exact retry is informative. Do not retry weak actions without "
+            "justification. The first entries of legal_actions are a "
+            "soft route order derived from public evidence; follow the first "
+            "plausible entry unless task-specific reasoning gives a clear reason "
+            "to choose a later legal action. The list is guidance, not restricted. "
+            "Use action_costs when choosing between otherwise similar routes: "
+            "prefer a cheaper legal action when it preserves expected search value. "
+            "Never choose an action outside legal_actions. "
+            "Use search_metrics only as a compact audit summary; prioritize public "
+            "outcomes and legal actions over any aggregate count. "
+            "Treat best_action and best_route as incumbent anchors: preserve the "
+            "route that produced the best public score while comparing its untried "
+            "siblings. A recent regression does not erase the incumbent. "
+            "Use incumbent_anchor as the compact score-and-reason record for the "
+            "best observed route. Follow decision_focus as a descriptive cue: "
+            "test_nearby_sibling means stay in the same factor but avoid the exact "
+            "failed action; refine_same_factor means compare another sibling from "
+            "the retained incumbent. These cues do not change legal_actions. "
             + prior_rule
-            + "Return only one action.\n\n"
+            + "Return one action. If external_prior influenced the choice, set "
+            + "prior_used=true; otherwise set it to false. You may include a short "
+            + "route label.\n\n"
             + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
         )
         result = self.provider.propose(prompt, step_dir)
@@ -223,7 +432,17 @@ class AgentHPOBenchAdapter:
         action = result.payload.get("next_action")
         if action not in legal_actions:
             return {"_stop": "invalid_action"}
-        return {"next_action": action, "reason": str(result.payload["reason"])}
+        proposal = {
+            "next_action": action,
+            "reason": str(result.payload["reason"]),
+        }
+        if isinstance(result.payload.get("route"), str):
+            proposal["route"] = result.payload["route"]
+        if isinstance(result.payload.get("prior_used"), bool):
+            proposal["prior_used"] = result.payload["prior_used"]
+        if isinstance(result.payload.get("revisit"), bool):
+            proposal["revisit"] = result.payload["revisit"]
+        return proposal
 
     def execute(self, action: str, cost: float):
         key, value = _decode_action(action)

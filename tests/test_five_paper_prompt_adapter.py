@@ -83,3 +83,9 @@ def test_iris_split_reuses_75_train_75_test_without_overlap() -> None:
     assert len(endpoint) == 75
     assert len(train_ids) == 75
     assert train_ids.isdisjoint(endpoint_ids)
+
+
+def test_iris_answer_hash_uses_task_spec_salt() -> None:
+    _, public, _ = iris_splits(230824)
+
+    assert public[0]["answer_hashes"] == [answer_hash("setosa", "mipro_iris-230824")]

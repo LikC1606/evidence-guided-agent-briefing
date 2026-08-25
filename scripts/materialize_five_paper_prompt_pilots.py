@@ -259,7 +259,8 @@ def iris_splits(seed: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]], 
         if include_label:
             payload["label_name"] = labels[int(data.target[index])]
         else:
-            salt = f"mipro-iris-{seed}"
+            # Keep generated answer hashes aligned with materialize_task's task-spec salt.
+            salt = f"mipro_iris-{seed}"
             payload["answer_hashes"] = [answer_hash(labels[int(data.target[index])], salt)]
         return payload
 

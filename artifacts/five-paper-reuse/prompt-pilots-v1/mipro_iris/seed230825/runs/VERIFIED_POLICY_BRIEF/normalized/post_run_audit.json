@@ -53,8 +53,8 @@
         "status": "ok"
       },
       {
-        "actual_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
-        "expected_sha256": "a4b1ca5591dd5596176bd6772ed26cd4fa60fb815bda8a8c911012ca71afc5d5",
+        "actual_sha256": "c328c3b1750cacb76e8829312c7666067b1b202b23dbb4c77d5d0525c622bcf1",
+        "expected_sha256": "c328c3b1750cacb76e8829312c7666067b1b202b23dbb4c77d5d0525c622bcf1",
         "path": "five_paper_prompt_adapter.py",
         "status": "ok"
       },
@@ -65,8 +65,8 @@
         "status": "ok"
       },
       {
-        "actual_sha256": "da32d53522fff33ce08343d7b0385c6eea3e234c34362c02d1334f5aba6f7500",
-        "expected_sha256": "da32d53522fff33ce08343d7b0385c6eea3e234c34362c02d1334f5aba6f7500",
+        "actual_sha256": "c76eddfcd76d3836de7589431b506a2e4766b83b762762c2b9d91bc600d8f25b",
+        "expected_sha256": "c76eddfcd76d3836de7589431b506a2e4766b83b762762c2b9d91bc600d8f25b",
         "path": "public_examples.json",
         "status": "ok"
       },
@@ -90,7 +90,7 @@
       }
     ],
     "errors": [],
-    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-04ecd574909f/benchmark",
     "status": "ok"
   },
   "model_audit": {
@@ -100,8 +100,8 @@
   },
   "normalized_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/normalized/evaluation_history.jsonl",
   "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/normalized/outcome_result.json",
-  "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd",
-  "selected_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-55672510eacd/benchmark/evaluation_history.jsonl",
+  "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-04ecd574909f",
+  "selected_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v1/mipro_iris/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-mipro-iris-verified-policy-brief-verified-policy-brief-04ecd574909f/benchmark/evaluation_history.jsonl",
   "status": "ok",
   "warnings": []
 }

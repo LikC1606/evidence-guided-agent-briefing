@@ -2,18 +2,18 @@
   "arms": {
     "FREE_TEXT_BRIEF": {
       "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
-      "endpoint": 0.0,
-      "public_best": 0.0
+      "endpoint": 1.0,
+      "public_best": 1.0
     },
     "NO_BRIEF": {
       "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
-      "endpoint": 0.0,
-      "public_best": 0.0
+      "endpoint": 1.0,
+      "public_best": 1.0
     },
     "VERIFIED_POLICY_BRIEF": {
       "candidate_hash": "501fdd46d12814c3e9a1145d24e8242cad63e3584f7444b5bf685a38bedc30a4",
-      "endpoint": 0.0,
-      "public_best": 0.0
+      "endpoint": 1.0,
+      "public_best": 1.0
     }
   },
   "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",

@@ -860,14 +860,21 @@ post-run audit，并在同一 sealed endpoint 上完成匹配端点评分。最�
 `mipro_hotpotqa/seed230826/VERIFIED_POLICY_BRIEF` 在三条真实记录写入后通过保守收尾，
 没有合成或改写指标。
 
-`mipro_iris` 的端点 `classification_accuracy` 结果如下（差值列为 VERIFIED 减去对应
-控制臂）：
+此前记录的 `mipro_iris` 端点结果（下表三行均为 `0.00`）现已标记为**协议无效**，不再
+作为实验结果使用。原因是 materializer 生成 `answer_hashes` 时使用了
+`mipro-iris-{seed}`，而 task spec/scorer 使用的是 `mipro_iris-{seed}`；因此正确预测
+无法与冻结标签匹配。旧记录已移入每个 seed 的
+`protocol_failures/attempt-salt-mismatch/` 归档目录。
+
+修复后重跑仍复用相同的 25 条 public Iris 示例、seed、三臂和三条 evaluator 预算；唯一
+代码变更是统一 task-spec salt，并增加了回归测试。三枚 seed 的端点结果如下（差值列为
+VERIFIED 减去对应控制臂）：
 
 | seed | NO_BRIEF | FREE_TEXT_BRIEF | VERIFIED_POLICY_BRIEF | VERIFIED - NO | VERIFIED - FREE |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 230824 | 0.00 | 0.00 | 0.00 | +0.00 | +0.00 |
-| 230825 | 0.00 | 0.00 | 0.00 | +0.00 | +0.00 |
-| 230826 | 0.00 | 0.00 | 0.00 | +0.00 | +0.00 |
+| 230824 | 1.00 | 1.00 | 1.00 | +0.00 | +0.00 |
+| 230825 | 0.9867 | 1.00 | 1.00 | +0.0133 | +0.00 |
+| 230826 | 1.00 | 1.00 | 1.00 | +0.00 | +0.00 |
 
 `mipro_hotpotqa` 的端点 `exact_match` 结果如下：
 
@@ -885,8 +892,7 @@ post-run audit，并在同一 sealed endpoint 上完成匹配端点评分。最�
 和配对差值；每个 `runs/<ARM>/normalized/post_run_audit.json` 保存三条 evaluator
 历史、`max_evaluations=3`、不可变 benchmark 文件校验以及 EGAB artifact-use trace。
 
-E 的方向依任务和 seed 变化：IRIS 三个 seed 的端点均为 0.00；HotPotQA 只有 230824
-显示 VERIFIED 优于两个控制臂，230825 相对 NO_BRIEF 为负、230826 与两个控制臂持平。
-因此 E 仍应作为五论文复用协议下的描述性 adapter pilot，不能据此宣称 MIPRO 上的确认性
-EGAB treatment effect。A-E 现已按顺序完成，后续应在扩大任务/seed、提高端点覆盖和预注册
-统计检验后再做确认性结论。
+修复后的三枚 seed 均表明 Iris baseline/候选可以被端点正确匹配；这不改变 E 作为
+五论文复用协议下描述性 adapter pilot 的定位，也不能单独宣称 MIPRO 上的确认性 EGAB
+treatment effect。该修复轮次的 9 个 Iris quest 均通过 `max_evaluations=3` 和
+artifact-use trace 审计。

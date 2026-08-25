@@ -3,16 +3,24 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
+from argparse import Namespace
 from pathlib import Path
 
 from scripts.run_deepscientist_outcome_run import (
     MAX_QUEST_ID_LENGTH,
     apply_cuda_runtime_env,
     apply_runner_binary_env,
+    configure_deepscientist_runner,
     cuda_device_validation_error,
+    default_deepscientist_repo,
     default_quest_id,
+    live_execution_contract_errors,
+    render_message,
+    resolve_deepscientist_import_root,
+    run_command_until_outcome,
     runner_env_key,
 )
 
@@ -237,6 +245,102 @@ def test_cuda_device_validation_rejects_invisible_numeric_device() -> None:
     assert cuda_device_validation_error("0", None) == ""
 
 
+def test_live_execution_requires_explicit_model_and_budget() -> None:
+    errors = live_execution_contract_errors(Namespace(model="inherit", max_evaluations=0))
+
+    assert any("explicit non-inherit --model" in error for error in errors)
+    assert any("positive --max-evaluations" in error for error in errors)
+    assert live_execution_contract_errors(Namespace(model="gpt-test-fixed", max_evaluations=3)) == []
+
+
+def test_message_counts_only_successful_evaluation_records() -> None:
+    message = render_message(
+        arm="NO_BRIEF",
+        budget="one baseline plus two candidates",
+        device="cpu",
+        task_context={"metric": "score", "allowed_edits": ["candidate.json"]},
+        copied_artifacts=[],
+        max_evaluations=3,
+    )
+
+    assert "evaluation_history.jsonl" in message
+    assert "appends no record and does not consume the budget" in message
+    assert "change exactly one allowed field" in message
+
+
+def test_live_execution_rejects_missing_benchmark_python(tmp_path: Path) -> None:
+    errors = live_execution_contract_errors(
+        Namespace(
+            model="gpt-test-fixed",
+            max_evaluations=3,
+            benchmark_python=tmp_path / "missing-python",
+        )
+    )
+
+    assert any("benchmark Python executable does not exist" in error for error in errors)
+
+
+def test_resolve_deepscientist_import_root_prefers_source_checkout(tmp_path: Path) -> None:
+    cli = tmp_path / "src" / "deepscientist" / "cli.py"
+    cli.parent.mkdir(parents=True)
+    cli.write_text("", encoding="utf-8")
+
+    assert resolve_deepscientist_import_root(tmp_path) == tmp_path / "src"
+
+
+def test_default_deepscientist_repo_resolves_npm_source_tree(tmp_path: Path, monkeypatch) -> None:
+    node_root = tmp_path / "node"
+    launcher = node_root / "bin" / "ds"
+    cli = node_root / "lib" / "node_modules" / "@researai" / "deepscientist" / "src" / "deepscientist" / "cli.py"
+    launcher.parent.mkdir(parents=True)
+    cli.parent.mkdir(parents=True)
+    launcher.write_text("", encoding="utf-8")
+    cli.write_text("", encoding="utf-8")
+    monkeypatch.delenv("DEEPSCIENTIST_REPO", raising=False)
+    monkeypatch.setattr("scripts.run_deepscientist_outcome_run.shutil.which", lambda name: str(launcher))
+
+    assert default_deepscientist_repo() == node_root / "lib" / "node_modules" / "@researai" / "deepscientist"
+
+
+def test_configure_deepscientist_runner_freezes_model_and_effort(tmp_path: Path) -> None:
+    config = tmp_path / "config" / "runners.yaml"
+    config.parent.mkdir()
+    config.write_text("codex:\n  enabled: true\n  model: inherit\n  model_reasoning_effort: xhigh\n", encoding="utf-8")
+
+    result = configure_deepscientist_runner(tmp_path, "codex", "gpt-fixed", "low")
+
+    assert result == config
+    assert "model: gpt-fixed" in config.read_text(encoding="utf-8")
+    assert "model_reasoning_effort: low" in config.read_text(encoding="utf-8")
+
+
+def test_run_command_until_outcome_terminates_stuck_post_outcome_stage(tmp_path: Path) -> None:
+    outcome = tmp_path / "outcome_result.json"
+    log = tmp_path / "run.log"
+    command = [
+        sys.executable,
+        "-c",
+        (
+            "from pathlib import Path; import time; "
+            f"Path({str(outcome)!r}).write_text('{{}}'); time.sleep(30)"
+        ),
+    ]
+
+    result = run_command_until_outcome(
+        command,
+        cwd=tmp_path,
+        env=dict(os.environ),
+        log_path=log,
+        outcome_path=outcome,
+        post_outcome_grace_seconds=0.1,
+    )
+
+    assert result["terminated_after_outcome"] is True
+    assert result["outcome_detected"] is True
+    assert outcome.is_file()
+    assert "terminated_after_outcome: true" in log.read_text(encoding="utf-8")
+
+
 def test_deepscientist_outcome_run_dry_run_prepares_verified_inputs(tmp_path: Path) -> None:
     task_root = tmp_path / "task"
     workspace = tmp_path / "workspace"
@@ -319,6 +423,44 @@ def test_deepscientist_outcome_run_dry_run_prepares_verified_inputs(tmp_path: Pa
     assert contract["pre_run_readiness"]["pre_existing_outputs"]["file_count_sampled"] == 1
 
 
+def test_dry_run_preserves_benchmark_python_symlink_path(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    workspace = tmp_path / "workspace"
+    bin_dir = tmp_path / "benchmark-venv" / "bin"
+    bin_dir.mkdir(parents=True)
+    workspace.mkdir()
+    make_task(task_root)
+    python_link = bin_dir / "python"
+    python_link.symlink_to(Path(sys.executable))
+
+    completed = run_cli(
+        "outcome-deepscientist-run",
+        "--task-root",
+        str(task_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        "NO_BRIEF",
+        "--seed",
+        "1",
+        "--device",
+        "cpu",
+        "--run-id",
+        "benchmark_python_symlink",
+        "--benchmark-python",
+        str(python_link),
+        "--dry-run",
+        "--overwrite",
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    input_root = Path(json.loads(completed.stdout)["input_root"])
+    contract = json.loads((input_root / "egab_run_contract.json").read_text(encoding="utf-8"))
+    assert contract["benchmark_python"] == str(python_link.absolute())
+    message = (input_root / "deepscientist_message.md").read_text(encoding="utf-8")
+    assert f"Benchmark Python: {python_link.absolute()}" in message
+
+
 def test_deepscientist_outcome_run_dry_run_rejects_free_text_with_policy_file(tmp_path: Path) -> None:
     task_root = tmp_path / "task"
     workspace = tmp_path / "workspace"
@@ -349,6 +491,45 @@ def test_deepscientist_outcome_run_dry_run_rejects_free_text_with_policy_file(tm
     payload = json.loads(completed.stdout)
     assert payload["status"] == "failed"
     assert any("not allowed for FREE_TEXT_BRIEF: policy_ir.json" in error for error in payload["errors"])
+
+
+def test_deepscientist_outcome_run_dry_run_prepares_diagnostic_arms(tmp_path: Path) -> None:
+    task_root = tmp_path / "task"
+    make_task(task_root)
+    cases = [
+        ("SEARCH_ONLY", "search_only_brief.md"),
+        ("IRRELEVANT_BRIEF", "irrelevant_brief.md"),
+    ]
+    for arm, filename in cases:
+        workspace = tmp_path / arm
+        workspace.mkdir()
+        (workspace / filename).write_text(f"# {arm}\n", encoding="utf-8")
+
+        completed = run_cli(
+            "outcome-deepscientist-run",
+            "--task-root",
+            str(task_root),
+            "--workspace",
+            str(workspace),
+            "--arm",
+            arm,
+            "--seed",
+            "1",
+            "--device",
+            "0",
+            "--run-id",
+            f"run_{arm.lower()}",
+            "--dry-run",
+            "--overwrite",
+        )
+
+        assert completed.returncode == 0, completed.stderr
+        payload = json.loads(completed.stdout)
+        input_root = Path(payload["input_root"])
+        assert payload["copied_artifacts"] == [filename]
+        assert sorted(path.name for path in (input_root / "egab_input").iterdir()) == [filename]
+        message = (input_root / "deepscientist_message.md").read_text(encoding="utf-8")
+        assert f"read `egab_input/{filename}`" in message
 
 
 def test_deepscientist_outcome_run_dry_run_rejects_no_brief_with_diagnostic_brief(tmp_path: Path) -> None:

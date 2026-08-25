@@ -1,0 +1,530 @@
+#!/usr/bin/env python3
+"""Prepare and execute the preregistered PMLBmini DeepScientist pilot matrix."""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import shutil
+import os
+import signal
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+try:
+    from scripts.pmlbmini_deepscientist_adapter import (
+        PAPER_SOURCE_COMMIT,
+        load_source_dataset,
+        materialize,
+    )
+    from scripts.score_pmlbmini_matched_endpoints import score_matched_endpoints
+except ModuleNotFoundError:
+    from pmlbmini_deepscientist_adapter import PAPER_SOURCE_COMMIT, load_source_dataset, materialize
+    from score_pmlbmini_matched_endpoints import score_matched_endpoints
+
+
+MATRIX_VERSION = "egab.pmlbmini_pilot_matrix.v2"
+CORE_ARMS = ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
+DEFAULT_AGENT_SEEDS = [230824, 230825, 230826]
+REQUIRED_ARM_FILES = {
+    "NO_BRIEF": [],
+    "FREE_TEXT_BRIEF": ["free_text_brief.md"],
+    "VERIFIED_POLICY_BRIEF": ["agent_brief.md", "policy_ir.json"],
+}
+
+
+def write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def git_dataset_ids(repo: Path, commit: str) -> list[str]:
+    result = subprocess.run(
+        ["git", "-C", str(repo), "ls-tree", "-r", "--name-only", commit],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or "failed to list PMLBmini source tree")
+    return sorted(
+        {
+            path.split("/")[-2]
+            for path in result.stdout.splitlines()
+            if path.startswith("plotting/data/") and path.endswith("/X.csv")
+        }
+    )
+
+
+def dataset_metadata(repo: Path, commit: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for dataset_id in git_dataset_ids(repo, commit):
+        x, y, source = load_source_dataset(repo, commit, dataset_id)
+        counts = y.value_counts()
+        rows.append(
+            {
+                "dataset_id": dataset_id,
+                "rows": int(len(x)),
+                "features": int(x.shape[1]),
+                "minority_majority_ratio": float(counts.min() / counts.max()),
+                "feature_sha256": source["feature_sha256"],
+                "target_sha256": source["target_sha256"],
+            }
+        )
+    return rows
+
+
+def select_pilot_datasets(metadata: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if len(metadata) < 3:
+        raise ValueError("at least three PMLBmini datasets are required")
+    selectors = [
+        ("minimum_sample_size", lambda row: (row["rows"], row["dataset_id"])),
+        ("maximum_feature_count", lambda row: (-row["features"], row["dataset_id"])),
+        ("minimum_minority_majority_ratio", lambda row: (row["minority_majority_ratio"], row["dataset_id"])),
+    ]
+    available = list(metadata)
+    selected: list[dict[str, Any]] = []
+    for stratum, key in selectors:
+        row = min(available, key=key)
+        selected.append({**row, "selection_stratum": stratum})
+        available = [candidate for candidate in available if candidate["dataset_id"] != row["dataset_id"]]
+    return selected
+
+
+def arm_order(dataset_id: str, outer_fold: int, agent_seed: int) -> list[str]:
+    return sorted(
+        CORE_ARMS,
+        key=lambda arm: hashlib.sha256(
+            f"{dataset_id}|{outer_fold}|{agent_seed}|{arm}".encode("utf-8")
+        ).hexdigest(),
+    )
+
+
+def block_id(dataset_id: str, outer_fold: int, agent_seed: int) -> str:
+    return f"{dataset_id}__fold{outer_fold}__seed{agent_seed}"
+
+
+def build_matrix(selected: list[dict[str, Any]], seeds: list[int]) -> list[dict[str, Any]]:
+    blocks: list[dict[str, Any]] = []
+    for dataset in selected:
+        dataset_id = str(dataset["dataset_id"])
+        for outer_fold in range(3):
+            for seed in seeds:
+                blocks.append(
+                    {
+                        "block_id": block_id(dataset_id, outer_fold, seed),
+                        "dataset_id": dataset_id,
+                        "outer_fold": outer_fold,
+                        "agent_seed": seed,
+                        "arm_order": arm_order(dataset_id, outer_fold, seed),
+                        "status": "planned",
+                    }
+                )
+    return blocks
+
+
+def copy_arm_inputs(arm_source: Path, workspace: Path, arm: str) -> None:
+    workspace.mkdir(parents=True, exist_ok=True)
+    source_root = arm_source / arm
+    for name in REQUIRED_ARM_FILES[arm]:
+        source = source_root / name
+        if not source.is_file():
+            raise FileNotFoundError(f"missing frozen arm artifact: {source}")
+        shutil.copy2(source, workspace / name)
+
+
+def normalized_arm_ok(workspace: Path) -> bool:
+    audit_path = workspace / "normalized" / "post_run_audit.json"
+    outcome_path = workspace / "normalized" / "outcome_result.json"
+    if not audit_path.is_file() or not outcome_path.is_file():
+        return False
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    outcome = json.loads(outcome_path.read_text(encoding="utf-8"))
+    return audit.get("status") == "ok" and outcome.get("valid") is True
+
+
+def archive_incomplete_block_attempt(block_root: Path) -> Path | None:
+    """Preserve invalid arm workspaces before an explicit retry."""
+    incomplete = [
+        arm
+        for arm in CORE_ARMS
+        if (block_root / "runs" / arm).is_dir()
+        and any((block_root / "runs" / arm).iterdir())
+        and not normalized_arm_ok(block_root / "runs" / arm)
+    ]
+    if not incomplete:
+        return None
+
+    failures_root = block_root / "protocol_failures"
+    indices = [
+        int(path.name.removeprefix("attempt"))
+        for path in failures_root.glob("attempt*")
+        if path.is_dir() and path.name.removeprefix("attempt").isdigit()
+    ]
+    attempt_root = failures_root / f"attempt{max(indices, default=0) + 1}"
+    (attempt_root / "runs").mkdir(parents=True, exist_ok=False)
+    for arm in incomplete:
+        shutil.move(str(block_root / "runs" / arm), str(attempt_root / "runs" / arm))
+
+    failure_path = block_root / "block_failure.json"
+    if failure_path.is_file():
+        shutil.move(str(failure_path), str(attempt_root / failure_path.name))
+    write_json(
+        attempt_root / "retry_manifest.json",
+        {
+            "archived_incomplete_arms": incomplete,
+            "preserved_valid_arms": [arm for arm in CORE_ARMS if normalized_arm_ok(block_root / "runs" / arm)],
+            "reason": "explicit retry after failed normalized audit or incomplete prior attempt",
+        },
+    )
+    return attempt_root
+
+
+def prepare_matrix(args: argparse.Namespace) -> dict[str, Any]:
+    output_root = args.output_root.expanduser().resolve()
+    source_repo = args.source_repo.expanduser().resolve()
+    metadata = dataset_metadata(source_repo, args.source_commit)
+    selected = select_pilot_datasets(metadata)
+    blocks = build_matrix(selected, args.agent_seeds)
+    selection = {
+        "contract_version": MATRIX_VERSION,
+        "source_commit": args.source_commit,
+        "selection_uses_arm_or_endpoint_outcomes": False,
+        "selection_rule": [
+            "minimum sample size",
+            "maximum feature count among remaining datasets",
+            "minimum minority/majority ratio among remaining datasets",
+        ],
+        "selected_datasets": selected,
+        "all_dataset_metadata": metadata,
+    }
+    matrix = {
+        "contract_version": MATRIX_VERSION,
+        "source_commit": args.source_commit,
+        "split_seed": args.split_seed,
+        "agent_seeds": args.agent_seeds,
+        "outer_folds": [0, 1, 2],
+        "arms": CORE_ARMS,
+        "max_evaluations": args.max_evaluations,
+        "runner_model": args.model,
+        "runner_reasoning_effort": args.reasoning_effort,
+        "deepscientist_skill": args.skill,
+        "blocks": blocks,
+    }
+    selection_path = output_root / "pilot_selection.json"
+    matrix_path = output_root / "pilot_matrix.json"
+    if not args.overwrite and (selection_path.exists() or matrix_path.exists()):
+        existing_selection = json.loads(selection_path.read_text(encoding="utf-8"))
+        existing_matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+        matrix_compatible = existing_matrix == matrix
+        if args.allow_runner_change and existing_matrix:
+            comparable_existing = dict(existing_matrix)
+            comparable_requested = dict(matrix)
+            comparable_existing.pop("runner_model", None)
+            comparable_existing.pop("runner_reasoning_effort", None)
+            comparable_requested.pop("runner_model", None)
+            comparable_requested.pop("runner_reasoning_effort", None)
+            matrix_compatible = comparable_existing == comparable_requested
+        if existing_selection != selection or not matrix_compatible:
+            raise FileExistsError("existing PMLBmini preregistration differs; use a new output root")
+        matrix = existing_matrix
+    else:
+        write_json(selection_path, selection)
+        write_json(matrix_path, matrix)
+    return matrix
+
+
+def materialize_block(args: argparse.Namespace, row: dict[str, Any]) -> Path:
+    root = (
+        args.output_root.expanduser().resolve()
+        / "blocks"
+        / str(row["dataset_id"])
+        / f"fold{row['outer_fold']}"
+        / f"seed{row['agent_seed']}"
+    )
+    result_path = root / "materialization_result.json"
+    if result_path.is_file():
+        return root
+    materialize(
+        argparse.Namespace(
+            source_repo=args.source_repo,
+            source_commit=args.source_commit,
+            dataset_id=row["dataset_id"],
+            output_dir=root,
+            outer_fold=row["outer_fold"],
+            outer_folds=3,
+            inner_folds=3,
+            split_seed=args.split_seed,
+            agent_seed=row["agent_seed"],
+            max_evaluations=args.max_evaluations,
+            max_decisions=args.max_decisions,
+            overwrite=False,
+        )
+    )
+    return root
+
+
+def launch_arm(args: argparse.Namespace, block_root: Path, row: dict[str, Any], arm: str) -> dict[str, Any]:
+    workspace = block_root / "runs" / arm
+    if normalized_arm_ok(workspace):
+        return {"status": "ok", "resumed": True, "arm": arm}
+    if workspace.exists() and any(workspace.iterdir()):
+        return {
+            "status": "failed",
+            "arm": arm,
+            "error": "incomplete prior attempt exists; preserve it and register a new attempt instead of overwriting",
+        }
+    copy_arm_inputs(args.arm_source.expanduser().resolve(), workspace, arm)
+    run_id = (
+        f"pmlbmini-pilot-v1__{row['dataset_id']}-fold{row['outer_fold']}__"
+        f"deepscientist__{arm.lower()}__seed{row['agent_seed']}"
+    )
+    failure_attempts = list(block_root.glob("protocol_failures/attempt*"))
+    if failure_attempts:
+        run_id += f"__retry{len(failure_attempts) + 1}"
+    if getattr(args, "run_namespace", ""):
+        namespace = "-".join(
+            part for part in str(getattr(args, "run_namespace", "")).lower().replace("_", "-").split("-") if part
+        )
+        run_id += f"__ns-{namespace}"
+    command = [
+        str(args.ds_python.expanduser().absolute()),
+        str(args.runner_script.expanduser().resolve()),
+        "--task-root",
+        str(block_root / "search_task"),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        arm,
+        "--seed",
+        str(row["agent_seed"]),
+        "--device",
+        "cpu",
+        "--budget",
+        f"one frozen paper baseline plus {args.max_evaluations - 1} atomic candidate evaluations",
+        "--run-id",
+        run_id,
+        "--ds-repo",
+        str(args.ds_repo.expanduser().resolve()),
+        "--model",
+        args.model,
+        "--reasoning-effort",
+        args.reasoning_effort,
+        "--benchmark-python",
+        str(args.benchmark_python.expanduser().absolute()),
+        "--max-evaluations",
+        str(args.max_evaluations),
+        "--skill",
+        args.skill,
+    ]
+    process = subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = process.communicate(timeout=args.arm_timeout_seconds)
+        returncode = process.returncode
+        timeout_error = None
+    except subprocess.TimeoutExpired as error:
+        # The runner can spawn a CLI and model subprocesses; terminate the
+        # whole arm process group so a timed-out slot cannot leak work into a
+        # later retry.
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        # Descendants can retain the pipes after the launcher exits.  Keep
+        # the timeout path bounded instead of blocking forever while draining
+        # those inherited descriptors.
+        try:
+            stdout, stderr = process.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                stdout, stderr = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                stdout, stderr = "", "timed-out runner pipes did not close"
+        returncode = -signal.SIGTERM
+        timeout_error = f"arm exceeded timeout of {args.arm_timeout_seconds} seconds"
+    result: dict[str, Any] = {
+        "arm": arm,
+        "command": command,
+        "returncode": returncode,
+        "stdout": stdout,
+        "stderr": stderr,
+        "status": "ok" if returncode == 0 and normalized_arm_ok(workspace) else "failed",
+    }
+    if timeout_error:
+        result["error"] = timeout_error
+    write_json(workspace / "matrix_launch_result.json", result)
+    return result
+
+
+def execute_matrix(args: argparse.Namespace, matrix: dict[str, Any]) -> dict[str, Any]:
+    completed_blocks = 0
+    failed_blocks = 0
+    attempted_blocks = 0
+    pending_rows: list[dict[str, Any]] = []
+    for row in matrix["blocks"]:
+        block_root = materialize_block(args, row)
+        summary_path = block_root / "matched_endpoint_summary.json"
+        if summary_path.is_file():
+            completed_blocks += 1
+            continue
+        if args.only_block and args.only_block != f"{row['dataset_id']}/fold{row['outer_fold']}/seed{row['agent_seed']}":
+            continue
+        if args.max_blocks is not None and len(pending_rows) >= args.max_blocks:
+            break
+        pending_rows.append(row)
+
+    def run_block(row: dict[str, Any]) -> dict[str, Any]:
+        block_root = materialize_block(args, row)
+        if args.retry_failed:
+            archive_incomplete_block_attempt(block_root)
+        if args.parallel_arms:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(row["arm_order"])) as executor:
+                arm_results = list(executor.map(lambda arm: launch_arm(args, block_root, row, arm), row["arm_order"]))
+        else:
+            arm_results = [launch_arm(args, block_root, row, arm) for arm in row["arm_order"]]
+        if any(result["status"] != "ok" for result in arm_results):
+            write_json(block_root / "block_failure.json", {"block": row, "arm_results": arm_results})
+            return {"status": "failed", "block": row, "arm_results": arm_results}
+        score_matched_endpoints(block_root, CORE_ARMS)
+        return {"status": "ok", "block": row, "arm_results": arm_results}
+
+    if args.parallel_blocks > 1 and pending_rows:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel_blocks) as executor:
+            block_results = list(executor.map(run_block, pending_rows))
+    else:
+        block_results = []
+        for row in pending_rows:
+            result = run_block(row)
+            block_results.append(result)
+            if result["status"] != "ok" and args.fail_fast:
+                break
+    attempted_blocks = len(block_results)
+    completed_blocks += sum(1 for row in block_results if row["status"] == "ok")
+    failed_blocks += sum(1 for row in block_results if row["status"] != "ok")
+    result = {
+        "contract_version": MATRIX_VERSION,
+        "status": "ok" if failed_blocks == 0 else "failed",
+        "planned_blocks": len(matrix["blocks"]),
+        "attempted_blocks": attempted_blocks,
+        "completed_blocks": completed_blocks,
+        "failed_blocks": failed_blocks,
+    }
+    write_json(args.output_root.expanduser().resolve() / "matrix_execution_status.json", result)
+    return result
+
+
+def parse_seeds(value: str) -> list[int]:
+    seeds = [int(item.strip()) for item in value.split(",") if item.strip()]
+    if len(seeds) != len(set(seeds)) or not seeds:
+        raise argparse.ArgumentTypeError("agent seeds must be a non-empty unique comma-separated list")
+    return seeds
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-repo", type=Path, default=root / "artifacts" / "external" / "TabMini")
+    parser.add_argument("--source-commit", default=PAPER_SOURCE_COMMIT)
+    parser.add_argument("--output-root", type=Path, default=root / "artifacts" / "five-paper-reuse" / "pmlbmini" / "pilot-matrix-v1")
+    parser.add_argument(
+        "--arm-source",
+        type=Path,
+        default=root
+        / "artifacts"
+        / "five-paper-reuse"
+        / "pmlbmini"
+        / "pilot"
+        / "molecular_biology_promoters"
+        / "fold0-attempt2"
+        / "arm_artifacts",
+    )
+    parser.add_argument("--split-seed", type=int, default=230823)
+    parser.add_argument("--agent-seeds", type=parse_seeds, default=DEFAULT_AGENT_SEEDS)
+    parser.add_argument("--max-evaluations", type=int, default=3)
+    parser.add_argument("--max-decisions", type=int, default=6)
+    parser.add_argument("--model", default="gpt-5.6-sol")
+    parser.add_argument("--reasoning-effort", choices=["low", "medium", "high", "xhigh"], default="xhigh")
+    parser.add_argument("--skill", choices=["baseline", "idea", "optimize", "experiment"], default="optimize")
+    parser.add_argument(
+        "--arm-timeout-seconds",
+        type=float,
+        default=None,
+        help="optional wall-clock limit for one DeepScientist arm; timed-out arms are recorded as failures",
+    )
+    parser.add_argument(
+        "--run-namespace",
+        default="",
+        help="optional namespace included in run/quest IDs to isolate a new provider or API configuration",
+    )
+    parser.add_argument(
+        "--ds-python",
+        type=Path,
+        default=Path("/run/determined/workdir/DeepScientist/runtime/python-env/bin/python"),
+    )
+    parser.add_argument("--benchmark-python", type=Path, default=root / "artifacts" / "pmlbmini-venv" / "bin" / "python")
+    parser.add_argument("--runner-script", type=Path, default=root / "scripts" / "run_deepscientist_outcome_run.py")
+    parser.add_argument(
+        "--ds-repo",
+        type=Path,
+        default=Path(
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/lib/node_modules/@researai/deepscientist"
+        ),
+    )
+    parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--max-blocks", type=int)
+    parser.add_argument(
+        "--only-block",
+        default=None,
+        help="run exactly one preregistered block as DATASET/foldN/seedN; useful for audited sequential retries",
+    )
+    parser.add_argument("--parallel-blocks", type=int, default=1)
+    parser.add_argument("--parallel-arms", action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument("--fail-fast", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--retry-failed",
+        action="store_true",
+        help="archive invalid/incomplete arm workspaces and rerun them; use only after other matrix processes stop",
+    )
+    parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--allow-runner-change",
+        action="store_true",
+        help="resume an existing matrix with an explicit runtime model/effort override; original preregistration is preserved",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    try:
+        matrix = prepare_matrix(args)
+        result = {
+            "contract_version": MATRIX_VERSION,
+            "status": "prepared",
+            "planned_blocks": len(matrix["blocks"]),
+        }
+        if not args.prepare_only:
+            result = execute_matrix(args, matrix)
+    except (FileExistsError, FileNotFoundError, RuntimeError, ValueError, json.JSONDecodeError) as error:
+        print(json.dumps({"status": "failed", "error": str(error)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 0 if result["status"] in {"prepared", "ok"} else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

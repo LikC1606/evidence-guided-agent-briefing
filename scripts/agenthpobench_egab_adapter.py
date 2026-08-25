@@ -14,27 +14,24 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, unquote
 
-try:
-    from scripts.run_agenthpobench_sequential_pilot import (
-        CodexProposalProvider,
-        TASKS,
-        load_task_module,
-        run_task_eval,
-        task_base_config,
-        task_search_space,
-    )
-except ModuleNotFoundError:
-    from run_agenthpobench_sequential_pilot import (
-        CodexProposalProvider,
-        TASKS,
-        load_task_module,
-        run_task_eval,
-        task_base_config,
-        task_search_space,
-    )
-
 
 BENCHMARK_ROOT = Path(os.environ.get("EGAB_AGENTHPOBENCH_ROOT", "/workspace/external/agenthpobench"))
+
+
+def _load_benchmark_runtime():
+    """Load the optional AgentHPOBench runtime only for real adapter runs."""
+    try:
+        from scripts import run_agenthpobench_sequential_pilot as runtime
+    except ModuleNotFoundError as error:
+        if error.name not in {"scripts", "scripts.run_agenthpobench_sequential_pilot"}:
+            raise
+        try:
+            import run_agenthpobench_sequential_pilot as runtime
+        except ModuleNotFoundError as fallback_error:
+            raise RuntimeError(
+                "AgentHPOBench execution requires scripts/run_agenthpobench_sequential_pilot.py"
+            ) from fallback_error
+    return runtime
 
 
 def _action_id(key: str, value: Any) -> str:
@@ -66,21 +63,23 @@ class AgentHPOBenchAdapter:
     name = "agenthpobench-minimal-adapter"
 
     def __init__(self, task_id: str, seed: int, arm: str, output_dir: Path, run_spec: dict[str, Any]):
-        if task_id not in TASKS:
+        runtime = _load_benchmark_runtime()
+        if task_id not in runtime.TASKS:
             raise ValueError(f"unsupported AgentHPOBench task: {task_id}")
         self.task_id = task_id
         self.seed = seed
         self.arm = arm
         self.output_dir = Path(output_dir)
         self.run_spec = run_spec
-        self.task = TASKS[task_id]
-        self.module = load_task_module(BENCHMARK_ROOT, task_id, self.output_dir, seed)
-        self.search_space = task_search_space(self.task, self.module)
-        self.current = task_base_config(self.task, self.module, self.search_space)
+        self.task = runtime.TASKS[task_id]
+        self.module = runtime.load_task_module(BENCHMARK_ROOT, task_id, self.output_dir, seed)
+        self.search_space = runtime.task_search_space(self.task, self.module)
+        self.current = runtime.task_base_config(self.task, self.module, self.search_space)
+        self._run_task_eval = runtime.run_task_eval
         self.metric = self.task["metric"]
         self.direction = "higher" if self.task["direction"] == "higher_is_better" else "lower"
         self.history: list[dict[str, Any]] = []
-        baseline = run_task_eval(task_id, self.module, "baseline", 0, self.current)
+        baseline = self._run_task_eval(task_id, self.module, "baseline", 0, self.current)
         self.history.append(baseline)
         self._step = 0
         self._actions = self._build_actions()
@@ -92,7 +91,7 @@ class AgentHPOBenchAdapter:
             encoding="utf-8",
         )
         if self.provider_kind == "codex":
-            self.provider = CodexProposalProvider(
+            self.provider = runtime.CodexProposalProvider(
                 codex_bin=str(run_spec.get("codex_bin", "codex")),
                 model=str(run_spec.get("model", os.environ.get("AGENTHPOBENCH_MODEL", "gpt-5.6-sol"))),
                 reasoning_effort=str(run_spec.get("reasoning_effort", "medium")),
@@ -232,7 +231,13 @@ class AgentHPOBenchAdapter:
         self.current = dict(self.current)
         self.current[key] = value
         self._step += 1
-        trial = run_task_eval(self.task_id, self.module, f"intervention_{self._step}", self._step, self.current)
+        trial = self._run_task_eval(
+            self.task_id,
+            self.module,
+            f"intervention_{self._step}",
+            self._step,
+            self.current,
+        )
         self.history.append(trial)
         metric = float(trial["metrics"][self.metric])
         return {

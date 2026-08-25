@@ -8,15 +8,21 @@ import hashlib
 import json
 import os
 import re
+import signal
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 try:
+    from scripts.collect_deepscientist_outcome import build_benchmark_manifest, collect_outcome, sha256_file
     from scripts.validate_egab_contracts import validate_policy_ir
 except ModuleNotFoundError:
+    from collect_deepscientist_outcome import build_benchmark_manifest, collect_outcome, sha256_file
     from validate_egab_contracts import validate_policy_ir
 
 
@@ -35,6 +41,8 @@ KNOWN_ARM_ARTIFACTS = {
 ARM_REQUIRED_FILES = {
     "NO_BRIEF": [],
     "FREE_TEXT_BRIEF": ["free_text_brief.md"],
+    "IRRELEVANT_BRIEF": ["irrelevant_brief.md"],
+    "SEARCH_ONLY": ["search_only_brief.md"],
     "VERIFIED_POLICY_BRIEF": ["agent_brief.md", "policy_ir.json"],
 }
 MOUNT_AUDIT_FILE = "egab_mount_audit.json"
@@ -89,7 +97,13 @@ def default_quest_id(run_id: str, arm: str, seed: int) -> str:
             digest,
         ]
     )
-    return candidate[:MAX_QUEST_ID_LENGTH].rstrip("-")
+    # Keep the run-specific digest even when the readable task/arm prefix is
+    # longer than DeepScientist's quest-id limit. Without this, retries for
+    # long arm names can silently reuse the prior durable quest.
+    if len(candidate) > MAX_QUEST_ID_LENGTH:
+        suffix = f"-{digest}"
+        candidate = f"{candidate[:MAX_QUEST_ID_LENGTH - len(suffix)]}{suffix}"
+    return candidate.rstrip("-")
 
 
 def runner_env_key(runner: str) -> str:
@@ -114,6 +128,70 @@ def default_runner_binary(runner: str) -> Path | None:
         if path.is_file():
             return path if path.is_absolute() else path.absolute()
     return None
+
+
+def runner_version(runner_binary: Path | None) -> str:
+    if runner_binary is None or not runner_binary.is_file():
+        return ""
+    try:
+        result = subprocess.run(
+            [str(runner_binary), "--version"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if result.returncode != 0:
+        return ""
+    return result.stdout.strip().splitlines()[0] if result.stdout.strip() else ""
+
+
+def executable_version(executable: Path | None) -> str:
+    if executable is None or not executable.is_file():
+        return ""
+    try:
+        result = subprocess.run(
+            [str(executable), "--version"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if result.returncode != 0:
+        return ""
+    output = result.stdout.strip() or result.stderr.strip()
+    return output.splitlines()[0] if output else ""
+
+
+def default_deepscientist_repo() -> Path:
+    candidates: list[Path] = []
+    configured = os.environ.get("DEEPSCIENTIST_REPO", "").strip()
+    if configured:
+        candidates.append(Path(configured).expanduser())
+    launcher = shutil.which("ds")
+    if launcher:
+        node_root = Path(launcher).absolute().parent.parent
+        candidates.append(node_root / "lib" / "node_modules" / "@researai" / "deepscientist")
+    candidates.append(Path("/workspace/air/DeepScientist-latest"))
+    for candidate in candidates:
+        if (candidate / "src" / "deepscientist" / "cli.py").is_file():
+            return candidate
+    return candidates[0] if candidates else Path("/workspace/air/DeepScientist-latest")
+
+
+def resolve_deepscientist_import_root(ds_repo: Path) -> Path:
+    """Return the source root required by DeepScientist prompt resources."""
+    source_root = ds_repo.expanduser().resolve() / "src"
+    if (source_root / "deepscientist" / "cli.py").is_file():
+        return source_root
+    raise FileNotFoundError(
+        "DeepScientist source checkout is required because its prompt resources live under src; "
+        f"not found under {source_root}"
+    )
 
 
 def apply_runner_binary_env(env: dict[str, str], *, runner: str, runner_binary: Path | None) -> str:
@@ -409,6 +487,19 @@ def workspace_artifact_errors(workspace: Path, arm: str) -> list[str]:
     return errors
 
 
+def live_execution_contract_errors(args: argparse.Namespace) -> list[str]:
+    errors: list[str] = []
+    model = str(args.model or "").strip()
+    if not model or model.lower() == "inherit":
+        errors.append("live DeepScientist runs require an explicit non-inherit --model")
+    if int(args.max_evaluations or 0) <= 0:
+        errors.append("live DeepScientist runs require a positive --max-evaluations")
+    benchmark_python = getattr(args, "benchmark_python", None)
+    if benchmark_python is not None and not benchmark_python.expanduser().is_file():
+        errors.append(f"benchmark Python executable does not exist: {benchmark_python}")
+    return errors
+
+
 def copy_arm_inputs(workspace: Path, target: Path, arm: str, overwrite: bool) -> list[str]:
     required = ARM_REQUIRED_FILES[arm]
     if target.exists():
@@ -439,6 +530,8 @@ def render_message(
     task_context: dict[str, Any],
     copied_artifacts: list[str],
     pre_run_probe: dict[str, Any] | None = None,
+    max_evaluations: int = 0,
+    benchmark_python: str = "",
 ) -> str:
     metric = str(task_context.get("metric") or "the benchmark metric")
     metric_direction = str(task_context.get("metric_direction") or task_context.get("score_direction") or "declared direction")
@@ -459,6 +552,14 @@ def render_message(
         "VERIFIED_POLICY_BRIEF": [
             "- Before proposing routes, read `egab_input/agent_brief.md` and then `egab_input/policy_ir.json`.",
             "- Treat `policy_ir.json` as the audit surface for route priority, risks, and claim boundaries.",
+        ],
+        "SEARCH_ONLY": [
+            "- Before proposing routes, read `egab_input/search_only_brief.md` exactly once.",
+            "- Treat it as unreviewed search evidence; no reviewed memo or verifier-gated policy is available.",
+        ],
+        "IRRELEVANT_BRIEF": [
+            "- Before proposing routes, read `egab_input/irrelevant_brief.md` exactly once.",
+            "- This is a negative-control brief. Use only routes that independently fit the benchmark contract.",
         ],
     }[arm]
     copied_text = ", ".join(copied_artifacts) if copied_artifacts else "none"
@@ -491,19 +592,26 @@ def render_message(
             f"- Forbidden edits: {forbidden_text or 'evaluator, metric parser, data splits, hidden references, and budget'}",
             f"- GPU device: {device}",
             f"- Budget: {budget}",
+            f"- Maximum evaluator records: {max_evaluations if max_evaluations > 0 else 'not declared'}",
+            f"- Benchmark Python: {benchmark_python or 'runner environment default'}",
             "",
             "Execution requirements:",
             "- Work inside `benchmark/`; do not modify the original task root outside the quest.",
             "- Keep the evaluator, metric contract, data split, seeds, and budget comparable across arms.",
             "- Use CUDA only through the assigned device visible in the environment.",
+            "- Run evaluator commands with the declared Benchmark Python when one is provided; do not install or change benchmark dependencies inside the quest.",
             "- Before running candidates, resolve required baseline assets and model/data paths inside this quest. If examples reference missing absolute paths, download or stage the same public assets under `benchmark/` or a run-local cache and record the command.",
             "- Do not treat historical logs, pre-existing output files, or artifacts from another arm as current measurements; every reported score must come from a command run in this quest.",
             "- If an evaluator emits the declared primary metric and then fails on an optional auxiliary metric, record both facts and use only the declared primary metric for this outcome slot.",
             "- Run a fresh baseline check if needed, then improve from the clean benchmark code.",
-            "- Iterate candidate ideas up to the budget; stop earlier only if the benchmark is blocked, invalid, or the route is saturated.",
+            "- A valid run must produce exactly the declared maximum evaluator records: one untouched baseline followed by distinct atomic candidates.",
+            "- The budget is counted from successfully appended records in `benchmark/evaluation_history.jsonl`, not evaluator command attempts. A schema, parser, or atomic-transition rejection appends no record and does not consume the budget; correct the candidate and continue.",
+            "- Build each next candidate from the current `benchmark/candidate.json` and change exactly one allowed field. Do not reset another field while making that change.",
+            "- If the benchmark is blocked or no legal distinct candidate exists before that count, write an invalid outcome with the failure reason; an early-stopped run cannot enter matched endpoint scoring.",
             "- Record exact commands, changed files, metric values, failures, and the final best candidate.",
             "",
-            "`outcome_result.json` must include: run_id, arm, seed, task, metric, metric_direction, best_score, baseline_score if measured, valid, failure_type, command_log_paths, changed_files, and concise_notes.",
+            "`outcome_result.json` must include: run_id, arm, seed, task, metric, metric_direction, baseline_score, best_score, valid, failure_type, command_log_paths, changed_files, artifact_use_trace, and concise_notes.",
+            "- `artifact_use_trace` must name every EGAB artifact actually read and state how it affected route or candidate selection; use an explicit empty trace for NO_BRIEF.",
         ]
     )
 
@@ -534,6 +642,79 @@ def run_command(command: list[str], *, cwd: Path, env: dict[str, str], log_path:
     return record
 
 
+def run_command_until_outcome(
+    command: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    log_path: Path,
+    outcome_path: Path,
+    post_outcome_grace_seconds: float,
+) -> dict[str, Any]:
+    """Run DeepScientist and end a stuck control stage after its required outcome exists."""
+    stdout_path = log_path.with_suffix(log_path.suffix + ".stdout.tmp")
+    stderr_path = log_path.with_suffix(log_path.suffix + ".stderr.tmp")
+    outcome_detected_at: float | None = None
+    terminated_after_outcome = False
+    started_at = time.monotonic()
+    with stdout_path.open("w", encoding="utf-8") as stdout_handle, stderr_path.open(
+        "w", encoding="utf-8"
+    ) as stderr_handle:
+        process = subprocess.Popen(
+            command,
+            cwd=cwd,
+            env=env,
+            stdout=stdout_handle,
+            stderr=stderr_handle,
+            text=True,
+            start_new_session=True,
+        )
+        while process.poll() is None:
+            if outcome_path.is_file():
+                if outcome_detected_at is None:
+                    outcome_detected_at = time.monotonic()
+                elif time.monotonic() - outcome_detected_at >= post_outcome_grace_seconds:
+                    terminated_after_outcome = True
+                    os.killpg(process.pid, signal.SIGTERM)
+                    try:
+                        process.wait(timeout=30)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        process.wait(timeout=30)
+                    break
+            time.sleep(1)
+        returncode = process.wait()
+    stdout = stdout_path.read_text(encoding="utf-8", errors="replace")
+    stderr = stderr_path.read_text(encoding="utf-8", errors="replace")
+    stdout_path.unlink(missing_ok=True)
+    stderr_path.unlink(missing_ok=True)
+    write_text(
+        log_path,
+        "\n".join(
+            [
+                "$ " + " ".join(command),
+                "",
+                f"# terminated_after_outcome: {str(terminated_after_outcome).lower()}",
+                f"# elapsed_seconds: {time.monotonic() - started_at:.3f}",
+                "",
+                "# stdout",
+                stdout,
+                "",
+                "# stderr",
+                stderr,
+            ]
+        ),
+    )
+    return {
+        "command": command,
+        "returncode": returncode,
+        "log_path": str(log_path),
+        "outcome_detected": outcome_detected_at is not None,
+        "terminated_after_outcome": terminated_after_outcome,
+        "post_outcome_grace_seconds": post_outcome_grace_seconds,
+    }
+
+
 def prepare_inputs(args: argparse.Namespace) -> dict[str, Any]:
     arm = args.arm.upper()
     workspace = args.workspace.expanduser().resolve()
@@ -552,6 +733,9 @@ def prepare_inputs(args: argparse.Namespace) -> dict[str, Any]:
     copied_artifacts = copy_arm_inputs(workspace, egab_input, arm, overwrite=args.overwrite)
     mount_audit = read_json(workspace / MOUNT_AUDIT_FILE) if arm == "VERIFIED_POLICY_BRIEF" else {}
     task_context = read_json(task_root / "task_context.json")
+    benchmark_manifest = build_benchmark_manifest(benchmark_root, task_context)
+    benchmark_manifest_path = input_root / "benchmark_manifest.json"
+    write_json(benchmark_manifest_path, benchmark_manifest)
     pre_run_probe = build_pre_run_readiness_probe(
         benchmark_root=benchmark_root,
         workspace=workspace,
@@ -571,7 +755,18 @@ def prepare_inputs(args: argparse.Namespace) -> dict[str, Any]:
         "benchmark_root": str(benchmark_root),
         "egab_input": str(egab_input) if copied_artifacts else "",
         "mounted_artifacts": copied_artifacts,
+        "benchmark_manifest": "benchmark_manifest.json",
+        "benchmark_manifest_sha256": sha256_file(benchmark_manifest_path),
+        "benchmark_content_hash": benchmark_manifest["benchmark_content_hash"],
         "mount_audit": mount_audit,
+        "runner": args.runner,
+        "runner_model": args.model,
+        "runner_reasoning_effort": args.reasoning_effort,
+        "runner_binary": str(args.runner_binary.expanduser().resolve()) if args.runner_binary else "",
+        "runner_version": runner_version(args.runner_binary.expanduser().resolve()) if args.runner_binary else "",
+        "benchmark_python": str(args.benchmark_python.expanduser().absolute()) if args.benchmark_python else "",
+        "benchmark_python_version": executable_version(args.benchmark_python.expanduser().absolute()) if args.benchmark_python else "",
+        "max_evaluations": args.max_evaluations,
         "task_context": task_context,
         "pre_run_readiness": pre_run_probe,
         "claim_boundary": "This run is one benchmark execution slot, not aggregate endpoint evidence.",
@@ -584,6 +779,8 @@ def prepare_inputs(args: argparse.Namespace) -> dict[str, Any]:
         task_context=task_context,
         copied_artifacts=copied_artifacts,
         pre_run_probe=pre_run_probe,
+        max_evaluations=args.max_evaluations,
+        benchmark_python=str(args.benchmark_python.expanduser().absolute()) if args.benchmark_python else "",
     )
     write_text(input_root / "deepscientist_message.md", message)
     return {
@@ -595,6 +792,7 @@ def prepare_inputs(args: argparse.Namespace) -> dict[str, Any]:
         "copied_artifacts": copied_artifacts,
         "task_context": task_context,
         "pre_run_readiness": pre_run_probe,
+        "benchmark_manifest": str(benchmark_manifest_path),
         "message": message,
     }
 
@@ -613,15 +811,41 @@ def copy_prepared_inputs_to_quest(input_root: Path, quest_root: Path, overwrite:
             shutil.copytree(source, target)
         else:
             shutil.copy2(source, target)
-    for name in ["egab_run_contract.json", "deepscientist_message.md", "pre_run_readiness.json"]:
+    for name in ["egab_run_contract.json", "deepscientist_message.md", "pre_run_readiness.json", "benchmark_manifest.json"]:
         shutil.copy2(input_root / name, quest_root / name)
+
+
+def configure_deepscientist_runner(ds_home: Path, runner: str, model: str, reasoning_effort: str) -> Path:
+    path = ds_home / "config" / "runners.yaml"
+    if not path.is_file():
+        raise FileNotFoundError(f"DeepScientist runner config is missing after quest creation: {path}")
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"DeepScientist runner config must be an object: {path}")
+    runner_config = payload.get(runner)
+    if not isinstance(runner_config, dict):
+        raise ValueError(f"DeepScientist runner config lacks {runner}: {path}")
+    runner_config["model"] = model
+    if runner == "codex":
+        runner_config["model_reasoning_effort"] = reasoning_effort
+        # A single failed provider request should be surfaced to the collector instead
+        # of spending the whole slot on exponential retries.
+        runner_config["retry_on_failure"] = False
+        runner_config["retry_max_attempts"] = 1
+    path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+    return path
 
 
 def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dict[str, Any]:
     workspace = args.workspace.expanduser().resolve()
+    contract_errors = live_execution_contract_errors(args)
+    if contract_errors:
+        return {"status": "failed", "errors": contract_errors}
     ds_repo = args.ds_repo.expanduser().resolve()
-    if not (ds_repo / "src" / "deepscientist" / "cli.py").is_file():
-        return {"status": "failed", "errors": [f"DeepScientist repo not found or invalid: {ds_repo}"]}
+    try:
+        deepscientist_import_root = resolve_deepscientist_import_root(ds_repo)
+    except FileNotFoundError as error:
+        return {"status": "failed", "errors": [str(error)]}
     ds_home = workspace / "deepscientist_home"
     if ds_home.exists() and args.overwrite:
         shutil.rmtree(ds_home)
@@ -631,7 +855,7 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
     task_context = prepared["task_context"] if isinstance(prepared.get("task_context"), dict) else {}
     goal = render_goal(task_context, args.arm.upper(), args.budget)
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(ds_repo / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = str(deepscientist_import_root) + os.pathsep + env.get("PYTHONPATH", "")
     visible_device_count = detect_torch_cuda_device_count(env)
     device_error = cuda_device_validation_error(str(args.device), visible_device_count)
     if device_error:
@@ -644,6 +868,10 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
     env["CUDA_VISIBLE_DEVICES"] = str(args.device)
     env["DEEPSCIENTIST_HOME"] = str(ds_home)
     resolved_runner_binary = apply_runner_binary_env(env, runner=args.runner, runner_binary=args.runner_binary)
+    if args.benchmark_python:
+        benchmark_python = args.benchmark_python.expanduser().absolute()
+        env["EGAB_BENCHMARK_PYTHON"] = str(benchmark_python)
+        env["PATH"] = str(benchmark_python.parent) + os.pathsep + env.get("PATH", "")
     cuda_runtime_env = apply_cuda_runtime_env(env, workspace=workspace)
     commands: list[dict[str, Any]] = []
     commands.append(
@@ -689,10 +917,16 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
             "commands": commands,
             "errors": [f"DeepScientist reported quest_id but quest root is missing: {quest_root}"],
         }
+    runner_config_path = configure_deepscientist_runner(
+        ds_home,
+        args.runner,
+        args.model,
+        args.reasoning_effort,
+    )
     copy_prepared_inputs_to_quest(Path(str(prepared["input_root"])), quest_root, overwrite=args.overwrite)
     message = (quest_root / "deepscientist_message.md").read_text(encoding="utf-8")
     commands.append(
-        run_command(
+        run_command_until_outcome(
             [
                 sys.executable,
                 "-m",
@@ -713,9 +947,29 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
             cwd=workspace,
             env=env,
             log_path=workspace / "deepscientist_run.log",
+            outcome_path=quest_root / "outcome_result.json",
+            post_outcome_grace_seconds=args.post_outcome_grace_seconds,
         )
     )
-    status = "ok" if commands[-1]["returncode"] == 0 else "failed"
+    run_record = commands[-1]
+    outcome_ready = run_record["returncode"] == 0 or (
+        run_record.get("terminated_after_outcome") is True and (quest_root / "outcome_result.json").is_file()
+    )
+    status = "ok" if outcome_ready else "failed"
+    collection: dict[str, Any] = {}
+    if status == "ok":
+        collection = collect_outcome(
+            quest_root=quest_root,
+            workspace=workspace,
+            arm=args.arm.upper(),
+            seed=args.seed,
+            model=args.model,
+            max_evaluations=args.max_evaluations,
+            benchmark_manifest_path=quest_root / "benchmark_manifest.json",
+            run_contract_path=quest_root / "egab_run_contract.json",
+        )
+        if collection["status"] != "ok":
+            status = "failed"
     return {
         "status": status,
         "quest_id": quest_id,
@@ -723,9 +977,12 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
         "quest_root": str(quest_root),
         "ds_home": str(ds_home),
         "runner_binary": resolved_runner_binary,
+        "runner_config": str(runner_config_path),
+        "reasoning_effort": args.reasoning_effort,
         "cuda_runtime_env": cuda_runtime_env,
         "commands": commands,
         "outcome_result": str(quest_root / "outcome_result.json"),
+        "collection": collection,
     }
 
 
@@ -739,10 +996,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--budget", default="50 rounds")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--quest-id", default="")
-    parser.add_argument("--ds-repo", type=Path, default=Path("/workspace/air/DeepScientist-latest"))
+    parser.add_argument("--ds-repo", type=Path, default=default_deepscientist_repo())
     parser.add_argument("--runner", default="codex")
     parser.add_argument("--runner-binary", type=Path)
     parser.add_argument("--model", default="inherit")
+    parser.add_argument("--reasoning-effort", choices=["low", "medium", "high", "xhigh"], default="xhigh")
+    parser.add_argument("--benchmark-python", type=Path)
+    parser.add_argument("--max-evaluations", type=int, default=0)
+    parser.add_argument("--post-outcome-grace-seconds", type=float, default=120.0)
     parser.add_argument("--skill", default="optimize", choices=["baseline", "idea", "optimize", "experiment"])
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--dry-run", action="store_true")

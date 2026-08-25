@@ -9,6 +9,11 @@ The adapter is the only benchmark-specific code. It must expose:
     adapter.propose(summary, valid_actions) -> proposal
     adapter.execute(action, cost) -> result mapping with score and candidate
 
+Optional ``run_metadata()``, ``public_history()``, and
+``search_complete_marker()`` hooks let a
+leakage-safe adapter bind a public split and seal a delayed-endpoint marker
+without exposing endpoint values to the controller.
+
 ``propose`` is the real agent integration point. The runner supplies the
 compact public summary for EGAB, and an empty summary for the no-reflection
 control. A ``propose_base`` method may be provided for the native baseline.
@@ -34,7 +39,7 @@ except ModuleNotFoundError:
 
 
 ARMS = ("Base", "EGAB", "No-reflection")
-VERSION = "egab.matched_experiment.v3"
+VERSION = "egab.matched_experiment.v11"
 
 
 def _load_adapter(path: Path) -> Any:
@@ -60,6 +65,22 @@ def _read_specs(path: Path) -> list[dict[str, Any]]:
             raise ValueError(f"runs[{index}] must contain task_id, seed, and budget")
         if float(item["budget"]) <= 0:
             raise ValueError(f"runs[{index}].budget must be positive")
+        prior_path = item.pop("external_prior_path", None)
+        if prior_path is not None:
+            if "external_prior" in item:
+                raise ValueError(
+                    f"runs[{index}] cannot contain both external_prior and external_prior_path"
+                )
+            if not isinstance(prior_path, str) or not prior_path.strip():
+                raise ValueError(f"runs[{index}].external_prior_path must be a non-empty path")
+            resolved_prior_path = (path.parent / prior_path).resolve()
+            if not resolved_prior_path.is_file():
+                raise FileNotFoundError(
+                    f"runs[{index}].external_prior_path not found: {resolved_prior_path}"
+                )
+            item["external_prior"] = json.loads(
+                resolved_prior_path.read_text(encoding="utf-8")
+            )
         if "external_prior" in item:
             item["external_prior"] = normalize_external_prior(item["external_prior"])
     return specs
@@ -74,6 +95,11 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     external_prior = arm_spec.pop("external_prior", None)
     if arm == "EGAB" and external_prior is not None:
         arm_spec["external_prior"] = external_prior
+    elif arm != "EGAB":
+        # Keep the diagnostic treatment-local at the adapter boundary too;
+        # controls should not even receive its configuration metadata.
+        arm_spec.pop("feedback_observation_mode", None)
+        arm_spec.pop("feedback_observation_seed", None)
     adapter = factory(task_id, seed, arm, arm_root, arm_spec)
     valid_actions = adapter.valid_actions()
     direction = spec.get("direction", getattr(adapter, "direction", "higher"))
@@ -82,10 +108,12 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
             f"direction mismatch for {task_id}: adapter={adapter.direction}, run={direction}"
         )
     threshold = spec.get("quality_threshold")
+    margin = float(spec.get("acceptance_margin", spec.get("minimum_public_gain", 0.0)))
     config = ControllerConfig(
         budget=float(spec["budget"]),
         quality_threshold=float(threshold) if threshold is not None else None,
         direction=direction,
+        minimum_evidence_gain=margin,
     )
 
     initial_result = getattr(adapter, "initial_result", None)
@@ -107,10 +135,10 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     else:
         native_propose = getattr(adapter, "propose_base", None)
         if not callable(native_propose):
-            native_propose = lambda _summary, actions: adapter.propose({}, actions)
+            raise ValueError("adapter must define an independent propose_base() for Base")
 
-        def propose(_summary, actions):
-            return native_propose({}, actions)
+        def propose(summary, actions):
+            return native_propose(summary, actions)
 
     state = run_loop(
         config,
@@ -120,6 +148,20 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         task_id=task_id,
         initial_result=initial,
         external_prior=external_prior if arm == "EGAB" else None,
+        run_context={
+            "Base": "native-context-reference-under-shared-runner",
+            "EGAB": "minimal-egab",
+            "No-reflection": "fixed-order-control-under-shared-runner",
+        }[arm],
+        # The diagnostic is treatment-local: Base and No-reflection retain the
+        # normal public observation, while an EGAB run may deliberately
+        # randomize or mask only what its proposer sees.
+        feedback_observation_mode=(
+            str(spec.get("feedback_observation_mode", "true"))
+            if arm == "EGAB"
+            else "true"
+        ),
+        feedback_observation_seed=spec.get("feedback_observation_seed", seed),
     )
     baseline_score = float(initial["score"])
     best_score = float(state["best_score"])
@@ -133,7 +175,44 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     state["seed"] = seed
     state["direction"] = direction
     state["budget"] = config.budget
+    state["acceptance_margin"] = config.minimum_evidence_gain
+    state["minimum_public_gain"] = config.minimum_evidence_gain
+    state["completed_successfully"] = state.get("stop_reason") == "budget_exhausted"
+    state["official_benchmark_result"] = False
     state["adapter"] = str(getattr(adapter, "name", factory.__module__))
+    metadata = getattr(adapter, "run_metadata", None)
+    if callable(metadata):
+        extra = metadata()
+        if not isinstance(extra, dict):
+            raise ValueError("adapter.run_metadata() must return an object")
+        state.update(extra)
+    public_history = getattr(adapter, "public_history", None)
+    if callable(public_history):
+        history_payload = public_history()
+        if not isinstance(history_payload, list):
+            raise ValueError("adapter.public_history() must return a list")
+        state["public_history"] = history_payload
+    completion = getattr(adapter, "search_complete_marker", None)
+    if callable(completion) and state.get("stop_reason") == "budget_exhausted":
+        marker = completion()
+        if not isinstance(marker, dict):
+            raise ValueError("adapter.search_complete_marker() must return an object")
+        (arm_root / "search_complete.json").write_text(
+            json.dumps(marker, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    elif callable(completion):
+        state["search_complete_marker_written"] = False
+    state["process_metrics"] = {
+        "belief_updates": sum(bool(event.get("belief_update")) for event in state["history"]),
+        "belief_changes": sum(bool(event.get("feedback_changed_belief")) for event in state["history"]),
+        "targeted_actions": sum(bool(event.get("action_targets_unresolved")) for event in state["history"]),
+        "proposal_rejections": sum(len(event.get("rejected_proposals", [])) for event in state["history"]),
+        "mean_predicted_separation": (
+            sum(float(event.get("predicted_separation") or 0) for event in state["history"])
+            / max(1, len(state["history"]))
+        ),
+    }
     (arm_root / "run.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -184,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
             "gain_over_baseline",
             "cost_to_success",
             "stop_reason",
+            "external_prior_hash",
+            "feedback_observation_mode",
         ]
         writer = csv.DictWriter(handle, fieldnames=columns)
         writer.writeheader()
@@ -200,6 +281,8 @@ def main(argv: list[str] | None = None) -> int:
                     "gain_over_baseline": row["gain_over_baseline"],
                     "cost_to_success": row["cost_to_success"],
                     "stop_reason": row["stop_reason"],
+                    "external_prior_hash": row.get("external_prior_hash"),
+                    "feedback_observation_mode": row.get("feedback_observation_mode", "true"),
                 }
             )
     print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))

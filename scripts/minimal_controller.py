@@ -885,49 +885,108 @@ def _action_priority(proposal: Mapping[str, Any], state: Mapping[str, Any], cost
     return ((2.0 * coverage + max(0.0, float(separation)) + 0.25 * max(0.0, float(expected))) / max(cost, 1e-9), coverage)
 
 
+def _sanitize_belief_update(update: Any, evidence_status: str) -> dict[str, list[dict[str, Any]]]:
+    """Accept only belief changes compatible with the observed public result."""
+    normalized = _normalize_belief_update(update)
+    if evidence_status in {"failed", "neutral", "regressed"}:
+        normalized["supported"] = []
+    if evidence_status in {"failed", "neutral"}:
+        normalized["weakened"] = []
+    return normalized
+
+
+def _proposal_candidates(proposal: Any) -> list[dict[str, Any]]:
+    """Normalize legacy single proposals and the v2 proposal list."""
+    if not isinstance(proposal, Mapping):
+        return []
+    candidates = proposal.get("proposals")
+    if candidates is None:
+        return [dict(proposal)]
+    if not isinstance(candidates, Sequence) or isinstance(candidates, (str, bytes)):
+        raise ValueError("proposals must be a list")
+    if not 1 <= len(candidates) <= 8:
+        raise ValueError("proposals must contain 1 to 8 items")
+    normalized: list[dict[str, Any]] = []
+    for item in candidates:
+        if not isinstance(item, Mapping):
+            raise ValueError("proposal entries must be objects")
+        candidate = dict(item)
+        if "next_action" not in candidate and "action" in candidate:
+            candidate["next_action"] = candidate["action"]
+        normalized.append(candidate)
+    return normalized
+
+
+def _select_proposal(
+    proposal: Any,
+    state: Mapping[str, Any],
+    valid_actions: Mapping[str, float] | Sequence[str],
+) -> tuple[str | None, str, dict[str, Any] | None]:
+    actions = _actions(valid_actions)
+    remaining = float(state.get("budget_remaining", 0))
+    previous = state.get("last_action")
+    try:
+        candidates = _proposal_candidates(proposal)
+    except ValueError as error:
+        return None, str(error), None
+    if not candidates:
+        return None, "invalid_action", None
+    for raw in candidates:
+        name = str(raw.get("next_action", ""))
+        if name not in actions:
+            return None, "invalid_action", None
+        if actions[name] > remaining:
+            return None, "action_exceeds_budget", None
+        if name == previous and not bool(raw.get("revisit")):
+            return None, "immediate_repeat", None
+
+    ranked: list[tuple[float, int, dict[str, Any]]] = []
+    rejected: list[dict[str, Any]] = []
+    unresolved = set(state.get("unresolved_hypotheses", []))
+    for index, raw in enumerate(candidates):
+        name = str(raw.get("next_action", ""))
+        try:
+            targets = _normalize_target_hypotheses(raw.get("target_hypotheses"))
+            _normalize_belief_update(raw.get("belief_update"))
+        except ValueError as error:
+            rejected.append({"action": name, "reason": str(error)})
+            continue
+        separation = raw.get("predicted_separation", raw.get("information_gain", 0.0))
+        expected = raw.get("expected_improvement", 0.0)
+        if isinstance(separation, bool) or not isinstance(separation, (int, float)) or not isfinite(float(separation)):
+            rejected.append({"action": name, "reason": "invalid_predicted_separation"})
+            continue
+        if isinstance(expected, bool) or not isinstance(expected, (int, float)) or not isfinite(float(expected)):
+            expected = 0.0
+        coverage = int(bool(set(targets) & unresolved))
+        priority = (2.0 * coverage + max(0.0, float(separation)) + 0.25 * max(0.0, float(expected))) / max(actions[name], 1e-9)
+        selected = dict(raw)
+        selected["next_action"] = name
+        selected["target_hypotheses"] = targets
+        selected["predicted_separation"] = float(separation)
+        selected["expected_improvement"] = float(expected)
+        ranked.append((priority, -index, selected))
+    if not ranked:
+        return None, "no_admissible_proposal", None
+    priority, _, selected = max(ranked, key=lambda item: (item[0], item[1]))
+    selected["selection_priority"] = priority
+    selected["rejected_proposals"] = rejected
+    return selected["next_action"], "proposed", selected
+
+
+
 def choose_action(
     proposal: Any,
     state: Mapping[str, Any],
     valid_actions: Mapping[str, float] | Sequence[str],
 ) -> tuple[str | None, str]:
-    """Validate one proposal and record its hypothesis-coverage metadata."""
-    actions = _actions(valid_actions)
-    remaining = float(state.get("budget_remaining", 0))
-    previous = state.get("last_action")
-    if not isinstance(proposal, Mapping):
-        return None, "invalid_proposal"
-    name = str(proposal.get("next_action", ""))
-    if name not in actions:
-        return None, "invalid_action"
-    if actions[name] > remaining:
-        return None, "action_exceeds_budget"
-    if name == previous and not bool(proposal.get("revisit")):
-        return None, "immediate_repeat"
-    try:
-        targets = _normalize_target_hypotheses(proposal.get("target_hypotheses"))
-    except ValueError:
-        return None, "invalid_target_hypotheses"
-    separation = proposal.get("predicted_separation", proposal.get("information_gain", 0.0))
-    if isinstance(separation, bool) or not isinstance(separation, (int, float)) or not isfinite(float(separation)):
-        return None, "invalid_predicted_separation"
-    try:
-        _normalize_belief_update(proposal.get("belief_update"))
-    except ValueError:
-        return None, "invalid_belief_update"
-    priority, coverage = _action_priority(
-        {**proposal, "target_hypotheses": targets, "predicted_separation": float(separation)},
-        state, actions[name],
-    )
+    """Choose the highest-ranked admissible proposal."""
+    action, reason, selected = _select_proposal(proposal, state, valid_actions)
+    if action is None:
+        return None, reason
     if isinstance(state, dict):
-        state["_last_decision_metadata"] = {
-            "action": name,
-            "target_hypotheses": targets,
-            "predicted_separation": float(separation),
-            "unresolved_coverage": coverage,
-            "priority": priority,
-        }
-    return name, "proposed"
-
+        state["_selected_proposal"] = selected
+    return action, reason
 
 
 def update_state(
@@ -938,12 +997,12 @@ def update_state(
     proposal_reason: Any = None,
     proposal_metadata: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Record one result, retain the best candidate, and apply stop rules."""
+    """Record one result, retain the best candidate, and settle belief updates."""
     next_state = deepcopy(dict(state))
     action = result.get("action")
+    candidate = result.get("candidate")
     if not isinstance(action, str) or not action:
         raise ValueError("result.action must be non-empty text")
-    candidate = result.get("candidate")
     if candidate is None:
         raise ValueError("result.candidate must be non-null")
     try:
@@ -953,26 +1012,15 @@ def update_state(
         raise ValueError("result must contain finite score and cost") from error
     if not isfinite(cost) or cost <= 0 or not isfinite(score):
         raise ValueError("result score must be finite and cost must be positive")
-
     remaining = float(next_state.get("budget_remaining", 0))
     if cost > remaining + 1e-9:
         raise ValueError("result cost exceeds remaining budget")
+
     previous_best = next_state.get("best_score")
     objective_delta = _objective_delta(score, previous_best, config.direction)
-    observed_improved = not bool(result.get("failure")) and _better(
-        score, previous_best, config.direction
-    )
-    improved = bool(
-        observed_improved
-        and (
-            previous_best is None
-            or (
-                objective_delta is not None
-                and objective_delta > config.minimum_evidence_gain
-            )
-        )
-    )
-    if bool(result.get("failure")):
+    observed_improved = not bool(result.get("failure")) and _better(score, previous_best, config.direction)
+    improved = bool(observed_improved and (previous_best is None or (objective_delta is not None and objective_delta > config.minimum_evidence_gain)))
+    if result.get("failure"):
         evidence_status = "failed"
     elif improved:
         evidence_status = "improved"
@@ -982,6 +1030,7 @@ def update_state(
         evidence_status = "regressed"
     else:
         evidence_status = "neutral"
+
     next_state["budget_remaining"] = max(0.0, remaining - cost)
     next_state["last_action"] = action
     next_state["current_candidate"] = candidate
@@ -989,113 +1038,85 @@ def update_state(
     if improved:
         next_state["best_score"] = score
         next_state["best_candidate"] = candidate
-    reached_quality = _reached(next_state["best_score"], config)
-    if reached_quality and next_state["cost_to_success"] is None:
+    if _reached(next_state.get("best_score"), config) and next_state.get("cost_to_success") is None:
         next_state["cost_to_success"] = config.budget - next_state["budget_remaining"]
     if next_state["budget_remaining"] <= 0:
         next_state["stop_reason"] = "budget_exhausted"
 
     metadata = proposal_metadata if isinstance(proposal_metadata, Mapping) else {}
-    route = metadata.get("route")
-    if not isinstance(route, str) or not route.strip():
-        route = action
+    route = metadata.get("route") if isinstance(metadata.get("route"), str) else action
     targets = _normalize_target_hypotheses(metadata.get("target_hypotheses"))
     separation = metadata.get("predicted_separation")
     belief_before = list(next_state.get("belief_ledger", []))
     belief_before_hash = next_state.get("belief_hash") or _belief_hash(belief_before)
-    raw_belief_update = metadata.get("belief_update")
-    if raw_belief_update is not None and not result.get("failure"):
-        belief_ledger, belief_changes = _apply_belief_update(
-            belief_before, raw_belief_update, len(next_state.get("history", [])) + 1
-        )
-        normalized_belief_update = _normalize_belief_update(raw_belief_update)
-    else:
+    proposed_update = metadata.get("belief_update")
+    accepted_update = _sanitize_belief_update(proposed_update, evidence_status) if proposed_update is not None else None
+    if accepted_update is None:
         belief_ledger = belief_before
         belief_changes = {"supported": [], "weakened": [], "unresolved": []}
-        normalized_belief_update = None
+    else:
+        belief_ledger, belief_changes = _apply_belief_update(belief_before, accepted_update, len(next_state.get("history", [])) + 1)
     belief_after_hash = _belief_hash(belief_ledger)
     next_state["belief_ledger"] = belief_ledger
     next_state["belief_hash"] = belief_after_hash
     next_state["unresolved_hypotheses"] = _belief_summary(belief_ledger)["unresolved"]
-    next_state["last_belief_update"] = normalized_belief_update
-    unresolved_before = [
-        item.get("hypothesis_id") for item in belief_before
-        if item.get("status") == "unresolved"
-    ]
+    next_state["last_belief_update"] = accepted_update
+    unresolved_before = [item.get("hypothesis_id") for item in belief_before if item.get("status") == "unresolved"]
     unresolved_after = list(next_state["unresolved_hypotheses"])
-    prior_available = bool(
-        next_state.get("prior_available", next_state.get("prior_visible", False))
-    )
-    prior_exposed = metadata.get("prior_exposed")
-    if not isinstance(prior_exposed, bool):
-        prior_exposed = False if not prior_available else None
-    prior_used = metadata.get("prior_used")
-    if not isinstance(prior_used, bool):
-        prior_used = False if prior_exposed is False else None
-    revisit = metadata.get("revisit")
-    if not isinstance(revisit, bool):
-        revisit = None
+
+    prior_available = bool(next_state.get("prior_available", next_state.get("prior_visible", False)))
+    prior_exposed = metadata.get("prior_exposed") if isinstance(metadata.get("prior_exposed"), bool) else (False if not prior_available else None)
+    prior_used = metadata.get("prior_used") if isinstance(metadata.get("prior_used"), bool) else (False if prior_exposed is False else None)
     if improved:
         next_state["best_action"] = action
         next_state["best_route"] = route
-        next_state["incumbent_anchor"] = {
-            "round": len(next_state["history"]) + 1,
-            "action": action,
-            "route": route,
-            "score": score,
-            "objective_delta": objective_delta,
-            "proposal_reason": proposal_reason,
-        }
+        next_state["incumbent_anchor"] = {"round": len(next_state["history"]) + 1, "action": action, "route": route, "score": score, "objective_delta": objective_delta, "proposal_reason": proposal_reason}
 
-    next_state.setdefault("history", []).append(
-        {
-            "round": len(next_state["history"]) + 1,
-            "action": action,
-            "cost": cost,
-            "score": score,
-            "objective_delta_from_incumbent": objective_delta,
-            "improved": improved,
-            "observed_improved": observed_improved,
-            "evidence_status": evidence_status,
-            "minimum_evidence_gain": config.minimum_evidence_gain,
-            "candidate": candidate,
-            "feedback": result.get("feedback"),
-            "failure": result.get("failure"),
-            "proposal_reason": proposal_reason,
-            "selected_route": action,
-            "proposal_route": route,
-            "target_hypotheses": targets,
-            "predicted_separation": separation,
-            "belief_before_hash": belief_before_hash,
-            "belief_after_hash": belief_after_hash,
-            "belief_update": normalized_belief_update,
-            "belief_changes": belief_changes,
-            "unresolved_before": unresolved_before,
-            "unresolved_after": unresolved_after,
-            "action_targets_unresolved": bool(set(targets) & set(unresolved_before)),
-            "feedback_changed_belief": belief_before_hash != belief_after_hash,
-            "revisit": revisit,
-            "prior_available": prior_available,
-            "prior_exposed": prior_exposed,
-            "prior_visible": prior_exposed,
-            "prior_hash": next_state.get("external_prior_hash"),
-            "prior_used": prior_used,
-            "feedback_observation_mode": metadata.get(
-                "feedback_observation_mode",
-                next_state.get("feedback_observation_mode", "true"),
-            ),
-            "feedback_observation_seed": metadata.get(
-                "feedback_observation_seed",
-                next_state.get("feedback_observation_seed", 0),
-            ),
-            "best_score": next_state["best_score"],
-            "best_action": next_state.get("best_action"),
-            "best_route": next_state.get("best_route"),
-            "incumbent_anchor": deepcopy(next_state.get("incumbent_anchor")),
-            "budget_remaining": next_state["budget_remaining"],
-            "stop_reason": next_state["stop_reason"],
-        }
-    )
+    selected = next_state.pop("_selected_proposal", {})
+    next_state.setdefault("history", []).append({
+        "round": len(next_state["history"]) + 1,
+        "action": action,
+        "cost": cost,
+        "score": score,
+        "objective_delta_from_incumbent": objective_delta,
+        "improved": improved,
+        "observed_improved": observed_improved,
+        "evidence_status": evidence_status,
+        "minimum_evidence_gain": config.minimum_evidence_gain,
+        "candidate": candidate,
+        "feedback": result.get("feedback"),
+        "failure": result.get("failure"),
+        "proposal_reason": proposal_reason,
+        "selected_route": action,
+        "proposal_route": route,
+        "revisit": metadata.get("revisit"),
+        "target_hypotheses": targets,
+        "predicted_separation": separation,
+        "selection_priority": selected.get("selection_priority"),
+        "rejected_proposals": selected.get("rejected_proposals", []),
+        "belief_before_hash": belief_before_hash,
+        "belief_after_hash": belief_after_hash,
+        "belief_update_proposed": proposed_update,
+        "belief_update": accepted_update,
+        "belief_changes": belief_changes,
+        "unresolved_before": unresolved_before,
+        "unresolved_after": unresolved_after,
+        "action_targets_unresolved": bool(set(targets) & set(unresolved_before)),
+        "feedback_changed_belief": belief_before_hash != belief_after_hash,
+        "prior_available": prior_available,
+        "prior_exposed": prior_exposed,
+        "prior_visible": prior_exposed,
+        "prior_hash": next_state.get("external_prior_hash"),
+        "prior_used": prior_used,
+        "feedback_observation_mode": metadata.get("feedback_observation_mode", next_state.get("feedback_observation_mode", "true")),
+        "feedback_observation_seed": metadata.get("feedback_observation_seed", next_state.get("feedback_observation_seed", 0)),
+        "best_score": next_state.get("best_score"),
+        "best_action": next_state.get("best_action"),
+        "best_route": next_state.get("best_route"),
+        "incumbent_anchor": deepcopy(next_state.get("incumbent_anchor")),
+        "budget_remaining": next_state["budget_remaining"],
+        "stop_reason": next_state["stop_reason"],
+    })
     next_state["search_metrics"] = _trace_metrics(next_state["history"])
     return next_state
 
@@ -1114,107 +1135,59 @@ def run_loop(
     feedback_observation_seed: int | str = 0,
     summary_transform: Callable[[dict[str, Any]], Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Run ``observe -> belief update -> propose -> execute`` until budget exhaustion."""
+    """Run observe -> propose -> rank -> execute until budget exhaustion."""
     if feedback_observation_mode not in FEEDBACK_OBSERVATION_MODES:
-        raise ValueError(
-            "feedback_observation_mode must be one of "
-            + ", ".join(FEEDBACK_OBSERVATION_MODES)
-        )
+        raise ValueError("feedback_observation_mode must be one of " + ", ".join(FEEDBACK_OBSERVATION_MODES))
     actions = _actions(valid_actions)
-    state = new_state(
-        config,
-        task_id=task_id,
-        external_prior=external_prior,
-        run_context=run_context,
-    )
+    state = new_state(config, task_id=task_id, external_prior=external_prior, run_context=run_context)
     state["feedback_observation_mode"] = feedback_observation_mode
     state["feedback_observation_seed"] = feedback_observation_seed
     if initial_result is not None:
-        try:
-            initial_score = float(initial_result["score"])
-        except (KeyError, TypeError, ValueError) as error:
-            raise ValueError("initial_result must contain a finite score") from error
-        if not isfinite(initial_score):
-            raise ValueError("initial_result must contain a finite score")
-        state["best_score"] = initial_score
-        state["current_candidate"] = initial_result.get("candidate")
-        state["current_score"] = initial_score
-        state["best_candidate"] = initial_result.get("candidate")
-        state["incumbent_anchor"] = {
-            "round": 0,
-            "action": None,
-            "route": "baseline",
-            "score": initial_score,
-            "objective_delta": None,
-            "proposal_reason": "initial baseline",
-        }
+        initial_score = float(initial_result["score"])
+        if not isfinite(initial_score) or initial_result.get("candidate") is None:
+            raise ValueError("initial_result must contain finite score and non-null candidate")
+        state.update({"best_score": initial_score, "current_candidate": initial_result["candidate"], "current_score": initial_score, "best_candidate": initial_result["candidate"], "incumbent_anchor": {"round": 0, "action": None, "route": "baseline", "score": initial_score, "objective_delta": None, "proposal_reason": "initial baseline"}})
         if _reached(initial_score, config):
             state["cost_to_success"] = 0.0
-    if state["stop_reason"] is None and state["budget_remaining"] <= 0:
+    if state["budget_remaining"] <= 0:
         state["stop_reason"] = "budget_exhausted"
-
     while state["stop_reason"] is None:
-        available = tuple(
-            name
-            for name, cost in actions.items()
-            if cost <= float(state["budget_remaining"])
-            and name != state.get("last_action")
-        )
+        available = tuple(name for name, cost in actions.items() if cost <= float(state["budget_remaining"]) and name != state.get("last_action"))
         if not available:
             state["stop_reason"] = "no_affordable_action"
             break
-        controller_summary = compact_summary(
-            state,
-            available_actions={name: actions[name] for name in available},
-        )
-        summary = transform_public_summary(
-            controller_summary,
-            mode=feedback_observation_mode,
-            seed=feedback_observation_seed,
-            round_index=len(state.get("history", [])) + 1,
-        )
+        controller_summary = compact_summary(state, available_actions={name: actions[name] for name in available})
+        summary = transform_public_summary(controller_summary, mode=feedback_observation_mode, seed=feedback_observation_seed, round_index=len(state.get("history", [])) + 1)
         if summary_transform is not None:
-            try:
-                transformed = summary_transform(deepcopy(summary))
-            except Exception:
-                state["stop_reason"] = "observation_transform_error"
-                break
+            transformed = summary_transform(deepcopy(summary))
             if not isinstance(transformed, Mapping):
                 state["stop_reason"] = "observation_transform_error"
                 break
             summary = deepcopy(dict(transformed))
         try:
             proposal = propose(summary, available)
+            if isinstance(proposal, Mapping) and proposal.get("_stop"):
+                state["stop_reason"] = str(proposal["_stop"])
+                break
+            action, selection = choose_action(proposal, state, actions)
         except Exception:
             state["stop_reason"] = "proposal_error"
             break
-
-        if isinstance(proposal, Mapping) and proposal.get("_stop"):
-            state["stop_reason"] = str(proposal["_stop"])
-            break
-        action, selection = choose_action(proposal, state, actions)
         if action is None:
             state["stop_reason"] = selection
             break
-
         raw_result = execute(action, actions[action])
         if not isinstance(raw_result, Mapping):
             raise TypeError("execute must return a mapping")
         result = dict(raw_result)
-        returned_action = result.get("action")
-        if returned_action is not None and returned_action != action:
-            raise ValueError(f"execute returned action {returned_action!r}, expected {action!r}")
+        if result.get("action") is not None and result["action"] != action:
+            raise ValueError(f"execute returned action {result['action']!r}, expected {action!r}")
         result["action"] = action
         result.setdefault("cost", actions[action])
-        proposal_metadata = dict(proposal)
+        selected = state.pop("_selected_proposal", {})
+        proposal_metadata = dict(selected or (proposal if isinstance(proposal, Mapping) else {}))
         proposal_metadata["prior_exposed"] = controller_summary.get("prior_exposed", False)
         proposal_metadata["feedback_observation_mode"] = feedback_observation_mode
         proposal_metadata["feedback_observation_seed"] = feedback_observation_seed
-        state = update_state(
-            state,
-            result,
-            config,
-            proposal_reason=proposal.get("reason"),
-            proposal_metadata=proposal_metadata,
-        )
+        state = update_state(state, result, config, proposal_reason=proposal_metadata.get("reason"), proposal_metadata=proposal_metadata)
     return state

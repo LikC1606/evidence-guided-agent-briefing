@@ -1,0 +1,788 @@
+[
+  {
+    "answer_hashes": [
+      "27d30b6b083920fb445f2a9481b5de2dc31c6049b4094dcb1e812fdf5a1f6ac8"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The High and the Mighty is a 1954 \"WarnerColor\" American \"disaster\" film in CinemaScope directed by William A. Wellman and written by Ernest K. Gann who also wrote the 1953 novel on which his screenplay was based.",
+          " The film's cast was headlined by John Wayne, who was also the project's co-producer.",
+          " Composer Dimitri Tiomkin won an Academy Award for his original score while his title song for the film also was nominated for an Oscar (although the title song did not actually appear in release prints nor in the recent restoration of the film).",
+          " The film received mostly positive reviews and grossed $8.5 million in its theatrical release.",
+          " The supporting cast includes Claire Trevor, Laraine Day, Robert Stack, Jan Sterling, Phil Harris and Robert Newton."
+        ],
+        "title": "The High and the Mighty (film)"
+      },
+      {
+        "sentences": [
+          "Gabriella Mary \"Gaby\" Hoffmann (born January 8, 1982) is an American film and television actress best known for her roles on \"Sleepless in Seattle,\" \"Transparent\" and \"Girls\",<ref name=\"Vulture-Girls/Trans-2014\"> </ref> which garnered her nominations for the Primetime Emmy Award for Outstanding Supporting Actress in a Comedy Series and Primetime Emmy Award for Outstanding Guest Actress in a Comedy Series in 2015, respectively.",
+          " Additionally, she is remembered as a child actress from the films \"Field of Dreams\", \"Uncle Buck\", \" Now and Then\", and \" Volcano\"."
+        ],
+        "title": "Gaby Hoffmann"
+      },
+      {
+        "sentences": [
+          "The following is a list of characters who first appear in the sixth series of the BBC school drama \"Waterloo Road\", in order of first appearance.",
+          " The sixth series consists of twenty episodes, first broadcast from 1 September 2010 to 6 April 2011.",
+          " The series opens with the introduction of new head teacher Karen Fisher; other additions to the main cast include Karen's husband Charlie, head of Spanish Francesca Montoya and geography teacher Marcus Kirby, as well as returning character Janeece Bryant.",
+          " The Fishers' children Bex Fisher, Jess and Harry, Marcus' children Jonah and Ruth, and Ronan Burley all join the supporting cast as pupils from episode one, alongside Vicky MacDonald who returns to the series in a regular role.",
+          " Episode eleven sees head of pastoral care Adanna Lawal join the main cast, and pupils Kyle Stack and Nate Gurney make their first appearances in the same episode."
+        ],
+        "title": "List of Waterloo Road characters (series 6)"
+      }
+    ],
+    "id": "5ab700ca5542991d32223736",
+    "level": "hard",
+    "question": "Which other film did one of the supporting cast in \"Sleepless in Seattle\" appear?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "1758b97fa36d05d50c037075b5beec2d9c86fe31681cda22f8cb2c9775edd8b6"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Danielle Nicole Panabaker (born September 19, 1987) is an American actress.",
+          " She began acting as a teenager and first came to prominence for her roles in the Disney films \"Stuck in the Suburbs\" (2004), \"Sky High\" (2005) and \"Read It and Weep\" (2006), the latter alongside her younger sister Kay Panabaker, and in the HBO miniseries \"Empire Falls\" (2005)."
+        ],
+        "title": "Danielle Panabaker"
+      },
+      {
+        "sentences": [
+          "Stephanie Kay Panabaker (born May 2, 1990) is an American actress, voice actress, and zookeeper.",
+          " She is best known for her roles as Jenny Garison in the 2009 reboot of \"Fame\", Debbie Berwick on \"Phil of the Future\" and Nikki Westerly on \"Summerland\".",
+          " She is the younger sister of Danielle Panabaker."
+        ],
+        "title": "Kay Panabaker"
+      },
+      {
+        "sentences": [
+          "Read It and Weep is a 2006 Disney Channel Original Movie which premiered on July 21, 2006.",
+          " It is based on the novel \"How My Private, Personal Journal Became A Bestseller\" by Julia DeVillers.",
+          " Sisters Kay and Danielle Panabaker star as Jamie Bartlett and her alter ego Isabella (Iz or Is), respectively.",
+          " Both sisters have starred in previous Disney Channel films: Kay in \"Life Is Ruff\" (2005), and Danielle in \"Stuck in the Suburbs\" (2004), like \"Read It and Weep\", those films also premiered in July in their respective years."
+        ],
+        "title": "Read It and Weep"
+      }
+    ],
+    "id": "5a8e60ca5542995a26add4d9",
+    "level": "hard",
+    "question": "In which movie the Stephanie Kay Panabaker was alongside with her elder sister Danielle Nicole Panabaker?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "6e383bff9816a91aed61b331d69ab651aa37385918388eb5d1d53557d68b1f08"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The 52nd National Hockey League All-Star Game took place on February 2, 2002, at the Staples Center in Los Angeles, California.",
+          " The final score was World 8, North America 5.",
+          " This was the last National Hockey League All-Star Game to have the North America vs. World All-Star format.",
+          " It was also the last All-Star Game that was held in the same year as the Winter Olympics until the 2018 edition."
+        ],
+        "title": "52nd National Hockey League All-Star Game"
+      },
+      {
+        "sentences": [
+          "The 53rd National Hockey League All-Star Game was held during the 2002–03 NHL season, and took place at the Office Depot Center in Sunrise, Florida, the home of the Florida Panthers, on February 2, 2003.",
+          " It was the first All-Star Game since the 1997 All-Star Game to use the Eastern Conference–Western Conference format."
+        ],
+        "title": "53rd National Hockey League All-Star Game"
+      },
+      {
+        "sentences": [
+          "The 58th National Hockey League All-Star Game, also known as the 2011 National Hockey League All-Star Game presented by Discover, was the National Hockey League's (NHL) annual All-Star Game played on January 30, 2011.",
+          " The game took place during the 2010–11 NHL season at the RBC Center in Raleigh, North Carolina, home of the Carolina Hurricanes.",
+          " Originally, the Game was supposed to be hosted by the Phoenix Coyotes, but due to ownership issues, the NHL decided to move the game.",
+          " After bidding for the game reopened, it was awarded to Carolina and fulfilled a nine-year-old promise made to the franchise by NHL Commissioner Gary Bettman."
+        ],
+        "title": "58th National Hockey League All-Star Game"
+      }
+    ],
+    "id": "5ae7535c5542997b22f6a6d8",
+    "level": "hard",
+    "question": "The 53rd National Hockey League All-Star Game took place at the indoor arena that was completed in what year?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "d5bc94a2651cf3e8c19d10872d376dd37f925bb26fd55b98a3d7d621e6110c37"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The Noynoy-Binay campaign or NoyBi began when Senator Francis Escudero endorsed the candidates Benigno \"Noynoy\" Aquino III and Jejomar Binay as President and Vice President respectively.",
+          " This was done without the consent of the two candidates, especially since Escudero, Binay, and Aquino all come from different political parties.",
+          " Aquino had Manuel \"Mar\" Roxas II as his running mate for Vice President, while Binay was the Vice Presidential candidate of Joseph Estrada, who was aiming to be elected president for a second time.",
+          " The campaign was nonetheless successful as Aquino and Binay were elected as President and Vice President of the Philippines."
+        ],
+        "title": "Aquino–Binay Campaign, 2010"
+      },
+      {
+        "sentences": [
+          "In United States presidential elections, an unpledged elector is a person nominated to stand as an elector but who has not pledged to support any particular presidential or vice presidential candidate, and is free to vote for any candidate when elected a member of the Electoral College.",
+          " Presidential elections are indirect, with voters in each state choosing electors on Election Day in November, and these electors choosing the President of the United States and Vice President of the United States in December.",
+          " Electors today are elected in every state by popular vote, and in practice have since the 19th century almost always agreed in advance to vote for a particular candidate — that is, they are said to have been \"pledged\" to that candidate.",
+          " In the 20th century, however, several elections were contested by unpledged electors, who made no pledge to any candidate before the election.",
+          " These anomalies largely arose over fissures within the Democratic Party over the issues of civil rights and segregation.",
+          " No serious general election campaign has been mounted to elect unpledged electors in any state since 1964."
+        ],
+        "title": "Unpledged elector"
+      },
+      {
+        "sentences": [
+          "Matilde Zimmermann (born September 6, 1943) is an American author and professor who ran as the Socialist Workers Party candidate for United States Vice President in 1980.",
+          " The party had three different Presidential candidates that year, Andrew Pulley, Richard H. Congress and Clifton DeBerry depending on the state.",
+          " She was at the time a writer for the party newspaper \"The Militant\".",
+          " Zimmermann also ran as an alternate vice presidential candidate for Andrea Gonzales in some states in 1984; Melvin T. Mason was the presidential candidate."
+        ],
+        "title": "Matilde Zimmermann"
+      }
+    ],
+    "id": "5a845d735542996488c2e52e",
+    "level": "hard",
+    "question": "Stronger Together was used for the campaign comprised of the Vice Presidential candidate who was a Senator from what state?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "8a389a52724c1751c449f40a944237dfb1b92c8164113608044f8bfa5d0e0490"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Arun Date is a well known Marathi singer of Bhavageete.",
+          " Originally a textile engineer, Arun Date left his high-profile job after 28 years of service for pursuing career in singing.",
+          " The song \"Shukratara by Date\" was adjudged as song of the month by Mumbai Radio Station in 1962 and remains one of the most popular song in contemporary Marathi culture.",
+          " Arun Date was first recipient of Gajananrav Vatave Purskar.",
+          " His father Ramubhaiyya was a government officer in Indore, and was part of Marathi literary and music circles.",
+          " Ramu-bhayya Date was friends with famous personalities like Kumar Gandharva, Pu La Deshpande, Va Pu Kale.",
+          " He encouraged his children, Arun and Ravi, to learn music."
+        ],
+        "title": "Arun Date"
+      },
+      {
+        "sentences": [
+          "Kanthari is a Malayalam comedy entertainment movie released under the banner of Sri Shirdi Sai Baba R Prabhukumar.",
+          " Directed and scripted By Ajmal.",
+          " \"Kanthari\" Mollywood movie star casts are Rachana Narayanankutty, Sekhar Menon, Subiksha, Rajshri Nair, Sreejith Ravi, Manav, Balaji and others.",
+          " This movie songs and background score (music) composed by Arun Choudary, Gautham Rinil (BGM) and released in the date of 19/6/2015 (Jun 19, 2015)"
+        ],
+        "title": "Kanthari"
+      },
+      {
+        "sentences": [
+          "Pakkinti Ammayi or Pakka Inti Ammayi is a 1953 Telugu comedy film produced by East Indian Company and directed by Chittajalu Pullayya.",
+          " It is based on a Bengali story \"Pasher Bari\" by Arun Chowdhury.",
+          " The film featured Anjali Devi as the beautiful neighbour girl.",
+          " Famous comedian Relangi Venkata Ramaiah acted as her lover Subbarayudu and veteran South Indian singer A. M. Rajah as his opponent.",
+          " This film was remade in Tamil as \"Adutha Veetu Penn\"."
+        ],
+        "title": "Pakka Inti Ammayi"
+      }
+    ],
+    "id": "5a82ebb855429966c78a6a9c",
+    "level": "hard",
+    "question": "whats the famous bavagheet by arun date?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "54b08df4f2ddae0deb22fe2a1861cef5732a26cc6b9693108ee3bcdf64c75565"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Ian Hunter is the first solo album by Ian Hunter, recorded following his departure from Mott the Hoople.",
+          " Released in 1975, it is also the first of many solo albums on which he collaborates with Mick Ronson.",
+          " The bassist, Geoff Appleby, was from Hull like Mick Ronson and they had played together in The Rats in the late 1960s."
+        ],
+        "title": "Ian Hunter (album)"
+      },
+      {
+        "sentences": [
+          "Ian Hunter Patterson (born 3 June 1939), known as Ian Hunter, is a British singer-songwriter who is best known as the lead singer of the English rock band Mott the Hoople, from its inception in 1969 to its dissolution in 1974, and at the time of its 2009 and 2013 reunions.",
+          " Hunter was a musician and songwriter before joining Mott the Hoople, and continued in this vein after he left the band.",
+          " He embarked on a solo career despite ill health and disillusionment with commercial success, and often worked in collaboration with Mick Ronson, David Bowie's sideman and arranger from the \"Ziggy Stardust and the Spiders from Mars\" period."
+        ],
+        "title": "Ian Hunter (singer)"
+      },
+      {
+        "sentences": [
+          "Kjetil Bjerkestrand (born 18 May 1955 in Kristiansund, Norway) is a Norwegian musician (keyboards), composer, arranger and record producer, known as music arranger for artists like Ray Charles, Dee Dee Bridgewater, Keith Emerson, Ian Hunter, Jon Lord, Ute Lemper and a-ha.",
+          " As a musician, he has participated in recordings with a-ha, Ray Charles, Ute Lemper, Ian Hunter, Dance with a Stranger, DumDum Boys, Jonas Fjeld Band, Marius Müller, TNT, Arve Tellefsen, Bobbysocks, Bjørn Eidsvåg, Carola Häggkvist and Dee Dee Bridgewater."
+        ],
+        "title": "Kjetil Bjerkestrand"
+      }
+    ],
+    "id": "5a811667554299260e20a23d",
+    "level": "hard",
+    "question": "What occupations do both Ian Hunter and Rob Thomas have?",
+    "type": "comparison"
+  },
+  {
+    "answer_hashes": [
+      "807ce0dc092c53dcd26d55eda5b25c386d53db48a3c521dedcf6afca0fca8887"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The 2012 Arkansas State Red Wolves football team represents Arkansas State University in the 2012 NCAA Division I FBS football season.",
+          " They were led by first year head coach Gus Malzahn and played their home games at Liberty Bank Stadium as members of the Sun Belt Conference.",
+          " Arkansas State recorded a Sun Belt conference championship on the way to a 10-3 season.",
+          " Malzahn vacated the position prior to the team's bowl game to assume the head coach position at Auburn University.",
+          " Defensive coordinator John Thompson led the team as interim head coach to victory over the Kent State Golden Flashes in the 2013 GoDaddy.com Bowl."
+        ],
+        "title": "2012 Arkansas State Red Wolves football team"
+      },
+      {
+        "sentences": [
+          "The 2013 Weber State Wildcats football team represented Weber State University in the 2013 NCAA Division I FCS football season.",
+          " Jody Sears returned as the head coach for the 2013 season, after being the interim head coach during 2012, and will be working with a new offensive coordinator and defensive coordinator in Robin Pflugrad and Eric Lewis.",
+          " Weber State played their home games at Stewart Stadium.",
+          " They were a member of the Big Sky Conference.",
+          " They finished the season 2–10, 1–7 in Big Sky play to finish in a tie for 11th place."
+        ],
+        "title": "2013 Weber State Wildcats football team"
+      },
+      {
+        "sentences": [
+          "The 2016 South Carolina Gamecocks football team represented the University of South Carolina in the 2016 NCAA Division I FBS football season.",
+          " The Gamecocks played their home games at Williams-Brice Stadium in Columbia, South Carolina and competed in the Eastern Division of the Southeastern Conference (SEC).",
+          " The Gamecocks first-year head coach was Will Muschamp, with Kurt Roper as offensive coordinator and Travaris Robinson as defensive coordinator.",
+          " They finished the season 6–7, 3–5 in SEC play to finish in a tie for fifth place in the Eastern Division.",
+          " They were invited to the Birmingham Bowl where they lost to South Florida in overtime."
+        ],
+        "title": "2016 South Carolina Gamecocks football team"
+      }
+    ],
+    "id": "5a7dc3275542997cc2c4749c",
+    "level": "hard",
+    "question": "What stadium does the team who has Kent Baer as the defensive coordinator play its home games?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "42a3619ec211dd340c989b28acc00a93476453d32273cf8c3c2c02828fcbea8d"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Andrew J. Elliot (born 1962) is a professor of psychology at the University of Rochester.",
+          " His research on the hierarchical model of approach and avoidance motivation focuses on combining classic and contemporary methods to test various theories.",
+          " Elliot's work in social psychology is cited frequently by those in the field, causing him to be named one of Thomson Reuters' ISI Highly Cited for the Social Sciences in 2010."
+        ],
+        "title": "Andrew J. Elliot"
+      },
+      {
+        "sentences": [
+          "Yoga, rather than being the name for a singular lineage or even a specific practice, is a bracket term that covers a number of methodologies, each with a number of schools.",
+          " Within the major branches of yoga such as haṭha, lāya, rāja, jñāna, and bhakti there are many different schools and lineages, both extant and defunct.",
+          " Since the late 19th century, a great number of distinct new styles of \"Yoga\" have been introduced by individual teachers.",
+          " There are also a number of schools and traditions that are occasionally referred to as yoga or yogic for their similar practices despite having no foundation in the Indian tradition such as Shin Shin Tōitsu-dō, and Daoyin."
+        ],
+        "title": "List of yoga schools"
+      },
+      {
+        "sentences": [
+          "Andrew Jefferson Offutt (August 16, 1934 – April 30, 2013) was an American science fiction and fantasy author.",
+          " He wrote as Andrew J. Offutt, A. J. Offutt, and Andy Offutt.",
+          " His normal byline, andrew j. offutt, has all his name in lower-case letters.",
+          " He also wrote erotica under seventeen different pseudonyms, principally John Cleve, John Denis, Jeff Morehead, and Turk Winter.",
+          " He is the father of novelist Chris Offutt and professor Jeff Offutt."
+        ],
+        "title": "Andrew J. Offutt"
+      }
+    ],
+    "id": "5abba3cd554299642a094aee",
+    "level": "hard",
+    "question": "How many different schools does the university, in which Andrew J. Elliot is a professor of psychology, have?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "35f38b0e891b7e2f62dbfc8de0e4775f45fcfb4c913b3586a4926c48b2b02697"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "\"Heard 'Em Say\" is a song by American hip-hop artist Kanye West.",
+          " It was released on November 8, 2005 as the third single for his second studio album, \"Late Registration\".",
+          " The song features Maroon 5 lead singer Adam Levine, who sings the chorus and bridge.",
+          " West co-produced the track with Jon Brion, and it contains excerpts from \"Someone That I Used to Love\" as performed by Natalie Cole.",
+          " The song was met by acclaim from contemporary music critics and is often seen as one of West's best.",
+          " The refrain of \"Heard 'Em Say\" was later recycled for the Maroon 5 song \"Nothing Lasts Forever\" which appears on their 2007 album \"It Won't Be Soon Before Long\"."
+        ],
+        "title": "Heard 'Em Say"
+      },
+      {
+        "sentences": [
+          "\"Don't Wanna Know\" is a song by American pop rock band Maroon 5.",
+          " It features guest vocals from American rapper Kendrick Lamar.",
+          " The song was released on October 11, 2016, as the lead single from the band's upcoming eponymous sixth studio album Maroon 5 (2017).",
+          " The song reached the top ten in 15 countries, including number six in the United States."
+        ],
+        "title": "Don't Wanna Know"
+      },
+      {
+        "sentences": [
+          "Maroon 5 is the forthcoming eponymous sixth studio album by American pop rock band Maroon 5, scheduled for release on November 3, 2017 by 222 and Interscope Records."
+        ],
+        "title": "Maroon 5's sixth studio album"
+      }
+    ],
+    "id": "5a83a31c554299123d8c2179",
+    "level": "hard",
+    "question": "Who is the lead vocalist for Maroon 5's sixth studio album?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "790827d69730f6b7ee5aac9ff91eed145b9597e4bae9b4f3bc417f1b04ee8e01"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Richard W. \"Ric\" Weiland (April 21, 1953 – June 24, 2006) was a computer software pioneer, programmer and philanthropist.",
+          " He was the second employee at Microsoft Corporation joining the company during his final year at Stanford.",
+          " When he was 35 he left Microsoft to focus his time on investment management and philanthropy, becoming a quiet but well respected donor to the LGBTQ social justice movement, the environment, health & human services and education.",
+          " After his death, the Chronicle of Philanthropy called Ric's bequest the 11th largest charitable gift in the nation with more than $165 million distributed between 20 non profit beneficiaries."
+        ],
+        "title": "Ric Weiland"
+      },
+      {
+        "sentences": [
+          "The Almanac of American Philanthropy is a reference book published by the nonprofit Philanthropy Roundtable in 2016 to capture the history, purpose, effects, and modern direction of private philanthropy in the United States.",
+          " Philanthropy in the U.S. is a major part of the economy with $360 billion given every year and 8 billion hours of time volunteered.",
+          " Philanthropy is a major cultural force in the U.S., handling many social responsibilities, thanks to individual giving levels that are two to twenty times higher than in other comparable nations."
+        ],
+        "title": "Almanac of American Philanthropy"
+      },
+      {
+        "sentences": [
+          "The Chronicle of Market Prices, designated \"Chronicle 23\" in Grayson’s \"Assyrian and Babylonian chronicles\", its first publishing, and Mesopotamian Chronicle 50: “Chronicle of Market Prices” in Glassner’s \"Mesopotamian Chronicles\" is an ancient Mesopotamian Chronicle laconically recording the cost of various commodities from the beginning of the second until the early-mid first millennium BC.",
+          " The moniker is a modern designation as it had no colophon to identify it in antiquity."
+        ],
+        "title": "Chronicle of the Market Prices"
+      }
+    ],
+    "id": "5adff056554299603e4183cc",
+    "level": "hard",
+    "question": "What year did The Chronicle of Philanthropy's publishing overlap with Antic?",
+    "type": "comparison"
+  },
+  {
+    "answer_hashes": [
+      "a9ae9e811ee33de5150fc257f5b42dd84978804fac344581a0ee64126bdc4a05"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Śivarāma Swami (born 30 March 1949, Budapest, Hungary) is a Vaishnava guru and a religious leader for the International Society for Krishna Consciousness (ISKCON).",
+          " He is a member of the Governing Body Commission who is responsible for leading ISKCON's mission in Hungary, Romania and Turkey.",
+          " Within ISKCON, Sivarama Swami is also well known for his deep knowledge of Vaishnava literature, and has written several books about Gaudiya Vaishnavism.",
+          " He has been conducting courses at Bhaktivedanta Manor on his own commentaries to Venu Gita in Gaudiya Vaishnava Theology."
+        ],
+        "title": "Sivarama Swami"
+      },
+      {
+        "sentences": [
+          "Kenneth R. Valpey (born December 18, 1950) is a Gaudiya Vaishnava Theologian who studied at Oxford University, St Cross College (1999–2004).",
+          " While there, he conducted his research at the Oxford Centre for Hindu Studies.",
+          " He has a D.Phil.",
+          " from Oxford University, where his dissertation was on Chaitanya Vaishnava murti-seva.",
+          " He is also a member of the International Society for Krishna Consciousness, in which Krishna Ksetra Das (spiritual name given to him by Srila Prabhupada) acts as an initiating spiritual master, or guru.",
+          " He is a professor at Bhaktivedanta College where the central program of study is in Vaishnava Theology.",
+          " There he teaches courses in Vaishnava Vedanta.",
+          " He teaches at The Chinese University of Hong Kong and has a Fellowship at the Oxford Centre for Hindu Studies.",
+          " At present he is working with Ravi M. Gupta on a ‘companion’ to the Bhagavata Purana, and on a translation of a 16th-century Sanskrit Vaisnava ritual texts in corroboration with Dr. Mans Broo (Abo Akademie, Finland).",
+          " Having taught courses in Indian and Asian religions for the year 2006 at the University of Florida, Gainesville, and having taught for the academic year 2007-08 at the Chinese University of Hong Kong in the Department of Cultural and Religious Studies, he continues to teach at Chinese University of Hong Kong each Autumn semester as a visiting scholar."
+        ],
+        "title": "Kenneth R. Valpey"
+      },
+      {
+        "sentences": [
+          "Ravindra Svarupa Dasa (born William H. Deadwyler, III) is a religious studies scholar and a Hare Krishna religious leader.",
+          " He was initiated by A. C. Bhaktivedanta Swami Prabhupada in 1971.",
+          " He has been a member of ISKCON's Governing Body Commission since 1987, Chairman of that Commission's North American GBC Continental Committee, is the president of ISKCON of Philadelphia, and an ISKCON Guru.",
+          " He holds an M.A. and Ph.D. in Religion from Temple University and a B.A. in philosophy from the University of Pennsylvania.",
+          " He has written extensively on Vaishnava philosophy and used his education to further the discourse of Gaudiya Vaishnava Theology within the context of ISKCON.",
+          " He is the author of \"Encounter with the Lord of the Universe: Collected Essays 1978-1983\" (Washington, DC: Gita Nagari Press, 1984).",
+          " He also is featured on Shelter's \"Attaining the Supreme,\" where he gives a lecture on a hidden track."
+        ],
+        "title": "Ravindra Svarupa Dasa"
+      }
+    ],
+    "id": "5adf95745542995534e8c7f8",
+    "level": "hard",
+    "question": "Where does Śivarāma Swami conduct courses on Vaishnava Theology?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "ef560e8cb0f1d2135f41c8d82d2bc4cac385e75dc7887dd6f6e2580dff083c7f"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Rock Nominees Ltd was part of the business empire of Lord Ashcroft, a Tory peer who has been criticised for offshore tax avoidance.",
+          " It is a company which holds shares on behalf of other companies.",
+          " It had 201,300 shares for Gambier Holdings Inc. (a British Virgin Islands company) and 65,000 shares for Kiwi Ltd. (a Belize company) invested in RCO (Holdings) plc.",
+          " Its stake made up 2.48%.",
+          " RCO itself was in the cleaning, catering and security porterage business.",
+          " In 2000 a company called ISS (UK) Ltd took over RCO, acquiring 96.4% of the shares.",
+          " It made one of RCO's subsidiaries transfer its shares to one of ISS's subsidiaries for £30,117,784.",
+          " Rock Nominee's filed for a petition of unfair prejudice on the grounds that this was a transaction at an undervalue.",
+          " It did not reflect the value to the purchaser of the synergies arising from the sale or the value of avoiding risk from a sale on the open market."
+        ],
+        "title": "Rock (Nominees) Ltd v RCO Holdings Ltd"
+      },
+      {
+        "sentences": [
+          "ISS A/S (Integrated Service Solutions) is a Facility Services company founded in Copenhagen, Denmark in 1901.",
+          " ISS services include: cleaning services, support services, property services, catering services, security services and facility management services.",
+          " The ISS Group’s revenue amounted to DKK 79.1 billion in 2016 and ISS has nearly 500,000 employees and activities in approximately 75 countries across Europe, Asia, North America, Latin America and Pacific.",
+          " More than half of ISS' employees are based in emerging markets."
+        ],
+        "title": "ISS A/S"
+      },
+      {
+        "sentences": [
+          "An Integrated Service Provider (ISP) is a for-hire firm that performs a variety of logistics service activities such as warehousing, transportation, and other functional activities that constitute a total service package.",
+          " In addition, other categories of spend may fall under the ISP's scope such as maintenance, repair, and operations (MRO) services.",
+          " Firms that provide such services typically have a good understanding of their customers needs and are responsible for executing services in accordance with contract documents.",
+          " Normally the scope of work (SOW) and the ISP contract are finalized only after an extensive due diligence period."
+        ],
+        "title": "Integrated Service Provider"
+      }
+    ],
+    "id": "5a81c7d15542990a1d231ea9",
+    "level": "hard",
+    "question": "Which services did Rock Nominees Ltd and  ISS A/S (Integrated Service Solutions) have in common?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "2eb5573d9785419aa536b9d1147746f9571c50d26620dcc91214f9c5962c21f2"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Viet Thanh Nguyen (born March 13, 1971) is a Vietnamese American novelist.",
+          " He is the Aerol Arnold Chair of English and Professor of English and American Studies and Ethnicity at the University of Southern California.",
+          " Nguyen's debut novel, \"The Sympathizer\", won the 2016 Pulitzer Prize for Fiction among other accolades, including the Dayton Literary Peace Prize, the Center for Fiction First Novel Prize, the Carnegie Medal for Excellence in Fiction from the American Library Association, the Edgar Award for Best First Novel from an American Author from the Mystery Writers of America, and the Asian/Pacific American Award for Literature in Fiction from the Asian/Pacific American Librarians Association."
+        ],
+        "title": "Viet Thanh Nguyen"
+      },
+      {
+        "sentences": [
+          "Ernest Miller Hemingway (July 21, 1899 – July 2, 1961) was an American novelist, short story writer, and journalist.",
+          " His economical and understated style had a strong influence on 20th-century fiction, while his life of adventure and his public image influenced later generations.",
+          " Hemingway produced most of his work between the mid-1920s and the mid-1950s, and won the Nobel Prize in Literature in 1954.",
+          " He published seven novels, six short story collections, and two non-fiction works.",
+          " Additional works, including three novels, four short story collections, and three non-fiction works, were published posthumously.",
+          " Many of his works are considered classics of American literature."
+        ],
+        "title": "Ernest Hemingway"
+      },
+      {
+        "sentences": [
+          "Chinaman: The Legend of Pradeep Mathew is a book by Shehan Karunatilaka.",
+          " The book uses cricket as a device to write about Sri Lankan society.",
+          " It tells the story of an alcoholic journalist's quest to track down a missing cricketer of the 1980s.",
+          " The book was critically hailed, winning many awards.",
+          " On 21 May 2012, \"Chinaman\" was announced as the regional winner for Asia of the Commonwealth Book Prize and went on to win the overall Commonwealth Book Prize announced on 8 June.",
+          " It also won the 2012 DSC Prize for South Asian Literature, and the 2008 Gratiaen Prize.",
+          " Published to great acclaim in India and the UK, the book was one of the Waterstones 11 selected by British bookseller Waterstones as one of the top debuts of 2011 and was also shortlisted for the Shakti Bhatt First Novel Prize."
+        ],
+        "title": "Chinaman: The Legend of Pradeep Mathew"
+      }
+    ],
+    "id": "5ae7a8d35542994a481bbdbb",
+    "level": "hard",
+    "question": "Which contest in California pays homage to an American novelist that won the Novel Prize in Literature in 1954?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "783bf2a340f2e65bbf72cee8bdc0f582dfdf7d4e372ed56909dd33759c1231d5"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The Little Brown Stein is a rivalry trophy awarded to the winner of the college football game between the University of Idaho Vandals and University of Montana Grizzlies.",
+          " The trophy is, as the name implies, a large stein mug with the results of all the games between the two painted on."
+        ],
+        "title": "Little Brown Stein"
+      },
+      {
+        "sentences": [
+          "The 1947 Idaho Vandals football team represented the University of Idaho in the 1947 college football season.",
+          " The Vandals were led by first-year head coach Dixie Howell, and were members of the Pacific Coast Conference.",
+          " Home games were played on campus in Moscow at Neale Stadium, with one game in Boise at Public School Field.",
+          " The Vandals were 4–4 overall and 1–4 in conference play."
+        ],
+        "title": "1947 Idaho Vandals football team"
+      },
+      {
+        "sentences": [
+          "The 1952 Idaho Vandals football team represented the University of Idaho in the 1952 college football season.",
+          " The Vandals were led by second-year head coach Raymond \"Babe\" Curfman and were members of the Pacific Coast Conference.",
+          " Home games were played on campus at Neale Stadium in Moscow, with one home game in Boise at old Bronco Stadium at Boise Junior College."
+        ],
+        "title": "1952 Idaho Vandals football team"
+      }
+    ],
+    "id": "5a7b537555429927d897bf90",
+    "level": "hard",
+    "question": "The trophy given to the winner of the college football game between University of Idaho Vandals and University of Montana Grizzlies is derived from which European culture?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "3b223b20e4a05a62439640518d01f0b78cb6bf769159a7e63cf1b05e21197d5a"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Aung Thu (Burmese: အောင်သူ ; born 22 May 1996) is a footballer from Myanmar, and a striker for the Myanmar U-19 national football team and Yadanarbon FC.",
+          " He was born in Pyinmana, Mandalay.",
+          " In 2009, he joined the Myanmar Football Academy in Mandalay.",
+          " He had played for U-16 and has begun playing for the Myanmar national football team.",
+          " Aung Thu first appeared in national under 16 team that took part in 2011 AFF U-16 Youth Championship.",
+          " He scored a goal against Qatar in 2014 AFC U-19 Championship in Myanmar which the team eventually lost in the extra time.",
+          " He is fond of Messi.",
+          " His performance helped the U-19 Myanmar National Team advance to the FIFA U-20 World Cup for the first time in Myanmar football history.",
+          " This was the first time that a Myanmar football team taking part in a world level tournament after Myanmar had qualified for the football tournament in the 1972 Summer Olympics in Munich, Germany.",
+          " He also won the most valuable player award of the year in early 2015 January.",
+          " He scored a leading goal for Myanmar against New Zealand in the 2015 FIFA U-20 World Cup.",
+          " He scored his first international goal for Myanmar National Football team against Laos 3-1 in 2018 World Cup qualification(AFC)."
+        ],
+        "title": "Aung Thu (footballer)"
+      },
+      {
+        "sentences": [
+          "Olle Nordin (born 23 November 1949 in Delary, Småland) is a Swedish football coach and former player.",
+          " He was capped 19 times for the national team and played at the 1978 FIFA World Cup, but he is best remembered for his coaching merits.",
+          " As national team coach, he led Sweden to the 1990 FIFA World Cup — its first World Cup since Nordin participated as a player.",
+          " The tournament was a failure, however, as Sweden lost all three matches with 1-2.",
+          " Nordin was fired shortly thereafter.",
+          " He managed Norwegian clubs (Vålerenga, Lyn) as well as Swedish Västra Frölunda IF, IFK Norrköping and AIK."
+        ],
+        "title": "Olle Nordin"
+      },
+      {
+        "sentences": [
+          "The Australian cricket team is the most successful team in the Cricket World Cup winning the 1987, 1999, 2003, 2007 and 2015 editions.",
+          " This also makes them the only team to have won the world cup in all the regions (group of countries) that have hosted the world cup till now.",
+          " Besides, Australia had reached the finals of the 1975 and 1996 World cups losing to West Indies and Sri Lanka respectively.",
+          " They also reached quarterfinals of 2011 Cricket World Cup, and were knocked out in first round three times : 1979, 1983 and 1992.",
+          " Though they have won world cup record five times, they are also the only team considered as tournament favorites for every world cup, right from 1975 to present.",
+          " The team has played total 85 world cup matches, the highest of any team.",
+          " Its overall win-loss record is 61-21 (which gives it the highest win percentage among all teams playing the world cup), with one tied match and two being abandoned due to rain."
+        ],
+        "title": "Australia at the Cricket World Cup"
+      }
+    ],
+    "id": "5ab6f7415542991d322236f4",
+    "level": "hard",
+    "question": "Sadok Sassi played for a national team that made its first World Cup in what year?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "b71a5ae273505b89596f23d46449596a40beba0dc7ba310d6ca422adad3d0ff4"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The Dark Tower is a series of eight books written by American author Stephen King that incorporates themes from multiple genres, including dark fantasy, science fantasy, horror, and Western.",
+          " It describes a \"gunslinger\" and his quest toward a tower, the nature of which is both physical and metaphorical.",
+          " The series, and its use of the Dark Tower, expands upon Stephen King's multiverse and in doing so, links together many of his other novels.",
+          " King has described the series as his \"magnum opus\".",
+          " In addition to the eight novels of the series proper that comprise 4,250 pages, many of King's other books relate to the story, introducing concepts and characters that come into play as the series progresses."
+        ],
+        "title": "The Dark Tower (series)"
+      },
+      {
+        "sentences": [
+          "Idyllen (\"Idylls\"), Op.",
+          " 95, is a waltz composed by Johann Strauss II in 1851.",
+          " It was composed for a \"Grand Summer Festival Soiree\" in the Vienna Volksgarten, with the composer conducting the Strauss Orchestra in its first performance.",
+          " The fifth waltz melody of the work incorporates themes from the popular song \"O Madchen mein unter'm Hollerstock\" (\"O maiden mine beneath the rose-tree\").",
+          " The \"Theater Zeitung\" commented on the Strauss waltz that \"it is most original and displays a multitude of piquant dance rhythms which are instrumented with much spirit and, amidst tumultuous applause from the select and numerous public, had to be played \"da capo\".\""
+        ],
+        "title": "Idyllen"
+      },
+      {
+        "sentences": [
+          "Bas-Lag is the fictional world in which several of English author China Miéville's novels are set.",
+          " Bas-Lag is a world where both magic (referred to as \"thaumaturgy\") and steampunk technology exist, and is home to many intelligent races.",
+          " It is influenced by the themes and tropes of multiple genres of science fiction, fantasy, and horror."
+        ],
+        "title": "Bas-Lag"
+      }
+    ],
+    "id": "5a7bc0755542995eb53be9a5",
+    "level": "hard",
+    "question": "The series of novels that reference numerous locations and incorporates themes from multiple genres is titled what?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "9e341f180674cf73d5d2c029c952bdb6c825ff248bef8b9f0175c1768ebba824"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Alejandro Springall is a Mexican film director and producer."
+        ],
+        "title": "Alejandro Springall"
+      },
+      {
+        "sentences": [
+          "Annie Brilland (born 10 December 1956) is a French actress and social worker.",
+          " Her acting career began in 1974 and throughout the seventies, has had a series of varied roles in both French and Italian cinema, working with such directors as Jean Rollin, Ruggero Deodato and Joe D'Amato."
+        ],
+        "title": "Annie Belle"
+      },
+      {
+        "sentences": [
+          "Body Count (released in Italy as Camping del Terrore/ Camping Terror) is a 1986 slasher film directed by Ruggero Deodato.",
+          " It was released in Germany as \"Body Count: Die Mathematik des Schreckens\", and in Denmark as \"Shamen\"."
+        ],
+        "title": "Body Count (1987 film)"
+      }
+    ],
+    "id": "5ac097b05542996f0d89cc18",
+    "level": "hard",
+    "question": "Are Ruggero Deodato from Italy, and Mexican Alejandro Springall, both film directors?",
+    "type": "comparison"
+  },
+  {
+    "answer_hashes": [
+      "8f03e4095ff47459b37ebe3e8f8077dea60bfe314652a4b03286f539d0421025"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "James Carlos \"Jimmy\" McNatt (December 19, 1918 – December 23, 2000) was an All-American basketball player for the Oklahoma Sooners and the AAU’s Phillips 66ers.",
+          " At Oklahoma, McNatt led his team to the first-ever NCAA Final Four in 1939, and at Phillips 66, McNatt guided the 66ers (also called the \"Oilers\") to four consecutive AAU national championships (1943, 1944, 1945, and 1946).",
+          " He was a two-time All-American at Oklahoma (1939, 1940) and a four-time AAU All-American for Phillips 66 (1943, 1944, 1945, 1946).",
+          " The speedy player came to be known by his nickname “Scat” McNatt, a moniker originally traced back to the term “Boy Scats” which sportswriters had used to describe McNatt’s fast-breaking, sophomore-led 1937-38 Oklahoma Sooners basketball team.",
+          " McNatt grew up in Norman, Oklahoma, attended Norman High School, and then opted to stay in his hometown to play basketball for the University of Oklahoma."
+        ],
+        "title": "Jimmy McNatt"
+      },
+      {
+        "sentences": [
+          "Jack Harvey (August 6, 1918 – November 1981) was an All-American basketball forward/center at the University of Colorado from 1937 to 1940.",
+          " As a senior in 1939–40, Harvey became the first Buffaloes basketball player to earn a Consensus All-American distinction when he garnered a Second Team accolade.",
+          " He had also been recognized as a First Team All-American in 1939, although he was not a consensus selection.",
+          " Harvey led the Buffaloes to two conference championships and a trip to the NCAA Tournament his senior season.",
+          " During his junior and senior years, Colorado posted a 31–8 record and spent some time as the #1 team in the country."
+        ],
+        "title": "Jack Harvey (basketball)"
+      },
+      {
+        "sentences": [
+          "H. L. \"Ike\" Poole (October 10, 1915 – June 24, 2002) was an All-American basketball player at the University of Arkansas.",
+          " Hailing from McGehee, Arkansas, Poole lettered three years in football, track and basketball at Arkansas.",
+          " During his time in Fayetteville, Poole led the Razorbacks to two Southwest Conference titles and was twice named first team All-Conference.",
+          " As a senior in 1936, Poole was named a consensus All-American and was an alternate on the 1936 Olympic basketball team."
+        ],
+        "title": "Ike Poole"
+      }
+    ],
+    "id": "5ac557975542993e66e8231c",
+    "level": "hard",
+    "question": "What team was led to victory in 1939 by a two-time All-American basketball player nicknamed \"Scat\"?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "ec9a6e84ea6342fda13ea65baa010fbdc663c53512ce709ddc9161f432e7bbd7"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Shape is a monthly English language fitness magazine started by Weider Publications in 1981, founded by Christine MacIntyre (a pioneer in women's free weight fitness) and became the number one women's fitness magazine.",
+          " At that time, Weider Enterprises consisted primarily of the bodybuilding magazine \"Muscle & Fitness\".",
+          " Joe Weider and Christine MacIntyre had differing views of how to present \"Shape\", Weider endorsing a less journalistic and more commercial approach to articles, MacIntyre endorsing a more academic, doctor-based magazine.",
+          " Weider also endorsed a sexier approach to editorial while MacIntyre endorsed a healthier look for women, eschewing sexiness in the models and the copy.",
+          " MacIntyre largely won that battle, editing a magazine that required that every byline have an advanced medical degree, that cover models should look healthy rather than sexy, and that sexist language be avoided.",
+          " Christine MacIntyre was the editor-in-chief until her death in 1988.",
+          " Tara Kraft is the current editor-in-chief.",
+          " \"Shape\" found a readership based on that formula."
+        ],
+        "title": "Shape (magazine)"
+      },
+      {
+        "sentences": [
+          "Velvetpark: Dyke Culture in Bloom is a lesbian and feminist arts and culture website that regularly features music, literature, theater, fine arts, film, television, and social activism as it impacts queer culture.",
+          " \"Velvetpark\" also hosts a social network and dating community for lesbians and queer-identified women."
+        ],
+        "title": "Velvetpark"
+      },
+      {
+        "sentences": [
+          "The term celesbian (a portmanteau of \"celebrity\" and \"lesbian\") originally referred to a female celebrity known or reputed to be a lesbian and popular within the LGBT community.",
+          " Celesbianism as a Western media phenomenon came into vogue in 2008, when several female celebrities presented themselves as lesbians.",
+          " The term was first used by New Yorkers Pam Franco and Susan Levine, a disk jockey.",
+          " It was used in a full-page ad in a lesbian nightlife magazine, \"GO MAGAZINE\".",
+          " The ad was for the Mz Hip and Fit NY contest, the idea of Denise Cohen of Denco Designs & Events.",
+          " The contest was a search for the hottest lesbian in the United States.",
+          " The term \"celesbian\" was used for the celebrity lesbian judges."
+        ],
+        "title": "Celesbian"
+      }
+    ],
+    "id": "5a72a2935542991f9a20c546",
+    "level": "hard",
+    "question": "Is Velvetpark or Shape magazine written more for a lesbian and queer-identified female readership?",
+    "type": "comparison"
+  },
+  {
+    "answer_hashes": [
+      "5927e9e5c9218cffe456d219ab8574d397369d5b92d532a9acd053d6673226ed"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Alice David (born 22 March 1987) is a French actress, known for the television series \"Bref\" (2011) and the film \"Babysitting\" (2014).",
+          " She is the voice of the French dub of Lara Croft in the video game \"Tomb Raider\"."
+        ],
+        "title": "Alice David"
+      },
+      {
+        "sentences": [
+          "Tomb Raider is a media franchise consisting of action-adventure games, comic books, novels, theme park rides, and movies, centring on the adventures of the female fictional British archaeologist Lara Croft.",
+          " Since the release of the original \"Tomb Raider\" in 1996, the series developed into a lucrative franchise of related media, and Lara went on to become a major icon of the video game industry.",
+          " The \"Guinness Book of World Records\" has recognised Lara Croft as the \"Most Successful Human Videogame Heroine\" in 2006.",
+          " Six games in the series were developed by Core Design, and the latest four by Crystal Dynamics.",
+          " All the games were first published by Eidos Interactive, now Eidos officially became part of Square Enix on 22 April 2009, meaning Square Enix owns the rights to the \"Tomb Raider\" trademark and characters of the franchise.",
+          " To date two movies, \"\" and \"\", have been produced starring American actress Angelina Jolie as Lara Croft.",
+          " A reboot was announced in 2016."
+        ],
+        "title": "List of Tomb Raider media"
+      },
+      {
+        "sentences": [
+          "Tomb Raider, also known as Lara Croft: Tomb Raider between 2001 and 2007, is a media franchise that originated with an action-adventure video game series created by British gaming company Core Design.",
+          " Formerly owned by Eidos Interactive, then by Square Enix after their acquisition of Eidos in 2009, the franchise focuses on a fictional English archaeologist Lara Croft, who travels around the world searching for lost artifacts and infiltrating dangerous tombs and ruins.",
+          " The gameplay generally focuses around action-adventure exploration of environments, solving puzzles, navigating hostile environments filled with traps, and fighting numerous enemies.",
+          " Additional media has grown up around the theme in the form of film adaptations, comics and novels."
+        ],
+        "title": "Tomb Raider"
+      }
+    ],
+    "id": "5a80071f5542992bc0c4a684",
+    "level": "hard",
+    "question": "Alice David is the voice of Lara Croft in a video game developed by which company ?",
+    "type": "bridge"
+  }
+]

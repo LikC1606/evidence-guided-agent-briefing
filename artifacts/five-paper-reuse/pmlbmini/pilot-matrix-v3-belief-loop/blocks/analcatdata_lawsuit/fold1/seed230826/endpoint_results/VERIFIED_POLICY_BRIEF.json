@@ -1,0 +1,22 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "candidate": {
+    "C": 10.0,
+    "max_depth": null,
+    "model_family": "logistic_regression",
+    "n_estimators": 100,
+    "scaler": "minmax"
+  },
+  "candidate_hash": "b95ba353c9ec61e4e9c25bda81b33899c12b9c86ae153569abb61ec91237fcc8",
+  "contract_version": "egab.pmlbmini_endpoint_result.v1",
+  "dataset_id": "analcatdata_lawsuit",
+  "elapsed_seconds": 0.004902265965938568,
+  "metric": "roc_auc",
+  "metric_direction": "higher_is_better",
+  "outer_fold": 1,
+  "outer_test_roc_auc": 0.9979674796747967,
+  "outer_train_roc_auc": 0.994336951392166,
+  "split_hash": "5440831de3e16e7670d9ad0a57a7f9cd7f16c1da773c40bf015787b87b27ac4c",
+  "test_labels_hash": "7a94dff144783e5bf6265ba8073fb2126904f8a2daf0057ed07720aca57d806d",
+  "test_predictions_hash": "79e2969eb1e6af178ebc639db6a11e0c4a061012823ca9d777dce7249e0ca05b"
+}

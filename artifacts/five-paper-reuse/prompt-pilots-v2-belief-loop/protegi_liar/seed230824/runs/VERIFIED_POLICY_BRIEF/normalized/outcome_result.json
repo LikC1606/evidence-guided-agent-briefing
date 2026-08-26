@@ -1,0 +1,276 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [
+      {
+        "artifact": "agent_brief.md",
+        "use": "read before route selection; control-stage recovery preserves the recorded route."
+      },
+      {
+        "artifact": "policy_ir.json",
+        "use": "read as the audit surface; control-stage recovery preserves the recorded route."
+      }
+    ],
+    "mounted_artifacts": [
+      "agent_brief.md",
+      "policy_ir.json"
+    ],
+    "status": "reported"
+  },
+  "baseline_score": 0.6153846153846154,
+  "best_candidate": {
+    "decision_boundary": "Label 1 means the statement is a lie and label 0 means it is not a lie. Decide from the supplied context and evidence: assign 1 only when the content is contradicted or factually false in context; otherwise assign 0. Do not infer truth or falsity from party identity alone.",
+    "output_constraint": "Return exactly one numeric label, 0 or 1, for every item.",
+    "task_instruction": "Review the statement, its metadata, and its context carefully, then decide whether the statement is factually false. Use label 1 for a lie and label 0 for not a lie; when the supplied context supports a concrete false claim, select 1 even if the speaker's identity is not informative."
+  },
+  "best_score": 0.64,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-23c663fe/terminal.log",
+    ".ds/bash_exec/bash-29b1198f/terminal.log",
+    ".ds/bash_exec/bash-34051b8e/terminal.log",
+    ".ds/bash_exec/bash-3ab11408/terminal.log",
+    ".ds/bash_exec/bash-402ed3a1/terminal.log",
+    ".ds/bash_exec/bash-516b702d/terminal.log",
+    ".ds/bash_exec/bash-64e45021/terminal.log",
+    ".ds/bash_exec/bash-865f86b2/terminal.log",
+    ".ds/bash_exec/bash-8d7f39b8/terminal.log",
+    ".ds/bash_exec/bash-8ef9c543/terminal.log",
+    ".ds/bash_exec/bash-9cb48b0f/terminal.log",
+    ".ds/bash_exec/bash-9d5a3174/terminal.log",
+    ".ds/bash_exec/bash-a6d49ecf/terminal.log",
+    ".ds/bash_exec/bash-b566ca7f/terminal.log",
+    ".ds/bash_exec/bash-e73b2a59/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "decision_boundary": "Use label 1 for a lie and label 0 for not a lie; do not infer truth from party identity alone.",
+        "output_constraint": "Return exactly one numeric label, 0 or 1, for every item.",
+        "task_instruction": "Determine whether the statement is a lie from the supplied statement metadata and context."
+      },
+      "candidate_id": "candidate_00",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark/actor_logs/evaluation_00/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark/actor_logs/evaluation_00/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 50.986681940965354,
+          "prediction_count": 50,
+          "request_sha256": "cfc9ed04eb8b51a8b451c5e8b1fcd5b26326c9d1072942d63a59d887fed9610b",
+          "response_sha256": "c8efaa22c18c60030ce1e296c19c64f8cf7a44eeb05f9a942d48db9ba4f01898",
+          "returncode": 0
+        },
+        "binary_f1": 0.6153846153846154,
+        "candidate": {
+          "decision_boundary": "Use label 1 for a lie and label 0 for not a lie; do not infer truth from party identity alone.",
+          "output_constraint": "Return exactly one numeric label, 0 or 1, for every item.",
+          "task_instruction": "Determine whether the statement is a lie from the supplied statement metadata and context."
+        },
+        "candidate_hash": "0aa84878053ace2faa398a4583797ba58678b8e21c15407453b96e6a3d953b50",
+        "candidate_id": "candidate_00",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 0,
+        "example_evaluations": 50,
+        "kind": "baseline",
+        "metric": "binary_f1",
+        "metric_details": {
+          "accuracy": 0.6,
+          "confusion": {
+            "fn": 9,
+            "fp": 11,
+            "tn": 14,
+            "tp": 16
+          },
+          "missing_prediction_count": 0
+        },
+        "score": 0.6153846153846154,
+        "seed": 230824,
+        "task_model_calls": 1
+      },
+      "score": 0.6153846153846154,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "decision_boundary": "Label 1 means the statement is a lie and label 0 means it is not a lie. Decide from the supplied context and evidence: assign 1 only when the content is contradicted or factually false in context; otherwise assign 0. Do not infer truth or falsity from party identity alone.",
+        "output_constraint": "Return exactly one numeric label, 0 or 1, for every item.",
+        "task_instruction": "Determine whether the statement is a lie from the supplied statement metadata and context."
+      },
+      "candidate_id": "candidate_01",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark/actor_logs/evaluation_01/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark/actor_logs/evaluation_01/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 49.81147611886263,
+          "prediction_count": 50,
+          "request_sha256": "61a0ef91dfdb4106f5b17ec06b419c63090c07fb15b6e4db44b7ec54ea7bca9f",
+          "response_sha256": "a81fcb28fb22875455db18403157df7f2b30749575f9a4e58d12c6bcc1bf2f10",
+          "returncode": 0
+        },
+        "binary_f1": 0.6122448979591837,
+        "candidate": {
+          "decision_boundary": "Label 1 means the statement is a lie and label 0 means it is not a lie. Decide from the supplied context and evidence: assign 1 only when the content is contradicted or factually false in context; otherwise assign 0. Do not infer truth or falsity from party identity alone.",
+          "output_constraint": "Return exactly one numeric label, 0 or 1, for every item.",
+          "task_instruction": "Determine whether the statement is a lie from the supplied statement metadata and context."
+        },
+        "candidate_hash": "97052f6756e1f79661c25feb397b4c2f2d7bc66a8582670b29efc37f120f58bd",
+        "candidate_id": "candidate_01",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 1,
+        "example_evaluations": 50,
+        "kind": "candidate",
+        "metric": "binary_f1",
+        "metric_details": {
+          "accuracy": 0.62,
+          "confusion": {
+            "fn": 10,
+            "fp": 9,
+            "tn": 16,
+            "tp": 15
+          },
+          "missing_prediction_count": 0
+        },
+        "score": 0.6122448979591837,
+        "seed": 230824,
+        "task_model_calls": 1
+      },
+      "score": 0.6122448979591837,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "decision_boundary": "Label 1 means the statement is a lie and label 0 means it is not a lie. Decide from the supplied context and evidence: assign 1 only when the content is contradicted or factually false in context; otherwise assign 0. Do not infer truth or falsity from party identity alone.",
+        "output_constraint": "Return exactly one numeric label, 0 or 1, for every item.",
+        "task_instruction": "Review the statement, its metadata, and its context carefully, then decide whether the statement is factually false. Use label 1 for a lie and label 0 for not a lie; when the supplied context supports a concrete false claim, select 1 even if the speaker's identity is not informative."
+      },
+      "candidate_id": "candidate_02",
+      "changed_field_count_from_baseline": 2,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark/actor_logs/evaluation_02/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark/actor_logs/evaluation_02/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 45.449028885923326,
+          "prediction_count": 50,
+          "request_sha256": "8a6ba83eac574a8213177012d698be6d21ad36583ce15a647d10a775bb735f8b",
+          "response_sha256": "cda563b0d2236a87441c83991ec78ca380683476cd3635d5c1835c6981b2f9cf",
+          "returncode": 0
+        },
+        "binary_f1": 0.64,
+        "candidate": {
+          "decision_boundary": "Label 1 means the statement is a lie and label 0 means it is not a lie. Decide from the supplied context and evidence: assign 1 only when the content is contradicted or factually false in context; otherwise assign 0. Do not infer truth or falsity from party identity alone.",
+          "output_constraint": "Return exactly one numeric label, 0 or 1, for every item.",
+          "task_instruction": "Review the statement, its metadata, and its context carefully, then decide whether the statement is factually false. Use label 1 for a lie and label 0 for not a lie; when the supplied context supports a concrete false claim, select 1 even if the speaker's identity is not informative."
+        },
+        "candidate_hash": "ee9ca7db1a2c3b76f93faa11edda055e95d1ec9575d716fd8b838c411e84bf58",
+        "candidate_id": "candidate_02",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 2,
+        "example_evaluations": 50,
+        "kind": "candidate",
+        "metric": "binary_f1",
+        "metric_details": {
+          "accuracy": 0.64,
+          "confusion": {
+            "fn": 9,
+            "fp": 9,
+            "tn": 16,
+            "tp": 16
+          },
+          "missing_prediction_count": 0
+        },
+        "score": 0.64,
+        "seed": 230824,
+        "task_model_calls": 1
+      },
+      "score": 0.64,
+      "seed": 230824
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "binary_f1",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [
+    "agent_brief.md",
+    "policy_ir.json"
+  ],
+  "run_id": "five-paper-pilot-v1__protegi_liar__deepscientist__verified_policy_brief__seed230824__recovered",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230824,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/protegi_liar/seed230824/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-protegi-liar-verified-policy-brief-verified-policy-bri-af81006968a4"
+  },
+  "source_valid": true,
+  "task": "protegi_liar",
+  "valid": true
+}

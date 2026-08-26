@@ -1,0 +1,262 @@
+{
+  "arm": "NO_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [],
+    "mounted_artifacts": [],
+    "status": "reported"
+  },
+  "baseline_score": 0.9,
+  "best_candidate": {
+    "answer_instruction": "Return only the final value; preserve percent or decimal semantics and omit explanatory prose.",
+    "function_set": "python_calculator(expression): evaluate one arithmetic expression after extracting the required table cells.",
+    "tool_selection_instruction": "Read all required table cells first; compute with python_calculator using one explicit arithmetic expression; then normalize to the requested percent or decimal format."
+  },
+  "best_score": 1.0,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-004f1a72/terminal.log",
+    ".ds/bash_exec/bash-0b72b3a8/terminal.log",
+    ".ds/bash_exec/bash-0eca521c/terminal.log",
+    ".ds/bash_exec/bash-19b60799/terminal.log",
+    ".ds/bash_exec/bash-22762054/terminal.log",
+    ".ds/bash_exec/bash-317d2b12/terminal.log",
+    ".ds/bash_exec/bash-3214b9a4/terminal.log",
+    ".ds/bash_exec/bash-390310e0/terminal.log",
+    ".ds/bash_exec/bash-51348f43/terminal.log",
+    ".ds/bash_exec/bash-66693b6f/terminal.log",
+    ".ds/bash_exec/bash-678fda87/terminal.log",
+    ".ds/bash_exec/bash-7719578c/terminal.log",
+    ".ds/bash_exec/bash-908b513c/terminal.log",
+    ".ds/bash_exec/bash-96f5bce5/terminal.log",
+    ".ds/bash_exec/bash-9f179ddd/terminal.log",
+    ".ds/bash_exec/bash-aa711130/terminal.log",
+    ".ds/bash_exec/bash-aa814384/terminal.log",
+    ".ds/bash_exec/bash-b06ec808/terminal.log",
+    ".ds/bash_exec/bash-bc4c1298/terminal.log",
+    ".ds/bash_exec/bash-c166068a/terminal.log",
+    ".ds/bash_exec/bash-c3481609/terminal.log",
+    ".ds/bash_exec/bash-ca02abbd/terminal.log",
+    ".ds/bash_exec/bash-d505efb1/terminal.log",
+    ".ds/bash_exec/bash-d86da93a/terminal.log",
+    ".ds/bash_exec/bash-d8e13b37/terminal.log",
+    ".ds/bash_exec/bash-db93ad15/terminal.log",
+    ".ds/bash_exec/bash-dc754201/terminal.log",
+    ".ds/bash_exec/bash-defb607a/terminal.log",
+    ".ds/bash_exec/bash-e4e94ded/terminal.log",
+    ".ds/bash_exec/bash-ec5df9d8/terminal.log",
+    ".ds/bash_exec/bash-fedb774e/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "answer_instruction": "Return only the final value; preserve percent or decimal semantics and omit explanatory prose.",
+        "function_set": "python_calculator(expression): evaluate one arithmetic expression after extracting the required table cells.",
+        "tool_selection_instruction": "Use table lookup first, then one explicit arithmetic calculation, then normalize the result."
+      },
+      "candidate_id": "candidate_00",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark/actor_logs/evaluation_00/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark/actor_logs/evaluation_00/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 16.60301575716585,
+          "prediction_count": 10,
+          "request_sha256": "74624adfac8b605edb9bfedb197c8a8b3d01ded1a9329f8a8fb8f52e7f12484e",
+          "response_sha256": "50abb4d118fe61f445ff51dd1cbfe5fa9ec346945f4d9fd224ab336a2d136207",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_instruction": "Return only the final value; preserve percent or decimal semantics and omit explanatory prose.",
+          "function_set": "python_calculator(expression): evaluate one arithmetic expression after extracting the required table cells.",
+          "tool_selection_instruction": "Use table lookup first, then one explicit arithmetic calculation, then normalize the result."
+        },
+        "candidate_hash": "64f52ff0e0a89902671cd6ea9252f291392a27421dc01947a4dfb571dea0746e",
+        "candidate_id": "candidate_00",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 0,
+        "exact_match_accuracy": 0.9,
+        "example_evaluations": 10,
+        "kind": "baseline",
+        "metric": "exact_match_accuracy",
+        "metric_details": {
+          "correct": 9,
+          "missing_prediction_count": 0,
+          "total": 10
+        },
+        "score": 0.9,
+        "seed": 230824,
+        "task_model_calls": 1
+      },
+      "score": 0.9,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "answer_instruction": "Return only the final value; preserve percent or decimal semantics and omit explanatory prose.",
+        "function_set": "python_calculator(expression): evaluate one arithmetic expression after extracting the required table cells.",
+        "tool_selection_instruction": "Read all required table cells first; compute with python_calculator using one explicit arithmetic expression; then normalize to the requested percent or decimal format."
+      },
+      "candidate_id": "candidate_01",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark/actor_logs/evaluation_01/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark/actor_logs/evaluation_01/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 17.473371802829206,
+          "prediction_count": 10,
+          "request_sha256": "44f8038c1da918324c24c01e237603e1e387bb3a77f1b7f6d6092ab4227e49a4",
+          "response_sha256": "27e96d61920c8a22edc20a5e3d1b6b210054ba23cc3a62b594528afa7e5e1abe",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_instruction": "Return only the final value; preserve percent or decimal semantics and omit explanatory prose.",
+          "function_set": "python_calculator(expression): evaluate one arithmetic expression after extracting the required table cells.",
+          "tool_selection_instruction": "Read all required table cells first; compute with python_calculator using one explicit arithmetic expression; then normalize to the requested percent or decimal format."
+        },
+        "candidate_hash": "52be8947a6d229cc0c97a4fed87e9f383f0dd290f650a900f35397142c5d24e3",
+        "candidate_id": "candidate_01",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 1,
+        "exact_match_accuracy": 1.0,
+        "example_evaluations": 10,
+        "kind": "candidate",
+        "metric": "exact_match_accuracy",
+        "metric_details": {
+          "correct": 10,
+          "missing_prediction_count": 0,
+          "total": 10
+        },
+        "score": 1.0,
+        "seed": 230824,
+        "task_model_calls": 1
+      },
+      "score": 1.0,
+      "seed": 230824
+    },
+    {
+      "candidate": {
+        "answer_instruction": "Return only the normalized final value; preserve the problem's requested percent or decimal format and omit all explanatory prose.",
+        "function_set": "python_calculator(expression): evaluate one arithmetic expression after extracting the required table cells.",
+        "tool_selection_instruction": "Read all required table cells first; compute with python_calculator using one explicit arithmetic expression; then normalize to the requested percent or decimal format."
+      },
+      "candidate_id": "candidate_02",
+      "changed_field_count_from_baseline": 2,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark/actor_logs/evaluation_02/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark/actor_logs/evaluation_02/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 18.6770334886387,
+          "prediction_count": 10,
+          "request_sha256": "87a636bdd6c389cd5f418be61da8ea2d92bc20a77cb53a7754f7437d11da2338",
+          "response_sha256": "27e96d61920c8a22edc20a5e3d1b6b210054ba23cc3a62b594528afa7e5e1abe",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_instruction": "Return only the normalized final value; preserve the problem's requested percent or decimal format and omit all explanatory prose.",
+          "function_set": "python_calculator(expression): evaluate one arithmetic expression after extracting the required table cells.",
+          "tool_selection_instruction": "Read all required table cells first; compute with python_calculator using one explicit arithmetic expression; then normalize to the requested percent or decimal format."
+        },
+        "candidate_hash": "fe7a5b4575911c70af0ce7444b3762008d2c966be6cfc9d27606dc501902efee",
+        "candidate_id": "candidate_02",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 2,
+        "exact_match_accuracy": 1.0,
+        "example_evaluations": 10,
+        "kind": "candidate",
+        "metric": "exact_match_accuracy",
+        "metric_details": {
+          "correct": 10,
+          "missing_prediction_count": 0,
+          "total": 10
+        },
+        "score": 1.0,
+        "seed": 230824,
+        "task_model_calls": 1
+      },
+      "score": 1.0,
+      "seed": 230824
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "exact_match_accuracy",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [],
+  "run_id": "five-paper-pilot-v1__agentoptimizer_tabmwp__deepscientist__no_brief__seed230824__recovered",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230824,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/runs/NO_BRIEF/deepscientist_home/quests/egab-agentoptimizer-tabmwp-no-brief-no-brief-seed230824-e82d0a840995"
+  },
+  "source_valid": true,
+  "task": "agentoptimizer_tabmwp",
+  "valid": true
+}

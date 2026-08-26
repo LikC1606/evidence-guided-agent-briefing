@@ -1,0 +1,120 @@
+{
+  "artifact_use_audit": {
+    "agent_reported_trace": [
+      {
+        "artifact": "free_text_brief.md",
+        "use": "read as prose background before route selection."
+      }
+    ],
+    "mounted_artifacts": [
+      "free_text_brief.md"
+    ],
+    "status": "reported"
+  },
+  "budget_audit": {
+    "errors": [],
+    "evaluation_count": 3,
+    "max_evaluations": 3,
+    "remaining": 0,
+    "status": "ok"
+  },
+  "contract_version": "egab.deepscientist_post_run_audit.v1",
+  "errors": [],
+  "evaluation_history_candidates": [
+    {
+      "parse_errors": [],
+      "path": "benchmark/evaluation_history.jsonl",
+      "row_count": 3
+    }
+  ],
+  "immutable_file_audit": {
+    "checked_files": [
+      {
+        "actual_sha256": "4b64e36cf7c6f0e76789b545e9a05fed4ade1bc841c9d6dc3e39d606ba3ff151",
+        "expected_sha256": "4b64e36cf7c6f0e76789b545e9a05fed4ade1bc841c9d6dc3e39d606ba3ff151",
+        "path": "README.md",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "56a5019b7aec16aa88a38d13614dd9058e4811280eca85fa7dd4df7de94e37f4",
+        "expected_sha256": "56a5019b7aec16aa88a38d13614dd9058e4811280eca85fa7dd4df7de94e37f4",
+        "path": "action_schema.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "b4be03c9bde37838af04cbc4192c48c6c65fe24820c157487fb59d191628b504",
+        "expected_sha256": "b4be03c9bde37838af04cbc4192c48c6c65fe24820c157487fb59d191628b504",
+        "path": "baseline_selection.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "7555a530454ff8f3e0f54fc38837c087048c5c2f836673265a72b525395047bb",
+        "expected_sha256": "7555a530454ff8f3e0f54fc38837c087048c5c2f836673265a72b525395047bb",
+        "path": "environment.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "d7902ba3ef29845297482135ddd0664b1bd1a42eea4956fb1034c8a038195e9c",
+        "expected_sha256": "d7902ba3ef29845297482135ddd0664b1bd1a42eea4956fb1034c8a038195e9c",
+        "path": "evaluate.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "f22af78e9b94bca9d5c5768a84d8fb81b849292542f48af48edc2ce58b03641c",
+        "expected_sha256": "f22af78e9b94bca9d5c5768a84d8fb81b849292542f48af48edc2ce58b03641c",
+        "path": "evaluation_contract.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "12b92e6e7dc61333381bbf1c50bd68e67b29c2f2a26289dda30d0867f9b2da6e",
+        "expected_sha256": "12b92e6e7dc61333381bbf1c50bd68e67b29c2f2a26289dda30d0867f9b2da6e",
+        "path": "initial_candidate.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "6710fb8c2f05c48815d833c5df1f58040c733a69c83fdaf4bba5bd3795b21eec",
+        "expected_sha256": "6710fb8c2f05c48815d833c5df1f58040c733a69c83fdaf4bba5bd3795b21eec",
+        "path": "pmlbmini_adapter.py",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "6fdc84277f7c6f1255ec0588e1ce56e5fb04c1e875189e3b84e669d99daac5db",
+        "expected_sha256": "6fdc84277f7c6f1255ec0588e1ce56e5fb04c1e875189e3b84e669d99daac5db",
+        "path": "public_outer_train.csv",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "5ea9ea3c69d0d14614f13fed8720355fe38ba42371d777251334b29f79845d4a",
+        "expected_sha256": "5ea9ea3c69d0d14614f13fed8720355fe38ba42371d777251334b29f79845d4a",
+        "path": "source_registry.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "b1bcbce349bd03976be0b59eef679ee302c5c20c79bb34ca274b89533bb152fd",
+        "expected_sha256": "b1bcbce349bd03976be0b59eef679ee302c5c20c79bb34ca274b89533bb152fd",
+        "path": "split_manifest.json",
+        "status": "ok"
+      },
+      {
+        "actual_sha256": "b2fbdda3491fe58caf4792c53a582157df49633d93d84fa11c0937558dd8d935",
+        "expected_sha256": "b2fbdda3491fe58caf4792c53a582157df49633d93d84fa11c0937558dd8d935",
+        "path": "task_context.json",
+        "status": "ok"
+      }
+    ],
+    "errors": [],
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230825/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold0-free-text-brief-free-text-br-eac9a6835e27/benchmark",
+    "status": "ok"
+  },
+  "model_audit": {
+    "errors": [],
+    "model": "gpt-5.6-luna",
+    "status": "ok"
+  },
+  "normalized_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230825/runs/FREE_TEXT_BRIEF/normalized/evaluation_history.jsonl",
+  "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230825/runs/FREE_TEXT_BRIEF/normalized/outcome_result.json",
+  "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230825/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold0-free-text-brief-free-text-br-eac9a6835e27",
+  "selected_evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230825/runs/FREE_TEXT_BRIEF/deepscientist_home/quests/egab-analcatdata-lawsuit-fold0-free-text-brief-free-text-br-eac9a6835e27/benchmark/evaluation_history.jsonl",
+  "status": "ok",
+  "warnings": []
+}

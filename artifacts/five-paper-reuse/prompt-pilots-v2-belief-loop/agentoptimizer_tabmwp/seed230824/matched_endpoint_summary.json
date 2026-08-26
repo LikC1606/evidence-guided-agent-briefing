@@ -1,0 +1,27 @@
+{
+  "arms": {
+    "FREE_TEXT_BRIEF": {
+      "candidate_hash": "64f52ff0e0a89902671cd6ea9252f291392a27421dc01947a4dfb571dea0746e",
+      "endpoint": 0.89,
+      "public_best": 1.0
+    },
+    "NO_BRIEF": {
+      "candidate_hash": "52be8947a6d229cc0c97a4fed87e9f383f0dd290f650a900f35397142c5d24e3",
+      "endpoint": 0.71,
+      "public_best": 1.0
+    },
+    "VERIFIED_POLICY_BRIEF": {
+      "candidate_hash": "64f52ff0e0a89902671cd6ea9252f291392a27421dc01947a4dfb571dea0746e",
+      "endpoint": 0.88,
+      "public_best": 1.0
+    }
+  },
+  "claim_boundary": "Single-seed adapter pilot; not a confirmatory treatment-effect estimate.",
+  "contract_version": "egab.five_paper_prompt_pilot_runner.v1",
+  "paired_deltas": {
+    "VERIFIED_POLICY_BRIEF_minus_FREE_TEXT_BRIEF": -0.010000000000000009,
+    "VERIFIED_POLICY_BRIEF_minus_NO_BRIEF": 0.17000000000000004
+  },
+  "status": "ok",
+  "task_id": "agentoptimizer_tabmwp"
+}

@@ -1,0 +1,22 @@
+{
+  "arm": "NO_BRIEF",
+  "candidate": {
+    "C": 0.01,
+    "max_depth": null,
+    "model_family": "logistic_regression",
+    "n_estimators": 100,
+    "scaler": "minmax"
+  },
+  "candidate_hash": "9c21ce87ccacee620048ab039759518368cf98145527c66deac961ad9071059b",
+  "contract_version": "egab.pmlbmini_endpoint_result.v1",
+  "dataset_id": "parity5",
+  "elapsed_seconds": 0.012424013577401638,
+  "metric": "roc_auc",
+  "metric_direction": "higher_is_better",
+  "outer_fold": 1,
+  "outer_test_roc_auc": 0.16666666666666663,
+  "outer_train_roc_auc": 0.6818181818181819,
+  "split_hash": "3f0b92d2e2381bbfa8f61ba87490f216614a905766c654961a97cd155b8aced7",
+  "test_labels_hash": "b7f3e91644c76d8aa39d78e391bd41ebc1d58ed4957336dff3a260b1cc511faa",
+  "test_predictions_hash": "861a23ed28bbdd6dda3fa0b7e4d52d7d656ef6c344b7085cb633609d2ff64b22"
+}

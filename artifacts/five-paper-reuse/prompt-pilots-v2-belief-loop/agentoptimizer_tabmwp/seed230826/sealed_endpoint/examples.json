@@ -1,0 +1,1404 @@
+[
+  {
+    "answer_hashes": [
+      "69eafaefa2b26dd785c2172ddd61609af208f9055bf11e8694f577e08e022e1d"
+    ],
+    "choices": [
+      "shortage",
+      "surplus"
+    ],
+    "grade": 5,
+    "id": "13080",
+    "question": "Look at the table. Then answer the question. At a price of $595, is there a shortage or a surplus?",
+    "table": "Price | Quantity demanded | Quantity supplied\n$85 | 12,500 | 14,800\n$255 | 12,300 | 16,000\n$425 | 12,100 | 17,200\n$595 | 11,900 | 18,400\n$765 | 11,700 | 19,600",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "e8b45a38a767e558ca799c0a3a553143299b92ed223b5c1b83bca9c5bf8e2901",
+      "ef5809cb4503e565727943b9939948b6a2b126b0b38fc61ea4a43b19cd12155d"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "24659",
+    "question": "During Fitness Day at school, Gordon and his classmates took part in a pull-up competition, keeping track of the results. How many people did fewer than 80 pull-ups?",
+    "table": "Stem | Leaf \n3 | 0, 4, 4\n4 | 3, 4, 7, 8\n5 | 0, 1, 1, 5, 6\n6 | \n7 | 0, 1, 4, 5, 5\n8 | 0, 0, 1, 6, 6, 7\n9 | 0",
+    "table_title": "Pull-up competition (number of pull-ups)",
+    "unit": "people"
+  },
+  {
+    "answer_hashes": [
+      "714b4832fdf0e1e9400cdf57e8fa622135377fbf3ba63c085b9e390850e6e903",
+      "714b4832fdf0e1e9400cdf57e8fa622135377fbf3ba63c085b9e390850e6e903"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "5564",
+    "question": "Ryan bought 5 kilograms of faux fur scraps. How much did he spend?",
+    "table": "lace scraps | $3.20 per kilogram\nsilk scraps | $4.06 per kilogram\ndenim scraps | $4.22 per kilogram\nfelt scraps | $4.27 per kilogram\ncanvas scraps | $5.35 per kilogram\nfaux fur scraps | $3.76 per kilogram",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "69eafaefa2b26dd785c2172ddd61609af208f9055bf11e8694f577e08e022e1d"
+    ],
+    "choices": [
+      "shortage",
+      "surplus"
+    ],
+    "grade": 5,
+    "id": "38405",
+    "question": "Look at the table. Then answer the question. At a price of $735, is there a shortage or a surplus?",
+    "table": "Price | Quantity demanded | Quantity supplied\n$495 | 18,500 | 10,800\n$555 | 14,500 | 11,300\n$615 | 10,500 | 11,800\n$675 | 6,500 | 12,300\n$735 | 2,500 | 12,800",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "c97d9d42cb62aa51ca85d290f05aced479f3c99cddd6c56a2b03efddca08107e"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "19977",
+    "question": "The parks department compared how many basketball hoops there are at each park. What is the mode of the numbers?",
+    "table": "Park | Number of basketball hoops\nPalm Park | 9\nMooreland Park | 8\nCrestview Park | 8\nRiverfront Park | 9\nWestfield Park | 8\nLinden Park | 9\nHeron Park | 2\nOtter Park | 9",
+    "table_title": "Basketball hoops",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "f1d9734563c0ea4942a01a3da77859cee7d21951d587a1a284712705f65ec09f"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "24308",
+    "question": "Angie looked at her e-mail outbox to see how many e-mails she sent each day. What is the range of the numbers?",
+    "table": "Day | Number of e-mails\nWednesday | 7\nThursday | 6\nFriday | 2\nSaturday | 3\nSunday | 3",
+    "table_title": "E-mails sent",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "bcdb6cf281a2272d22f304461c15249d9c3b242abf70f4f0d4b52b504f8dd09f",
+      "bcdb6cf281a2272d22f304461c15249d9c3b242abf70f4f0d4b52b504f8dd09f"
+    ],
+    "choices": [
+      "3:55 P.M.",
+      "12:05 P.M.",
+      "2:30 P.M.",
+      "11:20 A.M."
+    ],
+    "grade": 3,
+    "id": "1982",
+    "question": "Look at the following schedule. When does the livestock exhibition end?",
+    "table": "Activity | Begin | End\ndog show | 7:40 A.M. | 12:05 P.M.\nlivestock exhibition | 11:20 A.M. | 2:30 P.M.\nmagic demonstration | 1:50 P.M. | 5:05 P.M.\nbluegrass concert | 3:55 P.M. | 6:30 P.M.\nrodeo competition | 5:00 P.M. | 7:25 P.M.",
+    "table_title": "County fair schedule",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "25e296b8bbc18ab4cf98fe4287e87e148c81be2a52000f51a9c9b2697813a965"
+    ],
+    "choices": [
+      "yes",
+      "no"
+    ],
+    "grade": 8,
+    "id": "32532",
+    "question": "Samir has $1.54. Does he have enough to buy a soccer ball key chain and a cat key chain?",
+    "table": "puppy key chain | $0.74\nfrog key chain | $0.67\npumpkin key chain | $0.70\nsoccer ball key chain | $0.68\ncat key chain | $0.84",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "020e33d56bf3e2143f0797de43187d0413d0841c2c74596519d578e3fff07097",
+      "020e33d56bf3e2143f0797de43187d0413d0841c2c74596519d578e3fff07097"
+    ],
+    "choices": [
+      "Nate",
+      "Sandeep",
+      "Greta",
+      "Eva"
+    ],
+    "grade": 2,
+    "id": "13556",
+    "question": "The members of the track team compared how many miles they ran last week. Who ran the farthest?",
+    "table": "Name | Miles\nNate | 15\nSandeep | 16\nGreta | 17\nEva | 13",
+    "table_title": "Running miles",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "e20b00501af96868a8e7953a3ac11465e5cd8c74b1df1ba0c70d8159389a5b1c",
+      "e20b00501af96868a8e7953a3ac11465e5cd8c74b1df1ba0c70d8159389a5b1c"
+    ],
+    "choices": [
+      "Atlanta",
+      "Oakland"
+    ],
+    "grade": 4,
+    "id": "3688",
+    "question": "Dr. Stewart, a zoo director, researched ticket prices at other zoos around the country. Which charges more for a senior ticket, the Oakland Zoo or the Atlanta Zoo?",
+    "table": "Zoo | Child | Senior\nBronx | $11 | $13\nDenver | $7 | $9\nOakland | $7 | $7\nAtlanta | $14 | $15\nSan Francisco | $9 | $12",
+    "table_title": "Zoo ticket prices",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "dfd679143641a2d7c72cf16133966fec8f57493ccf93a730b4086216a59d8583",
+      "023343c0dfe2cc954201eb47eb97aba8c6678fa8bad934c2da2f6d17834fae99"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "34371",
+    "question": "Mrs. Buchanan hosts an annual art contest for kids, and she keeps a record of the number of entries each year. According to the table, what was the rate of change between 2007 and 2008?",
+    "table": "Year | Number of entries\n2007 | 42\n2008 | 42\n2009 | 40\n2010 | 32\n2011 | 34",
+    "table_title": "Art contest entries",
+    "unit": "entries per year"
+  },
+  {
+    "answer_hashes": [
+      "80066ad519f4cfc5b9f9a46cf9605fdc697b487e474c6d1bf5b2b3c202fc55a0",
+      "80066ad519f4cfc5b9f9a46cf9605fdc697b487e474c6d1bf5b2b3c202fc55a0"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "25337",
+    "question": "Gary went to the store and bought 5 kilograms of soybean oil, 4 kilograms of sunflower seed oil, and 3 kilograms of vegetable oil. How much did he spend?",
+    "table": "peanut oil | $3 per kg\ncanola oil | $2 per kg\nvegetable oil | $2 per kg\nsoybean oil | $3 per kg\nolive oil | $3 per kg\nsunflower seed oil | $3 per kg",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "ffee827afdcce0c37b482eef18052d1877d8c9bc5c5aa6fe5b00a825b8ce61b7",
+      "7f7e2d88b7f24f700e8554a5e12c22a420bbcb95be9765e11cb29f99fb65d4ca"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "37401",
+    "question": "Every year Morristown has a citywide relay and reports the winning times. According to the table, what was the rate of change between 2018 and 2019?",
+    "table": "Year | Winning time (minutes)\n2015 | 42\n2016 | 43\n2017 | 37\n2018 | 45\n2019 | 38",
+    "table_title": "Winning relay times",
+    "unit": "minutes per year"
+  },
+  {
+    "answer_hashes": [
+      "774001b50a95e5fb1e8bd4ee6ea33e93942948cb49a8e98fa0972086b90ad16d"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "2420",
+    "question": "Darren looked over his calendar to see how many times he had soccer practice each month. What is the range of the numbers?",
+    "table": "Month | Number of practices\nJuly | 12\nAugust | 13\nSeptember | 16\nOctober | 19\nNovember | 22\nMarch | 28\nApril | 12\nMay | 14",
+    "table_title": "Soccer practice",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "d1f7a0008c5f50ea53b5f71de3b31f973441234f6d66171f04405197c4bd2b0e",
+      "4f8d11aae3d32a8f6988df8ce5c42ff1061425d75847ae7bd3af60c4ade99d32"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "15496",
+    "question": "An administrator at the Department of Motor Vehicles (DMV) tracked the average wait time from month to month. According to the table, what was the rate of change between October and November?",
+    "table": "Month | Waiting time (minutes)\nAugust | 14\nSeptember | 26\nOctober | 23\nNovember | 24\nDecember | 9",
+    "table_title": "Average waiting time at the DMV",
+    "unit": "minutes per month"
+  },
+  {
+    "answer_hashes": [
+      "67c7d3591d6e470ad3f5ccc892270914f5690eef281432712a368175aeaffd82",
+      "67c7d3591d6e470ad3f5ccc892270914f5690eef281432712a368175aeaffd82"
+    ],
+    "choices": [
+      "Friday",
+      "Saturday",
+      "Sunday",
+      "Monday"
+    ],
+    "grade": 2,
+    "id": "4593",
+    "question": "Jill kept a log of how many minutes she spent practicing ice skating over the past 4 days. On which day did Jill practice the least?",
+    "table": "Day | Minutes\nFriday | 90\nSaturday | 99\nSunday | 92\nMonday | 98",
+    "table_title": "Minutes spent practicing",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "25e296b8bbc18ab4cf98fe4287e87e148c81be2a52000f51a9c9b2697813a965"
+    ],
+    "choices": [
+      "yes",
+      "no"
+    ],
+    "grade": 5,
+    "id": "4115",
+    "question": "Linda has $6.00. Does she have enough to buy a dog leash and a bag of birdseed?",
+    "table": "fish bowl | $7.00\ndog bowl | $5.00\nbag of birdseed | $3.00\ndog leash | $3.00\nbag of cat treats | $2.00",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "307661d3926c86585d6794c1632e37cb7e4ca486ada9a9c7e61da9ebebd903b2",
+      "307661d3926c86585d6794c1632e37cb7e4ca486ada9a9c7e61da9ebebd903b2"
+    ],
+    "choices": [
+      "top of the skyscraper",
+      "bottom of the mine"
+    ],
+    "grade": 6,
+    "id": "34204",
+    "question": "Kylie likes watching the show Engineering Marvels. In last night's episode, the engineering team visited a tall skyscraper and a deep mine. A banner at the bottom of the screen showed the elevation of each location the team visited. Which location is closer to sea level?",
+    "table": "Location | Elevation (m)\nTop of the skyscraper | 275\nBottom of the mine | -260",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "25e296b8bbc18ab4cf98fe4287e87e148c81be2a52000f51a9c9b2697813a965"
+    ],
+    "choices": [
+      "yes",
+      "no"
+    ],
+    "grade": 5,
+    "id": "19848",
+    "question": "Bernard has $0.10. Does he have enough to buy a lemon drop and a sour apple candy?",
+    "table": "sour apple candy | $0.07\nlemon drop | $0.03\ngum drop | $0.01\ngummy bear | $0.05\ncinnamon candy | $0.05",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "0b66059af76d4bc7e336b4dd813aa93e73ac994126cf8e5bb9a66b961a8964ec",
+      "0b66059af76d4bc7e336b4dd813aa93e73ac994126cf8e5bb9a66b961a8964ec"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "13608",
+    "question": "Lakeside requires all dogs to be registered with the city and keeps records of the distribution of different breeds. What fraction of dogs registered with the city are Yorkshire Terriers? Simplify your answer.",
+    "table": "Breed | Number of dogs registered\nLabrador Retrievers | 400\nBeagles | 660\nBoxers | 560\nYorkshire Terriers | 860\nGolden Retrievers | 600\nOther | 450",
+    "table_title": "Dog ownership",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "d9c31c6ea6be08a89b834bcb806b6442365d09c2890f31689a63bc713ed5a496",
+      "d9c31c6ea6be08a89b834bcb806b6442365d09c2890f31689a63bc713ed5a496"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "5903",
+    "question": "For a class assignment, Wyatt wanted to study whether or not the color of a person's car correlates with the color of his or her hair. He spent an hour at a stoplight recording the color of each car that passed and the hair color of its driver. What is the probability that a randomly selected driver has a blue car and has red hair? Simplify any fractions.",
+    "table": " | Red hair | Blonde hair\nRed car | 7 | 3\nBlue car | 3 | 6",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "8a357860e3253bbc6f6f33128319b26059aa1ed34db340c79f186780ea3aaa93"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "34759",
+    "question": "The Arcadia Tourism Office researched how often people played miniature golf last summer. How many people are there in all?",
+    "table": "Times played | Frequency\n0 | 18\n1 | 11\n2 | 8\n3 | 7",
+    "table_title": "Playing miniature golf last summer",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "25e296b8bbc18ab4cf98fe4287e87e148c81be2a52000f51a9c9b2697813a965"
+    ],
+    "choices": [
+      "yes",
+      "no"
+    ],
+    "grade": 3,
+    "id": "16956",
+    "question": "Tara has $43. Does she have enough to buy a pair of sandals and a winter jacket?",
+    "table": "yellow skirt | $12\npair of sandals | $19\ngray sweatshirt | $11\nwinter jacket | $22\npair of jeans | $35",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "11033482f9b845ceda81f1e121e66486ebc31d63735ad7970bcc1bd5d942d1a0"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "4380",
+    "question": "During a lab exercise, students in Professor Whitaker's class rolled a 6-sided die and recorded the results. Which number was rolled the most times?",
+    "table": "Rolls of a | 6-sided die\nNumbers rolled | Frequency\n1 | 15\n2 | 19\n3 | 18\n4 | 20\n5 | 14\n6 | 6",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "f5be94f8e334020b00a4afceaf835786222b85920fd17c51be13470ece945292",
+      "f5be94f8e334020b00a4afceaf835786222b85920fd17c51be13470ece945292"
+    ],
+    "choices": [
+      "10:00 A.M.",
+      "12:00 P.M.",
+      "12:30 P.M.",
+      "11:00 A.M."
+    ],
+    "grade": 4,
+    "id": "16850",
+    "question": "Look at the following schedule. Judy is at the shopping district. If she wants to arrive at the baseball stadium at 1.30 P.M., what time should she get on the train?",
+    "table": "shopping district | 10:00 A.M. | 10:45 A.M. | 11:00 A.M.\nrestaurant district | 11:00 A.M. | 11:45 A.M. | 12:00 P.M.\nfootball stadium | 12:00 P.M. | 12:45 P.M. | 1:00 P.M.\ncity park | 12:30 P.M. | 1:15 P.M. | 1:30 P.M.\nbaseball stadium | 1:30 P.M. | 2:15 P.M. | 2:30 P.M.",
+    "table_title": "Subway train schedule",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "e235fc06e4b2ecb5ff8d9141a0fd70d7e9d9d79db81cf91d3499410371b274ec"
+    ],
+    "choices": [
+      "yes",
+      "no"
+    ],
+    "grade": 7,
+    "id": "36431",
+    "question": "Marcy has $32. Does she have enough to buy a pumpkin pie and a chocolate cheesecake?",
+    "table": "chocolate cheesecake | $18\nkey lime pie | $11\npecan pie | $10\npumpkin pie | $15",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "e8b45a38a767e558ca799c0a3a553143299b92ed223b5c1b83bca9c5bf8e2901",
+      "16dbaef735c03dde2aa48aaa4aee4bcc826f34da8c69f1be2b257ecf2d361fd0"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "7548",
+    "question": "This morning, Mr. Goodman released the scores from last week's spelling test. What is the lowest score?",
+    "table": "Stem | Leaf \n1 | 7\n2 | 0, 5\n3 | \n4 | 0, 2, 6, 9",
+    "table_title": "Spelling test scores",
+    "unit": "points"
+  },
+  {
+    "answer_hashes": [
+      "6aac06e711422c4547f297f6c4d47944972a86f6916b6cd69dea18dba4a0e2e2",
+      "6aac06e711422c4547f297f6c4d47944972a86f6916b6cd69dea18dba4a0e2e2"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "8905",
+    "question": "A veterinarian in Dover treats a number of different kinds of animals every year. What fraction of pets treated were reptiles? Simplify your answer.",
+    "table": "Pet | Number of cases\nRabbits | 360\nBirds | 170\nReptiles | 640\nOther | 220",
+    "table_title": "Pets treated by the vet",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "40c837525c395df4961eb54d1369545986baecd70359ddb643e13bccc501d7a2",
+      "40c837525c395df4961eb54d1369545986baecd70359ddb643e13bccc501d7a2"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "8996",
+    "question": "How much money does Kayla need to buy a CD signed by a famous band and a DVD signed by a famous comedian?",
+    "table": "program signed by a famous dancer | $22\nDVD signed by a famous comedian | $81\nCD signed by a famous band | $37\nphotograph signed by a famous movie star | $65",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "67c7d3591d6e470ad3f5ccc892270914f5690eef281432712a368175aeaffd82",
+      "67c7d3591d6e470ad3f5ccc892270914f5690eef281432712a368175aeaffd82"
+    ],
+    "choices": [
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday"
+    ],
+    "grade": 2,
+    "id": "1998",
+    "question": "A coffee shop monitored the number of cups of coffee sold each day. On which day did the shop sell the fewest cups?",
+    "table": "Day | Number of cups\nTuesday | 362\nWednesday | 332\nThursday | 363\nFriday | 328",
+    "table_title": "Cups of coffee sold",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "eb78bdb5b16a477336fb95f25df9343409399601e009b53405b6e72ca5b8fea7",
+      "eb78bdb5b16a477336fb95f25df9343409399601e009b53405b6e72ca5b8fea7"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "19313",
+    "question": "How much more does a grandfather clock cost than a crystal vase?",
+    "table": "silver coat rack | $796.00\ngrandfather clock | $628.00\ncrystal sculpture | $734.00\nrug | $274.00\ncrystal vase | $464.00\noil painting | $328.00",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "56838624fa37c1a5a2143a49b41f48d4834aa7080fe1a428640e515757009a2e",
+      "56838624fa37c1a5a2143a49b41f48d4834aa7080fe1a428640e515757009a2e"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "5502",
+    "question": "How much money does Deb need to buy 3 beach blankets?",
+    "table": "yellow bath towel | $11.00\nbeach blanket | $12.00\nflannel sheet | $22.00\nnavy blue bath mat | $13.00\nfleece blanket | $12.00",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "11033482f9b845ceda81f1e121e66486ebc31d63735ad7970bcc1bd5d942d1a0",
+      "febca2585dbdd03bad6ff8dcd2295c21303f7b2fe2b746eda3b14a8397013a93"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "26127",
+    "question": "A farmer counted the number of apples on each tree in her orchard. How many trees have fewer than 50 apples?",
+    "table": "Stem | Leaf \n3 | 5\n4 | 0, 3, 7\n5 | 2, 2, 2, 3, 4, 8, 9\n6 | 2, 6, 8\n7 | 6, 7, 9\n8 | 8, 9, 9\n9 | 0",
+    "table_title": "Apples per tree",
+    "unit": "trees"
+  },
+  {
+    "answer_hashes": [
+      "25e296b8bbc18ab4cf98fe4287e87e148c81be2a52000f51a9c9b2697813a965"
+    ],
+    "choices": [
+      "yes",
+      "no"
+    ],
+    "grade": 5,
+    "id": "36563",
+    "question": "Brianna has $0.70. Does she have enough to buy a piece of black mica and a piece of green slate?",
+    "table": "smooth piece of marble | $0.27\npiece of green slate | $0.37\nsmooth piece of sea glass | $0.44\npiece of black mica | $0.29",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "5da108d965e1177e0eaa8aeecca9e33ceee054fda3bf82d577a7926d90bf2d80",
+      "5da108d965e1177e0eaa8aeecca9e33ceee054fda3bf82d577a7926d90bf2d80"
+    ],
+    "choices": [
+      "8:10 P.M.",
+      "5:00 P.M.",
+      "8:35 P.M.",
+      "8:05 P.M."
+    ],
+    "grade": 3,
+    "id": "16278",
+    "question": "Look at the following schedule. When does the unicycle rider's performance begin?",
+    "table": "Performer | Begin | End\nthe jugglers | 4:10 P.M. | 4:15 P.M.\nthe trapeze artists | 4:25 P.M. | 4:45 P.M.\nthe strongman | 5:00 P.M. | 5:05 P.M.\nthe stuntman | 5:15 P.M. | 5:55 P.M.\nthe tightrope walkers | 6:00 P.M. | 6:35 P.M.\nthe magician | 6:40 P.M. | 7:20 P.M.\nthe clowns | 7:35 P.M. | 8:05 P.M.\nthe unicycle rider | 8:10 P.M. | 8:35 P.M.",
+    "table_title": "Circus schedule",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "c392edca867c0763a1b760bd7549f1f64b450583bb0ad1825610cada5c67a967",
+      "e5795d1c32044380744788c06eed2033457a51e3039e3eaf6b6699d4cf4c6031"
+    ],
+    "choices": null,
+    "grade": 4,
+    "id": "7724",
+    "question": "Sixth graders at Weston Middle School are taught in classes of various sizes. How many more students are in Mrs. South's class than Ms. North's class?",
+    "table": "Teacher | Boys | Girls\nMr. Center | 8 | 7\nMs. North | 19 | 4\nMrs. South | 17 | 16",
+    "table_title": "Sixth grade classes",
+    "unit": "students"
+  },
+  {
+    "answer_hashes": [
+      "1320f389258e73e367a1ee5e4fa3524e118970139011a7d055e964e25ae60092",
+      "b3cca0c57005ac74e70173dc18bd2ee85fae605f11d737e586b5a08487805458"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "36313",
+    "question": "A pair of Harrison High School hockey fans counted the number of games won by the school each year. According to the table, what was the rate of change between 2011 and 2012?",
+    "table": "Year | Games won\n2008 | 11\n2009 | 7\n2010 | 6\n2011 | 5\n2012 | 7",
+    "table_title": "Hockey games won by Harrison High",
+    "unit": "games per year"
+  },
+  {
+    "answer_hashes": [
+      "add50b14f6d82b15f0354705ae3654b5d551c5dc6068eb21df572158e8c0dbc2"
+    ],
+    "choices": [
+      "linear",
+      "nonlinear"
+    ],
+    "grade": 8,
+    "id": "31442",
+    "question": "The table shows a function. Is the function linear or nonlinear?",
+    "table": "x | y\n14 | 19\n15 | 9\n16 | 1",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "e273bce151b527d4f0882e008366c56d0f2e4c0cc7b878da9d723a80a693206e"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "1048",
+    "question": "The parks department compared how many basketball hoops there are at each park. What is the median of the numbers?",
+    "table": "Park | Number of basketball hoops\nMooreland Park | 14\nRiverfront Park | 18\nWestfield Park | 11\nOtter Park | 18\nPinehurst Park | 12",
+    "table_title": "Basketball hoops",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "fe169b362ce1de2ae515b2fde65c8b1eb5179e587f520106b4b3bda5774132bf",
+      "fe169b362ce1de2ae515b2fde65c8b1eb5179e587f520106b4b3bda5774132bf",
+      "fe169b362ce1de2ae515b2fde65c8b1eb5179e587f520106b4b3bda5774132bf"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "10803",
+    "question": "How much money does Kendrick need to buy 2 Yorkshire Terriers?",
+    "table": "Yorkshire Terrier | $1,562.00\nAustralian Shepherd | $1,964.00\nPomeranian | $1,178.00\nGolden Retriever | $2,530.00\nBeagle | $1,441.00\nEnglish Bulldog | $1,580.00",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "c35653bdacb5060032d21a9dc41c4c0610b786280e82ca4f9ea46c26fb7fac5d",
+      "1e39165238758299b3923ce74caa942246d9e9f712fcf04dec7ff2bc1ee17a7b"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "1838",
+    "question": "A pet store owner had his staff count the number of fish in each tank. How many tanks have at least 50 fish?",
+    "table": "Stem | Leaf \n2 | 3, 4, 5\n3 | 8\n4 | 1, 2, 3\n5 | 1, 2, 8, 8\n6 | 3, 6\n7 | \n8 | 6",
+    "table_title": "Fish per tank",
+    "unit": "tanks"
+  },
+  {
+    "answer_hashes": [
+      "2b223e5f9d6101a8cdeeee55082d04465e22a1ead5ba7184de0c3122d556fc0b",
+      "2b10915e32085fdf56d53dc4bf558872e80da79b20ff6ba3f8be0c6aa6c996d7"
+    ],
+    "choices": null,
+    "grade": 4,
+    "id": "15979",
+    "question": "Before deciding which flavors of ice cream to bring to the county fair, the manager at Arianna's Ice Cream Parlor asked some children to vote for their favorite flavors. How many children voted for strawberry ice cream?",
+    "table": "Ice cream flavor | Girls | Boys\nStrawberry | 16 | 12\nMint chip | 8 | 3\nVanilla | 18 | 12\nPecan praline | 17 | 10",
+    "table_title": "Favorite ice cream flavors",
+    "unit": "children"
+  },
+  {
+    "answer_hashes": [
+      "63d72bdfb3e4eeef74c2b73c1ed03f1838ace1dd47a6a3ba8e757b645b46f7c5"
+    ],
+    "choices": [
+      "potatoes",
+      "peas",
+      "apples",
+      "canola"
+    ],
+    "grade": 5,
+    "id": "29142",
+    "question": "An Idaho farmer has been monitoring crop prices over time. In 2003, which crop cost the most per cwt?",
+    "table": "Crop | 2003 | 2004\nPeas | $9 | $7\nPotatoes | $4 | $4\nApples | $20 | $12\nCanola | $10 | $11",
+    "table_title": "Idaho crop prices per cwt",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "11033482f9b845ceda81f1e121e66486ebc31d63735ad7970bcc1bd5d942d1a0",
+      "66c2d8b0e8707d3ca46f453eee97a07eb201f5136a056683b8549c1f1e408619"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "36217",
+    "question": "Dakota kept track of the number of characters in each book she read. How many books had at least 20 characters but fewer than 30 characters?",
+    "table": "Stem | Leaf \n1 | 5, 8, 8\n2 | 1, 3, 5, 6\n3 | 0, 1, 6, 9\n4 | 0, 0, 0, 2, 2, 6, 7, 9",
+    "table_title": "Characters per book",
+    "unit": "books"
+  },
+  {
+    "answer_hashes": [
+      "b418048310179ce7fa4962b73472f5904f2aa87ab50369168c88da44646ea867",
+      "b418048310179ce7fa4962b73472f5904f2aa87ab50369168c88da44646ea867"
+    ],
+    "choices": [
+      "1:15 P.M.",
+      "11:15 A.M.",
+      "12:30 P.M.",
+      "12:15 P.M."
+    ],
+    "grade": 4,
+    "id": "11933",
+    "question": "Look at the following schedule. Eli got on the bus at the grocery store at 10.45 A.M. What time will he get to the doctor's office?",
+    "table": "the grocery store | 10:30 A.M. | 10:45 A.M. | 11:00 A.M.\nthe movie theater | 11:00 A.M. | 11:15 A.M. | 11:30 A.M.\nthe kickball field | 11:45 A.M. | 12:00 P.M. | 12:15 P.M.\nthe doctor's office | 12:00 P.M. | 12:15 P.M. | 12:30 P.M.\nthe playground | 1:00 P.M. | 1:15 P.M. | 1:30 P.M.",
+    "table_title": "Bus schedule",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "d1f7a0008c5f50ea53b5f71de3b31f973441234f6d66171f04405197c4bd2b0e",
+      "be573c8a17b746539ac26c18ab0bff9da66335c61923d089687cd2a2633c6a6a"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "7059",
+    "question": "To figure out how many vacation days he had left to use, Kendrick looked over his old calendars to figure out how many days of vacation he had taken each year. According to the table, what was the rate of change between 2007 and 2008?",
+    "table": "Year | Vacation days\n2007 | 24\n2008 | 25\n2009 | 29\n2010 | 21\n2011 | 22",
+    "table_title": "Vacation days taken by Kendrick",
+    "unit": "vacation days per year"
+  },
+  {
+    "answer_hashes": [
+      "d1f7a0008c5f50ea53b5f71de3b31f973441234f6d66171f04405197c4bd2b0e",
+      "c0b4d3abb64078456537b692fc6fb5aea72c60be7eb2c93f14cc38569c6143ff"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "2474",
+    "question": "In hopes of raising more funds for arts education, some parents in the Fairfax School District publicized the current per-student arts education budget. According to the table, what was the rate of change between 2010 and 2011?",
+    "table": "Year | Per-student budget\n2007 | $26\n2008 | $21\n2009 | $27\n2010 | $16\n2011 | $17",
+    "table_title": "Fairfax arts education budget",
+    "unit": "$, per year"
+  },
+  {
+    "answer_hashes": [
+      "3809e81c02e2ae490f7e8f431ad8c72cb80e48aa3f2d8a8abdffcdbca1a5c5ab",
+      "aa8e2864f3496b7b3fa523319536302b40288284b54362e155ace93308dce2ca"
+    ],
+    "choices": null,
+    "grade": 1,
+    "id": "18347",
+    "question": "Each shopping bag has 5 pairs of jeans. How many pairs of jeans are in 6 shopping bags?",
+    "table": "Number of shopping bags | Number of pairs of jeans\n1 | 5\n2 | 10\n3 | 15\n4 | 20\n5 | 25\n6 | ?",
+    "table_title": "",
+    "unit": "pairs of jeans"
+  },
+  {
+    "answer_hashes": [
+      "8a357860e3253bbc6f6f33128319b26059aa1ed34db340c79f186780ea3aaa93",
+      "8a357860e3253bbc6f6f33128319b26059aa1ed34db340c79f186780ea3aaa93"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "36155",
+    "question": "How much more does a lawn mower cost than a ladder?",
+    "table": "hammer | $24.00\nlawn mower | $78.00\nshovel | $10.00\nladder | $34.00",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "9b620dd2ba9a90322091b3a3c67bc5ebcb9b598c15cb24a6dd67d396d693f89e",
+      "9b620dd2ba9a90322091b3a3c67bc5ebcb9b598c15cb24a6dd67d396d693f89e"
+    ],
+    "choices": [
+      "Southport-Fort Fisher",
+      "Fauntleroy-Vashon",
+      "Mukilteu-Clinton",
+      "Ocracoke"
+    ],
+    "grade": 4,
+    "id": "23642",
+    "question": "For an economics project, Ernest determined the cost of ferry rides for bicycles and cars. Of the ferries shown, which charges the least for a car?",
+    "table": "Ferry | Car | Bicycle\nSeattle-Bremerton | $12 | $8\nFauntleroy-Vashon | $15 | $5\nOcracoke | $15 | $3\nSouthport-Fort Fisher | $5 | $2\nMukilteu-Clinton | $7 | $5",
+    "table_title": "Ferry fares",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "aa1edcaa794ab9a423a47731608a2c79d9f34bd5bb51764edec6368b265b8914",
+      "aa1edcaa794ab9a423a47731608a2c79d9f34bd5bb51764edec6368b265b8914",
+      "ab26d89a40aaefc23a1ddb017d36d7168cce8e5022855f2e30136ea4e49ce840"
+    ],
+    "choices": null,
+    "grade": 3,
+    "id": "4134",
+    "question": "An author recorded how many words she wrote in the past 5 days. How many words in total did the author write on Monday and Wednesday?",
+    "table": "Day | Number of words\nMonday | 808\nTuesday | 707\nWednesday | 858\nThursday | 387\nFriday | 143",
+    "table_title": "Words written",
+    "unit": "words"
+  },
+  {
+    "answer_hashes": [
+      "a39bd703f1b1d5f4552157c897ecb7947dc5940c2b49b0e2033a0328933a0779"
+    ],
+    "choices": [
+      "shortage",
+      "surplus"
+    ],
+    "grade": 5,
+    "id": "30461",
+    "question": "Look at the table. Then answer the question. At a price of $945, is there a shortage or a surplus?",
+    "table": "Price | Quantity demanded | Quantity supplied\n$755 | 15,000 | 3,600\n$945 | 12,800 | 7,800\n$1,135 | 10,600 | 12,000\n$1,325 | 8,400 | 16,200\n$1,515 | 6,200 | 20,400",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "33af4bbd8b4d6477d9788b21cd3c653dded7394fe4085c62e7abddcc848078c9",
+      "5ad34bd153ed56eddd952132804795d4dba53862c0daf20e8cfcf2b0a2f82610"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "19392",
+    "question": "Mrs. Ballard, the science teacher, informed her students of their scores on Monday's test. What is the highest score?",
+    "table": "Stem | Leaf \n1 | 4, 9\n2 | \n3 | \n4 | 3, 8\n5 | 0, 2, 6\n6 | \n7 | 4\n8 | 1, 4\n9 | 0",
+    "table_title": "Science test scores",
+    "unit": "points"
+  },
+  {
+    "answer_hashes": [
+      "add50b14f6d82b15f0354705ae3654b5d551c5dc6068eb21df572158e8c0dbc2"
+    ],
+    "choices": [
+      "linear",
+      "nonlinear"
+    ],
+    "grade": 8,
+    "id": "24080",
+    "question": "The table shows a function. Is the function linear or nonlinear?",
+    "table": "x | y\n10 | 18\n11 | 8\n12 | 1",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "a39bd703f1b1d5f4552157c897ecb7947dc5940c2b49b0e2033a0328933a0779"
+    ],
+    "choices": [
+      "shortage",
+      "surplus"
+    ],
+    "grade": 5,
+    "id": "25369",
+    "question": "Look at the table. Then answer the question. At a price of $750, is there a shortage or a surplus?",
+    "table": "Price | Quantity demanded | Quantity supplied\n$750 | 10,000 | 2,600\n$840 | 9,000 | 6,800\n$930 | 8,000 | 11,000\n$1,020 | 7,000 | 15,200\n$1,110 | 6,000 | 19,400",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "c1b4a0d63384afd3a25562362504915f539d4e40963d4805148f70826279e38c",
+      "c1b4a0d63384afd3a25562362504915f539d4e40963d4805148f70826279e38c"
+    ],
+    "choices": null,
+    "grade": 4,
+    "id": "22404",
+    "question": "How much money does Kylie need to buy a ladder and a wrench?",
+    "table": "lawn sprinkler | $13.00\nladder | $36.00\nwheelbarrow | $30.00\nwrench | $11.00\nlawn mower | $96.00\ncan of paint | $15.00",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "b4a88eb553baffa3f9e77fd830e0c7d06cd5d66a350a80b331db6e7c805d8a85",
+      "4381b4df705a3e8e239b91a1c46aa0e7f33159fdefe2880df7083ae3717e4928"
+    ],
+    "choices": null,
+    "grade": 6,
+    "id": "21543",
+    "question": "Alvin counted the number of problems on each of his tests. How many tests had fewer than 50 problems?",
+    "table": "Stem | Leaf \n2 | 1, 9, 9\n3 | 8\n4 | 2, 5\n5 | 2, 5, 8\n6 | 8\n7 | 0, 7\n8 | 1, 4",
+    "table_title": "Problems per test",
+    "unit": "tests"
+  },
+  {
+    "answer_hashes": [
+      "3debd3fa6e8fa1689f5c5406eab71810e2f1dc933c47d92c714dd55ae0328c1a",
+      "3debd3fa6e8fa1689f5c5406eab71810e2f1dc933c47d92c714dd55ae0328c1a"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "659",
+    "question": "How much more does a tortoise cost than a ferret?",
+    "table": "tortoise | $468.00\nferret | $351.00\nboa constrictor | $274.00\nparrot | $727.00",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "92cde2524695207e43755dfe4b0d4fceabbbf5aab583b9782c7b7f970c93bfc4"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "35360",
+    "question": "The parents running this year's craft sale counted the number of key chains made by volunteers. How many people are there in all?",
+    "table": "Key chains made | Frequency\n1 | 13\n2 | 16\n3 | 2\n4 | 9\n5 | 3\n6 | 14",
+    "table_title": "Making key chains",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "249d5fa18d57c6ad843b86cebadbb1015b97a6bd42ec0fd7105f6ea898ab01b5",
+      "ce888549a949d3e3b9edf654bcba2948dd754827bfdc93834e03139cadbe59d2"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "5823",
+    "question": "A museum curator counted the number of paintings in each exhibit at the art museum. How many exhibits have at least 20 paintings but fewer than 50 paintings?",
+    "table": "Stem | Leaf \n1 | 5\n2 | 5, 9\n3 | 0\n4 | \n5 | \n6 | 3, 6",
+    "table_title": "Paintings per exhibit",
+    "unit": "exhibits"
+  },
+  {
+    "answer_hashes": [
+      "774001b50a95e5fb1e8bd4ee6ea33e93942948cb49a8e98fa0972086b90ad16d",
+      "b329d29b9206c5249aad06e1cb3c1583dfecd88ca7d3de1db49146c5fe86aa01"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "26599",
+    "question": "At a swim meet, Eve noted the size of various swim teams. How many teams have fewer than 80 swimmers?",
+    "table": "Stem | Leaf \n4 | 4, 9\n5 | 0, 0, 1, 4, 7, 7\n6 | 0, 2, 4, 6\n7 | 0, 0, 5, 9\n8 | 2, 3, 4, 4, 4, 4, 7, 8\n9 | 0",
+    "table_title": "Swimming team sizes (number of swimmers)",
+    "unit": "teams"
+  },
+  {
+    "answer_hashes": [
+      "f1d9734563c0ea4942a01a3da77859cee7d21951d587a1a284712705f65ec09f",
+      "12f1d81f977dc9ea0fc8249845f583a8b0dc6f61d207f79b3e5de7483f331e79"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "22973",
+    "question": "Mitch, a journalism student, counted the number of pages in several major magazines. How many magazines had at least 40 pages but less than 100 pages?",
+    "table": "Stem | Leaf \n2 | 9\n3 | \n4 | 3\n5 | \n6 | 1, 1\n7 | \n8 | \n9 | 0, 0",
+    "table_title": "Pages per magazine",
+    "unit": "magazines"
+  },
+  {
+    "answer_hashes": [
+      "c97d9d42cb62aa51ca85d290f05aced479f3c99cddd6c56a2b03efddca08107e"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "12047",
+    "question": "Some friends discussed the sizes of their coin collections. What is the mode of the numbers?",
+    "table": "Name | Number of coins\nRaymond | 8\nBryan | 8\nAustin | 10\nMeg | 9\nZoe | 9\nSean | 9",
+    "table_title": "Coin collections",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "65e168d52de912be58fd245d1fa1566eea98f4678724cc4ec0ce4f12f635d5bc",
+      "65e168d52de912be58fd245d1fa1566eea98f4678724cc4ec0ce4f12f635d5bc"
+    ],
+    "choices": [
+      "12:45 P.M.",
+      "1:45 P.M.",
+      "7:30 A.M.",
+      "6:15 A.M."
+    ],
+    "grade": 4,
+    "id": "30512",
+    "question": "Look at the following schedule. Sidney got on the train at Arcadia at 6.15 A.M. What time will she get to Burlington?",
+    "table": "Brookfield | 4:30 A.M. | 10:00 A.M. | 3:45 P.M.\nWashington | 5:30 A.M. | 1:15 P.M. | 4:45 P.M.\nArcadia | 6:15 A.M. | 11:30 A.M. | 5:30 P.M.\nBurlington | 7:30 A.M. | 12:45 P.M. | 1:45 P.M.\nOak Grove | 9:00 A.M. | 2:15 P.M. | 3:15 P.M.",
+    "table_title": "Train schedule",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "307661d3926c86585d6794c1632e37cb7e4ca486ada9a9c7e61da9ebebd903b2",
+      "307661d3926c86585d6794c1632e37cb7e4ca486ada9a9c7e61da9ebebd903b2"
+    ],
+    "choices": [
+      "top of the skyscraper",
+      "bottom of the mine"
+    ],
+    "grade": 6,
+    "id": "21095",
+    "question": "Mabel likes watching the show Engineering Marvels. In last night's episode, the engineering team visited a tall skyscraper and a deep mine. A banner at the bottom of the screen showed the elevation of each location the team visited. Which location is closer to sea level?",
+    "table": "Location | Elevation (m)\nTop of the skyscraper | 275\nBottom of the mine | -260",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "33af4bbd8b4d6477d9788b21cd3c653dded7394fe4085c62e7abddcc848078c9",
+      "48ad530ba7525568a1375ce5c7a93b8e5a65a303c339e09f71dc1e80c7501d2b"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "23293",
+    "question": "The librarian at the public library counted the number of books on each shelf. What is the largest number of books?",
+    "table": "Stem | Leaf \n6 | 1, 5, 6, 7\n7 | \n8 | 0, 3, 4, 4\n9 | 0",
+    "table_title": "Books per shelf",
+    "unit": "books"
+  },
+  {
+    "answer_hashes": [
+      "612f837063757a273d3b6288dce9ee9f9cb8bd812653d40b6a4c78d324c1d96e"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "14121",
+    "question": "Some students in a biology class compared how many times they went to the park last week to work on their plant research projects. How many students are there in all?",
+    "table": "Number of trips | Frequency\n0 | 13\n1 | 17\n2 | 2\n3 | 4\n4 | 12",
+    "table_title": "Trips to the park last week",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "30b983ba350789cd92c4a35642d3cdf99b1784d3b6b64f3ffc6591deeba7ecd1"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "34608",
+    "question": "In considering whether to open a new branch, the city council examined the number of times some typical residents went to the library last month. How many people are there in all?",
+    "table": "Number of trips | Frequency\n1 | 18\n2 | 3\n3 | 11\n4 | 14\n5 | 7",
+    "table_title": "Going to the library last month",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "6d0c67d7f2b222b57ecdcd890f16459d657a4bbabb75c3c5eebb1d527ab0b9c4",
+      "6d0c67d7f2b222b57ecdcd890f16459d657a4bbabb75c3c5eebb1d527ab0b9c4"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "27949",
+    "question": "Spencer is a pediatrics nurse who conducts the first neonatal exam on newborn patients. He makes note of the newborns' height, weight, eye color, and heart rate, among other things. What is the probability that a randomly selected baby has brown eyes and has a fast heart rate (>100 bpm)? Simplify any fractions.",
+    "table": " | Slow heart rate (<100 bpm) | Fast heart rate (>100 bpm)\nBrown eyes | 6 | 2\nBlue eyes | 3 | 4",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "ae2ea899c9f31285e168dbb3d9b08a46c8662465c16b876156b9368869b8f795",
+      "ae2ea899c9f31285e168dbb3d9b08a46c8662465c16b876156b9368869b8f795"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "24521",
+    "question": "Paul is shopping for a new bicycle. He is most interested in color and type of tires. What is the probability that a randomly selected bike has road bike tires and is red? Simplify any fractions.",
+    "table": " | Red | Green\nRoad bike tires | 3 | 2\nMountain bike tires | 1 | 4",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "47ad526d7aaab9b960dc2ee21777ec87d26b6630c48015906b40b4b0a026872b",
+      "47ad526d7aaab9b960dc2ee21777ec87d26b6630c48015906b40b4b0a026872b"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "9567",
+    "question": "How much more does a book about South America cost than a book about hiking?",
+    "table": "book about South America | $3.43\nbook about the Olympics | $2.92\nbook about soccer | $6.06\nbook about Antarctica | $7.88\nbook about trains | $4.54\nbook about hiking | $1.84",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "a0e78c6990ee9b309cb384b2e02530fd507d29839bfd32777293973e8046841d",
+      "a0e78c6990ee9b309cb384b2e02530fd507d29839bfd32777293973e8046841d"
+    ],
+    "choices": [
+      "Layla",
+      "Jennifer",
+      "Isabella",
+      "Deb"
+    ],
+    "grade": 2,
+    "id": "21059",
+    "question": "The players on a quiz show received the following scores. Who had the lowest score?",
+    "table": "Name | Score\nLayla | 49\nJennifer | 41\nIsabella | 48\nDeb | 43",
+    "table_title": "Quiz show scores",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "b4a88eb553baffa3f9e77fd830e0c7d06cd5d66a350a80b331db6e7c805d8a85",
+      "4381b4df705a3e8e239b91a1c46aa0e7f33159fdefe2880df7083ae3717e4928"
+    ],
+    "choices": null,
+    "grade": 6,
+    "id": "29422",
+    "question": "Tristan counted the number of problems on each of his tests. How many tests had fewer than 60 problems?",
+    "table": "Stem | Leaf \n2 | 3, 6, 9\n3 | 9\n4 | \n5 | 2, 5",
+    "table_title": "Problems per test",
+    "unit": "tests"
+  },
+  {
+    "answer_hashes": [
+      "b626cada7dae7d85f4f70ef121fffe7ba0eba2ca2525eb3bf9fd9fc04ba0080d",
+      "b626cada7dae7d85f4f70ef121fffe7ba0eba2ca2525eb3bf9fd9fc04ba0080d"
+    ],
+    "choices": null,
+    "grade": 3,
+    "id": "23194",
+    "question": "How much money does Kylie need to buy a telephone and a microwave?",
+    "table": "microwave | $64.00\nradio | $22.00\ntelephone | $50.00\nCD player | $35.00\ncomputer mouse | $17.00",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "a39bd703f1b1d5f4552157c897ecb7947dc5940c2b49b0e2033a0328933a0779"
+    ],
+    "choices": [
+      "shortage",
+      "surplus"
+    ],
+    "grade": 5,
+    "id": "31728",
+    "question": "Look at the table. Then answer the question. At a price of $275, is there a shortage or a surplus?",
+    "table": "Price | Quantity demanded | Quantity supplied\n$155 | 23,000 | 1,600\n$185 | 21,400 | 2,800\n$215 | 19,800 | 4,000\n$245 | 18,200 | 5,200\n$275 | 16,600 | 6,400",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "c549ba149783be07b112519bfa5b392a6765d95bb2cc7106b5cff8f44092d3e9",
+      "c549ba149783be07b112519bfa5b392a6765d95bb2cc7106b5cff8f44092d3e9"
+    ],
+    "choices": null,
+    "grade": 4,
+    "id": "12373",
+    "question": "How much money does Brennan need to buy a green colored pencil and a purple colored pencil?",
+    "table": "green colored pencil | $0.76\nthick black marker | $0.45\npackage of pencil lead | $0.71\nmechanical pencil | $0.42\npurple colored pencil | $0.94",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "25845f978bd2b9be0e42295649a08882fa2aa3b4e1a8d0b56891e7ff04cc9b79",
+      "25845f978bd2b9be0e42295649a08882fa2aa3b4e1a8d0b56891e7ff04cc9b79",
+      "25845f978bd2b9be0e42295649a08882fa2aa3b4e1a8d0b56891e7ff04cc9b79"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "11130",
+    "question": "How much money does Stefan need to buy a European vacation package and an Australian vacation package?",
+    "table": "Caribbean vacation package | $3,067\nHawaiian vacation package | $9,919\nEuropean vacation package | $8,830\nAustralian vacation package | $7,221\nAfrican safari vacation package | $2,180\nJamaican vacation package | $3,400",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "2451eb819dfd05951e8d613eb9bcc9f840831a75788d4eabf400a8fb04aacbe3",
+      "2451eb819dfd05951e8d613eb9bcc9f840831a75788d4eabf400a8fb04aacbe3"
+    ],
+    "choices": [
+      "Northside Zoo",
+      "Eastern Zoo"
+    ],
+    "grade": 5,
+    "id": "20590",
+    "question": "A zoologist counted the number of reptiles at each of the state's zoos. Are there more reptiles at the Eastern Zoo or the Northside Zoo?",
+    "table": "Zoo | Turtles | Lizards\nNorthside Zoo | 8 | 12\nEastern Zoo | 14 | 5\nWilderness Zoo | 13 | 18\nSouth Zoo | 5 | 7\nPacific Zoo | 13 | 15",
+    "table_title": "Reptiles in zoos",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "98a1f924158870780591d29919b1ae81c650d1d465934f8d82da8954f274e879"
+    ],
+    "choices": [
+      "underground lake",
+      "mountain peak"
+    ],
+    "grade": 6,
+    "id": "11726",
+    "question": "Kyle's campground is close to two hiking trails with scenic destinations. One trail ends at an underground lake in the bottom of a small cave. The other trail ends at a mountain peak. The elevation of each destination is shown on the campground map. Which trail's destination is farther from sea level?",
+    "table": "Destination | Elevation (ft.)\nUnderground lake | -350\nMountain peak | 325",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "b6440e7e12df6939a18024d44de9edc891495e47fde0ed709ec0cb14f1aa117d"
+    ],
+    "choices": null,
+    "grade": 2,
+    "id": "31085",
+    "question": "Each table has 10 notepads. How many notepads are on 6 tables?",
+    "table": "Number of tables | Number of notepads\n1 | 10\n2 | 20\n3 | 30\n4 | 40\n5 | 50\n6 | ?",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "a39bd703f1b1d5f4552157c897ecb7947dc5940c2b49b0e2033a0328933a0779"
+    ],
+    "choices": [
+      "shortage",
+      "surplus"
+    ],
+    "grade": 5,
+    "id": "18057",
+    "question": "Look at the table. Then answer the question. At a price of $950, is there a shortage or a surplus?",
+    "table": "Price | Quantity demanded | Quantity supplied\n$550 | 21,500 | 1,900\n$650 | 18,300 | 3,000\n$750 | 15,100 | 4,100\n$850 | 11,900 | 5,200\n$950 | 8,700 | 6,300",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "0e6a959a71e5b1093bbf2d23855f396d94b3fa6c0ffc2a8dadcea44e99c90bcb",
+      "0e6a959a71e5b1093bbf2d23855f396d94b3fa6c0ffc2a8dadcea44e99c90bcb"
+    ],
+    "choices": null,
+    "grade": 4,
+    "id": "28175",
+    "question": "A stock broker followed the stock prices of a certain set of companies. How much did Houston Sporting Goods's stock cost on Tuesday?",
+    "table": "Company | Monday | Tuesday\nHouston Sporting Goods | $1 | $12\nComputer Data Company | $6 | $19\nThompson Corporation | $6 | $8",
+    "table_title": "Stock prices",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "e8b45a38a767e558ca799c0a3a553143299b92ed223b5c1b83bca9c5bf8e2901",
+      "a335cac52550bb44dc3326f88802b0a90683c4c0ed4902ee88834c726e6c72d7"
+    ],
+    "choices": null,
+    "grade": 6,
+    "id": "2732",
+    "question": "A museum curator counted the number of paintings in each exhibit at the art museum. How many exhibits have fewer than 57 paintings?",
+    "table": "Stem | Leaf \n3 | 0, 1, 1, 2, 2, 2, 8\n4 | 1, 3, 4, 7, 9\n5 | 0, 0, 1, 2, 4, 8, 9\n6 | 9",
+    "table_title": "Paintings per exhibit",
+    "unit": "exhibits"
+  },
+  {
+    "answer_hashes": [
+      "303d0363b3057eb9ca65c4076f7aabdb4362a156ca66a7a2222e9c2f65b18f85",
+      "303d0363b3057eb9ca65c4076f7aabdb4362a156ca66a7a2222e9c2f65b18f85"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "12442",
+    "question": "Every afternoon, Matthew enjoys a cup of hot tea in one of his many teacups. Once, Matthew counted all the teacups in his collection, noting their colors and size. What is the probability that a randomly selected cup is yellow and medium? Simplify any fractions.",
+    "table": " | Small | Medium\nGreen | 3 | 3\nYellow | 5 | 5",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "83decd531bf49eec19b6fa9f203a0ac0ffa261e0d8251fa4504a3505ea0b4bc6",
+      "482de8ef1ae6a3702ce8a7375a2a12e3d7f64258f0895ac722f761ca22001feb"
+    ],
+    "choices": null,
+    "grade": 7,
+    "id": "1971",
+    "question": "A food critic counted the number of menu items at each restaurant in town. How many restaurants have fewer than 90 menu items?",
+    "table": "Stem | Leaf \n1 | 2, 8\n2 | 1, 9\n3 | 0\n4 | \n5 | 0, 3, 4, 5, 5, 8, 9\n6 | 3, 7, 9\n7 | 1, 9, 9\n8 | 0, 9",
+    "table_title": "Menu items per restaurant",
+    "unit": "restaurants"
+  },
+  {
+    "answer_hashes": [
+      "b6440e7e12df6939a18024d44de9edc891495e47fde0ed709ec0cb14f1aa117d"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "4985",
+    "question": "Kelsey jotted down how many minutes she spent practicing tennis in the past 5 days. What is the median of the numbers?",
+    "table": "Day | Minutes\nSunday | 56\nMonday | 60\nTuesday | 60\nWednesday | 58\nThursday | 61",
+    "table_title": "Minutes spent practicing",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "6597cc3eeef014ea9baae10e93a72a2af4d932ca7c1b6ffb144dc59ee8b3d4a4",
+      "6597cc3eeef014ea9baae10e93a72a2af4d932ca7c1b6ffb144dc59ee8b3d4a4"
+    ],
+    "choices": null,
+    "grade": 6,
+    "id": "28111",
+    "question": "How much would it cost to buy 3+1/2 pounds of parsley?",
+    "table": "cilantro | $7/lb\nsage | $4/lb\nthyme | $9/lb\nparsley | $5/lb\nmint | $8/lb",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "67c7d3591d6e470ad3f5ccc892270914f5690eef281432712a368175aeaffd82",
+      "67c7d3591d6e470ad3f5ccc892270914f5690eef281432712a368175aeaffd82"
+    ],
+    "choices": [
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "grade": 2,
+    "id": "27763",
+    "question": "A cable company analyst paid attention to how many new customers it had each day. On which day did the cable company have the fewest new customers?",
+    "table": "Day | Number of new customers\nWednesday | 79\nThursday | 72\nFriday | 71\nSaturday | 75",
+    "table_title": "New cable customers",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "06f5e63b435b607d87a0e47c59813d863ada6d7321d112e1450fce933c8b0457",
+      "06f5e63b435b607d87a0e47c59813d863ada6d7321d112e1450fce933c8b0457"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "7336",
+    "question": "Brett has $147.44. How much money will Brett have left if he buys a pair of shoes and a pair of boots?",
+    "table": "pair of shorts | $19.69\npair of brown pants | $24.61\npair of boots | $43.10\npair of shoes | $27.71",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "9739701f80e8356d0520c0c9680a2755367a2deacf3edc2ccd772660b18c3f26",
+      "9739701f80e8356d0520c0c9680a2755367a2deacf3edc2ccd772660b18c3f26"
+    ],
+    "choices": [
+      "adding an upgrade",
+      "buying a used phone"
+    ],
+    "grade": 6,
+    "id": "23754",
+    "question": "Jayla is looking at the price of new cell phones online. Her favorite company, OrangeTech, has a special this weekend. Jayla can add an upgrade to a phone for an additional cost, or she can buy a used phone to get a discount. The change in price for each option is shown in the table. Which option results in a greater change in price?",
+    "table": "Option | Change in phone price\nAdd an upgrade | $60\nBuy a used phone | -$75",
+    "table_title": "",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "d97b7c968296b644e5e42b299e2d1d692306893d6aaa8566740eeed1400269ee"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "15153",
+    "question": "Professor Richmond compiled the scores from the last quiz. How many students scored less than 9?",
+    "table": "Score | Frequency\n5 | 17\n6 | 5\n7 | 18\n8 | 12\n9 | 4\n10 | 13",
+    "table_title": "Scores on the last quiz",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "08a61eaccea3e52c7f8c5e41dbae20618c4ad461d73731d220211256e146b522",
+      "08a61eaccea3e52c7f8c5e41dbae20618c4ad461d73731d220211256e146b522"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "2848",
+    "question": "How much more does a bottle of vegetable oil cost than a bottle of vinegar?",
+    "table": "bottle of ketchup | $1.17\nbottle of vegetable oil | $4.08\nbottle of mustard | $2.44\nbottle of vinegar | $1.37",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "25ee7dbbbc7ed647a6aa7e090adaacdd09ca8011365f66bbea4f7fe1b6d83d95"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "28012",
+    "question": "Franco recalled how many minutes he had spent at orchestra rehearsal in the past 5 days. What is the median of the numbers?",
+    "table": "Day | Minutes\nTuesday | 76\nWednesday | 67\nThursday | 81\nFriday | 73\nSaturday | 75",
+    "table_title": "Minutes spent rehearsing",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "05bab542e30994952437ea2bf254d5983f05ae192268c1c914340df48bbad8f4",
+      "05bab542e30994952437ea2bf254d5983f05ae192268c1c914340df48bbad8f4"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "32461",
+    "question": "Edmond has $15.84. How much money will Edmond have left if he buys a book of crossword puzzles and a map of the United States?",
+    "table": "book of poems | $8.00\nmap of the world | $3.77\nmap of the United States | $9.86\nmagazine | $3.38\nbook of crossword puzzles | $4.69",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "f1d9734563c0ea4942a01a3da77859cee7d21951d587a1a284712705f65ec09f",
+      "042ff091b49acc88ef46a458c56a97ef888eb5b010c2afca14ca254fee330401"
+    ],
+    "choices": null,
+    "grade": 4,
+    "id": "16134",
+    "question": "Cody's Candies has been studying how much chocolate people have been eating in different countries. In 2002, how much more chocolate did Denmark consume per capita than Australia?",
+    "table": "Country | 2002 | 2005\nAustralia | 4 | 5\nGermany | 10 | 11\nDenmark | 9 | 8\nBelgium | 8 | 11",
+    "table_title": "Chocolate consumption per capita (kg)",
+    "unit": "kg"
+  },
+  {
+    "answer_hashes": [
+      "b7b613c9bcbf058d410ef4914da653352595920b38e159015cac88136aff585b"
+    ],
+    "choices": null,
+    "grade": 5,
+    "id": "26178",
+    "question": "Some scooter companies compared how many scooters they sold. What is the mean of the numbers?",
+    "table": "Company | Number of scooters sold\nScooter City | 79\nGo-Go Scooters | 65\nScooters and More | 78\nLet's Jet Scooters | 77\nRocket Scooters | 71\nScooters Only | 63\nZippy Scooters | 73\nSweeney Scooters | 70",
+    "table_title": "Scooters sold",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "8f01fd4790b53dc0bfa4c5fbc3385b777392721f1a6597c2f02d8e371a7b82c1",
+      "8f01fd4790b53dc0bfa4c5fbc3385b777392721f1a6597c2f02d8e371a7b82c1"
+    ],
+    "choices": null,
+    "grade": 8,
+    "id": "28217",
+    "question": "How much more does a blueberry cheesecake cost than a cherry pie?",
+    "table": "blueberry cheesecake | $13.70\nchocolate cake | $12.19\ncherry pie | $10.18\nbanana cream pie | $12.27\ncarrot cake | $17.56\npineapple upside-down cake | $19.12",
+    "table_title": "",
+    "unit": "$"
+  },
+  {
+    "answer_hashes": [
+      "9a88459deb1defd938efefc5bf5f025acfacb2c11111542e46f5b04ded42d4e8",
+      "9a88459deb1defd938efefc5bf5f025acfacb2c11111542e46f5b04ded42d4e8"
+    ],
+    "choices": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday"
+    ],
+    "grade": 2,
+    "id": "30128",
+    "question": "Shannon baked cookies each day for a bake sale. On which day did Shannon bake the fewest cookies?",
+    "table": "Day | Number of cookies\nMonday | 223\nTuesday | 231\nWednesday | 213\nThursday | 212",
+    "table_title": "Cookies baked",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "f01458074dcec984e96866c9f8dbec26e06890f256e49dd5a4d991752053969f",
+      "f01458074dcec984e96866c9f8dbec26e06890f256e49dd5a4d991752053969f"
+    ],
+    "choices": [
+      "Shelley",
+      "Zoe",
+      "Rose",
+      "Pedro"
+    ],
+    "grade": 2,
+    "id": "17486",
+    "question": "Some friends played golf and compared their scores. Who had the highest score?",
+    "table": "Name | Score\nShelley | 71\nZoe | 76\nRose | 75\nPedro | 79",
+    "table_title": "Golf scores",
+    "unit": ""
+  },
+  {
+    "answer_hashes": [
+      "2cf693906536124bb5b7f076a6a9452db9fe16b8de36884481417c36170c25d5",
+      "2cf693906536124bb5b7f076a6a9452db9fe16b8de36884481417c36170c25d5"
+    ],
+    "choices": null,
+    "grade": 3,
+    "id": "19794",
+    "question": "How much money does Joel need to buy a red sweater and a pair of shoes?",
+    "table": "pair of shoes | $22.00\nred sweater | $16.00\ngray sweatshirt | $11.00\nblue sweater | $22.00",
+    "table_title": "",
+    "unit": "$"
+  }
+]

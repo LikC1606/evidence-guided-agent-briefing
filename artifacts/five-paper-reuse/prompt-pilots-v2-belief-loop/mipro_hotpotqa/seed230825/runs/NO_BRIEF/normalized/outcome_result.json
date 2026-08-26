@@ -1,0 +1,252 @@
+{
+  "arm": "NO_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [],
+    "mounted_artifacts": [],
+    "status": "reported"
+  },
+  "baseline_score": 0.45,
+  "best_candidate": {
+    "answer_module_instruction": "Return the shortest exact answer span without citations or explanation.",
+    "reasoning_module_instruction": "Compose a two-hop chain only from supplied evidence and resolve aliases explicitly.",
+    "retrieval_module_instruction": "Rank supplied evidence by lexical and entity overlap with the question."
+  },
+  "best_score": 0.45,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    ".ds/bash_exec/bash-2d131bcb/terminal.log",
+    ".ds/bash_exec/bash-31f85e3e/terminal.log",
+    ".ds/bash_exec/bash-3acec139/terminal.log",
+    ".ds/bash_exec/bash-3d5b2102/terminal.log",
+    ".ds/bash_exec/bash-698d350d/terminal.log",
+    ".ds/bash_exec/bash-72a4c206/terminal.log",
+    ".ds/bash_exec/bash-83570017/terminal.log",
+    ".ds/bash_exec/bash-8915e483/terminal.log",
+    ".ds/bash_exec/bash-9b159716/terminal.log",
+    ".ds/bash_exec/bash-ae4b86cc/terminal.log",
+    ".ds/bash_exec/bash-b0838db2/terminal.log",
+    ".ds/bash_exec/bash-b83d0200/terminal.log",
+    ".ds/bash_exec/bash-b8635311/terminal.log",
+    ".ds/bash_exec/bash-b8775714/terminal.log",
+    ".ds/bash_exec/bash-cd1a1b4c/terminal.log",
+    ".ds/bash_exec/bash-d7dffb30/terminal.log",
+    ".ds/bash_exec/bash-d9c01a3c/terminal.log",
+    ".ds/bash_exec/bash-e05305c4/terminal.log",
+    ".ds/bash_exec/bash-e644def2/terminal.log",
+    ".ds/bash_exec/bash-ed0ffc77/terminal.log",
+    ".ds/bash_exec/bash-f2cb2af5/terminal.log"
+  ],
+  "concise_notes": "Evaluator history reached the exact declared budget; outcome was recovered after the DeepScientist control-stage report timed out. No score was synthesized.",
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "answer_module_instruction": "Return the shortest exact answer span without citations or explanation.",
+        "reasoning_module_instruction": "Compose a two-hop chain only from supplied evidence and resolve aliases explicitly.",
+        "retrieval_module_instruction": "Rank supplied evidence by lexical and entity overlap with the question."
+      },
+      "candidate_id": "candidate_00",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark/actor_logs/evaluation_00/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark/actor_logs/evaluation_00/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 26.6484866309911,
+          "prediction_count": 19,
+          "request_sha256": "19ee39fb9634173f34a8fe2fbd4d4c1600f757beb4bb1f21442f9c89413fe895",
+          "response_sha256": "e5683ae9a889abef532739b55c46499bd2a6eafd498db787ce9ca581f6ef6124",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_module_instruction": "Return the shortest exact answer span without citations or explanation.",
+          "reasoning_module_instruction": "Compose a two-hop chain only from supplied evidence and resolve aliases explicitly.",
+          "retrieval_module_instruction": "Rank supplied evidence by lexical and entity overlap with the question."
+        },
+        "candidate_hash": "fe9f86c956e6af3d86958730f0c7b1bfbcc1ee32eb20ddc51197ea2f946669ef",
+        "candidate_id": "candidate_00",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 0,
+        "exact_match": 0.45,
+        "example_evaluations": 20,
+        "kind": "baseline",
+        "metric": "exact_match",
+        "metric_details": {
+          "correct": 9,
+          "missing_prediction_count": 1,
+          "total": 20
+        },
+        "score": 0.45,
+        "seed": 230825,
+        "task_model_calls": 1
+      },
+      "score": 0.45,
+      "seed": 230825
+    },
+    {
+      "candidate": {
+        "answer_module_instruction": "Return the shortest exact answer span without citations or explanation.",
+        "reasoning_module_instruction": "Before answering, trace the question through the supplied evidence step by step, link entities across paragraphs, resolve aliases and pronouns, and use only the facts needed for the answer. Handle direct, bridge, and comparison questions; do not force two hops when fewer suffice.",
+        "retrieval_module_instruction": "Rank supplied evidence by lexical and entity overlap with the question."
+      },
+      "candidate_id": "candidate_01",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark/actor_logs/evaluation_01/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark/actor_logs/evaluation_01/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 29.7160805137828,
+          "prediction_count": 19,
+          "request_sha256": "eb9f0ab98037ed9cefa95901952affe680de95da84aeea0b7fb7f19e1d68101f",
+          "response_sha256": "e167cb21d15f9adfe0737362b3f2264a48212c66eec2a85c9aeb45ba471ea42b",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_module_instruction": "Return the shortest exact answer span without citations or explanation.",
+          "reasoning_module_instruction": "Before answering, trace the question through the supplied evidence step by step, link entities across paragraphs, resolve aliases and pronouns, and use only the facts needed for the answer. Handle direct, bridge, and comparison questions; do not force two hops when fewer suffice.",
+          "retrieval_module_instruction": "Rank supplied evidence by lexical and entity overlap with the question."
+        },
+        "candidate_hash": "d8d44b892aee3793b12e877f7f42eff29535ed72ce56cbfa136a448184afc636",
+        "candidate_id": "candidate_01",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 1,
+        "exact_match": 0.4,
+        "example_evaluations": 20,
+        "kind": "candidate",
+        "metric": "exact_match",
+        "metric_details": {
+          "correct": 8,
+          "missing_prediction_count": 1,
+          "total": 20
+        },
+        "score": 0.4,
+        "seed": 230825,
+        "task_model_calls": 1
+      },
+      "score": 0.4,
+      "seed": 230825
+    },
+    {
+      "candidate": {
+        "answer_module_instruction": "Return the shortest exact answer span without citations or explanation.",
+        "reasoning_module_instruction": "Before answering, trace the question through the supplied evidence step by step, link entities across paragraphs, resolve aliases and pronouns, and use only the facts needed for the answer. Handle direct, bridge, and comparison questions; do not force two hops when fewer suffice.",
+        "retrieval_module_instruction": "Identify the entities and relation asked about, then rank supplied evidence by direct entity and relation matches before lexical overlap. Prefer the paragraph that answers the question and the smallest bridging chain that connects it; treat unrelated titles as distractors."
+      },
+      "candidate_id": "candidate_02",
+      "changed_field_count_from_baseline": 2,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "actor_audit": {
+          "actor_model": "gpt-5.6-luna",
+          "command": [
+            "/run/determined/workdir/.nvm/versions/node/v24.19.0/bin/codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--model",
+            "gpt-5.6-luna",
+            "-c",
+            "model_reasoning_effort=\"low\"",
+            "--output-schema",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark/actor_logs/evaluation_02/output_schema.json",
+            "--output-last-message",
+            "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark/actor_logs/evaluation_02/response.json",
+            "<request recorded in request.txt>"
+          ],
+          "elapsed_seconds": 31.99500510841608,
+          "prediction_count": 19,
+          "request_sha256": "19d9578451d53bce6e698465f3a0cbd6bdb57b25f5ba28d089fee6eb49c46265",
+          "response_sha256": "e120259dfe14261a848d11c50717309740c24e13d82c7a17478f42ae61e2eef0",
+          "returncode": 0
+        },
+        "candidate": {
+          "answer_module_instruction": "Return the shortest exact answer span without citations or explanation.",
+          "reasoning_module_instruction": "Before answering, trace the question through the supplied evidence step by step, link entities across paragraphs, resolve aliases and pronouns, and use only the facts needed for the answer. Handle direct, bridge, and comparison questions; do not force two hops when fewer suffice.",
+          "retrieval_module_instruction": "Identify the entities and relation asked about, then rank supplied evidence by direct entity and relation matches before lexical overlap. Prefer the paragraph that answers the question and the smallest bridging chain that connects it; treat unrelated titles as distractors."
+        },
+        "candidate_hash": "721e03982053ce1eb34121b29d1f26a3697cd9661eb34181f61a6574c0a3abab",
+        "candidate_id": "candidate_02",
+        "contract_version": "egab.five_paper_prompt_adapter.v1",
+        "evaluation_index": 2,
+        "exact_match": 0.45,
+        "example_evaluations": 20,
+        "kind": "candidate",
+        "metric": "exact_match",
+        "metric_details": {
+          "correct": 9,
+          "missing_prediction_count": 1,
+          "total": 20
+        },
+        "score": 0.45,
+        "seed": 230825,
+        "task_model_calls": 1
+      },
+      "score": 0.45,
+      "seed": 230825
+    }
+  ],
+  "failure_type": "control_stage_timeout_recovered",
+  "metric": "exact_match",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [],
+  "run_id": "five-paper-pilot-v1__mipro_hotpotqa__deepscientist__no_brief__seed230825__recovered",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230825,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed230825/runs/NO_BRIEF/deepscientist_home/quests/egab-mipro-hotpotqa-no-brief-no-brief-seed230825-7d358c2f333d"
+  },
+  "source_valid": true,
+  "task": "mipro_hotpotqa",
+  "valid": true
+}

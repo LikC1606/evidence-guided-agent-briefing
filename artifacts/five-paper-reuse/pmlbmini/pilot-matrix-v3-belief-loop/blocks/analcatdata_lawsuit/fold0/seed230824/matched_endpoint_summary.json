@@ -1,0 +1,52 @@
+{
+  "arms": [
+    {
+      "arm": "NO_BRIEF",
+      "candidate_hash": "b13aaed355aa3b2f99ad045444af0c1c99d3fbc923f2a19a216a656602732669",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230824/endpoint_results/NO_BRIEF.json",
+      "endpoint_result_sha256": "16a3473ab5f4c85ae550f14b672134eaa53ce3385a24249483088945d6eecd1a",
+      "generalization_gap": 0.012195121951219523,
+      "outer_test_roc_auc": 0.9878048780487805,
+      "outer_train_roc_auc": 1.0,
+      "public_best_roc_auc": 0.9842873176206509
+    },
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "candidate_hash": "b95ba353c9ec61e4e9c25bda81b33899c12b9c86ae153569abb61ec91237fcc8",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230824/endpoint_results/FREE_TEXT_BRIEF.json",
+      "endpoint_result_sha256": "46a536ef698c5610d4bc14a16edfea26d85cece6ec01dbf91b6c403e371dcd14",
+      "generalization_gap": -0.0006541665227884907,
+      "outer_test_roc_auc": 0.9959349593495935,
+      "outer_train_roc_auc": 0.995280792826805,
+      "public_best_roc_auc": 0.9728395061728395
+    },
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold0/seed230824/endpoint_results/VERIFIED_POLICY_BRIEF.json",
+      "endpoint_result_sha256": "a74f6d91c57cf40485d679e3cefd83fd1f6da7ca30a8f8e9daa22a0d9356597a",
+      "generalization_gap": 0.0006167581732448024,
+      "outer_test_roc_auc": 0.9979674796747967,
+      "outer_train_roc_auc": 0.9985842378480415,
+      "public_best_roc_auc": 0.9913580246913579
+    }
+  ],
+  "claim_boundary": "One dataset, one outer fold, and one agent seed is an engineering pilot, not confirmatory evidence.",
+  "comparisons": [
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - NO_BRIEF",
+      "outer_test_delta": 0.010162601626016232,
+      "public_delta": 0.007070707070707005
+    },
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - FREE_TEXT_BRIEF",
+      "outer_test_delta": 0.00203252032520318,
+      "public_delta": 0.01851851851851838
+    }
+  ],
+  "contract_version": "egab.pmlbmini_matched_endpoint_summary.v1",
+  "dataset_id": "analcatdata_lawsuit",
+  "outer_fold": 0,
+  "split_hash": "5f5f9b2ca04d83320c49f2baffdc4305c998028d34de3b0448cc5c648d1b27bd",
+  "status": "ok"
+}

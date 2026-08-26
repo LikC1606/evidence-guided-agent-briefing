@@ -1,0 +1,752 @@
+[
+  {
+    "id": "c735be2cf42fb9e53dbb050c",
+    "label": "0",
+    "text": "Statement: \"For at least a year now, I have called for two additional brigades, perhaps three.\"\nJob title: President\nState: Illinois\nParty: democrat\nContext: Afghanistan"
+  },
+  {
+    "id": "13a2a47ae15d40a4eb0fc1b0",
+    "label": "1",
+    "text": "Statement: \"I'll tell you what I can tell this country: If they want a president who doesn't believe in God, there's probably plenty of choices.\"\nJob title: author\nState: Arkansas\nParty: republican\nContext: Manchester, N.H."
+  },
+  {
+    "id": "14ea2c4a7df62188449494da",
+    "label": "0",
+    "text": "Statement: The United States has never been richer, if you look at per capita GDP.\nJob title: Representative of 9th District of Illinois\nState: Illinois\nParty: democrat\nContext: an interview on MSNBC"
+  },
+  {
+    "id": "8b102d402c9d130a2735ca2e",
+    "label": "1",
+    "text": "Statement: Like me, Scott Walker opposed the 1998 transportation bill and the $9 billion of wasteful spending.\nJob title: Member of Congress\nState: Wisconsin\nParty: republican\nContext: a radio ad for the Scott Walker gubernatorial campaign"
+  },
+  {
+    "id": "95e7f80ea9e9ff6858dd78b8",
+    "label": "0",
+    "text": "Statement: The Fed created $1.2 trillion out of nothing, gave it to banks, and some of them foreign banks, so that they could stabilize their operations.\nJob title: U.S. representative\nState: Ohio\nParty: democrat\nContext: a television interview"
+  },
+  {
+    "id": "83b4cff762ff2c6771a5f5fb",
+    "label": "0",
+    "text": "Statement: Polls show that Americans overwhelmingly support expanding background checks.\nJob title: U.S. Representative\nState: Arizona\nParty: democrat\nContext: an op-ed in the \"New York Times\""
+  },
+  {
+    "id": "4b27fdde08fe7d01640768ed",
+    "label": "0",
+    "text": "Statement: The coalition of Arab states against Libyas Moammar Gadhafi is the biggest coalition against a fellow Arab leader since the Persian Gulf War in 1990-1991.\nJob title: Senior fellow, U.S. Institute of Peace\nState: Washington, D.C.\nParty: none\nContext: an interview on ABC's \"This Week with Christiane Amanpour\""
+  },
+  {
+    "id": "92de4f13a61ff14cac4099ce",
+    "label": "1",
+    "text": "Statement: Stimulus tax cuts \"began showing up in paychecks of 4.8 million Indiana households about three months ago.\"\nJob title: President\nState: Illinois\nParty: democrat\nContext: a speech in Wakarusa, Ind."
+  },
+  {
+    "id": "b0b33cc9b13125f2d2a294e1",
+    "label": "1",
+    "text": "Statement: Forty-five percent of doctors say theyll quit if health care reform passes.\nJob title: \nState: \nParty: none\nContext: a statement on his Fox News Channel program"
+  },
+  {
+    "id": "d73b27512661fa7f374e6e6d",
+    "label": "1",
+    "text": "Statement: Warren Buffett called (Jeff) Greenes scheme financial weapons of mass destruction.\nJob title: \nState: Florida\nParty: democrat\nContext: a television ad"
+  },
+  {
+    "id": "1fd3ed9161053c2ffbc23f0f",
+    "label": "1",
+    "text": "Statement: Wisconsin was literally broke when Republicans took office in January 2011.\nJob title: State Assembly representative\nState: Wisconsin\nParty: republican\nContext: a tweet"
+  },
+  {
+    "id": "184779f7e89fd047bf7401c1",
+    "label": "0",
+    "text": "Statement: More people are struck by lightning than commit in-person voter fraud by impersonation.\nJob title: State Assembly member, 78th District\nState: Wisconsin\nParty: democrat\nContext: a blog post"
+  },
+  {
+    "id": "b6bb5765f5410373597eaf60",
+    "label": "0",
+    "text": "Statement: Nothing in the Constitution explicitly guarantees our right to vote.\nJob title: State Assembly member, 78th District\nState: Wisconsin\nParty: democrat\nContext: a speech"
+  },
+  {
+    "id": "2884a87e7c2cafc248c46669",
+    "label": "1",
+    "text": "Statement: In countries where there are higher, more strict gun laws, there is more gun violence.\nJob title: Co-host on Fox News Channel's \"The Five\"\nState: \nParty: none\nContext: a broadcast of \"The Five\" on Fox News"
+  },
+  {
+    "id": "ff20390f3ca37ad558a45345",
+    "label": "1",
+    "text": "Statement: We were not, I repeat, were not told that waterboarding or any of these other enhanced interrogation methods were used.\nJob title: House Minority Leader\nState: California\nParty: democrat\nContext: a news conference."
+  },
+  {
+    "id": "7510526936451f7fa02b2439",
+    "label": "0",
+    "text": "Statement: Health care premiums for consumers have doubled since 2001.\nJob title: U.S. Senator\nState: West Virginia\nParty: democrat\nContext: a column in the newspaper Roll Call"
+  },
+  {
+    "id": "7b5a6b5a3afd0d5b99efb200",
+    "label": "0",
+    "text": "Statement: Texas is the state that has now gone the longest without electing a Democrat statewide.\nJob title: attorney\nState: Texas\nParty: democrat\nContext: a panel at the Texas Tribune Festival."
+  },
+  {
+    "id": "76233331a4d75213706a374a",
+    "label": "1",
+    "text": "Statement: Says Kay Hagan supports waivers for friends of Obama and special treatment for Congress and their staffs.\nJob title: \nState: \nParty: none\nContext: a YouTube ad"
+  },
+  {
+    "id": "c19ae30f1c615b666c05a947",
+    "label": "0",
+    "text": "Statement: A white family is likely to have about six times as much wealth than a black or Hispanic family coming out of the recession.\nJob title: \nState: \nParty: none\nContext: comments on ABC's \"This Week\""
+  },
+  {
+    "id": "25c61596216485a7b59c8436",
+    "label": "0",
+    "text": "Statement: Heroin .. pours across our southern borders.\nJob title: President-Elect\nState: New York\nParty: republican\nContext: the third presidential debate"
+  },
+  {
+    "id": "3b708523a685e45ea145c7fc",
+    "label": "1",
+    "text": "Statement: Says HJM 20 was the only bill not assigned to a House committee.\nJob title: \nState: \nParty: organization\nContext: a blog post."
+  },
+  {
+    "id": "c1ba0748fa78f2bf38aa7f25",
+    "label": "1",
+    "text": "Statement: Wisconsin law says all recall petition signers must sign in the presence of another person.\nJob title: State treasurer\nState: Wisconsin\nParty: republican\nContext: a tweet"
+  },
+  {
+    "id": "2735cb4f1c258df25f6f6f7e",
+    "label": "0",
+    "text": "Statement: The Milwaukee business community did not speak about the facts -- and in support of train manufacturer Talgo -- as the Milwaukee-Madison rail link was being killed.\nJob title: Spanish-owned manufacturer of trains\nState: \nParty: none\nContext: a statement from the company"
+  },
+  {
+    "id": "d66ec94ddb79b0caed76af8e",
+    "label": "1",
+    "text": "Statement: Steve Southerland did not pay his taxes in 05, 06, 07, 08 or 09.\nJob title: \nState: Florida\nParty: democrat\nContext: a TV ad"
+  },
+  {
+    "id": "493915d7fd46cbd1c6dd2dff",
+    "label": "1",
+    "text": "Statement: Says Ron Johnson helped companies ship jobs overseas.\nJob title: \nState: Wisconsin\nParty: democrat\nContext: a TV ad"
+  },
+  {
+    "id": "af7ae01799ca210eac19f8e4",
+    "label": "0",
+    "text": "Statement: There is no war on coal. Period. There are more coal jobs and more coal produced in Ohio than there were five years ago, in spite of the talking points and the yard signs.\nJob title: U.S. Senator\nState: Ohio\nParty: democrat\nContext: a debate"
+  },
+  {
+    "id": "e2281539c1d9b41be76f70d2",
+    "label": "1",
+    "text": "Statement: State employees are actually going to get a pay raise.\nJob title: Governor of Ohio as of Jan. 10, 2011\nState: Ohio\nParty: republican\nContext: a news conference"
+  },
+  {
+    "id": "4a23e229bd52cd931b9e0f3e",
+    "label": "1",
+    "text": "Statement: A proposed regional transportation tax will last a minimum of 10 years, and has been approved to last longer.\nJob title: \nState: \nParty: none\nContext: "
+  },
+  {
+    "id": "5ab27b7b3422ab9cc3be1c8f",
+    "label": "0",
+    "text": "Statement: Says 80 percent of the health care dollars are spent by 20 percent of the population.\nJob title: State Senator\nState: Oregon\nParty: democrat\nContext: a floor speech."
+  },
+  {
+    "id": "ec46cb09679f11e2333e49cb",
+    "label": "0",
+    "text": "Statement: Right now in Georgia, nearly one in three leaving our prisons are re-convicted within three years.\nJob title: \nState: \nParty: republican\nContext: a speech"
+  },
+  {
+    "id": "e05d35771d2139fa4d3bab5b",
+    "label": "0",
+    "text": "Statement: Says Donald Trumpsfoundation took money other people gave to his charity and then bought a six-foot-tall painting of himself.\nJob title: President\nState: Illinois\nParty: democrat\nContext: a speech in Philadelphia"
+  },
+  {
+    "id": "f22215142c930d4fdae53254",
+    "label": "1",
+    "text": "Statement: A [bank] surveillance camera capturing a criminals face and other identifiable traits would certainly discourage robbery attempts and serve as a deterrent to robbers.\nJob title: Rhode Island legislator\nState: Rhode Island\nParty: democrat\nContext: a news release"
+  },
+  {
+    "id": "4b809e684504ede1537c5632",
+    "label": "0",
+    "text": "Statement: Even after Obamacare is fully implemented, there still will be tens of millions of people not covered.\nJob title: Actress\nState: California\nParty: none\nContext: a column in the \"Wall Street Journal\""
+  },
+  {
+    "id": "6627702b67c1ab3a7295f61d",
+    "label": "1",
+    "text": "Statement: Wisconsins new state budget includes a 15 percent increase for road construction and yet weve got local towns tearing up paved roads and replacing them with gravel.\nJob title: \nState: \nParty: none\nContext: a speech"
+  },
+  {
+    "id": "b6ea31232c1016d36728ddd5",
+    "label": "1",
+    "text": "Statement: Were second only to Boston in college students per capita.\nJob title: Philanthropist\nState: Wisconsin\nParty: none\nContext: a speech"
+  },
+  {
+    "id": "119ac236de2ad4d6a1a761a9",
+    "label": "1",
+    "text": "Statement: Says Thomas Jefferson said that government is best which governs least.\nJob title: Milwaukee County Executive\nState: Wisconsin\nParty: republican\nContext: a tweet"
+  },
+  {
+    "id": "5c22c2a39da43ba739271932",
+    "label": "0",
+    "text": "Statement: I am very proud, as governor of Florida, that we signed the first divestment act, as it relates to Iran, divesting any investments in companies that would invest in Iran.\nJob title: \nState: Florida\nParty: democrat\nContext: a U.S. Senate debate on CNN’s “State of the Union.”"
+  },
+  {
+    "id": "d193645be9f0abc81ebc95ea",
+    "label": "1",
+    "text": "Statement: Says Hillary Clinton has donated every cent shes ever earned from speaking fees to charity.\nJob title: \nState: \nParty: organization\nContext: a post on Facebook"
+  },
+  {
+    "id": "54ea16f19a4a76aef09f3896",
+    "label": "1",
+    "text": "Statement: Says If you compare the Portland Metro area to the CDCs statewide cavity rates ... the Portland Metro area would actually rank as having the 15th lowest cavity rate in the U.S.\nJob title: \nState: \nParty: organization\nContext: a campaign flier"
+  },
+  {
+    "id": "8880fd19f0f37f34d2b30f28",
+    "label": "1",
+    "text": "Statement: A $250 fine if youre caught with a plastic bag coming out of a store. Plastic bag police anyone?\nJob title: radio talk show host\nState: Oregon\nParty: none\nContext: a tweet"
+  },
+  {
+    "id": "39dba0f39412045092d9a6cd",
+    "label": "0",
+    "text": "Statement: Last year, we had zero percent growth in GDP in Virginia ...The only states that did worse than us were Alaska and Mississippi.\nJob title: \nState: \nParty: republican\nContext: a candidates' forum."
+  },
+  {
+    "id": "54fb34ac58304bff493fad8d",
+    "label": "1",
+    "text": "Statement: On the new dollar coins, \"'In God We Trust' is gone!\"\nJob title: \nState: \nParty: none\nContext: a message circulated to many people."
+  },
+  {
+    "id": "d30e444ff556a74469d797d0",
+    "label": "1",
+    "text": "Statement: \"Congress' approval rating is 11 percent. You know who's higher? Dick Cheney and HMOs.\"\nJob title: Governor\nState: New Mexico\nParty: democrat\nContext: Las Vegas"
+  },
+  {
+    "id": "d902c4bd125d5f7dec25375d",
+    "label": "1",
+    "text": "Statement: \"Even with recent changes, the average hourly wage at General Motors is still $75 an hour.\"\nJob title: U.S. Representative\nState: Alabama\nParty: republican\nContext: "
+  },
+  {
+    "id": "6ec22e5c5c88541fb05ad987",
+    "label": "1",
+    "text": "Statement: A referendum gives the people the chance to decide on cutting the Milwaukee County Board budget by two-thirds\nJob title: Member of state Assembly\nState: Wisconsin\nParty: republican\nContext: a news release"
+  },
+  {
+    "id": "5cee99dfc7b809d392634dd3",
+    "label": "1",
+    "text": "Statement: Under Lt. Gov. Lee Fisher, Ohio is 44th in the country in terms of getting money actually into worker retraining.\nJob title: U.S. senator from Ohio\nState: Ohio\nParty: republican\nContext: a debate"
+  },
+  {
+    "id": "68d2c961fbd5e21a96c50f6b",
+    "label": "1",
+    "text": "Statement: There is no record of congresswoman Betty Sutton ... ever holding a single in-person town hall meeting open to the general public.\nJob title: U.S. representative \nState: Ohio\nParty: republican\nContext: a news release"
+  },
+  {
+    "id": "3a27afd1713a296705e6356c",
+    "label": "0",
+    "text": "Statement: Says 97 percent of food stamp benefits are paid in the proper amounts to people who are really eligible.\nJob title: Former legislator and U.S. House member\nState: Texas\nParty: democrat\nContext: a U.S. House committee meeting."
+  },
+  {
+    "id": "730209fec8cd7ebaebcf05b0",
+    "label": "0",
+    "text": "Statement: State governments have little ability to stimulate job growth in the short run.\nJob title: \nState: \nParty: none\nContext: a newspaper article"
+  },
+  {
+    "id": "3524a21aed5b23fb0dbedc51",
+    "label": "1",
+    "text": "Statement: Wisconsins projected state budget shortfall is now as low as $1.5 billion\nJob title: Lawyer\nState: Wisconsin\nParty: democrat\nContext: a statutorially required report on the state budget deficit"
+  },
+  {
+    "id": "a6beeaef91eea17f4b09e82c",
+    "label": "0",
+    "text": "Statement: Says as a share of the US economy, the governments support for research and development (RD) has fallen by nearly two-thirds since the 1960s.\nJob title: \nState: \nParty: democrat\nContext: an opinion article"
+  },
+  {
+    "id": "2307ff0ce15451a03501a0de",
+    "label": "0",
+    "text": "Statement: Under this tax cut, middle-class families dont save enough for a weeks worth of groceries, while millionaires save enough to go on an exotic vacation.\nJob title: State Assemblyman\nState: New Jersey\nParty: democrat\nContext: a press release"
+  },
+  {
+    "id": "26c021b59fa934a03a603a70",
+    "label": "0",
+    "text": "Statement: Says he came to the Republican Party sooner in age than Ronald Reagan.\nJob title: Governor\nState: Texas\nParty: republican\nContext: Republican presidential primary debate"
+  },
+  {
+    "id": "1009b81a0e323926298ee950",
+    "label": "1",
+    "text": "Statement: McCain \"still thinks it's okay when women don't earn equal pay for equal work.\"\nJob title: Presidential candidate\nState: New York\nParty: democrat\nContext: a speech at the Democratic National Convention."
+  },
+  {
+    "id": "313e92568d94e33905395416",
+    "label": "1",
+    "text": "Statement: The Madison-Milwaukee (high-speed) train line is dead.\nJob title: Milwaukee County Executive\nState: Wisconsin\nParty: republican\nContext: a statement issued by a transition team leader"
+  },
+  {
+    "id": "06d2bacdff4f8590d283e08d",
+    "label": "0",
+    "text": "Statement: For the first time in over 40 years, Republicansdont hold a single statewide office in Virginia.\nJob title: Republican strategist\nState: Washington, D.C.\nParty: republican\nContext: a speech"
+  },
+  {
+    "id": "a800ce39d2ab206c81a8d646",
+    "label": "0",
+    "text": "Statement: You can buy lobster with food stamps.\nJob title: \nState: \nParty: republican\nContext: an article"
+  },
+  {
+    "id": "c5e1bc35e6490d71adcdbbb2",
+    "label": "1",
+    "text": "Statement: Says Measure 3-386 will cost a fortune for elections while Measure 3-388 will cost less.\nJob title: Clackamas County Commissioner\nState: Oregon\nParty: county-commissioner\nContext: in campaign literature "
+  },
+  {
+    "id": "d8808faa6f1d6172a0c2cc69",
+    "label": "0",
+    "text": "Statement: Says Marco Rubio knows full well I voted for his amendment to increase military spending to $697 billion.\nJob title: Senator\nState: Texas\nParty: republican\nContext: a Republican presidential debate in North Charleston, S.C."
+  },
+  {
+    "id": "c45e760aedd4d119fdf07389",
+    "label": "1",
+    "text": "Statement: Says the case of a Texas judge who refused to perform heterosexual weddings exposes a double standard in the case against Kentucky clerk Kim Davis.\nJob title: \nState: \nParty: none\nContext: a Facebook post"
+  },
+  {
+    "id": "101fab6683f1927151dd15f4",
+    "label": "0",
+    "text": "Statement: Under the new health care law, if a landscaper wants to buy a new lawnmower, or a restaurant needs a new ice-maker, they have to report that to the feds.\nJob title: Speaker of the House of Representatives\nState: Ohio\nParty: republican\nContext: a speech at the City Club of Cleveland"
+  },
+  {
+    "id": "e4513b76cb314f44e9a9445e",
+    "label": "1",
+    "text": "Statement: Says Gov. Scott Walker dropped out or was kicked out of college short of a degree not long after he was kicked out of student elections at Marquette University.\nJob title: \nState: Wisconsin\nParty: democrat\nContext: a web posting"
+  },
+  {
+    "id": "4c4fcd9e86c0353e869d8a10",
+    "label": "1",
+    "text": "Statement: Says the governor is going around the state talking about [how] we should fund an income tax cut that benefits higher income earners and not lower income earners\nJob title: \nState: \nParty: democrat\nContext: an interview with NJToday"
+  },
+  {
+    "id": "11e7a2e0dbac32f03caa8e5d",
+    "label": "1",
+    "text": "Statement: Says in Texas its legal to shoot someone whos committing a public nuisance under the cover of dark.\nJob title: Economics professor at the University of California (Berkeley)\nState: California\nParty: democrat\nContext: a blog post"
+  },
+  {
+    "id": "0aa52b2fc4bbe70ec0ffa624",
+    "label": "0",
+    "text": "Statement: The U.S. doesnt make television sets anymore.\nJob title: President-Elect\nState: New York\nParty: republican\nContext: a campaign speech"
+  },
+  {
+    "id": "365c62a443adc168fbfd38d3",
+    "label": "1",
+    "text": "Statement: What the facts say is ...the best scenario for kids is a loving mom and dad.\nJob title: Chairman, Republican National Committee\nState: Wisconsin\nParty: republican\nContext: comments on \"Meet the Press\""
+  },
+  {
+    "id": "8c8ec2594d845ca8267d27ba",
+    "label": "1",
+    "text": "Statement: The Department of Health and Human Services is providing $160 million to the state of Pennsylvania to set up a new high-risk insurance pool program that would cover any abortion legal in the state.\nJob title: Speaker of the House of Representatives\nState: Ohio\nParty: republican\nContext: a news release"
+  },
+  {
+    "id": "fc9c3b5a1d1ef7f204187787",
+    "label": "0",
+    "text": "Statement: In 2008, Charlie Crist applauded the pick of Sarah Palin and said she would do a great job.\nJob title: \nState: Florida\nParty: republican\nContext: a Tampa Bay Times guest column"
+  },
+  {
+    "id": "c26ee5aa4986a0f20cf07a30",
+    "label": "0",
+    "text": "Statement: More women are graduating from college now than men.\nJob title: Senate minority leader\nState: Kentucky\nParty: republican\nContext: remarks to voters in Kentucky"
+  },
+  {
+    "id": "b3bc858cd2e3b44606e67fac",
+    "label": "0",
+    "text": "Statement: The Baucus bill \"contains provisions that would send massive federal subsidies directly to both private insurance plans and government-chartered cooperatives that pay for elective abortion.\"\nJob title: \nState: \nParty: none\nContext: a press release"
+  },
+  {
+    "id": "ebc64628968b7f81d1d8747c",
+    "label": "1",
+    "text": "Statement: Says Rick Perrys Pay to Play politics led him to send $899 million to an offshore call center in Bermuda, driving down enrollment in childrens health insurance\nJob title: Political party\nState: Texas\nParty: democrat\nContext: news release"
+  },
+  {
+    "id": "784adaf70a7ff2766d2a2511",
+    "label": "1",
+    "text": "Statement: The Obama administration leaked information, deliberately or otherwise, that led to the identification of the Pakistani doctor that helped us in achieving our goals and killing bin Laden.\nJob title: \nState: \nParty: none\nContext: a web video"
+  },
+  {
+    "id": "4665fedc1249e81bd30866eb",
+    "label": "0",
+    "text": "Statement: It costs $10,000 a year to keep a child in school; it costs $30,000 a year to keep someone in prison.\nJob title: Governor of Oregon\nState: Oregon\nParty: democrat\nContext: in State of the State speech"
+  },
+  {
+    "id": "46dd27a1e31e220d7b39dba4",
+    "label": "1",
+    "text": "Statement: A few weeks ago Obama took Hamas and Iran OFF the terror list.\nJob title: \nState: \nParty: none\nContext: a Facebook post"
+  },
+  {
+    "id": "e0c453b6118208462966a63b",
+    "label": "1",
+    "text": "Statement: A proposed tax to fund transportation projects would spend $90,000 to take a single vehicle off the road during the morning and afternoon commute.\nJob title: Fayette County Commissioner\nState: Georgia\nParty: republican\nContext: a forum hosted by The Atlanta Journal-Constitution"
+  },
+  {
+    "id": "6995a4496a723dba437c8db3",
+    "label": "1",
+    "text": "Statement: McCain \"hasn't held executive responsibility.\"\nJob title: \nState: Arkansas\nParty: democrat\nContext: an interview on CBS' \"Face the Nation\""
+  },
+  {
+    "id": "04a9e69564c38b415cfbd698",
+    "label": "0",
+    "text": "Statement: With the exception of baby formula, the federal government does not require any food to carry an expiration date, and state laws vary widely.\nJob title: Host, Last Week Tonight\nState: \nParty: none\nContext: a segment on \"Last Week Tonight\""
+  },
+  {
+    "id": "4c74bfb7cb372f20cc7cb404",
+    "label": "1",
+    "text": "Statement: I think its seven or eight of the California system of universities dont even teach an American history course. Its not even available to be taught.\nJob title: \nState: Pennsylvania\nParty: republican\nContext: in a speech in Wisconsin"
+  },
+  {
+    "id": "2daf43c1efcce525328ff82f",
+    "label": "1",
+    "text": "Statement: Says Bill White profiteered in the aftermath of Hurricane Rita.\nJob title: Governor\nState: Texas\nParty: republican\nContext: a Perry website"
+  },
+  {
+    "id": "e76d7575736000c2c5c6cf09",
+    "label": "0",
+    "text": "Statement: Says Donald Trump wants to undo marriage equality.\nJob title: Presidential candidate\nState: New York\nParty: democrat\nContext: a campaign speech"
+  },
+  {
+    "id": "00911fd8d9300765359d586b",
+    "label": "1",
+    "text": "Statement: In early voting in Miami-Dade County, there is a trickle of two or three people a day at a very high cost to keep those public libraries and polls open.\nJob title: State Senator District 36\nState: Florida\nParty: republican\nContext: a Senate Rules Committee meeting"
+  },
+  {
+    "id": "c5dc28bf1aa1d0b94c03619c",
+    "label": "0",
+    "text": "Statement: Says Dan Patrick proposed Arizona-style show-me-your-papers legislation.\nJob title: Mayor, San Antonio\nState: Texas\nParty: democrat\nContext: Univision debate on immigration"
+  },
+  {
+    "id": "818dae25add78288d1d85baf",
+    "label": "0",
+    "text": "Statement: \"Sen. McCain was already turning his sights to Iraq just days after 9/11, and he became a leading supporter of an invasion and occupation of (Iraq).\"\nJob title: President\nState: Illinois\nParty: democrat\nContext: Orlando, Fla."
+  },
+  {
+    "id": "47f0507ee4a9df7e9fb18ee1",
+    "label": "1",
+    "text": "Statement: The departments of Commerce, Education and Energy and the EPA saw their spending increase by between 130 percent and 219 percent between 2008 and 2010.\nJob title: U.S. Congressman\nState: Texas\nParty: republican\nContext: a hearing of the congressional \"Supercommittee\""
+  },
+  {
+    "id": "1e89f8bbd758db7411d0c4af",
+    "label": "1",
+    "text": "Statement: Nearly 70 percent of all federal spending will go towards Social Security, Medicare, and Medicaid in fiscal year 2014.\nJob title: Republican congressional candidate\nState: Indiana\nParty: republican\nContext: a letter to a constituent"
+  },
+  {
+    "id": "dc506dd901171a15eef2990b",
+    "label": "1",
+    "text": "Statement: The cost-of-living increase in Social Security is tied to wage inflation.\nJob title: \nState: Pennsylvania\nParty: republican\nContext: an interview on NBC's \"Meet the Press\""
+  },
+  {
+    "id": "d0a19d3cf7be7a7556c3a4f6",
+    "label": "0",
+    "text": "Statement: Seventy percent of Americans dont have a college degree.\nJob title: \nState: Pennsylvania\nParty: republican\nContext: an interview on \"Face the Nation.\""
+  },
+  {
+    "id": "faad7961189b4870bc75fd54",
+    "label": "1",
+    "text": "Statement: When undocumented children are picked up at the border and told to appear later in court ... 90 percent do not then show up.\nJob title: U.S. Senator\nState: Arizona\nParty: republican\nContext: an interview on the PBS \"News Hour\""
+  },
+  {
+    "id": "efcd8622e5d831399ef4b65a",
+    "label": "0",
+    "text": "Statement: As a result of climate change, ice fishermen in Wisconsin are already noticing fewer days they can be out on our ice covered lakes.\nJob title: State Assembly member, 78th District\nState: Wisconsin\nParty: democrat\nContext: a speech"
+  },
+  {
+    "id": "8cd4499998ed8a0c1659e647",
+    "label": "0",
+    "text": "Statement: Three in four low-income workers dont have any paid sick days available.\nJob title: U.S. Senator\nState: Ohio\nParty: democrat\nContext:  a news release"
+  },
+  {
+    "id": "2f387d5cc1e48a042b1948b3",
+    "label": "1",
+    "text": "Statement: A judges order means theres a Constitution exemption zone if you live within 100 miles of the United States border.\nJob title: Social media posting\nState: \nParty: none\nContext: a Facebook post"
+  },
+  {
+    "id": "c31b33290cd225a2dab9f5f3",
+    "label": "0",
+    "text": "Statement: The budget submitted by Obama will add more to the debt than the outstanding debt of the previous 43 presidents combined.\nJob title: House Majority Leader\nState: Virginia\nParty: republican\nContext: a letter to the editor of the Richmond Times-Dispatch"
+  },
+  {
+    "id": "2c29af83d15a918350d18cd3",
+    "label": "0",
+    "text": "Statement: The number of inmates since 2000 on death row dying of natural causes has now surpassed the number of inmates executed.\nJob title: state House speaker\nState: Florida\nParty: republican\nContext: comments to reporters."
+  },
+  {
+    "id": "dbc9ce40e0b0b364ad3f99c2",
+    "label": "1",
+    "text": "Statement: Says the National Labor Relations Board told Boeing that it cant build a factory in a non-union state.\nJob title: Former governor\nState: Massachusetts\nParty: republican\nContext: a Republican presidential primary debate"
+  },
+  {
+    "id": "d78fa10addeee440ef51ed95",
+    "label": "0",
+    "text": "Statement: On federal stimulus money for expanding rail service.\nJob title: Milwaukee County Executive\nState: Wisconsin\nParty: republican\nContext: an announcement of an application for federal stimulus money for rail"
+  },
+  {
+    "id": "fd9db970cddf71dd28e96f1b",
+    "label": "0",
+    "text": "Statement: Medicare costs have slowed down dramatically. In fact, the first two months of this fiscal year, Medicare costs were down even in nominal terms relative to the previous year.\nJob title: Director of the Office of Management and Budget\nState: \nParty: democrat\nContext: an interview on CNN's \"State of the Union\""
+  },
+  {
+    "id": "dc5e14c5e8100dead88b8017",
+    "label": "1",
+    "text": "Statement: Wind power is the most undependable form of renewable energy.\nJob title: attorney\nState: Rhode Island\nParty: democrat\nContext: an appearance on \"10 News Conference.\""
+  },
+  {
+    "id": "7f60615ced06327cf93845c2",
+    "label": "1",
+    "text": "Statement: I made a bunch of these promises during the campaign. ... Weve got about 60 percent done in three years.\nJob title: President\nState: Illinois\nParty: democrat\nContext: a speech at a fundraiser"
+  },
+  {
+    "id": "3b78a9c81d0f8a1ba2598333",
+    "label": "0",
+    "text": "Statement: Putting three Republicans in my Cabinet...is unprecedented.\nJob title: President\nState: Illinois\nParty: democrat\nContext: a news conference"
+  },
+  {
+    "id": "b5d8be773ad77f419ddef664",
+    "label": "1",
+    "text": "Statement: Says broken compact fluorescent light bulbs allegedly cause migraines and epilepsy attacks.\nJob title: Founder, Eagle Forum\nState: Missouri\nParty: republican\nContext: an e-mail blast."
+  },
+  {
+    "id": "3a2f81b999afb69371b770cb",
+    "label": "0",
+    "text": "Statement: Texas families have kept more than $10 billion in their family budgets since we successfully fought to restore Texas sales tax deduction a decade ago.\nJob title: U.S. House member\nState: Texas\nParty: republican\nContext: a press release"
+  },
+  {
+    "id": "6b404995648aa2f826f9bb21",
+    "label": "1",
+    "text": "Statement: On a cap-and-trade plan.\nJob title: \nState: Alaska\nParty: republican\nContext: a Washington Post op-ed"
+  },
+  {
+    "id": "32e20c16cba8adb165062f84",
+    "label": "0",
+    "text": "Statement: Says that when the Rolling Stones performed in an Austin park, they paid $25,000 to the nearby city of Rollingwood for one night of inconvenience.\nJob title: Businessman\nState: Texas\nParty: none\nContext: an opinion column in the Westlake Picayune."
+  },
+  {
+    "id": "969b3632d4d8ad305da26af1",
+    "label": "1",
+    "text": "Statement: The federal health care law is probably the biggest tax increase ever in the history of our country.\nJob title: Governor\nState: Florida\nParty: republican\nContext: comments during a tour of a manufacturing plant."
+  },
+  {
+    "id": "d2ffcc6a59c64462c8e8ccf8",
+    "label": "0",
+    "text": "Statement: \"John McCain decided to stand with George Bush 95 percent of the time (last year).\"\nJob title: President\nState: Illinois\nParty: democrat\nContext: St. Paul, Minn."
+  },
+  {
+    "id": "c9bcc4bf64b848bb0c0feb80",
+    "label": "1",
+    "text": "Statement: I never favored cap and trade.\nJob title: Co-host on CNN's \"Crossfire\"\nState: Georgia\nParty: republican\nContext: a Republican presidential candidate forum"
+  },
+  {
+    "id": "d423280f63d04474c42a2d58",
+    "label": "1",
+    "text": "Statement: The State Department says the 42,000 jobs created by the Keystone XL pipeline are ongoing, enduring jobs.\nJob title: CEO TransCanada\nState: \nParty: none\nContext: comments on ABC's \"This Week\""
+  },
+  {
+    "id": "9cf8aae18160c45413fb8c20",
+    "label": "1",
+    "text": "Statement: POTUS economists: Stimulus Has Cost $278,000 per job.\nJob title: Speaker of the House of Representatives\nState: Ohio\nParty: republican\nContext: a tweet on Twitter"
+  },
+  {
+    "id": "c245b33a2c84c1fa6a827eac",
+    "label": "0",
+    "text": "Statement: Illinois suffered 1,652 overdose deaths in 2014 ... of which 40 percent were associated with heroin. Illinois is ranked number one in the nation for a decline in treatment capacity between 2007 and 2012, and is now ranked the third worst in the country for state-funded treatment capacity.\nJob title: Senator\nState: Illinois\nParty: democrat\nContext: a press release "
+  },
+  {
+    "id": "bc121d6dc6e3c2040c8891bb",
+    "label": "0",
+    "text": "Statement: Says a study shows that children who live with a biological parent and the parents boyfriend or girlfriend have a 20 times greater chance of being sexually abused.\nJob title: State Senator, 20th District\nState: Wisconsin\nParty: republican\nContext: an interview"
+  },
+  {
+    "id": "71122fc42cb8c2a96d8d39e4",
+    "label": "1",
+    "text": "Statement: \"I have never said that I don't wear flag pins or refuse to wear flag pins.\"\nJob title: President\nState: Illinois\nParty: democrat\nContext: Philadelphia"
+  },
+  {
+    "id": "939e85a2e0839f3ae1e8b44b",
+    "label": "0",
+    "text": "Statement: Texas has the highest rate of uninsured in the nation. ... And there are more uninsured children in Texas than in any other state.\nJob title: U.S. Health and Human Services Secretary\nState: Kansas\nParty: democrat\nContext: an opinion column"
+  },
+  {
+    "id": "3419726ba77fed6f227ee3a2",
+    "label": "1",
+    "text": "Statement: On an income cap for recipients of the popular HOPE scholarship\nJob title: State Senator\nState: Georgia\nParty: democrat\nContext: forum"
+  },
+  {
+    "id": "cb9ea809db7ab1cf9f979d41",
+    "label": "0",
+    "text": "Statement: Only 42 percent of young Georgians have a college certificate or degree, but soon 60 percent of jobs will require some college credential.\nJob title: University System chancellor\nState: Georgia\nParty: none\nContext: civic club speech"
+  },
+  {
+    "id": "84e1b435c280d4bc5e1c264e",
+    "label": "0",
+    "text": "Statement: Says President John F. Kennedy released a star Green Bay Packer from military reserve duty so that he could play in the 1961 NFL Championship Game.\nJob title: \nState: \nParty: journalist\nContext: an interview"
+  },
+  {
+    "id": "579fe7211a319a08ea81baa6",
+    "label": "0",
+    "text": "Statement: Says Paul Ryans budget relies on the same $700 billion in savings from Medicare that Mitt Romney and other Republicans have been attacking Democrats about.\nJob title: Co-host on CNN's \"Crossfire\"\nState: Massachusetts\nParty: democrat\nContext: an interview on \"Face the Nation\""
+  },
+  {
+    "id": "39f077cf3ef0bf54098ccd65",
+    "label": "0",
+    "text": "Statement: Under Mayor Tom Barrett, the number of Milwaukee police officers has not increased.\nJob title: Member of Milwaukee Common Council\nState: Wisconsin\nParty: none\nContext: an interview"
+  },
+  {
+    "id": "7e5ccda9e08caf298527a99c",
+    "label": "1",
+    "text": "Statement: Four members of the Rhode Island General Assembly went to vote in 2010 and were told they had already voted.\nJob title: co-founder, State of the State\nState: Rhode Island\nParty: republican\nContext: a TV debate"
+  },
+  {
+    "id": "0500d33b64a32b26ed9038ce",
+    "label": "1",
+    "text": "Statement: Under Rosemary Lehmberg, the Travis County D.A.s office convened the grand jury that indicted Rick Perry.\nJob title: \nState: Alaska\nParty: republican\nContext: a commentary"
+  },
+  {
+    "id": "50d0c3c0cf2524b42d21f9d5",
+    "label": "0",
+    "text": "Statement: If you look at the number of illegal immigrants coming into the country, it is net zero. Its been that way now for almost two years.\nJob title: \nState: Florida\nParty: republican\nContext: an interview on 'Meet the Press.'"
+  },
+  {
+    "id": "0795173bf786c3b4895aac7f",
+    "label": "1",
+    "text": "Statement: Says Oregon state employees received a catch-up pay raise in 1981 -- just two years after they agreed not to take a raise in exchange for a retirement benefit.\nJob title: state representative\nState: Oregon\nParty: republican\nContext: a press briefing"
+  },
+  {
+    "id": "414da099ea26f3b33bc8d544",
+    "label": "0",
+    "text": "Statement: Says the last non-partisan commission to improve the voting experience in America concluded that #VoterID was necessary.\nJob title: governor\nState: Texas\nParty: republican\nContext: a Twitter post."
+  },
+  {
+    "id": "b7a8b204295d9d87c90ea30f",
+    "label": "0",
+    "text": "Statement: Says Donald Trump has changed his mind on abortion.\nJob title: \nState: California\nParty: republican\nContext: the first Republican presidential debate"
+  },
+  {
+    "id": "dd5c1ca9b618f8f4b27a51c9",
+    "label": "0",
+    "text": "Statement: Georgia is one of only about seven states in the country that has a AAA bond rating.\nJob title: \nState: \nParty: republican\nContext: a speech before the Atlanta Press Club"
+  },
+  {
+    "id": "bf244e4745e6b56037b49091",
+    "label": "0",
+    "text": "Statement: Whether the Amendment passes or not, the medical use of marijuana is a federal criminal offense.\nJob title: \nState: Florida\nParty: republican\nContext: an initial brief to the Florida Supreme Court"
+  },
+  {
+    "id": "b38dc68fd900ebb6aa20f9fa",
+    "label": "1",
+    "text": "Statement: Says Ohio Rep. Marcy Kaptur actually lives in a fancy condo in the Washington, D.C. suburbs.\nJob title: Political action committee\nState: Texas\nParty: none\nContext: a campaign commercial"
+  },
+  {
+    "id": "667901c58da17fc9714cb5cd",
+    "label": "0",
+    "text": "Statement: Now, there was a time when someone like Scalia and Ginsburg got 95-plus votes.\nJob title: U.S. senator\nState: South Carolina\nParty: republican\nContext: a Senate hearing"
+  },
+  {
+    "id": "452d5738c1fa4bcbe6120371",
+    "label": "0",
+    "text": "Statement: Ninety-seven percent of Americans do not receive subsidies for health care under the Affordable Care Act.\nJob title: \nState: Georgia\nParty: republican\nContext: press conference"
+  },
+  {
+    "id": "875c94a2c44562ffd08ce25b",
+    "label": "1",
+    "text": "Statement: Eighty percent of Wall Street executives and their spouses donations go to Democrats.\nJob title: U.S. House member\nState: Texas\nParty: republican\nContext: a speech at the New Hampshire Freedom Summit"
+  },
+  {
+    "id": "b9a7cf17645538437608df8f",
+    "label": "1",
+    "text": "Statement: The largest tax increase that we have ever had in our state is yours it is the business margins tax that you signed, governor.\nJob title: U.S. Senator\nState: Texas\nParty: republican\nContext: in a Republican gubernatorial debate"
+  },
+  {
+    "id": "cf02e64d9834498ea943a233",
+    "label": "1",
+    "text": "Statement: Says Crist campaign website \"has eliminated all references to our Republican Party.\"\nJob title: State Representative\nState: Florida\nParty: republican\nContext: an e-mail to Crist."
+  },
+  {
+    "id": "7d3056096ad6ee99663b594c",
+    "label": "0",
+    "text": "Statement: Says there are four super PACs on the Republican side of the Texas U.S. Senate race.\nJob title: Lawyer\nState: Texas\nParty: democrat\nContext: a Travis County Democratic Party candidate forum"
+  },
+  {
+    "id": "fab6d914be86347847bb3b09",
+    "label": "1",
+    "text": "Statement: When it comes to jobless workers, Mitt Romney says he likes to fire people.\nJob title: governor\nState: Delaware\nParty: democrat\nContext: a speech at the Democratic National Convention in Charlotte, N.C. "
+  },
+  {
+    "id": "7d5a4f8517aa6ef2c38bb16e",
+    "label": "1",
+    "text": "Statement: Says the fluoride Austin is putting in its drinking water is toxic waste.\nJob title: Retiree\nState: Texas\nParty: none\nContext: a letter."
+  },
+  {
+    "id": "90a1dbe14be228b1eb8ffa4e",
+    "label": "0",
+    "text": "Statement: The average Georgia family makes $6,000 less than the average family did 10 years ago when inflation is factored in.\nJob title: State Senator\nState: Georgia\nParty: democrat\nContext: a speech"
+  },
+  {
+    "id": "ba6a5216cc8c53d8f7c4fde4",
+    "label": "1",
+    "text": "Statement: On whether hes had a relationship with Vladimir Putin.\nJob title: President-Elect\nState: New York\nParty: republican\nContext: various interviews and speeches"
+  },
+  {
+    "id": "66c807a9453d2cadaeed6e52",
+    "label": "0",
+    "text": "Statement: The U.S. Constitution is the oldest written constitution still in use today among nations.\nJob title: U.S. Congressman\nState: Virginia\nParty: republican\nContext: a video."
+  },
+  {
+    "id": "b48d14546ba49a86982429ce",
+    "label": "0",
+    "text": "Statement: Obama has \"visited more countries and met with more world leaders than any president in his first six months in office.\"\nJob title: \nState: \nParty: none\nContext: a widely circulated e-mail"
+  },
+  {
+    "id": "5ec93863bd185e7b69398b2e",
+    "label": "0",
+    "text": "Statement: Contends that President Obama literally said (if) his cap-and-trade proposals were to pass, that utility rates, his words now, would, necessarily skyrocket.\nJob title: Governor\nState: Indiana\nParty: republican\nContext: MSNBC interview."
+  },
+  {
+    "id": "1e8164f145c35fce6934f022",
+    "label": "1",
+    "text": "Statement: Gov. Sarah Palin got precisely zero support for her call for Alaskas Democratic Senator Mark Begich to resign because Ted Stevens corruption conviction was overturned.\nJob title: MSNBC host\nState: \nParty: none\nContext: an episode of her MSNBC show"
+  },
+  {
+    "id": "b81c51489813a3852f84fddc",
+    "label": "1",
+    "text": "Statement: On redistricting.\nJob title: State Senate Minority Leader\nState: Virginia\nParty: democrat\nContext: an interview."
+  },
+  {
+    "id": "54055b40c0c35bb400eb0ec1",
+    "label": "0",
+    "text": "Statement: Says the U.S. fleet of attack submarines is scheduled to fall below the 48 boats that Navy says it needs to carry out current missions.\nJob title: Representative\nState: Virginia\nParty: republican\nContext: a column."
+  },
+  {
+    "id": "d5c22366ab42409f82fa0faa",
+    "label": "1",
+    "text": "Statement: Says Thom Tillis gives tax breaks to yacht and jet owners.\nJob title: political action committee\nState: Washington, D.C. \nParty: democrat\nContext: a campaign ad"
+  },
+  {
+    "id": "7ff0756f92ca3706ef1af8c0",
+    "label": "0",
+    "text": "Statement: Building a wall on the U.S.-Mexico border will take literally years.\nJob title: Governor\nState: Texas\nParty: republican\nContext: Radio interview"
+  },
+  {
+    "id": "1810fbfd409b1449ddba6f61",
+    "label": "0",
+    "text": "Statement: All private healthcare plans must conform to government rules to participate in a Healthcare Exchange.\nJob title: \nState: \nParty: none\nContext: a chain e-mail"
+  },
+  {
+    "id": "06b18cd0012cd99e0bef3ad7",
+    "label": "0",
+    "text": "Statement: Says Milken Institute rated San Antonio as nations top-performing local economy.\nJob title: Mayor, San Antonio\nState: Texas\nParty: democrat\nContext: his speech at the Texas Democratic Party State Convention in Houston"
+  },
+  {
+    "id": "29f385701877bb6e4d506344",
+    "label": "0",
+    "text": "Statement: Today, if you were raised poor, youre just as likely to stay poor as you were 50 years ago.\nJob title: U.S. Representative\nState: Wisconsin\nParty: republican\nContext: a column posted on Medium.com"
+  },
+  {
+    "id": "fec375dad31b3df8f381b4ec",
+    "label": "0",
+    "text": "Statement: Our (Texas) graduation rate ranks 43rd out of 50 states.\nJob title: Former mayor of Houston\nState: Texas\nParty: democrat\nContext: in a TV ad"
+  },
+  {
+    "id": "1be047a6d1db9321c6936786",
+    "label": "0",
+    "text": "Statement: Orrin Hatch co-sponsored a 1993 health care bill that had an individual mandate.\nJob title: \nState: \nParty: democrat\nContext: MSNBC Live"
+  },
+  {
+    "id": "d22191721616dd81bc99bfa1",
+    "label": "0",
+    "text": "Statement: The Keystone pipeline creates 35 permanent jobs after construction, according to a government report.\nJob title: Co-host of CNN's \"Crossfire\"\nState: Washington, D.C.\nParty: democrat\nContext: a segment on CNN's \"Crossfire\""
+  }
+]

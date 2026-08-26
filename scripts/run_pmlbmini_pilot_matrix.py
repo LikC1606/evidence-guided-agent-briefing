@@ -7,6 +7,7 @@ import argparse
 import concurrent.futures
 import hashlib
 import json
+import math
 import shutil
 import os
 import signal
@@ -145,6 +146,64 @@ def normalized_arm_ok(workspace: Path) -> bool:
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
     outcome = json.loads(outcome_path.read_text(encoding="utf-8"))
     return audit.get("status") == "ok" and outcome.get("valid") is True
+
+
+def recover_complete_arm(
+    args: argparse.Namespace,
+    block_root: Path,
+    row: dict[str, Any],
+    arm: str,
+    run_id: str,
+) -> bool:
+    """Recover only a complete, finite evaluator budget after control-stage failure."""
+    workspace = block_root / "runs" / arm
+    if normalized_arm_ok(workspace):
+        return False
+    candidates: list[tuple[float, Path]] = []
+    for history in workspace.rglob("evaluation_history.jsonl") if workspace.is_dir() else []:
+        if "normalized" in history.parts:
+            continue
+        try:
+            rows = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines() if line.strip()]
+            if len(rows) != args.max_evaluations:
+                continue
+            contract = json.loads((history.parent.parent / "egab_run_contract.json").read_text(encoding="utf-8"))
+            task_context = contract.get("task_context") if isinstance(contract.get("task_context"), dict) else {}
+            metric = str(task_context.get("metric") or "roc_auc")
+            for history_row in rows:
+                values = [history_row.get(metric), history_row.get("score")]
+                metrics = history_row.get("metrics")
+                if isinstance(metrics, dict):
+                    values.append(metrics.get(metric))
+                if not any(value is not None and math.isfinite(float(value)) for value in values):
+                    raise ValueError
+            candidates.append((history.stat().st_mtime, history.parent.parent))
+        except (OSError, TypeError, ValueError, json.JSONDecodeError):
+            continue
+    if not candidates:
+        return False
+
+    quest_root = max(candidates, key=lambda item: item[0])[1]
+    command = [
+        str(args.benchmark_python.expanduser().absolute()),
+        str(args.recover_script.expanduser().resolve()),
+        "--quest-root",
+        str(quest_root),
+        "--workspace",
+        str(workspace),
+        "--arm",
+        arm,
+        "--seed",
+        str(row["agent_seed"]),
+        "--run-id",
+        f"{run_id}__recovered",
+        "--model",
+        args.model,
+        "--max-evaluations",
+        str(args.max_evaluations),
+    ]
+    subprocess.run(command, check=True)
+    return normalized_arm_ok(workspace)
 
 
 def archive_incomplete_block_attempt(block_root: Path) -> Path | None:
@@ -356,14 +415,19 @@ def launch_arm(args: argparse.Namespace, block_root: Path, row: dict[str, Any], 
                 stdout, stderr = "", "timed-out runner pipes did not close"
         returncode = -signal.SIGTERM
         timeout_error = f"arm exceeded timeout of {args.arm_timeout_seconds} seconds"
+    recovered = False
+    if not normalized_arm_ok(workspace):
+        recovered = recover_complete_arm(args, block_root, row, arm, run_id)
     result: dict[str, Any] = {
         "arm": arm,
         "command": command,
         "returncode": returncode,
         "stdout": stdout,
         "stderr": stderr,
-        "status": "ok" if returncode == 0 and normalized_arm_ok(workspace) else "failed",
+        "status": "ok" if normalized_arm_ok(workspace) else "failed",
     }
+    if recovered:
+        result["recovered"] = True
     if timeout_error:
         result["error"] = timeout_error
     write_json(workspace / "matrix_launch_result.json", result)
@@ -477,6 +541,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--benchmark-python", type=Path, default=root / "artifacts" / "pmlbmini-venv" / "bin" / "python")
     parser.add_argument("--runner-script", type=Path, default=root / "scripts" / "run_deepscientist_outcome_run.py")
+    parser.add_argument(
+        "--recover-script",
+        type=Path,
+        default=root / "scripts" / "recover_deepscientist_outcome.py",
+    )
     parser.add_argument(
         "--ds-repo",
         type=Path,

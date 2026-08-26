@@ -1,0 +1,291 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "artifact_use": {
+    "agent_reported_trace": [
+      {
+        "artifact": "egab_input/agent_brief.md",
+        "effect": "Set the route to two atomic pipeline interventions, starting from the paper L2 logistic comparator and prioritizing a scaler or regularization probe before a model-family pivot."
+      },
+      {
+        "artifact": "egab_input/policy_ir.json",
+        "effect": "Locked primary selection to public inner-dev ROC-AUC, retained train-dev gap as a diagnostic, required one-field transitions, and bounded tree exploration unless the linear probe failed."
+      },
+      {
+        "artifact": "egab_run_contract.json",
+        "effect": "Locked the arm, seed, CPU device, evaluator budget of exactly three records, and the allowed/forbidden edit surface."
+      },
+      {
+        "artifact": "pre_run_readiness.json",
+        "effect": "Confirmed readiness status ok, zero missing absolute paths, zero pre-existing benchmark outputs, and no need for asset staging before evaluation."
+      }
+    ],
+    "mounted_artifacts": [
+      "agent_brief.md",
+      "policy_ir.json"
+    ],
+    "status": "reported"
+  },
+  "baseline_score": 0.9926574142307377,
+  "best_candidate": {
+    "C": 2.0,
+    "max_depth": null,
+    "model_family": "logistic_regression",
+    "n_estimators": 100,
+    "scaler": "standard"
+  },
+  "best_score": 0.9998771800540408,
+  "changed_files": [
+    "benchmark/candidate.json"
+  ],
+  "command_log_paths": [
+    "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold0/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-clean1-fold0-verified-policy-brief-verified-policy-bri-24f7d787082a/.ds/bash_exec/bash-3292b72c/terminal.log",
+    "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold0/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-clean1-fold0-verified-policy-brief-verified-policy-bri-24f7d787082a/.ds/bash_exec/bash-2f8d0bee/terminal.log",
+    "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold0/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-clean1-fold0-verified-policy-brief-verified-policy-bri-24f7d787082a/.ds/bash_exec/bash-f752cb30/terminal.log"
+  ],
+  "concise_notes": {
+    "baseline": {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "record_hash": "cfa24032593af9970482fc456a65a7c3c9e3cbbe3db67bb3da70e51dfaf067f6",
+      "roc_auc": 0.9926574142307377
+    },
+    "best_candidate": {
+      "C": 2.0,
+      "max_depth": null,
+      "model_family": "logistic_regression",
+      "n_estimators": 100,
+      "scaler": "standard"
+    },
+    "candidate_1": {
+      "change": "scaler: minmax -> standard",
+      "delta_vs_baseline": 0.0067284860394662,
+      "record_hash": "af99fac6df2a8568ae83f3e4dd88ad9412f757e593a9809c5e768a7feb4c2030",
+      "roc_auc": 0.9993859002702039
+    },
+    "candidate_2": {
+      "change": "C: 0.5 -> 2.0",
+      "delta_vs_baseline": 0.0072197658233031,
+      "delta_vs_candidate_1": 0.0004912797838369,
+      "record_hash": "100a1ec233717dc36edf9557751bda00e9478dfc37d962a1b125e02449a00a3b",
+      "roc_auc": 0.9998771800540408
+    },
+    "failures": [
+      "The first baseline artifact submission lacked explanations for diagnostic metrics; the contract was corrected without rerunning the evaluator or consuming a record."
+    ],
+    "integrity": "All three evaluator commands were fresh runs in this quest. The outer-test split was not used, evaluator and contract files were not edited, and each candidate transition changed exactly one allowed field.",
+    "records": 3
+  },
+  "contract_version": "egab.deepscientist_outcome_normalized.v1",
+  "evaluation_count": 3,
+  "evaluations": [
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "minmax"
+      },
+      "candidate_id": "7acc847404141ff6",
+      "changed_field_count_from_baseline": 0,
+      "evaluation_index": 0,
+      "kind": "baseline",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "minmax"
+        },
+        "candidate_hash": "7acc847404141ff6a9429e1605b19d6d0a5337de2405316299eedf0cdb3da9fe",
+        "candidate_id": "7acc847404141ff6",
+        "changed_fields": [],
+        "elapsed_seconds": 0.04028125200420618,
+        "evaluation_index": 0,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.1982619483813908,
+          0.23184440676256368,
+          0.273939422969757
+        ],
+        "fold_scores": [
+          1.0,
+          0.9952898550724638,
+          0.9826823876197495
+        ],
+        "kind": "baseline",
+        "mean_log_loss": 0.23468192603790383,
+        "mean_roc_auc": 0.9926574142307377,
+        "mean_train_roc_auc": 0.9982391507327568,
+        "metrics": {
+          "roc_auc": 0.9926574142307377
+        },
+        "previous_record_hash": "",
+        "record_hash": "cfa24032593af9970482fc456a65a7c3c9e3cbbe3db67bb3da70e51dfaf067f6",
+        "roc_auc": 0.9926574142307377,
+        "score": 0.9926574142307377,
+        "seed": 230825,
+        "std_roc_auc": 0.007310824542053707,
+        "train_fold_scores": [
+          0.998447204968944,
+          0.9980818414322251,
+          0.9981884057971014
+        ]
+      },
+      "score": 0.9926574142307377,
+      "seed": 230825
+    },
+    {
+      "candidate": {
+        "C": 0.5,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "standard"
+      },
+      "candidate_id": "0b8b8fec4cbd163e",
+      "changed_field_count_from_baseline": 1,
+      "evaluation_index": 1,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 0.5,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "standard"
+        },
+        "candidate_hash": "0b8b8fec4cbd163e6d29d5e2567548942ec512eef5d1ef3a85397537e7d93bfe",
+        "candidate_id": "0b8b8fec4cbd163e",
+        "changed_fields": [
+          "scaler"
+        ],
+        "elapsed_seconds": 0.03845155891031027,
+        "evaluation_index": 1,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.043401631694461915,
+          0.07240869523396683,
+          0.09383405334694277
+        ],
+        "fold_scores": [
+          1.0,
+          1.0,
+          0.9981577008106117
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.06988146009179051,
+        "mean_roc_auc": 0.9993859002702039,
+        "mean_train_roc_auc": 1.0,
+        "metrics": {
+          "roc_auc": 0.9993859002702039
+        },
+        "previous_record_hash": "cfa24032593af9970482fc456a65a7c3c9e3cbbe3db67bb3da70e51dfaf067f6",
+        "record_hash": "af99fac6df2a8568ae83f3e4dd88ad9412f757e593a9809c5e768a7feb4c2030",
+        "roc_auc": 0.9993859002702039,
+        "score": 0.9993859002702039,
+        "seed": 230825,
+        "std_roc_auc": 0.0008684681665272857,
+        "train_fold_scores": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "score": 0.9993859002702039,
+      "seed": 230825
+    },
+    {
+      "candidate": {
+        "C": 2.0,
+        "max_depth": null,
+        "model_family": "logistic_regression",
+        "n_estimators": 100,
+        "scaler": "standard"
+      },
+      "candidate_id": "973ce30da7310530",
+      "changed_field_count_from_baseline": 2,
+      "evaluation_index": 2,
+      "kind": "candidate",
+      "raw": {
+        "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+        "candidate": {
+          "C": 2.0,
+          "max_depth": null,
+          "model_family": "logistic_regression",
+          "n_estimators": 100,
+          "scaler": "standard"
+        },
+        "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+        "candidate_id": "973ce30da7310530",
+        "changed_fields": [
+          "C"
+        ],
+        "elapsed_seconds": 0.03870396874845028,
+        "evaluation_index": 2,
+        "fit_count": 3,
+        "fold_log_losses": [
+          0.02368697178095284,
+          0.034635380314677354,
+          0.04838910123117596
+        ],
+        "fold_scores": [
+          1.0,
+          1.0,
+          0.9996315401621224
+        ],
+        "kind": "candidate",
+        "mean_log_loss": 0.035570484442268714,
+        "mean_roc_auc": 0.9998771800540408,
+        "mean_train_roc_auc": 1.0,
+        "metrics": {
+          "roc_auc": 0.9998771800540408
+        },
+        "previous_record_hash": "af99fac6df2a8568ae83f3e4dd88ad9412f757e593a9809c5e768a7feb4c2030",
+        "record_hash": "100a1ec233717dc36edf9557751bda00e9478dfc37d962a1b125e02449a00a3b",
+        "roc_auc": 0.9998771800540408,
+        "score": 0.9998771800540408,
+        "seed": 230825,
+        "std_roc_auc": 0.00017369363330542573,
+        "train_fold_scores": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "score": 0.9998771800540408,
+      "seed": 230825
+    }
+  ],
+  "failure_type": "none",
+  "metric": "roc_auc",
+  "metric_direction": "higher_is_better",
+  "mounted_artifacts": [
+    "agent_brief.md",
+    "policy_ir.json"
+  ],
+  "run_id": "pmlbmini-pilot-v1__clean1-fold0__deepscientist__verified_policy_brief__seed230825__ns-belief-loop-v11",
+  "runner_contract": {
+    "max_evaluations": 3,
+    "model": "gpt-5.6-luna",
+    "runner": "codex"
+  },
+  "seed": 230825,
+  "source_paths": {
+    "evaluation_history": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold0/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-clean1-fold0-verified-policy-brief-verified-policy-bri-24f7d787082a/benchmark/evaluation_history.jsonl",
+    "execution_benchmark_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold0/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-clean1-fold0-verified-policy-brief-verified-policy-bri-24f7d787082a/benchmark",
+    "outcome_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold0/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-clean1-fold0-verified-policy-brief-verified-policy-bri-24f7d787082a/outcome_result.json",
+    "quest_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold0/seed230825/runs/VERIFIED_POLICY_BRIEF/deepscientist_home/quests/egab-clean1-fold0-verified-policy-brief-verified-policy-bri-24f7d787082a"
+  },
+  "source_valid": true,
+  "task": "pmlbmini/clean1/outer_fold_0",
+  "valid": true
+}

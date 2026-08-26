@@ -1,0 +1,37 @@
+{
+  "all_post_run_audits_ok": true,
+  "arms": [
+    {
+      "arm": "NO_BRIEF",
+      "config_hash": "4fd4453e592bdc5a0e7a5d1f427b04fdb79873c02ed37308e2c52c8d70e5dff0",
+      "config_path": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/frozen_incumbents/NO_BRIEF.json",
+      "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/runs/NO_BRIEF/normalized/outcome_result.json",
+      "normalized_outcome_sha256": "261a56311e81be688766aacd990d77c7e52175d6b4a1f2d8f2c5ef68c7d1a8de",
+      "post_run_audit": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/runs/NO_BRIEF/normalized/post_run_audit.json",
+      "post_run_audit_sha256": "8f890e5482dcf3d9bc3b0216f4cc7516994d9e5270a6663f607d8a6b52d402bd",
+      "public_best_roc_auc": 0.9973429951690821
+    },
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "config_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "config_path": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/frozen_incumbents/FREE_TEXT_BRIEF.json",
+      "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/runs/FREE_TEXT_BRIEF/normalized/outcome_result.json",
+      "normalized_outcome_sha256": "e915302155a1a01094ec08f267de42c0d93f72ac5e177b4b5eef280ceb360b88",
+      "post_run_audit": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/runs/FREE_TEXT_BRIEF/normalized/post_run_audit.json",
+      "post_run_audit_sha256": "43aaa3d8d7f8f7d60f26dee10de2e69941191bd812d9a52d8f47a7ee8899af6f",
+      "public_best_roc_auc": 0.9978260869565218
+    },
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "config_hash": "4fd4453e592bdc5a0e7a5d1f427b04fdb79873c02ed37308e2c52c8d70e5dff0",
+      "config_path": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/frozen_incumbents/VERIFIED_POLICY_BRIEF.json",
+      "normalized_outcome": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/runs/VERIFIED_POLICY_BRIEF/normalized/outcome_result.json",
+      "normalized_outcome_sha256": "81be60386ad7d393ae3ad7d33ed143922b4d79beb03731297842a2f04fcafd92",
+      "post_run_audit": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold2/seed230824/runs/VERIFIED_POLICY_BRIEF/normalized/post_run_audit.json",
+      "post_run_audit_sha256": "4c5841681d601e0888bac883468cf01ccaeb87593e104a56ea91b1648b67abfd",
+      "public_best_roc_auc": 0.9973429951690821
+    }
+  ],
+  "contract_version": "egab.pmlbmini_frozen_incumbents.v1",
+  "endpoint_open_authorized": true
+}

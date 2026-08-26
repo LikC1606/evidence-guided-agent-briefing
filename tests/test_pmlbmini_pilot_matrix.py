@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,6 +12,7 @@ from scripts.run_pmlbmini_pilot_matrix import (
     arm_order,
     build_matrix,
     copy_arm_inputs,
+    recover_complete_arm,
     select_pilot_datasets,
 )
 
@@ -96,3 +99,38 @@ def test_archive_incomplete_block_attempt_preserves_valid_arm(tmp_path: Path) ->
     assert (attempt / "runs" / "VERIFIED_POLICY_BRIEF" / "partial.log").is_file()
     assert (attempt / "block_failure.json").is_file()
     assert (attempt / "retry_manifest.json").is_file()
+
+
+def test_recover_complete_arm_requires_exact_finite_budget(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    workspace = tmp_path / "runs" / "NO_BRIEF"
+    quest = workspace / "deepscientist_home" / "quests" / "quest1"
+    benchmark = quest / "benchmark"
+    benchmark.mkdir(parents=True)
+    (quest / "egab_run_contract.json").write_text(
+        json.dumps({"task_context": {"metric": "roc_auc"}}) + "\n",
+        encoding="utf-8",
+    )
+    (benchmark / "evaluation_history.jsonl").write_text(
+        "".join(json.dumps({"score": score}) + "\n" for score in (0.5, 0.6, 0.7)),
+        encoding="utf-8",
+    )
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], check: bool) -> None:
+        commands.append(command)
+        normalized = workspace / "normalized"
+        normalized.mkdir(parents=True)
+        (normalized / "post_run_audit.json").write_text('{"status":"ok"}\n', encoding="utf-8")
+        (normalized / "outcome_result.json").write_text('{"valid":true}\n', encoding="utf-8")
+
+    monkeypatch.setattr("scripts.run_pmlbmini_pilot_matrix.subprocess.run", fake_run)
+    args = SimpleNamespace(
+        max_evaluations=3,
+        benchmark_python=Path("/benchmark/python"),
+        recover_script=Path("/repo/recover.py"),
+        model="gpt-test",
+    )
+
+    assert recover_complete_arm(args, tmp_path, {"agent_seed": 7}, "NO_BRIEF", "run-1") is True
+    assert len(commands) == 1
+    assert commands[0][commands[0].index("--seed") + 1] == "7"

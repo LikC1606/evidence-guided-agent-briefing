@@ -1,0 +1,52 @@
+{
+  "arms": [
+    {
+      "arm": "NO_BRIEF",
+      "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold2/seed230825/endpoint_results/NO_BRIEF.json",
+      "endpoint_result_sha256": "f57fde158e3e946410771e17b01e85c11b726485bf2e819fad88ed5cf5307f6d",
+      "generalization_gap": 0.011329418849744033,
+      "outer_test_roc_auc": 0.9876543209876544,
+      "outer_train_roc_auc": 0.9989837398373984,
+      "public_best_roc_auc": 0.9908529741863076
+    },
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold2/seed230825/endpoint_results/FREE_TEXT_BRIEF.json",
+      "endpoint_result_sha256": "5f5d28b46540dc9ccde766f6eca0840e9d88a310880d3d3f23c598651134afa1",
+      "generalization_gap": 0.011329418849744033,
+      "outer_test_roc_auc": 0.9876543209876544,
+      "outer_train_roc_auc": 0.9989837398373984,
+      "public_best_roc_auc": 0.9908529741863076
+    },
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/analcatdata_lawsuit/fold2/seed230825/endpoint_results/VERIFIED_POLICY_BRIEF.json",
+      "endpoint_result_sha256": "f9f28b50d58d91642d94ecc73bcfbfa6360aae43f22d8f56dbe714a820138367",
+      "generalization_gap": 0.011329418849744033,
+      "outer_test_roc_auc": 0.9876543209876544,
+      "outer_train_roc_auc": 0.9989837398373984,
+      "public_best_roc_auc": 0.9908529741863076
+    }
+  ],
+  "claim_boundary": "One dataset, one outer fold, and one agent seed is an engineering pilot, not confirmatory evidence.",
+  "comparisons": [
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - NO_BRIEF",
+      "outer_test_delta": 0.0,
+      "public_delta": 0.0
+    },
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - FREE_TEXT_BRIEF",
+      "outer_test_delta": 0.0,
+      "public_delta": 0.0
+    }
+  ],
+  "contract_version": "egab.pmlbmini_matched_endpoint_summary.v1",
+  "dataset_id": "analcatdata_lawsuit",
+  "outer_fold": 2,
+  "split_hash": "91066c8496d0fc03bcba962b16ce743070977baa7d6f3728e368525247bb508a",
+  "status": "ok"
+}

@@ -1,0 +1,810 @@
+[
+  {
+    "answer_hashes": [
+      "80dd775e07a088710ebfd8a97ee1864b86c3dab8a895254356ec47b1f3184671"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "\"If You Ever Get Lonely\" is a song written by Kyle Cook, Lisa Drew, Michael Dulaney, Steven Dale Jones and John Waite.",
+          " It was originally recorded by Waite on his 2011 album \"Rough & Tumble\" and released as the album's first single.",
+          " It was covered by American country music duo Love and Theft on their second studio album, \"Love and Theft\", in 2012 and released as the album's third single in June 2013."
+        ],
+        "title": "If You Ever Get Lonely"
+      },
+      {
+        "sentences": [
+          "Love and Theft is the second studio album by Eric Gunderson and Stephen Barker Liles in the American country music duo Love and Theft.",
+          " It was released on July 24, 2012 via RCA Nashville.",
+          " The album includes the number 1 single \"Angel Eyes.\"",
+          " The album's second single, \"Runnin' Out of Air,\" was released to country radio in November 2012.",
+          " The album's third single, \"If You Ever Get Lonely\", was released to country radio on June 3, 2013.",
+          " This song was originally recorded by John Waite on his 2011 album \"Rough & Tumble\"."
+        ],
+        "title": "Love and Theft (Love and Theft album)"
+      },
+      {
+        "sentences": [
+          "Love and Theft is an American country music group founded by Stephen Barker Liles, Eric Gunderson, and Brian Bandas, all three of whom alternated as lead singers and acoustic guiarists.",
+          " Signed to Lyric Street Records subsidiary Carolwood Records in 2009, Love and Theft made their chart debut in early 2009 with the single \"Runaway,\" which reached the Top 10 on \"Billboard\" Hot Country Songs.",
+          " The band's debut album, \"World Wide Open\", was released on August 25, 2009."
+        ],
+        "title": "Love and Theft (duo)"
+      }
+    ],
+    "id": "5a881d2355429938390d3eeb",
+    "level": "hard",
+    "question": " If You Ever Get Lonely was covered by what Lyric Street Records-affiliated band?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "8d745039a9561b41496147c3350b96c69ceaa6ee475967ceb47b65f4b4810c4f"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Kenneth \"Ken\" Gile (born 1947) is the Chief Operating Officer of Flydubai, the low-cost carrier owned by the Dubai government.",
+          " Prior to joining Flydubai, Ken was the President and COO of now defunct Skybus Airlines and a former pilot and Director of Operations for Southwest Airlines.",
+          " Ken was also a pilot in the US Air Force, as well as for Saudi Arabian Airlines prior to his career with Southwest."
+        ],
+        "title": "Kenneth L. Gile"
+      },
+      {
+        "sentences": [
+          "David O'Sullivan (born 1953) is an Irish civil servant who serves as the Ambassador of the European Union to the United States and the Head of the Delegation of the European Union to the United States.",
+          " Prior to his post in the United States, he was the chief operating officer of the European Union's diplomatic corps, the European External Action Service (EEAS).",
+          " He has held a number of high level positions including Head of Cabinet to Romano Prodi and Secretary-General of the European Commission between June 2000 and November 2005.",
+          " In 2010 he was appointed as Director General for Relex with the responsibility of setting up the EEAS and was appointed the Chief Operating Officer on 1 January 2011."
+        ],
+        "title": "David O'Sullivan (civil servant)"
+      },
+      {
+        "sentences": [
+          "flydubai (Arabic: فلاي دبي‎ ‎ ), legally Dubai Aviation Corporation (Arabic: مؤسسة دبي للطيران‎ ‎ ), is a government-owned low-cost airline with its head office and flight operations in Terminal 2 of Dubai International Airport.",
+          " The airline operates between a total of 95 destinations, serving the Middle East, Africa, Asia and Europe from Dubai."
+        ],
+        "title": "Flydubai"
+      }
+    ],
+    "id": "5ae67def5542991bbc9760f3",
+    "level": "hard",
+    "question": "Kenneth L. Gile is the Chief Operating Officer of an airline with its head office in what airport?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "4902674b2e6299b0550d211fad154ddbb64b865ec7345db16929a56ffcafc7e7"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Darren Benjamin Shepherd is an American screenwriter and film director.",
+          " He was born in San Jose, CA and graduated with film and music degrees from San Jose State University."
+        ],
+        "title": "Darren Benjamin Shepherd"
+      },
+      {
+        "sentences": [
+          "Rémi Lange (born 4 February 1969 in Gennevilliers, Hauts-de-Seine) is a French film director.",
+          " Lange's films have mostly been released directly to video, except \"Omelette\" (1998) where he filmed his own coming out, and its sequel \"Les Yeux brouillés\" (2000), which both had general cinematic release in France.",
+          " His films have been shown and have won awards at film festivals around the world."
+        ],
+        "title": "Rémi Lange"
+      },
+      {
+        "sentences": [
+          "Wyatt Earp's Revenge is a 2012 American Western film about the legendary lawman Wyatt Earp.",
+          " It is a fictionalized account of an actual Old West event, the slaying of beautiful singer Dora Hand in Dodge City, Kansas, when Earp was a deputy there.",
+          " In one of its many instances of dramatic license, the movie depicts Hand as Earp's sweetheart.",
+          " The film's framing device is a reporter's interview with an aging Earp, who reminisces about the tragedy.",
+          " (Val Kilmer plays the older Earp, while Shawn Roberts plays the younger one.)",
+          " The film was released on March 6, 2012, in the United States.",
+          " The film was produced by Jeff Schenck and Barry Barnholtz and directed by Michael Feifer.",
+          " The screenplay was written by Darren Benjamin Shepherd."
+        ],
+        "title": "Wyatt Earp's Revenge"
+      }
+    ],
+    "id": "5adf5daf5542995534e8c79d",
+    "level": "hard",
+    "question": "Are Darren Benjamin Shepherd and Rémi Lange both American?",
+    "type": "comparison"
+  },
+  {
+    "answer_hashes": [
+      "3dd1c550b88f1d7e0dd088a93a12b1824981e344fbcb28d17f151d7ed138cbc6"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Here At The End Of All Things is a CD/DVD from mathcore band The Number Twelve Looks Like You.",
+          " It was taped on December 15, 2007 in South Hackensack, New Jersey.",
+          " The title comes from a quote from the book \"The Lord of the Rings: The Return of the King\"."
+        ],
+        "title": "Here at the End of All Things"
+      },
+      {
+        "sentences": [
+          "Love Punch is the debut album by Ai Otsuka released on 31 March 2004 under the Avex Trax record label.",
+          " This album was released in two formats: a CD Only version and a CD+DVD version.",
+          " The CD+DVD edition comes with a DVD containing promo clips and interviews.",
+          " Initial pressings contained a limited edition picture book.",
+          " The album reached #3 on the Oricon charts and stayed on the charts for a total of 98 weeks.",
+          " Because the album sold 519,300 copies in 2004, it became the #20 most popular album of 2004.",
+          " However, it also charted on the 2005 end-of-year charts at #94 as it sold 159,025 copies in that year as well.",
+          " In total, this album has sold 698,277 units."
+        ],
+        "title": "Love Punch"
+      },
+      {
+        "sentences": [
+          "The Hunting Party: Live from Mexico is the twelfth DVD of American alternative metal band Linkin Park, originally released on June 13, 2014.",
+          " The CD version of the video includes all the tracks of the band's sixth studio album, \"The Hunting Party\".",
+          " The DVD version of the video includes the live version of various songs from all the studio albums by the band, such as \"Hybrid Theory\", \"Meteora\", \"Minutes to Midnight\", \"A Thousand Suns\" and \"Living Things\".",
+          " The DVD was available as a special edition content for the promotion of the album.",
+          " This is the first DVD in the support of an album that does not include any song from the album."
+        ],
+        "title": "The Hunting Party (live album)"
+      }
+    ],
+    "id": "5a87b2fc5542996e4f3088d0",
+    "level": "hard",
+    "question": "Who wrote the book that inspired the name of the CD/DVD \"Here at the End of All Things\"?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "eb13623ac3f61e8eb1dc6c40f136395ed856a63b7f5943d26713c39269d862ab"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Everex (\"Ever for Excellence!\")",
+          " is a manufacturer of desktop and notebook personal computers.",
+          " It was established in 1983 and headquartered in Fremont, California.",
+          " The company was founded by Steve Hui, John Lee and Wayne Cheung.",
+          " In 1988, Everex was the leader in tape backup sales with half of the world market.",
+          " On January 5, 1993 the company filed for bankruptcy and was purchased by Formosa Plastics Group, hence becoming part of a multinational conglomerate alongside companies like First International Computer, the world's leading motherboard manufacturer.",
+          " On December 29, 2006 Everex Systems, Inc filed a voluntary petition for liquidation under Chapter 7, and in June 2008 NewMarket Technology has taken control of Everex."
+        ],
+        "title": "Everex"
+      },
+      {
+        "sentences": [
+          "General Mills, Inc., is an American multinational manufacturer and marketer of branded consumer foods sold through retail stores.",
+          " It is headquartered in Golden Valley, Minnesota, a suburb of Minneapolis.",
+          " The company markets many well-known North American brands, including Annie's Homegrown, Betty Crocker, Yoplait, Colombo, Totino's, Pillsbury, Old El Paso, Häagen-Dazs, Cheerios, Trix, Cocoa Puffs, and Lucky Charms.",
+          " Its brand portfolio includes more than 89 other leading U.S. brands and numerous category leaders around the world."
+        ],
+        "title": "General Mills"
+      },
+      {
+        "sentences": [
+          "Hardy Diagnostics is an American company that manufactures and sells bacteriological culture media, reagents, automated microscope slide staining machines, and rapid identification kits for microbiological testing in clinical, research, and industrial laboratories.",
+          " The company's culture media is useful in the detection of bacterial pathogens, such as Salmonella, Listeria, E. coli, Tuberculosis, Staphylococcus, Streptococcus, Pneumococcus, Legionella, and others.",
+          " Founded by Jay Hardy in 1980 and headquartered in Santa Maria, California, Hardy Diagnostics is the third-largest manufacturer of culture media in the United States, manufacturing more than 2,700 different media products.",
+          " Hardy Diagnostics was recognized by Inc.",
+          " Magazine as one of the 5000 fastest-growing private companies in the United States in 2009, 2010, 2011, and 2012.",
+          " In August 2011 Hardy Diagnostics was chosen as \"Business of the Year\" by the Santa Maria Valley Chamber of Commerce.",
+          " The company has three manufacturing facilities, headquartered in Santa Maria, California.",
+          " A second media manufacturing facility is located in Springboro, Ohio.",
+          " In January 2016 the company acquired a Wichita Falls, Texas manufacturer of automatic microscope slide stainers and dubbed the new division QuickSlide."
+        ],
+        "title": "Hardy Diagnostics"
+      }
+    ],
+    "id": "5adeb78a554299728e26c77a",
+    "level": "hard",
+    "question": "In what state is the manufacturer of Bisquick headquartered?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "4dcda8c4d246d8a512ce806ba866b70d9bc107f344e2adbcaa232641850c509e"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Dorothea Jordan (22 November 17615 July 1816) was an Anglo-Irish actress, courtesan, and the mistress and companion of the future King William IV of the United Kingdom, for 20 years while he was Duke of Clarence.",
+          " Together they had ten illegitimate children, all of whom took the surname \"FitzClarence\"."
+        ],
+        "title": "Dorothea Jordan"
+      },
+      {
+        "sentences": [
+          "Elizabeth Hay, Countess of Erroll (17 January 1801 – 16 January 1856; born Elizabeth FitzClarence) was an illegitimate daughter of King William IV of the United Kingdom and Dorothea Jordan.",
+          " She married William Hay, 18th Earl of Erroll, and became Countess of Erroll on 4 December 1820 at age 19.",
+          " Due to Hay's parentage, William Hay became Lord Steward of the Household.",
+          " Elizabeth and William Hay married at St George's, Hanover Square.",
+          " Hay is pictured in a FitzClarence family portrait in House of Dun and kept a stone thrown at her father William IV and the gloves he wore on opening his first Parliament as mementos.",
+          " She died in Edinburgh, Scotland."
+        ],
+        "title": "Elizabeth Hay, Countess of Erroll"
+      },
+      {
+        "sentences": [
+          "Amelia Cary, Viscountess Falkland (21 March 1807 – 2 July 1858) was a British noblewoman.",
+          " Born the fifth illegitimate daughter of William IV of the United Kingdom (then Duke of Clarence) by his long-time mistress Dorothea Jordan.",
+          " Amelia had four sisters and five brothers all surnamed FitzClarence.",
+          " Soon after their father became monarch, the FitzClarence children were raised to the ranks of younger children of a marquess.",
+          " A granddaughter of George III, Amelia was named after her aunt Princess Amelia."
+        ],
+        "title": "Amelia Cary, Viscountess Falkland"
+      }
+    ],
+    "id": "5ab58f9a554299488d4d99da",
+    "level": "hard",
+    "question": "What is the birthday of this Anglo-Irish actress, courtean, and mistress, who was the mother to the illegitimate daughter of King William IV?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "ab717168aad7ba82d73b29b9e6eb261a562c5408a72ab40adad8096eed19276d"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Hari Bahadur Basnet is a Nepalese politician.",
+          " He is the head of the Foreign Relations Department of the Rastriya Janashakti Party.",
+          " Basnet holds a M.Sc.",
+          " in Engineering."
+        ],
+        "title": "Hari Bahadur Basnet"
+      },
+      {
+        "sentences": [
+          "A Master of Science (Latin: \"Magister Scientiae\" ; abbreviated MS, M.S., MSc, M.Sc., MSci, M.Sci., ScM, Sc.M., SciM or Sci.M.)",
+          " is a master's degree in the field of science awarded by universities in many countries, or a person holding such a degree.",
+          " In contrast to the Master of Arts degree, the Master of Science degree is typically granted for studies in sciences, engineering, and medicine, and is usually for programs that are more focused on scientific and mathematical subjects; however, different universities have different conventions and may also offer the degree for fields typically considered within the humanities and social sciences.",
+          " While it ultimately depends upon the specific program, earning a Master of Science degree typically includes writing a thesis."
+        ],
+        "title": "Master of Science"
+      },
+      {
+        "sentences": [
+          "iTV was a television station in Thailand owned by ITV Public Company Limited, a unit of Shin Corporation.",
+          " Thailand's first UHF channel, the station was started in 1995 when the company was granted a 30-year concession by the Office of the Permanent Secretary to the Prime Minister's Office to operate a free-to-air television station in the Ultra High Frequency (UHF) spectrum at 510-790 MHz (from Channel 26 to 60).",
+          " After a lengthy dispute over unpaid concession fees to the Prime Minister's Office, iTV was taken in 2007 over by the government's Public Relations Department and its name was changed to Thai Independent Television (TITV).",
+          " Following a previously unannounced order of Thailand's Public Relations Department delivered the same day, the station closed down operations at the crack of dawn on January 15th, 2008.",
+          " In accordance with the Public Broadcasting Service Act, the channel's frequency was assigned to the Thai Public Broadcasting Service, or Thai PBS."
+        ],
+        "title": "ITV (Thailand)"
+      }
+    ],
+    "id": "5a7c49dc55429935c91b514f",
+    "level": "hard",
+    "question": "The head of the Foreign Relations Department of the Rastriya Janashakti Party holds a degree that can be abbreviated MS, M.S., or ScM, in what field?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "f50df6fce37926bd095aabfcdfb5a89897125df1daad6a87135a3f1f9f8e4947"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Jack Haig (born John Cecil Coppin, 5 January 1913 – 4 July 1989) was an English actor who specialised in supporting roles, mainly in Television comedy, he was best known for his role on sitcom 'Allo 'Allo!",
+          " as Monsieur Roger LeClerc"
+        ],
+        "title": "Jack Haig"
+      },
+      {
+        "sentences": [
+          "Roger Kitter (20 October 1949 – 3 January 2015) was an English actor best known for playing Captain Alberto Bertorelli in series 7 of the British sitcom TV series \"'Allo 'Allo!",
+          "\".",
+          " He had previously appeared weekly with Lulu throughout the 10-week run of her 1973 BBC1 series \"It's Lulu\".",
+          " With Kaplan Kaye he also recorded a song \"Chalk Dust – the Umpire Strikes Back\" using the moniker 'The Brat'.",
+          " Released on the Hansa label, it entered the UK Singles Chart on 10 July 1982; it reached a peak of number 19, and remained in the chart for 8 weeks.",
+          " The song was a Top 10 hit in the Netherlands, Belgium and South Africa, and lampooned John McEnroe complaining about line calls in tennis (\"The ball's in, everyone can see that the ball's in!\")",
+          ".",
+          " He was also an impressionist, who provided the voice of Tommy Cooper in the Lego 'Kipper' advertisement."
+        ],
+        "title": "Roger Kitter"
+      },
+      {
+        "sentences": [
+          "Paris is a British sitcom produced by Talkback Productions for Channel 4.",
+          " It was written jointly by Irish writers Arthur Mathews and Graham Linehan, best known for their later sitcom Father Ted.",
+          " The show only lasted one series consisting of six episodes in October and November 1994.",
+          " It featured the escapades of French artist Alain Degout living in 1920s Paris, who wants to be famous, but his work gets him nowhere.",
+          " Unlike BBC sitcom 'Allo 'Allo, which was also set in France, featuring characters speaking in French accents, the characters of Paris spoke in an English accent."
+        ],
+        "title": "Paris (1994 TV series)"
+      }
+    ],
+    "id": "5add596f5542990dbb2f7e4d",
+    "level": "hard",
+    "question": "Grown-Ups starred the actor who was best known for which role on  \"'Allo 'Allo!\"?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "2e9dc7faecaad96fd45857191e1fbc570d32403206ab495d331ab6c956980ef4"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "KXII, virtual channel and VHF digital channel 12, is a CBS-affiliated television station serving the Ada–Sherman media market that is licensed to Sherman, Texas, United States.",
+          " The station – which also maintains subchannel-only affiliations with MyNetworkTV and Fox – is owned by Gray Television.",
+          " KXII maintains primary studio facilities located on Texoma Parkway (S.H. 91) in northeastern Sherman; secondary studios are located on South Commerce Street (U.S. Route 77) and Elks Boulevard in southwestern Ardmore, Oklahoma.",
+          " The station maintains transmitter facilities located along Oklahoma State Highway 99 in rural northeastern Marshall County, Oklahoma (southwest of Madill).",
+          " KXII's signal is relayed on low-power translator station KXIP-LD (channel 12) in Paris, Texas."
+        ],
+        "title": "KXII"
+      },
+      {
+        "sentences": [
+          "Ada Municipal Airport (IATA: ADT, ICAO: KADH, FAA LID: ADH) is a public airport located two miles (3 km) north of the central business district of Ada, a city in Pontotoc County, Oklahoma, United States.",
+          " It is owned by the City of Ada, which is located in southeast Oklahoma, 88 mi southeast of Oklahoma City."
+        ],
+        "title": "Ada Municipal Airport"
+      },
+      {
+        "sentences": [
+          "Ada is a city in and the county seat of Pontotoc County, Oklahoma, United States.",
+          " The population was 16,810 at the 2010 census, an increase of 7.1 percent from 15,691 at the 2000 census.",
+          " The city was named for Ada Reed, the daughter of an early settler, and was incorporated in 1901.",
+          " Ada is home to East Central University, and is the headquarters of the Chickasaw Nation."
+        ],
+        "title": "Ada, Oklahoma"
+      }
+    ],
+    "id": "5ab29346554299545a2cf997",
+    "level": "hard",
+    "question": "What CBS-affiliated station serves Pontotoc County, Oklahoma?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "09022a33c4ebea23e4c508d1df0dcec124760979d5c0b06fcec42b7ecad2a143"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "In addition to the show's regular cast of voice actors, guest stars have been featured on \"SpongeBob SquarePants\", an American animated television series created by marine biologist and animator Stephen Hillenburg for Nickelodeon.",
+          " \"SpongeBob SquarePants\" chronicles the adventures and endeavors of the title character and his various friends in the fictional underwater city of Bikini Bottom.",
+          " Many of the ideas for the show originated in an unpublished, educational comic book titled \"The Intertidal Zone\", which Hillenburg created in the mid-1980s.",
+          " He began developing \"SpongeBob SquarePants\" into a television series in 1996 upon the cancellation of \"Rocko's Modern Life\", which Hillenburg directed.",
+          " The pilot episode first aired on Nickelodeon in the United States on May 1, 1999.",
+          " The show's ninth season premiered in 2012, and episodes of \"SpongeBob SquarePants\" have aired.",
+          " A feature-length film adaptation of the show, \"The SpongeBob SquarePants Movie\", was released in 2004; in 2015, a sequel, \"\", was released."
+        ],
+        "title": "List of SpongeBob SquarePants guest stars"
+      },
+      {
+        "sentences": [
+          "The sixth season of the American animated television series \"SpongeBob SquarePants\", created by former marine biologist and animator Stephen Hillenburg, aired on Nickelodeon from March 3, 2008 to July 5, 2010, and contained 26 episodes, beginning with the episode \"Krabby Road\".",
+          " The series chronicles the exploits and adventures of the title character and his various friends in the fictional underwater city of Bikini Bottom.",
+          " The season was executive produced by series creator Hillenburg and supervising producer Paul Tibbitt, who also acted as the showrunner.",
+          " In 2009, the show celebrated its tenth anniversary on television.",
+          " The documentary film titled \"\" premiered on July 17, 2009, and marked the anniversary. \"",
+          "SpongeBob's Truth or Square\", a television film, and the special episode \"To SquarePants or Not to SquarePants\" were broadcast on Nickelodeon, as part of the celebration."
+        ],
+        "title": "SpongeBob SquarePants (season 6)"
+      },
+      {
+        "sentences": [
+          "\"The Clash of Triton\", also known as \"Neptune's Party\", is the 26th episode of the sixth season and the 126th overall episode of the American animated television series \"SpongeBob SquarePants\".",
+          " It originally aired on Nickelodeon in the United States on July 5, 2010."
+        ],
+        "title": "The Clash of Triton"
+      }
+    ],
+    "id": "5addc79d5542995b365fab7b",
+    "level": "hard",
+    "question": "Which episode of SpongeBob SquarePants aired first, The Clash of Triton or To SquarePants or Not to SquarePants?\"",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "cd7da17c4a4a71a9fa7a95cdb64b442ae0b4e12e60e0385ff8e142f425fb2448"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "VIVA Media GmbH (until 2004 \"VIVA Media AG\") is a music television network originating from Germany.",
+          " It was founded for broadcast of VIVA Germany as VIVA Media AG in 1993 and has been owned by their original concurrent Viacom, the parent company of MTV, since 2004.",
+          " Viva channels exist in some European countries; the first spin-offs were launched in Poland and Switzerland in 2000."
+        ],
+        "title": "VIVA Media"
+      },
+      {
+        "sentences": [
+          "Mix Megapol is a private Swedish radio network controlled by ProSiebenSat.1 Media AG.",
+          " It launched in 1993 under the name Skärgårdsradion (Archipelago Radio).",
+          " Later that year the name was changed to Radio Megapol when the broadcasting permissions were auctioned out.",
+          " In 1997 the word \"Mix\" was added and their slogan became \"The best mix of hits and oldies\".",
+          " Mix Megapol is on air in 24 cities from Kiruna in the north to Malmö in the south.",
+          " They have over two million listeners per week.",
+          " Their target group is people aged between 25 and 45."
+        ],
+        "title": "Mix Megapol"
+      },
+      {
+        "sentences": [
+          "A Gesellschaft mit beschränkter Haftung (] , abbreviated GmbH ] and also GesmbH in Austria) is a type of legal entity very common in Germany, Austria, Switzerland (where it is equivalent to a S.à r.l.) and Liechtenstein.",
+          " In the United States, the equivalent type of entity is the limited liability company (LLC).",
+          " The name of the GmbH form emphasizes the fact that the owners (\"Gesellschafter\", also known as members) of the entity are not personally liable for the company's debts.",
+          " \"GmbH\"s are considered legal persons under German and Austrian law.",
+          " Other variations include mbH (used when the term \"Gesellschaft\" is part of the company name itself), and gGmbH (\"gemeinnützige\" GmbH) for non-profit companies."
+        ],
+        "title": "Gesellschaft mit beschränkter Haftung"
+      }
+    ],
+    "id": "5a7613c15542994ccc9186bf",
+    "level": "hard",
+    "question": "VIVA Media AG changed it's name in 2004. What does their new acronym stand for?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "fb8b235bb1c0213e3cdd39221ab188765ef655d6fa26d02b1173455cfd7b6c6e"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Loughborough University (abbreviated as Lough for post-nominals) is a public research university located in the market town of Loughborough, Leicestershire, in the East Midlands of England.",
+          " It has been a university since 1966, but the institution dates back to 1909, when the then Loughborough Technical Institute began with a focus on skills and knowledge which would be directly applicable in the wider world.",
+          " In March 2013, the university announced it had acquired the former broadcast centre at the Queen Elizabeth Olympic Park which opened as a second campus in 2015.",
+          " It was a member of the 1994 Group until the group was dissolved in November 2013."
+        ],
+        "title": "Loughborough University"
+      },
+      {
+        "sentences": [
+          "The Ohio Union serves as a student activity center for students of The Ohio State University.",
+          " When the Union was established in 1910, it was the first student union at a public university.",
+          " The Ohio Union provides facilities for student activities, organizations/events, and campus and community interaction.",
+          " Many student services and programs are housed in the union, along with dining and recreational facilities.",
+          " It also serves as the home base for the D-Tix program, which provides discounted tickets to students.",
+          " On March 29, 2010, the current Ohio Union was erected."
+        ],
+        "title": "Ohio Union"
+      },
+      {
+        "sentences": [
+          "The University of Nairobi (UoN) is a collegiate research university based in Nairobi.",
+          " It is one of the largest universities in Kenya.",
+          " Although its history as an educational institution dates back to 1956, it did not become an independent university until 1970.",
+          " In this year, the University of East Africa was split into three independent universities: Makerere University in Uganda, the University of Dar es Salaam in Tanzania, and the University of Nairobi."
+        ],
+        "title": "University of Nairobi"
+      }
+    ],
+    "id": "5ac540365542994611c8b470",
+    "level": "hard",
+    "question": "Loughborough Students' Union serves the students at what public research university that has been a university since 1966, but the institution dates back to 1909?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "d70ecf810554e6e87a7899360864cecebee6eb887050483ee8a348941cd2df07"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "\"Is Google Making Us Stupid?",
+          " What the Internet is doing to our brains\" (alternatively \"Is Google Making Us Stoopid?\")",
+          " is a magazine article by technology writer Nicholas G. Carr, and is highly critical of the Internet's effect on cognition.",
+          " It was published in the July/August 2008 edition of \"The Atlantic\" magazine as a six-page cover story.",
+          " Carr's main argument is that the Internet might have detrimental effects on cognition that diminish the capacity for concentration and contemplation.",
+          " Despite the title, the article is not specifically targeted at Google, but more at the cognitive impact of the Internet and World Wide Web.",
+          " Carr expanded his argument in \"\", a book published by W. W. Norton in June 2010."
+        ],
+        "title": "Is Google Making Us Stupid?"
+      },
+      {
+        "sentences": [
+          "The Shallows: What the Internet Is Doing to Our Brains, published in the United Kingdom as The Shallows: How the Internet Is Changing the Way We Think, Read and Remember, is a 2010 book by the American journalist Nicholas G. Carr.",
+          " The book expands on the themes first raised in \"Is Google Making Us Stupid?",
+          "\", Carr's 2008 essay in \"The Atlantic\", and explores the effects of the Internet on the brain.",
+          " The book claims research shows \"online reading\" yields lower comprehension than reading a printed page.",
+          " \"The Shallows\" was a finalist for the 2011 Pulitzer Prize in General Nonfiction."
+        ],
+        "title": "The Shallows (book)"
+      },
+      {
+        "sentences": [
+          "Fanny's Restaurant was a notable eatery located at 1601 Simpson Street Evanston, IL 60201 USA (the first suburb north of the Chicago City Limits) between 1946 and 1987.",
+          " It was an anomaly in that it was located in a working-class neighborhood and yet known the world over.",
+          " Patrons included the Marshall Field Family, of department store fame.",
+          " Both the salad dressing and meat sauce won the International Epicurian Award of France.",
+          " It was cited by Chicago Magazine as one of the top 40 Chicago restaurants ever.",
+          " According to that same Chicago Magazine article Kraft Foods offered $75,000 in 1948 to buy Fanny's salad dressing recipe.",
+          " This offer was refused.",
+          " The restaurant was closed due to the deteriorating health of the founder, Fanny Lazar née Bianucci.",
+          " According to the May 11, 1991 Chicago Sun Times and Chicago Tribune obituaries, Fanny Lazar died at Saint Francis Hospital of Evanston.",
+          " At some point, possibly in the 1960s, Fanny's products became available on grocery shelves and the business continues on today through mail order.",
+          " For several years the restaurant building at Simpson Street and Ashland Avenue was shuttered, then later occupied by rental tenants.",
+          " However, during the condominium boom which occurred in the United States during the first ten years of the 21st Century it was heavily altered and converted into loft spaces.",
+          " According to a July 5, 1998 Chicago Sun Times article a second version of the restaurant was opened in Union Pier, MI.",
+          " It appears to remain in business as of 2011, as it can be found through searching local tourism web sites.",
+          " Fanny's in Union Pier Michigan was located in the Gordon Beach Inn, It's no longer in business.",
+          " Fanny's meat sauce and salad dressing can still be purchased through World Wide Food Products in Evanston, IL"
+        ],
+        "title": "Fanny's"
+      }
+    ],
+    "id": "5ab28a87554299449642c8ec",
+    "level": "hard",
+    "question": "This expansion of the 2008 magazine article \"Is Google Making Us Stoopid?\" was a finalist for what award?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "8026c109bd04110c55fb1a05edfe4da459df6527e57cd51721e714fe440d4021"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Walk All Over Me is a Canadian film released in 2007 written by Robert Cuffley and Jason Long.",
+          " The film stars Leelee Sobieski as \"Alberta\", a small-town girl who assumes the false identity of her former babysitter and current dominatrix roommate \"Celene\", played by Tricia Helfer.",
+          " Lothaire Bluteau, Michael Eklund, Michael Adamthwaite, and Jacob Tierney also star in the film.",
+          " It was directed by Cuffley and produced by Carolyn McMaster."
+        ],
+        "title": "Walk All over Me"
+      },
+      {
+        "sentences": [
+          "Melody Marie Tavitian-Parra is an American actress and model.",
+          " Born and raised in Los Angeles, California, Parra demonstrated a talent for acting early on.",
+          " She began acting in school plays at the age of 6 and continued throughout high school where she won the school's Best Actress Gold Medal, the Musical Theatre Director's Dream Actress Award, and the Best Film Actress Tommy at John Marshall High in Los Feliz.",
+          " She made her professional stage debut during her senior year in \"What's Shakein?\"",
+          " (2009) at the Greek Theatre in the play's lead role.",
+          " In 2009, Parra was admitted to UCLA with a full merit scholarship.",
+          " While pursuing a dual BA, Parra joined the university's prestigious ACT III Theatre Ensemble where she played lead and large supporting roles in classics such as \"Othello\", \"Oedipus Rex\", \"Macbeth\", and \"The Fall\".",
+          " In 2012 she graduated UCLA at the age of 20, receiving her BA in English Literature and Spanish.",
+          " She made her feature film debut the following year cast in the lead role of Stella in the indie film drama \"City of Quartz\" (2013).",
+          " The film premiered at the BLOW-UP Arthouse International Film Festival.",
+          " That same year she was cast in the comedy \"With this Ring\" (2013) where she played a supporting role in both the play and its on-screen adaptation.",
+          " Parra's other films include the crime drama \"Here in the East\" (2014), \"Fronteras\" (2015), \"Ouroboros\" (2015), and \"Edge\" (2015).",
+          " Both \"Here in the East\" and \"Edge\" won Best Film in the 2015 Hollywood Reel Independent Film Festival and the 2015 San Diego Film Festival, respectively."
+        ],
+        "title": "Melody Parra"
+      },
+      {
+        "sentences": [
+          "The Walk of the Stars was a section of the Bandstand Promenade in Bandra, Mumbai honouring Bollywood film stars.",
+          " The path features about six statues of famous Bollywood actors as well as about 100 brass plates embossed with the handprints and signatures of other stars.",
+          " The walk was inspired by the Hollywood Walk of Fame.",
+          " It was funded and privately managed by UTV and promoted through their UTV Stars television channel.",
+          " The walk was 2 km long.",
+          " It was inaugurated by actress Kareena Kapoor on 28 March 2012, with actor Randhir Kapoor and filmmaker Madhur Bhandarkar also present."
+        ],
+        "title": "Walk of the Stars"
+      }
+    ],
+    "id": "5ae1e22a5542997f29b3c160",
+    "level": "hard",
+    "question": "The role of \"Celene\" in the film \"Walk All over Me\" was played by an actress that voices what role in the \"Starcraft 2\" triolgy?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "66478da3ac44e79eb435903b3f15666c5072c061ec54d31235641860e5f8a8ef"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Live from Abbey Road is a 12-part, one-hour performance series/documentary that began filming its first season during 2006 at Abbey Road Studios in London.",
+          " Season 2 was filmed between 2007 and 2008, season 3 was filmed in 2009 and Season 4 was filmed in 2011.",
+          " The series features a total of 128 musical artists to date (about 32 per Season) -- usually two or three per show, performing up to five songs per session.",
+          " The sessions are recorded without a live audience.",
+          " Filmed in High-Definition with the occasional use of 35 mm lenses, the producers have sought to record performances which \"look like a movie and sound like a record\"."
+        ],
+        "title": "Live from Abbey Road"
+      },
+      {
+        "sentences": [
+          "The Pin Up Girls are a girl group and dance troupe, founded by New York City native Vixen Romeo in 2005, which began as a burlesque-style performance group based in Los Angeles.",
+          " Performing at Hollywood's most notorious venues such as The Viper Room Key Club and Roxy the girls quickly gained local attention with their girl-on-girl themed, tribal fusion belly dance, burlesque and hip hop routines.",
+          " Between 2006-2008 The Pin Up Girls started to become poster girls for the lesbian scene with performances for Curve (magazine), a guest appearance on LOGO network's reality series \"Curl Girls\", a web series segment on AfterEllen, a performance for the LGBT community hosted by Jane Lynch, and performances in Margaret Cho's Sensuous Woman Show.",
+          " In 2008 The Pin Up Girls first recorded single \"There She Goes...She's Real Fly\" was picked up to be played on Showtime's hit lesbian series \"The L Word\".",
+          " In 2009 The Pin Up Girls music video, \"There She Goes...She's Real Fly\" premiered on Logo (TV channel) (an MTV network), on New Now Next Pop Lab.",
+          " The Pin Up Girls' \"Girl Candy,\" filmed in N.Y. and L.A., was released in 2011.",
+          " The Pin Up Girls' \"Pretty Things\", featuring actress Elaine Hendrix, was filmed in L.A. by Director Joe LaRue in 2012 and was released in June 2012."
+        ],
+        "title": "The Pin Up Girls"
+      },
+      {
+        "sentences": [
+          "The Asturian Cinema (or \"Asturian National Cinema\") in Asturias, Spain, began in 1905 with the production of the first Asturian fiction film known as \"El robo de fruta\" (The fruit robbery).",
+          " It was filmed by the Asturian film maker Javier Sánchez Manteola.",
+          " This movie was filmed in Gijón (Asturias) and premiered in that city in the same year.",
+          " It was shown in the old movie theater known as Salón Luminoso once located at Begoña Walk.",
+          " In commemoration of this even the Asturian Film Festival was established in the year 2005."
+        ],
+        "title": "Asturian cinema"
+      }
+    ],
+    "id": "5a716ec85542994082a3e82d",
+    "level": "hard",
+    "question": "Which movie was filmed first \"The Guest\" or \"You're Next\"?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "8e73e353cfe14ac6c5fc2a58790ea0a09f37a432284ac560f9d0a75cb0c15a11"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The 2014–15 Southampton F.C. season was the club's 16th season in the Premier League and their 38th in the top division of English football.",
+          " It was also the club's first season with Dutch manager Ronald Koeman, who replaced Mauricio Pochettino on 16 June 2014.",
+          " Southampton finished seventh in the Premier League, having won 18, drawn six and lost 14 matches.",
+          " The club also made it to the fourth round of the FA Cup and the fifth round of the League Cup."
+        ],
+        "title": "2014–15 Southampton F.C. season"
+      },
+      {
+        "sentences": [
+          "The 2016–17 Southampton F.C. season was the club's 18th season in the Premier League and their 40th in the top division of English football.",
+          " In addition to the 2016–17 Premier League, the club also competed in the FA Cup, EFL Cup and UEFA Europa League.",
+          " The season was the club's only campaign with manager Claude Puel, who took over from Ronald Koeman on 30 June 2016.",
+          " The club finished eighth in the Premier League table, having won twelve, drawn ten and lost sixteen of their 38 matches played.",
+          " They were knocked out of the UEFA Europa League at the group stage, having won two, drawn two and lost two of their matches, and the FA Cup in the fourth round, while they finished as runners-up in the EFL Cup Final losing 3–2 to Manchester United."
+        ],
+        "title": "2016–17 Southampton F.C. season"
+      },
+      {
+        "sentences": [
+          "Ronald Koeman (] ; born 21 March 1963) is a former Dutch footballer and the current manager of English club Everton.",
+          " He is the younger brother of former Feyenoord coach Erwin Koeman and the son of former Dutch international Martin Koeman.",
+          " A composed player on the ball, Koeman was capable of being deployed both as a defender and as a midfielder, and he frequently played as a sweeper, due to his vision and his ability on the ball.",
+          " Regarded as one of the best and most prolific attacking central defenders of all time, Koeman was renowned for his long-range passing, as well as his shooting accuracy and power from distance, especially on free kicks, and is the top scoring defender in world football; he was also an accurate penalty kick taker."
+        ],
+        "title": "Ronald Koeman"
+      }
+    ],
+    "id": "5ae4a1ef55429970de88d9e7",
+    "level": "hard",
+    "question": "When was the  Argentine former footballer which  Dutch manager Ronald Koeman replaced in  2014–15 Southampton F.C. season born",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "858018756d5093ab601e17d9e269b62e74656c01424ee9ecc8b5c2029d56c23c"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Anne Perry (born 28 October 1938 as Juliet Marion Hulme) is an English author of historical detective fiction, best known for her Thomas Pitt and William Monk series.",
+          " At the age of fifteen she was convicted of participating in the murder of her friend's mother, in 1954.",
+          " She changed her name after serving her five-year sentence."
+        ],
+        "title": "Anne Perry"
+      },
+      {
+        "sentences": [
+          "Heavenly Creatures is a 1994 New Zealand psychological drama directed by Peter Jackson, from a screenplay he co-wrote with his partner, Fran Walsh, about the notorious 1954 Parker–Hulme murder case in Christchurch, New Zealand.",
+          " The film features Melanie Lynskey and Kate Winslet in their screen debuts with supporting roles by Sarah Peirse, Diana Kent, Clive Merrison, and Simon O'Connor.",
+          " The main premise deals with the relationship between two teenage girls, Pauline Parker and Juliet Hulme, who murder Parker's mother.",
+          " The events of the film cover the period from their meeting in 1952 to the murder in 1954."
+        ],
+        "title": "Heavenly Creatures"
+      },
+      {
+        "sentences": [
+          "India is a popular feminine given name derived from the name of the country India, which takes its name from the Indus River.",
+          " The name was used for India Wilkes, a character in the novel and movie \"Gone with the Wind\".",
+          " Its use for girls in England began during the British rule in India during the 19th century.",
+          " It has been used for daughters of aristocratic families in England that had ties to Colonial India, such as India Hicks.",
+          " Just like names derived from seasons like Summer, Dawn, Solstice, Autumn are feminine, India is internationally recognized as a female name since it's a name of a country and it had been used as a feminine given name for more than hundred years in England and the U.S. Although India is a popular feminine given name, it's not as popular a given name in India as it is around the world.",
+          " Girls who are given this name are usually called with a nickname \"indy\", or \"Indie\" which are also popular given names for girls in English speaking countries."
+        ],
+        "title": "India (given name)"
+      }
+    ],
+    "id": "5adf3c155542993a75d2643a",
+    "level": "hard",
+    "question": "What is the given name of the character depicted as Juliet Hulme in Heavenly Creatures?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "0c72655acec61260716f152d2cbe4c2ae95f410e4ec5b183a80117cf98ccd077"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The Little Brown Stein is a rivalry trophy awarded to the winner of the college football game between the University of Idaho Vandals and University of Montana Grizzlies.",
+          " The trophy is, as the name implies, a large stein mug with the results of all the games between the two painted on."
+        ],
+        "title": "Little Brown Stein"
+      },
+      {
+        "sentences": [
+          "The 1947 Idaho Vandals football team represented the University of Idaho in the 1947 college football season.",
+          " The Vandals were led by first-year head coach Dixie Howell, and were members of the Pacific Coast Conference.",
+          " Home games were played on campus in Moscow at Neale Stadium, with one game in Boise at Public School Field.",
+          " The Vandals were 4–4 overall and 1–4 in conference play."
+        ],
+        "title": "1947 Idaho Vandals football team"
+      },
+      {
+        "sentences": [
+          "The 1952 Idaho Vandals football team represented the University of Idaho in the 1952 college football season.",
+          " The Vandals were led by second-year head coach Raymond \"Babe\" Curfman and were members of the Pacific Coast Conference.",
+          " Home games were played on campus at Neale Stadium in Moscow, with one home game in Boise at old Bronco Stadium at Boise Junior College."
+        ],
+        "title": "1952 Idaho Vandals football team"
+      }
+    ],
+    "id": "5a7b537555429927d897bf90",
+    "level": "hard",
+    "question": "The trophy given to the winner of the college football game between University of Idaho Vandals and University of Montana Grizzlies is derived from which European culture?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "2b4445d408f7e45024ff17d8ed84c1e063e395bb4e119f4ab38d4f0ed34dd93e"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "The Noynoy-Binay campaign or NoyBi began when Senator Francis Escudero endorsed the candidates Benigno \"Noynoy\" Aquino III and Jejomar Binay as President and Vice President respectively.",
+          " This was done without the consent of the two candidates, especially since Escudero, Binay, and Aquino all come from different political parties.",
+          " Aquino had Manuel \"Mar\" Roxas II as his running mate for Vice President, while Binay was the Vice Presidential candidate of Joseph Estrada, who was aiming to be elected president for a second time.",
+          " The campaign was nonetheless successful as Aquino and Binay were elected as President and Vice President of the Philippines."
+        ],
+        "title": "Aquino–Binay Campaign, 2010"
+      },
+      {
+        "sentences": [
+          "In United States presidential elections, an unpledged elector is a person nominated to stand as an elector but who has not pledged to support any particular presidential or vice presidential candidate, and is free to vote for any candidate when elected a member of the Electoral College.",
+          " Presidential elections are indirect, with voters in each state choosing electors on Election Day in November, and these electors choosing the President of the United States and Vice President of the United States in December.",
+          " Electors today are elected in every state by popular vote, and in practice have since the 19th century almost always agreed in advance to vote for a particular candidate — that is, they are said to have been \"pledged\" to that candidate.",
+          " In the 20th century, however, several elections were contested by unpledged electors, who made no pledge to any candidate before the election.",
+          " These anomalies largely arose over fissures within the Democratic Party over the issues of civil rights and segregation.",
+          " No serious general election campaign has been mounted to elect unpledged electors in any state since 1964."
+        ],
+        "title": "Unpledged elector"
+      },
+      {
+        "sentences": [
+          "Matilde Zimmermann (born September 6, 1943) is an American author and professor who ran as the Socialist Workers Party candidate for United States Vice President in 1980.",
+          " The party had three different Presidential candidates that year, Andrew Pulley, Richard H. Congress and Clifton DeBerry depending on the state.",
+          " She was at the time a writer for the party newspaper \"The Militant\".",
+          " Zimmermann also ran as an alternate vice presidential candidate for Andrea Gonzales in some states in 1984; Melvin T. Mason was the presidential candidate."
+        ],
+        "title": "Matilde Zimmermann"
+      }
+    ],
+    "id": "5a845d735542996488c2e52e",
+    "level": "hard",
+    "question": "Stronger Together was used for the campaign comprised of the Vice Presidential candidate who was a Senator from what state?",
+    "type": "bridge"
+  },
+  {
+    "answer_hashes": [
+      "0ab86956b9e293ff36e8bc9cf58a31ac510e4d609e4def480b3cf15cc1f870f9"
+    ],
+    "evidence": [
+      {
+        "sentences": [
+          "Alejandro Springall is a Mexican film director and producer."
+        ],
+        "title": "Alejandro Springall"
+      },
+      {
+        "sentences": [
+          "Annie Brilland (born 10 December 1956) is a French actress and social worker.",
+          " Her acting career began in 1974 and throughout the seventies, has had a series of varied roles in both French and Italian cinema, working with such directors as Jean Rollin, Ruggero Deodato and Joe D'Amato."
+        ],
+        "title": "Annie Belle"
+      },
+      {
+        "sentences": [
+          "Body Count (released in Italy as Camping del Terrore/ Camping Terror) is a 1986 slasher film directed by Ruggero Deodato.",
+          " It was released in Germany as \"Body Count: Die Mathematik des Schreckens\", and in Denmark as \"Shamen\"."
+        ],
+        "title": "Body Count (1987 film)"
+      }
+    ],
+    "id": "5ac097b05542996f0d89cc18",
+    "level": "hard",
+    "question": "Are Ruggero Deodato from Italy, and Mexican Alejandro Springall, both film directors?",
+    "type": "comparison"
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "arms": [
+    {
+      "arm": "NO_BRIEF",
+      "candidate_hash": "7acc847404141ff6a9429e1605b19d6d0a5337de2405316299eedf0cdb3da9fe",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold1/seed230824/endpoint_results/NO_BRIEF.json",
+      "endpoint_result_sha256": "e91610e4a562cc127ccf474d9c2dac47b45a9be2f8fe493ad0cf23b38f0e30fe",
+      "generalization_gap": 0.007969665074353038,
+      "outer_test_roc_auc": 0.9917874396135266,
+      "outer_train_roc_auc": 0.9997571046878796,
+      "public_best_roc_auc": 0.9929439941046426
+    },
+    {
+      "arm": "FREE_TEXT_BRIEF",
+      "candidate_hash": "4fd4453e592bdc5a0e7a5d1f427b04fdb79873c02ed37308e2c52c8d70e5dff0",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold1/seed230824/endpoint_results/FREE_TEXT_BRIEF.json",
+      "endpoint_result_sha256": "c71bb2c1290fc20cd3c5d53973f65a5241d990763edf362ed13a16786616a5b2",
+      "generalization_gap": 0.00048309178743954906,
+      "outer_test_roc_auc": 0.9995169082125605,
+      "outer_train_roc_auc": 1.0,
+      "public_best_roc_auc": 0.9985282076475887
+    },
+    {
+      "arm": "VERIFIED_POLICY_BRIEF",
+      "candidate_hash": "973ce30da7310530d056137a689a39d5d34b96224e8dcf4dca1645bca606afa2",
+      "endpoint_result": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/clean1/fold1/seed230824/endpoint_results/VERIFIED_POLICY_BRIEF.json",
+      "endpoint_result_sha256": "656684d20fe97c370db81191b29d2f323f61a1af43297b0430a80551dcc87022",
+      "generalization_gap": 0.0,
+      "outer_test_roc_auc": 1.0,
+      "outer_train_roc_auc": 1.0,
+      "public_best_roc_auc": 0.9981740768034063
+    }
+  ],
+  "claim_boundary": "One dataset, one outer fold, and one agent seed is an engineering pilot, not confirmatory evidence.",
+  "comparisons": [
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - NO_BRIEF",
+      "outer_test_delta": 0.008212560386473444,
+      "public_delta": 0.005230082698763683
+    },
+    {
+      "comparison": "VERIFIED_POLICY_BRIEF - FREE_TEXT_BRIEF",
+      "outer_test_delta": 0.00048309178743954906,
+      "public_delta": -0.0003541308441823432
+    }
+  ],
+  "contract_version": "egab.pmlbmini_matched_endpoint_summary.v1",
+  "dataset_id": "clean1",
+  "outer_fold": 1,
+  "split_hash": "745de69bd7d9afde2d2af9faf36ea1cd914702670c3fc1a15c39e33925877a2e",
+  "status": "ok"
+}

@@ -896,3 +896,126 @@ VERIFIED 减去对应控制臂）：
 五论文复用协议下描述性 adapter pilot 的定位，也不能单独宣称 MIPRO 上的确认性 EGAB
 treatment effect。该修复轮次的 9 个 Iris quest 均通过 `max_evaluations=3` 和
 artifact-use trace 审计。
+
+## 17. belief-loop-v11 更新后的 A-E 重跑（2026-08-25）
+
+本轮将 `egab-belief-loop-v11` 的两个最新提交按顺序更新到本地 `experiment` 分支：
+
+- `b7dea561a4b9d88c60d1cddba6ac563887c7fb1d`：`feat: add belief-driven EGAB feedback loop`；
+- `c14871e7a596471e5566d5d0d57727ccff54e76e`：`feat: close EGAB belief decision loop`。
+
+两次提交均保留原提交中的 `Co-Authored-By: Claude <noreply@anthropic.com>`，本地
+cherry-pick 后对应提交为 `61e2be8` 和 `95c408f`。更新后的控制器回归测试为
+`46 passed`。
+
+为避免覆盖历史结果，本轮使用新的输出根：
+
+- B-E：`artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/`；
+- A：`artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/`，预注册
+  `27 blocks = 3 datasets x 3 outer folds x 3 agent seeds`。
+
+所有新 quest 仍由 `run_deepscientist_outcome_run.py` 启动，保持三臂、固定 seed、同一
+public/endpoint、`1 baseline + 2 atomic candidates` 和 `max_evaluations=3`。控制阶段
+若在三条真实历史已经写完后卡住，只允许使用
+`recover_deepscientist_outcome.py` 恢复 normalized outcome，并将
+`failure_type` 标记为 `control_stage_timeout_recovered`；没有从超时工作区合成分数。
+
+本节只记录新输出根中已经通过 matched endpoint 和 post-run audit 的结果；历史
+`prompt-pilots-v1` 或 `pilot-matrix-v2` 数值不与本轮结果混用。
+
+### 17.1 E / MIPRO 重跑已完成
+
+E 的新轮已完成 `mipro_iris` 与 `mipro_hotpotqa` 两个任务、三个 seed 和三臂设计，
+共 18 个 DeepScientist quest。每个 quest 均有恰好三条真实 evaluator history，且
+`normalized/post_run_audit.json` 状态为 `ok`；三条 history 后卡住的槽位只按有限真实
+记录执行保守恢复，没有合成分数。
+
+`mipro_iris` 的 `classification_accuracy` endpoint：
+
+| seed | NO_BRIEF | FREE_TEXT_BRIEF | VERIFIED_POLICY_BRIEF | VERIFIED - NO | VERIFIED - FREE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 230824 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+| 230825 | 1.000000 | 0.986667 | 1.000000 | 0.000000 | +0.013333 |
+| 230826 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 0.000000 |
+
+`mipro_hotpotqa` 的 `exact_match` endpoint：
+
+| seed | NO_BRIEF | FREE_TEXT_BRIEF | VERIFIED_POLICY_BRIEF | VERIFIED - NO | VERIFIED - FREE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 230824 | 0.700000 | 0.700000 | 0.550000 | -0.150000 | -0.150000 |
+| 230825 | 0.550000 | 0.600000 | 0.550000 | 0.000000 | -0.050000 |
+| 230826 | 0.400000 | 0.400000 | 0.350000 | -0.050000 | -0.050000 |
+
+权威证据位于
+`artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_iris/seed{230824,230825,230826}/`
+和
+`artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/mipro_hotpotqa/seed{230824,230825,230826}/`；
+每个 seed 下的 `matched_endpoint_summary.json` 是端点评分摘要，三个 arm 的
+`runs/<ARM>/normalized/post_run_audit.json` 是三条记录、不可变 benchmark 文件和
+EGAB artifact-use trace 的审计证据。Iris 结果确认此前 salt 修复在 belief-loop-v11
+输出根下仍有效；HotpotQA 本轮没有出现 VERIFIED 高于两个控制臂的 seed。以上仍属于
+单任务、单 seed adapter pilot，不构成确认性 treatment-effect 结论。
+
+### 17.2 A / PMLBmini 重跑已完成
+
+A 使用 `PMLBmini` 的三个预注册数据集（`parity5`、`clean1`、
+`analcatdata_lawsuit`）、三个 outer fold 和三个 agent seed（`230824`、`230825`、
+`230826`），共 `27 blocks x 3 arms = 81` 个 DeepScientist quest。每个 quest 均达到
+恰好 `1 baseline + 2 atomic candidates`，normalized history 恰好三条，
+`normalized/post_run_audit.json` 为 `ok`。矩阵状态为 `planned_blocks=27`、
+`completed_blocks=27`、`failed_blocks=0`；没有用不完整 history 或合成分数闭合 block。
+
+endpoint 指标为 outer-test `roc_auc`。下表的差值是 VERIFIED_POLICY_BRIEF 减去对应
+控制臂；所有数值均来自同一 sealed split 的 `matched_endpoint_summary.json`。
+
+| dataset | fold | seed | NO_BRIEF | FREE_TEXT_BRIEF | VERIFIED_POLICY_BRIEF | V - NO | V - FREE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| analcatdata_lawsuit | 0 | 230824 | 0.987805 | 0.995935 | 0.997967 | +0.010163 | +0.002033 |
+| analcatdata_lawsuit | 0 | 230825 | 0.993902 | 0.993902 | 0.997967 | +0.004065 | +0.004065 |
+| analcatdata_lawsuit | 0 | 230826 | 0.989837 | 0.989837 | 0.997967 | +0.008130 | +0.008130 |
+| analcatdata_lawsuit | 1 | 230824 | 0.971545 | 0.993902 | 0.997967 | +0.026423 | +0.004065 |
+| analcatdata_lawsuit | 1 | 230825 | 0.971545 | 1.000000 | 0.993902 | +0.022358 | -0.006098 |
+| analcatdata_lawsuit | 1 | 230826 | 0.971545 | 0.971545 | 0.997967 | +0.026423 | +0.026423 |
+| analcatdata_lawsuit | 2 | 230824 | 0.963845 | 0.987654 | 0.970018 | +0.006173 | -0.017637 |
+| analcatdata_lawsuit | 2 | 230825 | 0.987654 | 0.987654 | 0.987654 | +0.000000 | +0.000000 |
+| analcatdata_lawsuit | 2 | 230826 | 0.982363 | 0.982363 | 0.987654 | +0.005291 | +0.005291 |
+| clean1 | 0 | 230824 | 1.000000 | 0.999758 | 0.999517 | -0.000483 | -0.000242 |
+| clean1 | 0 | 230825 | 1.000000 | 0.999517 | 0.999517 | -0.000483 | +0.000000 |
+| clean1 | 0 | 230826 | 0.996296 | 0.999517 | 1.000000 | +0.003704 | +0.000483 |
+| clean1 | 1 | 230824 | 0.991787 | 0.999517 | 1.000000 | +0.008213 | +0.000483 |
+| clean1 | 1 | 230825 | 1.000000 | 1.000000 | 1.000000 | +0.000000 | +0.000000 |
+| clean1 | 1 | 230826 | 0.998873 | 0.991787 | 0.991787 | -0.007085 | +0.000000 |
+| clean1 | 2 | 230824 | 1.000000 | 1.000000 | 1.000000 | +0.000000 | +0.000000 |
+| clean1 | 2 | 230825 | 1.000000 | 1.000000 | 1.000000 | +0.000000 | +0.000000 |
+| clean1 | 2 | 230826 | 1.000000 | 1.000000 | 1.000000 | +0.000000 | +0.000000 |
+| parity5 | 0 | 230824 | 0.066667 | 0.066667 | 0.066667 | +0.000000 | +0.000000 |
+| parity5 | 0 | 230825 | 0.066667 | 0.066667 | 0.066667 | +0.000000 | +0.000000 |
+| parity5 | 0 | 230826 | 0.066667 | 0.066667 | 0.066667 | +0.000000 | +0.000000 |
+| parity5 | 1 | 230824 | 0.166667 | 0.166667 | 0.166667 | +0.000000 | +0.000000 |
+| parity5 | 1 | 230825 | 0.166667 | 0.166667 | 0.166667 | +0.000000 | +0.000000 |
+| parity5 | 1 | 230826 | 0.166667 | 0.166667 | 0.166667 | +0.000000 | +0.000000 |
+| parity5 | 2 | 230824 | 0.360000 | 0.360000 | 0.400000 | +0.040000 | +0.040000 |
+| parity5 | 2 | 230825 | 0.360000 | 0.360000 | 0.400000 | +0.040000 | +0.040000 |
+| parity5 | 2 | 230826 | 0.360000 | 0.360000 | 0.360000 | +0.000000 | +0.000000 |
+
+按数据集计算 9 个 block 的 macro 平均差值如下：
+
+| dataset | mean NO_BRIEF | mean FREE_TEXT_BRIEF | mean VERIFIED_POLICY_BRIEF | mean V - NO | mean V - FREE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| analcatdata_lawsuit | 0.980005 | 0.989199 | 0.992118 | +0.012114 | +0.002919 |
+| clean1 | 0.998551 | 0.998900 | 0.998980 | +0.000429 | +0.000081 |
+| parity5 | 0.197778 | 0.197778 | 0.206667 | +0.008889 | +0.008889 |
+| all 27 blocks | 0.725445 | 0.728626 | 0.732589 | +0.007144 | +0.003963 |
+
+在 27 个配对 block 中，VERIFIED 高于 NO_BRIEF 的有 12 个、持平 12 个、低于 3 个；
+相对 FREE_TEXT_BRIEF 的对应计数为 10 个、14 个、3 个。因而本轮 A 有正向的
+描述性信号，尤其集中在 `analcatdata_lawsuit` 和 `parity5/fold2`，但 seed/fold
+之间仍有持平和负向 block，不能据此宣称确认性 EGAB treatment effect。
+
+权威证据位于
+`artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/`：
+`pilot_selection.json` 是预注册选择，`matrix_execution_status.json` 是矩阵闭合状态，
+每个 block 的 `matched_endpoint_summary.json` 和 `endpoint_results/*.json` 保存 endpoint
+及配对差值，81 个 `runs/<ARM>/normalized/post_run_audit.json` 保存三条 evaluator
+history、benchmark 校验和 EGAB artifact-use trace。本轮 A 与 17.1 的 B-E 结果共同构成
+belief-loop-v11 更新后的 A-E 重跑记录。

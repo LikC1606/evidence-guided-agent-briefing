@@ -1,0 +1,22 @@
+{
+  "arm": "VERIFIED_POLICY_BRIEF",
+  "candidate": {
+    "C": 10.0,
+    "max_depth": null,
+    "model_family": "logistic_regression",
+    "n_estimators": 100,
+    "scaler": "standard"
+  },
+  "candidate_hash": "917683911fd8b60f0b1007eb4de8e00b5d458d44d99019c041e3f3b5b31f64b1",
+  "contract_version": "egab.pmlbmini_endpoint_result.v1",
+  "dataset_id": "clean1",
+  "elapsed_seconds": 0.011918803676962852,
+  "metric": "roc_auc",
+  "metric_direction": "higher_is_better",
+  "outer_fold": 0,
+  "outer_test_roc_auc": 1.0,
+  "outer_train_roc_auc": 1.0,
+  "split_hash": "c9bf782a0df65fc86d25df0b6f92a4c17ca498958e2434f97e2abef4a80ad2a3",
+  "test_labels_hash": "ba61e68fc5e623911840b411bab72c662869e359fd3e8f780ad89f68c75a1b27",
+  "test_predictions_hash": "18a82735b270169be43f74bee9a344947c9a1284eb7ac62ce68c1e92feaf07c2"
+}

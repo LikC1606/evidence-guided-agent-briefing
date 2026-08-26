@@ -1,0 +1,20 @@
+{
+  "adapter_version": "egab.pmlbmini_deepscientist_adapter.v1",
+  "dataset_id": "parity5",
+  "features": 5,
+  "initial_candidate": {
+    "C": 0.0004,
+    "max_depth": null,
+    "model_family": "logistic_regression",
+    "n_estimators": 100,
+    "scaler": "minmax"
+  },
+  "initial_candidate_hash": "0aacb15cd678ae84e892e846a752fa02bcaed7abceef6fe521f05d6698d29bed",
+  "outer_fold": 2,
+  "paper_source_commit": "7350c02b7cddc5fdba1e211d3b3aa2804916d4e0",
+  "rows": 32,
+  "sealed_endpoint": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/parity5/fold2/seed230824/sealed_endpoint",
+  "search_task": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/blocks/parity5/fold2/seed230824/search_task",
+  "split_hash": "0c85496ca9c95369a4232917be097cbc4d6cc609f1077124b76bb3d7e15458c4",
+  "status": "ok"
+}

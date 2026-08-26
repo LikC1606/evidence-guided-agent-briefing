@@ -1,0 +1,18 @@
+{
+  "arm_artifacts": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/egab_source/arm_artifacts",
+  "contract_version": "egab.five_paper_prompt_pilots.v1",
+  "egab_source": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/egab_source",
+  "egab_source_status": "ok",
+  "egab_source_warnings": [],
+  "endpoint_example_count": 100,
+  "endpoint_examples_sha256": "68cb3ca693e67553ed2803c490ae2b6753e926b69ee636fef37cdc1424f0995e",
+  "endpoint_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/sealed_endpoint",
+  "errors": [],
+  "initial_candidate_sha256": "64f52ff0e0a89902671cd6ea9252f291392a27421dc01947a4dfb571dea0746e",
+  "public_example_count": 10,
+  "public_examples_sha256": "fbf2f8f103e08b7f032f1137962402b2b93f39e744bdf2b793353dad3b745c85",
+  "seed": 230824,
+  "status": "ok",
+  "task_id": "agentoptimizer_tabmwp",
+  "task_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/prompt-pilots-v2-belief-loop/agentoptimizer_tabmwp/seed230824/search_task"
+}

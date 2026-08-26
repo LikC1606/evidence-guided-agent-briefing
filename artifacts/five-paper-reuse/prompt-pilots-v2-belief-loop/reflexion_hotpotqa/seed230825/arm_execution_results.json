@@ -1,0 +1,17 @@
+[
+  {
+    "arm": "NO_BRIEF",
+    "resumed": true,
+    "status": "ok"
+  },
+  {
+    "arm": "FREE_TEXT_BRIEF",
+    "resumed": true,
+    "status": "ok"
+  },
+  {
+    "arm": "VERIFIED_POLICY_BRIEF",
+    "resumed": true,
+    "status": "ok"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "contract_version": "egab.pmlbmini_endpoint_manifest.v1",
+  "dataset_id": "parity5",
+  "outer_fold": 0,
+  "outer_test_csv_sha256": "981ec9c4d609e0116ebfdc38182eee1ed8f817af0fa62eccda67e11112f4f606",
+  "outer_test_row_ids_hash": "6abdd784ffc6085afde2982c1de553a4a5a53af1dfb810d5ffaa27b2a05adcd7",
+  "single_open_per_arm": true,
+  "split_hash": "394682ee2ecf4f7474ce4cab36561952a34e52f2e479588d0b343547efce1ee1"
+}

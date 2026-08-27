@@ -1,17 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "egab.autoresearch_train_proposal.schema.v1",
-  "title": "Autoresearch train.py Proposal v1",
+  "$id": "egab.autoresearch_train_proposal.schema.v2",
+  "title": "Autoresearch train.py Proposal v2",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "hypothesis",
+    "rival",
+    "controlled_dimension",
     "expected_observation",
     "change_summary",
     "train_py"
   ],
   "properties": {
     "hypothesis": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "rival": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "controlled_dimension": {
+      "type": "string",
+      "enum": [
+        "nb_log_count_ratio",
+        "classifier",
+        "character_channel",
+        "word_vectorizer",
+        "composition"
+      ]
+    },
     "expected_observation": {"type": "string", "minLength": 1, "maxLength": 1200},
     "change_summary": {"type": "string", "minLength": 1, "maxLength": 1200},
     "train_py": {"type": "string", "minLength": 1, "maxLength": 120000}

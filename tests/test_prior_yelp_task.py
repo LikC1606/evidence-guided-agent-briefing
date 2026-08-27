@@ -14,6 +14,7 @@ from scripts.materialize_prior_yelp_task import (
     partition_indices,
     ranked_indices,
 )
+from scripts.freeze_prior_yelp_v4 import TASK_ID as YELP_V4_TASK_ID, freeze_confirmation_bundles
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -456,3 +457,60 @@ def test_yelp_materializer_refuses_to_overwrite_unowned_directory(
     else:
         raise AssertionError("unowned directory overwrite should fail")
     assert sentinel.read_text(encoding="utf-8") == "keep\n"
+
+
+def test_yelp_v4_freezes_two_harness_only_confirmation_samples(tmp_path: Path) -> None:
+    task_root = tmp_path / "yelp-v4-task"
+    config = fixture_config()
+    config.update(
+        {
+            "source_test_count": 40_015,
+            "reserve_count": 10,
+            "train_rank_offset": 52_500,
+            "test_rank_offset": 30_000,
+            "source_train_count": 70_000,
+        }
+    )
+    train_records, test_records = fixture_records(config)
+    materialize_selected_records(
+        train_records=train_records,
+        test_records=test_records,
+        output_root=task_root,
+        overwrite=False,
+        config=config,
+        source_provenance=fixture_provenance(),
+        task_slug=YELP_V4_TASK_ID,
+    )
+
+    freeze = freeze_confirmation_bundles(task_root)
+
+    assert freeze["status"] == "frozen_before_model_outcomes"
+    assert freeze["model_evaluations"] == 0
+    assert freeze["endpoint_opened"] is False
+    assert freeze["sealed_endpoint_reference"]["endpoint_opened"] is False
+    assert [row["row_count"] for row in freeze["confirmation_samples"]] == [5, 5]
+    assert len(
+        {row["independent_sample_hash"] for row in freeze["confirmation_samples"]}
+    ) == 2
+    assert not (task_root / "agent_workspace" / "confirmation_bundle").exists()
+
+    source_sets = []
+    for number in (1, 2):
+        sample = task_root / "confirmation_bundle" / f"sample-{number}"
+        labels = read_jsonl(sample / "calibration_labels.jsonl")
+        source_sets.append({row["source_index"] for row in labels})
+        smoke = run_command(
+            [
+                sys.executable,
+                str(sample / "public_check.py"),
+                "--workspace",
+                str(sample),
+            ],
+            cwd=sample,
+        )
+        assert smoke.returncode == 0, smoke.stderr or smoke.stdout
+        report = parse_stdout(smoke)
+        assert report["valid_feedback"] is True
+        assert report["calibration_cases"] == 5
+        assert report["missing_or_invalid_predictions"] == 5
+    assert source_sets[0].isdisjoint(source_sets[1])

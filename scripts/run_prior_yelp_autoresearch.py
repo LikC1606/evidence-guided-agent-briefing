@@ -65,6 +65,13 @@ ROUND_VERSION = "egab.yelp_autoresearch_round.v3"
 LEGACY_SEARCH_VERSION = "egab.yelp_autoresearch_search.v2"
 ARMS = ("NATIVE", "FREE_TEXT", "STRUCTURED_PRIOR")
 ARM_ORDER_BLOCK = tuple(itertools.permutations(ARMS))
+CONTROLLED_DIMENSION_CARDS = {
+    "nb_log_count_ratio": "Y001",
+    "classifier": "Y002",
+    "character_channel": "Y003",
+    "word_vectorizer": "Y004",
+}
+COMPOSITION_DIMENSION = "composition"
 DEFAULT_TASK_ROOT = (
     ROOT
     / "artifacts"
@@ -80,7 +87,7 @@ DEFAULT_OUTPUT_ROOT = ROOT / "artifacts" / "yelp-autoresearch-pilot-v3"
 DEFAULT_SCHEMA = ROOT / "schemas" / "autoresearch_train_proposal.schema.json"
 DEFAULT_TRACE_SCHEMA = ROOT / "schemas" / "yelp_autoresearch_process_trace.schema.json"
 DEFAULT_PREREGISTRATION = ROOT / "docs" / "yelp-autoresearch-v3-preregistration.md"
-PROVIDER_SCHEMA_OMITTED_KEYWORDS = frozenset({"uniqueItems"})
+PROVIDER_SCHEMA_OMITTED_KEYWORDS = frozenset({"allOf", "uniqueItems"})
 
 MUTABLE_ROOT_FILES = {
     "train.py",
@@ -480,7 +487,7 @@ mount --bind "$1" /mnt/task
 mount --bind "$2" /mnt/site-packages
 mount -o remount,bind,ro /mnt/site-packages
 mount -t tmpfs -o size=512m tmpfs /tmp
-mount -t tmpfs -o size=4m tmpfs /workspace
+if [ -d /workspace ]; then mount -t tmpfs -o size=4m tmpfs /workspace; fi
 cd /mnt/task
 export PYTHONPATH=/mnt/site-packages
 exec "$3" train.py
@@ -625,7 +632,14 @@ def execute_candidate(
 def validate_proposal(payload: Any) -> list[str]:
     if not isinstance(payload, dict):
         return ["proposal must be a JSON object"]
-    expected = {"hypothesis", "expected_observation", "change_summary", "train_py"}
+    expected = {
+        "hypothesis",
+        "rival",
+        "controlled_dimension",
+        "expected_observation",
+        "change_summary",
+        "train_py",
+    }
     errors: list[str] = []
     if set(payload) != expected:
         errors.append(f"proposal fields must be exactly {sorted(expected)}")
@@ -636,7 +650,44 @@ def validate_proposal(payload: Any) -> list[str]:
     train_py = payload.get("train_py")
     if isinstance(train_py, str):
         errors.extend(validate_train_source(train_py))
+    dimension = payload.get("controlled_dimension")
+    allowed_dimensions = {*CONTROLLED_DIMENSION_CARDS, COMPOSITION_DIMENSION}
+    if isinstance(dimension, str) and dimension not in allowed_dimensions:
+        errors.append(
+            "proposal.controlled_dimension must be one of "
+            f"{sorted(allowed_dimensions)}"
+        )
     return sorted(set(errors))
+
+
+def validate_controlled_route(
+    proposal: dict[str, Any],
+    verifier_trace: dict[str, Any],
+    *,
+    composition_round: bool = False,
+) -> list[str]:
+    dimension = proposal.get("controlled_dimension")
+    if composition_round:
+        if dimension != COMPOSITION_DIMENSION:
+            return ["the final composition round requires controlled_dimension=composition"]
+        return []
+    if dimension == COMPOSITION_DIMENSION:
+        return ["controlled_dimension=composition is allowed only in the final composition round"]
+    expected_card = CONTROLLED_DIMENSION_CARDS.get(dimension)
+    actual_card = verifier_trace.get("controlled_card_id")
+    if expected_card is None:
+        return []
+    if actual_card is None:
+        return [
+            "candidate changes must form one AST-identifiable controlled route; "
+            f"observed dimensions: {verifier_trace.get('changed_dimensions', [])}"
+        ]
+    if actual_card != expected_card:
+        return [
+            f"proposal.controlled_dimension={dimension} does not match "
+            f"the detected route {actual_card}"
+        ]
+    return []
 
 
 def provider_transport_schema(payload: Any) -> Any:
@@ -709,7 +760,7 @@ mount --bind "$4" /mnt/node-runtime
 mount -o remount,bind,ro /mnt/codex
 mount -o remount,bind,ro /mnt/node-runtime
 mount -t tmpfs -o size=512m tmpfs /tmp
-mount -t tmpfs -o size=4m tmpfs /workspace
+if [ -d /workspace ]; then mount -t tmpfs -o size=4m tmpfs /workspace; fi
 cd /mnt/io
 export CODEX_HOME=/mnt/codex-home
 exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \
@@ -719,7 +770,7 @@ exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \
   --output-schema /mnt/io/proposal_schema.json \
   --output-last-message /mnt/io/last_message.json \
   --disable apps --disable browser_use --disable browser_use_external \
-  --disable code_mode_host --disable computer_use --disable image_generation \
+  --disable code_mode --disable code_mode_host --disable computer_use --disable image_generation \
   --disable multi_agent --disable shell_tool --disable skill_search \
   --disable unified_exec --disable workspace_dependencies -
 """.strip()
@@ -836,6 +887,7 @@ def build_prompt(
     prior_root: Path,
     task_instructions: str,
     history: list[dict[str, Any]],
+    composition_round: bool = False,
 ) -> str:
     document_name, document = planning_document(arm, prior_root)
     task_context = (workspace / "task_context.json").read_text(encoding="utf-8")
@@ -847,11 +899,36 @@ def build_prompt(
         if document
         else "\n<planning_document>NONE</planning_document>\n"
     )
+    planning_state = (
+        "\n<structured_planning_state_json>\n"
+        + json.dumps(
+            structured_planning_state(history, composition_round=composition_round),
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n</structured_planning_state_json>\n"
+        if arm == "STRUCTURED_PRIOR"
+        else ""
+    )
+    if composition_round:
+        round_contract = (
+            "This is the final composition round. Set controlled_dimension to composition. "
+            "You may jointly modify routes to exploit the strongest public evidence while "
+            "starting from the retained active model."
+        )
+    else:
+        round_contract = (
+            "This is a diagnostic round. Choose one route: nb_log_count_ratio; classifier, "
+            "holding all vectorizers fixed; character_channel, holding the word vectorizer "
+            "and classifier fixed; or word_vectorizer, holding the classifier and character "
+            "channel fixed. Broad joint changes are rejected before training."
+        )
     return f"""You are proposing exactly one candidate in a fixed-budget autoresearch loop.
 
-Return only the JSON object required by the supplied schema. The train_py field must contain a complete replacement for train.py, not a diff or Markdown fence. Do not run tools, access files, browse, or use the network. Everything visible for this decision is included below.
+Return only the JSON object required by the supplied schema. The train_py field must contain a complete replacement for train.py, not a diff or Markdown fence. State the strongest rival explanation and select exactly one controlled_dimension. Do not run tools, access files, browse, or use the network. Everything visible for this decision is included below.
 
-The harness will AST-check the code, run it without network access in an isolated filesystem, score public calibration predictions, and keep it only if top1_accuracy strictly exceeds the active candidate. A tie is discarded. Final evaluation labels remain sealed. Use public feedback over static expectations. You may choose any legal implementation; an optional planning document is advisory and does not restrict the action space. Prefer a coherent candidate that fits the 180-second CPU limit. Avoid repeating a candidate already represented in the history.
+{round_contract} The harness AST-checks the code, runs valid candidates without network access in an isolated filesystem, scores public calibration predictions, and keeps a candidate only if top1_accuracy strictly exceeds the active candidate. A tie is discarded. Final evaluation labels remain sealed. Use public feedback over static expectations. Prefer a coherent candidate that fits the 180-second CPU limit. Avoid repeating a candidate already represented in the history.
 
 Available import roots are: __future__, collections, dataclasses, functools, itertools, json, math, numpy, pathlib, re, scipy, sklearn, statistics, time, typing, and warnings. Dynamic execution, networking, external paths, pretrained assets, and imports such as os, sys, subprocess, socket, requests, or urllib are rejected. Keep all reads and writes under the task workspace using paths derived from __file__.
 
@@ -870,7 +947,7 @@ Round: {round_index} of {rounds}
 <data_manifest_json>
 {data_manifest}
 </data_manifest_json>
-{optional}
+{optional}{planning_state}
 <public_feedback_history_json>
 {history_text}
 </public_feedback_history_json>
@@ -1002,15 +1079,109 @@ def history_row(result: dict[str, Any]) -> dict[str, Any]:
     return {
         "round": result["round"],
         "hypothesis": proposal.get("hypothesis"),
+        "rival": proposal.get("rival"),
+        "controlled_dimension": proposal.get("controlled_dimension"),
         "expected_observation": proposal.get("expected_observation"),
         "change_summary": proposal.get("change_summary"),
         "proposal_valid": result.get("proposal_valid"),
         "candidate_valid": candidate.get("valid_candidate", False),
+        "candidate_train_hash": result.get("candidate_train_hash"),
         "candidate_top1_accuracy": public.get("top1_accuracy"),
         "candidate_macro_f1": public.get("macro_f1"),
         "kept": result.get("kept", False),
+        "active_top1_accuracy_before": result.get("active_top1_accuracy_before"),
         "active_top1_accuracy_after": result.get("active_top1_accuracy_after"),
         "failure": result.get("failure"),
+    }
+
+
+def structured_planning_state(
+    history: list[dict[str, Any]], *, composition_round: bool = False
+) -> dict[str, Any]:
+    routes = {
+        dimension: {
+            "dimension": dimension,
+            "state": "untested",
+            "attempt_count": 0,
+            "supported_count": 0,
+            "valid_non_gain_count": 0,
+            "invalid_count": 0,
+            "observations": [],
+        }
+        for dimension in CONTROLLED_DIMENSION_CARDS
+    }
+    attempted_hashes: list[str] = []
+    observations = [row for row in history if int(row.get("round", 0)) > 0]
+    for row in observations:
+        dimension = row.get("controlled_dimension")
+        route = routes.get(dimension)
+        if route is None:
+            continue
+        route["attempt_count"] += 1
+        candidate_hash = row.get("candidate_train_hash")
+        if isinstance(candidate_hash, str):
+            attempted_hashes.append(candidate_hash)
+        if not row.get("proposal_valid") or not row.get("candidate_valid"):
+            outcome = "invalid"
+            route["invalid_count"] += 1
+        elif row.get("kept"):
+            outcome = "supported"
+            route["supported_count"] += 1
+        else:
+            outcome = "valid_non_gain"
+            route["valid_non_gain_count"] += 1
+        route["observations"].append(
+            {
+                "round": row.get("round"),
+                "outcome": outcome,
+                "change_summary": row.get("change_summary"),
+                "candidate_top1_accuracy": row.get("candidate_top1_accuracy"),
+                "active_top1_accuracy_before": row.get("active_top1_accuracy_before"),
+            }
+        )
+        if route["supported_count"]:
+            route["state"] = "supported"
+        elif route["valid_non_gain_count"]:
+            route["state"] = "tested_no_gain"
+        else:
+            route["state"] = "invalid_only"
+
+    route_rows = list(routes.values())
+    untested = [row["dimension"] for row in route_rows if row["state"] == "untested"]
+    supported = [row["dimension"] for row in route_rows if row["state"] == "supported"]
+    last = observations[-1] if observations else None
+    if composition_round:
+        preferred = supported + [dimension for dimension in untested if dimension not in supported]
+        selection_reason = (
+            "Compose the retained active model with the strongest compatible evidence. "
+            "Joint changes are allowed, but do not repeat an already failed exact candidate."
+        )
+    elif last and not last.get("kept"):
+        last_dimension = last.get("controlled_dimension")
+        preferred = ([last_dimension] if last_dimension in routes else []) + [
+            dimension for dimension in untested if dimension != last_dimension
+        ]
+        selection_reason = (
+            "The last exact action failed; sibling actions in that dimension remain eligible, "
+            "along with untested dimensions."
+        )
+    else:
+        preferred = untested + supported
+        selection_reason = (
+            "Prefer an untested complementary route; preserve any supported active change."
+        )
+    return {
+        "contract_version": "egab.yelp_structured_planning_state.v1",
+        "mode": "composition" if composition_round else "diagnostic",
+        "active_top1_accuracy": history[-1].get("active_top1_accuracy_after") if history else None,
+        "routes": route_rows,
+        "attempted_candidate_hashes": sorted(set(attempted_hashes)),
+        "preferred_dimensions": preferred,
+        "selection_reason": selection_reason,
+        "policy": (
+            "Demote only an exact failed action, not its whole dimension. Never repeat an "
+            "identical candidate. Public observations from this arm are the only updates."
+        ),
     }
 
 
@@ -1019,13 +1190,23 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
     source_hashes = source_workspace_hashes(args.task_workspace)
     feedback_hashes = calibration_bundle_hashes(args.calibration_bundle)
     task_instructions = (args.task_workspace / "AGENTS.md").read_text(encoding="utf-8")
+    source_task_context = read_json(args.task_workspace / "task_context.json")
+    task_id = str(
+        source_task_context.get("task_slug")
+        or source_task_context.get("task_id")
+        or "yelp-review-full-hardened-v2-autoresearch-pilot"
+    )
+    final_composition_round = bool(
+        getattr(args, "final_composition_round", False)
+    )
+    diagnostic_rounds = args.rounds - int(final_composition_round)
     preregistration = getattr(args, "preregistration", DEFAULT_PREREGISTRATION)
     if not preregistration.is_file():
         raise ValueError(f"preregistration file is missing: {preregistration}")
     schedule = [
         {
             "repeat": repeat,
-            "repeat_seed": f"yelp-autoresearch-v3-prompt-label-{repeat:02d}",
+            "repeat_seed": f"{task_id}-prompt-label-{repeat:02d}",
             "arm_order": arm_order(repeat),
         }
         for repeat in range(1, args.repeats + 1)
@@ -1033,7 +1214,7 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
     payload = {
         "contract_version": SEARCH_VERSION,
         "status": "frozen_before_public_scoring",
-        "task_id": "yelp-review-full-hardened-v2-autoresearch-pilot",
+        "task_id": task_id,
         "benchmark_claim_boundary": (
             "Automatically screened single-task hardened Yelp pilot; not an official Yelp "
             "leaderboard score or multi-task confirmatory evidence."
@@ -1048,6 +1229,8 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
         "primary_comparison": "STRUCTURED_PRIOR - FREE_TEXT",
         "repeats": args.repeats,
         "rounds_per_arm": args.rounds,
+        "diagnostic_rounds_per_arm": diagnostic_rounds,
+        "final_composition_round": final_composition_round,
         "proposal_count": args.repeats * len(ARMS) * args.rounds,
         "execution_topology": "round_major_interleaved_within_repeat",
         "arm_staging": "all_three_arms_staged_before_round_1",
@@ -1079,6 +1262,19 @@ def prepare_plan(args: argparse.Namespace, prior_checks: dict[str, Any]) -> dict
             "sandbox": "read-only",
             "ephemeral": True,
             "host_workspace_hidden_from_proposal_process": True,
+        },
+        "planning_state": {
+            "contract_version": "egab.yelp_structured_planning_state.v1",
+            "structured_arm_visible": True,
+            "control_arm_visible": False,
+            "source": "same-arm public observations only",
+            "failed_action_policy": "demote exact action; keep sibling values eligible",
+        },
+        "composition_policy": {
+            "enabled": final_composition_round,
+            "round": args.rounds if final_composition_round else None,
+            "arm_invariant_budget": True,
+            "excluded_from_process_ledger": final_composition_round,
         },
         "process_annotation": {
             "mode": "deterministic_harness",
@@ -1293,6 +1489,9 @@ def run_one_round(
     task_instructions: str,
 ) -> dict[str, Any]:
     repeat = int(schedule_row["repeat"])
+    composition_round = bool(getattr(args, "final_composition_round", False)) and (
+        round_index == args.rounds
+    )
     arm_root = args.output_root / "runs" / f"repeat-{repeat:02d}" / arm.lower()
     workspace = arm_root / "workspace"
     round_dir = arm_root / f"round-{round_index:02d}"
@@ -1331,6 +1530,7 @@ def run_one_round(
         prior_root=args.prior_root,
         task_instructions=task_instructions,
         history=history,
+        composition_round=composition_round,
     )
     (round_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
     active_source = (workspace / "train.py").read_text(encoding="utf-8")
@@ -1344,14 +1544,28 @@ def run_one_round(
     candidate_source: str | None = None
     kept = False
     candidate_root: Path | None = None
-    if proposal_errors:
-        failure = failure or "; ".join(proposal_errors)
-    elif proposal_result.error is None and proposal is not None:
+    if not proposal_errors and proposal_result.error is None and proposal is not None:
         candidate_source = proposal["train_py"]
+        candidate_hash = sha256_text(candidate_source)
         (round_dir / "candidate_train.py").write_text(
             candidate_source, encoding="utf-8"
         )
-        candidate_hash = sha256_text(candidate_source)
+    verifier_trace = annotate_action(
+        active_source=active_source,
+        candidate_source=candidate_source,
+        prior_candidate_profile_hashes=profile_hashes,
+    )
+    if candidate_source is not None and proposal is not None:
+        proposal_errors.extend(
+            validate_controlled_route(
+                proposal,
+                verifier_trace,
+                composition_round=composition_round,
+            )
+        )
+    if proposal_errors:
+        failure = failure or "; ".join(proposal_errors)
+    elif candidate_source is not None:
         temporary_parent = args.output_root / ".candidate-tmp"
         temporary_parent.mkdir(exist_ok=True)
         candidate_root = Path(
@@ -1390,11 +1604,6 @@ def run_one_round(
         finally:
             shutil.rmtree(candidate_root)
 
-    verifier_trace = annotate_action(
-        active_source=active_source,
-        candidate_source=candidate_source,
-        prior_candidate_profile_hashes=profile_hashes,
-    )
     result = {
         "contract_version": ROUND_VERSION,
         "status": "ok",
@@ -1402,6 +1611,7 @@ def run_one_round(
         "repeat_seed": schedule_row["repeat_seed"],
         "arm": arm,
         "round": round_index,
+        "round_role": "composition" if composition_round else "diagnostic",
         "execution_slot": {
             "round_major": round_index,
             "within_round_position": schedule_row["arm_order"].index(arm) + 1,
@@ -1454,6 +1664,8 @@ def finalize_arm_run(
     if not all(path.is_file() for path in result_paths):
         raise ValueError(f"cannot finalize incomplete arm: repeat {repeat} {arm}")
     round_results = [read_json(path) for path in result_paths]
+    final_composition_round = bool(getattr(args, "final_composition_round", False))
+    diagnostic_result_paths = result_paths[:-1] if final_composition_round else result_paths
     baseline_score = active_public_score(baseline_payload["execution"])
     active_score = float(round_results[-1]["active_top1_accuracy_after"])
     accepted = sum(bool(row.get("kept")) for row in round_results)
@@ -1464,7 +1676,7 @@ def finalize_arm_run(
         manifest_path=arm_manifest_path(args.prior_root, arm),
         arm=arm,
         seed=schedule_row["repeat_seed"],
-        round_result_paths=result_paths,
+        round_result_paths=diagnostic_result_paths,
         trace_path=trace_path,
         ledger_path=ledger_path,
     )
@@ -1480,6 +1692,8 @@ def finalize_arm_run(
         "repeat_seed_semantics": plan["repeat_seed_semantics"],
         "arm": arm,
         "round_count": args.rounds,
+        "diagnostic_round_count": len(diagnostic_result_paths),
+        "final_composition_round": final_composition_round,
         "baseline_train_hash": baseline_payload["train_hash"],
         "baseline_top1_accuracy": baseline_score,
         "accepted_candidate_count": accepted,
@@ -1496,6 +1710,7 @@ def finalize_arm_run(
         "process_trace_hash": process["trace_hash"],
         "belief_ledger": str(ledger_path),
         "belief_ledger_hash": process["ledger_hash"],
+        "diagnostic_round_results": [str(path) for path in diagnostic_result_paths],
         "round_results": [str(path) for path in result_paths],
     }
     atomic_write_json(arm_root / "run_summary.json", summary)
@@ -1585,6 +1800,8 @@ def run_experiment(
 ) -> dict[str, Any]:
     """Run the v3 round-major, order-balanced search contract."""
 
+    if getattr(args, "final_composition_round", False) and args.rounds < 2:
+        raise ValueError("--final-composition-round requires at least two rounds")
     if (
         args.repeats % len(ARM_ORDER_BLOCK) != 0
         and not getattr(args, "allow_incomplete_order_block", False)
@@ -1727,6 +1944,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--repeats", type=int, default=6)
     parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument(
+        "--final-composition-round",
+        action="store_true",
+        help="Reserve the final round for arm-invariant joint exploitation.",
+    )
     parser.add_argument("--candidate-timeout", type=int, default=180)
     parser.add_argument("--proposal-timeout", type=int, default=900)
     parser.add_argument("--threads", type=int, default=4)

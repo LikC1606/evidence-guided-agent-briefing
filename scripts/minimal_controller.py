@@ -163,6 +163,7 @@ def _normalize_belief_update(update: Any) -> dict[str, list[dict[str, Any]]]:
     allowed = {"supported", "weakened", "unresolved"}
     if set(update) - allowed:
         raise ValueError("belief_update contains unknown fields")
+    seen_global: dict[str, str] = {}
     normalized: dict[str, list[dict[str, Any]]] = {}
     for bucket in allowed:
         items = update.get(bucket, [])
@@ -199,6 +200,9 @@ def _normalize_belief_update(update: Any) -> dict[str, list[dict[str, Any]]]:
                 if isinstance(delta, bool) or not isinstance(delta, (int, float)) or not isfinite(float(delta)) or not -1.0 <= float(delta) <= 1.0:
                     raise ValueError("belief update delta must be a finite number in [-1, 1]")
                 entry["delta"] = float(delta)
+            if hypothesis_id in seen_global:
+                raise ValueError("a hypothesis cannot appear in multiple belief buckets")
+            seen_global[hypothesis_id] = bucket
             result.append(entry)
             seen.add(hypothesis_id)
         normalized[bucket] = result
@@ -931,20 +935,23 @@ def _select_proposal(
         return None, str(error), None
     if not candidates:
         return None, "invalid_action", None
-    for raw in candidates:
-        name = str(raw.get("next_action", ""))
-        if name not in actions:
-            return None, "invalid_action", None
-        if actions[name] > remaining:
-            return None, "action_exceeds_budget", None
-        if name == previous and not bool(raw.get("revisit")):
-            return None, "immediate_repeat", None
-
     ranked: list[tuple[float, int, dict[str, Any]]] = []
     rejected: list[dict[str, Any]] = []
     unresolved = set(state.get("unresolved_hypotheses", []))
     for index, raw in enumerate(candidates):
         name = str(raw.get("next_action", ""))
+        if raw.get("_rejection"):
+            rejected.append({"action": name, "reason": raw["_rejection"]})
+            continue
+        if name not in actions:
+            rejected.append({"action": name, "reason": "invalid_action"})
+            continue
+        if actions[name] > remaining:
+            rejected.append({"action": name, "reason": "action_exceeds_budget"})
+            continue
+        if name == previous and not bool(raw.get("revisit")):
+            rejected.append({"action": name, "reason": "immediate_repeat"})
+            continue
         try:
             targets = _normalize_target_hypotheses(raw.get("target_hypotheses"))
             _normalize_belief_update(raw.get("belief_update"))
@@ -967,7 +974,12 @@ def _select_proposal(
         selected["expected_improvement"] = float(expected)
         ranked.append((priority, -index, selected))
     if not ranked:
-        return None, "no_admissible_proposal", None
+        reasons = {item.get("reason") for item in rejected}
+        if reasons == {"immediate_repeat"}:
+            return None, "immediate_repeat", {"rejected_proposals": rejected}
+        if reasons == {"invalid_action"}:
+            return None, "invalid_action", {"rejected_proposals": rejected}
+        return None, "no_admissible_proposal", {"rejected_proposals": rejected}
     priority, _, selected = max(ranked, key=lambda item: (item[0], item[1]))
     selected["selection_priority"] = priority
     selected["rejected_proposals"] = rejected
@@ -1183,7 +1195,11 @@ def run_loop(
         if result.get("action") is not None and result["action"] != action:
             raise ValueError(f"execute returned action {result['action']!r}, expected {action!r}")
         result["action"] = action
-        result.setdefault("cost", actions[action])
+        declared_cost = actions[action]
+        actual_cost = float(result.get("cost", declared_cost))
+        if abs(actual_cost - declared_cost) > 1e-9:
+            raise ValueError("executor cost does not match action contract")
+        result["cost"] = declared_cost
         selected = state.pop("_selected_proposal", {})
         proposal_metadata = dict(selected or (proposal if isinstance(proposal, Mapping) else {}))
         proposal_metadata["prior_exposed"] = controller_summary.get("prior_exposed", False)

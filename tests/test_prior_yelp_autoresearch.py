@@ -10,6 +10,8 @@ from jsonschema import Draft202012Validator
 from scripts.prior_protocol import read_json
 from scripts.run_prior_yelp_autoresearch import (
     ARMS,
+    build_prompt,
+    CodexProposalProvider,
     DEFAULT_SCHEMA,
     DEFAULT_PRIOR_ROOT,
     SequenceProposalProvider,
@@ -20,6 +22,8 @@ from scripts.run_prior_yelp_autoresearch import (
     selected_cpus,
     sha256_file,
     stage_arm_workspace,
+    structured_planning_state,
+    validate_controlled_route,
     validate_prediction_file,
     validate_proposal,
     validate_train_source,
@@ -44,6 +48,19 @@ def write_jsonl(path: Path, rows: list[dict[str, object]]) -> None:
         "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
         encoding="utf-8",
     )
+
+
+def test_codex_provider_disables_code_mode_and_host(tmp_path: Path) -> None:
+    provider = object.__new__(CodexProposalProvider)
+    provider.node = Path("/node")
+    provider.package_root = Path("/codex")
+    provider.model = "model"
+    provider.reasoning_effort = "medium"
+
+    command = provider._command(tmp_path / "io", tmp_path / "codex-home")
+    shell = command[6]
+    assert "--disable code_mode " in shell
+    assert "--disable code_mode_host " in shell
 
 
 def minimal_workspace(root: Path) -> Path:
@@ -232,6 +249,9 @@ model = LogisticRegression(C=1.0)
     assert char_trace["rubric_hash"] == RUBRIC_HASH
     assert char_trace["controlled_card_id"] == "Y003"
     assert "matched_contrast" in char_trace["design_tags"]
+    assert validate_controlled_route(
+        {"controlled_dimension": "character_channel"}, char_trace
+    ) == []
     classifier_trace = annotate_action(
         active_source=baseline,
         candidate_source=classifier_candidate,
@@ -240,11 +260,99 @@ model = LogisticRegression(C=1.0)
     nb_trace = annotate_action(active_source=baseline, candidate_source=nb_candidate)
     assert nb_trace["controlled_card_id"] == "Y001"
     assert "equivalent_discriminating_test" in nb_trace["design_tags"]
+    joint_trace = annotate_action(
+        active_source=baseline,
+        candidate_source=char_candidate.replace("SGDClassifier", "LinearSVC"),
+    )
+    assert joint_trace["controlled_card_id"] is None
+    assert "one AST-identifiable controlled route" in validate_controlled_route(
+        {"controlled_dimension": "character_channel"}, joint_trace
+    )[0]
+    assert validate_controlled_route(
+        {"controlled_dimension": "composition"},
+        joint_trace,
+        composition_round=True,
+    ) == []
+    assert "only in the final composition round" in validate_controlled_route(
+        {"controlled_dimension": "composition"}, joint_trace
+    )[0]
+    assert "requires controlled_dimension=composition" in validate_controlled_route(
+        {"controlled_dimension": "character_channel"},
+        char_trace,
+        composition_round=True,
+    )[0]
+
+
+def test_structured_planning_state_demotes_only_the_exact_failed_action() -> None:
+    history = [
+        {"round": 0, "active_top1_accuracy_after": 0.55},
+        {
+            "round": 1,
+            "controlled_dimension": "character_channel",
+            "proposal_valid": True,
+            "candidate_valid": True,
+            "candidate_train_hash": "sha256:kept",
+            "candidate_top1_accuracy": 0.56,
+            "active_top1_accuracy_before": 0.55,
+            "active_top1_accuracy_after": 0.56,
+            "kept": True,
+            "change_summary": "Add one bounded character channel.",
+        },
+        {
+            "round": 2,
+            "controlled_dimension": "classifier",
+            "proposal_valid": True,
+            "candidate_valid": True,
+            "candidate_train_hash": "sha256:failed",
+            "candidate_top1_accuracy": 0.54,
+            "active_top1_accuracy_before": 0.56,
+            "active_top1_accuracy_after": 0.56,
+            "kept": False,
+            "change_summary": "Try one classifier sibling.",
+        },
+    ]
+    state = structured_planning_state(history)
+    routes = {row["dimension"]: row for row in state["routes"]}
+    assert routes["character_channel"]["state"] == "supported"
+    assert routes["classifier"]["state"] == "tested_no_gain"
+    assert state["preferred_dimensions"][0] == "classifier"
+    assert state["attempted_candidate_hashes"] == ["sha256:failed", "sha256:kept"]
+    assert "sibling actions" in state["selection_reason"]
+
+
+def test_dynamic_planning_state_is_visible_only_to_structured_arm(
+    tmp_path: Path,
+) -> None:
+    workspace = minimal_workspace(tmp_path)
+    (workspace / "train.py").write_text(VALID_TRAIN, encoding="utf-8")
+    history = [{"round": 0, "active_top1_accuracy_after": 0.5}]
+    common = {
+        "repeat_seed": "fixture-seed",
+        "round_index": 1,
+        "rounds": 3,
+        "workspace": workspace,
+        "prior_root": DEFAULT_PRIOR_ROOT,
+        "task_instructions": "Run the fixture.",
+        "history": history,
+    }
+    structured = build_prompt(arm="STRUCTURED_PRIOR", **common)
+    free_text = build_prompt(arm="FREE_TEXT", **common)
+    native = build_prompt(arm="NATIVE", **common)
+    assert "<structured_planning_state_json>" in structured
+    assert "<structured_planning_state_json>" not in free_text
+    assert "<structured_planning_state_json>" not in native
+    final_prompt = build_prompt(
+        arm="STRUCTURED_PRIOR", composition_round=True, **common
+    )
+    assert "This is the final composition round" in final_prompt
+    assert '"mode": "composition"' in final_prompt
 
 
 def test_proposal_requires_exact_complete_json_contract() -> None:
     valid = {
         "hypothesis": "A deterministic fixture should execute.",
+        "rival": "The controlled change may tie or hurt the baseline.",
+        "controlled_dimension": "classifier",
         "expected_observation": "The public checker returns a complete score.",
         "change_summary": "Write constant valid probabilities.",
         "train_py": VALID_TRAIN,
@@ -329,11 +437,24 @@ def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
     )
     (task_workspace / "train.py").write_text(VALID_TRAIN, encoding="utf-8")
     output_root = tmp_path / "search"
+    diagnostic_train = VALID_TRAIN.replace(
+        "ROOT = Path(__file__).resolve().parent",
+        "from sklearn.linear_model import SGDClassifier\n\n"
+        "UNUSED_MODEL = SGDClassifier(alpha=0.001)\n\n"
+        "ROOT = Path(__file__).resolve().parent",
+    )
     proposal = {
         "hypothesis": "The valid control candidate will tie the baseline.",
+        "rival": "The classifier-only change may not affect fixture predictions.",
+        "controlled_dimension": "classifier",
         "expected_observation": "A strict tie will be discarded.",
         "change_summary": "Repeat the valid baseline implementation.",
-        "train_py": VALID_TRAIN,
+        "train_py": diagnostic_train,
+    }
+    composition_proposal = {
+        **proposal,
+        "controlled_dimension": "composition",
+        "change_summary": "Compose the best public evidence in the final round.",
     }
     args = Namespace(
         task_workspace=task_workspace,
@@ -342,7 +463,8 @@ def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
         output_root=output_root,
         proposal_schema=DEFAULT_SCHEMA,
         repeats=1,
-        rounds=2,
+        rounds=3,
+        final_composition_round=True,
         candidate_timeout=30,
         proposal_timeout=30,
         threads=1,
@@ -352,7 +474,7 @@ def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
         resume=False,
         allow_incomplete_order_block=True,
     )
-    provider = SequenceProposalProvider([proposal] * 6)
+    provider = SequenceProposalProvider([proposal] * 6 + [composition_proposal] * 3)
     completion = run_experiment(args, proposal_provider=provider)
     assert completion["status"] == "complete"
     assert completion["completed_arm_count"] == 3
@@ -361,9 +483,15 @@ def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
     assert len(summaries) == 3
     assert all(summary["accepted_candidate_count"] == 0 for summary in summaries)
     assert all(
-        summary["public_top1_trajectory"] == [0.5, 0.5, 0.5]
+        summary["public_top1_trajectory"] == [0.5, 0.5, 0.5, 0.5]
         for summary in summaries
     )
+    assert all(summary["diagnostic_round_count"] == 2 for summary in summaries)
+    for summary in summaries:
+        process_trace = read_json(Path(summary["process_trace"]))
+        assert len(process_trace["rounds"]) == 2
+        final_result = read_json(Path(summary["round_results"][-1]))
+        assert final_result["round_role"] == "composition"
     assert [
         f"{path.parent.name}/{path.name}" for path in provider.calls
     ] == [
@@ -373,6 +501,9 @@ def test_mock_search_runs_complete_matched_block_without_opening_endpoint(
         "native/round-02",
         "free_text/round-02",
         "structured_prior/round-02",
+        "native/round-03",
+        "free_text/round-03",
+        "structured_prior/round-03",
     ]
     assert completion["execution_topology"] == "round_major_interleaved_within_repeat"
     assert completion["process_contract_gate_pass"] is True

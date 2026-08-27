@@ -28,6 +28,7 @@ CALIBRATION_MANIFEST_VERSION = "egab.yelp_review_full_calibration_manifest.v1"
 ENVIRONMENT_VERSION = "egab.yelp_review_full_environment.v1"
 CONFIG_VERSION = "egab.yelp_review_full_config.v2"
 ASSET_RELATIVE_PATH = Path("assets/confirmatory_tasks/yelp-review-full")
+DEFAULT_TASK_SLUG = "yelp-review-full-hardened-v2"
 REQUIRED_ASSET_FILES = [
     "THIRD_PARTY_NOTICE.md",
     "agent_workspace/AGENTS.md",
@@ -424,7 +425,19 @@ def environment_lock() -> dict[str, Any]:
     }
 
 
-def validate_existing_output(output_root: Path) -> None:
+def task_identity(task_slug: str) -> dict[str, str]:
+    prefix = "yelp-review-full-hardened-v"
+    version = task_slug.removeprefix(prefix)
+    if not task_slug.startswith(prefix) or not version.isdigit() or int(version) < 2:
+        raise ValueError("Yelp task slug must use yelp-review-full-hardened-v<version>")
+    return {
+        "benchmark": f"Yelp Review Full hardened task v{version}",
+        "task_slug": task_slug,
+        "task_family": "Text Classification",
+    }
+
+
+def validate_existing_output(output_root: Path, *, task_slug: str) -> None:
     if output_root.is_symlink() or not output_root.is_dir():
         raise ValueError("--overwrite only accepts an existing materialized task directory")
     try:
@@ -436,8 +449,7 @@ def validate_existing_output(output_root: Path) -> None:
     if (
         not isinstance(manifest, dict)
         or manifest.get("contract_version") != CONTRACT_VERSION
-        or manifest.get("task_identity", {}).get("task_slug")
-        != "yelp-review-full-hardened-v2"
+        or manifest.get("task_identity", {}).get("task_slug") != task_slug
     ):
         raise ValueError("refusing to overwrite a directory not owned by this materializer")
 
@@ -464,8 +476,10 @@ def materialize_selected_records(
     overwrite: bool,
     config: dict[str, Any],
     source_provenance: dict[str, Any],
+    task_slug: str = DEFAULT_TASK_SLUG,
 ) -> dict[str, Any]:
     validate_config(config)
+    identity = task_identity(task_slug)
     indices = partition_indices(config)
     train_indices = indices["training"] + indices["calibration"]
     test_indices = indices["evaluation"] + indices["reserve"]
@@ -482,7 +496,7 @@ def materialize_selected_records(
     if output.exists():
         if not overwrite:
             raise FileExistsError(f"output root exists; pass --overwrite: {output}")
-        validate_existing_output(output)
+        validate_existing_output(output, task_slug=task_slug)
 
     seed = str(config["selection_seed"])
 
@@ -577,6 +591,8 @@ def materialize_selected_records(
         context_path = agent_stage / "task_context.json"
         context = read_json(context_path)
         context["direct_asset_status"] = "materialized_hardened_static_task"
+        context["benchmark"] = identity["benchmark"]
+        context["task_slug"] = identity["task_slug"]
         write_json(context_path, context)
 
         data_root = agent_stage / "data"
@@ -693,11 +709,7 @@ def materialize_selected_records(
         manifest = {
             "contract_version": CONTRACT_VERSION,
             "status": "ready" if hygiene["status"] == "ok" else "blocked",
-            "task_identity": {
-                "benchmark": "Yelp Review Full hardened task v2",
-                "task_slug": "yelp-review-full-hardened-v2",
-                "task_family": "Text Classification",
-            },
+            "task_identity": identity,
             "paths": {
                 "agent_workspace": str(output / "agent_workspace"),
                 "calibration_bundle": str(output / "calibration_bundle"),
@@ -795,6 +807,7 @@ def materialize(
     selection_seed: str | None = None,
     train_rank_offset: int | None = None,
     test_rank_offset: int | None = None,
+    task_slug: str = DEFAULT_TASK_SLUG,
 ) -> dict[str, Any]:
     assets = asset_root().resolve()
     config = dict(read_json(assets / "verifier_bundle" / "config.json"))
@@ -848,6 +861,7 @@ def materialize(
         overwrite=overwrite,
         config=config,
         source_provenance=provenance,
+        task_slug=task_slug,
     )
 
 
@@ -858,6 +872,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--selection-seed")
     parser.add_argument("--train-rank-offset", type=int)
     parser.add_argument("--test-rank-offset", type=int)
+    parser.add_argument("--task-slug")
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--check-only", action="store_true")
     return parser.parse_args(argv)
@@ -874,6 +889,7 @@ def main(argv: list[str] | None = None) -> int:
                 or args.selection_seed is not None
                 or args.train_rank_offset is not None
                 or args.test_rank_offset is not None
+                or args.task_slug is not None
             ):
                 raise ValueError(
                     "--check-only cannot be combined with materialization options"
@@ -892,6 +908,7 @@ def main(argv: list[str] | None = None) -> int:
                 selection_seed=args.selection_seed,
                 train_rank_offset=args.train_rank_offset,
                 test_rank_offset=args.test_rank_offset,
+                task_slug=args.task_slug or DEFAULT_TASK_SLUG,
             )
     except (FileExistsError, FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"status": "failed", "errors": [str(exc)]}, sort_keys=True))

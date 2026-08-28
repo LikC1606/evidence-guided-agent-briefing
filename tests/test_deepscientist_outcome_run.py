@@ -287,6 +287,7 @@ def test_free_text_message_requires_source_timestamp_provenance_trace() -> None:
     assert "Read `egab_input/evidence_provenance.json` exactly once" in message
     assert "publication timestamp as provenance evidence" in message
     assert "Name both `free_text_brief.md` and `evidence_provenance.json`" in message
+    assert "title, authors, version, timestamp, and abstract summary when present" in message
 
 
 def test_live_execution_rejects_missing_benchmark_python(tmp_path: Path) -> None:

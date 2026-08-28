@@ -553,7 +553,7 @@ def render_message(
         [
             "- Read `egab_input/evidence_provenance.json` exactly once after the prose brief.",
             "- Use the cited paper source and publication timestamp as provenance evidence for the prose; do not treat recency as evidence of score, route quality, or optimality.",
-            "- Name both `free_text_brief.md` and `evidence_provenance.json` in `artifact_use_trace`, including the cited source and timestamp.",
+            "- Name both `free_text_brief.md` and `evidence_provenance.json` in `artifact_use_trace`, including every available source-identity field: title, authors, version, timestamp, and abstract summary when present.",
         ]
         if "evidence_provenance.json" in copied_artifacts
         else []

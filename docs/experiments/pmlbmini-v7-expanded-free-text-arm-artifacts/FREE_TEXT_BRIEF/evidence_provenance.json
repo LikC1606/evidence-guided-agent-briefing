@@ -1,0 +1,18 @@
+{
+  "abstract_summary": "Practical tabular tasks often have few samples, while prevailing benchmarks rarely target data-scarce settings. PMLBmini collects 44 binary-classification datasets with at most 500 examples and evaluates AutoML systems, tabular neural networks, and classical linear methods. The study reports that advanced AutoML and deep models often do not materially beat logistic regression, while identifying settings where they can still be appropriate. The released suite is intended for evaluating and challenging method data efficiency.",
+  "abstract_summary_kind": "faithful_paraphrase_of_arxiv_v1_abstract",
+  "authors": [
+    "Ricardo Knauer",
+    "Marvin Grimm",
+    "Erik Rodner"
+  ],
+  "claim_boundary": "Paper identity, date, authorship, and abstract content are route-context evidence only; they are not target-dataset endpoint evidence and do not establish candidate optimality.",
+  "evidence_id": "E_PMLB_PAPER_METADATA_V1",
+  "published_at": "2024-09-03T06:13:03Z",
+  "published_at_precision": "second",
+  "role": "expanded_paper_metadata_and_abstract_evidence_for_free_text_brief",
+  "source_paper": "PMLBmini: A Tabular Classification Benchmark Suite for Data-Scarce Applications",
+  "source_url": "https://arxiv.org/abs/2409.01635v1",
+  "source_version": "arXiv v1",
+  "used_by_arm": "FREE_TEXT_BRIEF"
+}

@@ -83,6 +83,16 @@ def main() -> int:
         ]
     elif args.arm == "FREE_TEXT_BRIEF":
         trace = [{"artifact": "free_text_brief.md", "use": "read as prose background before route selection."}]
+        if "evidence_provenance.json" in mounted:
+            trace.append(
+                {
+                    "artifact": "evidence_provenance.json",
+                    "use": (
+                        "used the cited PMLBmini paper source and its publication timestamp as provenance "
+                        "for the prose evidence, without treating recency as score or route-quality evidence"
+                    ),
+                }
+            )
     outcome = {
         "run_id": args.run_id,
         "arm": args.arm,

@@ -10,6 +10,7 @@ from argparse import Namespace
 from pathlib import Path
 
 from scripts.run_deepscientist_outcome_run import (
+    ARM_OPTIONAL_FILES,
     MAX_QUEST_ID_LENGTH,
     apply_cuda_runtime_env,
     apply_runner_binary_env,
@@ -23,6 +24,11 @@ from scripts.run_deepscientist_outcome_run import (
     run_command_until_outcome,
     runner_env_key,
 )
+
+
+def test_free_text_provenance_is_optional_and_auditable() -> None:
+    assert "evidence_provenance.json" in ARM_OPTIONAL_FILES["FREE_TEXT_BRIEF"]
+    assert "evidence_provenance.json" not in ARM_OPTIONAL_FILES["NO_BRIEF"]
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -266,6 +272,21 @@ def test_message_counts_only_successful_evaluation_records() -> None:
     assert "evaluation_history.jsonl" in message
     assert "appends no record and does not consume the budget" in message
     assert "change exactly one allowed field" in message
+
+
+def test_free_text_message_requires_source_timestamp_provenance_trace() -> None:
+    message = render_message(
+        arm="FREE_TEXT_BRIEF",
+        budget="one baseline plus two candidates",
+        device="cpu",
+        task_context={"metric": "roc_auc", "allowed_edits": ["candidate.json"]},
+        copied_artifacts=["free_text_brief.md", "evidence_provenance.json"],
+        max_evaluations=3,
+    )
+
+    assert "Read `egab_input/evidence_provenance.json` exactly once" in message
+    assert "publication timestamp as provenance evidence" in message
+    assert "Name both `free_text_brief.md` and `evidence_provenance.json`" in message
 
 
 def test_live_execution_rejects_missing_benchmark_python(tmp_path: Path) -> None:

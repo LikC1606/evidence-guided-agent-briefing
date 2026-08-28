@@ -37,6 +37,7 @@ KNOWN_ARM_ARTIFACTS = {
     "balanced_agent_brief.md",
     "search_only_brief.md",
     "irrelevant_brief.md",
+    "evidence_provenance.json",
 }
 ARM_REQUIRED_FILES = {
     "NO_BRIEF": [],
@@ -44,6 +45,13 @@ ARM_REQUIRED_FILES = {
     "IRRELEVANT_BRIEF": ["irrelevant_brief.md"],
     "SEARCH_ONLY": ["search_only_brief.md"],
     "VERIFIED_POLICY_BRIEF": ["agent_brief.md", "policy_ir.json"],
+}
+ARM_OPTIONAL_FILES = {
+    "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
+    "NO_BRIEF": [],
+    "IRRELEVANT_BRIEF": [],
+    "SEARCH_ONLY": [],
+    "VERIFIED_POLICY_BRIEF": [],
 }
 MOUNT_AUDIT_FILE = "egab_mount_audit.json"
 MAX_QUEST_ID_LENGTH = 72
@@ -453,10 +461,11 @@ def workspace_artifact_errors(workspace: Path, arm: str) -> list[str]:
     required = ARM_REQUIRED_FILES.get(arm)
     if required is None:
         return [f"unknown arm: {arm}"]
+    optional = ARM_OPTIONAL_FILES.get(arm, [])
     for name in required:
         if not (workspace / name).is_file():
             errors.append(f"workspace missing required {arm} artifact: {name}")
-    for name in sorted(KNOWN_ARM_ARTIFACTS - set(required)):
+    for name in sorted(KNOWN_ARM_ARTIFACTS - set(required) - set(optional)):
         if (workspace / name).exists():
             errors.append(f"workspace contains artifact not allowed for {arm}: {name}")
     if arm != "VERIFIED_POLICY_BRIEF" and (workspace / MOUNT_AUDIT_FILE).exists():
@@ -510,7 +519,7 @@ def copy_arm_inputs(workspace: Path, target: Path, arm: str, overwrite: bool) ->
         return []
     target.mkdir(parents=True, exist_ok=True)
     copied: list[str] = []
-    for name in required:
+    for name in [*required, *(name for name in ARM_OPTIONAL_FILES.get(arm, []) if (workspace / name).is_file())]:
         shutil.copy2(workspace / name, target / name)
         copied.append(name)
     return copied
@@ -540,6 +549,15 @@ def render_message(
     forbidden = task_context.get("forbidden_edits") or []
     allowed_text = ", ".join(str(item) for item in allowed) if isinstance(allowed, list) else str(allowed or "")
     forbidden_text = ", ".join(str(item) for item in forbidden) if isinstance(forbidden, list) else str(forbidden or "")
+    free_text_provenance_lines = (
+        [
+            "- Read `egab_input/evidence_provenance.json` exactly once after the prose brief.",
+            "- Use the cited paper source and publication timestamp as provenance evidence for the prose; do not treat recency as evidence of score, route quality, or optimality.",
+            "- Name both `free_text_brief.md` and `evidence_provenance.json` in `artifact_use_trace`, including the cited source and timestamp.",
+        ]
+        if "evidence_provenance.json" in copied_artifacts
+        else []
+    )
     artifact_lines = {
         "NO_BRIEF": [
             "- No EGAB prior is provided for this arm.",
@@ -547,6 +565,7 @@ def render_message(
         ],
         "FREE_TEXT_BRIEF": [
             "- Before proposing routes, read `egab_input/free_text_brief.md` exactly once as prose background.",
+            *free_text_provenance_lines,
             "- Do not look for or use any policy IR or verified route-policy artifact.",
         ],
         "VERIFIED_POLICY_BRIEF": [
@@ -604,6 +623,7 @@ def render_message(
             "- Do not treat historical logs, pre-existing output files, or artifacts from another arm as current measurements; every reported score must come from a command run in this quest.",
             "- If an evaluator emits the declared primary metric and then fails on an optional auxiliary metric, record both facts and use only the declared primary metric for this outcome slot.",
             "- Run a fresh baseline check if needed, then improve from the clean benchmark code.",
+            "- This is a matched benchmark slot, not a literature-review task: after verifying the supplied benchmark contract, run the untouched baseline and then the declared atomic candidate evaluations directly. Do not spend the slot on unrelated scouting, broad literature search, or user-preference questions.",
             "- A valid run must produce exactly the declared maximum evaluator records: one untouched baseline followed by distinct atomic candidates.",
             "- The budget is counted from successfully appended records in `benchmark/evaluation_history.jsonl`, not evaluator command attempts. A schema, parser, or atomic-transition rejection appends no record and does not consume the budget; correct the candidate and continue.",
             "- Build each next candidate from the current `benchmark/candidate.json` and change exactly one allowed field. Do not reset another field while making that change.",

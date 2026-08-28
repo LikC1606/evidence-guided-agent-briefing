@@ -13,6 +13,7 @@ from scripts.run_pmlbmini_pilot_matrix import (
     build_matrix,
     copy_arm_inputs,
     recover_complete_arm,
+    descendant_process_groups,
     select_pilot_datasets,
 )
 
@@ -74,6 +75,21 @@ def test_copy_arm_inputs_copies_only_required_files(tmp_path: Path) -> None:
     copy_arm_inputs(source, workspace, "FREE_TEXT_BRIEF")
 
     assert sorted(path.name for path in workspace.iterdir()) == ["free_text_brief.md"]
+
+
+def test_copy_arm_inputs_includes_optional_provenance_when_present(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    (source / "FREE_TEXT_BRIEF").mkdir(parents=True)
+    (source / "FREE_TEXT_BRIEF" / "free_text_brief.md").write_text("brief\n", encoding="utf-8")
+    (source / "FREE_TEXT_BRIEF" / "evidence_provenance.json").write_text("{}\n", encoding="utf-8")
+    workspace = tmp_path / "workspace"
+
+    copy_arm_inputs(source, workspace, "FREE_TEXT_BRIEF")
+
+    assert sorted(path.name for path in workspace.iterdir()) == [
+        "evidence_provenance.json",
+        "free_text_brief.md",
+    ]
 
 
 def test_copy_arm_inputs_rejects_missing_required_file(tmp_path: Path) -> None:

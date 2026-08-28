@@ -47,6 +47,17 @@ def normalized_relative_path(raw: object) -> str:
     return value.strip("/")
 
 
+def artifact_trace_text(trace: object) -> str:
+    if trace is None:
+        return ""
+    if isinstance(trace, str):
+        return trace
+    try:
+        return json.dumps(trace, ensure_ascii=False, sort_keys=True)
+    except (TypeError, ValueError):
+        return str(trace)
+
+
 def is_allowed_edit(relative_path: str, allowed_edits: list[str]) -> bool:
     for allowed in allowed_edits:
         if relative_path == allowed or relative_path.startswith(allowed + "/"):
@@ -401,6 +412,10 @@ def collect_outcome(
     }
     if mounted and not reported_artifact_use:
         errors.append("mounted EGAB artifacts lack a non-empty artifact_use_trace")
+    trace_text = artifact_trace_text(reported_artifact_use)
+    for artifact in mounted:
+        if artifact not in trace_text:
+            errors.append(f"mounted EGAB artifact missing from artifact_use_trace: {artifact}")
 
     normalized = {
         "contract_version": NORMALIZED_VERSION,

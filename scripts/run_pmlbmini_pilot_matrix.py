@@ -13,6 +13,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,11 @@ REQUIRED_ARM_FILES = {
     "NO_BRIEF": [],
     "FREE_TEXT_BRIEF": ["free_text_brief.md"],
     "VERIFIED_POLICY_BRIEF": ["agent_brief.md", "policy_ir.json"],
+}
+OPTIONAL_ARM_FILES = {
+    "NO_BRIEF": [],
+    "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
+    "VERIFIED_POLICY_BRIEF": [],
 }
 
 
@@ -131,7 +137,9 @@ def build_matrix(selected: list[dict[str, Any]], seeds: list[int]) -> list[dict[
 def copy_arm_inputs(arm_source: Path, workspace: Path, arm: str) -> None:
     workspace.mkdir(parents=True, exist_ok=True)
     source_root = arm_source / arm
-    for name in REQUIRED_ARM_FILES[arm]:
+    required = REQUIRED_ARM_FILES[arm]
+    optional = [name for name in OPTIONAL_ARM_FILES[arm] if (source_root / name).is_file()]
+    for name in [*required, *optional]:
         source = source_root / name
         if not source.is_file():
             raise FileNotFoundError(f"missing frozen arm artifact: {source}")
@@ -146,6 +154,65 @@ def normalized_arm_ok(workspace: Path) -> bool:
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
     outcome = json.loads(outcome_path.read_text(encoding="utf-8"))
     return audit.get("status") == "ok" and outcome.get("valid") is True
+
+
+def descendant_process_groups(root_pid: int) -> set[int]:
+    """Snapshot descendant process groups before terminating a timed-out arm."""
+    parent_to_children: dict[int, list[int]] = {}
+    for status_path in Path("/proc").glob("[0-9]*/status"):
+        try:
+            pid = int(status_path.parent.name)
+            ppid_line = next(
+                line for line in status_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                if line.startswith("PPid:")
+            )
+            ppid = int(ppid_line.split()[1])
+        except (OSError, StopIteration, ValueError):
+            continue
+        parent_to_children.setdefault(ppid, []).append(pid)
+
+    descendants: list[int] = []
+    pending = list(parent_to_children.get(root_pid, []))
+    while pending:
+        pid = pending.pop()
+        descendants.append(pid)
+        pending.extend(parent_to_children.get(pid, []))
+
+    groups: set[int] = set()
+    own_group = os.getpgrp()
+    for pid in [root_pid, *descendants]:
+        try:
+            group = os.getpgid(pid)
+        except ProcessLookupError:
+            continue
+        if group != own_group:
+            groups.add(group)
+    return groups
+
+
+def terminate_process_groups(groups: set[int], grace_seconds: float = 5.0) -> None:
+    for group in groups:
+        try:
+            os.killpg(group, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    deadline = time.monotonic() + grace_seconds
+    while time.monotonic() < deadline:
+        remaining = []
+        for group in groups:
+            try:
+                os.killpg(group, 0)
+                remaining.append(group)
+            except ProcessLookupError:
+                pass
+        if not remaining:
+            return
+        time.sleep(0.1)
+    for group in groups:
+        try:
+            os.killpg(group, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
 
 def recover_complete_arm(
@@ -395,20 +462,15 @@ def launch_arm(args: argparse.Namespace, block_root: Path, row: dict[str, Any], 
         # The runner can spawn a CLI and model subprocesses; terminate the
         # whole arm process group so a timed-out slot cannot leak work into a
         # later retry.
-        try:
-            os.killpg(process.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
+        process_groups = descendant_process_groups(process.pid)
+        terminate_process_groups(process_groups)
         # Descendants can retain the pipes after the launcher exits.  Keep
         # the timeout path bounded instead of blocking forever while draining
         # those inherited descriptors.
         try:
             stdout, stderr = process.communicate(timeout=10)
         except subprocess.TimeoutExpired:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
+            terminate_process_groups(process_groups, grace_seconds=0)
             try:
                 stdout, stderr = process.communicate(timeout=5)
             except subprocess.TimeoutExpired:

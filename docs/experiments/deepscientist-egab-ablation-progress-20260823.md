@@ -1019,3 +1019,48 @@ endpoint 指标为 outer-test `roc_auc`。下表的差值是 VERIFIED_POLICY_BRI
 及配对差值，81 个 `runs/<ARM>/normalized/post_run_audit.json` 保存三条 evaluator
 history、benchmark 校验和 EGAB artifact-use trace。本轮 A 与 17.1 的 B-E 结果共同构成
 belief-loop-v11 更新后的 A-E 重跑记录。
+
+## 18. 论文来源日期、provenance 审计与 experiment skill v6 复现（2026-08-28）
+
+本轮在独立输出根
+`artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v6-paper-source-date-experiment-skill/`
+复现 A / PMLBmini 的预注册矩阵。数据集、outer fold、agent seed 和三臂合同与前轮
+一致，共 `3 datasets x 3 folds x 3 seeds = 27 blocks`、`81 arms`。DeepScientist
+使用 `gpt-5.6-luna`、`reasoning_effort=low` 和 `experiment` skill；block 最多两路
+并行，block 内三个 arm 仍严格串行，避免 arm 间资源竞争和顺序污染。
+
+矩阵已闭合：`planned_blocks=27`、`completed_blocks=27`、`failed_blocks=0`。
+27 份 `matched_endpoint_summary.json` 和 81 份 endpoint result 均存在，81 个 arm 的
+normalized outcome 均为 valid，post-run audit 均为 `ok`，且每臂恰好使用
+`max_evaluations=3`（1 条 frozen baseline 加 2 条 atomic candidate）。模型审计、
+不可变 benchmark 文件审计和 artifact-use audit 也全部通过。
+
+FREE_TEXT_BRIEF 的来源论文为 *PMLBmini: A Tabular Classification Benchmark Suite for
+Data-Scarce Applications*，来源版本为 arXiv v1，来源时间为
+`2024-09-03T06:13:03Z`。27/27 个 FREE_TEXT_BRIEF arm 均保存结构化
+`evidence_provenance.json`，并在 post-run artifact-use trace 中记录该来源和时间；该时间
+只作为 provenance 证据，不作为分数、路线质量或最优性的证据。VERIFIED_POLICY_BRIEF
+继续挂载 `agent_brief.md` 与 `policy_ir.json`，其来源约束和 claim boundary 由 policy
+合同审计。
+
+一个恢复路径需要单独说明：`parity5/fold1/seed230826/FREE_TEXT_BRIEF` 在外层 runner
+停止前已经由 DeepScientist 完成三条真实 evaluator 记录，随后从原 quest 直接采集并
+闭合，因此标准位置没有 `matrix_launch_result.json`。该槽位仍保留完整 DeepScientist
+quest、`run-experiment-c939`、baseline/候选/milestone、来源时间戳 trace、valid outcome
+和 `status=ok` 的 post-run audit；其余 80 个 arm 的 launch manifest 均显式记录
+`--skill experiment` 和 `deepscientist.cli ... run experiment`。该差异是外层 launch
+manifest 的缺口，不是实验测量或 provenance 缺失。
+
+outer-test ROC-AUC 的 9-block dataset macro 平均如下：
+
+| dataset | mean NO_BRIEF | mean FREE_TEXT_BRIEF | mean VERIFIED_POLICY_BRIEF | mean V - NO | mean V - FREE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| analcatdata_lawsuit | 0.981474 | 0.991390 | 0.988842 | +0.007368 | -0.002548 |
+| clean1 | 0.998961 | 0.999893 | 0.999803 | +0.000842 | -0.000089 |
+| parity5 | 0.197778 | 0.202222 | 0.202222 | +0.004444 | +0.000000 |
+| all 27 blocks | 0.726071 | 0.731168 | 0.730289 | +0.004218 | -0.000879 |
+
+在 27 个配对 block 中，VERIFIED 相对 NO_BRIEF 为 11 胜、11 平、5 负；相对
+FREE_TEXT_BRIEF 为 4 胜、17 平、6 负。v6 因而复现了来源日期、provenance trace、
+DeepScientist experiment skill 和完整矩阵闭合，但没有显示 VERIFIED 对 FREE_TEXT 的
+总体优势。以上仍是描述性工程 pilot，不构成确认性 treatment-effect 结论。

@@ -68,3 +68,23 @@ Report all nine matched blocks, arm macro means, `VERIFIED - NO`, `VERIFIED - FR
 `FREE - NO`. Also report win/tie/loss counts and provenance/audit completeness. No block may be
 discarded based on direction. A failed arm may only be retried under the existing archive and
 finite-history recovery contract; scores must never be synthesized.
+
+## Results (Appended After Matrix Completion)
+
+The frozen matrix completed with `planned_blocks=9`, `completed_blocks=9`, and
+`failed_blocks=0`. The machine-readable result record is
+`docs/experiments/pmlbmini-v7-expanded-free-text-results-20260828.json`; the full narrative and
+v3 comparison are in section 19 of
+`docs/experiments/deepscientist-egab-ablation-progress-20260823.md`.
+
+All 27 arms have a valid normalized outcome, exactly three evaluator records, an `ok` post-run
+audit, an `ok` model audit, and an `ok` immutable-file audit. All nine expanded FREE_TEXT arms
+reported both `free_text_brief.md` and `evidence_provenance.json`, including title, authors,
+version, timestamp, and abstract summary. One VERIFIED arm was conservatively collected from its
+three finite real records after the control process remained alive; no score was synthesized.
+
+Across the nine blocks, mean outer-test ROC-AUC was `0.725573` for NO_BRIEF, `0.734203` for the
+expanded FREE_TEXT, and `0.731244` for VERIFIED. Expanded FREE_TEXT minus NO_BRIEF was
+`+0.008630`; expanded FREE_TEXT minus VERIFIED was `+0.002959`. The corresponding win/tie/loss
+counts were `4/4/1` against NO_BRIEF and `2/4/3` against VERIFIED. These are descriptive results
+from one agent seed, not a confirmatory treatment-effect estimate.

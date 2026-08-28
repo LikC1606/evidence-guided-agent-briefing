@@ -1064,3 +1064,70 @@ outer-test ROC-AUC 的 9-block dataset macro 平均如下：
 FREE_TEXT_BRIEF 为 4 胜、17 平、6 负。v6 因而复现了来源日期、provenance trace、
 DeepScientist experiment skill 和完整矩阵闭合，但没有显示 VERIFIED 对 FREE_TEXT 的
 总体优势。以上仍是描述性工程 pilot，不构成确认性 treatment-effect 结论。
+
+## 19. v3 FREE_TEXT 论文元数据扩充的 9-block 消融（2026-08-28）
+
+本轮以 belief-loop-v11 的 PMLBmini v3 为基准，在任何 v7 endpoint 生成前冻结
+`docs/experiments/pmlbmini-v7-expanded-free-text-preregistration-20260828.md`。为按要求将
+27 blocks 缩减为 9 blocks，保留三个数据集和三个 outer fold，固定事前选择的首个 v3
+agent seed `230824`。DeepScientist 使用 `gpt-5.6-luna`、`reasoning_effort=low` 和
+`optimize` skill；最多两个 block 并行，block 内三个 arm 严格串行，每臂仍为一条 frozen
+baseline 加两条 atomic candidate。
+
+本轮唯一处理变化是扩充 FREE_TEXT：在原 v3 prose 上增加论文标题、作者、arXiv v1
+版本、首次提交时间和摘要的忠实转述，并增加结构化 `evidence_provenance.json`。
+VERIFIED 的 `agent_brief.md` 与 `policy_ir.json` 保持 v3 原字节哈希不变。论文来源为
+*PMLBmini: A Tabular Classification Benchmark Suite for Data-Scarce Applications*，作者为
+Ricardo Knauer、Marvin Grimm、Erik Rodner，arXiv v1 时间为
+`2024-09-03T06:13:03Z`。时间和元数据只作来源与路线背景，不作分数或最优性证据。
+
+矩阵闭合状态为 `planned_blocks=9`、`completed_blocks=9`、`failed_blocks=0`。下表为
+sealed outer-test ROC-AUC，差值方向与预注册一致：
+
+| dataset | fold | seed | NO_BRIEF | expanded FREE_TEXT | VERIFIED | V - NO | V - FREE | FREE - NO |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| parity5 | 0 | 230824 | 0.066667 | 0.066667 | 0.066667 | 0.000000 | 0.000000 | 0.000000 |
+| parity5 | 1 | 230824 | 0.166667 | 0.166667 | 0.166667 | 0.000000 | 0.000000 | 0.000000 |
+| parity5 | 2 | 230824 | 0.360000 | 0.400000 | 0.360000 | 0.000000 | -0.040000 | +0.040000 |
+| clean1 | 0 | 230824 | 0.999517 | 0.999517 | 0.999517 | 0.000000 | 0.000000 | 0.000000 |
+| clean1 | 1 | 230824 | 1.000000 | 0.999517 | 0.999195 | -0.000805 | -0.000322 | -0.000483 |
+| clean1 | 2 | 230824 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 0.000000 | 0.000000 |
+| analcatdata_lawsuit | 0 | 230824 | 0.987805 | 0.995935 | 0.997967 | +0.010163 | +0.002033 | +0.008130 |
+| analcatdata_lawsuit | 1 | 230824 | 0.971545 | 0.991870 | 1.000000 | +0.028455 | +0.008130 | +0.020325 |
+| analcatdata_lawsuit | 2 | 230824 | 0.977954 | 0.987654 | 0.991182 | +0.013228 | +0.003527 | +0.009700 |
+
+按数据集及全部 9 blocks 的 macro 平均为：
+
+| dataset | mean NO | mean expanded FREE | mean VERIFIED | mean V - NO | mean V - FREE | mean FREE - NO |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| parity5 | 0.197778 | 0.211111 | 0.197778 | 0.000000 | -0.013333 | +0.013333 |
+| clean1 | 0.999839 | 0.999678 | 0.999571 | -0.000268 | -0.000107 | -0.000161 |
+| analcatdata_lawsuit | 0.979101 | 0.991820 | 0.996383 | +0.017282 | +0.004563 | +0.012718 |
+| all 9 blocks | 0.725573 | 0.734203 | 0.731244 | +0.005671 | -0.002959 | +0.008630 |
+
+expanded FREE_TEXT 相对 NO_BRIEF 的严格胜/平/负为 `4/4/1`，相对 VERIFIED 为
+`2/4/3`；VERIFIED 相对 NO_BRIEF 为 `3/5/1`。因此本轮 expanded FREE_TEXT 的 9-block
+宏平均最高，并在 `parity5/fold2` 和三个 `analcatdata_lawsuit` fold 对 NO_BRIEF 为正，
+但它对 VERIFIED 的 block 胜负并不占优，宏平均优势主要受 `parity5/fold2` 的
+`+0.04` 驱动。
+
+与 v3 中完全相同的 9 个 dataset/fold/seed block 相比，v3 的 NO、FREE、VERIFIED
+宏平均分别为 `0.723146`、`0.730011`、`0.733200`；v7 相对变化分别为
+`+0.002427`、`+0.004192`、`-0.001957`。由于两个未改处理的 control arm 在部分 block
+也改变了路线与 endpoint，跨轮差值同时包含 agentic 随机路线选择，不能把
+`v7 FREE - v3 FREE` 单独解释为论文元数据的因果效应。更可信的本轮配对描述量是同一
+v7 block 内的 `FREE - NO=+0.008630` 与 `FREE - VERIFIED=+0.002959`，但仅一个 agent
+seed、9 blocks 仍不足以形成确认性结论。
+
+审计方面，27/27 个 arm 均为 valid outcome、恰好三条 evaluator history、budget/model/
+immutable-file/post-run audit 全部 `ok`。9/9 个 expanded FREE_TEXT trace 均同时记录
+`free_text_brief.md`、`evidence_provenance.json` 以及标题、作者、版本、时间和摘要。
+`parity5/fold0/seed230824/VERIFIED_POLICY_BRIEF` 在 valid outcome 与三条真实历史已存在后
+控制进程仍未退出，矩阵按有限真实历史保守采集并通过完整 audit；没有合成分数。
+
+机器可读记录为
+`docs/experiments/pmlbmini-v7-expanded-free-text-results-20260828.json`。权威原始工作区位于
+`artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v7-v3-expanded-paper-metadata-9block/`；该
+输出根保留 9 份 matched endpoint summary、27 份 normalized outcome、27 份三行 history
+和 27 份 post-run audit。本轮仍属于描述性工程消融，不构成确认性 treatment-effect
+证据。

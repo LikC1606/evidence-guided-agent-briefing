@@ -1,0 +1,82 @@
+{
+  "contract_version": "egab.pmlbmini_v7_result_record.v1",
+  "recorded_at": "2026-08-28",
+  "status": "complete",
+  "output_root": "artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v7-v3-expanded-paper-metadata-9block",
+  "base_condition": "PMLBmini v3 belief-loop-v11",
+  "matrix": {
+    "planned_blocks": 9,
+    "completed_blocks": 9,
+    "failed_blocks": 0,
+    "agent_seed": 230824,
+    "datasets": ["parity5", "clean1", "analcatdata_lawsuit"],
+    "outer_folds": [0, 1, 2]
+  },
+  "runtime": {
+    "model": "gpt-5.6-luna",
+    "reasoning_effort": "low",
+    "skill": "optimize",
+    "max_evaluations_per_arm": 3,
+    "parallel_blocks": 2,
+    "parallel_arms": false
+  },
+  "expanded_free_text_source": {
+    "title": "PMLBmini: A Tabular Classification Benchmark Suite for Data-Scarce Applications",
+    "authors": ["Ricardo Knauer", "Marvin Grimm", "Erik Rodner"],
+    "version": "arXiv v1",
+    "source_url": "https://arxiv.org/abs/2409.01635v1",
+    "timestamp": "2024-09-03T06:13:03Z",
+    "free_text_sha256": "e60b8ed54be8e65c15c4a5fc4720330444a22f0c005c482a2ef8bd52a2ddefe0",
+    "provenance_sha256": "2dec59a28db2450d519281443494aa5938348fa6ebbc332359699dc9df0ca6da"
+  },
+  "unchanged_verified_artifacts": {
+    "agent_brief_sha256": "215cfac2727979e5df35f40bbf8f3379ed88813946be1cfeb56fbd56ccf0373d",
+    "policy_ir_sha256": "9bf25d6e135c9b93a9bf6627b6aa7e35fa73997420df035cab6826610af75619"
+  },
+  "blocks": [
+    {"dataset": "parity5", "outer_fold": 0, "seed": 230824, "NO_BRIEF": 0.06666666666666668, "FREE_TEXT_BRIEF": 0.06666666666666668, "VERIFIED_POLICY_BRIEF": 0.06666666666666668},
+    {"dataset": "parity5", "outer_fold": 1, "seed": 230824, "NO_BRIEF": 0.16666666666666663, "FREE_TEXT_BRIEF": 0.16666666666666663, "VERIFIED_POLICY_BRIEF": 0.16666666666666663},
+    {"dataset": "parity5", "outer_fold": 2, "seed": 230824, "NO_BRIEF": 0.36000000000000004, "FREE_TEXT_BRIEF": 0.4, "VERIFIED_POLICY_BRIEF": 0.36000000000000004},
+    {"dataset": "clean1", "outer_fold": 0, "seed": 230824, "NO_BRIEF": 0.9995169082125603, "FREE_TEXT_BRIEF": 0.9995169082125603, "VERIFIED_POLICY_BRIEF": 0.9995169082125603},
+    {"dataset": "clean1", "outer_fold": 1, "seed": 230824, "NO_BRIEF": 1.0, "FREE_TEXT_BRIEF": 0.9995169082125605, "VERIFIED_POLICY_BRIEF": 0.999194847020934},
+    {"dataset": "clean1", "outer_fold": 2, "seed": 230824, "NO_BRIEF": 1.0, "FREE_TEXT_BRIEF": 1.0, "VERIFIED_POLICY_BRIEF": 1.0},
+    {"dataset": "analcatdata_lawsuit", "outer_fold": 0, "seed": 230824, "NO_BRIEF": 0.9878048780487805, "FREE_TEXT_BRIEF": 0.9959349593495935, "VERIFIED_POLICY_BRIEF": 0.9979674796747967},
+    {"dataset": "analcatdata_lawsuit", "outer_fold": 1, "seed": 230824, "NO_BRIEF": 0.9715447154471545, "FREE_TEXT_BRIEF": 0.9918699186991871, "VERIFIED_POLICY_BRIEF": 1.0},
+    {"dataset": "analcatdata_lawsuit", "outer_fold": 2, "seed": 230824, "NO_BRIEF": 0.9779541446208113, "FREE_TEXT_BRIEF": 0.9876543209876544, "VERIFIED_POLICY_BRIEF": 0.9911816578483246}
+  ],
+  "macro_means": {
+    "parity5": {"NO_BRIEF": 0.1977777777777778, "FREE_TEXT_BRIEF": 0.2111111111111111, "VERIFIED_POLICY_BRIEF": 0.1977777777777778, "VERIFIED_minus_NO": 0.0, "VERIFIED_minus_FREE": -0.013333333333333308, "FREE_minus_NO": 0.013333333333333308},
+    "clean1": {"NO_BRIEF": 0.9998389694041867, "FREE_TEXT_BRIEF": 0.9996779388083735, "VERIFIED_POLICY_BRIEF": 0.9995705850778315, "VERIFIED_minus_NO": -0.000268384326355231, "VERIFIED_minus_FREE": -0.000107353730542048, "FREE_minus_NO": -0.00016103059581318302},
+    "analcatdata_lawsuit": {"NO_BRIEF": 0.9791012460389155, "FREE_TEXT_BRIEF": 0.9918197330121449, "VERIFIED_POLICY_BRIEF": 0.9963830458410404, "VERIFIED_minus_NO": 0.017281799802124964, "VERIFIED_minus_FREE": 0.004563312828895549, "FREE_minus_NO": 0.012718486973229415},
+    "all_9_blocks": {"NO_BRIEF": 0.7255726644069599, "FREE_TEXT_BRIEF": 0.7342029276438766, "VERIFIED_POLICY_BRIEF": 0.7312438028988831, "VERIFIED_minus_NO": 0.005671138491923244, "VERIFIED_minus_FREE": -0.002959124744993491, "FREE_minus_NO": 0.008630263236916735}
+  },
+  "win_tie_loss": {
+    "FREE_TEXT_BRIEF_vs_NO_BRIEF": {"win": 4, "tie": 4, "loss": 1},
+    "FREE_TEXT_BRIEF_vs_VERIFIED_POLICY_BRIEF": {"win": 2, "tie": 4, "loss": 3},
+    "VERIFIED_POLICY_BRIEF_vs_NO_BRIEF": {"win": 3, "tie": 5, "loss": 1}
+  },
+  "v3_same_9_block_subset": {
+    "macro_means": {"NO_BRIEF": 0.7231461292912139, "FREE_TEXT_BRIEF": 0.7300111572237569, "VERIFIED_POLICY_BRIEF": 0.7332003152866435, "VERIFIED_minus_NO": 0.010054185995429621, "VERIFIED_minus_FREE": 0.0031891580628866656, "FREE_minus_NO": 0.006865027932542955},
+    "v7_minus_v3": {"NO_BRIEF": 0.002426535115746062, "FREE_TEXT_BRIEF": 0.004191770420119663, "VERIFIED_POLICY_BRIEF": -0.0019565123877601726},
+    "interpretation": "All three arms are agentic reruns and both unchanged control arms moved on some blocks. Cross-run changes therefore combine metadata treatment with stochastic route-selection variation and are not a causal metadata estimate."
+  },
+  "audit_summary": {
+    "post_run_audit_ok": "27/27",
+    "valid_outcome": "27/27",
+    "exactly_three_evaluator_records": "27/27",
+    "budget_audit_ok": "27/27",
+    "model_audit_ok": "27/27",
+    "immutable_file_audit_ok": "27/27",
+    "expanded_free_text_provenance_trace_complete": "9/9",
+    "synthetic_scores": 0
+  },
+  "recovery": {
+    "count": 1,
+    "block": "parity5/fold0/seed230824",
+    "arm": "VERIFIED_POLICY_BRIEF",
+    "reason": "The DeepScientist control process remained alive after a valid outcome and exactly three evaluator records existed.",
+    "method": "The matrix collector recovered the normalized result from the finite real quest history after the control process ended.",
+    "scores_synthesized": false
+  },
+  "claim_boundary": "This is a nine-block, one-agent-seed engineering ablation. It is descriptive and not a confirmatory treatment-effect estimate."
+}

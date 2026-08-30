@@ -82,3 +82,74 @@ Report all 27 matched rows, dataset and overall macro means, `VERIFIED - NO`,
 blocks for each arm, while treating cross-run changes as a mixture of treatment and stochastic
 agent route selection rather than a causal estimate. This is an engineering ablation, not a
 confirmatory treatment-effect study.
+
+## Results (2026-08-30 UTC)
+
+The selected matrix completed all `27/27` blocks and `81/81` arms. Every selected arm has a valid
+normalized outcome, exactly three evaluator records, an `ok` post-run/budget/model/immutable-file
+audit, an explicit `experiment` skill launch, and a sealed endpoint result. All 27 selected
+expanded FREE_TEXT traces name both mounted artifacts and include the title, authors, arXiv
+version, timestamp, and abstract summary. No score was synthesized.
+
+| dataset | fold | seed | NO | expanded FREE | VERIFIED | V - NO | V - FREE | FREE - NO |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| analcatdata_lawsuit | 0 | 230824 | 0.995935 | 0.975610 | 0.997967 | +0.002033 | +0.022358 | -0.020325 |
+| analcatdata_lawsuit | 0 | 230825 | 0.996951 | 0.997967 | 0.996951 | +0.000000 | -0.001016 | +0.001016 |
+| analcatdata_lawsuit | 0 | 230826 | 0.995935 | 0.997967 | 0.995935 | +0.000000 | -0.002033 | +0.002033 |
+| analcatdata_lawsuit | 1 | 230824 | 0.971545 | 0.993902 | 0.991870 | +0.020325 | -0.002033 | +0.022358 |
+| analcatdata_lawsuit | 1 | 230825 | 0.971545 | 0.993902 | 0.993902 | +0.022358 | +0.000000 | +0.022358 |
+| analcatdata_lawsuit | 1 | 230826 | 0.987805 | 0.997967 | 0.993902 | +0.006098 | -0.004065 | +0.010163 |
+| analcatdata_lawsuit | 2 | 230824 | 0.970018 | 0.989418 | 0.970018 | +0.000000 | -0.019400 | +0.019400 |
+| analcatdata_lawsuit | 2 | 230825 | 0.971781 | 0.987654 | 0.987654 | +0.015873 | +0.000000 | +0.015873 |
+| analcatdata_lawsuit | 2 | 230826 | 0.978836 | 0.987654 | 0.987654 | +0.008818 | +0.000000 | +0.008818 |
+| clean1 | 0 | 230824 | 0.995330 | 1.000000 | 0.999517 | +0.004187 | -0.000483 | +0.004670 |
+| clean1 | 0 | 230825 | 0.996618 | 1.000000 | 1.000000 | +0.003382 | +0.000000 | +0.003382 |
+| clean1 | 0 | 230826 | 0.999517 | 0.999517 | 0.999517 | +0.000000 | +0.000000 | +0.000000 |
+| clean1 | 1 | 230824 | 0.999517 | 0.999517 | 0.991787 | -0.007729 | -0.007729 | +0.000000 |
+| clean1 | 1 | 230825 | 0.991787 | 1.000000 | 1.000000 | +0.008213 | +0.000000 | +0.008213 |
+| clean1 | 1 | 230826 | 0.998873 | 0.999517 | 0.998873 | +0.000000 | -0.000644 | +0.000644 |
+| clean1 | 2 | 230824 | 1.000000 | 1.000000 | 1.000000 | +0.000000 | +0.000000 | +0.000000 |
+| clean1 | 2 | 230825 | 1.000000 | 1.000000 | 1.000000 | +0.000000 | +0.000000 | +0.000000 |
+| clean1 | 2 | 230826 | 1.000000 | 1.000000 | 1.000000 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 0 | 230824 | 0.066667 | 0.066667 | 0.066667 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 0 | 230825 | 0.066667 | 0.066667 | 0.066667 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 0 | 230826 | 0.066667 | 0.066667 | 0.066667 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 1 | 230824 | 0.166667 | 0.166667 | 0.166667 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 1 | 230825 | 0.166667 | 0.166667 | 0.166667 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 1 | 230826 | 0.166667 | 0.166667 | 0.166667 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 2 | 230824 | 0.400000 | 0.360000 | 0.400000 | +0.000000 | +0.040000 | -0.040000 |
+| parity5 | 2 | 230825 | 0.360000 | 0.360000 | 0.360000 | +0.000000 | +0.000000 | +0.000000 |
+| parity5 | 2 | 230826 | 0.400000 | 0.400000 | 0.360000 | -0.040000 | -0.040000 | +0.000000 |
+
+| dataset | mean NO | mean expanded FREE | mean VERIFIED | mean V - NO | mean V - FREE | mean FREE - NO |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| analcatdata_lawsuit | 0.982261 | 0.991338 | 0.990651 | +0.008389 | -0.000688 | +0.009077 |
+| clean1 | 0.997960 | 0.999839 | 0.998855 | +0.000895 | -0.000984 | +0.001879 |
+| parity5 | 0.206667 | 0.202222 | 0.202222 | -0.004444 | +0.000000 | -0.004444 |
+| all 27 blocks | 0.728963 | 0.731133 | 0.730576 | +0.001613 | -0.000557 | +0.002170 |
+
+Strict win/tie/loss counts are `12/13/2` for expanded FREE_TEXT versus NO, `9/16/2` for expanded
+FREE_TEXT versus VERIFIED, `9/16/2` for VERIFIED versus NO, and `2/16/9` for VERIFIED versus
+expanded FREE_TEXT. Expanded FREE_TEXT therefore has the highest v8 macro mean, driven mainly by
+`analcatdata_lawsuit`; it is worse on `parity5/fold2/seed230824` and tied on most parity blocks.
+
+On the same 27 v6 blocks, the NO/FREE/VERIFIED macro means were `0.726071`, `0.731168`, and
+`0.730289`. The corresponding v8-minus-v6 changes are `+0.002892`, `-0.000035`, and `+0.000287`.
+Thus the expanded FREE_TEXT mean is essentially unchanged from v6, while unchanged control arms
+also moved. Cross-run differences remain a mixture of treatment and stochastic agent routing and
+are not a causal estimate of the added abstract.
+
+NFS exhausted both bytes and inodes during execution. Nineteen selected blocks remain in the
+primary output root and eight selected blocks are in `/tmp/egabnew-v8-staging-recovery` under the
+distinct `v8-v6-expanded-free-text-experiment-staging-recovery` namespace. Six incomplete attempts
+were archived by the retry protocol and one incomplete NFS lawsuit workspace was superseded by a
+complete staging block. A valid original `clean1/fold1/seed230826` block was also preserved but
+excluded after its FREE_TEXT trace omitted detailed source fields; a full audit-driven block retry
+produced the selected trace-complete replacement. Redundant generated caches and duplicate Git
+objects were pruned after audits, while normalized records, histories, logs, retry manifests, and
+endpoints were preserved.
+
+The machine-readable record is
+`docs/experiments/pmlbmini-v8-v6-expanded-free-text-results-20260830.json`. It includes every block,
+the same-block v6 scores and deltas, 81 per-arm SHA-256 record entries, audit counts, namespaces,
+and recovery provenance.

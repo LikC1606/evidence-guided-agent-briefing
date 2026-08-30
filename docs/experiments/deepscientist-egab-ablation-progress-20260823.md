@@ -1131,3 +1131,40 @@ immutable-file/post-run audit 全部 `ok`。9/9 个 expanded FREE_TEXT trace 均
 输出根保留 9 份 matched endpoint summary、27 份 normalized outcome、27 份三行 history
 和 27 份 post-run audit。本轮仍属于描述性工程消融，不构成确认性 treatment-effect
 证据。
+
+## 20. v6 FREE_TEXT 增加论文摘要的完整 27-block 消融（2026-08-30）
+
+v8 严格复用 v6 belief-loop-v11、DeepScientist `experiment` skill、`gpt-5.6-luna`、
+`reasoning_effort=low`、三个数据集、三个 outer fold 和三个 agent seed。唯一事前处理变化
+是保留 v6 FREE_TEXT 原文并加入论文摘要及机器可审计的标题、作者、arXiv 版本和时间；
+VERIFIED 的两个 artifact 与 v6 字节一致。最终选择集为 `27/27 blocks`、`81/81 arms`，
+每臂恰好一条 frozen baseline 加两条 atomic candidate。
+
+| dataset | mean NO | mean expanded FREE | mean VERIFIED | mean V - NO | mean V - FREE | mean FREE - NO |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| analcatdata_lawsuit | 0.982261 | 0.991338 | 0.990651 | +0.008389 | -0.000688 | +0.009077 |
+| clean1 | 0.997960 | 0.999839 | 0.998855 | +0.000895 | -0.000984 | +0.001879 |
+| parity5 | 0.206667 | 0.202222 | 0.202222 | -0.004444 | +0.000000 | -0.004444 |
+| all 27 blocks | 0.728963 | 0.731133 | 0.730576 | +0.001613 | -0.000557 | +0.002170 |
+
+expanded FREE_TEXT 相对 NO 的严格胜/平/负为 `12/13/2`，相对 VERIFIED 为 `9/16/2`；
+VERIFIED 相对 NO 为 `9/16/2`。expanded FREE_TEXT 的 v8 宏平均最高，但信号集中在
+`analcatdata_lawsuit`，并未在 parity 上一致出现。
+
+同一 27 blocks 的 v6 NO/FREE/VERIFIED 宏平均为 `0.726071`、`0.731168`、`0.730289`；
+v8 对应变化为 `+0.002892`、`-0.000035`、`+0.000287`。expanded FREE_TEXT 相对 v6
+几乎不变，而两个未改 control 也发生变化，因此不能把跨轮差值解释为摘要扩充的因果
+效应。更直接的描述是：v8 内 expanded FREE_TEXT 相对 NO 为 `+0.002170`，相对 VERIFIED
+为 `+0.000557`，但 block 间异质性明显。
+
+审计选择集的 valid outcome、三条 history、atomic transition、budget/model/immutable-file
+audit、`experiment` skill launch 和 endpoint 均为 `81/81`，expanded FREE_TEXT 完整来源
+trace 为 `27/27`，没有合成分数。NFS 在执行期间同时耗尽容量与 inode，最终 19 个选择
+block 位于原输出根，8 个位于 `/tmp/egabnew-v8-staging-recovery` 的独立恢复命名空间。
+六个失败尝试按 retry contract 归档；一个原本测量有效但来源 trace 字段不足的 block 被
+保留并通过完整三臂审计重跑替换。清理只涉及可重建缓存和重复 Git objects，normalized
+记录、history、日志、retry manifest 与 endpoint 均保留。
+
+完整 27 行结果、逐 block v6 对照、81-arm SHA-256 记录清单和恢复 provenance 位于
+`docs/experiments/pmlbmini-v8-v6-expanded-free-text-results-20260830.json`；冻结合同及完整
+结果表追加在 `docs/experiments/pmlbmini-v8-v6-expanded-free-text-preregistration-20260829.md`。

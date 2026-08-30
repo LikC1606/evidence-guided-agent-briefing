@@ -1168,3 +1168,32 @@ block 位于原输出根，8 个位于 `/tmp/egabnew-v8-staging-recovery` 的独
 完整 27 行结果、逐 block v6 对照、81-arm SHA-256 记录清单和恢复 provenance 位于
 `docs/experiments/pmlbmini-v8-v6-expanded-free-text-results-20260830.json`；冻结合同及完整
 结果表追加在 `docs/experiments/pmlbmini-v8-v6-expanded-free-text-preregistration-20260829.md`。
+
+## 21. v3 纯论文与路线顺序的五组 27-block 消融（2026-08-30）
+
+v9 复用 v3 belief-loop-v11、DeepScientist `optimize` skill、`gpt-5.6-luna`、
+`reasoning_effort=low`、三个数据集、三个 outer fold 和三个 agent seed。五组分别为无证据
+`NO_TEXT`、只挂载来源论文全文的 `ARTICLE`、将七条 v3 原子路线反序排列的
+`REVERSE_TEXT`、按事前 SHA-256 规则固定随机顺序的 `RANDOM_TEXT`，以及原字节 v3
+`agent_brief.md` + `policy_ir.json` 的 `VERIFIED_POLICY_BRIEF`。矩阵完成 `27/27 blocks`、
+`135/135 arms`，没有失败 block。
+
+| dataset | mean NO | mean ARTICLE | mean REVERSE | mean RANDOM | mean VERIFIED |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| parity5 | 0.197778 | 0.202222 | 0.202222 | 0.202222 | 0.206667 |
+| clean1 | 0.999517 | 0.998399 | 0.999642 | 0.999096 | 0.999866 |
+| analcatdata_lawsuit | 0.979634 | 0.985662 | 0.993053 | 0.986798 | 0.988701 |
+| all 27 blocks | 0.725643 | 0.728761 | 0.731639 | 0.729372 | 0.731745 |
+
+VERIFIED 的总体 macro mean 最高，但只比 REVERSE_TEXT 高 `0.000105`，应视为描述性近似
+持平；在 lawsuit 数据集上 REVERSE_TEXT 反而高 `0.004352`。VERIFIED 相对 NO_TEXT 的
+严格胜/平/负为 `12/13/2`，相对 ARTICLE 为 `11/13/3`，相对 REVERSE_TEXT 为
+`7/11/9`，相对 RANDOM_TEXT 为 `9/15/3`。这说明 v3 VERIFIED 相对无证据和纯论文有较稳定
+优势，但目前不能证明结构化策略优于同内容的反序路线文本。
+
+135 个 arm 均为 valid outcome、恰好三条 evaluator history，budget/model/immutable-file/
+post-run audit 全部 `ok`，五组 artifact trace 均为 `27/27` 完整。三个子进程在三条真实
+记录完成后非零退出，按预注册 finite-history recovery 合同规范化并通过全套审计；没有
+合成分数。完整 27 行结果、135-arm SHA-256 清单和 recovery 标记位于
+`docs/experiments/pmlbmini-v9-v3-article-order-results-20260830.json`，冻结合同及结果表位于
+`docs/experiments/pmlbmini-v9-v3-article-order-preregistration-20260830.md`。

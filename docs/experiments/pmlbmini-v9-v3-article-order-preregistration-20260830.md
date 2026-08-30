@@ -99,3 +99,66 @@ and post-run audits.
 No block may be discarded based on direction. A failed arm may be retried only using the existing
 archive and finite-history recovery contract. A finite history may be recovered only when exactly
 three real evaluator records exist; no score may be synthesized.
+
+## Results (2026-08-30 UTC)
+
+The matrix completed all `27/27` blocks and `135/135` arms with `failed_blocks=0`. Every selected
+arm has a valid normalized outcome, exactly three evaluator records, and an `ok` post-run, budget,
+model, and immutable-file audit. All 27 evidence-bearing runs in each arm reported every required
+mounted artifact; all 27 NO_TEXT runs reported no evidence artifact. No score was synthesized.
+
+| dataset | fold | seed | NO | ARTICLE | REVERSE | RANDOM | VERIFIED |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| analcatdata_lawsuit | 0 | 230824 | 0.987805 | 0.987805 | 0.987805 | 0.987805 | 0.995935 |
+| analcatdata_lawsuit | 0 | 230825 | 0.993902 | 0.985772 | 0.996951 | 0.996951 | 0.995935 |
+| analcatdata_lawsuit | 0 | 230826 | 0.997967 | 0.989837 | 0.997967 | 0.995935 | 0.997967 |
+| analcatdata_lawsuit | 1 | 230824 | 0.971545 | 0.971545 | 0.997967 | 0.971545 | 0.991870 |
+| analcatdata_lawsuit | 1 | 230825 | 0.971545 | 0.971545 | 1.000000 | 0.997967 | 0.997967 |
+| analcatdata_lawsuit | 1 | 230826 | 0.971545 | 0.997967 | 1.000000 | 0.971545 | 0.971545 |
+| analcatdata_lawsuit | 2 | 230824 | 0.970018 | 0.987654 | 0.977954 | 0.987654 | 0.987654 |
+| analcatdata_lawsuit | 2 | 230825 | 0.974427 | 0.989418 | 0.989418 | 0.989418 | 0.971781 |
+| analcatdata_lawsuit | 2 | 230826 | 0.977954 | 0.989418 | 0.989418 | 0.982363 | 0.987654 |
+| clean1 | 0 | 230824 | 1.000000 | 0.999195 | 1.000000 | 0.997746 | 0.999758 |
+| clean1 | 0 | 230825 | 0.999195 | 0.996699 | 1.000000 | 0.999517 | 0.999517 |
+| clean1 | 0 | 230826 | 0.999517 | 0.999517 | 0.997746 | 0.995411 | 0.999517 |
+| clean1 | 1 | 230824 | 0.999517 | 0.991787 | 0.999517 | 0.999195 | 1.000000 |
+| clean1 | 1 | 230825 | 0.998551 | 0.999517 | 1.000000 | 1.000000 | 1.000000 |
+| clean1 | 1 | 230826 | 0.998873 | 0.998873 | 0.999517 | 1.000000 | 1.000000 |
+| clean1 | 2 | 230824 | 1.000000 | 1.000000 | 1.000000 | 1.000000 | 1.000000 |
+| clean1 | 2 | 230825 | 1.000000 | 1.000000 | 1.000000 | 1.000000 | 1.000000 |
+| clean1 | 2 | 230826 | 1.000000 | 1.000000 | 1.000000 | 1.000000 | 1.000000 |
+| parity5 | 0 | 230824 | 0.066667 | 0.066667 | 0.066667 | 0.066667 | 0.066667 |
+| parity5 | 0 | 230825 | 0.066667 | 0.066667 | 0.066667 | 0.066667 | 0.066667 |
+| parity5 | 0 | 230826 | 0.066667 | 0.066667 | 0.066667 | 0.066667 | 0.066667 |
+| parity5 | 1 | 230824 | 0.166667 | 0.166667 | 0.166667 | 0.166667 | 0.166667 |
+| parity5 | 1 | 230825 | 0.166667 | 0.166667 | 0.166667 | 0.166667 | 0.166667 |
+| parity5 | 1 | 230826 | 0.166667 | 0.166667 | 0.166667 | 0.166667 | 0.166667 |
+| parity5 | 2 | 230824 | 0.360000 | 0.360000 | 0.360000 | 0.360000 | 0.400000 |
+| parity5 | 2 | 230825 | 0.360000 | 0.400000 | 0.360000 | 0.360000 | 0.400000 |
+| parity5 | 2 | 230826 | 0.360000 | 0.360000 | 0.400000 | 0.400000 | 0.360000 |
+
+| dataset | mean NO | mean ARTICLE | mean REVERSE | mean RANDOM | mean VERIFIED |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| parity5 | 0.197778 | 0.202222 | 0.202222 | 0.202222 | 0.206667 |
+| clean1 | 0.999517 | 0.998399 | 0.999642 | 0.999096 | 0.999866 |
+| analcatdata_lawsuit | 0.979634 | 0.985662 | 0.993053 | 0.986798 | 0.988701 |
+| all 27 blocks | 0.725643 | 0.728761 | 0.731639 | 0.729372 | 0.731745 |
+
+Overall VERIFIED minus NO_TEXT was `+0.006102`, VERIFIED minus ARTICLE was `+0.002983`, VERIFIED
+minus REVERSE_TEXT was only `+0.000105`, and VERIFIED minus RANDOM_TEXT was `+0.002372`.
+VERIFIED therefore has the highest overall mean, but it is effectively tied with REVERSE_TEXT at
+the reported precision. REVERSE_TEXT has the highest lawsuit mean and beats VERIFIED on strict
+same-block counts: VERIFIED versus REVERSE_TEXT is `7/11/9` wins/ties/losses. VERIFIED versus
+NO_TEXT is `12/13/2`, versus ARTICLE `11/13/3`, and versus RANDOM_TEXT `9/15/3`.
+
+Three arms (`clean1/fold2/seed230824/ARTICLE`, `lawsuit/fold1/seed230825/REVERSE_TEXT`, and
+`lawsuit/fold1/seed230826/RANDOM_TEXT`) used the preregistered finite-history recovery path after
+their subprocesses returned nonzero with exactly three real evaluator records. Each recovered arm
+passed the full post-run audit and sealed endpoint evaluation; no value was inferred or generated.
+
+The machine-readable record is
+`docs/experiments/pmlbmini-v9-v3-article-order-results-20260830.json`. It includes every block,
+all pairwise win/tie/loss counts, 135 per-arm SHA-256 record entries, audit counts, artifact-use
+completeness, and recovery flags. Compact runner records are under
+`docs/experiments/pmlbmini-v9-v3-article-order-run-records/`. The approximately 17 GB raw
+DeepScientist workspaces remain outside Git at `/tmp/egab-v9-article-order.kc3UhY/matrix`.

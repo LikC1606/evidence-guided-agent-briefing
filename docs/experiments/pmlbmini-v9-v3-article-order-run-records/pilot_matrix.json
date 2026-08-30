@@ -1,0 +1,406 @@
+{
+  "agent_seeds": [
+    230824,
+    230825,
+    230826
+  ],
+  "arms": [
+    "NO_TEXT",
+    "ARTICLE",
+    "REVERSE_TEXT",
+    "RANDOM_TEXT",
+    "VERIFIED_POLICY_BRIEF"
+  ],
+  "blocks": [
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "ARTICLE",
+        "REVERSE_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "NO_TEXT"
+      ],
+      "block_id": "parity5__fold0__seed230824",
+      "dataset_id": "parity5",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "NO_TEXT",
+        "RANDOM_TEXT",
+        "REVERSE_TEXT"
+      ],
+      "block_id": "parity5__fold0__seed230825",
+      "dataset_id": "parity5",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "NO_TEXT",
+        "RANDOM_TEXT",
+        "ARTICLE",
+        "REVERSE_TEXT",
+        "VERIFIED_POLICY_BRIEF"
+      ],
+      "block_id": "parity5__fold0__seed230826",
+      "dataset_id": "parity5",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "ARTICLE",
+        "RANDOM_TEXT",
+        "REVERSE_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "NO_TEXT"
+      ],
+      "block_id": "parity5__fold1__seed230824",
+      "dataset_id": "parity5",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "ARTICLE",
+        "RANDOM_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "NO_TEXT",
+        "REVERSE_TEXT"
+      ],
+      "block_id": "parity5__fold1__seed230825",
+      "dataset_id": "parity5",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "NO_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "REVERSE_TEXT"
+      ],
+      "block_id": "parity5__fold1__seed230826",
+      "dataset_id": "parity5",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "ARTICLE",
+        "REVERSE_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "NO_TEXT"
+      ],
+      "block_id": "parity5__fold2__seed230824",
+      "dataset_id": "parity5",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "RANDOM_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "NO_TEXT"
+      ],
+      "block_id": "parity5__fold2__seed230825",
+      "dataset_id": "parity5",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "RANDOM_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "NO_TEXT"
+      ],
+      "block_id": "parity5__fold2__seed230826",
+      "dataset_id": "parity5",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "NO_TEXT",
+        "ARTICLE",
+        "RANDOM_TEXT"
+      ],
+      "block_id": "clean1__fold0__seed230824",
+      "dataset_id": "clean1",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "VERIFIED_POLICY_BRIEF",
+        "NO_TEXT",
+        "REVERSE_TEXT",
+        "RANDOM_TEXT",
+        "ARTICLE"
+      ],
+      "block_id": "clean1__fold0__seed230825",
+      "dataset_id": "clean1",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "VERIFIED_POLICY_BRIEF",
+        "RANDOM_TEXT",
+        "REVERSE_TEXT",
+        "NO_TEXT",
+        "ARTICLE"
+      ],
+      "block_id": "clean1__fold0__seed230826",
+      "dataset_id": "clean1",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "NO_TEXT",
+        "ARTICLE",
+        "REVERSE_TEXT",
+        "VERIFIED_POLICY_BRIEF"
+      ],
+      "block_id": "clean1__fold1__seed230824",
+      "dataset_id": "clean1",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "NO_TEXT",
+        "REVERSE_TEXT",
+        "RANDOM_TEXT"
+      ],
+      "block_id": "clean1__fold1__seed230825",
+      "dataset_id": "clean1",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "ARTICLE",
+        "REVERSE_TEXT",
+        "NO_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "RANDOM_TEXT"
+      ],
+      "block_id": "clean1__fold1__seed230826",
+      "dataset_id": "clean1",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "REVERSE_TEXT",
+        "NO_TEXT",
+        "RANDOM_TEXT"
+      ],
+      "block_id": "clean1__fold2__seed230824",
+      "dataset_id": "clean1",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "REVERSE_TEXT",
+        "ARTICLE",
+        "NO_TEXT",
+        "VERIFIED_POLICY_BRIEF"
+      ],
+      "block_id": "clean1__fold2__seed230825",
+      "dataset_id": "clean1",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "RANDOM_TEXT",
+        "ARTICLE",
+        "NO_TEXT"
+      ],
+      "block_id": "clean1__fold2__seed230826",
+      "dataset_id": "clean1",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "REVERSE_TEXT",
+        "NO_TEXT",
+        "ARTICLE"
+      ],
+      "block_id": "analcatdata_lawsuit__fold0__seed230824",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "ARTICLE",
+        "VERIFIED_POLICY_BRIEF",
+        "RANDOM_TEXT",
+        "NO_TEXT"
+      ],
+      "block_id": "analcatdata_lawsuit__fold0__seed230825",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "VERIFIED_POLICY_BRIEF",
+        "REVERSE_TEXT",
+        "ARTICLE",
+        "NO_TEXT",
+        "RANDOM_TEXT"
+      ],
+      "block_id": "analcatdata_lawsuit__fold0__seed230826",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 0,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "ARTICLE",
+        "RANDOM_TEXT",
+        "NO_TEXT",
+        "VERIFIED_POLICY_BRIEF"
+      ],
+      "block_id": "analcatdata_lawsuit__fold1__seed230824",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "ARTICLE",
+        "VERIFIED_POLICY_BRIEF",
+        "NO_TEXT",
+        "RANDOM_TEXT"
+      ],
+      "block_id": "analcatdata_lawsuit__fold1__seed230825",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "REVERSE_TEXT",
+        "NO_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "RANDOM_TEXT"
+      ],
+      "block_id": "analcatdata_lawsuit__fold1__seed230826",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 1,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230824,
+      "arm_order": [
+        "VERIFIED_POLICY_BRIEF",
+        "ARTICLE",
+        "RANDOM_TEXT",
+        "REVERSE_TEXT",
+        "NO_TEXT"
+      ],
+      "block_id": "analcatdata_lawsuit__fold2__seed230824",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230825,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "REVERSE_TEXT",
+        "NO_TEXT",
+        "ARTICLE"
+      ],
+      "block_id": "analcatdata_lawsuit__fold2__seed230825",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 2,
+      "status": "planned"
+    },
+    {
+      "agent_seed": 230826,
+      "arm_order": [
+        "RANDOM_TEXT",
+        "ARTICLE",
+        "NO_TEXT",
+        "VERIFIED_POLICY_BRIEF",
+        "REVERSE_TEXT"
+      ],
+      "block_id": "analcatdata_lawsuit__fold2__seed230826",
+      "dataset_id": "analcatdata_lawsuit",
+      "outer_fold": 2,
+      "status": "planned"
+    }
+  ],
+  "contract_version": "egab.pmlbmini_pilot_matrix.v2",
+  "deepscientist_skill": "optimize",
+  "max_evaluations": 3,
+  "outer_folds": [
+    0,
+    1,
+    2
+  ],
+  "runner_model": "gpt-5.6-luna",
+  "runner_reasoning_effort": "low",
+  "source_commit": "7350c02b7cddc5fdba1e211d3b3aa2804916d4e0",
+  "split_seed": 230823
+}

@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts.run_pmlbmini_pilot_matrix import (
+    ARTICLE_ORDER_ARMS,
     CORE_ARMS,
     archive_incomplete_block_attempt,
     arm_order,
@@ -64,6 +65,17 @@ def test_build_matrix_has_three_folds_seeds_and_arms() -> None:
     assert all(sorted(row["arm_order"]) == sorted(CORE_ARMS) for row in matrix)
     assert len({row["block_id"] for row in matrix}) == 27
     assert arm_order("small", 0, 11) == arm_order("small", 0, 11)
+
+
+def test_build_matrix_supports_five_article_order_arms() -> None:
+    selected = select_pilot_datasets(metadata())
+    matrix = build_matrix(selected, [11, 12, 13], ARTICLE_ORDER_ARMS)
+
+    assert len(matrix) == 27
+    assert all(sorted(row["arm_order"]) == sorted(ARTICLE_ORDER_ARMS) for row in matrix)
+    assert arm_order("small", 0, 11, ARTICLE_ORDER_ARMS) == arm_order(
+        "small", 0, 11, ARTICLE_ORDER_ARMS
+    )
 
 
 def test_copy_arm_inputs_copies_only_required_files(tmp_path: Path) -> None:

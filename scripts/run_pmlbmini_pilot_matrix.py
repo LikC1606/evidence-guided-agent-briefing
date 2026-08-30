@@ -31,14 +31,23 @@ except ModuleNotFoundError:
 
 MATRIX_VERSION = "egab.pmlbmini_pilot_matrix.v2"
 CORE_ARMS = ["NO_BRIEF", "FREE_TEXT_BRIEF", "VERIFIED_POLICY_BRIEF"]
+ARTICLE_ORDER_ARMS = ["NO_TEXT", "ARTICLE", "REVERSE_TEXT", "RANDOM_TEXT", "VERIFIED_POLICY_BRIEF"]
 DEFAULT_AGENT_SEEDS = [230824, 230825, 230826]
 REQUIRED_ARM_FILES = {
     "NO_BRIEF": [],
+    "NO_TEXT": [],
+    "ARTICLE": ["article.txt"],
+    "REVERSE_TEXT": ["route_brief.md"],
+    "RANDOM_TEXT": ["route_brief.md"],
     "FREE_TEXT_BRIEF": ["free_text_brief.md"],
     "VERIFIED_POLICY_BRIEF": ["agent_brief.md", "policy_ir.json"],
 }
 OPTIONAL_ARM_FILES = {
     "NO_BRIEF": [],
+    "NO_TEXT": [],
+    "ARTICLE": [],
+    "REVERSE_TEXT": [],
+    "RANDOM_TEXT": [],
     "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
     "VERIFIED_POLICY_BRIEF": [],
 }
@@ -102,9 +111,14 @@ def select_pilot_datasets(metadata: list[dict[str, Any]]) -> list[dict[str, Any]
     return selected
 
 
-def arm_order(dataset_id: str, outer_fold: int, agent_seed: int) -> list[str]:
+def arm_order(
+    dataset_id: str,
+    outer_fold: int,
+    agent_seed: int,
+    arms: list[str] | None = None,
+) -> list[str]:
     return sorted(
-        CORE_ARMS,
+        arms or CORE_ARMS,
         key=lambda arm: hashlib.sha256(
             f"{dataset_id}|{outer_fold}|{agent_seed}|{arm}".encode("utf-8")
         ).hexdigest(),
@@ -115,7 +129,11 @@ def block_id(dataset_id: str, outer_fold: int, agent_seed: int) -> str:
     return f"{dataset_id}__fold{outer_fold}__seed{agent_seed}"
 
 
-def build_matrix(selected: list[dict[str, Any]], seeds: list[int]) -> list[dict[str, Any]]:
+def build_matrix(
+    selected: list[dict[str, Any]],
+    seeds: list[int],
+    arms: list[str] | None = None,
+) -> list[dict[str, Any]]:
     blocks: list[dict[str, Any]] = []
     for dataset in selected:
         dataset_id = str(dataset["dataset_id"])
@@ -127,7 +145,7 @@ def build_matrix(selected: list[dict[str, Any]], seeds: list[int]) -> list[dict[
                         "dataset_id": dataset_id,
                         "outer_fold": outer_fold,
                         "agent_seed": seed,
-                        "arm_order": arm_order(dataset_id, outer_fold, seed),
+                        "arm_order": arm_order(dataset_id, outer_fold, seed, arms),
                         "status": "planned",
                     }
                 )
@@ -273,11 +291,14 @@ def recover_complete_arm(
     return normalized_arm_ok(workspace)
 
 
-def archive_incomplete_block_attempt(block_root: Path) -> Path | None:
+def archive_incomplete_block_attempt(
+    block_root: Path,
+    arms: list[str] | None = None,
+) -> Path | None:
     """Preserve invalid arm workspaces before an explicit retry."""
     incomplete = [
         arm
-        for arm in CORE_ARMS
+        for arm in (arms or CORE_ARMS)
         if (block_root / "runs" / arm).is_dir()
         and any((block_root / "runs" / arm).iterdir())
         and not normalized_arm_ok(block_root / "runs" / arm)
@@ -303,7 +324,9 @@ def archive_incomplete_block_attempt(block_root: Path) -> Path | None:
         attempt_root / "retry_manifest.json",
         {
             "archived_incomplete_arms": incomplete,
-            "preserved_valid_arms": [arm for arm in CORE_ARMS if normalized_arm_ok(block_root / "runs" / arm)],
+            "preserved_valid_arms": [
+                arm for arm in (arms or CORE_ARMS) if normalized_arm_ok(block_root / "runs" / arm)
+            ],
             "reason": "explicit retry after failed normalized audit or incomplete prior attempt",
         },
     )
@@ -315,7 +338,7 @@ def prepare_matrix(args: argparse.Namespace) -> dict[str, Any]:
     source_repo = args.source_repo.expanduser().resolve()
     metadata = dataset_metadata(source_repo, args.source_commit)
     selected = select_pilot_datasets(metadata)
-    blocks = build_matrix(selected, args.agent_seeds)
+    blocks = build_matrix(selected, args.agent_seeds, args.arms)
     selection = {
         "contract_version": MATRIX_VERSION,
         "source_commit": args.source_commit,
@@ -334,7 +357,7 @@ def prepare_matrix(args: argparse.Namespace) -> dict[str, Any]:
         "split_seed": args.split_seed,
         "agent_seeds": args.agent_seeds,
         "outer_folds": [0, 1, 2],
-        "arms": CORE_ARMS,
+        "arms": args.arms,
         "max_evaluations": args.max_evaluations,
         "runner_model": args.model,
         "runner_reasoning_effort": args.reasoning_effort,
@@ -516,7 +539,7 @@ def execute_matrix(args: argparse.Namespace, matrix: dict[str, Any]) -> dict[str
     def run_block(row: dict[str, Any]) -> dict[str, Any]:
         block_root = materialize_block(args, row)
         if args.retry_failed:
-            archive_incomplete_block_attempt(block_root)
+            archive_incomplete_block_attempt(block_root, matrix["arms"])
         if args.parallel_arms:
             with concurrent.futures.ThreadPoolExecutor(max_workers=len(row["arm_order"])) as executor:
                 arm_results = list(executor.map(lambda arm: launch_arm(args, block_root, row, arm), row["arm_order"]))
@@ -525,7 +548,7 @@ def execute_matrix(args: argparse.Namespace, matrix: dict[str, Any]) -> dict[str
         if any(result["status"] != "ok" for result in arm_results):
             write_json(block_root / "block_failure.json", {"block": row, "arm_results": arm_results})
             return {"status": "failed", "block": row, "arm_results": arm_results}
-        score_matched_endpoints(block_root, CORE_ARMS)
+        score_matched_endpoints(block_root, matrix["arms"])
         return {"status": "ok", "block": row, "arm_results": arm_results}
 
     if args.parallel_blocks > 1 and pending_rows:
@@ -560,6 +583,15 @@ def parse_seeds(value: str) -> list[int]:
     return seeds
 
 
+def parse_arms(value: str) -> list[str]:
+    arms = [item.strip().upper() for item in value.split(",") if item.strip()]
+    unknown = [arm for arm in arms if arm not in REQUIRED_ARM_FILES]
+    if len(arms) != len(set(arms)) or not arms or unknown:
+        detail = f"; unknown arms: {', '.join(unknown)}" if unknown else ""
+        raise argparse.ArgumentTypeError(f"arms must be a non-empty unique comma-separated list{detail}")
+    return arms
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
@@ -580,6 +612,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--split-seed", type=int, default=230823)
     parser.add_argument("--agent-seeds", type=parse_seeds, default=DEFAULT_AGENT_SEEDS)
+    parser.add_argument("--arms", type=parse_arms, default=CORE_ARMS)
     parser.add_argument("--max-evaluations", type=int, default=3)
     parser.add_argument("--max-decisions", type=int, default=6)
     parser.add_argument("--model", default="gpt-5.6-sol")

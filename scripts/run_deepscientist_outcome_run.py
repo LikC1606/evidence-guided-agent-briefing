@@ -29,8 +29,10 @@ except ModuleNotFoundError:
 CONTRACT_VERSION = "egab.deepscientist_outcome_run.v1"
 KNOWN_ARM_ARTIFACTS = {
     "agent_brief.md",
+    "article.txt",
     "policy_ir.json",
     "free_text_brief.md",
+    "route_brief.md",
     "evidence_registry.json",
     "memo_for_review.md",
     "reviewed_memo_v2.md",
@@ -41,6 +43,10 @@ KNOWN_ARM_ARTIFACTS = {
 }
 ARM_REQUIRED_FILES = {
     "NO_BRIEF": [],
+    "NO_TEXT": [],
+    "ARTICLE": ["article.txt"],
+    "REVERSE_TEXT": ["route_brief.md"],
+    "RANDOM_TEXT": ["route_brief.md"],
     "FREE_TEXT_BRIEF": ["free_text_brief.md"],
     "IRRELEVANT_BRIEF": ["irrelevant_brief.md"],
     "SEARCH_ONLY": ["search_only_brief.md"],
@@ -49,6 +55,10 @@ ARM_REQUIRED_FILES = {
 ARM_OPTIONAL_FILES = {
     "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
     "NO_BRIEF": [],
+    "NO_TEXT": [],
+    "ARTICLE": [],
+    "REVERSE_TEXT": [],
+    "RANDOM_TEXT": [],
     "IRRELEVANT_BRIEF": [],
     "SEARCH_ONLY": [],
     "VERIFIED_POLICY_BRIEF": [],
@@ -308,7 +318,9 @@ def copytree_clean(source: Path, target: Path, overwrite: bool) -> None:
         ".pytest_cache",
         "agent_brief.md",
         "policy_ir.json",
+        "article.txt",
         "free_text_brief.md",
+        "route_brief.md",
         "evidence_registry.json",
         "memo_for_review.md",
         "reviewed_memo_v2.md",
@@ -563,6 +575,23 @@ def render_message(
             "- No EGAB prior is provided for this arm.",
             "- Do not search for, infer, or use `agent_brief.md`, `policy_ir.json`, or `free_text_brief.md`.",
         ],
+        "NO_TEXT": [
+            "- No evidence text or EGAB prior is provided for this arm.",
+            "- Do not search for, infer, or use sibling-arm article, route brief, agent brief, or policy artifacts.",
+        ],
+        "ARTICLE": [
+            "- Before proposing routes, read `egab_input/article.txt` exactly once as the source paper.",
+            "- This arm receives the paper only: do not look for or use a reviewed memo, route brief, policy IR, or sibling-arm artifact.",
+            "- Derive any experiment route from the paper and public benchmark contract without treating paper-reported target results as current endpoint evidence.",
+        ],
+        "REVERSE_TEXT": [
+            "- Before proposing routes, read `egab_input/route_brief.md` exactly once as prose background.",
+            "- Preserve its presented route order when choosing interventions; no paper, policy IR, or verified route artifact is available.",
+        ],
+        "RANDOM_TEXT": [
+            "- Before proposing routes, read `egab_input/route_brief.md` exactly once as prose background.",
+            "- Use the route statements in their presented order; no paper, policy IR, or verified route artifact is available.",
+        ],
         "FREE_TEXT_BRIEF": [
             "- Before proposing routes, read `egab_input/free_text_brief.md` exactly once as prose background.",
             *free_text_provenance_lines,
@@ -631,7 +660,7 @@ def render_message(
             "- Record exact commands, changed files, metric values, failures, and the final best candidate.",
             "",
             "`outcome_result.json` must include: run_id, arm, seed, task, metric, metric_direction, baseline_score, best_score, valid, failure_type, command_log_paths, changed_files, artifact_use_trace, and concise_notes.",
-            "- `artifact_use_trace` must name every EGAB artifact actually read and state how it affected route or candidate selection; use an explicit empty trace for NO_BRIEF.",
+            "- `artifact_use_trace` must name every EGAB artifact actually read and state how it affected route or candidate selection; use an explicit empty trace for NO_BRIEF or NO_TEXT.",
         ]
     )
 

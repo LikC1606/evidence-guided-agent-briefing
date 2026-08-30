@@ -1,0 +1,56 @@
+{
+  "contract_version": "egab.pmlbmini_v9_article_order_artifacts.v1",
+  "frozen_at": "2026-08-30",
+  "base_condition": "PMLBmini v3 belief-loop-v11",
+  "arms": {
+    "NO_TEXT": {
+      "mounted_artifacts": [],
+      "declaration": "NO_TEXT/empty_artifact_declaration.json"
+    },
+    "ARTICLE": {
+      "mounted_artifacts": ["article.txt"],
+      "article_sha256": "1269422eb6362d22644a2f0fa0600d720d25150bac0e1c76d370874ac7ce28f4"
+    },
+    "REVERSE_TEXT": {
+      "mounted_artifacts": ["route_brief.md"],
+      "route_order": ["R7", "R6", "R5", "R4", "R3", "R2", "R1"],
+      "route_brief_sha256": "737da5ebfcce9a0c7ad8fbbb01b0ad892df8e78bb15a43af97e9913826051df2"
+    },
+    "RANDOM_TEXT": {
+      "mounted_artifacts": ["route_brief.md"],
+      "route_order": ["R3", "R2", "R4", "R6", "R1", "R7", "R5"],
+      "route_brief_sha256": "f5c2a997f1fc55601443ccdeec4b908cb805e08c6c9cc4cf64e4e642e1b79295"
+    },
+    "VERIFIED_POLICY_BRIEF": {
+      "mounted_artifacts": ["agent_brief.md", "policy_ir.json"],
+      "agent_brief_sha256": "215cfac2727979e5df35f40bbf8f3379ed88813946be1cfeb56fbd56ccf0373d",
+      "policy_ir_sha256": "9bf25d6e135c9b93a9bf6627b6aa7e35fa73997420df035cab6826610af75619"
+    }
+  },
+  "article_source": {
+    "title": "PMLBmini: A Tabular Classification Benchmark Suite for Data-Scarce Applications",
+    "authors": ["Ricardo Knauer", "Marvin Grimm", "Erik Rodner"],
+    "version": "arXiv v1",
+    "submitted_at": "2024-09-03T06:13:03Z",
+    "abstract_url": "https://arxiv.org/abs/2409.01635v1",
+    "html_url": "https://arxiv.org/html/2409.01635v1",
+    "input_html_sha256": "c409b06f60f8543c0e9487cd7c84ee5f584824f1514003e41c51c5cd67cbb2a2",
+    "local_pdf_sha256": "9f871bc3336cd1d439a246ff17ecf670e90a3471541a75d6aebf870c99646fde",
+    "extraction_script": "scripts/extract_arxiv_article_text.py",
+    "extraction_scope": "plain text from the HTML article element; navigation, scripts, styles, and SVG are excluded; math uses alttext"
+  },
+  "canonical_route_statements": {
+    "R1": "Start from the frozen L2 logistic-regression baseline.",
+    "R2": "The first candidate changes exactly one regularization or scaler field.",
+    "R3": "Select candidates by mean inner-dev ROC-AUC; use train-dev gap only as a diagnostic.",
+    "R4": "Prefer a candidate only when public inner-dev ROC-AUC improves without increasing the train-dev gap.",
+    "R5": "If the first atomic linear-pipeline probe is neutral or worse, diagnose it and pivot.",
+    "R6": "A complexity pivot changes only model_family to one bounded tree ensemble.",
+    "R7": "If training ROC-AUC is perfect without a public inner-dev ROC-AUC gain, stop increasing model complexity."
+  },
+  "randomization": {
+    "algorithm": "sort R1..R7 by ascending lowercase SHA-256 hex digest of UTF-8 salt + '|' + route_id",
+    "salt": "pmlbmini-v9-random-text-seed-230830"
+  },
+  "claim_boundary": "The article and route prose are route context only and contain no target-block sealed endpoint result."
+}

@@ -93,6 +93,15 @@ def main() -> int:
                     ),
                 }
             )
+    elif args.arm == "ARTICLE":
+        trace = [{"artifact": "article.txt", "use": "read as the sole source-paper evidence before route selection."}]
+    elif args.arm in {"REVERSE_TEXT", "RANDOM_TEXT"}:
+        trace = [
+            {
+                "artifact": "route_brief.md",
+                "use": "read as the sole prose route evidence in the frozen presented order.",
+            }
+        ]
     outcome = {
         "run_id": args.run_id,
         "arm": args.arm,

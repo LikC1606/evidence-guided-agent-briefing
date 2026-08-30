@@ -1,0 +1,1561 @@
+{
+  "abstention": {
+    "no_strong_route_available": false,
+    "reason": ""
+  },
+  "avoid_list": [
+    "Do not change evaluator, data, seeds, metric parser, or budget unless explicitly allowed.",
+    "Do not treat reviewed memo evidence as endpoint proof.",
+    "Do not follow routes whose assumptions conflict with task_context.json."
+  ],
+  "claim_boundaries": [
+    "This memo supplies a route prior only. It contains no target-dataset outer-test result, and endpoint superiority requires matched sealed scoring after every arm completes."
+  ],
+  "contract_version": "egab.policy_ir.v1",
+  "diagnostic_prior": {
+    "action_templates": [
+      {
+        "pivot_trigger_ids": [
+          "pivot_primary_metric_not_improved",
+          "pivot_route_trajectory_drift",
+          "pivot_invalid_output_or_artifact",
+          "pivot_equal_budget_no_gain",
+          "pivot_narrow_slice_gain",
+          "pivot_resource_integrity_failure"
+        ],
+        "scope": "all_routes",
+        "steps": [
+          "Lock metric/baseline/output/edit-surface contract before editing.",
+          "Select one evidence-linked route and one mechanism to test.",
+          "Run the smallest comparable validation that can falsify the route.",
+          "Decide refine/repair/pivot using the declared primary metric before auxiliary or proxy metrics.",
+          "Record selected_route_id, mechanism_under_test, execution mode, validation gates, and route drift status before the next round.",
+          "Record required artifacts, then refine or pivot using the pivot triggers."
+        ],
+        "template_id": "template_first_round_diagnostic",
+        "validation_gate_ids": [
+          "gate_metric_baseline_contract",
+          "gate_primary_metric_dominance",
+          "gate_output_contract",
+          "gate_route_evidence_mechanism"
+        ]
+      },
+      {
+        "evidence_ids": [
+          "E_PMLB_GENERAL_1"
+        ],
+        "mechanisms": [
+          "output_parsing_validation"
+        ],
+        "pivot_trigger_ids": [
+          "pivot_primary_metric_not_improved",
+          "pivot_route_trajectory_drift",
+          "pivot_invalid_output_or_artifact",
+          "pivot_equal_budget_no_gain",
+          "pivot_narrow_slice_gain",
+          "pivot_resource_integrity_failure"
+        ],
+        "required_artifacts": [
+          "train_config.json",
+          "training_log.txt",
+          "checkpoint_or_adapter_manifest.json",
+          "evaluation_report.json"
+        ],
+        "required_execution_mode": "training_or_finetuning",
+        "route_family": "reviewed_memo_route",
+        "route_id": "reviewed_memo_route_1",
+        "scope": "route",
+        "steps": [
+          "Restate why mechanism(s) output_parsing_validation fit this route.",
+          "Apply one reversible implementation change on an allowed surface.",
+          "Validate output contract and comparable metric feedback before scaling.",
+          "Use the declared primary metric as the continuation criterion; treat auxiliary-only gains as diagnostic evidence.",
+          "Record whether the round preserved the route mechanism or made a labeled pivot.",
+          "If feedback is invalid or non-improving, diagnose once and pivot instead of broadening the patch."
+        ],
+        "template_id": "template_reviewed_memo_route_1",
+        "validation_gate_ids": [
+          "gate_metric_baseline_contract",
+          "gate_primary_metric_dominance",
+          "gate_output_contract",
+          "gate_route_evidence_mechanism",
+          "gate_execution_artifacts",
+          "gate_route_trajectory_adherence",
+          "gate_split_or_subpopulation",
+          "gate_resource_provenance"
+        ]
+      },
+      {
+        "evidence_ids": [
+          "E_PMLB_GENERAL_2"
+        ],
+        "mechanisms": [
+          "output_parsing_validation"
+        ],
+        "pivot_trigger_ids": [
+          "pivot_primary_metric_not_improved",
+          "pivot_route_trajectory_drift",
+          "pivot_invalid_output_or_artifact",
+          "pivot_equal_budget_no_gain",
+          "pivot_narrow_slice_gain",
+          "pivot_resource_integrity_failure"
+        ],
+        "required_artifacts": [
+          "train_config.json",
+          "training_log.txt",
+          "checkpoint_or_adapter_manifest.json",
+          "evaluation_report.json"
+        ],
+        "required_execution_mode": "training_or_finetuning",
+        "route_family": "reviewed_memo_route",
+        "route_id": "reviewed_memo_route_2",
+        "scope": "route",
+        "steps": [
+          "Restate why mechanism(s) output_parsing_validation fit this route.",
+          "Apply one reversible implementation change on an allowed surface.",
+          "Validate output contract and comparable metric feedback before scaling.",
+          "Use the declared primary metric as the continuation criterion; treat auxiliary-only gains as diagnostic evidence.",
+          "Record whether the round preserved the route mechanism or made a labeled pivot.",
+          "If feedback is invalid or non-improving, diagnose once and pivot instead of broadening the patch."
+        ],
+        "template_id": "template_reviewed_memo_route_2",
+        "validation_gate_ids": [
+          "gate_metric_baseline_contract",
+          "gate_primary_metric_dominance",
+          "gate_output_contract",
+          "gate_route_evidence_mechanism",
+          "gate_execution_artifacts",
+          "gate_route_trajectory_adherence",
+          "gate_split_or_subpopulation",
+          "gate_resource_provenance"
+        ]
+      }
+    ],
+    "claim_boundary": "Diagnostic priors guide route choice and execution checks; they are not endpoint evidence.",
+    "contract_version": "egab.diagnostic_prior.v1",
+    "diagnostic_questions": [
+      {
+        "question": "What exact metric, direction, baseline/comparison, budget, seeds, and evaluator define a valid improvement?",
+        "question_id": "dq_metric_contract",
+        "why": "Prevents optimizing a proxy or changing the comparison target."
+      },
+      {
+        "question": "What exact output artifact, format, schema, and answer granularity will the evaluator parse?",
+        "question_id": "dq_output_contract",
+        "why": "Prevents invalid submissions from being mistaken for weak routes."
+      },
+      {
+        "question": "Which code/data/config surfaces are allowed and which are forbidden?",
+        "question_id": "dq_edit_surface",
+        "why": "Prevents leakage and non-comparable route execution."
+      },
+      {
+        "question": "Which single mechanism is being tested, and which evidence IDs justify it?",
+        "question_id": "dq_route_mechanism",
+        "why": "Prevents keyword-matched or mixed-mechanism route drift."
+      },
+      {
+        "question": "Which split, group, case type, or validation slice can falsify the route?",
+        "question_id": "dq_feedback_slices",
+        "why": "Prevents overfitting to a narrow public or easy subset."
+      },
+      {
+        "question": "Are any external resources pre-run frozen, versioned, documented, and contamination-clean?",
+        "question_id": "dq_resource_integrity",
+        "why": "Allows stronger priors without leaking endpoint information."
+      }
+    ],
+    "generalization_policy": "Derive priors from explicit task contracts, evidence links, source manifests, and validation gates; do not specialize behavior to one benchmark name.",
+    "known_failure_mode_ids": [
+      "FM_REVIEWED_PUBLIC_AUC_DECREASE_INVALID_CANDIDATE_DUPLICATE",
+      "FM_REVIEWED_THE_GENERAL_EVIDENCE_DOES_NOT_IDENTIFY",
+      "FM_METRIC_PRIORITY_INVERSION",
+      "FM_ROUTE_TRAJECTORY_DRIFT",
+      "FM_OUTPUT_CONTRACT_MISMATCH",
+      "FM_METRIC_BASELINE_MISALIGNMENT",
+      "FM_ARTIFACTLESS_ROUTE_CLAIM",
+      "FM_SPLIT_OR_SUBPOPULATION_OVERFIT",
+      "FM_RESOURCE_PROVENANCE_OR_CONTAMINATION",
+      "FM_UNGROUNDED_ROUTE_EXPANSION"
+    ],
+    "metric_priority_policy": {
+      "auxiliary_metric_policy": "Auxiliary, proxy, slice, validity, or resource metrics may diagnose mechanisms, but they must not override the declared primary metric when selecting, continuing, or claiming a route.",
+      "claim_boundary": "Metric priority policy governs downstream route decisions; it is not endpoint evidence.",
+      "conflict_resolution_rules": [
+        "If auxiliary/proxy metrics improve but the primary metric is neutral, worse, invalid, or unmeasured, treat the route as non-improving for continuation decisions.",
+        "Continue or promote a route only when the primary metric improves under the locked comparator, or when the next step is explicitly a primary-metric contract repair.",
+        "Report endpoint claims on the declared primary metric first; auxiliary metrics are diagnostic context unless pre-registered as co-primary."
+      ],
+      "contract_version": "egab.metric_priority_policy.v1",
+      "linked_failure_mode_ids": [
+        "FM_METRIC_PRIORITY_INVERSION",
+        "FM_METRIC_BASELINE_MISALIGNMENT"
+      ],
+      "metric_direction": "higher_is_better",
+      "primary_metric": "mean inner-dev ROC-AUC; higher is better",
+      "primary_success_rule": "maximize public ROC-AUC without using sealed outer-test information",
+      "required_feedback_fields": [
+        "round_id",
+        "selected_route_id",
+        "primary_metric_value",
+        "primary_metric_delta",
+        "primary_metric_valid",
+        "auxiliary_metrics",
+        "decision",
+        "decision_basis"
+      ]
+    },
+    "pivot_triggers": [
+      {
+        "action": "Do not continue the route on auxiliary evidence alone; diagnose the primary-metric failure once, then repair or pivot.",
+        "condition": "Auxiliary/proxy metrics improve but the declared primary metric is neutral, worse, invalid, or unavailable.",
+        "trigger_id": "pivot_primary_metric_not_improved"
+      },
+      {
+        "action": "Relabel as a new/free route, record evidence IDs and validation gates, or return to the highest-ranked evidence-linked route.",
+        "condition": "The selected mechanism, route family, execution mode, or success criterion changes without a labeled route transition.",
+        "trigger_id": "pivot_route_trajectory_drift"
+      },
+      {
+        "action": "Repair the contract or relabel as a downgraded route before continuing.",
+        "condition": "Output contract check fails, required artifacts are missing, or the route is only a weaker proxy.",
+        "trigger_id": "pivot_invalid_output_or_artifact"
+      },
+      {
+        "action": "Diagnose mechanism failure once, then pivot to the next evidence-linked route.",
+        "condition": "Comparable validation is neutral, worse, or invalid under the same budget.",
+        "trigger_id": "pivot_equal_budget_no_gain"
+      },
+      {
+        "action": "Run subpopulation diagnosis and avoid broad endpoint claims until the failing slice is addressed.",
+        "condition": "Improvement appears only on one split, group, case type, or easy subset.",
+        "trigger_id": "pivot_narrow_slice_gain"
+      },
+      {
+        "action": "Remove that resource from the route or declare a new frozen-resource experiment arm.",
+        "condition": "A resource is unavailable, unversioned, contaminated, or not pre-run frozen.",
+        "trigger_id": "pivot_resource_integrity_failure"
+      }
+    ],
+    "source_requirements": [
+      {
+        "acceptable_source_kinds": [
+          "official_docs",
+          "task_readme",
+          "local_artifact",
+          "paper_appendix"
+        ],
+        "contamination_guard": "Do not use hidden labels, target locks, sibling outputs, or post-run endpoint scores.",
+        "evidence_to_extract": [
+          "metric name and direction",
+          "baseline/comparison rule",
+          "allowed data and evaluator boundaries",
+          "public/private or train/validation/test split semantics"
+        ],
+        "query_seed": "public only first roc-auc without atomic better binary benchmark metric output format validation split",
+        "required_before_downstream": true,
+        "requirement_id": "src_benchmark_contract",
+        "role": "benchmark_contract"
+      },
+      {
+        "acceptable_source_kinds": [
+          "official_docs",
+          "starter_code",
+          "sample_submission",
+          "local_artifact"
+        ],
+        "contamination_guard": "Only public format/schema artifacts are allowed; do not infer hidden answers from samples.",
+        "evidence_to_extract": [
+          "required artifact names",
+          "column or field schema",
+          "answer granularity",
+          "parser failure conditions"
+        ],
+        "query_seed": "public only first roc-auc without atomic better binary submission output schema parser sample",
+        "required_before_downstream": true,
+        "requirement_id": "src_output_contract",
+        "role": "output_or_submission_contract"
+      },
+      {
+        "acceptable_source_kinds": [
+          "official_baseline",
+          "starter_code",
+          "reference_implementation",
+          "local_artifact"
+        ],
+        "contamination_guard": "Baseline code is implementation context, not endpoint evidence.",
+        "evidence_to_extract": [
+          "valid run command",
+          "baseline score contract",
+          "editable surfaces",
+          "required dependencies and resource assumptions"
+        ],
+        "query_seed": "public only first roc-auc without atomic better binary baseline starter code reference implementation",
+        "required_before_downstream": true,
+        "requirement_id": "src_baseline_or_starter",
+        "role": "baseline_or_starter_code"
+      },
+      {
+        "acceptable_source_kinds": [
+          "data_card",
+          "schema_file",
+          "public_sample",
+          "official_docs",
+          "local_artifact"
+        ],
+        "contamination_guard": "Use schema and metadata only; do not include hidden labels or private test answers.",
+        "evidence_to_extract": [
+          "input fields and types",
+          "case identifiers",
+          "split/group/subpopulation indicators",
+          "known missingness or edge cases"
+        ],
+        "query_seed": "public only first roc-auc without atomic better binary data schema public sample metadata split",
+        "required_before_downstream": true,
+        "requirement_id": "src_public_data_schema",
+        "role": "public_data_schema_or_metadata"
+      },
+      {
+        "acceptable_source_kinds": [
+          "scholarly_paper",
+          "official_docs",
+          "github_issue",
+          "implementation_note"
+        ],
+        "contamination_guard": "Mechanism evidence supports route priority only, not endpoint superiority.",
+        "evidence_to_extract": [
+          "mechanism applicability conditions",
+          "known failure modes",
+          "implementation constraints",
+          "negative or contradictory evidence"
+        ],
+        "query_seed": "public only first roc-auc without atomic better binary mechanism failure mode implementation evidence",
+        "required_before_downstream": false,
+        "requirement_id": "src_route_mechanism_support",
+        "role": "route_mechanism_support"
+      },
+      {
+        "acceptable_source_kinds": [
+          "public_database",
+          "download_manifest",
+          "dataset_card",
+          "api_docs"
+        ],
+        "contamination_guard": "External resources must be pre-run frozen and contamination-clean before downstream use.",
+        "evidence_to_extract": [
+          "version and retrieval date",
+          "license/allowed use",
+          "fields/index contents",
+          "deduplication or filtering rule"
+        ],
+        "query_seed": "public only first roc-auc without atomic better binary public database download manifest dataset card api",
+        "required_before_downstream": false,
+        "requirement_id": "src_external_resource_manifest",
+        "role": "external_resource_or_database_manifest"
+      }
+    ],
+    "task_profile": {
+      "allowed_edits": [
+        "candidate.json"
+      ],
+      "benchmark": [
+        "PMLBmini paper-compatible low-data binary classification adapter"
+      ],
+      "budget": [
+        "one frozen paper-method baseline plus two candidate evaluations"
+      ],
+      "claim_boundary": "Task profile is a pre-run diagnostic prior; endpoint claims still require comparable downstream runs.",
+      "contract_version": "egab.task_profile.v1",
+      "data_split_hints": [
+        "- First preserve the L2 logistic model and test one regularization or scaler field at a time;",
+        "prefer the candidate whose public inner-fold ROC-AUC improves without increasing the train-dev gap.",
+        "- If the first atomic linear-pipeline probe is neutral or worse, change only `model_family` to one bounded tree ensemble and treat any perfect training AUC without public AUC...",
+        "- E_PMLB_GENERAL_2 supports using the public train-dev gap as a falsification signal for a complexity route.",
+        "- Candidate selection uses only mean inner-dev ROC-AUC;"
+      ],
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "forbidden_edits": [
+        "evaluator",
+        "public data",
+        "outer-test data",
+        "split manifest",
+        "seed",
+        "metric",
+        "budget"
+      ],
+      "metric": [
+        "mean inner-dev ROC-AUC; higher is better"
+      ],
+      "metric_direction": "higher_is_better",
+      "missing_core_fields": [],
+      "objective": "Select two atomic pipeline interventions after a paper-method L2 logistic regression baseline.",
+      "output_contract_hints": [
+        "{\"allowed_edits\": [\"candidate.json\"], \"benchmark\": \"PMLBmini paper-compatible low-data binary classification adapter\"...",
+        "higher is better\", \"resource_limits\": \"CPU only, one thread, exactly three public evaluator calls\"..."
+      ],
+      "present_core_fields": [
+        "benchmark",
+        "metric",
+        "budget",
+        "allowed_edits",
+        "forbidden_edits",
+        "success_rule"
+      ],
+      "profile_source": "task_context + reviewed_memo + local public docs",
+      "resource_hints": [
+        "CPU only, one thread, exactly three public evaluator calls",
+        "higher is better\", \"resource_limits\": \"CPU only, one thread, exactly three public evaluator calls\"..."
+      ],
+      "success_rule": [
+        "maximize public ROC-AUC without using sealed outer-test information"
+      ],
+      "task_regime": [
+        "binary tabular classification with at most 500 observations and high overfitting risk"
+      ]
+    },
+    "trajectory_control": {
+      "adherence_checks": [
+        "The selected route either matches an evidence-linked route_id or is explicitly labeled as a free-route/pivot alternative.",
+        "The mechanism under test remains stable within the round and matches the route evidence/mechanism binding.",
+        "The required execution mode and artifacts are produced before endpoint feedback is interpreted.",
+        "The next-round decision cites primary-metric feedback and validation-gate status."
+      ],
+      "claim_boundary": "Trajectory control audits route adherence and drift; endpoint claims require valid matched downstream runs.",
+      "contract_version": "egab.trajectory_control.v1",
+      "correction_actions": [
+        "Run one bounded diagnosis to identify metric, output, artifact, or mechanism failure.",
+        "Refine only if primary-metric feedback supports the same mechanism; otherwise pivot to the next evidence-linked route or label a free-route alternative.",
+        "Mark rounds with missing artifacts or unlabeled route drift as invalid/downgraded for EGAB-effect claims."
+      ],
+      "downstream_free_route_allowed": true,
+      "drift_conditions": [
+        "The route optimizes a secondary/proxy metric while primary-metric feedback is neutral, worse, invalid, or absent.",
+        "The mechanism, route family, execution mode, or success criterion changes without a new route label.",
+        "The route drops required artifacts, source requirements, or validation gates without recording a downgrade.",
+        "A broad multi-mechanism change is made after weak feedback without a pivot record."
+      ],
+      "free_route_requires_label": true,
+      "known_route_ids": [
+        "reviewed_memo_route_1",
+        "reviewed_memo_route_2"
+      ],
+      "linked_failure_mode_ids": [
+        "FM_ROUTE_TRAJECTORY_DRIFT",
+        "FM_METRIC_PRIORITY_INVERSION",
+        "FM_UNGROUNDED_ROUTE_EXPANSION",
+        "FM_ARTIFACTLESS_ROUTE_CLAIM"
+      ],
+      "primary_route_id": "reviewed_memo_route_1",
+      "required_round_record_fields": [
+        "round_id",
+        "selected_route_id",
+        "route_label",
+        "mechanism_under_test",
+        "supporting_evidence_ids",
+        "required_execution_mode",
+        "required_artifacts_status",
+        "validation_gate_results",
+        "primary_metric_feedback",
+        "route_drift_status",
+        "next_decision"
+      ]
+    },
+    "validation_gates": [
+      {
+        "fail_action": "Stop route execution and repair task_context or validation harness before optimizing.",
+        "gate_id": "gate_metric_baseline_contract",
+        "linked_failure_mode_ids": [
+          "FM_METRIC_BASELINE_MISALIGNMENT"
+        ],
+        "pass_condition": "The candidate can be scored against the same task contract as the baseline.",
+        "question": "Are metric direction, baseline/comparison, budget, seeds, evaluator, and success rule locked?",
+        "stage": "before_first_patch"
+      },
+      {
+        "fail_action": "Do not continue a route only because an auxiliary/proxy metric improved; diagnose once, then repair or pivot.",
+        "gate_id": "gate_primary_metric_dominance",
+        "linked_failure_mode_ids": [
+          "FM_METRIC_PRIORITY_INVERSION",
+          "FM_METRIC_BASELINE_MISALIGNMENT"
+        ],
+        "pass_condition": "Refine/continue only when the declared primary metric improves or a primary-metric contract repair is explicitly required.",
+        "question": "If primary and auxiliary metrics disagree, is the next decision governed by the declared primary metric?",
+        "stage": "after_feedback"
+      },
+      {
+        "fail_action": "Repair output contract first; do not interpret endpoint feedback from invalid outputs.",
+        "gate_id": "gate_output_contract",
+        "linked_failure_mode_ids": [
+          "FM_OUTPUT_CONTRACT_MISMATCH"
+        ],
+        "pass_condition": "A local parser/schema/format check passes before endpoint scoring.",
+        "question": "Does the candidate produce the exact output artifact, format, schema, and answer granularity expected by the evaluator?",
+        "stage": "before_scoring"
+      },
+      {
+        "fail_action": "Downgrade to exploratory execution or request memo repair instead of presenting it as EGAB-prioritized.",
+        "gate_id": "gate_route_evidence_mechanism",
+        "linked_failure_mode_ids": [
+          "FM_UNGROUNDED_ROUTE_EXPANSION"
+        ],
+        "pass_condition": "policy_ir route binding links evidence, mechanism, allowed edits, and claim boundary.",
+        "primary_route_id": "reviewed_memo_route_1",
+        "question": "Does the route have evidence IDs, a transferable mechanism anchor, and an allowed edit surface?",
+        "stage": "before_route_promotion"
+      },
+      {
+        "fail_action": "Mark the run invalid or downgraded; do not use it as endpoint evidence.",
+        "gate_id": "gate_execution_artifacts",
+        "linked_failure_mode_ids": [
+          "FM_ARTIFACTLESS_ROUTE_CLAIM"
+        ],
+        "pass_condition": "The route execution contract artifacts are present and auditable.",
+        "question": "Do required execution artifacts exist for the route execution mode?",
+        "stage": "after_candidate_run"
+      },
+      {
+        "fail_action": "Label the round as route drift or downgraded execution before treating it as EGAB-prior feedback.",
+        "gate_id": "gate_route_trajectory_adherence",
+        "linked_failure_mode_ids": [
+          "FM_ROUTE_TRAJECTORY_DRIFT",
+          "FM_UNGROUNDED_ROUTE_EXPANSION"
+        ],
+        "pass_condition": "The next-round plan either preserves the evidence-linked mechanism or explicitly records a labeled pivot/free-route alternative.",
+        "primary_route_id": "reviewed_memo_route_1",
+        "question": "Does the round record selected_route_id, mechanism_under_test, evidence IDs, execution mode, and gate outcomes?",
+        "stage": "before_next_round"
+      },
+      {
+        "fail_action": "Run split-level diagnosis before broad claims or pivot to a route targeting the failing slice.",
+        "gate_id": "gate_split_or_subpopulation",
+        "linked_failure_mode_ids": [
+          "FM_SPLIT_OR_SUBPOPULATION_OVERFIT"
+        ],
+        "pass_condition": "No available slice shows a contract-breaking regression or narrow overfit explanation.",
+        "question": "Is the observed gain robust across available splits, groups, case types, or validation slices?",
+        "stage": "after_feedback"
+      },
+      {
+        "fail_action": "Reject the resource or start a newly declared experiment arm with a frozen package.",
+        "gate_id": "gate_resource_provenance",
+        "linked_failure_mode_ids": [
+          "FM_RESOURCE_PROVENANCE_OR_CONTAMINATION"
+        ],
+        "pass_condition": "Source/download manifests exist and no hidden/sibling/post-run source is used.",
+        "question": "Are all external or downloaded resources pre-run, frozen, versioned, and contamination-clean?",
+        "stage": "before_using_external_resources"
+      }
+    ]
+  },
+  "evidence_cards": [
+    {
+      "evidence_id": "E_PMLB_GENERAL_1",
+      "evidence_type": "support",
+      "source": "reviewed_memo",
+      "summary": "E_PMLB_GENERAL_1 supports starting from the paper-method regularized logistic pipeline and making an atomic edit before switching model family."
+    },
+    {
+      "evidence_id": "E_PMLB_GENERAL_2",
+      "evidence_type": "support",
+      "source": "reviewed_memo",
+      "summary": "E_PMLB_GENERAL_2 supports using the public train-dev gap as a falsification signal for a complexity route."
+    }
+  ],
+  "evidence_mechanism_cards": [
+    {
+      "applicability_conditions": [
+        "Benchmark: PMLBmini paper-compatible low-data binary classification adapter",
+        "Metric: mean inner-dev ROC-AUC; higher is better",
+        "Budget: one frozen paper-method baseline plus two candidate evaluations",
+        "Allowed edits: candidate.json"
+      ],
+      "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+      "contract_version": "egab.evidence_mechanism_card.v1",
+      "edit_surface_hint": "candidate.json",
+      "evidence_id": "E_PMLB_GENERAL_1",
+      "evidence_type": "support",
+      "failure_conditions": [
+        "Pivot if equal-budget benchmark feedback is invalid, neutral, or negative for this mechanism."
+      ],
+      "mechanism_evidence": [
+        {
+          "evidence": [
+            "format",
+            "json"
+          ],
+          "mechanism": "output_parsing_validation",
+          "support_level": "reviewed_memo_and_task_context"
+        }
+      ],
+      "mechanisms": [
+        "output_parsing_validation"
+      ],
+      "metric_hypothesis": "Test whether output_parsing_validation changes mean inner-dev ROC-AUC; higher is better under the reviewed task contract.",
+      "route_families": [
+        "reviewed_memo_route"
+      ],
+      "source": "reviewed_memo",
+      "source_kind": "reviewed_memo",
+      "title": "E_PMLB_GENERAL_1"
+    },
+    {
+      "applicability_conditions": [
+        "Benchmark: PMLBmini paper-compatible low-data binary classification adapter",
+        "Metric: mean inner-dev ROC-AUC; higher is better",
+        "Budget: one frozen paper-method baseline plus two candidate evaluations",
+        "Allowed edits: candidate.json"
+      ],
+      "claim_boundary": "Mechanism card is route-fit evidence, not endpoint evidence.",
+      "contract_version": "egab.evidence_mechanism_card.v1",
+      "edit_surface_hint": "candidate.json",
+      "evidence_id": "E_PMLB_GENERAL_2",
+      "evidence_type": "support",
+      "failure_conditions": [
+        "Pivot if equal-budget benchmark feedback is invalid, neutral, or negative for this mechanism."
+      ],
+      "mechanism_evidence": [
+        {
+          "evidence": [
+            "format",
+            "json"
+          ],
+          "mechanism": "output_parsing_validation",
+          "support_level": "reviewed_memo_and_task_context"
+        }
+      ],
+      "mechanisms": [
+        "output_parsing_validation"
+      ],
+      "metric_hypothesis": "Test whether output_parsing_validation changes mean inner-dev ROC-AUC; higher is better under the reviewed task contract.",
+      "route_families": [
+        "reviewed_memo_route"
+      ],
+      "source": "reviewed_memo",
+      "source_kind": "reviewed_memo",
+      "title": "E_PMLB_GENERAL_2"
+    }
+  ],
+  "generated_artifacts": {
+    "agent_brief": "agent_brief.md",
+    "agent_brief_audit": "agent_brief_audit.md",
+    "evidence_mechanism_cards": "evidence_mechanism_cards.json",
+    "policy_ir": "policy_ir.json",
+    "route_evidence_mechanism_bindings": "route_evidence_mechanism_bindings.json",
+    "task_execution_contract": "task_execution_contract.json"
+  },
+  "known_failure_modes": [
+    {
+      "category": "reviewed_failure",
+      "detection_hint": "Check this risk during the first comparable validation before expanding the route.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Keep the patch reversible, preserve evaluator/data/budget contracts, and pivot if the risk appears.",
+      "mode": "A public AUC decrease, invalid candidate, duplicate configuration, or larger train-dev gap without public gain falsifies the current route and requires a pivot. [E_PMLB_GENERAL_2]",
+      "mode_id": "FM_REVIEWED_PUBLIC_AUC_DECREASE_INVALID_CANDIDATE_DUPLICATE",
+      "route_family": "reviewed_memo_route",
+      "source": "reviewed_memo"
+    },
+    {
+      "category": "reviewed_failure",
+      "detection_hint": "Check this risk during the first comparable validation before expanding the route.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Keep the patch reversible, preserve evaluator/data/budget contracts, and pivot if the risk appears.",
+      "mode": "The general evidence does not identify a target-dataset optimum and does not imply that a tree ensemble will outperform the linear baseline.",
+      "mode_id": "FM_REVIEWED_THE_GENERAL_EVIDENCE_DOES_NOT_IDENTIFY",
+      "route_family": "reviewed_memo_route",
+      "source": "reviewed_memo"
+    },
+    {
+      "category": "metric_control",
+      "detection_hint": "A candidate or next-round plan improves an auxiliary/proxy metric while the declared primary metric is neutral, worse, invalid, or unmeasured.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Treat the route as non-improving for continuation decisions; diagnose once, then repair or pivot under the primary metric contract.",
+      "mode": "Metric priority inversion",
+      "mode_id": "FM_METRIC_PRIORITY_INVERSION",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    },
+    {
+      "category": "route_control",
+      "detection_hint": "The downstream agent changes the selected mechanism, route family, execution mode, or success criterion without an explicit route label and evidence record.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Record the drift, relabel the route, and require evidence IDs plus validation gates before using the round as EGAB-prior evidence.",
+      "mode": "Route trajectory drift",
+      "mode_id": "FM_ROUTE_TRAJECTORY_DRIFT",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    },
+    {
+      "category": "validation_contract",
+      "detection_hint": "Candidate output, parser assumptions, answer granularity, or required artifact names differ from the evaluator contract.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Extract the output contract before editing and run a schema/format check before endpoint scoring.",
+      "mode": "Output contract mismatch",
+      "mode_id": "FM_OUTPUT_CONTRACT_MISMATCH",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    },
+    {
+      "category": "comparability",
+      "detection_hint": "The candidate optimizes a proxy, changes budget/seed/data/evaluator, or reports a non-comparable score.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Lock metric direction, baseline, budget, seeds, and evaluator before judging any route.",
+      "mode": "Metric or baseline misalignment",
+      "mode_id": "FM_METRIC_BASELINE_MISALIGNMENT",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    },
+    {
+      "category": "auditability",
+      "detection_hint": "A route is claimed as executed but required configs, traces, predictions, logs, or validation reports are absent.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Require the route execution contract artifacts before treating feedback as valid.",
+      "mode": "Artifactless route-execution claim",
+      "mode_id": "FM_ARTIFACTLESS_ROUTE_CLAIM",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    },
+    {
+      "category": "generalization",
+      "detection_hint": "A gain is concentrated in one split, group, public subset, prompt family, or easy case type.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Inspect split/group feedback where available and avoid claiming general improvement from one narrow slice.",
+      "mode": "Split or subpopulation overfit",
+      "mode_id": "FM_SPLIT_OR_SUBPOPULATION_OVERFIT",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    },
+    {
+      "category": "resource_prior",
+      "detection_hint": "External or downloaded resources are unversioned, unavailable, post-run, hidden-label adjacent, or sibling-output derived.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Use only pre-run frozen resources with manifests and reject contaminated or stale sources.",
+      "mode": "Resource provenance or contamination risk",
+      "mode_id": "FM_RESOURCE_PROVENANCE_OR_CONTAMINATION",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    },
+    {
+      "category": "route_control",
+      "detection_hint": "The agent combines unrelated changes or follows a route with no evidence/mechanism link.",
+      "evidence_ids": [
+        "E_PMLB_GENERAL_1",
+        "E_PMLB_GENERAL_2"
+      ],
+      "mitigation": "Test one mechanism at a time and require evidence IDs plus a mechanism anchor for route promotion.",
+      "mode": "Ungrounded route expansion",
+      "mode_id": "FM_UNGROUNDED_ROUTE_EXPANSION",
+      "route_family": "all_routes",
+      "source": "generic_diagnostic_prior"
+    }
+  ],
+  "pivot_rules": [
+    {
+      "condition": {
+        "description": "The first atomic linear-pipeline probe is neutral, worse, or rejected by the evaluator.",
+        "type": "no_improvement"
+      },
+      "from_route": "reviewed_memo_route",
+      "to_route": "reviewed_memo_route_2"
+    },
+    "Start with the first reviewed route only if its assumptions match the task context and resource limits.",
+    "If the preferred route is invalid, crashes, or loses under equal-budget validation, pivot to the next reviewed route candidate.",
+    "If no reviewed route candidate is available, repair the memo or run explicitly exploratory execution."
+  ],
+  "review_actions": {
+    "review_surface": "reviewed_memo_v2",
+    "reviewed_memo": "reviewed_memo_v2.md",
+    "task_context": "task_context.json"
+  },
+  "route_clusters": [
+    {
+      "evidence_count": 1,
+      "execution_contract": {
+        "audit_questions": [
+          "Did the implementation produce every required artifact before endpoint scoring?",
+          "If execution was downgraded, is the downgrade labeled as a separate route with an explicit reason?",
+          "Can an auditor distinguish route selection, route execution, and endpoint outcome evidence?"
+        ],
+        "contract_version": "egab.route_execution_contract.v1",
+        "downgrade_policy": {
+          "allowed_without_review": false,
+          "required_record_fields": [
+            "original_required_execution_mode",
+            "proxy_execution_mode",
+            "downgrade_reason",
+            "missing_required_artifacts",
+            "expected_metric_risk"
+          ],
+          "requires_new_route_label": true
+        },
+        "forbidden_shortcuts": [
+          "Do not report configuration-only changes as training unless logs and checkpoints/adapters are produced.",
+          "Do not reuse stale checkpoints without a manifest that records provenance and compatibility.",
+          "Do not claim the preferred route was executed unless the required artifacts exist.",
+          "Do not change evaluator, data, metric parser, budget, or hidden-reference access rules to satisfy the route."
+        ],
+        "required_artifacts": [
+          "train_config.json",
+          "training_log.txt",
+          "checkpoint_or_adapter_manifest.json",
+          "evaluation_report.json"
+        ],
+        "required_execution_mode": "training_or_finetuning",
+        "route_id": "reviewed_memo_route_1"
+      },
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 1",
+      "mechanism_evidence": [
+        {
+          "evidence": [
+            "format",
+            "json"
+          ],
+          "mechanism": "output_parsing_validation",
+          "support_level": "reviewed_memo_and_task_context"
+        }
+      ],
+      "mechanisms": [
+        "output_parsing_validation"
+      ],
+      "rank": 1,
+      "route": "First preserve the L2 logistic model and test one regularization or scaler field at a time; prefer the candidate whose public inner-fold ROC-AUC improves without increasing the train-dev gap. [E_PMLB_GENERAL_1]",
+      "route_id": "reviewed_memo_route_1",
+      "score": 100.0,
+      "supporting_evidence_ids": [
+        "E_PMLB_GENERAL_1"
+      ]
+    },
+    {
+      "evidence_count": 1,
+      "execution_contract": {
+        "audit_questions": [
+          "Did the implementation produce every required artifact before endpoint scoring?",
+          "If execution was downgraded, is the downgrade labeled as a separate route with an explicit reason?",
+          "Can an auditor distinguish route selection, route execution, and endpoint outcome evidence?"
+        ],
+        "contract_version": "egab.route_execution_contract.v1",
+        "downgrade_policy": {
+          "allowed_without_review": false,
+          "required_record_fields": [
+            "original_required_execution_mode",
+            "proxy_execution_mode",
+            "downgrade_reason",
+            "missing_required_artifacts",
+            "expected_metric_risk"
+          ],
+          "requires_new_route_label": true
+        },
+        "forbidden_shortcuts": [
+          "Do not report configuration-only changes as training unless logs and checkpoints/adapters are produced.",
+          "Do not reuse stale checkpoints without a manifest that records provenance and compatibility.",
+          "Do not claim the preferred route was executed unless the required artifacts exist.",
+          "Do not change evaluator, data, metric parser, budget, or hidden-reference access rules to satisfy the route."
+        ],
+        "required_artifacts": [
+          "train_config.json",
+          "training_log.txt",
+          "checkpoint_or_adapter_manifest.json",
+          "evaluation_report.json"
+        ],
+        "required_execution_mode": "training_or_finetuning",
+        "route_id": "reviewed_memo_route_2"
+      },
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 2",
+      "mechanism_evidence": [
+        {
+          "evidence": [
+            "format",
+            "json"
+          ],
+          "mechanism": "output_parsing_validation",
+          "support_level": "reviewed_memo_and_task_context"
+        }
+      ],
+      "mechanisms": [
+        "output_parsing_validation"
+      ],
+      "rank": 2,
+      "route": "If the first atomic linear-pipeline probe is neutral or worse, change only `model_family` to one bounded tree ensemble and treat any perfect training AUC without public AUC gain as evidence to stop increasing complexity. [E_PMLB_GENERAL_2]",
+      "route_id": "reviewed_memo_route_2",
+      "score": 90.0,
+      "supporting_evidence_ids": [
+        "E_PMLB_GENERAL_2"
+      ]
+    }
+  ],
+  "route_evidence_mechanism_bindings": [
+    {
+      "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+      "contract_version": "egab.route_evidence_mechanism_binding.v1",
+      "evidence_links": [
+        {
+          "evidence_id": "E_PMLB_GENERAL_1",
+          "failure_conditions": [
+            "Pivot if equal-budget benchmark feedback is invalid, neutral, or negative for this mechanism."
+          ],
+          "matched_route_mechanisms": [
+            "output_parsing_validation"
+          ],
+          "mechanisms": [
+            "output_parsing_validation"
+          ],
+          "metric_hypothesis": "Test whether output_parsing_validation changes mean inner-dev ROC-AUC; higher is better under the reviewed task contract.",
+          "status": "linked"
+        }
+      ],
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 1",
+      "linked_mechanisms": [
+        "output_parsing_validation"
+      ],
+      "rank": 1,
+      "route_id": "reviewed_memo_route_1",
+      "route_mechanisms": [
+        "output_parsing_validation"
+      ],
+      "status": "ok",
+      "supporting_evidence_ids": [
+        "E_PMLB_GENERAL_1"
+      ]
+    },
+    {
+      "claim_boundary": "Route-evidence mechanism bindings explain route-fit priors, not endpoint superiority.",
+      "contract_version": "egab.route_evidence_mechanism_binding.v1",
+      "evidence_links": [
+        {
+          "evidence_id": "E_PMLB_GENERAL_2",
+          "failure_conditions": [
+            "Pivot if equal-budget benchmark feedback is invalid, neutral, or negative for this mechanism."
+          ],
+          "matched_route_mechanisms": [
+            "output_parsing_validation"
+          ],
+          "mechanisms": [
+            "output_parsing_validation"
+          ],
+          "metric_hypothesis": "Test whether output_parsing_validation changes mean inner-dev ROC-AUC; higher is better under the reviewed task contract.",
+          "status": "linked"
+        }
+      ],
+      "family": "reviewed_memo_route",
+      "label": "Reviewed route candidate 2",
+      "linked_mechanisms": [
+        "output_parsing_validation"
+      ],
+      "rank": 2,
+      "route_id": "reviewed_memo_route_2",
+      "route_mechanisms": [
+        "output_parsing_validation"
+      ],
+      "status": "ok",
+      "supporting_evidence_ids": [
+        "E_PMLB_GENERAL_2"
+      ]
+    }
+  ],
+  "route_taxonomy": {
+    "lm_domain_pack_used": false,
+    "mode": "dynamic_task_derived",
+    "route_families": {
+      "reviewed_memo_route": "Reviewed memo route"
+    },
+    "task_anchor_terms": [
+      "public",
+      "evidence",
+      "baseline",
+      "candidate",
+      "logistic",
+      "atomic",
+      "e_pmlb_general_1",
+      "only",
+      "paper-method",
+      "roc-auc",
+      "without",
+      "after",
+      "e_pmlb_general_2",
+      "outer-test",
+      "pipeline",
+      "regression",
+      "train-dev",
+      "using",
+      "binary",
+      "classification",
+      "complexity",
+      "does",
+      "ensemble",
+      "first",
+      "frozen",
+      "gain",
+      "increasing",
+      "inner-dev",
+      "interventions",
+      "mean",
+      "memo",
+      "plus"
+    ]
+  },
+  "source": "reviewed_memo",
+  "task": "Select two atomic pipeline interventions after a paper-method L2 logistic regression baseline.",
+  "task_context": {
+    "allowed_edits": [
+      "candidate.json"
+    ],
+    "benchmark": "PMLBmini paper-compatible low-data binary classification adapter",
+    "budget": "one frozen paper-method baseline plus two candidate evaluations",
+    "forbidden_edits": [
+      "evaluator",
+      "public data",
+      "outer-test data",
+      "split manifest",
+      "seed",
+      "metric",
+      "budget"
+    ],
+    "metric": "mean inner-dev ROC-AUC; higher is better",
+    "resource_limits": "CPU only, one thread, exactly three public evaluator calls",
+    "success_rule": "maximize public ROC-AUC without using sealed outer-test information",
+    "task_objective": "Select two atomic pipeline interventions after a paper-method L2 logistic regression baseline.",
+    "task_regime": "binary tabular classification with at most 500 observations and high overfitting risk"
+  },
+  "task_execution_contract": {
+    "brief_must_include": [
+      "E_PMLB_GENERAL_1",
+      "E_PMLB_GENERAL_2",
+      "FM_ARTIFACTLESS_ROUTE_CLAIM",
+      "FM_REVIEWED_PUBLIC_AUC_DECREASE_INVALID_CANDIDATE_DUPLICATE",
+      "FM_REVIEWED_THE_GENERAL_EVIDENCE_DOES_NOT_IDENTIFY",
+      "FM_ROUTE_TRAJECTORY_DRIFT",
+      "FM_UNGROUNDED_ROUTE_EXPANSION",
+      "after_candidate_run",
+      "budget",
+      "category",
+      "contract_version",
+      "data_split_hints",
+      "detection_hint",
+      "diagnostic_prior",
+      "diagnostic_questions",
+      "dq_edit_surface",
+      "dq_metric_contract",
+      "dq_output_contract",
+      "dq_route_mechanism",
+      "evaluator",
+      "evidence_ids",
+      "fail_action",
+      "forbidden_edits",
+      "gate_execution_artifacts",
+      "gate_id",
+      "gate_route_trajectory_adherence",
+      "linked_failure_mode_ids",
+      "mechanism_under_test",
+      "metric",
+      "metric_control",
+      "mitigation",
+      "mode",
+      "mode_id",
+      "model_family",
+      "pass_condition",
+      "primary_route_id",
+      "question",
+      "question_id",
+      "reviewed_failure",
+      "reviewed_memo",
+      "reviewed_memo_route",
+      "reviewed_memo_route_1",
+      "route_family",
+      "seed",
+      "selected_route_id",
+      "source",
+      "stage",
+      "task_profile",
+      "why"
+    ],
+    "claim_boundary": "Task execution contracts preserve benchmark-visible format and identity constraints; they are not endpoint evidence.",
+    "contract_version": "egab.task_execution_contract.v1",
+    "field_preservation_contracts": [
+      {
+        "confidence": 0.78,
+        "evidence": "endpoint claims still require comparable downstream runs.\", \"contract_version\": \"egab.task_profile.v1\", \"data_split_hints\": [\"- First preserve the L2 logistic model and test one regularization or scaler field at a time;\", \"prefer the candidate whose public inner-fold ROC-AUC improves without increasing the train-dev gap.\", \"- If the first atomic linear-pipeline probe is neutral or worse, change only `model_family` to one bounded tree ensemble and treat any perfect training AUC without public AUC...\", \"- E_PMLB_GENERAL_2 supports using the public train-dev gap as a falsification signal for a complexity route.\", \"- Candidate selection uses only mean inner-dev ROC-AUC;\"], \"evidence_ids\": [\"E_PMLB_GENERAL_1\", \"E_PMLB_GENERAL_2\"], \"forbidden_edits\": [\"evaluator\", \"public data\", \"outer-test data\", \"split manifest\", \"seed\", \"metric\", \"budget\"], \"metric\": [\"mean inner-dev ROC-AUC;",
+        "must_preserve": true,
+        "required_fields": [
+          "E_PMLB_GENERAL_1",
+          "E_PMLB_GENERAL_2",
+          "budget",
+          "contract_version",
+          "data_split_hints",
+          "evaluator",
+          "evidence_ids",
+          "forbidden_edits",
+          "metric",
+          "model_family",
+          "seed",
+          "task_profile"
+        ],
+        "scope": "input_or_output_record",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.78,
+        "evidence": "[E_PMLB_GENERAL_2]\", \"mode_id\": \"FM_REVIEWED_PUBLIC_AUC_DECREASE_INVALID_CANDIDATE_DUPLICATE\", \"route_family\": \"reviewed_memo_route\", \"source\": \"reviewed_memo\"}, {\"category\": \"reviewed_failure\", \"detection_hint\": \"Check this risk during the first comparable validation before expanding the route.\", \"evidence_ids\": [\"E_PMLB_GENERAL_1\", \"E_PMLB_GENERAL_2\"], \"mitigation\": \"Keep the patch reversible, preserve evaluator/data/budget contracts, and pivot if the risk appears.\", \"mode\": \"The general evidence does not identify a target-dataset optimum and does not imply that a tree ensemble will outperform the linear baseline.\", \"mode_id\": \"FM_REVIEWED_THE_GENERAL_EVIDENCE_DOES_NOT_IDENTIFY\", \"route_family\": \"reviewed_memo_route\", \"source\": \"reviewed_memo\"}, {\"category\": \"metric_control\", \"detection_hint\": \"A candidate or next-round plan improves an auxiliary/proxy metric while the declared prim...",
+        "must_preserve": true,
+        "required_fields": [
+          "E_PMLB_GENERAL_1",
+          "E_PMLB_GENERAL_2",
+          "FM_REVIEWED_PUBLIC_AUC_DECREASE_INVALID_CANDIDATE_DUPLICATE",
+          "FM_REVIEWED_THE_GENERAL_EVIDENCE_DOES_NOT_IDENTIFY",
+          "category",
+          "detection_hint",
+          "evidence_ids",
+          "metric_control",
+          "mitigation",
+          "mode",
+          "mode_id",
+          "reviewed_failure",
+          "reviewed_memo",
+          "reviewed_memo_route",
+          "route_family",
+          "source"
+        ],
+        "scope": "input_or_output_record",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      }
+    ],
+    "forbidden_drift": [
+      "Do not change an extracted index basis, output schema, identity field, or valid value set in the downstream prompt.",
+      "Do not collapse task-specific identity fields into generic role labels when source artifacts expose a specific name/identity field.",
+      "Do not infer answers outside the extracted valid output domain unless the downstream run records a new free-route contract."
+    ],
+    "forbidden_field_contracts": [
+      {
+        "confidence": 0.82,
+        "evidence": "they are not endpoint evidence.\", \"contract_version\": \"egab.diagnostic_prior.v1\", \"diagnostic_questions\": [{\"question\": \"What exact metric, direction, baseline/comparison, budget, seeds, and evaluator define a valid improvement?\", \"question_id\": \"dq_metric_contract\", \"why\": \"Prevents optimizing a proxy or changing the comparison target.\"}, {\"question\": \"What exact output artifact, format, schema, and answer granularity will the evaluator parse?\", \"question_id\": \"dq_output_contract\", \"why\": \"Prevents invalid submissions from being mistaken for weak routes.\"}, {\"question\": \"Which code/data/config surfaces are allowed and which are forbidden?\", \"question_id\": \"dq_edit_surface\", \"why\": \"Prevents leakage and non-comparable route execution.\"}, {\"question\": \"Which single mechanism is being tested, and which evidence IDs justify it?\", \"question_id\": \"dq_route_mechanism\", \"why\": \"Prevents keyw...",
+        "forbidden_fields": [
+          "contract_version",
+          "diagnostic_prior",
+          "diagnostic_questions",
+          "dq_edit_surface",
+          "dq_metric_contract",
+          "dq_output_contract",
+          "dq_route_mechanism",
+          "question",
+          "question_id",
+          "why"
+        ],
+        "must_not_use_for_prediction": true,
+        "scope": "prediction_input",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.82,
+        "evidence": "do not use it as endpoint evidence.\", \"gate_id\": \"gate_execution_artifacts\", \"linked_failure_mode_ids\": [\"FM_ARTIFACTLESS_ROUTE_CLAIM\"], \"pass_condition\": \"The route execution contract artifacts are present and auditable.\", \"question\": \"Do required execution artifacts exist for the route execution mode?\", \"stage\": \"after_candidate_run\"}, {\"fail_action\": \"Label the round as route drift or downgraded execution before treating it as EGAB-prior feedback.\", \"gate_id\": \"gate_route_trajectory_adherence\", \"linked_failure_mode_ids\": [\"FM_ROUTE_TRAJECTORY_DRIFT\", \"FM_UNGROUNDED_ROUTE_EXPANSION\"], \"pass_condition\": \"The next-round plan either preserves the evidence-linked mechanism or explicitly records a labeled pivot/free-route alternative.\", \"primary_route_id\": \"reviewed_memo_route_1\", \"question\": \"Does the round record selected_route_id, mechanism_under_test, evidence IDs, execution mode, an...",
+        "forbidden_fields": [
+          "FM_ARTIFACTLESS_ROUTE_CLAIM",
+          "FM_ROUTE_TRAJECTORY_DRIFT",
+          "FM_UNGROUNDED_ROUTE_EXPANSION",
+          "after_candidate_run",
+          "fail_action",
+          "gate_execution_artifacts",
+          "gate_id",
+          "gate_route_trajectory_adherence",
+          "linked_failure_mode_ids",
+          "mechanism_under_test",
+          "pass_condition",
+          "primary_route_id",
+          "question",
+          "reviewed_memo_route_1",
+          "selected_route_id",
+          "stage"
+        ],
+        "must_not_use_for_prediction": true,
+        "scope": "prediction_input",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      }
+    ],
+    "generated_at": "2026-08-23T16:47:10+00:00",
+    "indexing_contracts": [],
+    "output_contracts": [
+      {
+        "confidence": 0.7,
+        "evidence": "{\"allowed_edits\": [\"candidate.json\"], \"benchmark\": \"PMLBmini paper-compatible low-data binary classification adapter\", \"budget\": \"one frozen paper-method baseline plus two candidate evaluations\", \"forbidden_edits\": [\"evaluator\", \"public data\", \"outer-test data\", \"split manifest\", \"seed\", \"metric\", \"budget\"], \"metric\": \"mean inner-dev ROC-AUC;",
+        "required_fields": [
+          "allowed_edits",
+          "benchmark",
+          "budget",
+          "evaluator",
+          "forbidden_edits",
+          "metric",
+          "seed"
+        ],
+        "scope": "candidate_output",
+        "source_path": "task_context.json",
+        "source_role": "task_context"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "{\"diagnostic_prior\": {\"action_templates\": [{\"pivot_trigger_ids\": [\"pivot_primary_metric_not_improved\", \"pivot_route_trajectory_drift\", \"pivot_invalid_output_or_artifact\", \"pivot_equal_budget_no_gain\", \"pivot_narrow_slice_gain\", \"pivot_resource_integrity_failure\"], \"scope\": \"all_routes\", \"steps\": [\"Lock metric/baseline/output/edit-surface contract before editing.\", \"Select one evidence-linked route and one mechanism to test.\", \"Run the smallest comparable validation that can falsify the route.\", \"Decide refine/repair/pivot using the declared primary metric before auxiliary or proxy metrics.\", \"Record selected_route_id, mechanism_under_test, execution mode, validation gates, and route drift status before the next round.\", \"Record required artifacts, then refine or pivot using the pivot triggers.\"], \"template_id\": \"template_first_round_diagnostic\", \"validation_gate_ids\": [\"gate_metric_ba...",
+        "required_fields": [
+          "action_templates",
+          "all_routes",
+          "diagnostic_prior",
+          "pivot_equal_budget_no_gain",
+          "pivot_invalid_output_or_artifact",
+          "pivot_narrow_slice_gain",
+          "pivot_primary_metric_not_improved",
+          "pivot_resource_integrity_failure",
+          "pivot_route_trajectory_drift",
+          "pivot_trigger_ids",
+          "scope",
+          "steps",
+          "template_first_round_diagnostic",
+          "template_id",
+          "validation_gate_ids"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "they are not endpoint evidence.\", \"contract_version\": \"egab.diagnostic_prior.v1\", \"diagnostic_questions\": [{\"question\": \"What exact metric, direction, baseline/comparison, budget, seeds, and evaluator define a valid improvement?\", \"question_id\": \"dq_metric_contract\", \"why\": \"Prevents optimizing a proxy or changing the comparison target.\"}, {\"question\": \"What exact output artifact, format, schema, and answer granularity will the evaluator parse?\", \"question_id\": \"dq_output_contract\", \"why\": \"Prevents invalid submissions from being mistaken for weak routes.\"}, {\"question\": \"Which code/data/config surfaces are allowed and which are forbidden?\", \"question_id\": \"dq_edit_surface\", \"why\": \"Prevents leakage and non-comparable route execution.\"}, {\"question\": \"Which single mechanism is being tested, and which evidence IDs justify it?\", \"question_id\": \"dq_route_mechanism\", \"why\": \"Prevents keyw...",
+        "required_fields": [
+          "contract_version",
+          "diagnostic_prior",
+          "diagnostic_questions",
+          "dq_edit_surface",
+          "dq_metric_contract",
+          "dq_output_contract",
+          "dq_route_mechanism",
+          "question",
+          "question_id",
+          "why"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "diagnose the primary-metric failure once, then repair or pivot.\", \"condition\": \"Auxiliary/proxy metrics improve but the declared primary metric is neutral, worse, invalid, or unavailable.\", \"trigger_id\": \"pivot_primary_metric_not_improved\"}, {\"action\": \"Relabel as a new/free route, record evidence IDs and validation gates, or return to the highest-ranked evidence-linked route.\", \"condition\": \"The selected mechanism, route family, execution mode, or success criterion changes without a labeled route transition.\", \"trigger_id\": \"pivot_route_trajectory_drift\"}, {\"action\": \"Repair the contract or relabel as a downgraded route before continuing.\", \"condition\": \"Output contract check fails, required artifacts are missing, or the route is only a weaker proxy.\", \"trigger_id\": \"pivot_invalid_output_or_artifact\"}, {\"action\": \"Diagnose mechanism failure once, then pivot to the next evidence-linke...",
+        "required_fields": [
+          "action",
+          "condition",
+          "pivot_invalid_output_or_artifact",
+          "pivot_primary_metric_not_improved",
+          "pivot_route_trajectory_drift",
+          "trigger_id"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "do not infer hidden answers from samples.\", \"evidence_to_extract\": [\"required artifact names\", \"column or field schema\", \"answer granularity\", \"parser failure conditions\"], \"query_seed\": \"public only first roc-auc without atomic better binary submission output schema parser sample\", \"required_before_downstream\": true, \"requirement_id\": \"src_output_contract\", \"role\": \"output_or_submission_contract\"}, {\"acceptable_source_kinds\": [\"official_baseline\", \"starter_code\", \"reference_implementation\", \"local_artifact\"], \"contamination_guard\": \"Baseline code is implementation context, not endpoint evidence.\", \"evidence_to_extract\": [\"valid run command\", \"baseline score contract\", \"editable surfaces\", \"required dependencies and resource assumptions\"], \"query_seed\": \"public only first roc-auc without atomic better binary baseline starter code reference implementation\", \"required_before_downstream\"...",
+        "required_fields": [
+          "acceptable_source_kinds",
+          "contamination_guard",
+          "evidence_to_extract",
+          "local_artifact",
+          "official_baseline",
+          "output_or_submission_contract",
+          "query_seed",
+          "reference_implementation",
+          "required_before_downstream",
+          "requirement_id",
+          "role",
+          "src_output_contract",
+          "starter_code"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "do not include hidden labels or private test answers.\", \"evidence_to_extract\": [\"input fields and types\", \"case identifiers\", \"split/group/subpopulation indicators\", \"known missingness or edge cases\"], \"query_seed\": \"public only first roc-auc without atomic better binary data schema public sample metadata split\", \"required_before_downstream\": true, \"requirement_id\": \"src_public_data_schema\", \"role\": \"public_data_schema_or_metadata\"}, {\"acceptable_source_kinds\": [\"scholarly_paper\", \"official_docs\", \"github_issue\", \"implementation_note\"], \"contamination_guard\": \"Mechanism evidence supports route priority only, not endpoint superiority.\", \"evidence_to_extract\": [\"mechanism applicability conditions\", \"known failure modes\", \"implementation constraints\", \"negative or contradictory evidence\"], \"query_seed\": \"public only first roc-auc without atomic better binary mechanism failure mode implem...",
+        "required_fields": [
+          "acceptable_source_kinds",
+          "contamination_guard",
+          "evidence_to_extract",
+          "github_issue",
+          "implementation_note",
+          "official_docs",
+          "public_data_schema_or_metadata",
+          "query_seed",
+          "required_before_downstream",
+          "requirement_id",
+          "role",
+          "scholarly_paper",
+          "src_public_data_schema"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "endpoint claims still require comparable downstream runs.\", \"contract_version\": \"egab.task_profile.v1\", \"data_split_hints\": [\"- First preserve the L2 logistic model and test one regularization or scaler field at a time;\", \"prefer the candidate whose public inner-fold ROC-AUC improves without increasing the train-dev gap.\", \"- If the first atomic linear-pipeline probe is neutral or worse, change only `model_family` to one bounded tree ensemble and treat any perfect training AUC without public AUC...\", \"- E_PMLB_GENERAL_2 supports using the public train-dev gap as a falsification signal for a complexity route.\", \"- Candidate selection uses only mean inner-dev ROC-AUC;\"], \"evidence_ids\": [\"E_PMLB_GENERAL_1\", \"E_PMLB_GENERAL_2\"], \"forbidden_edits\": [\"evaluator\", \"public data\", \"outer-test data\", \"split manifest\", \"seed\", \"metric\", \"budget\"], \"metric\": [\"mean inner-dev ROC-AUC;",
+        "required_fields": [
+          "E_PMLB_GENERAL_1",
+          "E_PMLB_GENERAL_2",
+          "budget",
+          "contract_version",
+          "data_split_hints",
+          "evaluator",
+          "evidence_ids",
+          "forbidden_edits",
+          "metric",
+          "model_family",
+          "seed",
+          "task_profile"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "higher is better\"], \"metric_direction\": \"higher_is_better\", \"missing_core_fields\": [], \"objective\": \"Select two atomic pipeline interventions after a paper-method L2 logistic regression baseline.\", \"output_contract_hints\": [\"{\\\"allowed_edits\\\": [\\\"candidate.json\\\"], \\\"benchmark\\\": \\\"PMLBmini paper-compatible low-data binary classification adapter\\\"...\", \"higher is better\\\", \\\"resource_limits\\\": \\\"CPU only, one thread, exactly three public evaluator calls\\\"...\"], \"present_core_fields\": [\"benchmark\", \"metric\", \"budget\", \"allowed_edits\", \"forbidden_edits\", \"success_rule\"], \"profile_source\": \"task_context + reviewed_memo + local public docs\", \"resource_hints\": [\"CPU only, one thread, exactly three public evaluator calls\", \"higher is better\\\", \\\"resource_limits\\\": \\\"CPU only, one thread, exactly three public evaluator calls\\\"...\"], \"success_rule\": [\"maximize public ROC-AUC without using se...",
+        "required_fields": [
+          "allowed_edits",
+          "benchmark",
+          "budget",
+          "forbidden_edits",
+          "higher_is_better",
+          "metric",
+          "metric_direction",
+          "missing_core_fields",
+          "objective",
+          "output_contract_hints",
+          "present_core_fields",
+          "profile_source",
+          "resource_hints",
+          "resource_limits",
+          "reviewed_memo",
+          "success_rule"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "endpoint claims require valid matched downstream runs.\", \"contract_version\": \"egab.trajectory_control.v1\", \"correction_actions\": [\"Run one bounded diagnosis to identify metric, output, artifact, or mechanism failure.\", \"Refine only if primary-metric feedback supports the same mechanism;",
+        "required_fields": [
+          "contract_version",
+          "correction_actions"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "diagnose once, then repair or pivot.\", \"gate_id\": \"gate_primary_metric_dominance\", \"linked_failure_mode_ids\": [\"FM_METRIC_PRIORITY_INVERSION\", \"FM_METRIC_BASELINE_MISALIGNMENT\"], \"pass_condition\": \"Refine/continue only when the declared primary metric improves or a primary-metric contract repair is explicitly required.\", \"question\": \"If primary and auxiliary metrics disagree, is the next decision governed by the declared primary metric?\", \"stage\": \"after_feedback\"}, {\"fail_action\": \"Repair output contract first;",
+        "required_fields": [
+          "FM_METRIC_BASELINE_MISALIGNMENT",
+          "FM_METRIC_PRIORITY_INVERSION",
+          "after_feedback",
+          "fail_action",
+          "gate_id",
+          "gate_primary_metric_dominance",
+          "linked_failure_mode_ids",
+          "pass_condition",
+          "question",
+          "stage"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "do not interpret endpoint feedback from invalid outputs.\", \"gate_id\": \"gate_output_contract\", \"linked_failure_mode_ids\": [\"FM_OUTPUT_CONTRACT_MISMATCH\"], \"pass_condition\": \"A local parser/schema/format check passes before endpoint scoring.\", \"question\": \"Does the candidate produce the exact output artifact, format, schema, and answer granularity expected by the evaluator?\", \"stage\": \"before_scoring\"}, {\"fail_action\": \"Downgrade to exploratory execution or request memo repair instead of presenting it as EGAB-prioritized.\", \"gate_id\": \"gate_route_evidence_mechanism\", \"linked_failure_mode_ids\": [\"FM_UNGROUNDED_ROUTE_EXPANSION\"], \"pass_condition\": \"policy_ir route binding links evidence, mechanism, allowed edits, and claim boundary.\", \"primary_route_id\": \"reviewed_memo_route_1\", \"question\": \"Does the route have evidence IDs, a transferable mechanism anchor, and an allowed edit surface?\"...",
+        "required_fields": [
+          "FM_OUTPUT_CONTRACT_MISMATCH",
+          "FM_UNGROUNDED_ROUTE_EXPANSION",
+          "before_scoring",
+          "fail_action",
+          "gate_id",
+          "gate_output_contract",
+          "gate_route_evidence_mechanism",
+          "linked_failure_mode_ids",
+          "pass_condition",
+          "policy_ir",
+          "primary_route_id",
+          "question",
+          "reviewed_memo_route_1",
+          "stage"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "diagnose once, then repair or pivot under the primary metric contract.\", \"mode\": \"Metric priority inversion\", \"mode_id\": \"FM_METRIC_PRIORITY_INVERSION\", \"route_family\": \"all_routes\", \"source\": \"generic_diagnostic_prior\"}, {\"category\": \"route_control\", \"detection_hint\": \"The downstream agent changes the selected mechanism, route family, execution mode, or success criterion without an explicit route label and evidence record.\", \"evidence_ids\": [\"E_PMLB_GENERAL_1\", \"E_PMLB_GENERAL_2\"], \"mitigation\": \"Record the drift, relabel the route, and require evidence IDs plus validation gates before using the round as EGAB-prior evidence.\", \"mode\": \"Route trajectory drift\", \"mode_id\": \"FM_ROUTE_TRAJECTORY_DRIFT\", \"route_family\": \"all_routes\", \"source\": \"generic_diagnostic_prior\"}, {\"category\": \"validation_contract\", \"detection_hint\": \"Candidate output, parser assumptions, answer granularity, or re...",
+        "required_fields": [
+          "E_PMLB_GENERAL_1",
+          "E_PMLB_GENERAL_2",
+          "FM_METRIC_PRIORITY_INVERSION",
+          "FM_ROUTE_TRAJECTORY_DRIFT",
+          "all_routes",
+          "category",
+          "detection_hint",
+          "evidence_ids",
+          "generic_diagnostic_prior",
+          "mitigation",
+          "mode",
+          "mode_id",
+          "route_control",
+          "route_family",
+          "source",
+          "validation_contract"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "[E_PMLB_GENERAL_2]\", \"route_id\": \"reviewed_memo_route_2\", \"score\": 90.0, \"supporting_evidence_ids\": [\"E_PMLB_GENERAL_2\"]}], \"task\": \"Select two atomic pipeline interventions after a paper-method L2 logistic regression baseline.\", \"task_context\": {\"allowed_edits\": [\"candidate.json\"], \"benchmark\": \"PMLBmini paper-compatible low-data binary classification adapter\", \"budget\": \"one frozen paper-method baseline plus two candidate evaluations\", \"forbidden_edits\": [\"evaluator\", \"public data\", \"outer-test data\", \"split manifest\", \"seed\", \"metric\", \"budget\"], \"metric\": \"mean inner-dev ROC-AUC;",
+        "required_fields": [
+          "E_PMLB_GENERAL_2",
+          "allowed_edits",
+          "benchmark",
+          "budget",
+          "evaluator",
+          "forbidden_edits",
+          "metric",
+          "reviewed_memo_route_2",
+          "route_id",
+          "score",
+          "seed",
+          "supporting_evidence_ids",
+          "task",
+          "task_context"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      },
+      {
+        "confidence": 0.7,
+        "evidence": "higher is better\", \"resource_limits\": \"CPU only, one thread, exactly three public evaluator calls\", \"success_rule\": \"maximize public ROC-AUC without using sealed outer-test information\", \"task_objective\": \"Select two atomic pipeline interventions after a paper-method L2 logistic regression baseline.\", \"task_regime\": \"binary tabular classification with at most 500 observations and high overfitting risk\"}, \"task_profile\": {\"allowed_edits\": [\"candidate.json\"], \"benchmark\": [\"PMLBmini paper-compatible low-data binary classification adapter\"], \"budget\": [\"one frozen paper-method baseline plus two candidate evaluations\"], \"claim_boundary\": \"Task profile is a pre-run diagnostic prior;",
+        "required_fields": [
+          "allowed_edits",
+          "benchmark",
+          "budget",
+          "claim_boundary",
+          "resource_limits",
+          "success_rule",
+          "task_objective",
+          "task_profile",
+          "task_regime"
+        ],
+        "scope": "candidate_output",
+        "source_path": "policy_ir.json",
+        "source_role": "policy_ir"
+      }
+    ],
+    "source_count": 2,
+    "status": "ok",
+    "task_root": "/run/determined/workdir/data/EGABnew/artifacts/five-paper-reuse/pmlbmini/pilot/molecular_biology_promoters/fold0/egab_build_source",
+    "valid_value_contracts": []
+  },
+  "task_profile": {
+    "allowed_edits": [
+      "candidate.json"
+    ],
+    "benchmark": [
+      "PMLBmini paper-compatible low-data binary classification adapter"
+    ],
+    "budget": [
+      "one frozen paper-method baseline plus two candidate evaluations"
+    ],
+    "claim_boundary": "Task profile is a pre-run diagnostic prior; endpoint claims still require comparable downstream runs.",
+    "contract_version": "egab.task_profile.v1",
+    "data_split_hints": [
+      "- First preserve the L2 logistic model and test one regularization or scaler field at a time;",
+      "prefer the candidate whose public inner-fold ROC-AUC improves without increasing the train-dev gap.",
+      "- If the first atomic linear-pipeline probe is neutral or worse, change only `model_family` to one bounded tree ensemble and treat any perfect training AUC without public AUC...",
+      "- E_PMLB_GENERAL_2 supports using the public train-dev gap as a falsification signal for a complexity route.",
+      "- Candidate selection uses only mean inner-dev ROC-AUC;"
+    ],
+    "evidence_ids": [
+      "E_PMLB_GENERAL_1",
+      "E_PMLB_GENERAL_2"
+    ],
+    "forbidden_edits": [
+      "evaluator",
+      "public data",
+      "outer-test data",
+      "split manifest",
+      "seed",
+      "metric",
+      "budget"
+    ],
+    "metric": [
+      "mean inner-dev ROC-AUC; higher is better"
+    ],
+    "metric_direction": "higher_is_better",
+    "missing_core_fields": [],
+    "objective": "Select two atomic pipeline interventions after a paper-method L2 logistic regression baseline.",
+    "output_contract_hints": [
+      "{\"allowed_edits\": [\"candidate.json\"], \"benchmark\": \"PMLBmini paper-compatible low-data binary classification adapter\"...",
+      "higher is better\", \"resource_limits\": \"CPU only, one thread, exactly three public evaluator calls\"..."
+    ],
+    "present_core_fields": [
+      "benchmark",
+      "metric",
+      "budget",
+      "allowed_edits",
+      "forbidden_edits",
+      "success_rule"
+    ],
+    "profile_source": "task_context + reviewed_memo + local public docs",
+    "resource_hints": [
+      "CPU only, one thread, exactly three public evaluator calls",
+      "higher is better\", \"resource_limits\": \"CPU only, one thread, exactly three public evaluator calls\"..."
+    ],
+    "success_rule": [
+      "maximize public ROC-AUC without using sealed outer-test information"
+    ],
+    "task_regime": [
+      "binary tabular classification with at most 500 observations and high overfitting risk"
+    ]
+  }
+}

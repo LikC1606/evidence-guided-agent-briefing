@@ -1,0 +1,24 @@
+number,category,relevance,year,arxiv_id,short_name,title,official_url,local_pdf
+01,C,P1,2024,2409.01635,PMLBmini,"PMLBmini: A Tabular Classification Benchmark Suite for Data-Scarce Applications",https://arxiv.org/abs/2409.01635,papers/01-pmlbmini-2409.01635.pdf
+02,A,P0,2023,2303.11366,Reflexion,"Reflexion: Language Agents with Verbal Reinforcement Learning",https://arxiv.org/abs/2303.11366,papers/02-reflexion-2303.11366.pdf
+03,A,P1,2023,2305.03495,ProTeGi,"Automatic Prompt Optimization with Gradient Descent and Beam Search",https://arxiv.org/abs/2305.03495,papers/03-protegi-2305.03495.pdf
+04,A,P1,2024,2402.11359,AgentOptimizer,"Offline Training of Language Model Agents with Functions as Learnable Weights",https://arxiv.org/abs/2402.11359,papers/04-agentoptimizer-2402.11359.pdf
+05,A,P1,2024,2406.11695,MIPRO,"Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs",https://arxiv.org/abs/2406.11695,papers/05-mipro-2406.11695.pdf
+06,A,P1,2024,2411.07446,ERM,"Efficient and Accurate Prompt Optimization: the Benefit of Memory in Exemplar-Guided Reflection",https://arxiv.org/abs/2411.07446,papers/06-erm-memory-reflection-2411.07446.pdf
+07,A,P0,2024,2402.02101,LLM-Prompt-Optimizer-Audit,"Are Large Language Models Good Prompt Optimizers?",https://arxiv.org/abs/2402.02101,papers/07-llm-prompt-optimizer-audit-2402.02101.pdf
+08,A,P1,2016,1608.03585,Warm-Starting-BO,"Warm Starting Bayesian Optimization",https://arxiv.org/abs/1608.03585,papers/08-warm-starting-bo-1608.03585.pdf
+09,A,P0,2024,2410.10452,Principled-BO-Human,"Principled Bayesian Optimisation in Collaboration with Human Experts",https://arxiv.org/abs/2410.10452,papers/09-principled-bo-human-experts-2410.10452.pdf
+10,A,P0,2024,2406.06459,Async-Expert-Feedback-BO,"How Useful is Intermittent, Asynchronous Expert Feedback for Bayesian Optimization?",https://arxiv.org/abs/2406.06459,papers/10-asynchronous-expert-feedback-bo-2406.06459.pdf
+11,A,P0,2025,2509.21403,LLM-BO-Scientific,"LLMs for Bayesian Optimization in Scientific Domains: Are We There Yet?",https://arxiv.org/abs/2509.21403,papers/11-llm-bo-scientific-domains-2509.21403.pdf
+12,C,P0,2025,2507.15550,PhysGym,"PhysGym: Benchmarking LLMs in Interactive Physics Discovery with Controlled Priors",https://arxiv.org/abs/2507.15550,papers/12-physgym-2507.15550.pdf
+13,A-C,P0,2025,2505.17873,MOOSE-Chem3,"MOOSE-Chem3: Toward Experiment-Guided Hypothesis Ranking via Simulated Experimental Feedback",https://arxiv.org/abs/2505.17873,papers/13-moose-chem3-2505.17873.pdf
+14,B,P2,2024,2408.06292,AI-Scientist,"The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery",https://arxiv.org/abs/2408.06292,papers/14-ai-scientist-2408.06292.pdf
+15,B,P1,2025,2504.08066,AI-Scientist-v2,"The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search",https://arxiv.org/abs/2504.08066,papers/15-ai-scientist-v2-2504.08066.pdf
+16,B,P2,2025,2501.04227,Agent-Laboratory,"Agent Laboratory: Using LLM Agents as Research Assistants",https://arxiv.org/abs/2501.04227,papers/16-agent-laboratory-2501.04227.pdf
+17,B,P0,2025,2509.26603,DeepScientist,"DeepScientist: Advancing Frontier-Pushing Scientific Findings Progressively",https://arxiv.org/abs/2509.26603,papers/17-deepscientist-2509.26603.pdf
+18,B,P1,2025,2512.00403,SelfAI,"SelfAI: Building a Self-Training AI System with LLM Agents",https://arxiv.org/abs/2512.00403,papers/18-selfai-2512.00403.pdf
+19,B,P0,2026,2608.04738,EviGraph,"EviGraph: Evidence-Guided Autonomous Research Agents",https://arxiv.org/abs/2608.04738,papers/19-evigraph-2608.04738.pdf
+20,C,P1,2024,2410.05080,ScienceAgentBench,"ScienceAgentBench: Toward Rigorous Assessment of Language Agents for Data-Driven Scientific Discovery",https://arxiv.org/abs/2410.05080,papers/20-scienceagentbench-2410.05080.pdf
+21,C,P0,2025,2510.21652,AstaBench,"AstaBench: Rigorous Benchmarking of AI Agents with a Scientific Research Suite",https://arxiv.org/abs/2510.21652,papers/21-astabench-2510.21652.pdf
+22,B,P2,2024,2404.07738,ResearchAgent,"ResearchAgent: Iterative Research Idea Generation over Scientific Literature with Large Language Models",https://arxiv.org/abs/2404.07738,papers/22-researchagent-2404.07738.pdf
+23,B-C,P2,2024,2409.14634,Scideator,"Human-LLM Compound System for Scientific Ideation through Facet Recombination and Novelty Evaluation",https://arxiv.org/abs/2409.14634,papers/23-scideator-2409.14634.pdf

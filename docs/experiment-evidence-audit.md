@@ -14,6 +14,37 @@ This note classifies existing EGAB experiment artifacts by paper trust level. It
 
 ## Trusted / Usable Results
 
+### E-0b: PMLBmini v3 belief-loop-v11 rerun
+
+- Source: `docs/experiments/deepscientist-egab-ablation-progress-20260823.md`
+  section 17.2 and local `artifacts/five-paper-reuse/pmlbmini/pilot-matrix-v3-belief-loop/`.
+- Tier: `supporting_main`.
+- Task: PMLBmini low-data binary classification adapter with the
+  `NO_BRIEF`, `FREE_TEXT_BRIEF`, and `VERIFIED_POLICY_BRIEF` arms.
+- Design: three datasets (`parity5`, `clean1`, `analcatdata_lawsuit`), three
+  outer folds, and three agent seeds (`230824`, `230825`, `230826`), for 27
+  matched blocks and 81 arm runs. Every arm completed one frozen baseline plus
+  two atomic candidates; all normalized outcomes and post-run audits passed.
+- Endpoint metric: sealed outer-test ROC-AUC, higher is better.
+- Result across all 27 blocks:
+  - `NO_BRIEF`: `0.725445`;
+  - `FREE_TEXT_BRIEF`: `0.728626`;
+  - `VERIFIED_POLICY_BRIEF`: `0.732589`;
+  - verified minus no-brief: `+0.007144`;
+  - verified minus free-text: `+0.003963`.
+- Paired direction counts: verified beat no-brief in `12/27` blocks, tied in
+  `12/27`, and lost in `3/27`; against free-text the counts were `10/27`,
+  `14/27`, and `3/27`.
+- Use: retain as useful descriptive evidence that the belief-loop-v11
+  structured policy arm can improve matched PMLBmini endpoint outcomes, with
+  the strongest signal on `analcatdata_lawsuit` and `parity5` fold 2. It is
+  also a valid reference run for later v6/v7 provenance and free-text
+  ablations.
+- Claim boundary: one PMLBmini adapter, three datasets, and three agent seeds;
+  the result is not a confirmatory treatment-effect estimate and must not be
+  generalized to the full PMLBmini suite or pooled with later versions as
+  exchangeable repetitions.
+
 ### E-0: Hardened Yelp v3 pre-registered document-only study
 
 - Source: [yelp-autoresearch-pilot-v3.md](yelp-autoresearch-pilot-v3.md) and

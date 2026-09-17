@@ -337,17 +337,29 @@ def prepare_matrix(args: argparse.Namespace) -> dict[str, Any]:
     output_root = args.output_root.expanduser().resolve()
     source_repo = args.source_repo.expanduser().resolve()
     metadata = dataset_metadata(source_repo, args.source_commit)
-    selected = select_pilot_datasets(metadata)
+    if args.dataset_ids:
+        requested = [item.strip() for item in args.dataset_ids.split(",") if item.strip()]
+        if len(requested) != 3 or len(set(requested)) != 3:
+            raise ValueError("--dataset-ids requires exactly three distinct dataset IDs")
+        by_id = {row["dataset_id"]: row for row in metadata}
+        missing = [dataset_id for dataset_id in requested if dataset_id not in by_id]
+        if missing:
+            raise ValueError(f"unknown PMLBmini dataset IDs: {', '.join(missing)}")
+        selected = [{**by_id[dataset_id], "selection_stratum": "explicit_extension"} for dataset_id in requested]
+        selection_rule = ["explicit dataset extension requested by user"]
+    else:
+        selected = select_pilot_datasets(metadata)
+        selection_rule = [
+            "minimum sample size",
+            "maximum feature count among remaining datasets",
+            "minimum minority/majority ratio among remaining datasets",
+        ]
     blocks = build_matrix(selected, args.agent_seeds, args.arms)
     selection = {
         "contract_version": MATRIX_VERSION,
         "source_commit": args.source_commit,
         "selection_uses_arm_or_endpoint_outcomes": False,
-        "selection_rule": [
-            "minimum sample size",
-            "maximum feature count among remaining datasets",
-            "minimum minority/majority ratio among remaining datasets",
-        ],
+        "selection_rule": selection_rule,
         "selected_datasets": selected,
         "all_dataset_metadata": metadata,
     }
@@ -597,6 +609,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-repo", type=Path, default=root / "artifacts" / "external" / "TabMini")
     parser.add_argument("--source-commit", default=PAPER_SOURCE_COMMIT)
+    parser.add_argument("--dataset-ids", default="", help="comma-separated explicit set of exactly three datasets")
     parser.add_argument("--output-root", type=Path, default=root / "artifacts" / "five-paper-reuse" / "pmlbmini" / "pilot-matrix-v1")
     parser.add_argument(
         "--arm-source",

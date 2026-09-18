@@ -291,7 +291,12 @@ def immutable_file_audit(manifest: dict[str, Any], execution_root: Path) -> dict
     }
 
 
-def budget_audit(evaluation_count: int, max_evaluations: int) -> dict[str, Any]:
+def budget_audit(
+    evaluation_count: int,
+    max_evaluations: int,
+    *,
+    allow_under_completion: bool = False,
+) -> dict[str, Any]:
     if max_evaluations <= 0:
         return {
             "status": "not_checked",
@@ -299,9 +304,21 @@ def budget_audit(evaluation_count: int, max_evaluations: int) -> dict[str, Any]:
             "max_evaluations": max_evaluations,
             "errors": ["max_evaluations was not declared"],
         }
-    errors = [] if evaluation_count == max_evaluations else [
-        f"evaluation count {evaluation_count} does not equal declared max_evaluations {max_evaluations}"
-    ]
+    if allow_under_completion:
+        # New protocol: max_evaluator_records is an upper bound, not a target.
+        # A valid run needs at least a baseline (>=1) and at most the cap.
+        if evaluation_count < 1:
+            errors = ["evaluation count 0 with allow_under_completion has no baseline"]
+        elif evaluation_count <= max_evaluations:
+            errors = []
+        else:
+            errors = [
+                f"evaluation count {evaluation_count} exceeds max_evaluations {max_evaluations}"
+            ]
+    else:
+        errors = [] if evaluation_count == max_evaluations else [
+            f"evaluation count {evaluation_count} does not equal declared max_evaluations {max_evaluations}"
+        ]
     return {
         "status": "ok" if not errors else "failed",
         "evaluation_count": evaluation_count,
@@ -321,6 +338,7 @@ def collect_outcome(
     max_evaluations: int,
     benchmark_manifest_path: Path,
     run_contract_path: Path,
+    allow_under_completion: bool = False,
 ) -> dict[str, Any]:
     quest_root = quest_root.expanduser().resolve()
     workspace = workspace.expanduser().resolve()
@@ -389,7 +407,7 @@ def collect_outcome(
     execution_root = execution_benchmark_root(history_path, quest_root)
     immutable_audit = immutable_file_audit(manifest, execution_root)
     errors.extend(immutable_audit["errors"])
-    evaluated_budget = budget_audit(len(evaluations), max_evaluations)
+    evaluated_budget = budget_audit(len(evaluations), max_evaluations, allow_under_completion=allow_under_completion)
     errors.extend(evaluated_budget["errors"])
     normalized_model = str(model or "").strip()
     model_audit = {

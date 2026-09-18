@@ -60,8 +60,25 @@ def validate_arm(pilot_root: Path, arm: str) -> dict[str, Any]:
     candidate = outcome.get("best_candidate")
     if not isinstance(candidate, dict) or not candidate:
         errors.append(f"{arm} normalized outcome lacks best_candidate")
-    if int(outcome.get("evaluation_count") or 0) != 3:
-        errors.append(f"{arm} did not complete exactly three public evaluations")
+    # Protocol-aware evaluation-count gate. Legacy protocol requires exactly three
+    # public evaluations. The unified protocol treats max_evaluator_records as an
+    # upper bound: a valid run needs at least a baseline and at most the cap.
+    contract_path = pilot_root / "search_task" / "evaluation_contract.json"
+    max_evaluations = 3
+    if contract_path.is_file():
+        try:
+            max_evaluations = int(read_json(contract_path).get("max_evaluations") or 0) or 3
+        except (OSError, ValueError):
+            max_evaluations = 3
+    count = int(outcome.get("evaluation_count") or 0)
+    if max_evaluations == 3:
+        if count != 3:
+            errors.append(f"{arm} legacy protocol: expected exactly three public evaluations, got {count}")
+    else:
+        if count < 1 or count > max_evaluations:
+            errors.append(
+                f"{arm} unified protocol: evaluation_count {count} outside [1, {max_evaluations}]"
+            )
     return {
         "arm": arm,
         "run_root": run_root,

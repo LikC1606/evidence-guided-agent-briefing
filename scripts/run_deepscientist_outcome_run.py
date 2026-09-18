@@ -1039,6 +1039,7 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
             max_evaluations=args.max_evaluations,
             benchmark_manifest_path=quest_root / "benchmark_manifest.json",
             run_contract_path=quest_root / "egab_run_contract.json",
+            allow_under_completion=(args.max_evaluations != 3),
         )
         if collection["status"] != "ok":
             status = "failed"

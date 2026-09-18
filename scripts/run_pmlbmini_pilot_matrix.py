@@ -41,6 +41,10 @@ REQUIRED_ARM_FILES = {
     "RANDOM_TEXT": ["route_brief.md"],
     "FREE_TEXT_BRIEF": ["free_text_brief.md"],
     "VERIFIED_POLICY_BRIEF": ["agent_brief.md", "policy_ir.json"],
+    "NATIVE": [],
+    "STATIC": ["egab_brief.md"],
+    "GENERIC_MEMORY": ["egab_brief.md"],
+    "EGAB_MEMORY": ["egab_brief.md"],
 }
 OPTIONAL_ARM_FILES = {
     "NO_BRIEF": [],
@@ -50,6 +54,10 @@ OPTIONAL_ARM_FILES = {
     "RANDOM_TEXT": [],
     "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
     "VERIFIED_POLICY_BRIEF": [],
+    "NATIVE": [],
+    "STATIC": [],
+    "GENERIC_MEMORY": ["memory_context.md"],
+    "EGAB_MEMORY": ["memory_context.md"],
 }
 
 

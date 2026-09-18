@@ -51,6 +51,10 @@ ARM_REQUIRED_FILES = {
     "IRRELEVANT_BRIEF": ["irrelevant_brief.md"],
     "SEARCH_ONLY": ["search_only_brief.md"],
     "VERIFIED_POLICY_BRIEF": ["agent_brief.md", "policy_ir.json"],
+    "NATIVE": [],
+    "STATIC": ["egab_brief.md"],
+    "GENERIC_MEMORY": ["egab_brief.md"],
+    "EGAB_MEMORY": ["egab_brief.md"],
 }
 ARM_OPTIONAL_FILES = {
     "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
@@ -62,6 +66,10 @@ ARM_OPTIONAL_FILES = {
     "IRRELEVANT_BRIEF": [],
     "SEARCH_ONLY": [],
     "VERIFIED_POLICY_BRIEF": [],
+    "NATIVE": [],
+    "STATIC": [],
+    "GENERIC_MEMORY": ["memory_context.md"],
+    "EGAB_MEMORY": ["memory_context.md"],
 }
 MOUNT_AUDIT_FILE = "egab_mount_audit.json"
 MAX_QUEST_ID_LENGTH = 72
@@ -608,6 +616,21 @@ def render_message(
         "IRRELEVANT_BRIEF": [
             "- Before proposing routes, read `egab_input/irrelevant_brief.md` exactly once.",
             "- This is a negative-control brief. Use only routes that independently fit the benchmark contract.",
+        ],
+        "NATIVE": [
+            "- No external material is provided. Use your own search and reflection capabilities under the benchmark contract.",
+        ],
+        "STATIC": [
+            "- Before proposing routes, read `egab_input/egab_brief.md` exactly once as fixed background material.",
+            "- The material is frozen and does not change across proposals.",
+        ],
+        "GENERIC_MEMORY": [
+            "- Before proposing routes, read `egab_input/egab_brief.md` as fixed background material.",
+            "- After each committed public evaluation, an updated `egab_input/memory_context.md` is delivered into the next proposal input; use it for your next actions.",
+        ],
+        "EGAB_MEMORY": [
+            "- Before proposing routes, read `egab_input/egab_brief.md` as fixed background material.",
+            "- After each committed public evaluation, an updated `egab_input/memory_context.md` (conditional, evidence-referenced memory) is delivered into the next proposal input; use it for your next actions.",
         ],
     }[arm]
     copied_text = ", ".join(copied_artifacts) if copied_artifacts else "none"

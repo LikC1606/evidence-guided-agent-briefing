@@ -250,6 +250,9 @@ def write_run_artifacts(
             "next_proposal_input_memory_version": s["next_proposal_input_memory_version"],
             "candidate": s["candidate"],
             "event": s["event"],
+            "proposed_candidates": s.get("proposed_candidates", []),
+            "error": s.get("error"),
+            "duplicate": s.get("duplicate", False),
         }
         for s in driver.steps
     ]

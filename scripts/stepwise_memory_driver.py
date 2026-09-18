@@ -82,6 +82,7 @@ class StepwiseMemoryDriver:
         self.record_input = record_input
         self.max_reproposals = int(max_reproposals)
         self.reproposals: dict[int, int] = {}
+        self._step_proposals: dict[int, list[dict[str, Any]]] = {}
         # input_memory_version[i] = version embedded in proposal input for step i
         self._input_versions: dict[int, str] = {}
         self.delivery_manifest: list[dict[str, Any]] = []
@@ -173,6 +174,7 @@ class StepwiseMemoryDriver:
             while True:
                 candidate = self.propose(next_input, step)
                 attempts += 1
+                self._step_proposals.setdefault(step, []).append(dict(candidate))
                 try:
                     event = self.evaluate(candidate)
                 except DuplicateCandidate:
@@ -189,6 +191,7 @@ class StepwiseMemoryDriver:
                                 "event": None,
                                 "error": f"all {attempts} proposals duplicated an existing committed candidate",
                                 "duplicate": True,
+                                "proposed_candidates": list(self._step_proposals.get(step, [])),
                             }
                         )
                         # mark this step as failed and advance to the next one

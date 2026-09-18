@@ -251,4 +251,7 @@ def test_duplicate_exhaustion_records_failed_step_and_continues(tmp_path: Path) 
         assert step["duplicate"] is True
         assert step["candidate"] is None
         assert "duplicated an existing committed candidate" in step["error"]
+        # §7.3 audit: the actual proposed (duplicate) candidates must be recorded
+        assert step.get("proposed_candidates"), "failed step must log its attempted candidates"
+        assert all(c == committed for c in step["proposed_candidates"])
     assert any("duplicate-exhaustion" in str(r.get("errors")) for r in driver.delivery_manifest)

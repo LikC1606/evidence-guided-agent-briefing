@@ -179,3 +179,31 @@ and raw model inputs are not persisted). Per task book 4.5/6.4/6.5 the full
 24-trajectory matrix must **not** be expanded until a driver provably injects the
 latest memory into the next proposal input (step-wise driver) — a separate
 architecture change, not a harness defect.
+
+## 8. Step-wise host-injected memory driver (2026-09-18, later)
+
+To actually **close §4.5** (host-verified "next model input contains the latest
+memory"), the harness must own each next proposal input instead of relying on an
+autonomous agent to re-read a file it never re-reads. New module:
+`scripts/stepwise_memory_driver.py`.
+
+- `StepwiseMemoryDriver` runs an explicitly step-wise loop: baseline, then for each
+  candidate step the harness **builds** the next proposal input, **injects** the
+  rendered active memory into its text, hands it to a `propose` callable, scores it
+  through a sealed `evaluate` callable, commits the event, then updates memory.
+- Because the harness constructs each next input, it records the exact input and the
+  memory version it contained. The §4.5 field `next_proposal_input_memory_version`
+  therefore becomes **host-verified** (update after step s provably reaches step
+  s+1's input), not inferred from a written file.
+- `propose`/`evaluate` are injectable, so the mechanism is fully exercisable offline
+  with fixed mocks (task-book 5.2) before any real model budget is spent.
+- Baseline is not memory-updated (task-book 4.4: updates happen after candidate
+  attempts); a failing updater never breaks the downstream loop (4.4).
+- `write_delivery_trace` emits the §4.5 trace with
+  `host_consumption_evidence: host_injected_next_input`.
+- Tests: `tests/test_stepwise_memory_driver.py` (5 tests). Full relevant suite: 54 passed.
+
+This is the delivery mechanism that satisfies task-book 4.5/6.4's host-verified
+consumption check; it is the prerequisite for expanding to the 24-trajectory matrix
+on a controlled, reproducible path. Wiring it into the DeepScientist executor and
+running the real diagnostic trajectories is the next execution step.

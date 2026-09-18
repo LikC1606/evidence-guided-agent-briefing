@@ -12,6 +12,7 @@ import signal
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,17 @@ try:
 except ModuleNotFoundError:
     from collect_deepscientist_outcome import build_benchmark_manifest, collect_outcome, sha256_file
     from validate_egab_contracts import validate_policy_ir
+
+try:
+    from scripts.experimental_memory import MemoryManager
+    from scripts.experimentation_ledger import RunLedger
+    from scripts.memory_delivery import MemoryDeliveryMonitor
+except ModuleNotFoundError:
+    from experimental_memory import MemoryManager
+    from experimentation_ledger import RunLedger
+    from memory_delivery import MemoryDeliveryMonitor
+
+MEMORY_ARMS = {"EGAB_MEMORY", "GENERIC_MEMORY"}
 
 
 CONTRACT_VERSION = "egab.deepscientist_outcome_run.v1"
@@ -908,6 +920,59 @@ def configure_deepscientist_runner(ds_home: Path, runner: str, model: str, reaso
     return path
 
 
+
+def _memory_initial_material(quest_root: Path) -> str:
+    """Return the frozen brief text used as the updater's initial material."""
+    brief = quest_root / "egab_input" / "egab_brief.md"
+    if brief.is_file():
+        return brief.read_text(encoding="utf-8", errors="replace")
+    return ""
+
+
+def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
+    """Build a MemoryDeliveryMonitor for EGAB/GENERIC arms, or None otherwise."""
+    arm = args.arm.upper()
+    if arm not in MEMORY_ARMS:
+        return None
+    ledger = RunLedger(
+        args.workspace / "memory_state",
+        protocol_version=CONTRACT_VERSION,
+        candidate_attempt_budget=max(args.max_evaluations - 1, 0),
+        max_evaluator_records=args.max_evaluations or 0,
+        max_memory_update_calls=max(args.max_evaluations, 0),
+    )
+    try:
+        ledger.init(run_id=args.run_id, arm=arm, dataset_id="", outer_fold=0,
+                    split_seed=args.seed, estimator_seed=args.seed)
+    except Exception as exc:  # ledger already exists; reuse it
+        pass
+    manager = MemoryManager(ledger, args.workspace / "memory_state" / "memory_versions", mode=arm)
+    early = args.max_evaluations if args.max_evaluations else 0
+    threshold = early if early else 0
+    monitor = MemoryDeliveryMonitor(
+        manager=manager,
+        history_path=quest_root / "benchmark" / "evaluation_history.jsonl",
+        output_path=quest_root / "egab_input" / "memory_context.md",
+        initial_material=_memory_initial_material(quest_root),
+    )
+    return monitor
+
+
+def _start_memory_delivery_thread(monitor: Any) -> tuple[threading.Thread, threading.Event]:
+    """Start a daemon thread that keeps memory_context.md in sync with the live quest."""
+    stop = threading.Event()
+    def _run() -> None:
+        while not stop.is_set():
+            try:
+                monitor.poll()
+            except Exception:
+                pass
+            stop.wait(1.0)
+    thread = threading.Thread(target=_run, name="memory-delivery", daemon=True)
+    thread.start()
+    return thread, stop
+
+
 def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dict[str, Any]:
     workspace = args.workspace.expanduser().resolve()
     contract_errors = live_execution_contract_errors(args)
@@ -997,6 +1062,12 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
     )
     copy_prepared_inputs_to_quest(Path(str(prepared["input_root"])), quest_root, overwrite=args.overwrite)
     message = (quest_root / "deepscientist_message.md").read_text(encoding="utf-8")
+
+    memory_monitor = _make_memory_monitor(args, quest_root)
+    memory_thread = None
+    memory_stop = None
+    if memory_monitor is not None:
+        memory_thread, memory_stop = _start_memory_delivery_thread(memory_monitor)
     commands.append(
         run_command_until_outcome(
             [
@@ -1029,6 +1100,14 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
     )
     status = "ok" if outcome_ready else "failed"
     collection: dict[str, Any] = {}
+
+    memory_delivery: dict[str, Any] = {}
+    if memory_monitor is not None:
+        if memory_stop is not None:
+            memory_stop.set()
+        if memory_thread is not None:
+            memory_thread.join(timeout=5)
+        memory_delivery = memory_monitor.manifest()
     if status == "ok":
         collection = collect_outcome(
             quest_root=quest_root,
@@ -1056,6 +1135,7 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
         "commands": commands,
         "outcome_result": str(quest_root / "outcome_result.json"),
         "collection": collection,
+        "memory_delivery": memory_delivery,
     }
 
 

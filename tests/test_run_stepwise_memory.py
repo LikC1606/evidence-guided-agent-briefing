@@ -93,6 +93,10 @@ def test_real_sealed_evaluation_wiring(tmp_path: Path) -> None:
     assert len(rows) == 3  # baseline + 2 real candidates
     assert rows[0]["kind"] == "baseline"
     assert all("mean_roc_auc" in r for r in rows)
+    # T07 alignment: every real committed record must expose trial_id == candidate_id
+    # so the memory validator's reference check accepts updater patches.
+    for r in rows:
+        assert r["trial_id"] == r["candidate_id"]
     # the extra_trees candidate should score high on this real fold
     assert rows[-1]["mean_roc_auc"] > 0.9
 

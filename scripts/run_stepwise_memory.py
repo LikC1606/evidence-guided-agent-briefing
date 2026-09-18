@@ -166,6 +166,7 @@ def make_real_evaluate(*, task_root: Path, workspace: Path) -> tuple[Callable[[d
             "evaluation_index": index,
             "kind": "baseline" if index == 0 else "candidate",
             "candidate_id": candidate_hash[:16],
+            "trial_id": candidate_hash[:16],  # align with candidate_id so T07 reference checks pass
             "candidate_hash": candidate_hash,
             "candidate": candidate,
             "changed_fields": changes,

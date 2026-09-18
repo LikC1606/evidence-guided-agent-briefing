@@ -102,7 +102,7 @@ class StepwiseMemoryDriver:
         the following step's input version is known (the version that provably
         reached the next proposal).
         """
-        event_id = event.get("feedback_event_id") or event.get("event_index")
+        event_id = event.get("feedback_event_id") or event.get("event_index") or event.get("evaluation_index")
         before = self.manager.latest_version()
         before_v = str(before.get("version")) if before else "none"
         updates_before = len(self.manager.run.memory_updates())

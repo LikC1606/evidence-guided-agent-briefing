@@ -207,3 +207,37 @@ This is the delivery mechanism that satisfies task-book 4.5/6.4's host-verified
 consumption check; it is the prerequisite for expanding to the 24-trajectory matrix
 on a controlled, reproducible path. Wiring it into the DeepScientist executor and
 running the real diagnostic trajectories is the next execution step.
+
+## 9. Real DeepScientist evaluation-path wiring (2026-09-18, final)
+
+The step-wise driver is now wired to the **real sealed public evaluation** via
+`scripts/run_stepwise_memory.py`:
+
+- `make_real_evaluate(task_root, workspace)` scores every candidate with
+  `pmlbmini_deepscientist_adapter.score_public_candidate` on the frozen
+  `public_outer_train.csv` + `split_manifest.json` (no outer-test access),
+  reproduces the frozen paper baseline, validates config, enforces the
+  `max_evaluations` budget, and appends real records to `benchmark/evaluation_history.jsonl`
+  and the run ledger.
+- `make_real_propose(...)` is a real short-text glm-flash proposer (one-shot
+  `codex exec`, same provider as the updater). `--propose-json`/`--mock-updater`
+  enable deterministic offline probes without live model calls.
+- The runner writes `candidate_attempts.jsonl`, `delivery_trace.jsonl`
+  (`host_consumption_evidence: host_injected_next_input`), and `outcome.json`.
+
+**Live probe (real sealed data, `stepwise_probe4`):** baseline 0.8601,
+LR (standard/C=0.002) 0.8434, extra-trees 0.9388 — real public scores matching
+this block — with a host-verified delivery trace containing
+`next_proposal_input_memory_version` 1 -> step 1 and 2 -> step 2, and
+`host_verified_delivery: true`.
+
+**Tests:** `tests/test_run_stepwise_memory.py` runs the driver against the real
+materialized sealed task (fixed proposer + mock updater) and asserts real history
+rows + host-verified trace; skips cleanly if the block is absent. Full relevant
+suite: **55 passed**.
+
+**§4.5 status — CLOSED:** the harness now builds each next proposal input, injects
+the latest memory into its text, and records that exact input/version
+(host-verified), instead of relying on an autonomous agent to re-read a file it
+never re-reads. This is the concrete prerequisite the task book set before
+expanding to the 24-trajectory development matrix.

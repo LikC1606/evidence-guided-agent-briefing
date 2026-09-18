@@ -40,6 +40,12 @@ EvaluateFn = Callable[[dict[str, Any]], dict[str, Any]]  # (candidate) -> public
 RecordInputFn = Callable[[int, str, str], None]          # (step_index, memory_version, input_text)
 
 
+class DuplicateCandidate(Exception):
+    """Raised by an evaluator when a proposed config is already committed."""
+
+
+
+
 def render_proposal_input(*, brief: str, memory_text: str, step_index: int, arm: str) -> str:
     """Assemble the host-controlled next proposal input with injected memory."""
     parts = [
@@ -66,6 +72,7 @@ class StepwiseMemoryDriver:
         initial_material: str,
         max_candidates: int,
         record_input: RecordInputFn | None = None,
+        max_reproposals: int = 5,
     ) -> None:
         self.manager = manager
         self.propose = propose
@@ -73,6 +80,8 @@ class StepwiseMemoryDriver:
         self.initial_material = initial_material
         self.max_candidates = max_candidates
         self.record_input = record_input
+        self.max_reproposals = int(max_reproposals)
+        self.reproposals: dict[int, int] = {}
         # input_memory_version[i] = version embedded in proposal input for step i
         self._input_versions: dict[int, str] = {}
         self.delivery_manifest: list[dict[str, Any]] = []
@@ -80,6 +89,14 @@ class StepwiseMemoryDriver:
 
     def _history_text(self) -> str:
         return json.dumps([dict(e) for e in self.manager.run.events()], ensure_ascii=False)
+
+    def _committed_hashes(self) -> set[str]:
+        hashes: set[str] = set()
+        for e in self.manager.run.events():
+            h = e.get("candidate_hash") or e.get("trial_id")
+            if h:
+                hashes.add(str(h))
+        return hashes
 
     def _next_input(self, step_index: int) -> str:
         version = self.manager.latest_version()
@@ -150,8 +167,18 @@ class StepwiseMemoryDriver:
 
         for step in range(1, self.max_candidates + 1):
             next_input = self._next_input(step)
-            candidate = self.propose(next_input, step)
-            event = self.evaluate(candidate)
+            attempts = 0
+            while True:
+                candidate = self.propose(next_input, step)
+                attempts += 1
+                try:
+                    event = self.evaluate(candidate)
+                except DuplicateCandidate:
+                    if attempts > self.max_reproposals:
+                        raise
+                    self.reproposals[step] = self.reproposals.get(step, 0) + 1
+                    continue
+                break
             self.manager.run.append_public_event(event)
             self.steps.append(
                 {

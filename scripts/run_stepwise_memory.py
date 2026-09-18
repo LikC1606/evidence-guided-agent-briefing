@@ -30,11 +30,11 @@ from typing import Any, Callable
 try:
     from scripts.experimental_memory import MemoryManager
     from scripts.experimentation_ledger import RunLedger
-    from scripts.stepwise_memory_driver import StepwiseMemoryDriver, write_delivery_trace
+    from scripts.stepwise_memory_driver import DuplicateCandidate, StepwiseMemoryDriver, write_delivery_trace
 except ModuleNotFoundError:  # pragma: no cover - exercised only under the deepscientist env
     from experimental_memory import MemoryManager  # type: ignore
     from experimentation_ledger import RunLedger  # type: ignore
-    from stepwise_memory_driver import StepwiseMemoryDriver, write_delivery_trace  # type: ignore
+    from stepwise_memory_driver import DuplicateCandidate, StepwiseMemoryDriver, write_delivery_trace  # type: ignore
 
 try:
     from scripts.pmlbmini_deepscientist_adapter import (
@@ -60,7 +60,8 @@ def default_updater_model() -> str:
     return "glm-flash"
 
 
-def make_real_propose(*, model: str, workspace: Path, timeout: float = 120.0) -> Callable[[str, int], dict[str, Any]]:
+def make_real_propose(*, model: str, workspace: Path, timeout: float = 120.0,
+                    action_fields: dict[str, list[Any]] | None = None) -> Callable[[str, int], dict[str, Any]]:
     """A real short-text glm-flash proposer via one-shot ``codex exec``.
 
     Relevant to a later real run; for offline tests inject a stub instead.
@@ -90,6 +91,8 @@ def make_real_propose(*, model: str, workspace: Path, timeout: float = 120.0) ->
             stripped = "\n".join(lines).strip()
         candidate = json.loads(stripped)
         _normalize_candidate(candidate)
+        if action_fields is not None:
+            candidate = _snap_to_schema(candidate, action_fields)
         return candidate
 
     return propose
@@ -98,6 +101,23 @@ def make_real_propose(*, model: str, workspace: Path, timeout: float = 120.0) ->
 def _normalize_candidate(candidate: dict[str, Any]) -> None:
     if candidate.get("max_depth") == "None" or candidate.get("max_depth") == "null":
         candidate["max_depth"] = None
+
+
+def _snap_to_schema(candidate: dict[str, Any], action_fields: dict[str, list[Any]]) -> dict[str, Any]:
+    """Coerce each candidate field to the nearest legal action-schema value."""
+    result: dict[str, Any] = {}
+    for field, allowed in action_fields.items():
+        value = candidate.get(field)
+        if value in allowed:
+            result[field] = value
+            continue
+        if isinstance(value, (int, float)) and all(isinstance(a, (int, float)) for a in allowed):
+            result[field] = min(allowed, key=lambda a: abs(a - value))
+        elif isinstance(value, str) and all(isinstance(a, str) for a in allowed):
+            result[field] = value if value in allowed else allowed[0]
+        else:
+            result[field] = allowed[0]
+    return result
 
 
 def make_real_evaluate(*, task_root: Path, workspace: Path) -> tuple[Callable[[dict[str, Any]], dict[str, Any]], Path]:
@@ -129,6 +149,8 @@ def make_real_evaluate(*, task_root: Path, workspace: Path) -> tuple[Callable[[d
             raise ValueError("invalid candidate: " + "; ".join(errors))
         candidate_hash = object_hash(candidate)
         index = len(history)
+        if any(row.get("candidate_hash") == candidate_hash for row in history):
+            raise DuplicateCandidate(f"candidate already evaluated: {candidate_hash}")
         if index == 0 and candidate != initial:
             raise ValueError("first caller must reproduce the frozen baseline")
 
@@ -313,7 +335,9 @@ def main(argv: list[str] | None = None) -> int:
         fixed = json.loads(args.propose_json)
         propose = _fixed_propose(fixed)
     else:
-        propose = make_real_propose(model=args.model, workspace=workspace)
+        action_schema = read_json(task_root / "action_schema.json")
+        action_fields = action_schema.get("fields", {})
+        propose = make_real_propose(model=args.model, workspace=workspace, action_fields=action_fields)
 
     evaluate, history_path = make_real_evaluate(task_root=task_root, workspace=workspace)
 

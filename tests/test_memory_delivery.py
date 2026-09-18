@@ -156,7 +156,7 @@ def test_runner_memory_monitor_wiring(tmp_path) -> None:
 
     mem = _make_memory_monitor(ns("EGAB_MEMORY"), quest)
     assert mem is not None
-    assert mem.output_path == (quest / "egab_input" / "memory_context.md")
+    assert mem.output_path == (quest / "benchmark" / "egab_input" / "memory_context.md")
 
     gen = _make_memory_monitor(ns("GENERIC_MEMORY"), quest)
     assert gen is not None

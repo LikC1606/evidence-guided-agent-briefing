@@ -131,3 +131,51 @@ proposal requires a different driver (step-wise: one candidate -> memory update 
 inject -> next candidate) rather than a single autonomous run. That is a separate
 architecture change, not a harness defect; it is out of scope for "run more
 datasets" and is not a valid reason to switch the provider.
+
+## 7. Host wiring check for §4.5 (2026-09-18, later)
+
+Per task book 4.5 ("宿主无法提供该证据时，标记 delivery_unverified，先补宿主接线检查"), the
+consumption verdict must rest on host context, not on file existence or the model's
+own prose. The previous all-autonomous verdict was reasoned but undocumented. This
+turn adds a reproducible host check and runs it against the live runs.
+
+**New tool: `scripts/memory_consumption_audit.py`**
+- `audit_run(run_dir)` scans the quest's persisted DeepScientist codex history
+  (`deepscientist_home/quests/*/.ds/codex_history/**/events.jsonl`) for agent
+  `bash_exec` tool calls, and flags any that read `egab_input/memory_context.md`
+  (cat/head/less/sed/awk/grep/xxd/od etc.). Writes/patches/copies are excluded (a
+  write is not a later read).
+- It merges the delivered memory versions from `memory_state/memory_updates.jsonl`
+  and emits an evidence-backed verdict:
+  - `consumed(version=N)` only if a later tool-call read of `memory_context.md`
+    is recorded;
+  - otherwise `unverified` with the concrete reason.
+- `write_delivery_trace(run_dir, verdict)` emits the task-book 4.5
+  `delivery_trace.jsonl` (feedback_event_id, memory_version_before/after,
+  memory_update_status, memory_context_emitted, next_proposal_input_memory_version,
+  host_consumption_evidence).
+- Wired into `run_deepscientist_outcome_run.py`: after a completed memory run, the
+  runner computes the audit, writes the trace, and returns the verdict inside the
+  `memory_delivery.consumption_audit` manifold.
+- Tests: `tests/test_memory_consumption_audit.py` (6 tests, T17-style negative +
+  positive + write-vs-read + trace writing). Full relevant suite: 49 passed.
+
+**Evidence-backed verdicts on the live runs**
+
+| Run | delivered versions | agent tool calls scanned | reads of memory_context.md | verdict |
+| --- | --- | --- | --- | --- |
+| `EGAB_MEMORY_verify2` | 2 (v1, v2; 3rd rejected) | 94 | 0 | `unverified` |
+| `EGAB_MEMORY_verify3` | 0 (updater rejected sole patch) | scanned | 0 | `unverified` (no version) |
+
+The scanner found the agent's EGAB-brief read call (`cat benchmark/egab_input/egab_brief.md`)
+and the outcome write, but **no** later read of `memory_context.md` in either run.
+This is the hard host fact behind the §4.5 `delivery_unverified` status, and it is now
+reproducible.
+
+**Status:** the host wiring check now exists and is wired. It still returns
+`delivery_unverified` for every run on the current all-autonomous codex path,
+because that path provides no later-input evidence (agent never re-reads the file,
+and raw model inputs are not persisted). Per task book 4.5/6.4/6.5 the full
+24-trajectory matrix must **not** be expanded until a driver provably injects the
+latest memory into the next proposal input (step-wise driver) — a separate
+architecture change, not a harness defect.

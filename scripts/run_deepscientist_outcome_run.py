@@ -30,6 +30,7 @@ try:
     from scripts.experimental_memory import MemoryManager
     from scripts.experimentation_ledger import RunLedger
     from scripts.memory_delivery import MemoryDeliveryMonitor
+    from scripts.memory_consumption_audit import audit_run, write_delivery_trace
     from scripts.memory_updater import make_codex_updater
 except ModuleNotFoundError:
     import importlib
@@ -37,11 +38,14 @@ except ModuleNotFoundError:
     for _name, _mod in (("experimental_memory", "experimental_memory"),
                         ("experimentation_ledger", "experimentation_ledger"),
                         ("memory_delivery", "memory_delivery"),
+                        ("memory_consumption_audit", "memory_consumption_audit"),
                         ("memory_updater", "memory_updater")):
         _mods[_name] = importlib.import_module(_mod)
     MemoryManager = _mods["experimental_memory"].MemoryManager
     RunLedger = _mods["experimentation_ledger"].RunLedger
     MemoryDeliveryMonitor = _mods["memory_delivery"].MemoryDeliveryMonitor
+    audit_run = _mods["memory_consumption_audit"].audit_run
+    write_delivery_trace = _mods["memory_consumption_audit"].write_delivery_trace
     make_codex_updater = _mods["memory_updater"].make_codex_updater
 
 MEMORY_ARMS = {"EGAB_MEMORY", "GENERIC_MEMORY"}
@@ -1125,6 +1129,14 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
         if memory_thread is not None:
             memory_thread.join(timeout=5)
         memory_delivery = memory_monitor.manifest()
+        consumption = audit_run(run_dir=workspace) if status == "ok" else {}
+        if consumption:
+            try:
+                trace_path = write_delivery_trace(workspace, consumption)
+                consumption["delivery_trace"] = str(trace_path)
+            except Exception:  # trace is best-effort; never fail the run for it
+                consumption["delivery_trace"] = None
+        memory_delivery["consumption_audit"] = consumption or {"verdict": "unverified"}
     if status == "ok":
         collection = collect_outcome(
             quest_root=quest_root,

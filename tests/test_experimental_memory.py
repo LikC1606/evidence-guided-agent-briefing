@@ -196,3 +196,22 @@ def test_t17_delivery_version_tracked_in_record(tmp_path) -> None:
     assert rec["memory_version_after"] == 1
     assert rec["next_proposal_input_memory_version"] == 1
     assert rec["memory_version_before"] == "none"
+
+
+def test_structurally_invalid_patch_degrades_gracefully(tmp_path) -> None:
+    ledger = make_ledger(tmp_path)
+    commit_event(ledger, "baseline", score=0.80)
+    commit_event(ledger, "cand_1", score=0.84)
+    mm = MemoryManager(ledger, tmp_path / "mem", mode="EGAB_MEMORY")
+
+    # model returns valid JSON but list-shaped ops: must not raise; recorded as invalid, memory kept.
+    def bad_patch_updater(prompt, mtok, timeout):
+        return (json.dumps({"operations": [{"memory_id": "m1", "op": "add", "item": "not-a-dict"}]}), None)
+
+    mm.updater = bad_patch_updater
+    res = mm.request_update(recent_event=ledger.events()[-1], initial_material="i", history_text="h")
+    assert "accepted" in res  # returned a graceful result, no exception
+    updates = ledger.memory_updates()
+    assert updates, "expected a recorded (rejected/invalid) memory update"
+    # memory did not advance on a malformed patch
+    assert mm.latest_version() is None or mm.latest_version().get("items") == []

@@ -72,3 +72,34 @@ host-verified against a live EGAB/GENERIC run; otherwise EGAB/GENERIC are
 methodologically indistinguishable from STATIC. Run one live memory arm and check
 the delivery manifest / next-input evidence. The harness, collection, and endpoint
 scoring paths are already validated.
+
+## 5. §4.5 live delivery — now wiring-verified (append, 2026-09-18 later)
+
+After wiring a real updater provider (`scripts/memory_updater.py`, one-shot
+`codex exec` using the same glm-flash provider), a fresh EGAB_MEMORY run on the
+same first block produced **host-verified delivery**:
+
+- `memory_context.md` was written into the live quest's `egab_input/` for each
+  committed candidate event; the delivery manifest reports `delivery_verified: true`
+  with real EGAB-style content (scope, supporting/limiting trial ids, open_question),
+  e.g. `[m1] ... C=0.0004 achieved inner-dev ROC-AUC 0.876578 ... scope: ... seed=230824`.
+- `MemoryManager` consumed the committed public events and advanced memory
+  versions; the ledger recorded the updates.
+
+Two observations, both **model-stability / robustness**, not harness or wiring bugs:
+
+1. **Structurally-invalid model patch** (valid JSON, list-shaped ops) once crashed
+   inside `validate_patch/apply_patch` (`'list' object has no attribute 'get'`).
+   Fixed: `request_update` now degrades gracefully per task-book §6.3 — records a
+   failed/invalid update, keeps the old memory, returns without raising. Added test.
+2. **glm-flash occasionally omits `artifact_use_trace`** in `outcome_result.json`,
+   which the collector (correctly) rejects. This is the same provider flakiness seen
+   across runs; it does not indicate a harness defect and the collector should not be
+   relaxed on that basis (task book §6.4 keeps the mounted-artifact reporting check).
+
+**Status:** the §4.5 in-loop memory delivery is now host-positional and live-wiring
+verified. Remaining to fully close §4.5 is *consumption evidence* (a later model
+request that included the delivered `memory_context.md` text), which depends on the
+autonomous glm-flash agent re-reading the file between proposals. Until that is
+captured, label the memory-arm comparison `delivery_unverified` at the policy level
+and do not expand to the full 24-trajectory matrix.

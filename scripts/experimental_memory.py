@@ -313,13 +313,36 @@ class MemoryManager:
                     patch = {"operations": [{"op": "no_change"}]}
                     provider_note = "updater returned non-JSON"
         event_id = recent_event.get("feedback_event_id") or recent_event.get("event_index")
-        return self.commit_patch(
-            patch,
-            event=recent_event,
-            memory_update_status=memory_update_status,
-            memory_context_emitted=f"memory_v{self.latest_version().get('version', 0) if self.latest_version() else 0}",
-            provider_note=provider_note,
-        )
+        before = self.latest_version()
+        try:
+            result = self.commit_patch(
+                patch,
+                event=recent_event,
+                memory_update_status=memory_update_status,
+                memory_context_emitted=f"memory_v{before.get('version', 0) if before else 0}",
+                provider_note=provider_note,
+            )
+        except Exception as exc:  # structurally-invalid patch (model returned list-shaped ops, etc.)
+            reason = f"structurally-invalid patch: {exc}"
+            self.run.append_memory_update(
+                {
+                    "feedback_event_id": event_id,
+                    "memory_version_before": before.get("version", "none") if before else "none",
+                    "memory_version_after": before.get("version", "none") if before else "none",
+                    "memory_update_status": "invalid",
+                    "memory_context_emitted": "",
+                    "next_proposal_input_memory_version": before.get("version", "none") if before else "none",
+                    "errors": [reason],
+                    "provider_note": provider_note,
+                }
+            )
+            result = {
+                "accepted": False,
+                "errors": [reason],
+                "version": before.get("version", "none") if before else "none",
+                "memory_context_emitted": "",
+            }
+        return result
 
 
 def _strip_code_fence(text: str) -> str:

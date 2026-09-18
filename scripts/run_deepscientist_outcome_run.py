@@ -30,10 +30,19 @@ try:
     from scripts.experimental_memory import MemoryManager
     from scripts.experimentation_ledger import RunLedger
     from scripts.memory_delivery import MemoryDeliveryMonitor
+    from scripts.memory_updater import make_codex_updater
 except ModuleNotFoundError:
-    from experimental_memory import MemoryManager
-    from experimentation_ledger import RunLedger
-    from memory_delivery import MemoryDeliveryMonitor
+    import importlib
+    _mods = {}
+    for _name, _mod in (("experimental_memory", "experimental_memory"),
+                        ("experimentation_ledger", "experimentation_ledger"),
+                        ("memory_delivery", "memory_delivery"),
+                        ("memory_updater", "memory_updater")):
+        _mods[_name] = importlib.import_module(_mod)
+    MemoryManager = _mods["experimental_memory"].MemoryManager
+    RunLedger = _mods["experimentation_ledger"].RunLedger
+    MemoryDeliveryMonitor = _mods["memory_delivery"].MemoryDeliveryMonitor
+    make_codex_updater = _mods["memory_updater"].make_codex_updater
 
 MEMORY_ARMS = {"EGAB_MEMORY", "GENERIC_MEMORY"}
 
@@ -947,6 +956,12 @@ def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
     except Exception as exc:  # ledger already exists; reuse it
         pass
     manager = MemoryManager(ledger, args.workspace / "memory_state" / "memory_versions", mode=arm)
+    updater_model = (getattr(args, "memory_updater_model", None) or getattr(args, "model", None) or "glm-flash")
+    manager.updater = make_codex_updater(
+        model=updater_model,
+        cwd=args.workspace,
+        timeout=getattr(args, "updater_timeout_seconds", 120.0) or 120.0,
+    )
     early = args.max_evaluations if args.max_evaluations else 0
     threshold = early if early else 0
     monitor = MemoryDeliveryMonitor(
@@ -1153,6 +1168,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--runner", default="codex")
     parser.add_argument("--runner-binary", type=Path)
     parser.add_argument("--model", default="inherit")
+    parser.add_argument("--memory-updater-model", default=None,
+                        help="model id for the live memory updater (defaults to --model)")
+    parser.add_argument("--updater-timeout-seconds", type=float, default=120.0,
+                        help="wall-clock cap for one memory updater call (default 120s)")
     parser.add_argument("--reasoning-effort", choices=["low", "medium", "high", "xhigh"], default="xhigh")
     parser.add_argument("--benchmark-python", type=Path)
     parser.add_argument("--max-evaluations", type=int, default=0)

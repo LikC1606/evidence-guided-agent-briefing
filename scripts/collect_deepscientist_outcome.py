@@ -78,6 +78,12 @@ def build_benchmark_manifest(benchmark_root: Path, task_context: dict[str, Any])
         if not path.is_file():
             continue
         relative = path.relative_to(benchmark_root).as_posix()
+        # The per-arm background material plus delivered live memory live under
+        # benchmark/egab_input/ and are intentionally excluded from the evaluator
+        # content contract so agent-side memory delivery does not trip the
+        # immutable-file audit. This subdir is arm/memory wiring, not evaluator code.
+        if relative == "egab_input" or relative.startswith("egab_input/"):
+            continue
         files.append(
             {
                 "path": relative,

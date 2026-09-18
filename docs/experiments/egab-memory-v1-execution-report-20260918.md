@@ -103,3 +103,31 @@ request that included the delivered `memory_context.md` text), which depends on 
 autonomous glm-flash agent re-reading the file between proposals. Until that is
 captured, label the memory-arm comparison `delivery_unverified` at the policy level
 and do not expand to the full 24-trajectory matrix.
+
+## 6. Path-fix verification (verify3) and §4.5 consumption conclusion
+
+**verify3 (path-corrected):** the per-arm background material is now placed under
+`benchmark/egab_input/` (the agent's working root resolves `egab_input/...`
+there), and `build_benchmark_manifest` excludes `egab_input/` from the evaluator
+content contract so delivered memory does not trip the immutable-file audit.
+
+- **Collection now passes** (`collection.status: ok`): with the brief at
+  `benchmark/egab_input/egab_brief.md`, glm-flash reported `artifact_use_trace`
+  correctly and the run scored valid 7/7. This closes the verify2 trace-missing
+  failure (root cause: egab material path mismatch, not a harness check that
+  should be relaxed).
+- **Memory delivery remains consumed-`unverified`** inside one autonomous run:
+  the agent runs all seven evaluations back-to-back in seconds (local fits),
+  while each memory updater call takes ~20-60s via `codex exec`. The delivery
+  monitor therefore cannot keep up within a single autonomous run and, more
+  importantly, the agent does not wait between proposals to re-read
+  `memory_context.md`. Host evidence of a later model input containing the latest
+  memory version is therefore not producible on this all-autonomous codex path.
+
+**Conclusion (per task book 4.5 / 6.5):** label the memory-arm consumption
+`delivery_unverified` and do **not** expand to the full 24-trajectory matrix on
+this autonomous path. Genuine conditional memory that provably reaches the next
+proposal requires a different driver (step-wise: one candidate -> memory update ->
+inject -> next candidate) rather than a single autonomous run. That is a separate
+architecture change, not a harness defect; it is out of scope for "run more
+datasets" and is not a valid reason to switch the provider.

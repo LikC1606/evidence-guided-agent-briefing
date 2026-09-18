@@ -449,9 +449,9 @@ def test_deepscientist_outcome_run_dry_run_prepares_verified_inputs(tmp_path: Pa
     input_root = Path(payload["input_root"])
     assert (input_root / "benchmark" / "model.py").is_file()
     assert not (input_root / "benchmark" / "agent_brief.md").exists()
-    assert (input_root / "egab_input" / "agent_brief.md").is_file()
-    assert (input_root / "egab_input" / "policy_ir.json").is_file()
-    assert not (input_root / "egab_input" / "egab_mount_audit.json").exists()
+    assert (input_root / "benchmark" / "egab_input" / "agent_brief.md").is_file()
+    assert (input_root / "benchmark" / "egab_input" / "policy_ir.json").is_file()
+    assert not (input_root / "benchmark" / "egab_input" / "egab_mount_audit.json").exists()
     probe = json.loads((input_root / "pre_run_readiness.json").read_text(encoding="utf-8"))
     assert probe["contract_version"] == "egab.deepscientist_pre_run_readiness.v1"
     assert probe["status"] in {"ok", "warn"}
@@ -579,7 +579,7 @@ def test_deepscientist_outcome_run_dry_run_prepares_diagnostic_arms(tmp_path: Pa
         payload = json.loads(completed.stdout)
         input_root = Path(payload["input_root"])
         assert payload["copied_artifacts"] == [filename]
-        assert sorted(path.name for path in (input_root / "egab_input").iterdir()) == [filename]
+        assert sorted(path.name for path in (input_root / "benchmark" / "egab_input").iterdir()) == [filename]
         message = (input_root / "deepscientist_message.md").read_text(encoding="utf-8")
         assert f"read `egab_input/{filename}`" in message
 

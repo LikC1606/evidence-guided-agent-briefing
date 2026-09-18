@@ -821,7 +821,9 @@ def prepare_inputs(args: argparse.Namespace) -> dict[str, Any]:
         shutil.rmtree(input_root)
     input_root.mkdir(parents=True, exist_ok=True)
     benchmark_root = input_root / "benchmark"
-    egab_input = input_root / "egab_input"
+    # egab material lives inside the benchmark workdir so the agent's relative
+    # ``egab_input/...`` references resolve (agent cwd == quest benchmark root).
+    egab_input = benchmark_root / "egab_input"
     copytree_clean(task_root, benchmark_root, overwrite=args.overwrite)
     copied_artifacts = copy_arm_inputs(workspace, egab_input, arm, overwrite=args.overwrite)
     mount_audit = read_json(workspace / MOUNT_AUDIT_FILE) if arm == "VERIFIED_POLICY_BRIEF" else {}
@@ -932,7 +934,7 @@ def configure_deepscientist_runner(ds_home: Path, runner: str, model: str, reaso
 
 def _memory_initial_material(quest_root: Path) -> str:
     """Return the frozen brief text used as the updater's initial material."""
-    brief = quest_root / "egab_input" / "egab_brief.md"
+    brief = quest_root / "benchmark" / "egab_input" / "egab_brief.md"
     if brief.is_file():
         return brief.read_text(encoding="utf-8", errors="replace")
     return ""
@@ -967,7 +969,7 @@ def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
     monitor = MemoryDeliveryMonitor(
         manager=manager,
         history_path=quest_root / "benchmark" / "evaluation_history.jsonl",
-        output_path=quest_root / "egab_input" / "memory_context.md",
+        output_path=quest_root / "benchmark" / "egab_input" / "memory_context.md",
         initial_material=_memory_initial_material(quest_root),
     )
     return monitor

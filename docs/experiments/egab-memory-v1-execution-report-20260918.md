@@ -319,3 +319,28 @@ going; no cross-group access, no auto-restart of the batch).
 
 **Regression test:** `test_duplicate_exhaustion_records_failed_step_and_continues`
 in `tests/test_stepwise_memory_driver.py`. Relevant suite: **13 passed**.
+
+## 12. Memory-loop root cause: T07 trial_id mismatch (2026-09-18, later)
+
+With the duplicate-exhaustion fix in place, the live run
+(`stepwise_diag_EGAB_v7_live`) no longer crashes and completes, but it exposed a
+deeper defect: **no memory version was ever advanced**. All six updater calls were
+`rejected` or `failed`, so the EGAB_MEMORY arm effectively ran with no online
+memory, and the glm-flash proposer kept re-issuing the same config (LR-standard
+variants) until it hit duplicate-exhaustion on later steps.
+
+Root cause (verified): committed public events had `trial_id = None`, while the
+memory validator's T07 rule matches updater references against
+`events[].trial_id`. The glm-flash updater references `candidate_id`-style hashes
+(e.g. `0b8b8fec4cbd163e`), and since `str(None)` matched nothing, **every** patch
+was rejected as `references future/foreign/nonexistent trial ...`. This is a
+harness defect, not a low method score — and it is exactly the kind of updater
+failure the task book §7.3 requires checking.
+
+Fix (commit `1db5990`): `make_real_evaluate` now sets
+`trial_id = candidate_id` (`candidate_hash[:16]`) on every committed record, so
+the validator's reference check accepts the IDs the updater naturally references.
+Verified with the real sealed evaluator + real glm-flash updater: a patch is now
+accepted (`memory_update_status=ok`, `memory_version_after=1`, `v00001` written)
+and a T07 regression assertion was added to
+`tests/test_run_stepwise_memory.py`. Relevant suite: **13 passed**.

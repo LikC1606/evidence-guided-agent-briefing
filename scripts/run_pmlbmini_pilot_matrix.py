@@ -430,7 +430,10 @@ def materialize_block(args: argparse.Namespace, row: dict[str, Any]) -> Path:
             split_seed=args.split_seed,
             agent_seed=row["agent_seed"],
             max_evaluations=args.max_evaluations,
-            max_decisions=args.max_decisions,
+            max_decisions=max(
+                args.max_decisions,
+                args.max_evaluations * 2 if args.max_evaluations != 3 else 0,
+            ),
             overwrite=False,
         )
     )

@@ -344,3 +344,32 @@ Verified with the real sealed evaluator + real glm-flash updater: a patch is now
 accepted (`memory_update_status=ok`, `memory_version_after=1`, `v00001` written)
 and a T07 regression assertion was added to
 `tests/test_run_stepwise_memory.py`. Relevant suite: **13 passed**.
+
+## 13. Live run with memory-loop fixed + attempt-logging (2026-09-18, later)
+
+Re-launched the real live EGAB_MEMORY diagnostic with the T07 fix
+(`stepwise_diag_EGAB_v8_live_memfix`). This run is the first where the memory
+loop actually functions end-to-end on the real model path:
+
+- **Memory versions advance**: updater patches were accepted (`status=ok`) and
+  versions `v00001`→`v00003` were written; host-verified `next_proposal_input`
+  carried these versions into subsequent proposals.
+- **Candidate diversity improved**: baseline 0.8601 → LR/standard 0.8354 →
+  `extra_trees`/robust/depth4/n200 **0.9388**. The proposer moved off the
+  LR-standard family once memory gave it evidence.
+- **No crash**: the run completed all 6 steps (`status=ok`, `steps_completed=6`),
+  confirming both the duplicate-exhaustion and T07 fixes.
+
+Real finding (proposer/updater quality, not a harness defect): on steps 3-6 the
+glm-flash proposer kept re-issuing already-committed configs and hit
+duplicate-exhaustion, so only 2 distinct candidates were committed in the 6-step
+budget. The updater also emitted **truncated, low-signal memory statements**
+(e.g. "...changed_fields were", "...for extra"), so the memory carried little
+actionable direction. These are recorded as development `diagnostic` findings for
+the §7.3 update-usefulness check, not as harness failures.
+
+Attempt-logging fix (commit `a8bcba8`): failed duplicate-exhaustion steps now record
+the **actual proposed candidates** (`proposed_candidates`) in `self.steps` and in
+`candidate_attempts.jsonl`, so the §7.3 attempt-failure rate is auditable and the
+proposer-diversity limitation is visible in the artifacts. Regression assertion
+added to `tests/test_stepwise_memory_driver.py`. Relevant suite: **13 passed**.

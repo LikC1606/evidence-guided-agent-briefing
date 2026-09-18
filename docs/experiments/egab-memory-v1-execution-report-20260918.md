@@ -241,3 +241,55 @@ the latest memory into its text, and records that exact input/version
 (host-verified), instead of relying on an autonomous agent to re-read a file it
 never re-reads. This is the concrete prerequisite the task book set before
 expanding to the 24-trajectory development matrix.
+
+## 10. Live diagnostic block run + offline completion (2026-09-18, final+)
+
+Launched the real diagnostic block for the dynamic arms on
+`molecular_biology_promoters / fold0 / seed230824`, using the real glm-flash
+proposer and real sealed evaluator (`--max-candidates 6`).
+
+**Live EGAB_MEMORY run (`stepwise_diag_EGAB_v2`):** produced 5 real committed
+records before stopping — baseline plus 4 distinct candidates — with host-verified
+delivery and distinct candidates (duplicate suppression working). Real public
+scores reached a strong advantage vs the frozen baseline:
+
+| idx | kind | config | mean ROC-AUC |
+| --- | --- | --- | --- |
+| 0 | baseline | LR / minmax / C=0.5 / n100 | 0.8601 |
+| 1 | cand | LR / standard / n100 | 0.8354 |
+| 2 | cand | **extra_trees / none / depth4 / n100** | **0.9377** |
+| 3 | cand | LR / standard / n50 | 0.8354 |
+| 4 | cand | LR / robust / n50 | 0.8323 |
+
+The run stopped before candidate 5/6: the glm-flash provider returned
+**429 Too Many Requests** on the proposer (and several updater calls). Per task
+book §6.5 / §7.4, a persistent provider rate-limit means the live batch is
+**blocked**, not a method result; it does not license switching models or
+auto-restarting the batch. The partial run is retained as a live diagnostic
+recording.
+
+**Offline completion (deterministic, wiring check — `stepwise_diag_EGAB_v3_complete`
+and `stepwise_diag_GENERIC_v1_complete`):** to close the §4.5/§6.4 host-verified
+wiring check with complete artifacts, both dynamic arms were run with a fixed
+distinct candidate set + mock updater on fresh workspaces. Both produced the full
+6-candidate artifact set:
+
+- `host_verified_delivery: true`, `steps_completed: 6`.
+- `delivery_trace.jsonl` with `host_consumption_evidence: host_injected_next_input`
+  and a monotonic `next_proposal_input_memory_version` 1→6 chain (each step's next
+  input provably contains the corresponding memory version).
+- Real sealed scores on `public_outer_train.csv`; no outer-test access.
+- EGAB_MEMORY public best **0.9469** (extra_trees / minmax / depth8 / n200),
+  with extra_trees candidates 0.9377 and 0.9237, and random_forest 0.9237 /
+  0.9238 — all above the 0.8601 baseline.
+
+**Code (committed `dedc7a1`):** duplicate suppression via `DuplicateCandidate` +
+`max_reproposals` re-propose loop in the driver, and `_snap_to_schema` coercion of
+out-of-schema proposer values to the canonical action schema in the runner.
+Relevant suite: 12 passed.
+
+**§6.4 status:** wiring check for the step-wise host-verified path is **PASS
+(offline/mechanism)** and **live-real partial (5/6) recorded**; the full live
+6-candidate dynamic trajectory and the GENERIC_memory live equivalent remain
+**blocked on provider rate limiting** (§6.5). No subsequent blocks were started;
+no cross-group data access; immutable sealed files untouched.

@@ -15,6 +15,7 @@ from pathlib import Path
 from scripts.experimental_memory import MemoryManager
 from scripts.experimentation_ledger import RunLedger
 from scripts.stepwise_memory_driver import (
+    DuplicateCandidate,
     StepwiseMemoryDriver,
     render_proposal_input,
     write_delivery_trace,
@@ -212,3 +213,42 @@ def test_delivery_trace_written(tmp_path: Path) -> None:
     for row in rows:
         assert row["host_consumption_evidence"] == "host_injected_next_input"
         assert "next_proposal_input_memory_version" in row
+
+
+def test_duplicate_exhaustion_records_failed_step_and_continues(tmp_path: Path) -> None:
+    """§6.5: a proposer that keeps re-issuing an already-committed config must not
+    crash the trajectory; it records a failed candidate attempt and keeps going."""
+    manager = _new_manager(tmp_path)
+    committed = {"model_family": "logistic_regression", "C": 0.5, "n_estimators": 100}
+    events = []
+
+    def propose(_next_input, _step_index):
+        return dict(committed)
+
+    def evaluate(candidate):
+        if candidate.get("kind") == "baseline":
+            ev = {"trial_id": "baseline", "kind": "baseline", "event_index": 0, "candidate": candidate}
+            events.append(ev)
+            return ev
+        # first distinct candidate commits; every later duplicate raises
+        if not any(e.get("candidate") == candidate for e in events):
+            ev = {"trial_id": "cand_1", "kind": "candidate", "event_index": len(events), "candidate": candidate}
+            events.append(ev)
+            return ev
+        raise DuplicateCandidate("duplicate")
+
+    driver = StepwiseMemoryDriver(
+        manager=manager, propose=propose, evaluate=evaluate,
+        initial_material=BRIEF, max_candidates=3, max_reproposals=2,
+    )
+    result = driver.run()
+    assert result["status"] == "ok"
+    # baseline + first distinct candidate committed; remaining steps marked failed
+    assert len(events) == 2
+    failed = [s for s in driver.steps if s.get("error")]
+    assert failed, "expected at least one duplicate-exhaustion failed step"
+    for step in failed:
+        assert step["duplicate"] is True
+        assert step["candidate"] is None
+        assert "duplicated an existing committed candidate" in step["error"]
+    assert any("duplicate-exhaustion" in str(r.get("errors")) for r in driver.delivery_manifest)

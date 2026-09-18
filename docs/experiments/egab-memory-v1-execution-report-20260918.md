@@ -293,3 +293,29 @@ Relevant suite: 12 passed.
 6-candidate dynamic trajectory and the GENERIC_memory live equivalent remain
 **blocked on provider rate limiting** (§6.5). No subsequent blocks were started;
 no cross-group data access; immutable sealed files untouched.
+
+## 11. Live diagnostic re-run + duplicate-exhaustion robustness (2026-09-18, later)
+
+Rel launched the real live EGAB_MEMORY diagnostic after the glm-flash rate limit
+cleared. The live run (`stepwise_diag_EGAB_v6_live`) committed 3 real distinct
+records (baseline 0.8601, LR/standard/n100 0.8354, LR/standard/n50 0.8354) before
+the glm-flash proposer began re-issuing an already-committed config. The
+re-propose loop caught the duplicates, but because the proposer kept returning the
+same config, it hit `max_reproposals` and **hard-crashed the trajectory** with an
+uncaught `DuplicateCandidate`.
+
+Root cause: the duplicate-suppression guard re-raised on exhaustion, and a
+stuck/low-diversity proposer could kill the whole run. This is a robustness bug,
+not a method-scores finding.
+
+**Fix (committed):** on duplicate-exhaustion the driver now records a **failed
+candidate attempt** for the step (`candidate: None`, `duplicate: true`, error
+string) and a matching failed update row in `delivery_manifest`, then **continues
+to the next step** instead of raising. Verified with a stuck-proposer repro
+against the real sealed evaluator + real updater: the run completes with
+`status=ok` and the duplicate-exhausted steps marked failed. Matches task book
+§6.5 (proposer failures are recorded as failed attempts and the trajectory keeps
+going; no cross-group access, no auto-restart of the batch).
+
+**Regression test:** `test_duplicate_exhaustion_records_failed_step_and_continues`
+in `tests/test_stepwise_memory_driver.py`. Relevant suite: **13 passed**.

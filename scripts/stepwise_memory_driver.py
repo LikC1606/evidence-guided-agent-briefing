@@ -168,6 +168,8 @@ class StepwiseMemoryDriver:
         for step in range(1, self.max_candidates + 1):
             next_input = self._next_input(step)
             attempts = 0
+            candidate = None
+            event = None
             while True:
                 candidate = self.propose(next_input, step)
                 attempts += 1
@@ -175,10 +177,41 @@ class StepwiseMemoryDriver:
                     event = self.evaluate(candidate)
                 except DuplicateCandidate:
                     if attempts > self.max_reproposals:
-                        raise
+                        # The proposer keeps returning an already-committed config;
+                        # record a failed candidate attempt for this step and move on
+                        # rather than crash the whole trajectory (task book 6.5).
+                        self.steps.append(
+                            {
+                                "step_index": step,
+                                "next_proposal_input_memory_version": self._input_versions.get(step, "none"),
+                                "host_verified_next_input": True,
+                                "candidate": None,
+                                "event": None,
+                                "error": f"all {attempts} proposals duplicated an existing committed candidate",
+                                "duplicate": True,
+                            }
+                        )
+                        # mark this step as failed and advance to the next one
+                        self.reproposals[step] = self.reproposals.get(step, 0) + 1
+                        self.delivery_manifest.append(
+                            {
+                                "step_index": step,
+                                "feedback_event_id": None,
+                                "memory_version_before": str((self.manager.latest_version() or {}).get("version") or "none"),
+                                "memory_version_after": "none",
+                                "memory_update_status": "failed",
+                                "memory_context_emitted": "",
+                                "next_proposal_input_memory_version": "none",
+                                "errors": ["duplicate-exhaustion: no distinct candidate proposed"],
+                            }
+                        )
+                        break
                     self.reproposals[step] = self.reproposals.get(step, 0) + 1
                     continue
                 break
+            if event is None:
+                # failed step (duplicate exhaustion); continue to next step
+                continue
             self.manager.run.append_public_event(event)
             self.steps.append(
                 {

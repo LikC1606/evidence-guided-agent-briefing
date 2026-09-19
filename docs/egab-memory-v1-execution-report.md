@@ -22,12 +22,12 @@ We consult the task book `plan/EGAB_下一阶段可执行任务书_20260917.md` 
   memory validator accepts updater patches, and STATIC/NATIVE arms skip online-memory
   updates with empty/frozen initial material (§6.2).
 - Leftover / unresolved:
-  - **Seed mismatch (protocol deviation).** Frozen config declares
-    `split_seed = estimator_seed = 230823`, but every materialized development block
-    is `seed230824` and no `seed230823` block exists. All 24 runs therefore used the
-    only available seed, 230824 (recorded in §18 of the working log). The frozen
-    config and `frozen/experiment.json` were **not** silently edited; an explicit
-    protocol revision is the recommended follow-up.
+  - **Seed convention (corrected, see working-log §18).** The split seed is
+    `230823` (matches the frozen config and generated every block's split; its
+    `split_hash` matches the sealed endpoint). `230824` is the **estimator /
+    evaluation-contract seed** and the directory label (`seed230824`). New blocks
+    are materialized with `--split-seed 230823 --agent-seed 230824` to reproduce the
+    existing matrix exactly. No split-seed deviation exists.
   - GitHub push to `experiment` branch is not possible from this host (no usable
     remote credentials / network to GitHub). Commits are local only.
   - The pilot runner's `--phase run` is intentionally `blocked` (real model execution

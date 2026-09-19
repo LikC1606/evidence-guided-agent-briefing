@@ -47,31 +47,44 @@ def make_codex_updater(
         model,
     ]
 
+    def _rate_limited(stderr: str) -> bool:
+        low = stderr.lower()
+        return "429" in low or "rate limit" in low or "too many requests" in low
+
     def updater(prompt: str, max_tokens: int, updater_timeout: float) -> tuple[str, str]:
-        with tempfile.TemporaryDirectory(prefix="egab-updater-") as td:
-            out = Path(td) / "last_message.txt"
-            cmd = [binary, "exec", *flags, "-o", str(out), prompt]
-            started = time.monotonic()
-            try:
-                proc = subprocess.run(
-                    cmd,
-                    cwd=str(workdir),
-                    capture_output=True,
-                    text=True,
-                    timeout=max(updater_timeout, timeout),
-                )
-            except subprocess.TimeoutExpired:
-                return "", f"updater timed out after {max(updater_timeout, timeout):.0f}s"
-            elapsed = time.monotonic() - started
-            text = ""
-            if out.is_file():
-                text = out.read_text(encoding="utf-8", errors="replace").strip()
-            stderr = (proc.stderr or "").strip()[-1500:]
-            if proc.returncode != 0:
-                return "", f"codex updater rc={proc.returncode}: {stderr or text[:500]}"
-            if not text:
-                return "", f"codex updater returned empty output (rc=0, {elapsed:.0f}s)"
-            return text, None
+        # Bounded retry with backoff only for transient rate-limit (429) failures on
+        # an *uncommitted* proposal/update call. This never re-runs a committed
+        # request and never changes an already-accepted result.
+        backoff = float(timeout) and 10.0
+        for attempt in range(5):
+            with tempfile.TemporaryDirectory(prefix="egab-updater-") as td:
+                out = Path(td) / "last_message.txt"
+                cmd = [binary, "exec", *flags, "-o", str(out), prompt]
+                started = time.monotonic()
+                try:
+                    proc = subprocess.run(
+                        cmd,
+                        cwd=str(workdir),
+                        capture_output=True,
+                        text=True,
+                        timeout=max(updater_timeout, timeout),
+                    )
+                except subprocess.TimeoutExpired:
+                    return "", f"updater timed out after {max(updater_timeout, timeout):.0f}s"
+                elapsed = time.monotonic() - started
+                text = ""
+                if out.is_file():
+                    text = out.read_text(encoding="utf-8", errors="replace").strip()
+                stderr = (proc.stderr or "").strip()[-1500:]
+                if proc.returncode != 0 and _rate_limited(stderr) and attempt < 4:
+                    time.sleep(backoff * (attempt + 1))
+                    continue
+                if proc.returncode != 0:
+                    return "", f"codex updater rc={proc.returncode}: {stderr or text[:500]}"
+                if not text:
+                    return "", f"codex updater returned empty output (rc=0, {elapsed:.0f}s)"
+                return text, None
+        return "", "codex updater exceeded 429 retry limit"
 
     return updater
 

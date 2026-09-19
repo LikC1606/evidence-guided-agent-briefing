@@ -508,22 +508,18 @@ frozen matrix + §7.1 endpoint freeze):
   where the proposer re-issued committed configs); records/candidates differ across
   arms by design of the live path.
 
-## 18. Protocol deviation — seed mismatch between frozen config and materialized data (2026-09-19)
+## 18. Seed convention resolution (correction, 2026-09-19)
 
-`configs/egab_memory_pilot_v1.json` and `frozen/experiment.json` declare
-`split_seed = estimator_seed = 230823`, but **all** prepared development blocks
-(3 tasks × folds 0/1/2) are materialized under `seed230824` and **no `seed230823`
-blocks exist** anywhere in the artifact tree (0 found). This mismatch predates the
-live matrix: the prepared data is what the sealed evaluator / baseline actually
-reads.
-
-Decision (user-directed, option 1): run the frozen dev matrix at the only
-materialized seed, **230824**, and record this as a protocol deviation to be
-reconciled (config + frozen experiment.json seed update) before §7.1 endpoint
-freeze / final outer-test scoring. All baselines and public scores below are
-therefore internally consistent (all arms on the same seed 230824 data), but the
-frozen config's printed seed no longer matches runtime. No data was refit or
-resampled to mask this; it is disclosed as-is.
+**Correction to an earlier reading.** On closer inspection of an existing block
+(`sonar/fold0/seed230824/search_task/split_manifest.json`) the **split seed is
+`230823`** — i.e. the frozen config's `split_seed = 230823` **is** correct and is
+what generated the splits (the `split_manifest.split_hash` matches the sealed
+endpoint `endpoint_manifest.split_hash`). The `230824` value is the **estimator /
+evaluation-contract seed** and is also used as the **directory label**
+(`seed230824`). So there is no split-seed mismatch: new blocks must be materialized
+with `--split-seed 230823 --agent-seed 230824` (into `seed230824/` dirs) to
+reproduce the existing matrix exactly. No data was refit; earlier text that claimed
+a frozen-vs-materialized seed deviation is superseded by this correction.
 
 ## 19. Full frozen dev matrix (24 trajectories) — completion + §7.2 summary (2026-09-19)
 

@@ -435,3 +435,43 @@ before any method conclusion, §7.1/§7.4):
 - Record counts are NOT equal across arms (data skew); the fixed §7.4 rule applies:
   no cross-task significance claim, and the two core differences
   (EGAB−NATIVE, EGAB−GENERIC) require NATIVE/STATIC runs and the full matrix.
+
+## 16. First-block four-arm matrix complete: STATIC + NATIVE (2026-09-19)
+
+Completed the two remaining arms of the first block
+(`molecular_biology_promoters / fold0 / seed230824`) with the fixed harness —
+real glm-flash proposer, real sealed evaluator, and (per §6.2) **no online-memory
+updater** for the non-dynamic arms. STATIC kept the frozen shared brief; NATIVE was
+launched with an empty initial-material string.
+
+| arm | run | initial material | best (public) | baseline | records | memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| STATIC | `stepwise_diag_STATIC_v1_live` | frozen brief | **0.9341** (random_forest/robust/d4/n100) | 0.8601 | b+4 | none (static) |
+| NATIVE | `stepwise_diag_NATIVE_v1_live` | (empty) | **0.9341** (random_forest/none/d4/n100) | 0.8601 | b+5 | none (static) |
+
+Verification (both PASS):
+- `delivery_trace.jsonl` rows all `memory_update_status: "static"`, memory
+  versions stay `none`, `memory_versions/` empty → no updater consumed ✓
+- NATIVE `outcome.initial_material == ""` (no brief injected) ✓
+- Both `status: ok`, `steps_completed: 6`, `host_verified_delivery: true` ✓
+- STATIC hit duplicate-exhaustion twice (proposer re-issued committed LR
+  configs); NATIVE committed all 6 distinct candidates ✓
+
+The first block's four-arm matrix is now complete (real glm-flash path, one block):
+
+| arm | public best | records |
+| --- | --- | --- |
+| EGAB_MEMORY | 0.9388 | b+2 |
+| GENERIC_MEMORY | 0.9527 | b+5 |
+| STATIC | 0.9341 | b+4 |
+| NATIVE | 0.9341 | b+5 |
+
+Core differences on this single block (diagnostic only, not a §7.4 conclusion):
+- EGAB − NATIVE = +0.0047
+- EGAB − GENERIC = −0.0139
+- GENERIC − NATIVE = +0.0186
+
+Per §7.4 a single block (< full planned matrix) does not license a method
+conclusion; record counts differ across arms and only development tasks
+(sonar/saheart) have the dynamic arms run so far. The remaining gated step is
+§7.1 endpoint freeze + final outer-test scoring after the full freeze matrix.

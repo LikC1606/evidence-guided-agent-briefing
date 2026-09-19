@@ -524,3 +524,55 @@ freeze / final outer-test scoring. All baselines and public scores below are
 therefore internally consistent (all arms on the same seed 230824 data), but the
 frozen config's printed seed no longer matches runtime. No data was refit or
 resampled to mask this; it is disclosed as-is.
+
+## 19. Full frozen dev matrix (24 trajectories) — completion + §7.2 summary (2026-09-19)
+
+All 24 frozen dev trajectories (3 tasks × repeat 1/2 × 4 arms) are now complete as
+real glm-flash live diagnostics on the materialized seed-230824 data. Public best =
+best inner-split ROC-AUC of each run's committed evaluation history; baseline is the
+frozen per-task LR baseline on the same split.
+
+| task | baseline | arm | rep1 | rep2 |
+| --- | --- | --- | --- | --- |
+| molecular_biology_promoters | 0.8601 | NATIVE | 0.9341 | 0.9341 |
+| | | STATIC | 0.9341 | 0.9413 |
+| | | GENERIC_MEMORY | 0.9527 | 0.9341 |
+| | | EGAB_MEMORY | 0.9388 | 0.9349 |
+| sonar | 0.8276 | NATIVE | 0.9591 | 0.9413 |
+| | | STATIC | 0.9747 | 0.8320 |
+| | | GENERIC_MEMORY | 0.8320 | 0.9591 |
+| | | EGAB_MEMORY | 0.9404 | 0.9626 |
+| saheart | 0.7685 | NATIVE | 0.7767 | 0.7771 |
+| | | STATIC | 0.7767 | 0.7771 |
+| | | GENERIC_MEMORY | 0.7767 | 0.7771 |
+| | | EGAB_MEMORY | 0.7767 | 0.7771 |
+
+### §7.2 fixed core differences (per-task arm deltas; mean/stdev over 3 tasks)
+
+| difference | rep1 mean (sd) | rep2 mean (sd) | pooled mean |
+| --- | --- | --- | --- |
+| EGAB − NATIVE | −0.0047 (0.010) | +0.0073 (0.010) | **+0.0013** |
+| EGAB − GENERIC_MEMORY | +0.0315 (0.055) | +0.0014 (0.002) | **+0.0165** |
+| EGAB − STATIC (aux) | −0.0099 (0.017) | +0.0414 (0.063) | +0.0158 |
+| STATIC − NATIVE (aux) | +0.0052 | −0.0341 | −0.0145 |
+
+### §7.3 update-usefulness (development-diagnostic read, all updates retained, no score-filtering)
+- Dynamic arms did advance memory versions on both repeats; updater produced a
+  minority of `invalid`/`rejected` rows (e.g. promoters GENERIC rep2, saheart EGAB
+  rep2) but runs continued and committed distinct candidates afterward.
+- Duplicate-exhaustion (`failed` delivery rows where the proposer re-issued an
+  already-committed config) appeared on most runs, so committed candidate counts
+  vary by arm/repeat (3–6); §7.4's "equal candidates ≠ equal compute" caveat holds.
+
+### §7.4 honest reading (single fold, dev-only, no method conclusion)
+- **No systematic EGAB net gain: EGAB − NATIVE pooled ≈ +0.0013**, i.e. essentially
+  zero across this single fold; the positive EGAB − GENERIC (+0.0165) is driven
+  almost entirely by the sonar rep1 +0.108 outlier.
+- **Heterogeneity is the dominant signal**: sonar arms swing across repeats
+  (STATIC 0.9747→0.832, GENERIC 0.832→0.9591) with no stable arm ranking; saheart
+  shows no arm lifting at all (all ≈ 0.777). This matches §7.4's
+  "收益集中于单个任务或变化极不稳定 → 报告异质性与证据不足".
+- Per §7.4 the correct next step is **not** to expand or tune: finish the frozen
+  matrix (done) and stop, then optionally freeze candidate + run the §7.1 sealed
+  outer-test endpoint for the descriptive final table. No p-value is used as a
+  continue/stop criterion here (dev fold only).

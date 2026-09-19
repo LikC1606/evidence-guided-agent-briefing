@@ -123,6 +123,21 @@ class StepwiseMemoryDriver:
         event_id = event.get("feedback_event_id") or event.get("event_index") or event.get("evaluation_index")
         before = self.manager.latest_version()
         before_v = str(before.get("version")) if before else "none"
+        # Task book 6.2: STATIC/NATIVE carry frozen material only and never
+        # consume online-memory update calls (memory stays at "none").
+        if self.manager.mode not in ("EGAB_MEMORY", "GENERIC_MEMORY"):
+            self.delivery_manifest.append(
+                {
+                    "step_index": step_index,
+                    "feedback_event_id": event_id,
+                    "memory_version_before": before_v,
+                    "memory_version_after": "none",
+                    "memory_update_status": "static",
+                    "memory_context_emitted": "",
+                    "next_proposal_input_memory_version": "none",
+                }
+            )
+            return
         updates_before = len(self.manager.run.memory_updates())
         try:
             update = self.manager.request_update(

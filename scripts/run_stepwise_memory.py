@@ -333,7 +333,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         manager.updater = _make_updater(model=updater_model, workspace=workspace)
 
-    initial_material = _read_initial_material(task_root, args.brief)
+    if args.arm == "NATIVE":
+        initial_material = ""  # task book 6.2: native arm gets no initial material
+    else:
+        initial_material = _read_initial_material(task_root, args.brief)
 
     if args.propose_json:
         fixed = json.loads(args.propose_json)

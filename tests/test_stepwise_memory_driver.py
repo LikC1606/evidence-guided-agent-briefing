@@ -255,3 +255,26 @@ def test_duplicate_exhaustion_records_failed_step_and_continues(tmp_path: Path) 
         assert step.get("proposed_candidates"), "failed step must log its attempted candidates"
         assert all(c == committed for c in step["proposed_candidates"])
     assert any("duplicate-exhaustion" in str(r.get("errors")) for r in driver.delivery_manifest)
+
+
+def test_static_native_arm_skips_memory_updates(tmp_path: Path) -> None:
+    """§6.2: STATIC/NATIVE carry frozen material only and never advance online
+    memory — the delivery trace records a static row and no version is written."""
+    for arm in ("STATIC", "NATIVE"):
+        manager = _new_manager(tmp_path, arm=arm)
+        propose, evaluate, _calls, _events = _make_propose_evaluate()
+        driver = StepwiseMemoryDriver(
+            manager=manager, propose=propose, evaluate=evaluate,
+            initial_material="" if arm == "NATIVE" else BRIEF,
+            max_candidates=2, max_reproposals=2,
+        )
+        result = driver.run()
+        assert result["status"] == "ok"
+        # no memory version was ever created for a static/native arm
+        versions = list((tmp_path / f"mv_{arm}").glob("*.json"))
+        assert not versions, f"{arm} must not create memory versions"
+        updates = manager.run.memory_updates()
+        assert not updates, f"{arm} must not consume online-memory update calls"
+        for row in driver.delivery_manifest:
+            assert row["memory_update_status"] == "static"
+            assert row["memory_version_after"] == "none"

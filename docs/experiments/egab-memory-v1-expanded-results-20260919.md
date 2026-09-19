@@ -1,5 +1,10 @@
 # EGAB Memory v1 — Expanded Cross-Dataset Results (2026-09-19)
 
+> **Superseded by the 13-dataset expansion** — see
+> `egab-memory-v1-expanded-results-13datasets-20260919.md` (adds vote, bupa,
+> breast_cancer, colic, spectf; 104 trajectories total). Kept here for the
+> 8-dataset snapshot.
+
 Extension of the P4 memory experiment to **5 additional PMLBmini datasets**
 (`ionosphere`, `haberman`, `heart_statlog`, `glass2`, `biomed`) on top of the
 original 3 (`molecular_biology_promoters`, `sonar`, `saheart`). Same protocol as the

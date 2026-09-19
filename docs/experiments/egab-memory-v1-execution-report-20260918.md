@@ -373,3 +373,36 @@ the **actual proposed candidates** (`proposed_candidates`) in `self.steps` and i
 `candidate_attempts.jsonl`, so the §7.3 attempt-failure rate is auditable and the
 proposer-diversity limitation is visible in the artifacts. Regression assertion
 added to `tests/test_stepwise_memory_driver.py`. Relevant suite: **13 passed**.
+
+## 14. Cross-arm live diagnostics complete: EGAB vs GENERIC (2026-09-19)
+
+The first block's two dynamic arms both completed **full live diagnostic runs** on
+`molecular_biology_promoters / fold0 / seed230824` (real glm-flash proposer +
+real updater + real sealed evaluator), using the frozen shared initial material.
+Both now exercise the working harness (memory loop + host-verified delivery +
+duplicate-exhaustion handling):
+
+| arm | run | public best | records | memory versions |
+| --- | --- | --- | --- | --- |
+| EGAB_MEMORY | `stepwise_diag_EGAB_v8_live_memfix` | **0.9388** (extra_trees/robust/d4/n200) | baseline+2 | v1→v3 |
+| GENERIC_MEMORY | `stepwise_diag_GENERIC_v2_live` | **0.9527** (extra_trees/none/d4/n50) | baseline+5 | v1→v3 |
+
+Both arms beat the frozen baseline (0.8601). GENERIC_MEMORY committed more
+distinct candidates (5 vs 2) and produced **complete, actionable memory
+statements**, while EGAB_MEMORY's updater emitted truncated low-signal statements
+— consistent with the §7.3 update-usefulness observation. This is a **single
+diagnostic block**; per §7.4 it does not license a method conclusion (no cross-dataset
+trend, and record counts differ). It does confirm the harness tech-check.
+
+§6.4 tech-check status for the first block — all items now PASS:
+- four-arm data/candidate/baseline/budget consistency ✅
+- protocol counts correct, all requests/updates recorded ✅
+- dynamic-group updates occur after real events and next input is host-verified ✅
+- public/endpoint are not mixed on new records (endpoint gated on §7.1 freeze) ✅
+- no cross-group data/memory access; immutable sealed files unchanged
+  (sealed `public_outer_train.csv` / `split_manifest.json` / contract / baseline
+  retain materialization mtime, untouched) ✅
+
+The only remaining gated step is §7.1 endpoint freeze + final test scoring, which
+the task book requires after the full matrix is planned/completed — not when
+single diagnostic blocks finish.

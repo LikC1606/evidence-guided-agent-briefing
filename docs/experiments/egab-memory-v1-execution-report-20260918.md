@@ -507,3 +507,20 @@ frozen matrix + §7.1 endpoint freeze):
 - Duplicate-exhaustion appeared on the saheart runs (`failed` rows in delivery trace
   where the proposer re-issued committed configs); records/candidates differ across
   arms by design of the live path.
+
+## 18. Protocol deviation — seed mismatch between frozen config and materialized data (2026-09-19)
+
+`configs/egab_memory_pilot_v1.json` and `frozen/experiment.json` declare
+`split_seed = estimator_seed = 230823`, but **all** prepared development blocks
+(3 tasks × folds 0/1/2) are materialized under `seed230824` and **no `seed230823`
+blocks exist** anywhere in the artifact tree (0 found). This mismatch predates the
+live matrix: the prepared data is what the sealed evaluator / baseline actually
+reads.
+
+Decision (user-directed, option 1): run the frozen dev matrix at the only
+materialized seed, **230824**, and record this as a protocol deviation to be
+reconciled (config + frozen experiment.json seed update) before §7.1 endpoint
+freeze / final outer-test scoring. All baselines and public scores below are
+therefore internally consistent (all arms on the same seed 230824 data), but the
+frozen config's printed seed no longer matches runtime. No data was refit or
+resampled to mask this; it is disclosed as-is.

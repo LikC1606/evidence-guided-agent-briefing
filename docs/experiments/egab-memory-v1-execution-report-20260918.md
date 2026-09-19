@@ -475,3 +475,35 @@ Per §7.4 a single block (< full planned matrix) does not license a method
 conclusion; record counts differ across arms and only development tasks
 (sonar/saheart) have the dynamic arms run so far. The remaining gated step is
 §7.1 endpoint freeze + final outer-test scoring after the full freeze matrix.
+
+## 17. sonar + saheart STATIC/NATIVE — three tasks four-armed (2026-09-19)
+
+Launched the two remaining non-dynamic arms for the sonar and saheart dev tasks
+(same fixed harness, real glm-flash proposer, real sealed evaluator, no online
+memory updater per §6.2). STATIC used each task's frozen shared brief
+(`runs/STATIC/egab_brief.md`, mirroring the promoters structure); NATIVE was run
+with empty initial material. All runs `status:ok`, `steps_completed:6`,
+`host_verified_delivery:true`, `memory_versions/` empty, and delivery traces all
+`memory_update_status:"static"`.
+
+complete four-arm matrix (public best w/ records = distinct committed candidates):
+
+| task | baseline | EGAB_MEMORY | GENERIC_MEMORY | STATIC | NATIVE |
+| --- | --- | --- | --- | --- | --- |
+| molecular_biology_promoters | 0.8601 | 0.9388 (b+2) | 0.9527 (b+5) | 0.9341 (b+4) | 0.9341 (b+5) |
+| sonar | 0.8276 | 0.9404 (b+5) | 0.832 (b+2) | **0.9747** (b+6) | 0.9591 (b+5) |
+| saheart | 0.7685 | 0.7767 (b+3) | 0.7767 (b+3) | 0.7767 (b+3) | 0.7767 (b+3) |
+
+Notes (dev diagnostics; §7.4 still governs — no method conclusion until the full
+frozen matrix + §7.1 endpoint freeze):
+- sonar STATIC (0.9747, extra_trees/none/n200) reached the highest of any arm on
+  any task so far. On sonar the non-dynamic arms out-scored the dynamic EGAB/GENERIC
+  arms (0.9404/0.832), highlighting why the fixed matrix is required before
+  attributing gains to memory.
+- saheart was hard: every arm stayed at 0.7767 (LR-standard/n100); tree ensembles
+  did not lift the sealed score on this set.
+- STATIC/NATIVE memory isolation held on all runs (memory `none`, no updater calls);
+  NATIVE initial material was empty on all three tasks.
+- Duplicate-exhaustion appeared on the saheart runs (`failed` rows in delivery trace
+  where the proposer re-issued committed configs); records/candidates differ across
+  arms by design of the live path.

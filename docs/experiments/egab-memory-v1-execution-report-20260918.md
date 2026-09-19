@@ -576,3 +576,53 @@ frozen per-task LR baseline on the same split.
   matrix (done) and stop, then optionally freeze candidate + run the §7.1 sealed
   outer-test endpoint for the descriptive final table. No p-value is used as a
   continue/stop criterion here (dev fold only).
+
+## 20. §7.1 endpoint freeze + sealed outer-test scoring (2026-09-19)
+
+All planned searches completed, so per §7.1 the final candidate of each of the 24
+runs was frozen (best **public** candidate from that run's evaluation history), then
+scored **once** against the **sealed outer test** (`sealed_endpoint/outer_test.csv`,
+split-hash matched to the search contract). Proposers/updaters never saw the score.
+Implemented as a thin scorer `scripts/score_stepwise_endpoints.py`, which is
+idempotent (refuses/`--force`-gated re-open) and verifies
+`split_manifest.split_hash == endpoint_manifest.split_hash` plus no outer-train/test
+row-ID overlap before scoring.
+
+Endpoint outer_test_roc_auc by arm, dataset-equal-weight (per-task mean of 2 repeats,
+then mean over 3 tasks):
+
+| arm | promoters | sonar | saheart | overall (equal-weight) |
+| --- | --- | --- | --- | --- |
+| NATIVE | 0.9506 | 0.9365 | 0.7769 | **0.8880** |
+| STATIC | 0.9491 | 0.8995 | 0.7769 | 0.8751 |
+| GENERIC_MEMORY | 0.9105 | 0.8989 | 0.7769 | 0.8621 |
+| EGAB_MEMORY | 0.9375 | 0.9269 | 0.7769 | 0.8804 |
+
+§7.2 fixed differences on the endpoint metric (dataset-equal-weight):
+
+| difference | per-task | mean (sd) |
+| --- | --- | --- |
+| EGAB − NATIVE | promoters −0.0131, sonar −0.0096, saheart 0.0 | **−0.0076 (0.005)** |
+| EGAB − GENERIC | +0.027, +0.0281, 0.0 | **+0.0184 (0.013)** |
+| EGAB − STATIC | −0.0116, +0.0274, 0.0 | +0.0053 (0.016) |
+| STATIC − NATIVE | rep1 +0.0004, rep2 −0.0261 | −0.0129 |
+
+### §7.4-oriented endpoint reading
+- On the **final sealed metric, NATIVE is the best arm (0.8880)**; EGAB (0.8804)
+  is **worse than NATIVE by ≈ 0.0076**, so the EGAB memory module does **not**
+  produce a systematic endpoint net gain on this single fold.
+- EGAB beats GENERIC on the endpoint (+0.0184) — consistent with the §7.3
+  observation that GENERIC's free-form summaries (and its low-signal/truncated
+  statements) did not help on the outer test; but GENERIC's weak endpoint is not
+  evidence EGAB is good in absolute terms.
+- Public-vs-endpoint divergence is large for some runs (e.g. promoters GENERIC rep1
+  public 0.9527 → endpoint 0.8704; sonar STATIC rep1 0.9747 → 0.957), which is the
+  exact public/endpoint separation §7.1 requires and reinforces that single-run
+  public wins are not configurable conclusions.
+- saheart is a floor on all arms (≈0.777 for rep1, ≈0.776 for rep2): no arm lifts
+  the endpoint there.
+- Scope: one fold, dev-only, dataset-equal-weight descriptive summary. Per §7.2 no
+  cross-dataset significance claim and no p-value-driven continue/stop. The honest
+  §7.4 conclusion is heterogeneity + **no EGAB net endpoint gain vs NATIVE**; this
+  is a dev signal to re-freeze an independent confirmation plan rather than claim a
+  win.

@@ -406,3 +406,32 @@ trend, and record counts differ). It does confirm the harness tech-check.
 The only remaining gated step is §7.1 endpoint freeze + final test scoring, which
 the task book requires after the full matrix is planned/completed — not when
 single diagnostic blocks finish.
+
+## 15. Cross-task development diagnostics: sonar + saheart (2026-09-19)
+
+Completed the two remaining development tasks (seed 230824, fold 0), both dynamic
+arms each, using the same frozen brief / fixed harness with real glm-flash
+proposer+updater and the real sealed evaluator. Frozen briefs were materialized
+into the sonar/saheart blocks (they lacked the `runs/` arm dirs).
+
+| task | arm | run | best (public) | baseline | records |
+| --- | --- | --- | --- | --- | --- |
+| molecular_biology_promoters | EGAB_MEMORY | stepwise_diag_EGAB_v8_live_memfix | 0.9388 | 0.8601 | b+2 |
+| molecular_biology_promoters | GENERIC_MEMORY | stepwise_diag_GENERIC_v2_live | 0.9527 | 0.8601 | b+5 |
+| sonar | EGAB_MEMORY | stepwise_diag_sonar_EGAB_v1_live | **0.9404** | 0.8276 | b+5 |
+| sonar | GENERIC_MEMORY | stepwise_diag_sonar_GENERIC_v1_live | 0.832 | 0.8276 | b+2 |
+| saheart | EGAB_MEMORY | stepwise_diag_saheart_EGAB_v1_live | 0.7767 | 0.7685 | b+3 |
+| saheart | GENERIC_MEMORY | stepwise_diag_saheart_GENERIC_v1_live | 0.7767 | 0.7685 | b+3 |
+
+Notes (all development diagnostics — the task book requires the full frozen matrix
+before any method conclusion, §7.1/§7.4):
+- Best candidates were tree ensembles where the memory steered off the
+  LR-standard family: promoters GENERIC 0.9527 (extra_trees), sonar EGAB 0.9404
+  (random_forest). On the harder saheart set both arms stayed near baseline.
+- The glm-flash proposer repeatedly re-issued committed configs, producing
+  duplicate-exhaustion on later steps (fewer committed candidates than budget);
+  the harness recorded these as failed attempts rather than crashing, and memory
+  versions advanced where the updater produced valid patches.
+- Record counts are NOT equal across arms (data skew); the fixed §7.4 rule applies:
+  no cross-task significance claim, and the two core differences
+  (EGAB−NATIVE, EGAB−GENERIC) require NATIVE/STATIC runs and the full matrix.

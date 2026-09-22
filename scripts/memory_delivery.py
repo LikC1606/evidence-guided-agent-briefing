@@ -47,20 +47,46 @@ def read_jsonl_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _row_score(row: dict[str, Any]) -> Any:
+    """Best-effort public score for one evaluation_history row.
+
+    Outcome-run rows (mounted ``egab_record.py``) carry the primary metric value
+    under the metric-named field (e.g. ``correctness_gated_geometric_mean_median_runtime_seconds``),
+    not ``score``. Fall back to that field when present so dynamic-memory updates
+    receive real values instead of null.
+    """
+    value = row.get("score")
+    if value is not None:
+        return value
+    metric_name = row.get("metric")
+    if metric_name and isinstance(metric_name, str):
+        candidate = row.get(metric_name)
+        if candidate is not None:
+            return candidate
+    return None
+
+
 def feedback_event_from_row(row: dict[str, Any], *, index: int) -> dict[str, Any]:
     """Map one committed public evaluation_history row to a feedback event."""
     kind = str(row.get("kind") or "candidate")
     candidate_id = row.get("candidate_id") or row.get("candidate_hash") or f"cand_{index}"
+    public_score = _row_score(row)
+    metric = None
+    if isinstance(row.get("metrics"), dict):
+        metric = row.get("metrics", {}).get("roc_auc")
+    if metric is None:
+        metric = public_score
+    changed = list(row.get("changed_fields") or row.get("effective_changed_fields") or [])
     return {
         "trial_id": str(candidate_id),
         "event_index": index,
         "kind": kind,
         "attribution_unit": "atomic",
-        "public_score": row.get("score"),
+        "public_score": public_score,
         "baseline_score": row.get("baseline_score"),
-        "changed_fields": list(row.get("changed_fields") or []),
-        "effective_changed_fields": list(row.get("changed_fields") or []),
-        "metric": (row.get("metrics") or {}).get("roc_auc") if isinstance(row.get("metrics"), dict) else row.get("score"),
+        "changed_fields": changed,
+        "effective_changed_fields": changed,
+        "metric": metric,
     }
 
 
@@ -101,7 +127,7 @@ class MemoryDeliveryMonitor:
                 {
                     "index": row.get("evaluation_index"),
                     "kind": row.get("kind"),
-                    "score": row.get("score"),
+                    "score": _row_score(row),
                     "changed_fields": row.get("changed_fields"),
                 }
             )

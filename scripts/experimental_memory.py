@@ -312,6 +312,14 @@ class MemoryManager:
                     memory_update_status = "invalid"
                     patch = {"operations": [{"op": "no_change"}]}
                     provider_note = "updater returned non-JSON"
+                # Normalize common model shapes: a bare list of operations, or a
+                # dict whose top-level value is already an operations list.
+                if isinstance(patch, list):
+                    patch = {"operations": patch}
+                elif isinstance(patch, dict) and "operations" not in patch and len(patch) == 1:
+                    only = next(iter(patch.values()))
+                    if isinstance(only, list):
+                        patch = {"operations": only}
         event_id = recent_event.get("feedback_event_id") or recent_event.get("event_index")
         before = self.latest_version()
         try:

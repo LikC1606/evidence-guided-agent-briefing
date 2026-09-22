@@ -48,7 +48,7 @@ except ModuleNotFoundError:
     write_delivery_trace = _mods["memory_consumption_audit"].write_delivery_trace
     make_codex_updater = _mods["memory_updater"].make_codex_updater
 
-MEMORY_ARMS = {"EGAB_MEMORY", "GENERIC_MEMORY"}
+MEMORY_ARMS = {"EGAB_MEMORY", "GENERIC_MEMORY", "EGAB_DYNAMIC", "EGAB_GENERIC_UPDATE"}
 
 
 CONTRACT_VERSION = "egab.deepscientist_outcome_run.v1"
@@ -65,6 +65,9 @@ KNOWN_ARM_ARTIFACTS = {
     "search_only_brief.md",
     "irrelevant_brief.md",
     "evidence_provenance.json",
+    "current_auto.md",
+    "reviewed_reference.md",
+    "direct_brief.md",
 }
 ARM_REQUIRED_FILES = {
     "NO_BRIEF": [],
@@ -80,6 +83,12 @@ ARM_REQUIRED_FILES = {
     "STATIC": ["egab_brief.md"],
     "GENERIC_MEMORY": ["egab_brief.md"],
     "EGAB_MEMORY": ["egab_brief.md"],
+    "CURRENT_AUTO": ["current_auto.md"],
+    "REVIEWED_REFERENCE": ["reviewed_reference.md"],
+    "DIRECT_CONTENT": ["direct_brief.md"],
+    "EGAB_STATIC": ["agent_brief.md"],
+    "EGAB_GENERIC_UPDATE": ["agent_brief.md"],
+    "EGAB_DYNAMIC": ["agent_brief.md"],
 }
 ARM_OPTIONAL_FILES = {
     "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
@@ -95,6 +104,12 @@ ARM_OPTIONAL_FILES = {
     "STATIC": [],
     "GENERIC_MEMORY": ["memory_context.md"],
     "EGAB_MEMORY": ["memory_context.md"],
+    "CURRENT_AUTO": [],
+    "REVIEWED_REFERENCE": [],
+    "DIRECT_CONTENT": [],
+    "EGAB_STATIC": [],
+    "EGAB_GENERIC_UPDATE": ["memory_context.md"],
+    "EGAB_DYNAMIC": ["memory_context.md"],
 }
 MOUNT_AUDIT_FILE = "egab_mount_audit.json"
 MAX_QUEST_ID_LENGTH = 72
@@ -657,9 +672,53 @@ def render_message(
             "- Before proposing routes, read `egab_input/egab_brief.md` as fixed background material.",
             "- After each committed public evaluation, an updated `egab_input/memory_context.md` (conditional, evidence-referenced memory) is delivered into the next proposal input; use it for your next actions.",
         ],
+        "CURRENT_AUTO": [
+            "- Before proposing routes, read `egab_input/current_auto.md` exactly once as fixed background material.",
+            "- The material is the frozen auto-generated content for this task; use it only as prior knowledge, never as verified endpoint evidence.",
+            "- Do not look for or use any reviewed reference, policy IR, or sibling-arm artifact.",
+        ],
+        "REVIEWED_REFERENCE": [
+            "- Before proposing routes, read `egab_input/reviewed_reference.md` exactly once as fixed background material.",
+            "- The material is the frozen, reviewed reference template for this task; use it only as prior knowledge, never as verified endpoint evidence.",
+            "- Do not look for or use any auto content, policy IR, or sibling-arm artifact.",
+        ],
+        "DIRECT_CONTENT": [
+            "- Before proposing routes, read `egab_input/direct_brief.md` exactly once as fixed background material.",
+            "- Use it only as prior knowledge, not as verified endpoint evidence.",
+            "- Do not look for any sibling-arm artifact.",
+        ],
+        "EGAB_STATIC": [
+            "- Before proposing routes, read `egab_input/agent_brief.md` exactly once as fixed background material.",
+            "- Treat the material as frozen structured content that does not change across proposals.",
+            "- Treat each method unit's `source_support_status` and `task_evidence_status` as distinct: source status records what the cited source supports, task evidence status records what is established within this task.",
+            "- Do not look for any sibling-arm artifact.",
+        ],
+        "EGAB_GENERIC_UPDATE": [
+            "- Before proposing routes, read `egab_input/agent_brief.md` as fixed background material.",
+            "- After each committed public evaluation, an updated `egab_input/memory_context.md` is delivered into the next proposal input; use it for your next actions.",
+        ],
+        "EGAB_DYNAMIC": [
+            "- Before proposing routes, read `egab_input/agent_brief.md` as fixed background material.",
+            "- After each committed public evaluation, an updated `egab_input/memory_context.md` (conditional, evidence-referenced memory) is delivered into the next proposal input; use it for your next actions.",
+        ],
     }[arm]
     copied_text = ", ".join(copied_artifacts) if copied_artifacts else "none"
     probe_lines = render_probe_summary(pre_run_probe or {})
+    task_slug = str(task_context.get("task_slug") or "").lower()
+    task_text = str(task_context.get("task") or task_context.get("task_objective") or "")
+    is_yelp = "yelp" in task_slug or "yelp" in task_text.lower()
+    if is_yelp:
+        scoring_source_lines = [
+            "Scoring source (yelp):",
+            "- The benchmark writes `calibration_predictions.jsonl` and `submission.jsonl` via `benchmark/train.py`; top-1 accuracy is NOT computed by any script inside `benchmark/`.",
+            "- Score each candidate exactly once with the frozen calibration verifier, running from the materialized verifier bundle:",
+            "    `cd /run/determined/workdir/data/EGABnew/artifacts/m0-check/yelp-task-v1/calibration_bundle && <benchmark-python> public_check.py --workspace $(pwd)`",
+            "- The command reads the current quest workspace's `calibration_predictions.jsonl` (from `$(pwd)/benchmark`) and prints the verifier-derived `top1_accuracy`.",
+            "- Use that printed value as the `--metric-value` for `egab_record.py record`. Run `train.py` first so the calibration predictions reflect the candidate, then score, then restore `calibration_predictions.jsonl`/`submission.jsonl` to the frozen manifest baseline if they changed.",
+            "- Do NOT treat the absence of an in-benchmark scorer as a blocked benchmark; the verifier above is the required scoring source.",
+        ]
+    else:
+        scoring_source_lines = []
     return "\n".join(
         [
             "You are running one isolated outcome-bound DeepScientist benchmark slot.",
@@ -690,6 +749,7 @@ def render_message(
             f"- Budget: {budget}",
             f"- Maximum evaluator records: {max_evaluations if max_evaluations > 0 else 'not declared'}",
             f"- Benchmark Python: {benchmark_python or 'runner environment default'}",
+            *scoring_source_lines,
             "",
             "Execution requirements:",
             "- Work inside `benchmark/`; do not modify the original task root outside the quest.",
@@ -705,6 +765,11 @@ def render_message(
             "- The budget is counted from successfully appended records in `benchmark/evaluation_history.jsonl`, not evaluator command attempts. A schema, parser, or atomic-transition rejection appends no record and does not consume the budget; correct the candidate and continue.",
             "- Build each next candidate from the current `benchmark/candidate.json` and change exactly one allowed field. Do not reset another field while making that change.",
             "- If the benchmark is blocked or no legal distinct candidate exists before that count, write an invalid outcome with the failure reason; an early-stopped run cannot enter matched endpoint scoring.",
+            "- Record every evaluation with the mounted helper, never by writing JSON by hand. Do NOT hand-edit `benchmark/evaluation_history.jsonl` or `outcome_result.json`; the schema is enforced by the helper and any hand-written file will be treated as invalid.",
+            "- To commit one evaluation, run: `python benchmark/egab_record.py record --candidate-id <id> --metric-value <finite number> --kind baseline|candidate` (from the quest workspace root). The first committed record must be the untouched baseline; each later record is one distinct atomic candidate. Pass the metric value exactly as measured by the verifier endpoint for this candidate.",
+            "- At the end, write the final outcome with: `python benchmark/egab_record.py finish --artifact-trace '<json array naming every EGAB artifact actually read>' --changed-files '<json array of changed paths>' --command-log-paths '<json array>' --notes '<short run summary>'`. The finish command reads the run contract for run_id/arm/seed/metric and computes baseline/best itself, so the outcome is always schema-correct.",
+            "- The helper reads `egab_run_contract.json` next to it to fix the seed/metric/direction; do not pass or override those values.",
+            "- For tasks whose benchmark regenerates derived outputs on every train run (for example yelp's `calibration_predictions.jsonl` and `submission.jsonl`): never hand-edit those derived output files. Only edit the training script (`train.py`) that regenerates them, score the candidate, then restore each derived output file to its original frozen content (the manifest-hash baseline) before finishing, so the immutable-file audit passes.",
             "- Record exact commands, changed files, metric values, failures, and the final best candidate.",
             "",
             "`outcome_result.json` must include: run_id, arm, seed, task, metric, metric_direction, baseline_score, best_score, valid, failure_type, command_log_paths, changed_files, artifact_use_trace, and concise_notes.",
@@ -829,6 +894,11 @@ def prepare_inputs(args: argparse.Namespace) -> dict[str, Any]:
     # ``egab_input/...`` references resolve (agent cwd == quest benchmark root).
     egab_input = benchmark_root / "egab_input"
     copytree_clean(task_root, benchmark_root, overwrite=args.overwrite)
+    # Mount the schema-safe recording helper so agents never hand-craft the
+    # evaluation_history.jsonl / outcome_result.json (the #1 Stage-A failure cause).
+    _egab_record_src = Path(__file__).resolve().parents[1] / "scripts" / "egab_record.py"
+    if _egab_record_src.is_file():
+        shutil.copy2(_egab_record_src, benchmark_root / "egab_record.py")
     copied_artifacts = copy_arm_inputs(workspace, egab_input, arm, overwrite=args.overwrite)
     mount_audit = read_json(workspace / MOUNT_AUDIT_FILE) if arm == "VERIFIED_POLICY_BRIEF" else {}
     task_context = read_json(task_root / "task_context.json")
@@ -927,6 +997,9 @@ def configure_deepscientist_runner(ds_home: Path, runner: str, model: str, reaso
     runner_config["model"] = model
     if runner == "codex":
         runner_config["model_reasoning_effort"] = reasoning_effort
+        codex_home = os.environ.get("CODEX_HOME")
+        if codex_home:
+            runner_config["config_dir"] = str(Path(codex_home).expanduser().resolve())
         # A single failed provider request should be surfaced to the collector instead
         # of spending the whole slot on exponential retries.
         runner_config["retry_on_failure"] = False
@@ -936,9 +1009,12 @@ def configure_deepscientist_runner(ds_home: Path, runner: str, model: str, reaso
 
 
 
-def _memory_initial_material(quest_root: Path) -> str:
+def _memory_initial_material(quest_root: Path, arm: str) -> str:
     """Return the frozen brief text used as the updater's initial material."""
-    brief = quest_root / "benchmark" / "egab_input" / "egab_brief.md"
+    if arm in {"EGAB_DYNAMIC", "EGAB_GENERIC_UPDATE"}:
+        brief = quest_root / "benchmark" / "egab_input" / "agent_brief.md"
+    else:
+        brief = quest_root / "benchmark" / "egab_input" / "egab_brief.md"
     if brief.is_file():
         return brief.read_text(encoding="utf-8", errors="replace")
     return ""
@@ -949,6 +1025,7 @@ def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
     arm = args.arm.upper()
     if arm not in MEMORY_ARMS:
         return None
+    mode = "EGAB_MEMORY" if arm in {"EGAB_MEMORY", "EGAB_DYNAMIC"} else "GENERIC_MEMORY"
     ledger = RunLedger(
         args.workspace / "memory_state",
         protocol_version=CONTRACT_VERSION,
@@ -961,7 +1038,7 @@ def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
                     split_seed=args.seed, estimator_seed=args.seed)
     except Exception as exc:  # ledger already exists; reuse it
         pass
-    manager = MemoryManager(ledger, args.workspace / "memory_state" / "memory_versions", mode=arm)
+    manager = MemoryManager(ledger, args.workspace / "memory_state" / "memory_versions", mode=mode)
     updater_model = (getattr(args, "memory_updater_model", None) or getattr(args, "model", None) or "glm-flash")
     manager.updater = make_codex_updater(
         model=updater_model,
@@ -974,7 +1051,7 @@ def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
         manager=manager,
         history_path=quest_root / "benchmark" / "evaluation_history.jsonl",
         output_path=quest_root / "benchmark" / "egab_input" / "memory_context.md",
-        initial_material=_memory_initial_material(quest_root),
+        initial_material=_memory_initial_material(quest_root, arm),
     )
     return monitor
 
@@ -1025,6 +1102,12 @@ def run_deepscientist(args: argparse.Namespace, prepared: dict[str, Any]) -> dic
         }
     env["CUDA_VISIBLE_DEVICES"] = str(args.device)
     env["DEEPSCIENTIST_HOME"] = str(ds_home)
+    codex_home = os.environ.get("CODEX_HOME")
+    if codex_home:
+        resolved_codex_home = Path(codex_home).expanduser().resolve()
+        env["CODEX_HOME"] = str(resolved_codex_home)
+        if resolved_codex_home.parent != Path.home():
+            env["HOME"] = str(resolved_codex_home.parent)
     resolved_runner_binary = apply_runner_binary_env(env, runner=args.runner, runner_binary=args.runner_binary)
     if args.benchmark_python:
         benchmark_python = args.benchmark_python.expanduser().absolute()

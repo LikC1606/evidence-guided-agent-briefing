@@ -41,6 +41,7 @@ METHOD_FIELDS = [
     "problem_addressed",
     "method_and_mechanism",
     "applicability",
+    "task_match_status",
     "implementation",
     "validation",
     "source_refs",
@@ -66,6 +67,23 @@ MAX_VISIBLE_CHARS = 6000  # plan §4.4 visible upper bound for a unit/proposal.
 MAX_PATCH_OPERATIONS = 2  # plan §4.2
 PATCH_OPS = {"add", "revise", "retire", "no_change"}
 STATUS_VALUES = {"source_supported", "task_only_hypothesis", "unverified", "contradicted"}
+# M6 (v4 plan §4.1/§4.2): current-task matching recorded explicitly, distinct from
+# source support and task evidence. A method with unknown condition must not be
+# rendered or promoted as an unconditional recommendation.
+TASK_MATCH_VALUES = {"condition_met", "condition_not_met", "unknown"}
+VERIFIED_EVIDENCE = {"validated", "verified", "confirmed"}
+# M6: auditable feedback categories (v4 plan §4.2 / §5 M6). Categories only describe
+# evidence; they never auto-decide a scientific conclusion from a fixed score threshold.
+FEEDBACK_CATEGORIES = {
+    "measurement_support": "新测量支持该方法的适用条件/机制",
+    "measurement_rebuttal": "新测量反驳该方法在本任务的适用条件",
+    "execution_failure": "失败来自实现/运行环境，不归因于方法本身",
+    "invalid_feedback": "反馈无效（评分路径/验证失败），不能用于修订",
+    "confounded_or_unattributable": "联合改动或混杂，无法把结果归因到单个方法",
+}
+# M6: fields that carry attribution/evidence claims; changing them needs a
+# attributable feedback category, never a confounded/invalid one.
+EVIDENCE_CLAIM_FIELDS = {"source_support_status", "task_evidence_status", "task_match_status"}
 
 Updater = Callable[[str, int, float], tuple[str, str]]
 
@@ -83,8 +101,19 @@ def write_json(path: Path, payload: object) -> None:
 
 
 def render_unit(unit: dict[str, Any]) -> str:
-    """Render one method unit to visible markdown text (bounded)."""
-    lines = [f"## 方法单元 {unit.get('method_id', '?')}"]
+    """Render one method unit to visible markdown text (bounded).
+
+    M6: the current-task matching condition is shown prominently. A method whose
+    condition is ``condition_not_met`` or ``unknown`` must NOT be presented as an
+    unconditional recommendation -- a tag is emitted instead.
+    """
+    tms = unit.get("task_match_status", "unknown")
+    header = f"## 方法单元 {unit.get('method_id', '?')}"
+    if tms == "condition_not_met":
+        header += "  [当前任务不适用 — 不推荐作为无条件方案]"
+    elif tms == "unknown":
+        header += "  [适用条件未知 — 需先验证条件再采纳]"
+    lines = [header]
     for k in METHOD_FIELDS:
         v = unit.get(k)
         if k == "source_refs":
@@ -237,6 +266,12 @@ def validate_brief(brief: dict[str, Any], *, source_pack: dict[str, Any] | None 
             errors.append(f"method {mid}: task_evidence_status missing")
         if isinstance(sss, str) and isinstance(tes, str) and sss == tes:
             errors.append(f"method {mid}: source_support_status must be distinct from task_evidence_status")
+        # M6: current-task matching is recorded explicitly, distinct from other statuses.
+        tms = unit.get("task_match_status")
+        if tms is not None and (not isinstance(tms, str) or tms not in TASK_MATCH_VALUES):
+            errors.append(f"method {mid}: task_match_status value {tms!r} not allowed")
+        if isinstance(tms, str) and tms == "unknown" and isinstance(tes, str) and tes.lower() in VERIFIED_EVIDENCE:
+            errors.append(f"method {mid}: unknown condition must not be recorded as verified evidence")
         # implementation target checks (test 2).
         impl = unit.get("implementation")
         impl_errors = validate_implementation_surface(
@@ -279,6 +314,7 @@ def build_new_mode(*, source_pack: dict[str, Any], task_context: dict[str, Any],
             if f not in unit:
                 raise ValueError(f"new-mode draft missing explicit field {f}")
         unit["task_evidence_status"] = unit.get("task_evidence_status") or "unverified"
+        unit["task_match_status"] = unit.get("task_match_status") or "unknown"
         if provider is not None and semantic_pass:
             prompt = (
                 "One semantic verification pass only. Given the source pack and task context, "
@@ -320,9 +356,26 @@ def build_new_mode(*, source_pack: dict[str, Any], task_context: dict[str, Any],
 # Update (plan §4.2; tests 3–5)
 # ---------------------------------------------------------------------------
 
-def validate_patch(patch: dict[str, Any], *, brief: dict[str, Any], source_ids_known: set[str]) -> list[str]:
-    """Validate a method-level patch against hard rules. Returns errors."""
+def validate_patch(patch: dict[str, Any], *, brief: dict[str, Any], source_ids_known: set[str],
+                    feedback_category: str | None = None, budget_left: int | None = None) -> list[str]:
+    """Validate a method-level patch against hard rules. Returns errors.
+
+    M6 additions (v4 plan §4.2 / §5 M6):
+    - ``budget_left<=0``: the last round must not commit new updates (no future
+      budget to consume the change), so a non-no_change patch is rejected.
+    - confounded/invalid feedback: the patch must not change evidence/attribution
+      fields (joint or invalid change cannot be attributed to a single method).
+    """
     errors: list[str] = []
+    # M6: no future budget => refuse to commit any update (plan §8.1 item 7).
+    if budget_left is not None and budget_left <= 0:
+        if (patch.get("operation") or "").startswith("no_change"):
+            return errors
+        ops_head = patch.get("operations") or []
+        if len(ops_head) == 1 and ops_head[0].get("op") == "no_change":
+            return errors
+        errors.append("no future budget: rejected committing new updates (last round does not update)")
+        return errors
     ops = patch.get("operations")
     if not isinstance(ops, list) or not ops:
         if patch.get("operation") == "no_change":
@@ -360,12 +413,31 @@ def validate_patch(patch: dict[str, Any], *, brief: dict[str, Any], source_ids_k
         if kind == "revise":
             unit = op.get("unit") or {}
             changed = set(unit.keys())
-            allowed_change = {"method_and_mechanism", "applicability", "implementation",
-                              "validation", "source_support_status", "task_evidence_status",
-                              "open_questions"}
+            allowed_change = {"method_and_mechanism", "applicability", "task_match_status",
+                              "implementation", "validation", "source_support_status",
+                              "task_evidence_status", "open_questions"}
             bad = changed - allowed_change - {"method_id"}
             if bad:
                 errors.append(f"operation {i}: revise may not change fields {sorted(bad)}")
+        # M6: confounded / invalid feedback must not alter evidence/attribution.
+        if feedback_category in {"confounded_or_unattributable", "invalid_feedback"}:
+            touched_claims = set()
+            for _fld in EVIDENCE_CLAIM_FIELDS:
+                if kind == "revise" and _fld in (op.get("unit") or {}):
+                    touched_claims.add(_fld)
+                if kind == "add" and _fld in (op.get("unit") or {}):
+                    touched_claims.add(_fld)
+            if kind == "add" and feedback_category == "confounded_or_unattributable":
+                errors.append(f"operation {i}: confounded feedback may not add a method")
+            elif touched_claims:
+                errors.append(
+                    f"operation {i}: feedback_category={feedback_category} may not change "
+                    f"evidence/attribution fields {sorted(touched_claims)}")
+            elif kind == "revise" and any(
+                f != "open_questions" and f != "task_match_status" for f in (op.get("unit") or {})):
+                errors.append(
+                    f"operation {i}: {feedback_category} allows only an uncertainty note "
+                    f"(open_questions), not a substantive change")
     return errors
 
 
@@ -394,8 +466,19 @@ def apply_patch(brief: dict[str, Any], patch: dict[str, Any], *, source_ids_know
 
 
 def request_update(brief: dict[str, Any], *, recent_event: dict[str, Any],
-                   provider: Updater | None, source_ids_known: set[str]) -> dict[str, Any]:
-    """Ask the provider for a method-level patch and commit it (validated)."""
+                   provider: Updater | None, source_ids_known: set[str],
+                   feedback_category: str | None = None, budget_left: int | None = None) -> dict[str, Any]:
+    """Ask the provider for a method-level patch and commit it (validated).
+
+    M6: ``feedback_category`` defaults from ``recent_event`` when not passed. It is an
+    auditable category that only describes evidence; it never auto-decides a scientific
+    conclusion. ``budget_left<=0`` refuses any new update (last round never updates).
+    On validation failure or provider error the original brief is returned (rollback).
+    """
+    if feedback_category is None:
+        feedback_category = recent_event.get("feedback_category") if isinstance(recent_event, dict) else None
+    if feedback_category not in FEEDBACK_CATEGORIES:
+        feedback_category = None
     prompt = json.dumps(
         {
             "task": "Return a JSON patch with at most two operations from add/revise/retire/no_change "
@@ -403,6 +486,7 @@ def request_update(brief: dict[str, Any], *, recent_event: dict[str, Any],
                     "add must use a new method_id and may only reference known sources.",
             "current_method_ids": [u.get("method_id") for u in brief.get("method_units") or []],
             "recent_event": recent_event,
+            "feedback_category": feedback_category,
             "known_sources": sorted(source_ids_known),
         },
         ensure_ascii=False,
@@ -423,7 +507,8 @@ def request_update(brief: dict[str, Any], *, recent_event: dict[str, Any],
             except json.JSONDecodeError:
                 patch = {"operations": [{"op": "no_change"}]}
                 status = "invalid"
-    errors = validate_patch(patch, brief=brief, source_ids_known=source_ids_known)
+    errors = validate_patch(patch, brief=brief, source_ids_known=source_ids_known,
+                           feedback_category=feedback_category, budget_left=budget_left)
     accepted = (not errors) and status in {"ok", "provider_unconfigured"}
     if accepted:
         result_brief = apply_patch(brief, patch, source_ids_known=source_ids_known)
@@ -435,6 +520,8 @@ def request_update(brief: dict[str, Any], *, recent_event: dict[str, Any],
         "errors": errors,
         "patch": patch,
         "brief": result_brief,
+        "feedback_category": feedback_category,
+        "budget_left": budget_left,
     }
 
 
@@ -488,6 +575,7 @@ def run_tests() -> list[dict[str, Any]]:
         "problem_addressed": "p",
         "method_and_mechanism": "use einsum",
         "applicability": "a",
+        "task_match_status": "unknown",
         "implementation": "edit solution.py",
         "validation": "run check",
         "source_refs": ["S999"],  # unknown -> must fail

@@ -12,7 +12,9 @@ Reads each (task, rep, arm) normalized outcome and summarizes per plan:
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -148,6 +150,44 @@ def main() -> int:
                 loss += 1
         report["summary"][f"{label} win_tie_loss"] = {"win": win, "tie": tie, "loss": loss}
 
+        paired = {}
+        paired_wins = paired_ties = paired_losses = 0
+        for task in TASKS:
+            rep_deltas = []
+            task_wins = task_ties = task_losses = 0
+            for row in by_task[task]:
+                left, right = row[a], row[b]
+                if not left["valid"] or not right["valid"]:
+                    continue
+                left_score, right_score = left["best_score"], right["best_score"]
+                if left_score is None or right_score is None:
+                    continue
+                rep_deltas.append({"rep": row["rep"], "delta": left_score - right_score})
+                if better(left_score, right_score, LOWER[task]):
+                    task_wins += 1
+                elif left_score == right_score:
+                    task_ties += 1
+                else:
+                    task_losses += 1
+            paired[task] = {
+                "rep_deltas": rep_deltas,
+                "win_tie_loss": {"win": task_wins, "tie": task_ties, "loss": task_losses},
+                "direction_consistent": (
+                    task_wins == len(rep_deltas) or task_losses == len(rep_deltas)
+                    if rep_deltas else None
+                ),
+            }
+            paired_wins += task_wins
+            paired_ties += task_ties
+            paired_losses += task_losses
+        report["summary"][f"{label} paired_replicates"] = {
+            "by_task": paired,
+            "pooled_descriptive_win_tie_loss": {
+                "win": paired_wins, "tie": paired_ties, "loss": paired_losses,
+            },
+            "interpretation": "Descriptive only; replicate pairs are nested within tasks and are not independent tasks.",
+        }
+
     # Coverage / failure rate.
     total = len(TASKS) * 2 * len(ARMS)
     present = sum(1 for _ in cells)
@@ -170,7 +210,21 @@ def main() -> int:
     }
 
     out_path = run_root / "stage_b_report.json"
-    out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2))
+    data = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    digest = hashlib.sha256(data).hexdigest()
+    tmp = out_path.with_suffix(out_path.suffix + ".tmp")
+    try:
+        with tmp.open("wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, out_path)
+    except Exception as exc:  # noqa: BLE001
+        print(f"REPORT WRITE FAILED: {exc}; existing report left untouched", file=sys.stderr)
+        return 2
+    if not out_path.is_file() or hashlib.sha256(out_path.read_bytes()).hexdigest() != digest:
+        print(f"REPORT READBACK MISMATCH at {out_path}; do not trust the report", file=sys.stderr)
+        return 3
     print(f"WROTE {out_path}")
     print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
     return 0

@@ -48,7 +48,7 @@ except ModuleNotFoundError:
     write_delivery_trace = _mods["memory_consumption_audit"].write_delivery_trace
     make_codex_updater = _mods["memory_updater"].make_codex_updater
 
-MEMORY_ARMS = {"EGAB_MEMORY", "GENERIC_MEMORY", "EGAB_DYNAMIC", "EGAB_GENERIC_UPDATE"}
+MEMORY_ARMS = {"EGAB_MEMORY", "GENERIC_MEMORY", "EGAB_DYNAMIC", "EGAB_GENERIC_UPDATE", "EGAB_SELECTIVE_UPDATE"}
 
 
 CONTRACT_VERSION = "egab.deepscientist_outcome_run.v1"
@@ -89,6 +89,7 @@ ARM_REQUIRED_FILES = {
     "EGAB_STATIC": ["agent_brief.md"],
     "EGAB_GENERIC_UPDATE": ["agent_brief.md"],
     "EGAB_DYNAMIC": ["agent_brief.md"],
+    "EGAB_SELECTIVE_UPDATE": ["agent_brief.md"],
 }
 ARM_OPTIONAL_FILES = {
     "FREE_TEXT_BRIEF": ["evidence_provenance.json"],
@@ -110,6 +111,7 @@ ARM_OPTIONAL_FILES = {
     "EGAB_STATIC": [],
     "EGAB_GENERIC_UPDATE": ["memory_context.md"],
     "EGAB_DYNAMIC": ["memory_context.md"],
+    "EGAB_SELECTIVE_UPDATE": ["memory_context.md"],
 }
 MOUNT_AUDIT_FILE = "egab_mount_audit.json"
 MAX_QUEST_ID_LENGTH = 72
@@ -701,6 +703,10 @@ def render_message(
             "- Before proposing routes, read `egab_input/agent_brief.md` as fixed background material.",
             "- After each committed public evaluation, an updated `egab_input/memory_context.md` (conditional, evidence-referenced memory) is delivered into the next proposal input; use it for your next actions.",
         ],
+        "EGAB_SELECTIVE_UPDATE": [
+            "- Before proposing routes, read `egab_input/agent_brief.md` as fixed background material.",
+            "- A local update is applied only when new feedback is attributable (measurement supports/rebuts a method's condition) and only while budget remains; otherwise the brief is retained unchanged. The delivered `egab_input/memory_context.md` reflects only accepted, attributable changes.",
+        ],
     }[arm]
     copied_text = ", ".join(copied_artifacts) if copied_artifacts else "none"
     probe_lines = render_probe_summary(pre_run_probe or {})
@@ -1011,7 +1017,7 @@ def configure_deepscientist_runner(ds_home: Path, runner: str, model: str, reaso
 
 def _memory_initial_material(quest_root: Path, arm: str) -> str:
     """Return the frozen brief text used as the updater's initial material."""
-    if arm in {"EGAB_DYNAMIC", "EGAB_GENERIC_UPDATE"}:
+    if arm in {"EGAB_DYNAMIC", "EGAB_GENERIC_UPDATE", "EGAB_SELECTIVE_UPDATE"}:
         brief = quest_root / "benchmark" / "egab_input" / "agent_brief.md"
     else:
         brief = quest_root / "benchmark" / "egab_input" / "egab_brief.md"
@@ -1026,6 +1032,7 @@ def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
     if arm not in MEMORY_ARMS:
         return None
     mode = "EGAB_MEMORY" if arm in {"EGAB_MEMORY", "EGAB_DYNAMIC"} else "GENERIC_MEMORY"
+    selective = arm == "EGAB_SELECTIVE_UPDATE"
     ledger = RunLedger(
         args.workspace / "memory_state",
         protocol_version=CONTRACT_VERSION,
@@ -1052,6 +1059,8 @@ def _make_memory_monitor(args: argparse.Namespace, quest_root: Path) -> Any:
         history_path=quest_root / "benchmark" / "evaluation_history.jsonl",
         output_path=quest_root / "benchmark" / "egab_input" / "memory_context.md",
         initial_material=_memory_initial_material(quest_root, arm),
+        selective=selective,
+        max_evaluations=args.max_evaluations,
     )
     return monitor
 

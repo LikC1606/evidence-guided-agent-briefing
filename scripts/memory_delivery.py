@@ -90,6 +90,30 @@ def feedback_event_from_row(row: dict[str, Any], *, index: int) -> dict[str, Any
     }
 
 
+
+# M7 (EGAB_SELECTIVE_UPDATE): a feedback is only ``attributable`` when the host/event
+# explicitly tags it as such (measurement support or rebuttal). A score change alone is
+# never turned into an automatic conclusion (v4 plan Sec 4.2/5 M7); anything untagged or
+# joint is treated conservatively as non-attributable and the brief is retained.
+SELECTIVE_ATTRIBUTABLE = {"measurement_support", "measurement_rebuttal"}
+SELECTIVE_NONATTRIBUTABLE = {
+    "execution_failure",
+    "invalid_feedback",
+    "confounded_or_unattributable",
+}
+
+
+def selective_update_decision(event, *, budget_left):
+    """Return (should_update, feedback_category, reason) for a selective arm event."""
+    cat = event.get("feedback_category")
+    if cat not in SELECTIVE_ATTRIBUTABLE and not event.get("attributable"):
+        reason_cat = cat if cat in SELECTIVE_NONATTRIBUTABLE else "confounded_or_unattributable"
+        return False, reason_cat, "feedback not attributable; retaining brief (no_change)"
+    if budget_left <= 0:
+        return False, cat, "no future budget; last round does not update"
+    return True, cat, ""
+
+
 class MemoryDeliveryMonitor:
     """Watch a quest's committed public evaluations and refresh memory_context.md."""
 
@@ -101,14 +125,19 @@ class MemoryDeliveryMonitor:
         output_path: Path,
         initial_material: str,
         history_text_fn: Callable[[list[dict[str, Any]]], str] | None = None,
+        selective: bool = False,
+        max_evaluations: int = 0,
     ) -> None:
         self.manager = manager
         self.history_path = Path(history_path).expanduser().resolve()
         self.output_path = Path(output_path).expanduser().resolve()
         self.initial_material = initial_material
         self.history_text_fn = history_text_fn
+        self.selective = selective
+        self.max_evaluations = max_evaluations
         self._seen_rows = 0
         self.delivered: list[dict[str, Any]] = []
+        self.no_change_count = 0
         self.errors: list[str] = []
 
     def baseline_index(self) -> int:
@@ -145,6 +174,26 @@ class MemoryDeliveryMonitor:
             if index <= baseline_at:
                 continue
             event = feedback_event_from_row(row, index=index)
+            event.setdefault("feedback_category", "confounded_or_unattributable")
+            if self.selective:
+                committed = sum(1 for rec in self.delivered if rec.get("memory_update_status") == "ok")
+                budget_left = max((self.max_evaluations or 0) - committed, 0)
+                should, cat, reason = selective_update_decision(event, budget_left=budget_left)
+                event["feedback_category"] = cat
+                if not should:
+                    self.no_change_count += 1
+                    self.delivered.append({
+                        "evaluation_index": index,
+                        "trial_id": event["trial_id"],
+                        "memory_version": None,
+                        "memory_context_emitted": "",
+                        "memory_update_status": "no_change",
+                        "reason": reason,
+                        "delivered_to": str(self.output_path),
+                        "delivered_text": "",
+                        "delivery_verified": False,
+                    })
+                    continue
             try:
                 self.manager.run.append_public_event(event)
                 update = self.manager.request_update(
@@ -184,6 +233,8 @@ class MemoryDeliveryMonitor:
             "output_path": str(self.output_path),
             "history_path": str(self.history_path),
             "delivered": self.delivered,
+            "no_change_count": self.no_change_count,
+            "selective": self.selective,
             "errors": self.errors,
             "status": "ok" if not self.errors else "partial",
             "consumption_verification": "unverified",

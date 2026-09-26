@@ -137,6 +137,7 @@ def build_jobs(tasks, run_root: Path, prepare: bool) -> list[dict]:
                     "task": task, "rep": rep, "arm": arm, "seed": seed,
                     "workspace": str(ws), "task_root": str(tr),
                     "content": (arm if arm != "NATIVE" else ""),
+                    "outer_fold": 0,
                     "block": str(block),
                 })
     return jobs
@@ -170,7 +171,20 @@ def outcome_ok(job: dict) -> bool:
     try:
         a = json.loads((ws / "normalized" / "post_run_audit.json").read_text())
         o = json.loads(norm.read_text())
-        return bool(o.get("valid")) and a.get("status") == "ok"
+        ok = bool(o.get("valid")) and a.get("status") == "ok"
+        if not ok:
+            return False
+        # Cross-check the sealed outcome actually ran on this slot's dataset.
+        # Guards against the materialization-cache bug where a slot's task_root
+        # was reused from another task (e.g. saheart running on sonar rows).
+        expected = f"pmlbmini/{job['task']}/outer_fold_{job.get('outer_fold', 0)}"
+        actual = o.get("task")
+        if actual != expected:
+            print(f"[TASK-CHECK] {job['task']}/{job['arm']}/rep{job['rep']} "
+                  f"task mismatch: outcome.task={actual} expected={expected}; "
+                  f"forcing rerun on correct dataset", flush=True)
+            return False
+        return True
     except Exception:
         return False
 

@@ -26,6 +26,8 @@ def main():
                 if o is None: problems.append("no outcome")
                 elif not o.get("valid"): problems.append("valid!=true")
                 elif o.get("evaluation_count")!=3: problems.append(f"ec={o.get('evaluation_count')}!=3")
+                if o is not None and o.get("task")!=f"pmlbmini/{t}/outer_fold_0":
+                    problems.append(f"task!=declared ({o.get('task')})")
                 if a2 is None: problems.append("no audit")
                 elif a2.get("status")!="ok": problems.append("audit!=ok")
                 st="valid" if not problems else "invalid"

@@ -31,12 +31,18 @@ def load_slot(run_root, task, rep, arm):
     o = json.loads(nf.read_text())
     a = json.loads(af.read_text())
     valid = bool(o.get("valid") and a.get("status") == "ok")
+    # Cross-check the sealed outcome ran on this slot's declared dataset.
+    # Guards against the materialization-cache bug (slot running another task).
+    expected_task = f"pmlbmini/{task}/outer_fold_0"
+    if o.get("task") != expected_task:
+        valid = False
     return {
         "valid": valid,
         "best": o.get("best_score"),
         "base": o.get("baseline_score"),
         "ec": o.get("evaluation_count"),
         "audit": a.get("status"),
+        "task_ok": o.get("task") == expected_task,
     }
 
 

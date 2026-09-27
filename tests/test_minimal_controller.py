@@ -137,6 +137,7 @@ def test_small_public_gain_is_tentative_and_does_not_replace_incumbent() -> None
             "candidate": action,
         },
         initial_result={"score": 80.0, "candidate": "baseline"},
+        summary_view="legacy",
     )
     assert state["history"][0]["evidence_status"] == "tentative_improvement"
     assert state["history"][0]["improved"] is False
@@ -205,6 +206,7 @@ def test_prior_is_shown_at_cold_start_then_public_feedback_leads() -> None:
         execute,
         external_prior=prior,
         initial_result={"score": 1.0, "candidate": "baseline"},
+        summary_view="legacy",
     )
 
     assert summaries[0]["prior_exposed"] is True
@@ -456,6 +458,7 @@ def test_randomized_feedback_keeps_true_controller_state() -> None:
         initial_result={"score": 0.3, "candidate": "baseline"},
         feedback_observation_mode="randomized",
         feedback_observation_seed=5,
+        summary_view="legacy",
     )
     assert state["feedback_observation_mode"] == "randomized"
     assert state["best_score"] == 0.3
@@ -485,6 +488,7 @@ def test_masked_feedback_hides_outcomes_but_does_not_change_budget_or_actions() 
         lambda action, cost: {"action": action, "cost": cost, "score": 1, "candidate": action},
         initial_result={"score": 0, "candidate": "baseline"},
         feedback_observation_mode="masked",
+        summary_view="legacy",
     )
     assert len(state["history"]) == 2
     assert state["budget_remaining"] == 0
@@ -919,3 +923,64 @@ def test_coverage_bonus_is_not_repaid_for_an_already_targeted_hypothesis() -> No
     ]}
     action, _ = choose_action(proposal, state, ["a", "b"])
     assert action == "b"
+
+
+def _seen_summaries(**kwargs):
+    seen, scores = [], iter([-1, 1])
+    run_loop(
+        ControllerConfig(budget=2),
+        ["a", "b"],
+        lambda summary, actions: seen.append(summary) or {"next_action": actions[0]},
+        lambda action, cost: {"action": action, "cost": cost, "score": next(scores), "candidate": action},
+        initial_result={"score": 0, "candidate": "baseline"},
+        external_prior=_STATUS_PRIOR,
+        **kwargs,
+    )
+    return seen
+
+
+def test_compact_view_drops_duplicates_audit_fields_and_cues() -> None:
+    from scripts.minimal_controller import COMPACT_HISTORY_FIELDS, COMPACT_SUMMARY_FIELDS
+
+    view = _seen_summaries()[1]
+    assert set(view) == set(COMPACT_SUMMARY_FIELDS)
+    for field in ("best_action", "best_route", "feedback_signal", "decision_focus", "route_memory",
+                  "search_metrics", "external_prior_hash", "belief_hash", "feedback_observation_mode",
+                  "feedback_observation_seed", "prior_visible"):
+        assert field not in view
+    assert set(view["recent_history"][0]) == set(COMPACT_HISTORY_FIELDS)
+    assert view["recent_history"][0]["evidence_status"] == "regressed"
+
+
+def test_summary_cues_are_independent_ablation_switches() -> None:
+    view = _seen_summaries(summary_cues=["route_memory"])[1]
+    assert "route_memory" in view
+    assert "decision_focus" not in view and "search_metrics" not in view
+    view = _seen_summaries(summary_cues=["decision_focus"])[1]
+    assert view["decision_focus"] == "test_nearby_sibling"
+    assert view["feedback_signal"]["status"] == "regressed"
+    assert "route_memory" not in view
+
+
+def test_legacy_view_matches_the_full_summary() -> None:
+    legacy = _seen_summaries(summary_view="legacy")[1]
+    assert {"best_action", "feedback_signal", "decision_focus", "route_memory", "external_prior_hash"} <= set(legacy)
+
+
+def test_masked_compact_view_leaks_no_outcome() -> None:
+    view = _seen_summaries(feedback_observation_mode="masked")[1]
+    assert view["current_score"] is None and view["best_score"] is None
+    assert view["incumbent_anchor"] is None
+    assert view["recent_history"][0]["score"] is None
+    assert view["recent_history"][0]["evidence_status"] is None
+    assert view["prior_status"][0]["status"] == "masked"
+
+
+def test_invalid_summary_view_or_cue_fails_before_any_call() -> None:
+    def unexpected(*_args):
+        raise AssertionError("must fail before proposing")
+
+    with pytest.raises(ValueError, match="summary_view"):
+        run_loop(ControllerConfig(budget=1), ["a"], unexpected, unexpected, summary_view="full")
+    with pytest.raises(ValueError, match="unknown summary cues"):
+        run_loop(ControllerConfig(budget=1), ["a"], unexpected, unexpected, summary_cues=["belief"])

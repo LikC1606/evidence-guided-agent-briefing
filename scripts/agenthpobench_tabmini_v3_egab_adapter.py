@@ -353,16 +353,19 @@ class AgentHPOBenchTabMiniV3Adapter:
             "current_config": dict(current_config),
             "budget_remaining": summary.get("budget_remaining"),
             "minimum_evidence_gain": summary.get("minimum_evidence_gain", 0.0),
-            "feedback_signal": summary.get("feedback_signal"),
-            "decision_focus": summary.get("decision_focus"),
-            "route_memory": summary.get("route_memory", []),
             "belief_ledger": summary.get("belief_ledger", []),
             "unresolved_hypotheses": summary.get("unresolved_hypotheses", []),
-            "belief_hash": summary.get("belief_hash"),
             "incumbent_anchor": summary.get("incumbent_anchor"),
             "history": history,
             "legal_actions": legal_actions,
         }
+        # Optional cue groups and audit fields are forwarded only when the
+        # controller's proposer view includes them.
+        for field in ("feedback_signal", "decision_focus", "route_memory", "belief_hash"):
+            if field in summary:
+                request[field] = summary[field]
+        if isinstance(summary.get("prior_status"), list):
+            request["prior_status"] = summary["prior_status"]
         prior = summary.get("external_prior")
         if isinstance(prior, dict):
             request["external_prior"] = prior

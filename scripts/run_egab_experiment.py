@@ -174,6 +174,8 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         feedback_observation_seed=spec.get("feedback_observation_seed", seed),
         max_proposal_attempts=max_attempts,
         fallback_propose=fallback,
+        summary_view=str(spec.get("summary_view", "compact")),
+        summary_cues=list(spec.get("summary_cues", [])),
     )
     state["max_proposal_attempts"] = max_attempts
     state["proposal_fallback"] = fallback_mode

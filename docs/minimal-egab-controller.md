@@ -94,6 +94,26 @@ full-budget completion, an adapter-provided `search_complete.json`. Process
 metrics include belief changes, unresolved-targeted actions, proposal
 rejections, predicted separation, and evaluator cache hits.
 
+## Proposer view
+
+`compact_summary` is the full internal state. `proposer_view` projects it
+onto what the proposer sees, after any feedback diagnostic is applied.
+
+- `compact` (default) keeps `COMPACT_SUMMARY_FIELDS`: the incumbent/current
+  contrast and delta, the three-event window (`COMPACT_HISTORY_FIELDS` per
+  event), the cold-start prior and `prior_status`, the belief ledger, legal
+  action costs, and budget. It drops `best_action`/`best_route` (they repeat
+  `incumbent_anchor`) and audit fields such as hashes and the diagnostic mode
+  and seed.
+- `summary_cues` adds optional groups one at a time for ablation:
+  `route_memory` (outcome memory past the three-event window),
+  `decision_focus` (hand-written policy cues, with `feedback_signal`), and
+  `search_metrics` (aggregate audit counts).
+- `legacy` returns the full v13 summary unchanged, for replaying earlier runs.
+
+Run specs set `summary_view` and `summary_cues`; the runner applies them to
+every arm and records them in `run.json`.
+
 ## Proposal failures
 
 A failed proposal (exception, malformed or inadmissible output, or a `_stop`

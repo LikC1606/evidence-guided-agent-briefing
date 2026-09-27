@@ -115,6 +115,29 @@ def test_route_order_uses_prior_status_after_cold_start() -> None:
     assert order.index("hint-contradicted") > 0
 
 
+def test_route_order_uses_recent_window_when_route_memory_is_off() -> None:
+    from scripts.agenthpobench_egab_adapter import _prioritize_routes
+
+    summary = {
+        "recent_history": [{"action": "a", "evidence_status": "regressed"}],
+        "action_costs": {},
+    }
+    # Without route_memory the regressed route must still rank after untested ones.
+    assert _prioritize_routes(["a", "b"], summary) == ["b", "a"]
+
+
+def test_public_request_omits_cues_the_view_left_out() -> None:
+    adapter = AgentHPOBenchAdapter.__new__(AgentHPOBenchAdapter)
+    adapter.task_id, adapter.seed, adapter.metric, adapter.direction = "t", 1, "auc", "higher"
+    adapter.current, adapter.history = {"C": 1.0}, []
+    request = adapter._public_summary({"recent_history": [], "best_candidate": {"C": 1.0}, "prior_available": False}, ["x"])
+    for field in ("best_action", "best_route", "feedback_signal", "decision_focus", "route_memory", "search_metrics"):
+        assert field not in request
+    assert request["prior_available"] is False
+    request = adapter._public_summary({"recent_history": [], "route_memory": [], "decision_focus": "explore_untested"}, ["x"])
+    assert request["route_memory"] == [] and request["decision_focus"] == "explore_untested"
+
+
 def test_proposal_schema_includes_nullable_guidance_refs() -> None:
     schema = _proposal_schema([_action_id("C", 1.0)])
     assert "guidance_refs" in schema["required"]

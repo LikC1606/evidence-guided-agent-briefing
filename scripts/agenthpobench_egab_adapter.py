@@ -159,8 +159,18 @@ def _prioritize_routes(actions: list[str], summary: dict[str, Any]) -> list[str]
         for index, item in enumerate(hints)
         if isinstance(item, dict) and isinstance(item.get("action"), str)
     }
-    memory_items = memory if isinstance(memory, list) else []
-    if not isinstance(memory, list) and not hint_order:
+    if isinstance(memory, list):
+        memory_items = memory
+    else:
+        # Compact views omit route_memory; rank from the recent window so a
+        # just-tested route is not treated as untested.
+        recent = summary.get("recent_history")
+        memory_items = [
+            {"action": item.get("action"), "status": item.get("evidence_status")}
+            for item in recent
+            if isinstance(item, dict) and isinstance(item.get("action"), str)
+        ] if isinstance(recent, list) else []
+    if not memory_items and not hint_order:
         return list(actions)
     status_by_action = {
         item.get("action"): item.get("status")
@@ -362,8 +372,6 @@ class AgentHPOBenchAdapter:
             "current_score": summary.get("current_score"),
             "best_config": best_config,
             "best_score": summary.get("best_score"),
-            "best_action": summary.get("best_action"),
-            "best_route": summary.get("best_route"),
             "incumbent_anchor": summary.get("incumbent_anchor"),
             "current_objective_delta": summary.get("current_objective_delta"),
             "current_vs_best": current_vs_best,
@@ -373,13 +381,14 @@ class AgentHPOBenchAdapter:
                 action: visible_cost(action)
                 for action in legal_actions
             },
-            "feedback_signal": summary.get("feedback_signal"),
-            "decision_focus": summary.get("decision_focus"),
-            "route_memory": summary.get("route_memory", []),
-            "search_metrics": summary.get("search_metrics", {}),
             "history": recent_history,
             "legal_actions": legal_actions,
         }
+        # Duplicates and optional cue groups are forwarded only when the
+        # controller's proposer view includes them.
+        for field in ("best_action", "best_route", "feedback_signal", "decision_focus", "route_memory", "search_metrics"):
+            if field in summary:
+                request[field] = summary[field]
         external_prior = summary.get("external_prior")
         if isinstance(external_prior, dict):
             request["external_prior"] = external_prior
@@ -387,6 +396,7 @@ class AgentHPOBenchAdapter:
             request["prior_status"] = summary["prior_status"]
         if "external_prior_hash" in summary:
             request["external_prior_hash"] = summary.get("external_prior_hash")
+        if "prior_available" in summary:
             request["prior_available"] = bool(summary.get("prior_available", False))
             request["prior_exposed"] = bool(summary.get("prior_exposed", False))
         return request
@@ -420,6 +430,31 @@ class AgentHPOBenchAdapter:
                 "actions on a contradicted item. Set guidance_refs to the "
                 "guidance_index values your action tests, or null if none. "
             )
+        # Describe optional fields only when the proposer view includes them.
+        cue_rules = {
+            "route_memory": (
+                "Use route_memory as a compact public log of every tested route. "
+                if "route_memory" in request else ""
+            ),
+            "search_metrics": (
+                "Use search_metrics only as a compact audit summary; prioritize public "
+                "outcomes and legal actions over any aggregate count. "
+                if "search_metrics" in request else ""
+            ),
+            "best_action": (
+                "Treat best_action and best_route as incumbent anchors: preserve the "
+                "route that produced the best public score while comparing its untried "
+                "siblings. "
+                if "best_action" in request else ""
+            ),
+            "decision_focus": (
+                "Follow decision_focus as a descriptive cue: test_nearby_sibling means "
+                "stay in the same factor but avoid the exact failed action; "
+                "refine_same_factor means compare another sibling from the retained "
+                "incumbent. These cues do not change legal_actions. "
+                if "decision_focus" in request else ""
+            ),
+        }
         prompt = (
             "You are choosing one legal hyperparameter intervention for a fixed-budget "
             "AgentHPOBench task. Use only the public JSON below. Return one JSON object "
@@ -436,7 +471,8 @@ class AgentHPOBenchAdapter:
             "sibling value in the same factor before leaving that factor. A small "
             "positive delta below minimum_evidence_gain is tentative: do not stack "
             "another factor on it. "
-            "Use route_memory as a compact public log and prefer untested actions. "
+            + cue_rules["route_memory"]
+            + "Prefer untested actions. "
             "If you select a regressed or failed action, set revisit=true and explain "
             "why that exact retry is informative. Do not retry weak actions without "
             "justification. The first entries of legal_actions are a "
@@ -446,16 +482,12 @@ class AgentHPOBenchAdapter:
             "Use action_costs when choosing between otherwise similar routes: "
             "prefer a cheaper legal action when it preserves expected search value. "
             "Never choose an action outside legal_actions. "
-            "Use search_metrics only as a compact audit summary; prioritize public "
-            "outcomes and legal actions over any aggregate count. "
-            "Treat best_action and best_route as incumbent anchors: preserve the "
-            "route that produced the best public score while comparing its untried "
-            "siblings. A recent regression does not erase the incumbent. "
+            + cue_rules["search_metrics"]
+            + cue_rules["best_action"]
+            + "A recent regression does not erase the incumbent. "
             "Use incumbent_anchor as the compact score-and-reason record for the "
-            "best observed route. Follow decision_focus as a descriptive cue: "
-            "test_nearby_sibling means stay in the same factor but avoid the exact "
-            "failed action; refine_same_factor means compare another sibling from "
-            "the retained incumbent. These cues do not change legal_actions. "
+            "best observed route. "
+            + cue_rules["decision_focus"]
             + prior_rule
             + "Return one action. If external_prior influenced the choice, set "
             + "prior_used=true; otherwise set it to false. You may include a short "

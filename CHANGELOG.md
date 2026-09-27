@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Minimal controller v14: the proposer sees a projected `compact` view by default (incumbent/current contrast, three-event window with a reduced field set, prior and `prior_status`, belief ledger, legal actions, budget). Duplicates (`best_action`/`best_route`) and audit metadata (hashes, diagnostic mode/seed) are no longer shown to the proposer. `route_memory`, `decision_focus` (with `feedback_signal`), and `search_metrics` are opt-in `summary_cues` for ablation; `summary_view: legacy` reproduces the v13 summary. `masked` mode now also hides `incumbent_anchor`.
+- AgentHPOBench adapters forward optional cue fields and describe them in the prompt only when the view includes them; route ranking falls back to the recent window when `route_memory` is off.
+
 - Minimal controller v13: controller-settled `prior_status` per guidance item is shown every round, so contradicted recommendations stay visible after cold start; actions bind to guidance via route hints or `guidance_refs`; `prior_metrics` counts retries of contradicted guidance; masked/randomized diagnostics also hide prior status; the coverage bonus is paid once per hypothesis.
 - AgentHPOBench adapter: sends `prior_status`, accepts nullable `guidance_refs` in the strict schema, and keeps ranking open prior hints after cold start.
 

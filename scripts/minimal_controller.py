@@ -19,7 +19,7 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlparse
 
 
-MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v13"
+MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v14"
 EXTERNAL_PRIOR_V2 = "egab.external_prior.v2"
 FEEDBACK_OBSERVATION_MODES = ("true", "randomized", "masked")
 MAX_PRIOR_GUIDANCE_ITEMS = 4
@@ -878,6 +878,8 @@ def transform_public_summary(
         view["current_objective_delta"] = None
         view["best_action"] = None
         view["best_route"] = None
+        # The anchor carries the best score and its delta.
+        view["incumbent_anchor"] = None
         view["feedback_signal"] = {
             "status": "masked",
             "pivot_recommended": False,
@@ -988,6 +990,89 @@ def transform_public_summary(
         for field in ("improvement_count", "regression_count", "failure_count", "pivot_count"):
             metrics[field] = None
     return view
+
+
+SUMMARY_VIEWS = ("compact", "legacy")
+# Fields every compact proposer view carries: the incumbent/current contrast,
+# a three-event window, the prior and its settled status, the belief ledger
+# the proposal contract writes to, legal actions, and budget.
+COMPACT_SUMMARY_FIELDS = (
+    "task_id",
+    "budget_remaining",
+    "action_costs",
+    "actions_used",
+    "current_candidate",
+    "current_score",
+    "best_candidate",
+    "best_score",
+    "current_objective_delta",
+    "minimum_evidence_gain",
+    "incumbent_anchor",
+    "recent_history",
+    "external_prior",
+    "prior_status",
+    "prior_available",
+    "prior_exposed",
+    "belief_ledger",
+    "unresolved_hypotheses",
+)
+COMPACT_HISTORY_FIELDS = (
+    "round",
+    "action",
+    "candidate",
+    "score",
+    "objective_delta_from_incumbent",
+    "evidence_status",
+    "feedback",
+    "failure",
+    "proposal_reason",
+    "target_hypotheses",
+    "guidance_refs",
+)
+# Optional cue groups for ablation. route_memory extends outcome memory past
+# the three-event window; decision_focus adds hand-written policy cues;
+# search_metrics is an aggregate audit count.
+SUMMARY_CUES = {
+    "route_memory": ("route_memory",),
+    "decision_focus": ("decision_focus", "feedback_signal"),
+    "search_metrics": ("search_metrics",),
+}
+
+
+def proposer_view(
+    summary: Mapping[str, Any],
+    *,
+    view: str = "compact",
+    cues: Sequence[str] = (),
+) -> dict[str, Any]:
+    """Project the internal summary onto what the proposer sees.
+
+    ``legacy`` returns the full v13 summary unchanged. ``compact`` keeps
+    ``COMPACT_SUMMARY_FIELDS`` plus any requested ``SUMMARY_CUES`` and drops
+    duplicates (``best_action``/``best_route`` repeat ``incumbent_anchor``)
+    and audit metadata (hashes, diagnostic mode and seed) that a proposer
+    should not see. Apply after ``transform_public_summary``.
+    """
+    if view not in SUMMARY_VIEWS:
+        raise ValueError("summary_view must be one of " + ", ".join(SUMMARY_VIEWS))
+    unknown = set(cues) - set(SUMMARY_CUES)
+    if unknown:
+        raise ValueError("unknown summary cues: " + ", ".join(sorted(unknown)))
+    if view == "legacy":
+        return deepcopy(dict(summary))
+    fields = list(COMPACT_SUMMARY_FIELDS)
+    for cue in SUMMARY_CUES:
+        if cue in cues:
+            fields.extend(SUMMARY_CUES[cue])
+    projected = {field: deepcopy(summary.get(field)) for field in fields if field in summary}
+    history = projected.get("recent_history")
+    if isinstance(history, list):
+        projected["recent_history"] = [
+            {field: item.get(field) for field in COMPACT_HISTORY_FIELDS}
+            for item in history
+            if isinstance(item, Mapping)
+        ]
+    return projected
 
 
 def _tested_prior_records(view: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -1305,6 +1390,8 @@ def run_loop(
     summary_transform: Callable[[dict[str, Any]], Mapping[str, Any]] | None = None,
     max_proposal_attempts: int = 1,
     fallback_propose: Callable[[dict[str, Any], Sequence[str]], Any] | None = None,
+    summary_view: str = "compact",
+    summary_cues: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Run observe -> propose -> rank -> execute until budget exhaustion.
 
@@ -1323,6 +1410,10 @@ def run_loop(
     state = new_state(config, task_id=task_id, external_prior=external_prior, run_context=run_context)
     state["feedback_observation_mode"] = feedback_observation_mode
     state["feedback_observation_seed"] = feedback_observation_seed
+    # Validate the view once up front so a bad config fails before any call.
+    proposer_view({}, view=summary_view, cues=summary_cues)
+    state["summary_view"] = summary_view
+    state["summary_cues"] = sorted(set(summary_cues))
     if initial_result is not None:
         initial_score = float(initial_result["score"])
         if not isfinite(initial_score) or initial_result.get("candidate") is None:
@@ -1339,6 +1430,7 @@ def run_loop(
             break
         controller_summary = compact_summary(state, available_actions={name: actions[name] for name in available})
         summary = transform_public_summary(controller_summary, mode=feedback_observation_mode, seed=feedback_observation_seed, round_index=len(state.get("history", [])) + 1)
+        summary = proposer_view(summary, view=summary_view, cues=summary_cues)
         if summary_transform is not None:
             transformed = summary_transform(deepcopy(summary))
             if not isinstance(transformed, Mapping):

@@ -19,7 +19,7 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlparse
 
 
-MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v12"
+MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v13"
 EXTERNAL_PRIOR_V2 = "egab.external_prior.v2"
 FEEDBACK_OBSERVATION_MODES = ("true", "randomized", "masked")
 MAX_PRIOR_GUIDANCE_ITEMS = 4
@@ -371,6 +371,94 @@ def _trace_metrics(history: Any) -> dict[str, int]:
     }
 
 
+def _guidance_bindings(prior: Mapping[str, Any] | None, action: str, refs: Any) -> list[int]:
+    """Return guidance indices an executed action tests.
+
+    Route hints bind an action to a guidance item. A proposer may also name
+    ``guidance_refs``; out-of-range or malformed refs are dropped.
+    """
+    if not isinstance(prior, Mapping):
+        return []
+    count = len(prior.get("guidance", []))
+    indices = [
+        hint["guidance_index"]
+        for hint in prior.get("route_hints", [])
+        if isinstance(hint, Mapping) and hint.get("action") == action
+    ]
+    if isinstance(refs, Sequence) and not isinstance(refs, (str, bytes)):
+        for ref in refs:
+            if isinstance(ref, int) and not isinstance(ref, bool) and 0 <= ref < count:
+                indices.append(ref)
+    return sorted(set(indices))
+
+
+def _prior_status(prior: Mapping[str, Any] | None, history: Any) -> list[dict[str, Any]] | None:
+    """Settle each guidance item from public outcomes of the actions bound to it.
+
+    ``supported`` needs an improvement, ``contradicted`` needs a regression or
+    failure with no improvement, and anything else tested is ``inconclusive``.
+    The status is controller-derived; the proposer cannot assert it.
+    """
+    if not isinstance(prior, Mapping):
+        return None
+    hints = [hint for hint in prior.get("route_hints", []) if isinstance(hint, Mapping)]
+    records = []
+    for index, text in enumerate(prior.get("guidance", [])):
+        records.append({
+            "guidance_index": index,
+            "guidance": text,
+            "status": "untested",
+            "tested_actions": [],
+            "last_round": None,
+            "last_delta": None,
+            "hint_actions": [
+                {"action": hint.get("action"), "confidence": hint.get("confidence")}
+                for hint in hints
+                if hint.get("guidance_index") == index
+            ],
+        })
+    outcomes: dict[int, set[str]] = {}
+    for event in history if isinstance(history, Sequence) and not isinstance(history, (str, bytes)) else []:
+        if not isinstance(event, Mapping):
+            continue
+        for index in event.get("guidance_refs") or []:
+            if not isinstance(index, int) or not 0 <= index < len(records):
+                continue
+            record = records[index]
+            record["tested_actions"] = (record["tested_actions"] + [event.get("action")])[-3:]
+            record["last_round"] = event.get("round")
+            record["last_delta"] = event.get("objective_delta_from_incumbent")
+            outcomes.setdefault(index, set()).add(_outcome_status(event))
+    for index, seen in outcomes.items():
+        if "improved" in seen:
+            records[index]["status"] = "supported"
+        elif seen & {"regressed", "failed"} and "tentative_improvement" not in seen:
+            records[index]["status"] = "contradicted"
+        else:
+            records[index]["status"] = "inconclusive"
+    return records
+
+
+def _prior_metrics(prior: Mapping[str, Any] | None, history: Any) -> dict[str, int] | None:
+    """Count how the run used the prior, including retries of contradicted items."""
+    if not isinstance(prior, Mapping):
+        return None
+    events = [event for event in history if isinstance(event, Mapping)] if isinstance(history, Sequence) else []
+    contradicted_repeats = 0
+    for position, event in enumerate(events):
+        before = _prior_status(prior, events[:position]) or []
+        if any(before[index]["status"] == "contradicted" for index in event.get("guidance_refs") or [] if 0 <= index < len(before)):
+            contradicted_repeats += 1
+    final = _prior_status(prior, events) or []
+    return {
+        "prior_bound_actions": sum(bool(event.get("guidance_refs")) for event in events),
+        "guidance_tested": sum(record["status"] != "untested" for record in final),
+        "guidance_supported": sum(record["status"] == "supported" for record in final),
+        "guidance_contradicted": sum(record["status"] == "contradicted" for record in final),
+        "contradicted_guidance_repeats": contradicted_repeats,
+    }
+
+
 def normalize_external_prior(external_prior: Any) -> dict[str, Any] | None:
     """Validate a small, frozen source-grounded prior for one run."""
     if external_prior is None:
@@ -704,6 +792,7 @@ def compact_summary(
                         "revisit": item.get("revisit"),
                         "prior_used": item.get("prior_used"),
                         "prior_hash": item.get("prior_hash"),
+                        "guidance_refs": list(item.get("guidance_refs") or []),
                     }
                 )
     return {
@@ -726,6 +815,9 @@ def compact_summary(
         ),
         "minimum_evidence_gain": state.get("minimum_evidence_gain", 0.0),
         "external_prior": deepcopy(state.get("external_prior")) if prior_exposed else None,
+        # The full prior is shown once; its per-item public status is shown
+        # every round so a contradicted recommendation stays visible.
+        "prior_status": _prior_status(state.get("external_prior"), history),
         "external_prior_hash": state.get("external_prior_hash"),
         "prior_available": prior_available,
         "prior_exposed": prior_exposed,
@@ -807,6 +899,9 @@ def transform_public_summary(
         for item in memory_items:
             item["status"] = "masked"
             item["last_delta"] = None
+        for item in _tested_prior_records(view):
+            item["status"] = "masked"
+            item["last_delta"] = None
         metrics = view.get("search_metrics")
         if isinstance(metrics, dict):
             for field in ("improvement_count", "regression_count", "failure_count", "pivot_count"):
@@ -853,6 +948,19 @@ def transform_public_summary(
         memory_items[0]["status"] = None
         memory_items[0]["last_delta"] = None
 
+    # Prior status is outcome-derived: permute it among tested items only, so
+    # which items were tested (an action fact) stays true.
+    prior_items = _tested_prior_records(view)
+    prior_packets = [(item.get("status"), item.get("last_delta")) for item in prior_items]
+    if len(prior_packets) > 1:
+        rng.shuffle(prior_packets)
+        for item, (status, last_delta) in zip(prior_items, prior_packets):
+            item["status"] = status
+            item["last_delta"] = last_delta
+    elif len(prior_packets) == 1:
+        prior_items[0]["status"] = None
+        prior_items[0]["last_delta"] = None
+
     # Aggregate score and incumbent anchors are outcome-derived too. Masking
     # them prevents a true best/current score from leaking around the shuffled
     # history. Task/config context and legal actions remain available.
@@ -880,6 +988,13 @@ def transform_public_summary(
         for field in ("improvement_count", "regression_count", "failure_count", "pivot_count"):
             metrics[field] = None
     return view
+
+
+def _tested_prior_records(view: Mapping[str, Any]) -> list[dict[str, Any]]:
+    records = view.get("prior_status")
+    if not isinstance(records, list):
+        return []
+    return [item for item in records if isinstance(item, dict) and item.get("status") != "untested"]
 
 
 def _selection_priority(coverage: int, separation: float, expected: float, cost: float) -> float:
@@ -940,7 +1055,16 @@ def _select_proposal(
         return None, "invalid_action", None
     ranked: list[tuple[float, int, dict[str, Any]]] = []
     rejected: list[dict[str, Any]] = []
-    unresolved = set(state.get("unresolved_hypotheses", []))
+    # The coverage bonus rewards the first test of an unresolved hypothesis.
+    # Hypotheses already targeted by an executed action do not earn it again,
+    # so a proposer cannot farm priority by re-targeting its own labels.
+    targeted_before = {
+        target
+        for event in state.get("history", [])
+        if isinstance(event, Mapping)
+        for target in event.get("target_hypotheses") or []
+    }
+    unresolved = set(state.get("unresolved_hypotheses", [])) - targeted_before
     for index, raw in enumerate(candidates):
         name = str(raw.get("next_action", ""))
         if raw.get("_rejection"):
@@ -1130,6 +1254,7 @@ def update_state(
         "proposal_reason": proposal_reason,
         "selected_route": action,
         "proposal_route": route,
+        "guidance_refs": _guidance_bindings(next_state.get("external_prior"), action, metadata.get("guidance_refs")),
         "revisit": metadata.get("revisit"),
         "target_hypotheses": targets,
         "predicted_separation": separation,
@@ -1161,6 +1286,7 @@ def update_state(
         "stop_reason": next_state["stop_reason"],
     })
     next_state["search_metrics"] = _trace_metrics(next_state["history"])
+    next_state["prior_metrics"] = _prior_metrics(next_state.get("external_prior"), next_state["history"])
     return next_state
 
 

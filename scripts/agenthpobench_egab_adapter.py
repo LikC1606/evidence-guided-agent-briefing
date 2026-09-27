@@ -102,13 +102,14 @@ def _proposal_schema(actions: list[str]) -> dict[str, Any]:
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": False,
-        "required": ["next_action", "reason", "route", "prior_used", "revisit"],
+        "required": ["next_action", "reason", "route", "prior_used", "revisit", "guidance_refs"],
         "properties": {
             "next_action": {"type": "string", "enum": actions},
             "reason": {"type": "string", "minLength": 1, "maxLength": 500},
             "route": {"type": ["string", "null"], "minLength": 1, "maxLength": 200},
             "prior_used": {"type": ["boolean", "null"]},
             "revisit": {"type": ["boolean", "null"]},
+            "guidance_refs": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 0}, "maxItems": 4},
         },
     }
 
@@ -141,6 +142,17 @@ def _prioritize_routes(actions: list[str], summary: dict[str, Any]) -> list[str]
                 == item.get("guidance_index")
                 for evidence_id in item["evidence_ids"]
             )
+        ]
+    if not isinstance(prior, dict) and isinstance(summary.get("prior_status"), list):
+        # After cold start the full prior is hidden, so rank from the
+        # controller-settled status: keep hints for untested or supported
+        # items and drop low-confidence and contradicted ones.
+        hints = [
+            hint
+            for record in summary["prior_status"]
+            if isinstance(record, dict) and record.get("status") in {"untested", "supported"}
+            for hint in record.get("hint_actions", [])
+            if isinstance(hint, dict) and hint.get("confidence") in {None, "medium", "high"}
         ]
     hint_order = {
         item.get("action"): index
@@ -371,6 +383,8 @@ class AgentHPOBenchAdapter:
         external_prior = summary.get("external_prior")
         if isinstance(external_prior, dict):
             request["external_prior"] = external_prior
+        if isinstance(summary.get("prior_status"), list):
+            request["prior_status"] = summary["prior_status"]
         if "external_prior_hash" in summary:
             request["external_prior_hash"] = summary.get("external_prior_hash")
             request["prior_available"] = bool(summary.get("prior_available", False))
@@ -397,6 +411,14 @@ class AgentHPOBenchAdapter:
                 "Use external_prior only to rank routes that public evidence has not "
                 "tested. It is advisory, not ground truth. If observed public scores "
                 "contradict it, change direction and do not blindly repeat it. "
+            )
+        if "prior_status" in request:
+            prior_rule += (
+                "prior_status is the controller's public settlement of each external "
+                "guidance item: untested, supported, inconclusive, or contradicted. "
+                "Prefer untested items, build on supported ones, and do not spend "
+                "actions on a contradicted item. Set guidance_refs to the "
+                "guidance_index values your action tests, or null if none. "
             )
         prompt = (
             "You are choosing one legal hyperparameter intervention for a fixed-budget "
@@ -456,6 +478,8 @@ class AgentHPOBenchAdapter:
             proposal["prior_used"] = result.payload["prior_used"]
         if isinstance(result.payload.get("revisit"), bool):
             proposal["revisit"] = result.payload["revisit"]
+        if isinstance(result.payload.get("guidance_refs"), list):
+            proposal["guidance_refs"] = result.payload["guidance_refs"]
         return proposal
 
     def execute(self, action: str, cost: float):

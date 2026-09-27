@@ -94,3 +94,28 @@ def test_fresh_step_dir_never_collides_on_retry(tmp_path) -> None:
     assert second.name == "step-01-retry2"
     assert third.name == "step-01-retry3"
     assert all(path.is_dir() for path in (first, second, third))
+
+
+def test_route_order_uses_prior_status_after_cold_start() -> None:
+    from scripts.agenthpobench_egab_adapter import _prioritize_routes
+
+    actions = ["x", "hint-contradicted", "hint-open"]
+    summary = {
+        "external_prior": None,
+        "route_memory": [],
+        "prior_status": [
+            {"guidance_index": 0, "status": "contradicted", "hint_actions": [{"action": "hint-contradicted", "confidence": "high"}]},
+            {"guidance_index": 1, "status": "untested", "hint_actions": [{"action": "hint-open", "confidence": "high"}]},
+            {"guidance_index": 2, "status": "untested", "hint_actions": [{"action": "x", "confidence": "low"}]},
+        ],
+    }
+    order = _prioritize_routes(actions, summary)
+    # Only the open, non-low-confidence hint is promoted.
+    assert order[0] == "hint-open"
+    assert order.index("hint-contradicted") > 0
+
+
+def test_proposal_schema_includes_nullable_guidance_refs() -> None:
+    schema = _proposal_schema([_action_id("C", 1.0)])
+    assert "guidance_refs" in schema["required"]
+    assert schema["properties"]["guidance_refs"]["type"] == ["array", "null"]

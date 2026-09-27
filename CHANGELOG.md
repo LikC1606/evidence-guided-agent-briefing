@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Minimal controller v13: controller-settled `prior_status` per guidance item is shown every round, so contradicted recommendations stay visible after cold start; actions bind to guidance via route hints or `guidance_refs`; `prior_metrics` counts retries of contradicted guidance; masked/randomized diagnostics also hide prior status; the coverage bonus is paid once per hypothesis.
+- AgentHPOBench adapter: sends `prior_status`, accepts nullable `guidance_refs` in the strict schema, and keeps ranking open prior hints after cold start.
+
 - Minimal controller v12: belief updates are gated on the outcome the proposer observed (previously the next action's result); ledger truncation keeps recent entries instead of dropping weakened ones first; executors can report `active_candidate`/`active_score`; failed proposals are retried with an optional fixed-order fallback; runs report `budget_spent`, `proposal_failures`, and `fallback_count`. Removed the unused `_action_priority`.
 - Matched runner applies proposal retry (default 3) and fixed-order fallback to every arm; `max_proposal_attempts: 1` with `proposal_fallback: none` restores the old behavior.
 - AgentHPOBench adapters: the acceptance margin is shared by every arm, the TabMini v3 adapter reports the incumbent it actually edits from, and step directories no longer collide on retry.

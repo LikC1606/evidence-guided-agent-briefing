@@ -130,9 +130,30 @@ only after matched search completion and audit.
 
 ## Prior contract
 
-The frozen prior remains source-linked and hash-validated. Guidance is exposed
-at cold start only; later rounds retain its hash and public state. Structured
-prior hypothesis cards are recommended:
+The frozen prior remains source-linked and hash-validated. The full prior is
+exposed at cold start only. Every round (EGAB arm only) also carries
+`prior_status`: one record per guidance item with `untested`, `supported`,
+`inconclusive`, or `contradicted`, the last three tested actions, and the last
+delta. The controller derives the status from public outcomes of the actions
+bound to that item; the proposer cannot assert it:
+
+- an action is bound to an item by a matching `route_hints` entry, or by the
+  proposer's `guidance_refs` (out-of-range refs are dropped);
+- `supported` needs an improvement; `contradicted` needs a regression or
+  failure with no improvement; any other tested outcome is `inconclusive`;
+- `masked` and `randomized` diagnostics hide or permute the status of tested
+  items, the same way they treat route memory.
+
+`prior_metrics` reports bound actions, tested/supported/contradicted items,
+and `contradicted_guidance_repeats` (actions bound to an item that was already
+contradicted). The AgentHPOBench adapter uses `prior_status` after cold start
+to keep promoting hints for untested or supported items only.
+
+The unresolved-hypothesis coverage bonus in proposal ranking is paid once per
+hypothesis: a hypothesis already targeted by an executed action no longer
+earns it.
+
+Structured prior hypothesis cards are recommended:
 
 ```json
 {

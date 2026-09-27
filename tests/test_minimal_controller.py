@@ -851,3 +851,71 @@ def test_terminal_stop_is_not_retried_or_replaced() -> None:
 def test_max_proposal_attempts_must_be_positive() -> None:
     with pytest.raises(ValueError, match="max_proposal_attempts"):
         run_loop(ControllerConfig(budget=1), ["a"], lambda *_: {}, _execute_ok, max_proposal_attempts=0)
+
+
+_STATUS_PRIOR = {
+    "guidance": ["Try route a first.", "Then try route b."],
+    "sources": ["https://example.org/paper"],
+    "route_hints": [{"action": "a", "guidance_index": 0}],
+}
+
+
+def _run_with_prior(scores, proposals, **kwargs):
+    scores, proposals, seen = iter(scores), iter(proposals), []
+    state = run_loop(
+        ControllerConfig(budget=kwargs.pop("budget", 2)),
+        ["a", "b", "c"],
+        lambda summary, _actions: seen.append(summary) or next(proposals),
+        lambda action, cost: {"action": action, "cost": cost, "score": next(scores), "candidate": action},
+        initial_result={"score": 0, "candidate": "baseline"},
+        external_prior=_STATUS_PRIOR,
+        **kwargs,
+    )
+    return state, seen
+
+
+def test_prior_status_stays_visible_after_cold_start() -> None:
+    state, seen = _run_with_prior([-1, 1], [{"next_action": "a"}, {"next_action": "b", "guidance_refs": [1, 7]}])
+    # Round 0 shows the full prior; round 1 hides it but keeps per-item status.
+    assert seen[0]["external_prior"] is not None
+    assert [item["status"] for item in seen[0]["prior_status"]] == ["untested", "untested"]
+    assert seen[1]["external_prior"] is None
+    assert seen[1]["prior_status"][0]["status"] == "contradicted"
+    assert seen[1]["prior_status"][0]["tested_actions"] == ["a"]
+    # Route hints bind "a"; proposer refs bind "b" and drop the out-of-range 7.
+    assert state["history"][0]["guidance_refs"] == [0]
+    assert state["history"][1]["guidance_refs"] == [1]
+    assert state["prior_metrics"]["guidance_supported"] == 1
+    assert state["prior_metrics"]["guidance_contradicted"] == 1
+
+
+def test_contradicted_guidance_repeats_are_counted() -> None:
+    state, _ = _run_with_prior([-1, -2], [{"next_action": "a"}, {"next_action": "b", "guidance_refs": [0]}])
+    assert state["prior_metrics"]["contradicted_guidance_repeats"] == 1
+
+
+def test_prior_status_is_hidden_by_feedback_diagnostics() -> None:
+    _, masked = _run_with_prior([-1, 1], [{"next_action": "a"}, {"next_action": "b"}], feedback_observation_mode="masked")
+    assert masked[1]["prior_status"][0]["status"] == "masked"
+    assert masked[1]["prior_status"][0]["last_delta"] is None
+    assert masked[1]["prior_status"][1]["status"] == "untested"
+    _, shuffled = _run_with_prior([-1, 1], [{"next_action": "a"}, {"next_action": "b"}], feedback_observation_mode="randomized")
+    # One tested item cannot be permuted, so its outcome is withheld.
+    assert shuffled[1]["prior_status"][0]["status"] is None
+
+
+def test_prior_status_is_absent_without_a_prior() -> None:
+    summary = compact_summary(new_state(ControllerConfig(budget=1)))
+    assert summary["prior_status"] is None
+
+
+def test_coverage_bonus_is_not_repaid_for_an_already_targeted_hypothesis() -> None:
+    state = new_state(ControllerConfig(budget=3))
+    state["unresolved_hypotheses"] = ["h"]
+    state["history"] = [{"round": 1, "action": "x", "target_hypotheses": ["h"]}]
+    proposal = {"proposals": [
+        {"next_action": "a", "target_hypotheses": ["h"], "predicted_separation": 0.1},
+        {"next_action": "b", "target_hypotheses": [], "predicted_separation": 0.5},
+    ]}
+    action, _ = choose_action(proposal, state, ["a", "b"])
+    assert action == "b"

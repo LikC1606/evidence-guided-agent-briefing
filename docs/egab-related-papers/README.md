@@ -6,7 +6,7 @@
 
 目录内容：
 
-- `papers/`：从 arXiv 官方地址下载的论文 PDF；
+- `papers/`：从 arXiv 官方地址下载的论文 PDF。**PDF 未提交入本仓库**（体积与版权考虑），正文中标注的 `papers/*.pdf` 路径指向 GPU 服务器上的本地快照，完整性以 `SHA256SUMS` 为准；
 - `manifest.csv`：论文编号、类别、相关性层级、官方页面和本地 PDF 路径；
 - `references.bib`：由 arXiv 官方 BibTeX 接口导出的引用记录；
 - `SHA256SUMS`：本地 PDF 的完整性校验值；
@@ -63,7 +63,7 @@
 
 ### 01. PMLBmini: A Tabular Classification Benchmark Suite for Data-Scarce Applications
 
-- **来源**：[arXiv:2409.01635](https://arxiv.org/abs/2409.01635)，[本地 PDF](papers/01-pmlbmini-2409.01635.pdf)。
+- **来源**：[arXiv:2409.01635](https://arxiv.org/abs/2409.01635)，本地 PDF 快照 `papers/01-pmlbmini-2409.01635.pdf`（未入库）。
 - **主要特征**：包含 44 个样本量不超过 500 的二分类表格数据集，对 AutoML、表格深度学习和经典线性模型进行低数据比较；论文的重要观察是复杂方法并不稳定胜过逻辑回归。
 - **与 EGAB 的关系**：它不是反馈控制算法，而是 EGAB 外部策略简报和实验 A 的任务依据。它支持“先保留可信简单基线，再把昂贵路线视为条件性选择”的短先验。
 - **可复用内容**：数据集集合、低数据场景、简单基线、跨数据集聚合比较。
@@ -71,7 +71,7 @@
 
 ### 02. Reflexion: Language Agents with Verbal Reinforcement Learning
 
-- **来源**：[arXiv:2303.11366](https://arxiv.org/abs/2303.11366)，[本地 PDF](papers/02-reflexion-2303.11366.pdf)。
+- **来源**：[arXiv:2303.11366](https://arxiv.org/abs/2303.11366)，本地 PDF 快照 `papers/02-reflexion-2303.11366.pdf`（未入库）。
 - **主要特征**：不更新模型权重，而是把标量或自由文本反馈转成语言反思，写入 episodic memory，影响后续试验；覆盖序贯决策、代码生成和语言推理，并比较不同反馈来源与注入方式。
 - **与 EGAB 的关系**：EGAB 的“最近公开结果 + 当前/最优对比 + 下一动作理由”属于更小、更受约束的 verbal feedback 控制器。
 - **可复用内容**：多轮试验结构、反馈类型消融、成功率/试验次数、固定代理下的有无反思比较。
@@ -79,7 +79,7 @@
 
 ### 03. Automatic Prompt Optimization with "Gradient Descent" and Beam Search (ProTeGi)
 
-- **来源**：[arXiv:2305.03495](https://arxiv.org/abs/2305.03495)，[本地 PDF](papers/03-protegi-2305.03495.pdf)。
+- **来源**：[arXiv:2305.03495](https://arxiv.org/abs/2305.03495)，本地 PDF 快照 `papers/03-protegi-2305.03495.pdf`（未入库）。
 - **主要特征**：根据小批量错误样本生成自然语言“梯度”，据此编辑提示，再用 beam search 和 bandit 选择候选。
 - **与 EGAB 的关系**：两者都要求反馈指向可执行的下一步变化，并用真实指标判断修改方向；ProTeGi 是多候选搜索，EGAB 每轮只允许一个合法动作。
 - **可复用内容**：错误驱动批评、候选改写、固定评估集、搜索轨迹和最佳值随预算变化的曲线。
@@ -87,7 +87,7 @@
 
 ### 04. Offline Training of Language Model Agents with Functions as Learnable Weights (AgentOptimizer)
 
-- **来源**：[arXiv:2402.11359](https://arxiv.org/abs/2402.11359)，[本地 PDF](papers/04-agentoptimizer-2402.11359.pdf)。
+- **来源**：[arXiv:2402.11359](https://arxiv.org/abs/2402.11359)，本地 PDF 快照 `papers/04-agentoptimizer-2402.11359.pdf`（未入库）。
 - **主要特征**：把代理函数定义视为可学习参数，由 LLM 根据下游表现修改函数，并使用回滚和早停；还分析学习曲线和跨域迁移。
 - **与 EGAB 的关系**：提供“冻结 LLM 权重、在代理外层优化可执行配置”的直接定位，并与 EGAB 的 incumbent protection 相呼应。
 - **可复用内容**：初始代理与优化后代理比较、逐轮学习曲线、回滚消融、跨任务迁移。
@@ -95,7 +95,7 @@
 
 ### 05. Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs (MIPRO)
 
-- **来源**：[arXiv:2406.11695](https://arxiv.org/abs/2406.11695)，[本地 PDF](papers/05-mipro-2406.11695.pdf)。
+- **来源**：[arXiv:2406.11695](https://arxiv.org/abs/2406.11695)，本地 PDF 快照 `papers/05-mipro-2406.11695.pdf`（未入库）。
 - **主要特征**：联合优化多阶段 LM 程序的指令和示例，使用 program/data-aware 提案、小批量随机评估、代理模型和元优化处理跨模块 credit assignment。
 - **与 EGAB 的关系**：两者都让提案看到任务、指标和程序上下文；MIPRO 展示了更强但更昂贵的搜索器。
 - **可复用内容**：DSPy 任务、训练/验证划分、下游指标、优化调用预算、初始程序与优化程序比较。
@@ -103,7 +103,7 @@
 
 ### 06. Efficient and Accurate Prompt Optimization: the Benefit of Memory in Exemplar-Guided Reflection (ERM)
 
-- **来源**：[arXiv:2411.07446](https://arxiv.org/abs/2411.07446)，[本地 PDF](papers/06-erm-memory-reflection-2411.07446.pdf)。
+- **来源**：[arXiv:2411.07446](https://arxiv.org/abs/2411.07446)，本地 PDF 快照 `papers/06-erm-memory-reflection-2411.07446.pdf`（未入库）。
 - **主要特征**：让反思受示例引导，并保存历史反馈和未被选择的反馈，用记忆支持后续示例检索；论文报告比 ProTeGi 更少的优化步数。
 - **与 EGAB 的关系**：它直接挑战 EGAB 仅保留三个最近事件的紧凑窗口假设。
 - **可复用内容**：无记忆、仅当前反馈、完整记忆对比；性能与优化步数双指标。
@@ -111,7 +111,7 @@
 
 ### 07. Are Large Language Models Good Prompt Optimizers?
 
-- **来源**：[arXiv:2402.02101](https://arxiv.org/abs/2402.02101)，[本地 PDF](papers/07-llm-prompt-optimizer-audit-2402.02101.pdf)。
+- **来源**：[arXiv:2402.02101](https://arxiv.org/abs/2402.02101)，本地 PDF 快照 `papers/07-llm-prompt-optimizer-audit-2402.02101.pdf`（未入库）。
 - **主要特征**：审计 LLM 提示优化器，发现反思可能无法识别真实错误原因，并受模型先验知识偏置；语义上合理的反思也不保证产生适合目标模型的修改。
 - **与 EGAB 的关系**：这是必须保留的反证文献。EGAB 不能用“反馈文本更合理”替代实际性能证据。
 - **可复用内容**：错误原因识别审计、反思有效性与实际改进解耦、单步修改失败分析。
@@ -119,7 +119,7 @@
 
 ### 08. Warm Starting Bayesian Optimization
 
-- **来源**：[arXiv:1608.03585](https://arxiv.org/abs/1608.03585)，[本地 PDF](papers/08-warm-starting-bo-1608.03585.pdf)。
+- **来源**：[arXiv:1608.03585](https://arxiv.org/abs/1608.03585)，本地 PDF 快照 `papers/08-warm-starting-bo-1608.03585.pdf`（未入库）。
 - **主要特征**：对一系列相关优化任务建立联合统计模型，并以信息价值选择新评估点，而不是仅把上一任务最优点当作新起点。
 - **与 EGAB 的关系**：EGAB 的冻结外部简报是轻量 warm start；该论文提供更严格的跨任务统计迁移对照。
 - **可复用内容**：冷启动与热启动、相关性变化、达到目标值所需评估次数。
@@ -127,7 +127,7 @@
 
 ### 09. Principled Bayesian Optimisation in Collaboration with Human Experts
 
-- **来源**：[arXiv:2410.10452](https://arxiv.org/abs/2410.10452)，[本地 PDF](papers/09-principled-bo-human-experts-2410.10452.pdf)。
+- **来源**：[arXiv:2410.10452](https://arxiv.org/abs/2410.10452)，本地 PDF 快照 `papers/09-principled-bo-human-experts-2410.10452.pdf`（未入库）。
 - **主要特征**：专家对下一查询点给出接受/拒绝标签，系统用数据校准信任；提出 handover guarantee 和面对错误甚至对抗建议的 no-harm guarantee，并在电池设计中验证。
 - **与 EGAB 的关系**：最接近“外部建议只在有用时影响搜索、在线证据可覆盖错误建议”的形式化参照。
 - **可复用内容**：正确率不同的专家、对抗建议、无专家基线、专家标签成本、信任随轮次变化。
@@ -135,7 +135,7 @@
 
 ### 10. How Useful is Intermittent, Asynchronous Expert Feedback for Bayesian Optimization?
 
-- **来源**：[arXiv:2406.06459](https://arxiv.org/abs/2406.06459)，[本地 PDF](papers/10-asynchronous-expert-feedback-bo-2406.06459.pdf)。
+- **来源**：[arXiv:2406.06459](https://arxiv.org/abs/2406.06459)，本地 PDF 快照 `papers/10-asynchronous-expert-feedback-bo-2406.06459.pdf`（未入库）。
 - **主要特征**：专家反馈随机、稀疏且异步到达，由独立线程学习贝叶斯偏好模型，不阻塞主 BO 循环；在合成和化学任务上研究效率与成本。
 - **与 EGAB 的关系**：说明外部证据不必每轮重取，也不应阻塞实验；这与冻结简报加在线实验反馈的设计一致。
 - **可复用内容**：反馈到达率、反馈质量、额外成本、主循环不等待反馈的设计。
@@ -143,7 +143,7 @@
 
 ### 11. LLMs for Bayesian Optimization in Scientific Domains: Are We There Yet?
 
-- **来源**：[arXiv:2509.21403](https://arxiv.org/abs/2509.21403)，[本地 PDF](papers/11-llm-bo-scientific-domains-2509.21403.pdf)。
+- **来源**：[arXiv:2509.21403](https://arxiv.org/abs/2509.21403)，本地 PDF 快照 `papers/11-llm-bo-scientific-domains-2509.21403.pdf`（未入库）。
 - **主要特征**：在遗传扰动和分子属性发现任务中比较 LLM 实验设计代理与经典线性 bandit、GP 优化；把真实结果随机置乱后，LLM 代理表现几乎不变，据此指出其可能没有真正使用反馈；提出 LLMNN 混合方法。
 - **与 EGAB 的关系**：这是 EGAB 反馈循环最关键的反事实测试来源。只要置乱反馈不降低 EGAB 表现，就不能声称 belief loop 在起作用。
 - **可复用内容**：真实反馈/置乱反馈成对实验、经典优化器基线、同预算 regret 或 top-k discovery、先验推理与后验更新解耦。
@@ -151,7 +151,7 @@
 
 ### 12. PhysGym: Benchmarking LLMs in Interactive Physics Discovery with Controlled Priors
 
-- **来源**：[arXiv:2507.15550](https://arxiv.org/abs/2507.15550)，[本地 PDF](papers/12-physgym-2507.15550.pdf)。
+- **来源**：[arXiv:2507.15550](https://arxiv.org/abs/2507.15550)，本地 PDF 快照 `papers/12-physgym-2507.15550.pdf`（未入库）。
 - **主要特征**：在交互式物理仿真中让代理主动探测、序贯收集数据并推断物理规律；可控制先验知识等级和环境复杂度，提供假设准确度与模型拟合度指标。
 - **与 EGAB 的关系**：这是目前最直接的“先验强度 × 任务复杂度 × 在线实验”受控测试床之一。
 - **可复用内容**：不同知识等级、固定探测预算、环境复杂度分层、假设/模型双指标。
@@ -159,7 +159,7 @@
 
 ### 13. MOOSE-Chem3: Toward Experiment-Guided Hypothesis Ranking via Simulated Experimental Feedback
 
-- **来源**：[arXiv:2505.17873](https://arxiv.org/abs/2505.17873)，[本地 PDF](papers/13-moose-chem3-2505.17873.pdf)。
+- **来源**：[arXiv:2505.17873](https://arxiv.org/abs/2505.17873)，本地 PDF 快照 `papers/13-moose-chem3-2505.17873.pdf`（未入库）。
 - **主要特征**：把假设排序改成由已测试假设结果驱动的序贯任务；用 30 个化学研究问题、124 个带文献实验结果的假设验证模拟器，并通过功能聚类把已观察反馈迁移到未测试假设。
 - **与 EGAB 的关系**：问题形式与 EGAB 高度一致：在有限实验次数内，用先验结构和在线结果更快找到高质量假设。
 - **可复用内容**：候选假设集、模拟反馈、Spearman 趋势一致性、逐轮排名、预实验排序基线和无聚类/有限反馈消融。
@@ -169,7 +169,7 @@
 
 ### 14. The AI Scientist
 
-- **来源**：[arXiv:2408.06292](https://arxiv.org/abs/2408.06292)，[本地 PDF](papers/14-ai-scientist-2408.06292.pdf)。
+- **来源**：[arXiv:2408.06292](https://arxiv.org/abs/2408.06292)，本地 PDF 快照 `papers/14-ai-scientist-2408.06292.pdf`（未入库）。
 - **主要特征**：覆盖想法生成、代码修改、实验、可视化、论文写作和自动审稿，原始系统依赖人工提供的代码模板，在三个机器学习子领域演示端到端研究。
 - **EGAB 接入点**：想法之后、执行之前的实验选择，以及实验结果返回后的下一轮路由。
 - **适合比较的特征**：端到端产物、每篇成本、自动审稿分数、实验是否执行成功。
@@ -177,7 +177,7 @@
 
 ### 15. The AI Scientist-v2
 
-- **来源**：[arXiv:2504.08066](https://arxiv.org/abs/2504.08066)，[本地 PDF](papers/15-ai-scientist-v2-2504.08066.pdf)。
+- **来源**：[arXiv:2504.08066](https://arxiv.org/abs/2504.08066)，本地 PDF 快照 `papers/15-ai-scientist-v2-2504.08066.pdf`（未入库）。
 - **主要特征**：取消固定代码模板，引入由 experiment manager 管理的渐进式 agentic tree search，并用 VLM 反馈改进图表和文稿。
 - **EGAB 接入点**：作为 tree search 的分支先验或节点排序器，EGAB 可提供证据支持的首选方向，在线结果再改变分支优先级。
 - **适合比较的特征**：分支数、失败分支成本、达到接受阈值的计算、最佳节点轨迹。
@@ -185,7 +185,7 @@
 
 ### 16. Agent Laboratory
 
-- **来源**：[arXiv:2501.04227](https://arxiv.org/abs/2501.04227)，[本地 PDF](papers/16-agent-laboratory-2501.04227.pdf)。
+- **来源**：[arXiv:2501.04227](https://arxiv.org/abs/2501.04227)，本地 PDF 快照 `papers/16-agent-laboratory-2501.04227.pdf`（未入库）。
 - **主要特征**：从人类研究想法出发，依次完成文献综述、实验和报告写作；允许人在各阶段反馈，输出代码仓库和研究报告。
 - **EGAB 接入点**：用验证过的短策略简报替代或补充实验阶段的人类指导，并保持其他阶段不变。
 - **适合比较的特征**：无反馈、人类反馈、自由文本简报、验证简报四臂；成本、代码执行、专家评价。
@@ -193,7 +193,7 @@
 
 ### 17. DeepScientist: Advancing Frontier-Pushing Scientific Findings Progressively
 
-- **来源**：[arXiv:2509.26603](https://arxiv.org/abs/2509.26603)，[本地 PDF](papers/17-deepscientist-2509.26603.pdf)。
+- **来源**：[arXiv:2509.26603](https://arxiv.org/abs/2509.26603)，本地 PDF 快照 `papers/17-deepscientist-2509.26603.pdf`（未入库）。
 - **主要特征**：面向人类指定目标进行长周期自主发现，把过程形式化为 BO，并用 `hypothesize -> verify -> analyze` 的分层评估和累计 Findings Memory，在多保真层级中晋级有希望的发现。
 - **EGAB 接入点**：EGAB 应作为 DeepScientist 上的外部实验规划工具，介入 hypothesis proposal、验证路线排序和失败后的 pivot，不替代执行器与评价器。
 - **适合比较的特征**：固定目标、相同 DeepScientist 版本、相同模型/并发/GPU 预算下，对比发现质量、晋级率、cost-to-success、incumbent AUC 和重复试验率。
@@ -201,7 +201,7 @@
 
 ### 18. SelfAI: Building a Self-Training AI System with LLM Agents
 
-- **来源**：[arXiv:2512.00403](https://arxiv.org/abs/2512.00403)，[本地 PDF](papers/18-selfai-2512.00403.pdf)。
+- **来源**：[arXiv:2512.00403](https://arxiv.org/abs/2512.00403)，本地 PDF 快照 `papers/18-selfai-2512.00403.pdf`（未入库）。
 - **主要特征**：由 User Agent 规范化目标、Cognitive Agent 迭代搜索并决定停止、Experiment Manager 并行执行，使用结构化知识库持续反馈；关注减少冗余试验和跨硬件容错。
 - **EGAB 接入点**：对照 EGAB 的预算耗尽策略、停止规则和历史压缩方式。
 - **可复用内容**：搜索效率、发现多样性、停止点、重复配置比例、并行墙钟时间。
@@ -209,7 +209,7 @@
 
 ### 19. EviGraph: Evidence-Guided Autonomous Research Agents
 
-- **来源**：[arXiv:2608.04738](https://arxiv.org/abs/2608.04738)，[本地 PDF](papers/19-evigraph-2608.04738.pdf)。
+- **来源**：[arXiv:2608.04738](https://arxiv.org/abs/2608.04738)，本地 PDF 快照 `papers/19-evigraph-2608.04738.pdf`（未入库）。
 - **主要特征**：以 `Problem / Gap / Hypothesis / Experiment / Finding / Claim` 类型化证据图作为代理的运行状态，检查缺失依赖、语义错位和结果-声明不一致，定位最早薄弱节点后局部重生成，并用图检查点保护有效状态。
 - **EGAB 接入点**：外部策略简报可绑定到图中可核验的 Gap/Hypothesis/Experiment 节点；实验反馈可更新 Finding，而不是只保留自然语言日志。
 - **可复用内容**：Claim Support Rate、Experimental Data Consistency、局部修复次数、修复后下游节点变化、检查点回退。
@@ -217,7 +217,7 @@
 
 ### 22. ResearchAgent
 
-- **来源**：[arXiv:2404.07738](https://arxiv.org/abs/2404.07738)，[本地 PDF](papers/22-researchagent-2404.07738.pdf)。
+- **来源**：[arXiv:2404.07738](https://arxiv.org/abs/2404.07738)，本地 PDF 快照 `papers/22-researchagent-2404.07738.pdf`（未入库）。
 - **主要特征**：从核心论文出发，通过学术图和跨论文概念知识库补充材料，生成问题、方法和实验设计，再由多个 ReviewingAgents 迭代反馈；评价标准来自人类偏好。
 - **EGAB 接入点**：可作为冻结外部简报或候选实验方向的上游生成器。
 - **可复用内容**：文献邻域、跨域知识、多个评审意见、想法新颖性/清晰度/有效性评价。
@@ -225,7 +225,7 @@
 
 ### 23. Human-LLM Compound System for Scientific Ideation through Facet Recombination and Novelty Evaluation (Scideator)
 
-- **来源**：[arXiv:2409.14634](https://arxiv.org/abs/2409.14634)，[本地 PDF](papers/23-scideator-2409.14634.pdf)。
+- **来源**：[arXiv:2409.14634](https://arxiv.org/abs/2409.14634)，本地 PDF 快照 `papers/23-scideator-2409.14634.pdf`（未入库）。
 - **主要特征**：把论文拆成 purpose、mechanism 和 evaluation facets，通过距离可控检索、facet 重组与 retrieve-then-rerank 新颖性检查支持人机协作想法生成。
 - **EGAB 接入点**：可把自由文本证据变成结构化、可追溯且可比较的策略建议，尤其适合生成“方法机制 + 验证方式”成对的外部先验。
 - **可复用内容**：facet 抽取、近/中/远检索、无 facet 消融、新颖性检索与分类指标。
@@ -235,7 +235,7 @@
 
 ### 20. ScienceAgentBench
 
-- **来源**：[arXiv:2410.05080](https://arxiv.org/abs/2410.05080)，[本地 PDF](papers/20-scienceagentbench-2410.05080.pdf)。
+- **来源**：[arXiv:2410.05080](https://arxiv.org/abs/2410.05080)，本地 PDF 快照 `papers/20-scienceagentbench-2410.05080.pdf`（未入库）。
 - **主要特征**：从 44 篇同行评审论文提取 102 个数据驱动科学任务，经领域专家验证；统一要求输出可独立执行的 Python 程序，并评估程序、执行结果和成本。
 - **与 EGAB 的关系**：能把“建议看起来合理”落实为“代码能执行且结果正确”，适合测试 EGAB 是否改善科学编程路线选择。
 - **可复用内容**：任务、专家知识条件、direct/OpenHands/self-debug 基线、三次尝试协议、成本指标。
@@ -243,7 +243,7 @@
 
 ### 21. AstaBench: Rigorous Benchmarking of AI Agents with a Scientific Research Suite
 
-- **来源**：[arXiv:2510.21652](https://arxiv.org/abs/2510.21652)，[本地 PDF](papers/21-astabench-2510.21652.pdf)。
+- **来源**：[arXiv:2510.21652](https://arxiv.org/abs/2510.21652)，本地 PDF 快照 `papers/21-astabench-2510.21652.pdf`（未入库）。
 - **主要特征**：包含 2400+ 个覆盖完整科研流程和多个领域的问题，提供可复现的科研搜索环境、统一工具接口和多类基线；论文比较 57 个代理、22 类代理配置，强调控制模型成本和工具访问混杂。
 - **与 EGAB 的关系**：适合验证 EGAB 增益是否来自信息策略，而不是宿主模型、更强搜索工具或更多预算。
 - **可复用内容**：统一环境、任务分层、工具日志、成本、同模型多代理比较和端到端研究任务。

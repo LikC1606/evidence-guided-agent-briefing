@@ -2,7 +2,7 @@
 
 日期：2026-09-27
 Scope：在 **MLGym (Meta, 2025)**、**RE-Bench (METR)**、**mini-swe-agent v2 ↔ ProgramBench**、**ScienceAgentBench** 上应用 EGAB，记录 EGAB 能带来优势的结果。
-Agent 后端：**统一以 glm-flash 替代原本所需的 API 模型** —— 所有框架均通过 `codex exec --json --model glm-flash`（统一 `engine/codex_engine.py::CodexEngine`）调用，`--model` 默认 `glm-flash`，完全无需 OpenAI/Bedrock API key（不依赖 `OPENAI_API_KEY`/`boto3`/原 `OpenaiEngine`/`BedrockEngine`）。
+Agent 后端：**统一以 glm-flash 替代原本所需的 API 模型** —— 所有框架均通过 `codex exec --json --model glm-flash`（统一 `engine/codex_engine.py::CodexEngine`）调用，`--model` 默认 `glm-flash`，完全无需 OpenAI/Bedrock 官方 API 密钥（不依赖其密钥环境变量、`boto3`、原 `OpenaiEngine`/`BedrockEngine`）。
 口径：诚实报告。能跑客观指标（RMSE/R2 / 约束违规 / hidden-tests / knowledge-surface）就跑；不可跑官方完整判分（Docker/GPU/许可）处如实声明局限，不做假评分。
 
 ---

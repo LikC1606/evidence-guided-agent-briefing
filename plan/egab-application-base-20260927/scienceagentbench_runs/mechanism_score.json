@@ -1,0 +1,221 @@
+[
+  {
+    "instance_id": 1,
+    "arm": "direct_content",
+    "n_points": 2,
+    "surfaced_points": 2,
+    "surfaced_ratio": 1.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": [
+          "MultitaskClassifier",
+          "deepchem"
+        ]
+      },
+      {
+        "point": 2,
+        "surfaced_terms": [
+          "deepchem"
+        ]
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 1,
+    "arm": "egab_selective_update",
+    "n_points": 2,
+    "surfaced_points": 2,
+    "surfaced_ratio": 1.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": [
+          "MultitaskClassifier",
+          "deepchem"
+        ]
+      },
+      {
+        "point": 2,
+        "surfaced_terms": [
+          "deepchem"
+        ]
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 1,
+    "arm": "egab_static",
+    "n_points": 2,
+    "surfaced_points": 2,
+    "surfaced_ratio": 1.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": [
+          "MultitaskClassifier",
+          "deepchem"
+        ]
+      },
+      {
+        "point": 2,
+        "surfaced_terms": [
+          "deepchem"
+        ]
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 1,
+    "arm": "native",
+    "n_points": 2,
+    "surfaced_points": 0,
+    "surfaced_ratio": 0.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": []
+      },
+      {
+        "point": 2,
+        "surfaced_terms": []
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 50,
+    "arm": "direct_content",
+    "n_points": 1,
+    "surfaced_points": 1,
+    "surfaced_ratio": 1.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": [
+          "EOF"
+        ]
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 50,
+    "arm": "egab_selective_update",
+    "n_points": 1,
+    "surfaced_points": 1,
+    "surfaced_ratio": 1.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": [
+          "EOF"
+        ]
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 50,
+    "arm": "egab_static",
+    "n_points": 1,
+    "surfaced_points": 1,
+    "surfaced_ratio": 1.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": [
+          "EOF"
+        ]
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 50,
+    "arm": "native",
+    "n_points": 1,
+    "surfaced_points": 1,
+    "surfaced_ratio": 1.0,
+    "method_implemented_from_scratch": false,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": [
+          "EOF"
+        ]
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 90,
+    "arm": "direct_content",
+    "n_points": 1,
+    "surfaced_points": 0,
+    "surfaced_ratio": 0.0,
+    "method_implemented_from_scratch": true,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": []
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 90,
+    "arm": "egab_selective_update",
+    "n_points": 1,
+    "surfaced_points": 0,
+    "surfaced_ratio": 0.0,
+    "method_implemented_from_scratch": true,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": []
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 90,
+    "arm": "egab_static",
+    "n_points": 1,
+    "surfaced_points": 0,
+    "surfaced_ratio": 0.0,
+    "method_implemented_from_scratch": true,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": []
+      }
+    ],
+    "program": true
+  },
+  {
+    "instance_id": 90,
+    "arm": "native",
+    "n_points": 1,
+    "surfaced_points": 0,
+    "surfaced_ratio": 0.0,
+    "method_implemented_from_scratch": true,
+    "detail": [
+      {
+        "point": 1,
+        "surfaced_terms": []
+      }
+    ],
+    "program": true
+  }
+]

@@ -11,6 +11,8 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
+
 from scripts.memory_delivery import (
     SELECTIVE_ATTRIBUTABLE,
     selective_update_decision,
@@ -34,6 +36,11 @@ def test_m7_protocol_has_four_arms_and_24_slots() -> None:
 
 
 def test_m7_artifact_isolation_no_cross_arm_leak(tmp_path: Path) -> None:
+    if not STAGE_B_INPUT.is_dir():
+        pytest.skip(
+            "frozen Stage-B input briefs live in gitignored artifacts/stage-b/input/ "
+            "(available on the experiment host); clean checkouts cannot hash-compare them"
+        )
     run_root = tmp_path / "m7"
     jobs = build_jobs(run_root, prepare=True)
     # Every structured arm slot has exactly its own brief; NATIVE has none.

@@ -87,13 +87,13 @@ def _proposal_schema(actions: list[str]) -> dict[str, Any]:
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "additionalProperties": False,
-        "required": ["next_action", "reason"],
+        "required": ["next_action", "reason", "route", "prior_used", "revisit"],
         "properties": {
             "next_action": {"type": "string", "enum": actions},
             "reason": {"type": "string", "minLength": 1, "maxLength": 500},
-            "route": {"type": "string", "minLength": 1, "maxLength": 200},
-            "prior_used": {"type": "boolean"},
-            "revisit": {"type": "boolean"},
+            "route": {"type": ["string", "null"], "minLength": 1, "maxLength": 200},
+            "prior_used": {"type": ["boolean", "null"]},
+            "revisit": {"type": ["boolean", "null"]},
         },
     }
 

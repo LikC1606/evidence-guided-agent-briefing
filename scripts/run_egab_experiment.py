@@ -122,16 +122,26 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     initial = initial_result()
     if not isinstance(initial, dict) or initial.get("candidate") is None:
         raise ValueError("initial_result() must return score and a non-null candidate")
+    is_action_applicable = getattr(adapter, "is_action_applicable", None)
+
+    def fixed_order_propose(_summary, actions):
+        for action in actions:
+            if not callable(is_action_applicable) or is_action_applicable(action):
+                return {"next_action": action, "reason": "fixed legal-action order"}
+        return {"_stop": "no_state_changing_action"}
+
+    # Retry and fallback apply identically to every arm so a proposer that
+    # fails more often cannot silently spend less of the matched budget.
+    max_attempts = int(spec.get("max_proposal_attempts", 3))
+    fallback_mode = str(spec.get("proposal_fallback", "fixed_order"))
+    if fallback_mode not in {"fixed_order", "none"}:
+        raise ValueError("proposal_fallback must be 'fixed_order' or 'none'")
+    fallback = fixed_order_propose if fallback_mode == "fixed_order" else None
+
     if arm == "EGAB":
         propose = adapter.propose
     elif arm == "No-reflection":
-        is_action_applicable = getattr(adapter, "is_action_applicable", None)
-
-        def propose(_summary, actions):
-            for action in actions:
-                if not callable(is_action_applicable) or is_action_applicable(action):
-                    return {"next_action": action, "reason": "fixed legal-action order"}
-            return {"_stop": "no_state_changing_action"}
+        propose = fixed_order_propose
     else:
         native_propose = getattr(adapter, "propose_base", None)
         if not callable(native_propose):
@@ -162,7 +172,11 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
             else "true"
         ),
         feedback_observation_seed=spec.get("feedback_observation_seed", seed),
+        max_proposal_attempts=max_attempts,
+        fallback_propose=fallback,
     )
+    state["max_proposal_attempts"] = max_attempts
+    state["proposal_fallback"] = fallback_mode
     baseline_score = float(initial["score"])
     best_score = float(state["best_score"])
     state["baseline_score"] = baseline_score
@@ -208,6 +222,9 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         "belief_changes": sum(bool(event.get("feedback_changed_belief")) for event in state["history"]),
         "targeted_actions": sum(bool(event.get("action_targets_unresolved")) for event in state["history"]),
         "proposal_rejections": sum(len(event.get("rejected_proposals", [])) for event in state["history"]),
+        "proposal_failures": len(state.get("proposal_failures", [])),
+        "fallback_count": state.get("fallback_count", 0),
+        "budget_spent": state.get("budget_spent"),
         "mean_predicted_separation": (
             sum(float(event.get("predicted_separation") or 0) for event in state["history"])
             / max(1, len(state["history"]))
@@ -258,6 +275,9 @@ def main(argv: list[str] | None = None) -> int:
             "arm",
             "budget",
             "actions_used",
+            "budget_spent",
+            "proposal_failures",
+            "fallback_count",
             "baseline_score",
             "best_score",
             "gain_over_baseline",
@@ -276,6 +296,9 @@ def main(argv: list[str] | None = None) -> int:
                     "arm": row["arm"],
                     "budget": row["budget"],
                     "actions_used": len(row["history"]),
+                    "budget_spent": row.get("budget_spent"),
+                    "proposal_failures": len(row.get("proposal_failures", [])),
+                    "fallback_count": row.get("fallback_count", 0),
                     "baseline_score": row["baseline_score"],
                     "best_score": row["best_score"],
                     "gain_over_baseline": row["gain_over_baseline"],

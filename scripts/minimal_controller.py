@@ -19,7 +19,7 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlparse
 
 
-MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v11"
+MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v12"
 EXTERNAL_PRIOR_V2 = "egab.external_prior.v2"
 FEEDBACK_OBSERVATION_MODES = ("true", "randomized", "masked")
 MAX_PRIOR_GUIDANCE_ITEMS = 4
@@ -272,8 +272,14 @@ def _apply_belief_update(
     for record in next_ledger:
         record["evidence_for"] = list(record.get("evidence_for", []))[-3:]
         record["evidence_against"] = list(record.get("evidence_against", []))[-3:]
+    # Retain the most recently updated entries. Sorting by support before
+    # truncating would drop weakened (negative-support) hypotheses first and
+    # let a contradicted route look untested again.
+    if len(next_ledger) > MAX_BELIEF_ITEMS:
+        next_ledger.sort(key=lambda item: (-int(item.get("last_updated_round") or 0), item.get("status") != "unresolved", item.get("hypothesis_id", "")))
+        next_ledger = next_ledger[:MAX_BELIEF_ITEMS]
     next_ledger.sort(key=lambda item: (item.get("status") != "unresolved", -float(item.get("support", 0.0)), item.get("hypothesis_id", "")))
-    return next_ledger[:MAX_BELIEF_ITEMS], changed
+    return next_ledger, changed
 
 
 def _belief_summary(ledger: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -876,25 +882,22 @@ def transform_public_summary(
     return view
 
 
-def _action_priority(proposal: Mapping[str, Any], state: Mapping[str, Any], cost: float) -> tuple[float, int]:
-    targets = set(_normalize_target_hypotheses(proposal.get("target_hypotheses")))
-    unresolved = set(state.get("unresolved_hypotheses", []))
-    separation = proposal.get("predicted_separation", proposal.get("information_gain", 0.0))
-    expected = proposal.get("expected_improvement", 0.0)
-    if isinstance(separation, bool) or not isinstance(separation, (int, float)) or not isfinite(float(separation)):
-        separation = 0.0
-    if isinstance(expected, bool) or not isinstance(expected, (int, float)) or not isfinite(float(expected)):
-        expected = 0.0
-    coverage = int(bool(targets & unresolved))
-    return ((2.0 * coverage + max(0.0, float(separation)) + 0.25 * max(0.0, float(expected))) / max(cost, 1e-9), coverage)
+def _selection_priority(coverage: int, separation: float, expected: float, cost: float) -> float:
+    return (2.0 * coverage + max(0.0, separation) + 0.25 * max(0.0, expected)) / max(cost, 1e-9)
 
 
 def _sanitize_belief_update(update: Any, evidence_status: str) -> dict[str, list[dict[str, Any]]]:
-    """Accept only belief changes compatible with the observed public result."""
+    """Accept only belief changes compatible with the observed public result.
+
+    ``evidence_status`` must describe the outcome the proposer had observed
+    when it wrote the update (the latest history event), not the outcome of
+    the action it is proposing. ``cold_start`` means no intervention has been
+    observed yet, so only ``unresolved`` entries can be accepted.
+    """
     normalized = _normalize_belief_update(update)
-    if evidence_status in {"failed", "neutral", "regressed"}:
+    if evidence_status in {"failed", "neutral", "regressed", "cold_start"}:
         normalized["supported"] = []
-    if evidence_status in {"failed", "neutral"}:
+    if evidence_status in {"failed", "neutral", "cold_start"}:
         normalized["weakened"] = []
     return normalized
 
@@ -966,7 +969,7 @@ def _select_proposal(
         if isinstance(expected, bool) or not isinstance(expected, (int, float)) or not isfinite(float(expected)):
             expected = 0.0
         coverage = int(bool(set(targets) & unresolved))
-        priority = (2.0 * coverage + max(0.0, float(separation)) + 0.25 * max(0.0, float(expected))) / max(actions[name], 1e-9)
+        priority = _selection_priority(coverage, float(separation), float(expected), actions[name])
         selected = dict(raw)
         selected["next_action"] = name
         selected["target_hypotheses"] = targets
@@ -1043,10 +1046,29 @@ def update_state(
     else:
         evidence_status = "neutral"
 
+    # An executor may evaluate ``candidate`` but continue editing from another
+    # configuration (for example, reverting to the incumbent after a
+    # regression). It reports that parent as ``active_candidate`` so the
+    # proposer-visible current state matches what the next action modifies.
+    active_candidate = result.get("active_candidate", candidate)
+    if active_candidate is None:
+        raise ValueError("result.active_candidate must be non-null when provided")
+    if "active_score" in result:
+        try:
+            active_score = float(result["active_score"])
+        except (TypeError, ValueError) as error:
+            raise ValueError("result.active_score must be finite") from error
+        if not isfinite(active_score):
+            raise ValueError("result.active_score must be finite")
+    elif "active_candidate" in result:
+        raise ValueError("result.active_candidate requires active_score")
+    else:
+        active_score = score
+
     next_state["budget_remaining"] = max(0.0, remaining - cost)
     next_state["last_action"] = action
-    next_state["current_candidate"] = candidate
-    next_state["current_score"] = score
+    next_state["current_candidate"] = active_candidate
+    next_state["current_score"] = active_score
     if improved:
         next_state["best_score"] = score
         next_state["best_candidate"] = candidate
@@ -1062,7 +1084,13 @@ def update_state(
     belief_before = list(next_state.get("belief_ledger", []))
     belief_before_hash = next_state.get("belief_hash") or _belief_hash(belief_before)
     proposed_update = metadata.get("belief_update")
-    accepted_update = _sanitize_belief_update(proposed_update, evidence_status) if proposed_update is not None else None
+    # The update was written before this action ran, so gate it on the latest
+    # outcome the proposer could see rather than on this action's result.
+    prior_history = next_state.get("history", [])
+    belief_basis = prior_history[-1] if prior_history and isinstance(prior_history[-1], Mapping) else None
+    belief_basis_status = _outcome_status(belief_basis) if belief_basis is not None else "cold_start"
+    belief_basis_round = belief_basis.get("round") if belief_basis is not None else None
+    accepted_update = _sanitize_belief_update(proposed_update, belief_basis_status) if proposed_update is not None else None
     if accepted_update is None:
         belief_ledger = belief_before
         belief_changes = {"supported": [], "weakened": [], "unresolved": []}
@@ -1096,6 +1124,7 @@ def update_state(
         "evidence_status": evidence_status,
         "minimum_evidence_gain": config.minimum_evidence_gain,
         "candidate": candidate,
+        "active_candidate": active_candidate,
         "feedback": result.get("feedback"),
         "failure": result.get("failure"),
         "proposal_reason": proposal_reason,
@@ -1110,6 +1139,8 @@ def update_state(
         "belief_after_hash": belief_after_hash,
         "belief_update_proposed": proposed_update,
         "belief_update": accepted_update,
+        "belief_basis_round": belief_basis_round,
+        "belief_basis_status": belief_basis_status,
         "belief_changes": belief_changes,
         "unresolved_before": unresolved_before,
         "unresolved_after": unresolved_after,
@@ -1146,10 +1177,22 @@ def run_loop(
     feedback_observation_mode: str = "true",
     feedback_observation_seed: int | str = 0,
     summary_transform: Callable[[dict[str, Any]], Mapping[str, Any]] | None = None,
+    max_proposal_attempts: int = 1,
+    fallback_propose: Callable[[dict[str, Any], Sequence[str]], Any] | None = None,
 ) -> dict[str, Any]:
-    """Run observe -> propose -> rank -> execute until budget exhaustion."""
+    """Run observe -> propose -> rank -> execute until budget exhaustion.
+
+    A failed proposal (exception, malformed or inadmissible output, or a
+    ``_stop`` reason in ``PROPOSAL_FAILURE_REASONS``) is retried up to
+    ``max_proposal_attempts`` times. If every attempt fails and
+    ``fallback_propose`` is given, its proposal is used and the event is marked
+    ``fallback_used``; otherwise the run stops. Any other ``_stop`` reason is
+    terminal. The defaults keep the original stop-on-first-failure behavior.
+    """
     if feedback_observation_mode not in FEEDBACK_OBSERVATION_MODES:
         raise ValueError("feedback_observation_mode must be one of " + ", ".join(FEEDBACK_OBSERVATION_MODES))
+    if isinstance(max_proposal_attempts, bool) or not isinstance(max_proposal_attempts, int) or max_proposal_attempts < 1:
+        raise ValueError("max_proposal_attempts must be a positive integer")
     actions = _actions(valid_actions)
     state = new_state(config, task_id=task_id, external_prior=external_prior, run_context=run_context)
     state["feedback_observation_mode"] = feedback_observation_mode
@@ -1176,17 +1219,31 @@ def run_loop(
                 state["stop_reason"] = "observation_transform_error"
                 break
             summary = deepcopy(dict(transformed))
-        try:
-            proposal = propose(summary, available)
-            if isinstance(proposal, Mapping) and proposal.get("_stop"):
-                state["stop_reason"] = str(proposal["_stop"])
+        round_index = len(state.get("history", [])) + 1
+        failures: list[dict[str, Any]] = []
+        action: str | None = None
+        proposal: Any = None
+        terminal: str | None = None
+        for attempt in range(1, max_proposal_attempts + 1):
+            action, proposal, reason, is_terminal = _attempt_proposal(propose, summary, available, state, actions)
+            if action is not None:
                 break
-            action, selection = choose_action(proposal, state, actions)
-        except Exception:
-            state["stop_reason"] = "proposal_error"
-            break
+            if is_terminal:
+                terminal = reason
+                break
+            failures.append({"round": round_index, "attempt": attempt, "reason": reason, "source": "proposer"})
+        fallback_used = False
+        if action is None and terminal is None and fallback_propose is not None:
+            action, proposal, reason, is_terminal = _attempt_proposal(fallback_propose, summary, available, state, actions)
+            if action is not None:
+                fallback_used = True
+            elif is_terminal:
+                terminal = reason
+            else:
+                failures.append({"round": round_index, "attempt": len(failures) + 1, "reason": reason, "source": "fallback"})
+        state.setdefault("proposal_failures", []).extend(failures)
         if action is None:
-            state["stop_reason"] = selection
+            state["stop_reason"] = terminal or failures[-1]["reason"]
             break
         raw_result = execute(action, actions[action])
         if not isinstance(raw_result, Mapping):
@@ -1206,4 +1263,42 @@ def run_loop(
         proposal_metadata["feedback_observation_mode"] = feedback_observation_mode
         proposal_metadata["feedback_observation_seed"] = feedback_observation_seed
         state = update_state(state, result, config, proposal_reason=proposal_metadata.get("reason"), proposal_metadata=proposal_metadata)
+        state["history"][-1]["proposal_attempts"] = len(failures) + (0 if fallback_used else 1)
+        state["history"][-1]["proposal_failures"] = failures
+        state["history"][-1]["fallback_used"] = fallback_used
+    state.setdefault("proposal_failures", [])
+    state["budget_spent"] = config.budget - float(state["budget_remaining"])
+    state["fallback_count"] = sum(bool(event.get("fallback_used")) for event in state.get("history", []))
     return state
+
+
+# Proposal outcomes that a retry or fallback may recover from. Any other
+# ``_stop`` reason (for example ``no_state_changing_action``) ends the run.
+PROPOSAL_FAILURE_REASONS = frozenset({
+    "proposal_error",
+    "invalid_proposal",
+    "invalid_action",
+    "immediate_repeat",
+    "no_admissible_proposal",
+})
+
+
+def _attempt_proposal(
+    propose: Callable[[dict[str, Any], Sequence[str]], Any],
+    summary: Mapping[str, Any],
+    available: Sequence[str],
+    state: dict[str, Any],
+    actions: Mapping[str, float],
+) -> tuple[str | None, Any, str, bool]:
+    """Return (action, proposal, reason, terminal) for one proposer call."""
+    try:
+        proposal = propose(deepcopy(dict(summary)), available)
+        if isinstance(proposal, Mapping) and proposal.get("_stop"):
+            reason = str(proposal["_stop"])
+            return None, proposal, reason, reason not in PROPOSAL_FAILURE_REASONS
+        action, selection = choose_action(proposal, state, actions)
+    except Exception:
+        return None, None, "proposal_error", False
+    if action is None:
+        return None, proposal, selection, False
+    return action, proposal, selection, False

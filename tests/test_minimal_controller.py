@@ -701,3 +701,153 @@ def test_invalid_belief_update_stops_before_execution() -> None:
         initial_result={"score": 0, "candidate": "baseline"},
     )
     assert state["stop_reason"] == "proposal_error" or calls["execute"] == 0
+
+
+def _support(hypothesis_id: str) -> dict:
+    return {"supported": [{"hypothesis_id": hypothesis_id}], "weakened": [], "unresolved": []}
+
+
+def test_belief_update_is_gated_on_the_outcome_the_proposer_observed() -> None:
+    # Round 1 improves; round 2 proposes "supported" based on that gain, then
+    # its own action regresses. The update must still be accepted.
+    scores = iter([2, 1])
+    proposals = iter([
+        {"next_action": "a", "belief_update": _support("h-cold")},
+        {"next_action": "b", "belief_update": _support("h-a")},
+    ])
+    state = run_loop(
+        ControllerConfig(budget=2),
+        ["a", "b"],
+        lambda _summary, _actions: next(proposals),
+        lambda action, cost: {"action": action, "cost": cost, "score": next(scores), "candidate": action},
+        initial_result={"score": 0, "candidate": "baseline"},
+    )
+    first, second = state["history"]
+    # Cold start: no intervention observed yet, so support is refused.
+    assert first["belief_basis_status"] == "cold_start"
+    assert first["belief_update"]["supported"] == []
+    assert second["belief_basis_round"] == 1
+    assert second["belief_basis_status"] == "improved"
+    assert [item["hypothesis_id"] for item in second["belief_update"]["supported"]] == ["h-a"]
+    assert {item["hypothesis_id"] for item in state["belief_ledger"]} == {"h-a"}
+
+
+def test_belief_support_is_refused_after_an_observed_regression() -> None:
+    scores = iter([-1, 5])
+    proposals = iter([
+        {"next_action": "a"},
+        {"next_action": "b", "belief_update": _support("h-a")},
+    ])
+    state = run_loop(
+        ControllerConfig(budget=2),
+        ["a", "b"],
+        lambda _summary, _actions: next(proposals),
+        lambda action, cost: {"action": action, "cost": cost, "score": next(scores), "candidate": action},
+        initial_result={"score": 0, "candidate": "baseline"},
+    )
+    # The second action improved, but the update was written after a regression.
+    assert state["history"][1]["belief_basis_status"] == "regressed"
+    assert state["history"][1]["belief_update"]["supported"] == []
+    assert state["belief_ledger"] == []
+
+
+def test_executor_active_candidate_drives_the_visible_current_state() -> None:
+    def execute(action, cost):
+        # Evaluate the edit, but keep editing from the baseline incumbent.
+        return {"action": action, "cost": cost, "score": -1, "candidate": f"edit-{action}", "active_candidate": "baseline", "active_score": 0}
+
+    seen = []
+    state = run_loop(
+        ControllerConfig(budget=2),
+        ["a", "b"],
+        lambda summary, actions: seen.append(summary) or {"next_action": actions[0]},
+        execute,
+        initial_result={"score": 0, "candidate": "baseline"},
+    )
+    assert seen[1]["current_candidate"] == "baseline"
+    assert seen[1]["current_score"] == 0
+    assert state["history"][0]["candidate"] == "edit-a"
+    assert state["history"][0]["active_candidate"] == "baseline"
+    assert state["best_candidate"] == "baseline"
+
+
+def test_active_candidate_requires_active_score() -> None:
+    state = new_state(ControllerConfig(budget=1))
+    with pytest.raises(ValueError, match="active_score"):
+        update_state(state, {"action": "a", "cost": 1, "score": 1, "candidate": "x", "active_candidate": "y"}, ControllerConfig(budget=1))
+
+
+def test_ledger_truncation_keeps_recent_weakened_hypotheses() -> None:
+    from scripts.minimal_controller import MAX_BELIEF_ITEMS, _apply_belief_update
+
+    ledger = []
+    for index in range(MAX_BELIEF_ITEMS):
+        ledger, _ = _apply_belief_update(ledger, {"unresolved": [f"old-{index}"]}, 1)
+    ledger, _ = _apply_belief_update(ledger, {"weakened": ["contradicted"]}, 2)
+    ids = {item["hypothesis_id"] for item in ledger}
+    assert len(ledger) == MAX_BELIEF_ITEMS
+    assert "contradicted" in ids
+    assert next(item for item in ledger if item["hypothesis_id"] == "contradicted")["status"] == "weakened"
+
+
+def _execute_ok(action, cost):
+    return {"action": action, "cost": cost, "score": 1, "candidate": action}
+
+
+def test_failed_proposal_is_retried_and_recorded() -> None:
+    outputs = iter([RuntimeError("bad json"), {"next_action": "missing"}, {"next_action": "a"}])
+
+    def propose(_summary, _actions):
+        item = next(outputs)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    state = run_loop(ControllerConfig(budget=1), ["a", "b"], propose, _execute_ok, max_proposal_attempts=3)
+    assert state["stop_reason"] == "budget_exhausted"
+    assert state["history"][0]["proposal_attempts"] == 3
+    assert [item["reason"] for item in state["history"][0]["proposal_failures"]] == ["proposal_error", "invalid_action"]
+    assert state["history"][0]["fallback_used"] is False
+    assert state["budget_spent"] == 1.0
+
+
+def test_fallback_spends_the_budget_when_every_attempt_fails() -> None:
+    state = run_loop(
+        ControllerConfig(budget=2),
+        ["a", "b"],
+        lambda _summary, _actions: {"_stop": "proposal_error"},
+        _execute_ok,
+        max_proposal_attempts=2,
+        fallback_propose=lambda _summary, actions: {"next_action": actions[0]},
+    )
+    assert state["stop_reason"] == "budget_exhausted"
+    assert state["budget_spent"] == 2.0
+    assert state["fallback_count"] == 2
+    assert len(state["proposal_failures"]) == 4
+    assert all(event["fallback_used"] for event in state["history"])
+
+
+def test_terminal_stop_is_not_retried_or_replaced() -> None:
+    calls = {"propose": 0}
+
+    def propose(_summary, _actions):
+        calls["propose"] += 1
+        return {"_stop": "no_state_changing_action"}
+
+    state = run_loop(
+        ControllerConfig(budget=2),
+        ["a"],
+        propose,
+        _execute_ok,
+        max_proposal_attempts=3,
+        fallback_propose=lambda _summary, actions: {"next_action": actions[0]},
+    )
+    assert calls["propose"] == 1
+    assert state["stop_reason"] == "no_state_changing_action"
+    assert state["history"] == []
+    assert state["budget_spent"] == 0.0
+
+
+def test_max_proposal_attempts_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="max_proposal_attempts"):
+        run_loop(ControllerConfig(budget=1), ["a"], lambda *_: {}, _execute_ok, max_proposal_attempts=0)

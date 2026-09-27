@@ -58,8 +58,14 @@ The public state includes a bounded belief ledger. A hypothesis can be
 buckets in one update is rejected. Belief updates are agent proposals, not
 facts. The controller applies an evidence gate:
 
+- the gate uses the latest outcome the proposer had observed when it wrote
+  the update (`belief_basis_round` / `belief_basis_status`), not the result
+  of the action it is proposing; at cold start only `unresolved` entries are
+  accepted;
 - failed, neutral, or regressed outcomes cannot support a hypothesis;
 - failed or neutral outcomes cannot weaken a hypothesis;
+- when the ledger exceeds its bound, the most recently updated entries are
+  kept, so a weakened hypothesis is not dropped ahead of older ones;
 - every trace records proposed and accepted updates plus before/after hashes;
 - weak marginal evidence should remain unresolved when a conditional
   interaction has not been probed.
@@ -88,7 +94,32 @@ full-budget completion, an adapter-provided `search_complete.json`. Process
 metrics include belief changes, unresolved-targeted actions, proposal
 rejections, predicted separation, and evaluator cache hits.
 
+## Proposal failures
+
+A failed proposal (exception, malformed or inadmissible output, or a `_stop`
+reason in `PROPOSAL_FAILURE_REASONS`) is retried up to
+`max_proposal_attempts` times. If every attempt fails, the matched runner
+uses the fixed legal-action order as a fallback and marks the event
+`fallback_used`. Retry and fallback apply to every arm, so a proposer that
+fails more often cannot silently spend less of the matched budget. Other
+`_stop` reasons, such as `no_state_changing_action`, end the run.
+
+Run specs control this with `max_proposal_attempts` (default `3`) and
+`proposal_fallback` (`fixed_order` or `none`). Set `1` and `none` to
+reproduce the earlier stop-on-first-failure behavior. Each run reports
+`budget_spent`, `proposal_failures`, and `fallback_count`.
+
 ## Cost and evaluation contract
+
+An executor that evaluates a candidate but keeps editing from a different
+configuration (for example, reverting to the incumbent after a regression)
+returns `active_candidate` and `active_score`. The controller shows that
+configuration as the current state, and history still records the
+evaluated `candidate`.
+
+Adapters read the acceptance margin from `acceptance_margin` or
+`minimum_public_gain`, the same keys as the runner, and apply it to every
+arm.
 
 The action allow-list is authoritative. The executor must return the same cost
 as the action contract; mismatched costs are rejected to prevent budget and

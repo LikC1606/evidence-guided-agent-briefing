@@ -32,6 +32,7 @@ try:
     from scripts.agenthpobench_egab_adapter import (
         _action_id,
         _decode_action,
+        _fresh_step_dir,
         _minimum_public_gain,
         _meaningful_public_improvement,
         _prioritize_routes,
@@ -42,7 +43,7 @@ try:
 except ModuleNotFoundError:
     from eval_agenthpobench_tabmini_v3 import TASK_ID, file_hash, public_validation
     from run_agenthpobench_tabmini_protocol_v3 import BASE_CONFIG, SEARCH_SPACE
-    from agenthpobench_egab_adapter import _action_id, _decode_action, _minimum_public_gain, _meaningful_public_improvement, _prioritize_routes, _proposal_schema
+    from agenthpobench_egab_adapter import _action_id, _decode_action, _fresh_step_dir, _minimum_public_gain, _meaningful_public_improvement, _prioritize_routes, _proposal_schema
     from minimal_controller import external_prior_hash
     from agenthpobench_protocol_v3 import assert_public_surface, build_search_complete
 
@@ -158,7 +159,7 @@ class AgentHPOBenchTabMiniV3Adapter:
         self.search_space = SEARCH_SPACE
         self.metric = PUBLIC_METRIC
         self.direction = PUBLIC_DIRECTION
-        self.minimum_public_gain = _minimum_public_gain(run_spec, arm)
+        self.minimum_public_gain = _minimum_public_gain(run_spec)
         self.current = dict(BASE_CONFIG)
         self.incumbent = dict(BASE_CONFIG)
         self.incumbent_score: float | None = None
@@ -294,8 +295,7 @@ class AgentHPOBenchTabMiniV3Adapter:
             "legal_actions": [item for item in actions if self.is_action_applicable(item)],
         }
         assert_public_surface(request, endpoint_tokens=PUBLIC_TASK["endpoint_tokens"])
-        step_dir = self.output_dir / "agent_steps" / f"base-step-{self._step + 1:02d}"
-        step_dir.mkdir(parents=True, exist_ok=False)
+        step_dir = _fresh_step_dir(self.output_dir / "agent_steps", f"base-step-{self._step + 1:02d}")
         prompt = (
             "Choose one legal action using only the native public search history. "
             "Return JSON with next_action and reason. Do not use external prior or EGAB belief fields.\n\n"
@@ -379,8 +379,7 @@ class AgentHPOBenchTabMiniV3Adapter:
             action = legal_actions[0]
             return {"proposals": [{"next_action": action, "reason": "first unseen action from public incumbent", "route": action, "prior_used": False, "revisit": False, "target_hypotheses": [], "predicted_separation": 0.0, "expected_improvement": 0.0, "belief_update": {"supported": [], "weakened": [], "unresolved": []}}]}
         request = self._public_summary(summary, legal_actions)
-        step_dir = self.output_dir / "agent_steps" / f"step-{self._step + 1:02d}"
-        step_dir.mkdir(parents=True, exist_ok=False)
+        step_dir = _fresh_step_dir(self.output_dir / "agent_steps", f"step-{self._step + 1:02d}")
         prompt = (
             "Choose up to three legal actions for a fixed-budget public search. Return JSON with "
             "proposals, each containing next_action, reason, target_hypotheses, predicted_separation, "
@@ -422,7 +421,17 @@ class AgentHPOBenchTabMiniV3Adapter:
             self.incumbent_score = score
         else:
             self.current = dict(self.incumbent)
-        return {"action": action, "cost": cost, "score": score, "candidate": candidate, "feedback": f"public validation_auc={score:.6f}"}
+        # The next action is derived from the incumbent, so report it as the
+        # active candidate instead of letting the controller show the edit.
+        return {
+            "action": action,
+            "cost": cost,
+            "score": score,
+            "candidate": candidate,
+            "active_candidate": dict(self.incumbent),
+            "active_score": self.incumbent_score,
+            "feedback": f"public validation_auc={score:.6f}",
+        }
 
     def run_metadata(self) -> dict[str, Any]:
         return {"public_only": True, "public_metric": PUBLIC_METRIC, "public_split_manifest": {"contract_version": self.public_manifest.get("contract_version"), "public_x_hash": self.public_manifest.get("public_x_hash"), "public_y_hash": self.public_manifest.get("public_y_hash"), "contains_endpoint_rows": False}, "delayed_endpoint_opened": False, "endpoint_scored_by": "scripts/score_agenthpobench_tabmini_protocol_v3.py", "provider": self.provider_kind, "evaluation_cache_entries": len(self._evaluation_cache)}

@@ -58,15 +58,30 @@ def _action_key(action: Any) -> str | None:
         return None
 
 
-def _minimum_public_gain(run_spec: dict[str, Any], arm: str) -> float:
-    """Return the preregistered public-effect floor for the EGAB arm only."""
+def _minimum_public_gain(run_spec: dict[str, Any]) -> float:
+    """Return the preregistered public-effect floor, shared by every arm.
+
+    Reads the same keys as ``run_egab_experiment.py`` so the adapter's
+    incumbent and the controller's incumbent use one acceptance margin.
+    """
     try:
-        value = float(run_spec.get("minimum_public_gain", 0.0))
+        value = float(run_spec.get("acceptance_margin", run_spec.get("minimum_public_gain", 0.0)))
     except (TypeError, ValueError) as error:
         raise ValueError("minimum_public_gain must be numeric") from error
     if not isfinite(value) or value < 0:
         raise ValueError("minimum_public_gain must be finite and non-negative")
-    return value if arm == "EGAB" else 0.0
+    return value
+
+
+def _fresh_step_dir(root: Path, name: str) -> Path:
+    """Create a new step directory; retried proposals get a numbered suffix."""
+    path = root / name
+    attempt = 1
+    while path.exists():
+        attempt += 1
+        path = root / f"{name}-retry{attempt}"
+    path.mkdir(parents=True, exist_ok=False)
+    return path
 
 
 def _meaningful_public_improvement(
@@ -371,8 +386,7 @@ class AgentHPOBenchAdapter:
             # A deterministic public-feedback policy for smoke and regression tests.
             return {"next_action": legal_actions[0]}
         request = self._public_summary(summary, legal_actions)
-        step_dir = self.output_dir / "agent_steps" / f"step-{self._step + 1:02d}"
-        step_dir.mkdir(parents=True, exist_ok=False)
+        step_dir = _fresh_step_dir(self.output_dir / "agent_steps", f"step-{self._step + 1:02d}")
         (step_dir / "agent_visible_request.json").write_text(
             json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",

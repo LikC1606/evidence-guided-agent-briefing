@@ -73,3 +73,24 @@ def test_agenthpobench_request_uses_bounded_controller_feedback() -> None:
         {"step": 0, "config": {"C": 1.0}, "score": 0.5}
     ]
     assert "external_prior" not in base_request
+
+
+def test_minimum_public_gain_is_shared_by_every_arm() -> None:
+    from scripts.agenthpobench_egab_adapter import _minimum_public_gain
+
+    assert _minimum_public_gain({"minimum_public_gain": 0.01}) == 0.01
+    # The runner reads acceptance_margin first; the adapter must agree.
+    assert _minimum_public_gain({"acceptance_margin": 0.02, "minimum_public_gain": 0.01}) == 0.02
+    assert _minimum_public_gain({}) == 0.0
+
+
+def test_fresh_step_dir_never_collides_on_retry(tmp_path) -> None:
+    from scripts.agenthpobench_egab_adapter import _fresh_step_dir
+
+    first = _fresh_step_dir(tmp_path, "step-01")
+    second = _fresh_step_dir(tmp_path, "step-01")
+    third = _fresh_step_dir(tmp_path, "step-01")
+    assert first.name == "step-01"
+    assert second.name == "step-01-retry2"
+    assert third.name == "step-01-retry3"
+    assert all(path.is_dir() for path in (first, second, third))

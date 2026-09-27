@@ -191,3 +191,35 @@ def test_feedback_diagnostic_is_treatment_local_and_audited(tmp_path) -> None:
         event["feedback_observation_seed"] == 19
         for event in states["EGAB"]["history"]
     )
+
+
+def test_failing_proposer_falls_back_so_every_arm_spends_the_budget(tmp_path) -> None:
+    class Adapter:
+        direction = "higher"
+
+        def valid_actions(self):
+            return {"a": 1, "b": 1}
+
+        def initial_result(self):
+            return {"score": 0, "candidate": "baseline"}
+
+        def propose(self, summary, actions):
+            return {"_stop": "proposal_error"}
+
+        def propose_base(self, summary, actions):
+            return {"next_action": actions[0]}
+
+        def execute(self, action, cost):
+            return {"action": action, "cost": cost, "score": 1, "candidate": action}
+
+    spec = {"task_id": "fallback", "seed": 1, "budget": 2}
+    states = {arm: _run_arm(lambda *_args: Adapter(), spec, arm, tmp_path) for arm in ARMS}
+    assert {arm: state["budget_spent"] for arm, state in states.items()} == {arm: 2.0 for arm in ARMS}
+    assert states["EGAB"]["fallback_count"] == 2
+    assert states["EGAB"]["process_metrics"]["proposal_failures"] == 6
+    assert states["Base"]["fallback_count"] == 0
+
+    strict = {**spec, "task_id": "strict", "proposal_fallback": "none", "max_proposal_attempts": 1}
+    state = _run_arm(lambda *_args: Adapter(), strict, "EGAB", tmp_path)
+    assert state["stop_reason"] == "proposal_error"
+    assert state["budget_spent"] == 0.0

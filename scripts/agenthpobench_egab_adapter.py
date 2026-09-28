@@ -295,6 +295,13 @@ class AgentHPOBenchAdapter:
         self._step = 0
         self._actions = self._build_actions()
         self.provider_kind = str(run_spec.get("provider", "scripted"))
+        # "compact" is the controller's bounded view; "superset" is Base's full
+        # request and prompt plus EGAB fields, so the arms differ only by EGAB.
+        self.egab_view = str(run_spec.get("egab_view", "compact"))
+        if self.egab_view not in {"compact", "superset"}:
+            raise ValueError("egab_view must be 'compact' or 'superset'")
+        self._pending_reason: tuple[str, str] | None = None
+        self._trial_notes: dict[int, dict[str, Any]] = {}
         self.route_order = str(run_spec.get("route_order", "controller"))
         if self.route_order not in {"controller", "neutral"}:
             raise ValueError("route_order must be 'controller' or 'neutral'")
@@ -388,17 +395,63 @@ class AgentHPOBenchAdapter:
             "legal_actions": legal_actions,
         }
 
+    # Shared by Base and the superset EGAB view, so the superset prompt is this
+    # text plus an EGAB addendum and nothing is removed.
+    BASE_INSTRUCTIONS = (
+        "You are tuning one hyperparameter at a time for a fixed-budget "
+        "AgentHPOBench task. Use only the public JSON below; never use hidden "
+        "labels, benchmark source files, or endpoint information. history lists "
+        "every evaluated configuration and its public score. current_config is "
+        "the best configuration found so far; each action changes one factor of "
+        "it. Choose one next_action from legal_actions that you expect to "
+        "improve the best score, and give a short reason. "
+    )
+
     def _base_prompt(self, request: dict[str, Any]) -> str:
         # Deliberately free of EGAB search rules so Base is an independent
         # reference, not the EGAB prompt with an empty summary.
         return (
-            "You are tuning one hyperparameter at a time for a fixed-budget "
-            "AgentHPOBench task. Use only the public JSON below; never use hidden "
-            "labels, benchmark source files, or endpoint information. history lists "
-            "every evaluated configuration and its public score. Choose one "
-            "next_action from legal_actions that you expect to improve the best "
-            "score, and give a short reason. Set route, prior_used, revisit, and "
-            "guidance_refs to null.\n\n"
+            self.BASE_INSTRUCTIONS
+            + "Set route, prior_used, revisit, and guidance_refs to null.\n\n"
+            + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
+        )
+
+    def _superset_request(self, summary, legal_actions: list[str]) -> dict[str, Any]:
+        """Base's request with EGAB fields added; no Base field is dropped."""
+        request = self._base_request(summary, legal_actions)
+        for entry in request["history"]:
+            entry.update(self._trial_notes.get(int(entry["step"]), {}))
+        request["best_score"] = getattr(self, "_incumbent_score", None)
+        for field in ("external_prior", "prior_status"):
+            if field in summary:
+                request[field] = summary[field]
+        return request
+
+    def _superset_prompt(self, request: dict[str, Any]) -> str:
+        addendum = (
+            "Each history entry after the baseline also records the action taken, "
+            "your earlier reason for it, and whether it beat the best score at the "
+            "time (outcome improved or not_improved). Use these to avoid repeating "
+            "a reasoning line the scores already rejected. "
+        )
+        if "external_prior" in request:
+            addendum += (
+                "external_prior is advisory source guidance, not ground truth; test "
+                "it against public scores and drop any item they contradict. "
+            )
+        if "prior_status" in request:
+            addendum += (
+                "prior_status settles each guidance item as untested, supported, "
+                "inconclusive, or contradicted; do not spend actions on a "
+                "contradicted item. Set guidance_refs to the guidance_index values "
+                "your action tests, or null, and set prior_used accordingly. "
+            )
+        else:
+            addendum += "Set prior_used to false and guidance_refs to null. "
+        return (
+            self.BASE_INSTRUCTIONS
+            + addendum
+            + "Set route and revisit to null.\n\n"
             + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
         )
 
@@ -487,25 +540,33 @@ class AgentHPOBenchAdapter:
             return {"_stop": "no_state_changing_action"}
         # "controller" presents the controller's route ranking; "neutral"
         # keeps the native action order so the LLM's own choice is measurable.
-        if self.route_order == "controller":
+        superset = getattr(self, "egab_view", "compact") == "superset"
+        # The superset view keeps Base's native order, so ranking is not a confound.
+        if self.route_order == "controller" and not superset:
             legal_actions = _prioritize_routes(native_order, summary)
         else:
             legal_actions = list(native_order)
         if self.provider_kind == "scripted":
             # A deterministic public-feedback policy for smoke and regression tests.
             return {"next_action": legal_actions[0], **self._order_metadata(legal_actions[0], legal_actions, native_order)}
-        request = self._public_summary(summary, legal_actions)
+        if superset:
+            request = self._superset_request(summary, legal_actions)
+            prompt = self._superset_prompt(request)
+        else:
+            request = self._public_summary(summary, legal_actions)
+            prompt = self._egab_prompt(request)
         step_dir = _fresh_step_dir(self.output_dir / "agent_steps", f"step-{self._step + 1:02d}")
         (step_dir / "agent_visible_request.json").write_text(
             json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
-        result = self.provider.propose(self._egab_prompt(request), step_dir)
+        result = self.provider.propose(prompt, step_dir)
         if result.error or not result.payload:
             return {"_stop": "proposal_error"}
         action = result.payload.get("next_action")
         if action not in legal_actions:
             return {"_stop": "invalid_action"}
+        self._pending_reason = (action, str(result.payload["reason"]))
         proposal = {
             "next_action": action,
             "reason": str(result.payload["reason"]),
@@ -624,10 +685,20 @@ class AgentHPOBenchAdapter:
         )
         self.history.append(trial)
         metric = float(trial["metrics"][self.metric])
-        if _meaningful_public_improvement(metric, self._incumbent_score, self.direction, self._minimum_gain):
+        improved = _meaningful_public_improvement(metric, self._incumbent_score, self.direction, self._minimum_gain)
+        if improved:
             self._incumbent = dict(candidate)
             self._incumbent_score = metric
         self.current = dict(self._incumbent)
+        # Per-trial evidence shown by the superset view; a fallback action
+        # has no proposer reason.
+        pending = getattr(self, "_pending_reason", None)
+        note: dict[str, Any] = {"action": action, "outcome": "improved" if improved else "not_improved"}
+        if pending is not None and pending[0] == action:
+            note["reason"] = pending[1]
+        self._pending_reason = None
+        if hasattr(self, "_trial_notes"):
+            self._trial_notes[self._step] = note
         return {
             "action": action,
             "cost": cost,

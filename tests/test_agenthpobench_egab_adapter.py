@@ -261,6 +261,49 @@ def test_egab_prompt_drops_follow_first_and_gates_same_factor_rule(tmp_path) -> 
     assert "carries no preference" in neutral
 
 
+def test_superset_view_is_base_request_and_prompt_plus_egab_fields(tmp_path) -> None:
+    base = _bare_adapter(tmp_path, provider_kind="codex")
+    base.provider = _FakeProvider(_NATIVE[1])
+    base.propose_base({"budget_remaining": 2}, _NATIVE)
+    base_prompt = base.provider.prompts[0]
+
+    adapter = _bare_adapter(tmp_path / "s", provider_kind="codex")
+    adapter.egab_view, adapter._trial_notes, adapter._pending_reason = "superset", {}, None
+    adapter._incumbent_score = 0.5
+    adapter.provider = _FakeProvider(_NATIVE[1])
+    # Controller ranking would demote nothing here; superset must keep native order anyway.
+    proposal = adapter.propose(_REGRESSED_FIRST, _NATIVE)
+    prompt = adapter.provider.prompts[0]
+    assert proposal["next_action"] == _NATIVE[1]
+    assert prompt.startswith(adapter.BASE_INSTRUCTIONS) and base_prompt.startswith(adapter.BASE_INSTRUCTIONS)
+    request = adapter._superset_request({"budget_remaining": 2}, _NATIVE)
+    base_request = base._base_request({"budget_remaining": 2}, _NATIVE)
+    assert set(base_request) <= set(request)
+    assert request["legal_actions"] == base_request["legal_actions"] == _NATIVE
+    for compact_only in ("incumbent_anchor", "minimum_evidence_gain", "current_vs_best", "action_costs"):
+        assert compact_only not in request
+    assert adapter._pending_reason == (_NATIVE[1], "test")
+
+
+def test_superset_history_carries_reason_and_outcome(tmp_path) -> None:
+    adapter = _bare_adapter(tmp_path)
+    adapter.egab_view, adapter._trial_notes = "superset", {}
+    adapter.module, adapter._minimum_gain = None, 0.0
+    adapter._incumbent, adapter._incumbent_score = {"C": 1.0}, 0.5
+    adapter._run_task_eval = lambda _t, _m, _k, trial, config: {
+        "trial": trial, "config": dict(config), "metrics": {"auc": 0.6 if config["C"] == 2.0 else 0.4}
+    }
+    adapter._pending_reason = (_NATIVE[0], "try larger C")
+    adapter.execute(_NATIVE[0], 1.0)
+    adapter._pending_reason = None
+    adapter.execute(_NATIVE[1], 1.0)
+    history = adapter._superset_request({"budget_remaining": 0}, [])["history"]
+    assert "reason" not in history[0] and "outcome" not in history[0]
+    assert history[1]["reason"] == "try larger C" and history[1]["outcome"] == "improved"
+    assert history[2]["outcome"] == "not_improved" and "reason" not in history[2]
+    assert adapter._superset_request({}, [])["best_score"] == 0.6
+
+
 def test_codex_base_uses_an_independent_native_prompt(tmp_path) -> None:
     adapter = _bare_adapter(tmp_path, provider_kind="codex")
     adapter.provider = _FakeProvider(_NATIVE[1])

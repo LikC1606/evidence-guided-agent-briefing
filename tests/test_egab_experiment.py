@@ -369,3 +369,47 @@ def test_anchoring_rates_are_none_without_rank_metadata(tmp_path) -> None:
     state = _run_arm(lambda _t, _s, arm, _o, _spec: _PriorRecordingAdapter({}, arm), {"task_id": "r", "seed": 1, "budget": 1}, "EGAB", tmp_path)
     assert state["process_metrics"]["first_choice_rate"] is None
     assert state["process_metrics"]["fixed_order_agreement_rate"] is None
+
+
+def test_superset_arm_passes_view_and_random_arm_is_seeded(tmp_path) -> None:
+    from scripts.run_egab_experiment import ARM_PRESETS
+
+    specs_seen = {}
+
+    def factory(_task_id, _seed, arm, _output_dir, run_spec):
+        specs_seen[arm] = run_spec
+        return _PriorRecordingAdapter({}, arm)
+
+    spec = {"task_id": "s", "seed": 3, "budget": 4, "external_prior": _REAL_PRIOR}
+    state = _run_arm(factory, spec, "EGAB-Superset-NoPrior", tmp_path)
+    assert specs_seen["EGAB-Superset-NoPrior"]["egab_view"] == "superset"
+    assert "external_prior" not in specs_seen["EGAB-Superset-NoPrior"]
+    assert state["arm_egab_view"] == "superset"
+    _run_arm(factory, spec, "EGAB", tmp_path)
+    assert specs_seen["EGAB"]["egab_view"] == "compact"
+
+    first = _run_arm(factory, {**spec, "task_id": "r1"}, "Random", tmp_path)
+    again = _run_arm(factory, {**spec, "task_id": "r1"}, "Random", tmp_path / "again")
+    assert [e["selected_route"] for e in first["history"]] == [e["selected_route"] for e in again["history"]]
+    assert first["fallback_count"] == 0
+    assert ARM_PRESETS["superset"] == ("Base", "Random", "EGAB-NoPrior", "EGAB-Superset-NoPrior")
+
+
+def test_paired_summary_counts_wins_and_excludes_fallback_pairs() -> None:
+    from scripts.run_egab_experiment import _paired_summary, _sign_test_p
+
+    def row(arm, seed, gain, fallback=0):
+        return {"task_id": "t", "seed": seed, "arm": arm, "gain_over_baseline": gain, "incumbent_auc": gain, "fallback_count": fallback}
+
+    results = [
+        row("Base", 1, 1.0), row("EGAB", 1, 2.0),
+        row("Base", 2, 1.0), row("EGAB", 2, 1.0),
+        row("Base", 3, 2.0), row("EGAB", 3, 0.0, fallback=2),
+    ]
+    entry = _paired_summary(results)["comparisons"][0]
+    assert entry["arm"] == "EGAB"
+    assert (entry["all"]["wins"], entry["all"]["losses"], entry["all"]["ties"]) == (1, 1, 1)
+    assert entry["clean"]["pairs"] == 2 and entry["clean"]["mean_gain_diff"] == 0.5
+    assert _sign_test_p(0, 0) is None
+    assert _sign_test_p(5, 0) == 0.0625
+    assert _paired_summary([row("EGAB", 1, 1.0)]) is None

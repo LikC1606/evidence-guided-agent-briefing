@@ -25,6 +25,9 @@ import argparse
 import csv
 import importlib.util
 import json
+import math
+import random
+import time
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +42,7 @@ except ModuleNotFoundError:
 
 
 ARMS = ("Base", "EGAB", "No-reflection")
-VERSION = "egab.matched_experiment.v13"
+VERSION = "egab.matched_experiment.v14"
 
 # Each arm fixes its proposer, which prior it sees, and its feedback view.
 # ``feedback: "spec"`` means the run spec's feedback_observation_mode applies
@@ -55,6 +58,11 @@ ARM_SPECS: dict[str, dict[str, Any]] = {
     # Same as EGAB, but the adapter presents legal actions in native order so
     # the LLM's own choice can be separated from the controller's ranking.
     "EGAB-NeutralOrder": {"proposer": "egab", "prior": "external", "feedback": "true", "context": "egab-neutral-order", "route_order": "neutral"},
+    # Superset view: Base's full request and prompt plus EGAB fields only.
+    "EGAB-Superset": {"proposer": "egab", "prior": "external", "feedback": "true", "context": "egab-superset", "egab_view": "superset"},
+    "EGAB-Superset-NoPrior": {"proposer": "egab", "prior": None, "feedback": "true", "context": "egab-superset-no-prior", "egab_view": "superset"},
+    # Uniform draw over legal actions, seeded by the run seed.
+    "Random": {"proposer": "random", "prior": None, "feedback": "true", "context": "random-search-control"},
 }
 # The 2x2 prior-by-feedback design uses the same proposer in every cell, so
 # the prior and feedback effects are separable from the Base contrast.
@@ -69,6 +77,8 @@ ARM_PRESETS = {
     "factorial": ("Base", "No-reflection", *FACTORIAL_CELLS.values()),
     # Does the LLM add anything beyond the controller's route ranking?
     "diagnostic": ("EGAB", "EGAB-NeutralOrder", "No-reflection"),
+    # Does EGAB help once it sees everything Base sees?
+    "superset": ("Base", "Random", "EGAB-NoPrior", "EGAB-Superset-NoPrior"),
 }
 FACTORIAL_METRICS = ("gain_over_baseline", "incumbent_auc")
 
@@ -183,6 +193,58 @@ def _factorial_summary(results: list[dict[str, Any]]) -> dict[str, Any] | None:
     return {"cells": {arm: {"prior": key[0], "true_feedback": key[1]} for key, arm in FACTORIAL_CELLS.items()}, "blocks": effects, "mean": mean, "skipped": skipped}
 
 
+def _sign_test_p(wins: int, losses: int) -> float | None:
+    """Exact two-sided sign test on non-tied pairs."""
+    n = wins + losses
+    if n == 0:
+        return None
+    tail = sum(math.comb(n, k) for k in range(min(wins, losses) + 1)) / 2 ** n
+    return min(1.0, 2 * tail)
+
+
+def _paired_summary(results: list[dict[str, Any]], reference: str = "Base") -> dict[str, Any] | None:
+    """Per-task paired comparison of every arm against ``reference`` on matched seeds.
+
+    ``clean`` repeats the comparison on pairs where neither arm used the
+    fixed-order fallback, since fallbacks come from provider failures.
+    """
+    rows = {(row["task_id"], row["seed"], row["arm"]): row for row in results}
+    tasks = sorted({task for task, _seed, arm in rows if arm == reference})
+    if not tasks:
+        return None
+    arms = sorted({arm for _task, _seed, arm in rows if arm != reference})
+    comparisons = []
+    for task in tasks:
+        for arm in arms:
+            pairs = [
+                (rows[(task, seed, arm)], rows[(task, seed, reference)])
+                for (t, seed, a) in sorted(rows)
+                if t == task and a == arm and (task, seed, reference) in rows
+            ]
+            if not pairs:
+                continue
+            entry: dict[str, Any] = {"task_id": task, "arm": arm, "reference": reference}
+            for label, subset in (
+                ("all", pairs),
+                ("clean", [p for p in pairs if not p[0].get("fallback_count") and not p[1].get("fallback_count")]),
+            ):
+                diffs = [float(a["gain_over_baseline"]) - float(r["gain_over_baseline"]) for a, r in subset]
+                auc = [float(a["incumbent_auc"]) - float(r["incumbent_auc"]) for a, r in subset]
+                wins = sum(d > 1e-9 for d in diffs)
+                losses = sum(d < -1e-9 for d in diffs)
+                entry[label] = {
+                    "pairs": len(subset),
+                    "mean_gain_diff": sum(diffs) / len(diffs) if diffs else None,
+                    "mean_incumbent_auc_diff": sum(auc) / len(auc) if auc else None,
+                    "wins": wins,
+                    "losses": losses,
+                    "ties": len(diffs) - wins - losses,
+                    "sign_test_p": _sign_test_p(wins, losses),
+                }
+            comparisons.append(entry)
+    return {"reference": reference, "comparisons": comparisons}
+
+
 def _resolve_arms(payload: dict[str, Any]) -> tuple[str, ...]:
     raw = payload.get("arms", "default")
     if isinstance(raw, str):
@@ -222,6 +284,8 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     # reorder actions simply ignore it.
     route_order = str(arm_def.get("route_order", spec.get("route_order", "controller")))
     arm_spec["route_order"] = route_order
+    egab_view = str(arm_def.get("egab_view", spec.get("egab_view", "compact")))
+    arm_spec["egab_view"] = egab_view
     if arm_def["feedback"] == "spec":
         feedback_mode = str(spec.get("feedback_observation_mode", "true"))
     else:
@@ -267,18 +331,35 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     if fallback_mode not in {"fixed_order", "none"}:
         raise ValueError("proposal_fallback must be 'fixed_order' or 'none'")
     fallback = fixed_order_propose if fallback_mode == "fixed_order" else None
+    rng = random.Random(f"egab-random:{task_id}:{seed}")
+
+    def random_propose(_summary, actions):
+        legal = [a for a in actions if not callable(is_action_applicable) or is_action_applicable(a)]
+        if not legal:
+            return {"_stop": "no_state_changing_action"}
+        return {"next_action": rng.choice(legal), "reason": "uniform random legal action"}
 
     if arm_def["proposer"] == "egab":
-        propose = adapter.propose
+        raw_propose = adapter.propose
     elif arm_def["proposer"] == "fixed":
-        propose = fixed_order_propose
+        raw_propose = fixed_order_propose
+    elif arm_def["proposer"] == "random":
+        raw_propose = random_propose
     else:
         native_propose = getattr(adapter, "propose_base", None)
         if not callable(native_propose):
             raise ValueError("adapter must define an independent propose_base() for Base")
+        raw_propose = native_propose
 
-        def propose(summary, actions):
-            return native_propose(summary, actions)
+    # A provider error (e.g. gateway rate limiting) waits before the retry, so
+    # transient 429s do not push an arm onto the fixed-order fallback.
+    retry_delay = float(spec.get("proposal_retry_delay_seconds", 0.0))
+
+    def propose(summary, actions):
+        proposal = raw_propose(summary, actions)
+        if retry_delay > 0 and isinstance(proposal, dict) and proposal.get("_stop") == "proposal_error":
+            time.sleep(retry_delay)
+        return proposal
 
     state = run_loop(
         config,
@@ -312,6 +393,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     state["arm_prior"] = arm_def["prior"]
     state["arm_feedback"] = feedback_mode
     state["arm_route_order"] = route_order
+    state["arm_egab_view"] = egab_view
     state["incumbent_auc"] = _incumbent_auc(state, baseline_score, direction, config.budget)
     state["seed"] = seed
     state["direction"] = direction
@@ -399,6 +481,9 @@ def main(argv: list[str] | None = None) -> int:
     factorial = _factorial_summary(results)
     if factorial is not None:
         summary["factorial"] = factorial
+    paired = _paired_summary(results)
+    if paired is not None:
+        summary["paired"] = paired
     (args.output / "experiment.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",

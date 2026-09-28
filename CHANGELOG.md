@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- AgentHPOBench adapter: fixed the optimization direction (runtime metadata says `higher`, the adapter compared against `higher_is_better` and minimized AUC tasks); task metric names are mapped onto the evaluator's keys (`roc_auc` -> `test_auc`). Added the `run_agenthpobench_sequential_pilot.py` runtime the adapter imports.
+- AgentHPOBench adapter: fixed the optimization direction (runtime metadata says `higher`, the adapter compared against `higher_is_better` and minimized AUC tasks); task metric names are mapped onto the evaluator's keys (`roc_auc` -> `test_auc`). Added the `run_agenthpobench_sequential_pilot.py` runtime the adapter imports; when a task declares no direction, loss/error-style metric names (loss, MSE, RMSE, MAE, WAPE, FID, WQL) are minimized instead of defaulting to higher-is-better.
 - Codex proposals are parsed with `parse_last_message`, which recovers the object when an OpenAI-compatible gateway replays the first stream delta (`{"{"...`); history records `parse_repaired`.
 
 - AgentHPOBench adapter: the EGAB prompt no longer tells the proposer to follow the first entry of `legal_actions`; it states the list is a controller heuristic, not a recommendation, and that changing any factor is allowed. The hand-written same-factor search rules are only given with the `decision_focus` cue. `route_order: neutral` presents actions in native order. Codex `Base` now uses its own native prompt (full public trial log, no EGAB fields or rules) instead of the EGAB prompt with an empty summary. Proposals report `presented_rank`, `presented_count`, and `fixed_order_agreement`.

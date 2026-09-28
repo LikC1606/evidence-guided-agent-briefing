@@ -61,6 +61,14 @@ _TASK_IDS = (
 )
 
 
+LOWER_BETTER_TOKENS = ("loss", "mse", "rmse", "mae", "wape", "fid", "wql", "error", "perplexity")
+
+
+def _is_lower_better_metric(metric: str) -> bool:
+    words = "".join(ch if ch.isalnum() else " " for ch in metric.lower()).split()
+    return any(token in words for token in LOWER_BETTER_TOKENS)
+
+
 def _metadata(root: Path, task_id: str) -> dict[str, Any]:
     """Load one task's metadata and normalise metric/direction fields."""
 
@@ -82,8 +90,13 @@ def _metadata(root: Path, task_id: str) -> dict[str, Any]:
     higher = payload.get("higher_is_better")
     if higher is None:
         higher = budget.get("higher_is_better")
+    if higher is None and isinstance(baseline, dict):
+        higher = baseline.get("higher_is_better")
+    if higher is None and payload.get("direction") in {"higher_is_better", "lower_is_better"}:
+        higher = payload["direction"] == "higher_is_better"
     if higher is None:
-        higher = payload.get("direction") != "lower_is_better"
+        # Undeclared: loss/error-style metric names are minimized.
+        higher = not _is_lower_better_metric(str(metric or ""))
     payload["direction"] = "higher" if bool(higher) else "lower"
     payload.setdefault("id", task_id)
     return payload

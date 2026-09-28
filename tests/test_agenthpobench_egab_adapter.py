@@ -19,6 +19,15 @@ def test_metric_key_maps_task_metadata_onto_evaluator_output() -> None:
         _resolve_metric_key("rmse", {"test_auc": 0.87})
 
 
+def test_undeclared_direction_is_inferred_from_metric_name() -> None:
+    from scripts.run_agenthpobench_sequential_pilot import _is_lower_better_metric
+
+    for metric in ("fineweb10B_validation_loss", "MSE[0.5]", "wape", "FID", "WQL", "MAE", "test_rmse"):
+        assert _is_lower_better_metric(metric), metric
+    for metric in ("roc_auc", "accuracy_percent", "f1_fake", "win_rate", "success_rate"):
+        assert not _is_lower_better_metric(metric), metric
+
+
 def test_last_message_recovers_duplicated_stream_prefix() -> None:
     clean = '{"next_action": "a", "reason": "r"}'
     assert parse_last_message(clean) == ({"next_action": "a", "reason": "r"}, False)

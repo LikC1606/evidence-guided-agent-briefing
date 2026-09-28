@@ -408,8 +408,39 @@ def test_paired_summary_counts_wins_and_excludes_fallback_pairs() -> None:
     ]
     entry = _paired_summary(results)["comparisons"][0]
     assert entry["arm"] == "EGAB"
-    assert (entry["all"]["wins"], entry["all"]["losses"], entry["all"]["ties"]) == (1, 1, 1)
-    assert entry["clean"]["pairs"] == 2 and entry["clean"]["mean_gain_diff"] == 0.5
+    gain = entry["all"]["metrics"]["gain_over_baseline"]
+    assert (gain["wins"], gain["losses"], gain["ties"]) == (1, 1, 1)
+    assert entry["clean"]["pairs"] == 2
+    assert entry["clean"]["metrics"]["gain_over_baseline"]["mean_diff"] == 0.5
+    assert "cost_to_success" not in entry["all"]["metrics"]
     assert _sign_test_p(0, 0) is None
     assert _sign_test_p(5, 0) == 0.0625
     assert _paired_summary([row("EGAB", 1, 1.0)]) is None
+
+
+def test_paired_summary_reports_censored_cost_to_success_with_threshold() -> None:
+    from scripts.run_egab_experiment import _paired_summary
+
+    def row(arm, seed, cost):
+        return {"task_id": "t", "seed": seed, "arm": arm, "gain_over_baseline": 0.0, "incumbent_auc": 0.0,
+                "fallback_count": 0, "quality_threshold": 0.9, "budget": 5.0, "cost_to_success": cost}
+
+    results = [
+        row("Base", 1, 4.0), row("EGAB", 1, 2.0),   # EGAB reaches it sooner
+        row("Base", 2, None), row("EGAB", 2, 5.0),  # only EGAB reaches it; Base censored at 6
+        row("Base", 3, 3.0), row("EGAB", 3, None),  # only Base reaches it
+    ]
+    block = _paired_summary(results)["comparisons"][0]["all"]
+    cost = block["metrics"]["cost_to_success"]
+    assert (cost["wins"], cost["losses"], cost["ties"]) == (2, 1, 0)
+    assert cost["mean_diff"] == (2.0 + 1.0 - 3.0) / 3
+    assert block["successes"] == {"arm": 2, "reference": 2}
+
+
+def test_runner_withdraws_prior_by_default_and_records_cap(tmp_path) -> None:
+    state = _run_arm(lambda _t, _s, arm, _o, _spec: _PriorRecordingAdapter({}, arm),
+                     {"task_id": "w", "seed": 1, "budget": 1, "external_prior": _REAL_PRIOR}, "EGAB", tmp_path)
+    assert state["max_unsupported_prior_actions"] == 2
+    off = _run_arm(lambda _t, _s, arm, _o, _spec: _PriorRecordingAdapter({}, arm),
+                   {"task_id": "w2", "seed": 1, "budget": 1, "max_unsupported_prior_actions": None}, "EGAB", tmp_path)
+    assert off["max_unsupported_prior_actions"] is None

@@ -138,6 +138,13 @@ onto what the proposer sees, after any feedback diagnostic is applied.
   `search_metrics` (aggregate audit counts).
 - `legacy` returns the full v13 summary unchanged, for replaying earlier runs.
 
+The three-event window is a current-vs-incumbent contrast. Under true
+feedback it always contains the event that produced the current incumbent
+(`incumbent_event: true`) plus the two latest events; when that event is
+already among the latest three, or nothing has improved yet, it is the plain
+latest three. `masked` and `randomized` diagnostics always use the plain
+latest three, because which older event was retained would reveal an outcome.
+
 Run specs set `summary_view` and `summary_cues`; the runner applies them to
 every arm and records them in `run.json`.
 
@@ -189,11 +196,17 @@ bound to that item; the proposer cannot assert it:
 - `supported` needs an improvement; `contradicted` needs a regression or
   failure with no improvement; any other tested outcome is `inconclusive`;
 - `masked` and `randomized` diagnostics hide or permute the status of tested
-  items, the same way they treat route memory.
+  items, the same way they treat route memory;
+- public feedback overrides the prior: with
+  `ControllerConfig.max_unsupported_prior_actions = N`, once N prior-bound
+  actions have run and no item is `supported`, every item becomes
+  `withdrawn` and the proposer is told to ignore it. The matched runner uses
+  `N = 2` unless the run spec sets `max_unsupported_prior_actions` (`null`
+  never withdraws).
 
-`prior_metrics` reports bound actions, tested/supported/contradicted items,
-and `contradicted_guidance_repeats` (actions bound to an item that was already
-contradicted). The AgentHPOBench adapter uses `prior_status` after cold start
+`prior_metrics` reports bound actions, tested/supported/contradicted/withdrawn
+items, and `contradicted_guidance_repeats` (actions bound to an item that was
+already contradicted or withdrawn). The AgentHPOBench adapter uses `prior_status` after cold start
 to keep promoting hints for untested or supported items only.
 
 The unresolved-hypothesis coverage bonus in proposal ranking is paid once per

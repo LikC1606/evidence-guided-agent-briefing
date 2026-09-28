@@ -224,25 +224,51 @@ def _paired_summary(results: list[dict[str, Any]], reference: str = "Base") -> d
             if not pairs:
                 continue
             entry: dict[str, Any] = {"task_id": task, "arm": arm, "reference": reference}
+            thresholded = all(r.get("quality_threshold") is not None for pair in pairs for r in pair)
             for label, subset in (
                 ("all", pairs),
                 ("clean", [p for p in pairs if not p[0].get("fallback_count") and not p[1].get("fallback_count")]),
             ):
-                diffs = [float(a["gain_over_baseline"]) - float(r["gain_over_baseline"]) for a, r in subset]
-                auc = [float(a["incumbent_auc"]) - float(r["incumbent_auc"]) for a, r in subset]
-                wins = sum(d > 1e-9 for d in diffs)
-                losses = sum(d < -1e-9 for d in diffs)
-                entry[label] = {
-                    "pairs": len(subset),
-                    "mean_gain_diff": sum(diffs) / len(diffs) if diffs else None,
-                    "mean_incumbent_auc_diff": sum(auc) / len(auc) if auc else None,
-                    "wins": wins,
-                    "losses": losses,
-                    "ties": len(diffs) - wins - losses,
-                    "sign_test_p": _sign_test_p(wins, losses),
+                metrics = {
+                    # Positive means the arm is better than the reference.
+                    "gain_over_baseline": _paired_stats(
+                        [float(a["gain_over_baseline"]) - float(r["gain_over_baseline"]) for a, r in subset]
+                    ),
+                    "incumbent_auc": _paired_stats(
+                        [float(a["incumbent_auc"]) - float(r["incumbent_auc"]) for a, r in subset]
+                    ),
                 }
+                block: dict[str, Any] = {"pairs": len(subset), "metrics": metrics}
+                if thresholded:
+                    # Lower cost is better; a run that never reached the
+                    # threshold is censored at budget + 1.
+                    metrics["cost_to_success"] = _paired_stats(
+                        [_censored_cost(r) - _censored_cost(a) for a, r in subset]
+                    )
+                    block["successes"] = {
+                        "arm": sum(a.get("cost_to_success") is not None for a, _r in subset),
+                        "reference": sum(r.get("cost_to_success") is not None for _a, r in subset),
+                    }
+                entry[label] = block
             comparisons.append(entry)
     return {"reference": reference, "comparisons": comparisons}
+
+
+def _censored_cost(row: dict[str, Any]) -> float:
+    cost = row.get("cost_to_success")
+    return float(cost) if cost is not None else float(row["budget"]) + 1.0
+
+
+def _paired_stats(diffs: list[float]) -> dict[str, Any]:
+    wins = sum(d > 1e-9 for d in diffs)
+    losses = sum(d < -1e-9 for d in diffs)
+    return {
+        "mean_diff": sum(diffs) / len(diffs) if diffs else None,
+        "wins": wins,
+        "losses": losses,
+        "ties": len(diffs) - wins - losses,
+        "sign_test_p": _sign_test_p(wins, losses),
+    }
 
 
 def _resolve_arms(payload: dict[str, Any]) -> tuple[str, ...]:
@@ -303,11 +329,15 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         )
     threshold = spec.get("quality_threshold")
     margin = float(spec.get("acceptance_margin", spec.get("minimum_public_gain", 0.0)))
+    # Public feedback overrides the prior: by default two prior-bound actions
+    # without a supported item withdraw it. null keeps the prior for the run.
+    prior_cap = spec.get("max_unsupported_prior_actions", 2)
     config = ControllerConfig(
         budget=float(spec["budget"]),
         quality_threshold=float(threshold) if threshold is not None else None,
         direction=direction,
         minimum_evidence_gain=margin,
+        max_unsupported_prior_actions=int(prior_cap) if prior_cap is not None else None,
     )
 
     initial_result = getattr(adapter, "initial_result", None)
@@ -398,6 +428,8 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     state["seed"] = seed
     state["direction"] = direction
     state["budget"] = config.budget
+    state["quality_threshold"] = config.quality_threshold
+    state["max_unsupported_prior_actions"] = config.max_unsupported_prior_actions
     state["acceptance_margin"] = config.minimum_evidence_gain
     state["minimum_public_gain"] = config.minimum_evidence_gain
     state["completed_successfully"] = state.get("stop_reason") == "budget_exhausted"

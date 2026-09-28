@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Minimal controller v17: the three-event window keeps the event that produced the current incumbent (`incumbent_event`) plus the two latest, under true feedback only; `max_unsupported_prior_actions` withdraws the prior (every item `withdrawn`) after N prior-bound actions with no supported item, and `prior_metrics` gains `guidance_withdrawn`. The matched runner defaults the cap to 2 and records `quality_threshold` and the cap in `run.json`.
+- Matched runner: the `paired` block now reports each primary metric separately under `metrics` (`gain_over_baseline`, `incumbent_auc`, and, when every run has a `quality_threshold`, `cost_to_success` censored at budget + 1 with success counts), each with mean difference, wins/losses/ties, and a sign test. Positive always means better than the reference.
+
 - AgentHPOBench adapter: `egab_view: superset` gives EGAB exactly Base's request and prompt (full trial history, native action order, shared `BASE_INSTRUCTIONS`) plus EGAB fields only: per-trial action, proposer reason, and outcome (`improved`/`not_improved`), `best_score`, and prior fields when a prior is supplied. The Base prompt now states that `current_config` is the incumbent. `compact` remains the default.
 - Matched runner v14: `EGAB-Superset`, `EGAB-Superset-NoPrior`, and a seeded uniform `Random` arm; `superset` preset (`Base`, `Random`, `EGAB-NoPrior`, `EGAB-Superset-NoPrior`); `proposal_retry_delay_seconds` waits after a provider error before retrying; `experiment.json` gains a `paired` block comparing every arm with Base on matched seeds (mean gain and incumbent_auc difference, wins/losses/ties, exact sign test), repeated on fallback-free pairs as `clean`.
 

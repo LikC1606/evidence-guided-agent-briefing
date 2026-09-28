@@ -442,8 +442,8 @@ class AgentHPOBenchAdapter:
         if "prior_status" in request:
             addendum += (
                 "prior_status settles each guidance item as untested, supported, "
-                "inconclusive, or contradicted; do not spend actions on a "
-                "contradicted item. Set guidance_refs to the guidance_index values "
+                "inconclusive, contradicted, or withdrawn; do not spend actions on "
+                "a contradicted or withdrawn item. Set guidance_refs to the guidance_index values "
                 "your action tests, or null, and set prior_used accordingly. "
             )
         else:
@@ -596,7 +596,9 @@ class AgentHPOBenchAdapter:
                 "prior_status is the controller's public settlement of each external "
                 "guidance item: untested, supported, inconclusive, or contradicted. "
                 "Prefer untested items, build on supported ones, and do not spend "
-                "actions on a contradicted item. Set guidance_refs to the "
+                "actions on a contradicted item. withdrawn means the prior used its "
+                "allowance of actions without support: ignore every withdrawn item "
+                "and choose from public evidence alone. Set guidance_refs to the "
                 "guidance_index values your action tests, or null if none. "
             )
         # Describe optional fields only when the proposer view includes them.
@@ -660,7 +662,8 @@ class AgentHPOBenchAdapter:
             + cue_rules["best_action"]
             + "A recent regression does not erase the incumbent. "
             "Use incumbent_anchor as the compact score-and-reason record for the "
-            "best observed route. "
+            "best observed route; the history entry with incumbent_event=true is "
+            "the trial that produced it and always stays in the window. "
             + cue_rules["decision_focus"]
             + prior_rule
             + "Return one action. If external_prior influenced the choice, set "

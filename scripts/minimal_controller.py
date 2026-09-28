@@ -19,7 +19,7 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlparse
 
 
-MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v16"
+MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v17"
 EXTERNAL_PRIOR_V2 = "egab.external_prior.v2"
 FEEDBACK_OBSERVATION_MODES = ("true", "randomized", "masked")
 MAX_PRIOR_GUIDANCE_ITEMS = 4
@@ -39,8 +39,14 @@ class ControllerConfig:
     quality_threshold: float | None = None
     direction: str = "higher"
     minimum_evidence_gain: float = 0.0
+    # After this many prior-bound actions without a supported item, the prior
+    # is withdrawn so public feedback takes over. None never withdraws it.
+    max_unsupported_prior_actions: int | None = None
 
     def __post_init__(self) -> None:
+        cap = self.max_unsupported_prior_actions
+        if cap is not None and (isinstance(cap, bool) or not isinstance(cap, int) or cap < 1):
+            raise ValueError("max_unsupported_prior_actions must be a positive integer or None")
         budget = float(self.budget)
         threshold = (
             float(self.quality_threshold) if self.quality_threshold is not None else None
@@ -392,12 +398,19 @@ def _guidance_bindings(prior: Mapping[str, Any] | None, action: str, refs: Any) 
     return sorted(set(indices))
 
 
-def _prior_status(prior: Mapping[str, Any] | None, history: Any) -> list[dict[str, Any]] | None:
+def _prior_status(
+    prior: Mapping[str, Any] | None,
+    history: Any,
+    max_unsupported: int | None = None,
+) -> list[dict[str, Any]] | None:
     """Settle each guidance item from public outcomes of the actions bound to it.
 
     ``supported`` needs an improvement, ``contradicted`` needs a regression or
     failure with no improvement, and anything else tested is ``inconclusive``.
-    The status is controller-derived; the proposer cannot assert it.
+    With ``max_unsupported`` set, once that many prior-bound actions have run
+    and no item is supported, every item is ``withdrawn``: the prior has cost
+    its allowance and public feedback alone steers the search. The status is
+    controller-derived; the proposer cannot assert it.
     """
     if not isinstance(prior, Mapping):
         return None
@@ -418,9 +431,13 @@ def _prior_status(prior: Mapping[str, Any] | None, history: Any) -> list[dict[st
             ],
         })
     outcomes: dict[int, set[str]] = {}
+    bound_actions = 0
     for event in history if isinstance(history, Sequence) and not isinstance(history, (str, bytes)) else []:
         if not isinstance(event, Mapping):
             continue
+        refs = [index for index in event.get("guidance_refs") or [] if isinstance(index, int) and 0 <= index < len(records)]
+        if refs:
+            bound_actions += 1
         for index in event.get("guidance_refs") or []:
             if not isinstance(index, int) or not 0 <= index < len(records):
                 continue
@@ -436,25 +453,37 @@ def _prior_status(prior: Mapping[str, Any] | None, history: Any) -> list[dict[st
             records[index]["status"] = "contradicted"
         else:
             records[index]["status"] = "inconclusive"
+    if (
+        max_unsupported is not None
+        and bound_actions >= max_unsupported
+        and not any(record["status"] == "supported" for record in records)
+    ):
+        for record in records:
+            record["status"] = "withdrawn"
     return records
 
 
-def _prior_metrics(prior: Mapping[str, Any] | None, history: Any) -> dict[str, int] | None:
+def _prior_metrics(
+    prior: Mapping[str, Any] | None,
+    history: Any,
+    max_unsupported: int | None = None,
+) -> dict[str, int] | None:
     """Count how the run used the prior, including retries of contradicted items."""
     if not isinstance(prior, Mapping):
         return None
     events = [event for event in history if isinstance(event, Mapping)] if isinstance(history, Sequence) else []
     contradicted_repeats = 0
     for position, event in enumerate(events):
-        before = _prior_status(prior, events[:position]) or []
-        if any(before[index]["status"] == "contradicted" for index in event.get("guidance_refs") or [] if 0 <= index < len(before)):
+        before = _prior_status(prior, events[:position], max_unsupported) or []
+        if any(before[index]["status"] in {"contradicted", "withdrawn"} for index in event.get("guidance_refs") or [] if 0 <= index < len(before)):
             contradicted_repeats += 1
-    final = _prior_status(prior, events) or []
+    final = _prior_status(prior, events, max_unsupported) or []
     return {
         "prior_bound_actions": sum(bool(event.get("guidance_refs")) for event in events),
         "guidance_tested": sum(record["status"] != "untested" for record in final),
         "guidance_supported": sum(record["status"] == "supported" for record in final),
         "guidance_contradicted": sum(record["status"] == "contradicted" for record in final),
+        "guidance_withdrawn": sum(record["status"] == "withdrawn" for record in final),
         "contradicted_guidance_repeats": contradicted_repeats,
     }
 
@@ -716,6 +745,7 @@ def new_state(
         "feedback_observation_seed": 0,
         "direction": config.direction,
         "minimum_evidence_gain": config.minimum_evidence_gain,
+        "max_unsupported_prior_actions": config.max_unsupported_prior_actions,
         "budget_remaining": float(config.budget),
         "external_prior": prior,
         "external_prior_hash": external_prior_hash(prior),
@@ -767,7 +797,23 @@ def compact_summary(
             action_costs = {str(action): 1.0 for action in available_actions}
     recent_history = []
     if isinstance(history, Sequence) and not isinstance(history, (str, bytes)):
-        for item in history[-3:]:
+        window = [item for item in history[-3:] if isinstance(item, Mapping)]
+        incumbent_round = None
+        # The window is a current-vs-incumbent contrast, so under true feedback
+        # it always keeps the event that produced the incumbent: that event plus
+        # the two latest. Diagnostic views keep the plain latest three, since
+        # which older event was retained would leak an outcome.
+        if state.get("feedback_observation_mode", "true") == "true":
+            improving = [
+                item for item in history
+                if isinstance(item, Mapping) and item.get("improved") is True
+            ]
+            if improving:
+                incumbent = improving[-1]
+                incumbent_round = incumbent.get("round")
+                if all(item is not incumbent for item in window):
+                    window = [incumbent] + [item for item in history[-2:] if isinstance(item, Mapping)]
+        for item in window:
             if isinstance(item, Mapping):
                 recent_history.append(
                     {
@@ -793,6 +839,9 @@ def compact_summary(
                         "prior_used": item.get("prior_used"),
                         "prior_hash": item.get("prior_hash"),
                         "guidance_refs": list(item.get("guidance_refs") or []),
+                        "incumbent_event": (
+                            incumbent_round is not None and item.get("round") == incumbent_round
+                        ),
                     }
                 )
     return {
@@ -817,7 +866,9 @@ def compact_summary(
         "external_prior": deepcopy(state.get("external_prior")) if prior_exposed else None,
         # The full prior is shown once; its per-item public status is shown
         # every round so a contradicted recommendation stays visible.
-        "prior_status": _prior_status(state.get("external_prior"), history),
+        "prior_status": _prior_status(
+            state.get("external_prior"), history, state.get("max_unsupported_prior_actions")
+        ),
         "external_prior_hash": state.get("external_prior_hash"),
         "prior_available": prior_available,
         "prior_exposed": prior_exposed,
@@ -1031,6 +1082,7 @@ COMPACT_HISTORY_FIELDS = (
     "proposal_reason",
     "target_hypotheses",
     "guidance_refs",
+    "incumbent_event",
 )
 # Optional cue groups for ablation. route_memory extends outcome memory past
 # the three-event window; decision_focus adds hand-written policy cues;
@@ -1380,7 +1432,11 @@ def update_state(
         "stop_reason": next_state["stop_reason"],
     })
     next_state["search_metrics"] = _trace_metrics(next_state["history"])
-    next_state["prior_metrics"] = _prior_metrics(next_state.get("external_prior"), next_state["history"])
+    next_state["prior_metrics"] = _prior_metrics(
+        next_state.get("external_prior"),
+        next_state["history"],
+        next_state.get("max_unsupported_prior_actions"),
+    )
     return next_state
 
 

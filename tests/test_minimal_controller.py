@@ -329,8 +329,51 @@ def test_compact_summary_exposes_short_public_trajectory() -> None:
     ]
     summary = compact_summary(state)
     assert summary["actions_used"] == 4
-    assert [item["action"] for item in summary["recent_history"]] == ["a2", "a3", "a4"]
+    # a1 produced the incumbent, so it stays in the window with the two latest.
+    assert [item["action"] for item in summary["recent_history"]] == ["a1", "a3", "a4"]
+    assert [item["incumbent_event"] for item in summary["recent_history"]] == [True, False, False]
     assert all("private" not in item for item in summary["recent_history"])
+    # Diagnostic views keep the plain latest three, so retention cannot leak an outcome.
+    state["feedback_observation_mode"] = "masked"
+    masked = compact_summary(state)
+    assert [item["action"] for item in masked["recent_history"]] == ["a2", "a3", "a4"]
+    assert not any(item["incumbent_event"] for item in masked["recent_history"])
+
+
+def test_window_is_plain_latest_three_when_incumbent_is_inside_or_absent() -> None:
+    state = new_state(ControllerConfig(budget=4))
+    state["history"] = [{"round": i, "action": f"a{i}", "improved": i == 3} for i in range(1, 5)]
+    assert [item["action"] for item in compact_summary(state)["recent_history"]] == ["a2", "a3", "a4"]
+    state["history"] = [{"round": i, "action": f"a{i}", "improved": False} for i in range(1, 5)]
+    assert [item["action"] for item in compact_summary(state)["recent_history"]] == ["a2", "a3", "a4"]
+
+
+def test_prior_is_withdrawn_after_unsupported_bound_actions() -> None:
+    from scripts.minimal_controller import _prior_metrics, _prior_status
+
+    prior = {"guidance": ["g0", "g1", "g2"], "sources": ["https://example.org/p"]}
+    regressed = lambda r, ref: {"round": r, "action": f"a{r}", "evidence_status": "regressed", "guidance_refs": [ref]}
+    one = [regressed(1, 0)]
+    two = [regressed(1, 0), regressed(2, 1)]
+    assert [x["status"] for x in _prior_status(prior, one, 2)] == ["contradicted", "untested", "untested"]
+    assert {x["status"] for x in _prior_status(prior, two, 2)} == {"withdrawn"}
+    # No cap keeps the old settlement.
+    assert [x["status"] for x in _prior_status(prior, two)] == ["contradicted", "contradicted", "untested"]
+    # A supported item keeps the prior in play.
+    supported = [regressed(1, 0), {"round": 2, "action": "a2", "evidence_status": "improved", "guidance_refs": [1]}]
+    assert [x["status"] for x in _prior_status(prior, supported, 2)] == ["contradicted", "supported", "untested"]
+    metrics = _prior_metrics(prior, two + [regressed(3, 2)], 2)
+    assert metrics["guidance_withdrawn"] == 3
+    assert metrics["contradicted_guidance_repeats"] == 1
+
+
+def test_controller_config_rejects_bad_prior_cap() -> None:
+    import pytest
+
+    for bad in (0, -1, True, 1.5):
+        with pytest.raises(ValueError):
+            ControllerConfig(budget=1, max_unsupported_prior_actions=bad)
+    assert ControllerConfig(budget=1, max_unsupported_prior_actions=2).max_unsupported_prior_actions == 2
 
 
 def test_compact_summary_exposes_bounded_route_memory() -> None:

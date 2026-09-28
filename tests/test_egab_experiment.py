@@ -223,3 +223,115 @@ def test_failing_proposer_falls_back_so_every_arm_spends_the_budget(tmp_path) ->
     state = _run_arm(lambda *_args: Adapter(), strict, "EGAB", tmp_path)
     assert state["stop_reason"] == "proposal_error"
     assert state["budget_spent"] == 0.0
+
+
+class _PriorRecordingAdapter:
+    direction = "higher"
+
+    def __init__(self, seen, arm):
+        self.seen, self.arm = seen, arm
+
+    def valid_actions(self):
+        return {"a": 1, "b": 1}
+
+    def initial_result(self):
+        return {"score": 0, "candidate": "baseline"}
+
+    def propose(self, summary, actions):
+        self.seen.setdefault(self.arm, []).append(summary)
+        return {"next_action": actions[0]}
+
+    def propose_base(self, summary, actions):
+        return {"next_action": actions[0]}
+
+    def execute(self, action, cost):
+        return {"action": action, "cost": cost, "score": 1, "candidate": action}
+
+
+_REAL_PRIOR = {"guidance": ["Real route."], "sources": ["https://example.org/real"]}
+_IRRELEVANT_PRIOR = {"guidance": ["Unrelated advice."], "sources": ["https://example.org/other"]}
+
+
+def test_factorial_arms_isolate_prior_and_feedback(tmp_path) -> None:
+    from scripts.run_egab_experiment import ARM_PRESETS
+
+    seen = {}
+    spec = {"task_id": "f", "seed": 1, "budget": 2, "external_prior": _REAL_PRIOR, "irrelevant_prior": _IRRELEVANT_PRIOR}
+    arms = (*ARM_PRESETS["factorial"], "EGAB-IrrelevantPrior")
+    states = {arm: _run_arm(lambda _t, _s, arm, _o, _spec: _PriorRecordingAdapter(seen, arm), spec, arm, tmp_path) for arm in arms}
+    assert seen["EGAB"][0]["external_prior"]["guidance"] == ["Real route."]
+    assert seen["EGAB-MaskedFeedback"][0]["external_prior"]["guidance"] == ["Real route."]
+    assert seen["EGAB-NoPrior"][0]["external_prior"] is None
+    assert seen["EGAB-NoPrior-MaskedFeedback"][0]["external_prior"] is None
+    assert seen["EGAB-IrrelevantPrior"][0]["external_prior"]["guidance"] == ["Unrelated advice."]
+    assert seen["EGAB-MaskedFeedback"][1]["current_score"] is None
+    assert seen["EGAB-NoPrior"][1]["current_score"] == 1
+    assert states["EGAB-MaskedFeedback"]["arm_feedback"] == "masked"
+    assert states["Base"]["external_prior"] is None
+    assert all(state["budget_spent"] == 2.0 for state in states.values())
+
+
+def test_irrelevant_prior_arm_requires_its_prior(tmp_path) -> None:
+    import pytest
+
+    spec = {"task_id": "i", "seed": 1, "budget": 1}
+    with pytest.raises(ValueError, match="irrelevant_prior"):
+        _run_arm(lambda *_args: _PriorRecordingAdapter({}, "x"), spec, "EGAB-IrrelevantPrior", tmp_path)
+
+
+def test_resolve_arms_accepts_presets_and_rejects_unknown() -> None:
+    import pytest
+    from scripts.run_egab_experiment import _resolve_arms
+
+    assert _resolve_arms({}) == ARMS
+    assert "EGAB-NoPrior-MaskedFeedback" in _resolve_arms({"arms": "factorial"})
+    assert _resolve_arms({"arms": ["EGAB", "Base"]}) == ("EGAB", "Base")
+    with pytest.raises(ValueError, match="unknown arms"):
+        _resolve_arms({"arms": ["EGAB", "Oracle"]})
+    with pytest.raises(ValueError, match="preset"):
+        _resolve_arms({"arms": "everything"})
+
+
+def test_incumbent_auc_integrates_best_so_far_gain() -> None:
+    from scripts.run_egab_experiment import _incumbent_auc
+
+    state = {"history": [{"cost": 1, "best_score": 0}, {"cost": 1, "best_score": 2}, {"cost": 2, "best_score": 2}]}
+    # gain 0 for 2 units, then 2 for 2 units -> mean 1.0
+    assert _incumbent_auc(state, 0.0, "higher", 4) == 1.0
+    # early stop after one improving unit keeps the last gain for the rest
+    assert _incumbent_auc({"history": [{"cost": 1, "best_score": 3}]}, 0.0, "higher", 3) == 2.0
+    assert _incumbent_auc({"history": [{"cost": 1, "best_score": 4}]}, 5.0, "lower", 1) == 0.0
+
+
+def test_factorial_summary_computes_effects_and_skips_bad_blocks() -> None:
+    from scripts.run_egab_experiment import _factorial_summary
+
+    def row(arm, seed, gain, feedback="true"):
+        return {"arm": arm, "task_id": "t", "seed": seed, "gain_over_baseline": gain, "incumbent_auc": gain / 2, "arm_feedback": feedback}
+
+    results = [
+        row("EGAB", 1, 4), row("EGAB-NoPrior", 1, 2), row("EGAB-MaskedFeedback", 1, 1), row("EGAB-NoPrior-MaskedFeedback", 1, 1),
+        row("EGAB", 2, 4, feedback="randomized"), row("EGAB-NoPrior", 2, 2), row("EGAB-MaskedFeedback", 2, 1), row("EGAB-NoPrior-MaskedFeedback", 2, 1),
+        row("EGAB", 3, 4),
+    ]
+    summary = _factorial_summary(results)
+    effects = summary["blocks"][0]["gain_over_baseline"]
+    assert effects == {"prior_effect": 1.0, "feedback_effect": 2.0, "interaction": 2.0}
+    assert summary["mean"]["incumbent_auc"]["feedback_effect"] == 1.0
+    assert {item["reason"] for item in summary["skipped"]} == {"egab_feedback_not_true", "incomplete_cells"}
+    assert _factorial_summary([row("Base", 1, 0)]) is None
+
+
+def test_factorial_preset_runs_end_to_end(tmp_path) -> None:
+    payload = json.loads((ROOT / "examples/minimal/egab_demo_input.json").read_text(encoding="utf-8"))
+    payload["adapter"] = str(ROOT / "examples/minimal" / payload["adapter"])
+    payload["arms"] = "factorial"
+    input_path = tmp_path / "input.json"
+    input_path.write_text(json.dumps(payload), encoding="utf-8")
+    assert main([str(input_path), "--output", str(tmp_path / "runs")]) == 0
+    result = json.loads((tmp_path / "runs" / "experiment.json").read_text(encoding="utf-8"))
+    assert result["run_count"] == 6
+    assert len(result["factorial"]["blocks"]) == 1
+    assert set(result["factorial"]["mean"]) == {"gain_over_baseline", "incumbent_auc"}
+    with (tmp_path / "runs" / "summary.csv").open(encoding="utf-8", newline="") as handle:
+        assert {"incumbent_auc", "arm_prior", "arm_feedback"} <= set(next(csv.DictReader(handle)))

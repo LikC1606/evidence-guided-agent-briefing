@@ -39,7 +39,33 @@ except ModuleNotFoundError:
 
 
 ARMS = ("Base", "EGAB", "No-reflection")
-VERSION = "egab.matched_experiment.v11"
+VERSION = "egab.matched_experiment.v12"
+
+# Each arm fixes its proposer, which prior it sees, and its feedback view.
+# ``feedback: "spec"`` means the run spec's feedback_observation_mode applies
+# (EGAB only, for diagnostics); every other arm fixes its own view.
+ARM_SPECS: dict[str, dict[str, Any]] = {
+    "Base": {"proposer": "base", "prior": None, "feedback": "true", "context": "native-context-reference-under-shared-runner"},
+    "EGAB": {"proposer": "egab", "prior": "external", "feedback": "spec", "context": "minimal-egab"},
+    "No-reflection": {"proposer": "fixed", "prior": None, "feedback": "true", "context": "fixed-order-control-under-shared-runner"},
+    "EGAB-NoPrior": {"proposer": "egab", "prior": None, "feedback": "true", "context": "egab-no-prior"},
+    "EGAB-MaskedFeedback": {"proposer": "egab", "prior": "external", "feedback": "masked", "context": "egab-masked-feedback"},
+    "EGAB-NoPrior-MaskedFeedback": {"proposer": "egab", "prior": None, "feedback": "masked", "context": "egab-no-prior-masked-feedback"},
+    "EGAB-IrrelevantPrior": {"proposer": "egab", "prior": "irrelevant", "feedback": "true", "context": "egab-irrelevant-prior"},
+}
+# The 2x2 prior-by-feedback design uses the same proposer in every cell, so
+# the prior and feedback effects are separable from the Base contrast.
+FACTORIAL_CELLS = {
+    (True, True): "EGAB",
+    (False, True): "EGAB-NoPrior",
+    (True, False): "EGAB-MaskedFeedback",
+    (False, False): "EGAB-NoPrior-MaskedFeedback",
+}
+ARM_PRESETS = {
+    "default": ARMS,
+    "factorial": ("Base", "No-reflection", *FACTORIAL_CELLS.values()),
+}
+FACTORIAL_METRICS = ("gain_over_baseline", "incumbent_auc")
 
 
 def _load_adapter(path: Path) -> Any:
@@ -83,7 +109,82 @@ def _read_specs(path: Path) -> list[dict[str, Any]]:
             )
         if "external_prior" in item:
             item["external_prior"] = normalize_external_prior(item["external_prior"])
+        if "irrelevant_prior" in item:
+            # Same contract as the real prior so the attention control is matched.
+            item["irrelevant_prior"] = normalize_external_prior(item["irrelevant_prior"])
     return specs
+
+
+def _incumbent_auc(state: dict[str, Any], baseline: float, direction: str, budget: float) -> float:
+    """Mean best-so-far gain over the full matched budget.
+
+    Gain is 0 until the first improvement and holds between events. Unspent
+    budget after an early stop keeps the last gain, so stopping early is not
+    rewarded beyond what the incumbent already achieved.
+    """
+    if budget <= 0:
+        return 0.0
+    area, spent, gain = 0.0, 0.0, 0.0
+    for event in state.get("history", []):
+        cost = float(event.get("cost", 0.0))
+        area += gain * cost
+        spent += cost
+        best = event.get("best_score")
+        if best is not None:
+            gain = max(0.0, float(best) - baseline if direction == "higher" else baseline - float(best))
+    area += gain * max(0.0, budget - spent)
+    return area / budget
+
+
+def _factorial_summary(results: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Per-block prior and feedback effects for the 2x2 EGAB cells."""
+    cells_by_arm = {arm: key for key, arm in FACTORIAL_CELLS.items()}
+    blocks: dict[tuple[str, int], dict[tuple[bool, bool], dict[str, Any]]] = {}
+    for row in results:
+        if row["arm"] in cells_by_arm:
+            blocks.setdefault((row["task_id"], row["seed"]), {})[cells_by_arm[row["arm"]]] = row
+    if not blocks:
+        return None
+    effects, skipped = [], []
+    for (task_id, seed), cells in sorted(blocks.items()):
+        if len(cells) != len(FACTORIAL_CELLS):
+            skipped.append({"task_id": task_id, "seed": seed, "reason": "incomplete_cells"})
+            continue
+        if cells[(True, True)].get("arm_feedback") != "true":
+            # A diagnostic on the EGAB arm would break the true-feedback cell.
+            skipped.append({"task_id": task_id, "seed": seed, "reason": "egab_feedback_not_true"})
+            continue
+        block = {"task_id": task_id, "seed": seed}
+        for metric in FACTORIAL_METRICS:
+            value = {key: float(row[metric]) for key, row in cells.items()}
+            block[metric] = {
+                "prior_effect": ((value[(True, True)] - value[(False, True)]) + (value[(True, False)] - value[(False, False)])) / 2,
+                "feedback_effect": ((value[(True, True)] - value[(True, False)]) + (value[(False, True)] - value[(False, False)])) / 2,
+                "interaction": (value[(True, True)] - value[(False, True)]) - (value[(True, False)] - value[(False, False)]),
+            }
+        effects.append(block)
+    mean = {
+        metric: {
+            effect: sum(block[metric][effect] for block in effects) / len(effects)
+            for effect in ("prior_effect", "feedback_effect", "interaction")
+        }
+        for metric in FACTORIAL_METRICS
+    } if effects else None
+    return {"cells": {arm: {"prior": key[0], "true_feedback": key[1]} for key, arm in FACTORIAL_CELLS.items()}, "blocks": effects, "mean": mean, "skipped": skipped}
+
+
+def _resolve_arms(payload: dict[str, Any]) -> tuple[str, ...]:
+    raw = payload.get("arms", "default")
+    if isinstance(raw, str):
+        if raw not in ARM_PRESETS:
+            raise ValueError("arms preset must be one of " + ", ".join(ARM_PRESETS))
+        return tuple(ARM_PRESETS[raw])
+    if not isinstance(raw, list) or not raw or len(set(raw)) != len(raw):
+        raise ValueError("arms must be a preset name or a non-empty list of unique arm names")
+    unknown = [arm for arm in raw if arm not in ARM_SPECS]
+    if unknown:
+        raise ValueError("unknown arms: " + ", ".join(unknown))
+    return tuple(raw)
 
 
 def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) -> dict[str, Any]:
@@ -91,13 +192,28 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     seed = int(spec["seed"])
     arm_root = output_root / task_id / f"seed-{seed}" / arm
     arm_root.mkdir(parents=True, exist_ok=False)
+    if arm not in ARM_SPECS:
+        raise ValueError(f"unknown arm: {arm}")
+    arm_def = ARM_SPECS[arm]
     arm_spec = dict(spec)
-    external_prior = arm_spec.pop("external_prior", None)
-    if arm == "EGAB" and external_prior is not None:
+    real_prior = arm_spec.pop("external_prior", None)
+    irrelevant_prior = arm_spec.pop("irrelevant_prior", None)
+    if arm_def["prior"] == "external":
+        external_prior = real_prior
+    elif arm_def["prior"] == "irrelevant":
+        if irrelevant_prior is None:
+            raise ValueError(f"{arm} requires irrelevant_prior in the run spec")
+        external_prior = irrelevant_prior
+    else:
+        external_prior = None
+    if external_prior is not None:
         arm_spec["external_prior"] = external_prior
-    elif arm != "EGAB":
+    if arm_def["feedback"] == "spec":
+        feedback_mode = str(spec.get("feedback_observation_mode", "true"))
+    else:
+        feedback_mode = arm_def["feedback"]
         # Keep the diagnostic treatment-local at the adapter boundary too;
-        # controls should not even receive its configuration metadata.
+        # other arms should not even receive its configuration metadata.
         arm_spec.pop("feedback_observation_mode", None)
         arm_spec.pop("feedback_observation_seed", None)
     adapter = factory(task_id, seed, arm, arm_root, arm_spec)
@@ -138,9 +254,9 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         raise ValueError("proposal_fallback must be 'fixed_order' or 'none'")
     fallback = fixed_order_propose if fallback_mode == "fixed_order" else None
 
-    if arm == "EGAB":
+    if arm_def["proposer"] == "egab":
         propose = adapter.propose
-    elif arm == "No-reflection":
+    elif arm_def["proposer"] == "fixed":
         propose = fixed_order_propose
     else:
         native_propose = getattr(adapter, "propose_base", None)
@@ -157,20 +273,11 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         adapter.execute,
         task_id=task_id,
         initial_result=initial,
-        external_prior=external_prior if arm == "EGAB" else None,
-        run_context={
-            "Base": "native-context-reference-under-shared-runner",
-            "EGAB": "minimal-egab",
-            "No-reflection": "fixed-order-control-under-shared-runner",
-        }[arm],
-        # The diagnostic is treatment-local: Base and No-reflection retain the
-        # normal public observation, while an EGAB run may deliberately
-        # randomize or mask only what its proposer sees.
-        feedback_observation_mode=(
-            str(spec.get("feedback_observation_mode", "true"))
-            if arm == "EGAB"
-            else "true"
-        ),
+        external_prior=external_prior,
+        run_context=arm_def["context"],
+        # Only the arm's own feedback view applies; the run-spec diagnostic
+        # reaches the EGAB arm alone.
+        feedback_observation_mode=feedback_mode,
         feedback_observation_seed=spec.get("feedback_observation_seed", seed),
         max_proposal_attempts=max_attempts,
         fallback_propose=fallback,
@@ -188,6 +295,9 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         else baseline_score - best_score
     )
     state["arm"] = arm
+    state["arm_prior"] = arm_def["prior"]
+    state["arm_feedback"] = feedback_mode
+    state["incumbent_auc"] = _incumbent_auc(state, baseline_score, direction, config.budget)
     state["seed"] = seed
     state["direction"] = direction
     state["budget"] = config.budget
@@ -256,16 +366,20 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError(f"refusing to overwrite non-empty output: {args.output}")
     args.output.mkdir(parents=True, exist_ok=True)
 
+    arms = _resolve_arms(payload)
     results: list[dict[str, Any]] = []
     for spec in specs:
-        for arm in ARMS:
+        for arm in arms:
             results.append(_run_arm(factory, spec, arm, args.output))
     summary = {
         "contract_version": VERSION,
-        "arms": list(ARMS),
+        "arms": list(arms),
         "runs": results,
         "run_count": len(results),
     }
+    factorial = _factorial_summary(results)
+    if factorial is not None:
+        summary["factorial"] = factorial
     (args.output / "experiment.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -283,6 +397,9 @@ def main(argv: list[str] | None = None) -> int:
             "baseline_score",
             "best_score",
             "gain_over_baseline",
+            "incumbent_auc",
+            "arm_prior",
+            "arm_feedback",
             "cost_to_success",
             "stop_reason",
             "external_prior_hash",
@@ -304,6 +421,9 @@ def main(argv: list[str] | None = None) -> int:
                     "baseline_score": row["baseline_score"],
                     "best_score": row["best_score"],
                     "gain_over_baseline": row["gain_over_baseline"],
+                    "incumbent_auc": row["incumbent_auc"],
+                    "arm_prior": row["arm_prior"],
+                    "arm_feedback": row["arm_feedback"],
                     "cost_to_success": row["cost_to_success"],
                     "stop_reason": row["stop_reason"],
                     "external_prior_hash": row.get("external_prior_hash"),

@@ -76,7 +76,25 @@ probe definitions.
 
 ## Matched arms
 
-The matched runner exposes three arms:
+The input's `arms` field selects arms: a list of names, or a preset.
+`default` is the three arms below. `factorial` adds a 2x2 prior-by-feedback
+design that uses the same EGAB proposer in every cell:
+
+| Arm | Prior | Feedback |
+|---|---|---|
+| `EGAB` | real | true |
+| `EGAB-NoPrior` | none | true |
+| `EGAB-MaskedFeedback` | real | masked |
+| `EGAB-NoPrior-MaskedFeedback` | none | masked |
+
+`EGAB-IrrelevantPrior` is an optional attention control; it needs
+`irrelevant_prior` in the run spec, validated with the same prior contract.
+When all four cells run for a task and seed, `experiment.json` reports per
+block and on average the prior effect, feedback effect, and interaction for
+`gain_over_baseline` and `incumbent_auc` (mean best-so-far gain over the full
+budget). A block is skipped if the `EGAB` cell ran with a feedback diagnostic.
+
+The default preset exposes three arms:
 
 - `Base`: independent adapter-provided `propose_base()` and a native-only
   summary;

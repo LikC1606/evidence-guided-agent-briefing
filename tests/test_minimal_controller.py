@@ -974,6 +974,14 @@ def test_masked_compact_view_leaks_no_outcome() -> None:
     assert view["recent_history"][0]["score"] is None
     assert view["recent_history"][0]["evidence_status"] is None
     assert view["prior_status"][0]["status"] == "masked"
+    assert view["best_candidate"] is None
+
+
+def test_randomized_view_hides_best_candidate() -> None:
+    view = _seen_summaries(feedback_observation_mode="randomized")[1]
+    assert view["best_candidate"] is None
+    # current_candidate is the edit parent (an action fact), so it stays.
+    assert view["current_candidate"] == "a"
 
 
 def test_invalid_summary_view_or_cue_fails_before_any_call() -> None:

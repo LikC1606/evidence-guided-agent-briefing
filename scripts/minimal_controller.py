@@ -19,7 +19,7 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlparse
 
 
-MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v14"
+MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v15"
 EXTERNAL_PRIOR_V2 = "egab.external_prior.v2"
 FEEDBACK_OBSERVATION_MODES = ("true", "randomized", "masked")
 MAX_PRIOR_GUIDANCE_ITEMS = 4
@@ -878,8 +878,10 @@ def transform_public_summary(
         view["current_objective_delta"] = None
         view["best_action"] = None
         view["best_route"] = None
-        # The anchor carries the best score and its delta.
+        # The anchor carries the best score and its delta, and best_candidate
+        # names the configuration that scored best.
         view["incumbent_anchor"] = None
+        view["best_candidate"] = None
         view["feedback_signal"] = {
             "status": "masked",
             "pivot_recommended": False,
@@ -972,6 +974,7 @@ def transform_public_summary(
     view["best_action"] = None
     view["best_route"] = None
     view["incumbent_anchor"] = None
+    view["best_candidate"] = None
     if recent_items:
         view["feedback_signal"] = _feedback_signal(recent_items)
     else:

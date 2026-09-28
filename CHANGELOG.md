@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Matched runner v12: arms come from an `ARM_SPECS` table and the input's `arms` field (a list, or the `default`/`factorial` preset). The `factorial` preset adds a 2x2 prior-by-feedback design on the same EGAB proposer (`EGAB`, `EGAB-NoPrior`, `EGAB-MaskedFeedback`, `EGAB-NoPrior-MaskedFeedback`); `EGAB-IrrelevantPrior` is an attention control that needs `irrelevant_prior` in the run spec. `experiment.json` gains a `factorial` block with per-block and mean prior effect, feedback effect, and interaction on `gain_over_baseline` and the new `incumbent_auc`; `summary.csv` gains `incumbent_auc`, `arm_prior`, `arm_feedback`.
+- Minimal controller v15: `masked` and `randomized` views also hide `best_candidate`.
+
 - Minimal controller v14: the proposer sees a projected `compact` view by default (incumbent/current contrast, three-event window with a reduced field set, prior and `prior_status`, belief ledger, legal actions, budget). Duplicates (`best_action`/`best_route`) and audit metadata (hashes, diagnostic mode/seed) are no longer shown to the proposer. `route_memory`, `decision_focus` (with `feedback_signal`), and `search_metrics` are opt-in `summary_cues` for ablation; `summary_view: legacy` reproduces the v13 summary. `masked` mode now also hides `incumbent_anchor`.
 - AgentHPOBench adapters forward optional cue fields and describe them in the prompt only when the view includes them; route ranking falls back to the recent window when `route_memory` is off.
 

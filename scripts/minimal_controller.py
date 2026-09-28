@@ -1123,11 +1123,52 @@ def proposer_view(
     history = projected.get("recent_history")
     if isinstance(history, list):
         projected["recent_history"] = [
-            {field: item.get(field) for field in COMPACT_HISTORY_FIELDS}
-            for item in history
-            if isinstance(item, Mapping)
+            _compact_event(item) for item in history if isinstance(item, Mapping)
         ]
+    anchor = projected.get("incumbent_anchor")
+    if isinstance(anchor, dict) and "proposal_reason" in anchor:
+        # The incumbent's reason is already on its window event; otherwise keep a short copy.
+        if any(item.get("incumbent_event") for item in projected.get("recent_history") or []):
+            anchor.pop("proposal_reason")
+        else:
+            anchor["proposal_reason"] = _clip(anchor["proposal_reason"])
+    records = projected.get("prior_status")
+    if isinstance(records, list):
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            # A settled-against item only needs to be recognized, not re-read.
+            if record.get("status") in {"contradicted", "withdrawn"}:
+                record.pop("guidance", None)
+            if not record.get("hint_actions"):
+                record.pop("hint_actions", None)
+    costs = projected.get("action_costs")
+    if isinstance(costs, dict) and costs and len(set(costs.values())) == 1:
+        # Uniform costs carry no choice information.
+        projected.pop("action_costs")
     return projected
+
+
+# Compact events drop defaults that carry no evidence. Masked outcome fields
+# stay as explicit nulls so a diagnostic view still reads as masked.
+_EMPTY_EVENT_DEFAULTS = {"failure": None, "target_hypotheses": [], "guidance_refs": [], "incumbent_event": False}
+MAX_COMPACT_REASON_CHARS = 240
+
+
+def _clip(text: Any) -> Any:
+    if isinstance(text, str) and len(text) > MAX_COMPACT_REASON_CHARS:
+        return text[: MAX_COMPACT_REASON_CHARS - 1].rstrip() + "…"
+    return text
+
+
+def _compact_event(item: Mapping[str, Any]) -> dict[str, Any]:
+    event = {}
+    for field in COMPACT_HISTORY_FIELDS:
+        value = item.get(field)
+        if field in _EMPTY_EVENT_DEFAULTS and value in (None, _EMPTY_EVENT_DEFAULTS[field]):
+            continue
+        event[field] = _clip(value) if field == "proposal_reason" else value
+    return event
 
 
 def _tested_prior_records(view: Mapping[str, Any]) -> list[dict[str, Any]]:

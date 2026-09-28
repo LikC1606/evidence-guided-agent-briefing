@@ -502,13 +502,16 @@ class AgentHPOBenchAdapter:
             "current_vs_best": current_vs_best,
             "budget_remaining": summary.get("budget_remaining"),
             "minimum_evidence_gain": summary.get("minimum_evidence_gain", 0.0),
-            "action_costs": {
-                action: visible_cost(action)
-                for action in legal_actions
-            },
             "history": recent_history,
             "legal_actions": legal_actions,
         }
+        # Uniform costs and an empty current-vs-best diff carry no choice
+        # information, so they are left out of the proposer request.
+        costs = {action: visible_cost(action) for action in legal_actions}
+        if len(set(costs.values())) > 1:
+            request["action_costs"] = costs
+        if not current_vs_best:
+            request.pop("current_vs_best")
         # Duplicates and optional cue groups are forwarded only when the
         # controller's proposer view includes them.
         for field in ("best_action", "best_route", "feedback_signal", "decision_focus", "route_memory", "search_metrics"):
@@ -655,9 +658,12 @@ class AgentHPOBenchAdapter:
             "why that exact retry is informative. Do not retry weak actions without "
             "justification. "
             + order_rule
-            + "Use action_costs when choosing between otherwise similar routes: "
-            "prefer a cheaper legal action when it preserves expected search value. "
-            "Never choose an action outside legal_actions. "
+            + (
+                "Use action_costs when choosing between otherwise similar routes: "
+                "prefer a cheaper legal action when it preserves expected search value. "
+                if "action_costs" in request else ""
+            )
+            + "Never choose an action outside legal_actions. "
             + cue_rules["search_metrics"]
             + cue_rules["best_action"]
             + "A recent regression does not erase the incumbent. "

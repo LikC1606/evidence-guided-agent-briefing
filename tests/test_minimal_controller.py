@@ -986,13 +986,48 @@ def test_compact_view_drops_duplicates_audit_fields_and_cues() -> None:
     from scripts.minimal_controller import COMPACT_HISTORY_FIELDS, COMPACT_SUMMARY_FIELDS
 
     view = _seen_summaries()[1]
-    assert set(view) == set(COMPACT_SUMMARY_FIELDS)
+    # Uniform action costs carry no choice information and are dropped.
+    assert set(view) == set(COMPACT_SUMMARY_FIELDS) - {"action_costs"}
     for field in ("best_action", "best_route", "feedback_signal", "decision_focus", "route_memory",
                   "search_metrics", "external_prior_hash", "belief_hash", "feedback_observation_mode",
                   "feedback_observation_seed", "prior_visible"):
         assert field not in view
-    assert set(view["recent_history"][0]) == set(COMPACT_HISTORY_FIELDS)
+    assert set(view["recent_history"][0]) <= set(COMPACT_HISTORY_FIELDS)
     assert view["recent_history"][0]["evidence_status"] == "regressed"
+
+
+def test_compact_view_drops_repeated_text_but_keeps_masked_nulls() -> None:
+    from scripts.minimal_controller import MAX_COMPACT_REASON_CHARS, proposer_view
+
+    long_reason = "r" * 1000
+    summary = {
+        "action_costs": {"a": 1.0, "b": 2.0},
+        "incumbent_anchor": {"round": 1, "action": "a", "score": 1, "proposal_reason": long_reason},
+        "recent_history": [
+            {"round": 1, "action": "a", "score": 1, "proposal_reason": long_reason, "incumbent_event": True,
+             "failure": None, "target_hypotheses": [], "guidance_refs": []},
+            {"round": 2, "action": "b", "score": None, "evidence_status": None, "incumbent_event": False},
+        ],
+        "prior_status": [
+            {"guidance_index": 0, "guidance": "wrong", "status": "contradicted", "hint_actions": []},
+            {"guidance_index": 1, "guidance": "open", "status": "untested", "hint_actions": [{"action": "b"}]},
+        ],
+    }
+    view = proposer_view(summary)
+    first, second = view["recent_history"]
+    assert len(first["proposal_reason"]) == MAX_COMPACT_REASON_CHARS
+    for dropped in ("failure", "target_hypotheses", "guidance_refs"):
+        assert dropped not in first
+    assert "incumbent_event" not in second
+    # Masked outcomes stay explicit nulls.
+    assert second["score"] is None and second["evidence_status"] is None
+    # The incumbent's reason is on its window event, so the anchor drops it.
+    assert "proposal_reason" not in view["incumbent_anchor"]
+    contradicted, untested = view["prior_status"]
+    assert "guidance" not in contradicted and "hint_actions" not in contradicted
+    assert untested["guidance"] == "open" and untested["hint_actions"] == [{"action": "b"}]
+    # Non-uniform costs stay.
+    assert view["action_costs"] == {"a": 1.0, "b": 2.0}
 
 
 def test_summary_cues_are_independent_ablation_switches() -> None:

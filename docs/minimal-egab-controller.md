@@ -138,6 +138,12 @@ onto what the proposer sees, after any feedback diagnostic is applied.
   `search_metrics` (aggregate audit counts).
 - `legacy` returns the full v13 summary unchanged, for replaying earlier runs.
 
+The compact view also strips repeated text: events omit empty defaults
+(masked outcomes stay explicit nulls), reasons are clipped to 240 characters,
+`incumbent_anchor` omits its reason when the incumbent event is in the window,
+contradicted and withdrawn `prior_status` items omit their guidance text, and
+uniform `action_costs` are omitted.
+
 The three-event window is a current-vs-incumbent contrast. Under true
 feedback it always contains the event that produced the current incumbent
 (`incumbent_event: true`) plus the two latest events; when that event is

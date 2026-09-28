@@ -192,6 +192,30 @@ def test_route_order_uses_recent_window_when_route_memory_is_off() -> None:
     assert _prioritize_routes(["a", "b"], summary) == ["b", "a"]
 
 
+def test_public_request_drops_current_best_duplicates_but_keeps_masked_nulls() -> None:
+    adapter = AgentHPOBenchAdapter.__new__(AgentHPOBenchAdapter)
+    adapter.task_id, adapter.seed, adapter.metric, adapter.direction = "t", 1, "auc", "higher"
+    adapter.current, adapter.history = {"C": 2.0}, []
+    same = {"best_candidate": {"C": 2.0}, "best_score": 0.6, "current_score": 0.6,
+            "current_objective_delta": 0.0, "recent_history": []}
+    request = adapter._public_summary(same, ["x"])
+    for field in ("best_config", "current_score", "current_objective_delta", "minimum_evidence_gain", "current_vs_best"):
+        assert field not in request
+    assert request["best_score"] == 0.6 and request["current_config"] == {"C": 2.0}
+    # Masked views keep their explicit nulls.
+    masked = adapter._public_summary({"best_candidate": None, "best_score": None, "current_score": None,
+                                      "current_objective_delta": None, "recent_history": []}, ["x"])
+    assert masked["current_score"] is None and "current_objective_delta" in masked
+
+
+def test_egab_prompt_gates_delta_and_margin_rules(tmp_path) -> None:
+    adapter = _bare_adapter(tmp_path)
+    plain = adapter._egab_prompt({"legal_actions": _NATIVE})
+    assert "direction-normalized" not in plain and "minimum_evidence_gain" not in plain
+    full = adapter._egab_prompt({"legal_actions": _NATIVE, "current_objective_delta": -1, "minimum_evidence_gain": 0.1})
+    assert "direction-normalized" in full and "minimum_evidence_gain" in full
+
+
 def test_public_request_omits_cues_the_view_left_out() -> None:
     adapter = AgentHPOBenchAdapter.__new__(AgentHPOBenchAdapter)
     adapter.task_id, adapter.seed, adapter.metric, adapter.direction = "t", 1, "auc", "higher"

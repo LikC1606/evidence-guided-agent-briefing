@@ -512,6 +512,18 @@ class AgentHPOBenchAdapter:
             request["action_costs"] = costs
         if not current_vs_best:
             request.pop("current_vs_best")
+        # Edits start from the incumbent, so current normally equals best.
+        # Then best_config, current_score, and a zero delta only repeat
+        # current_config and best_score. Masked views (None) are kept.
+        if (
+            best_config == request["current_config"]
+            and request["current_score"] is not None
+            and request["current_score"] == request["best_score"]
+        ):
+            for field in ("best_config", "current_score", "current_objective_delta"):
+                request.pop(field)
+        if not request["minimum_evidence_gain"]:
+            request.pop("minimum_evidence_gain")
         # Duplicates and optional cue groups are forwarded only when the
         # controller's proposer view includes them.
         for field in ("best_action", "best_route", "feedback_signal", "decision_focus", "route_memory", "search_metrics"):
@@ -649,9 +661,16 @@ class AgentHPOBenchAdapter:
             "entry connects a proposal_reason to its observed score. Use that evidence "
             "to choose one change expected to beat best_score. Changing a different "
             "factor, including model_family, is allowed at any step. "
-            "current_objective_delta is direction-normalized: positive is better and "
-            "negative is worse. A small positive delta below minimum_evidence_gain is "
-            "tentative: do not stack another factor on it. "
+            + (
+                "current_objective_delta is direction-normalized: positive is better and "
+                "negative is worse. "
+                if "current_objective_delta" in request else ""
+            )
+            + (
+                "A small positive delta below minimum_evidence_gain is tentative: do not "
+                "stack another factor on it. "
+                if "minimum_evidence_gain" in request else ""
+            )
             + cue_rules["route_memory"]
             + "Prefer untested actions. "
             "If you select a regressed or failed action, set revisit=true and explain "

@@ -8,6 +8,7 @@ CPU smoke run.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from math import isfinite
@@ -84,6 +85,67 @@ def _minimum_public_gain(run_spec: dict[str, Any]) -> float:
     if not isfinite(value) or value < 0:
         raise ValueError("minimum_public_gain must be finite and non-negative")
     return value
+
+
+# Environment that can change an evaluator's score; part of the cache key.
+CACHE_ENV_KEYS = (
+    "AUTOREP_SPACE_VARIANT",
+    "EGAB_AGENTHPOBENCH_CPU_ONLY",
+    "CUDA_VISIBLE_DEVICES",
+    "NOISYGL_CUDA_VISIBLE_DEVICES",
+    "TIMEXER_CUDA_VISIBLE_DEVICES",
+    "QWEN_CUDA_VISIBLE_DEVICES",
+)
+
+
+def evaluator_fingerprint(benchmark_root: Path, task_id: str, runtime_file: Path | None = None) -> str:
+    """Hash the task's evaluator sources, shared task helpers, and device env.
+
+    Libraries outside ``tasks/main`` are not covered: clear the cache after
+    upgrading the benchmark environment.
+    """
+    digest = hashlib.sha256()
+    task_dir = Path(benchmark_root) / "tasks" / "main" / task_id
+    files = sorted(task_dir.glob("*.py")) + sorted(task_dir.parent.glob("*.py"))
+    if runtime_file is not None:
+        files.append(Path(runtime_file))
+    for path in files:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    for key in CACHE_ENV_KEYS:
+        digest.update(f"{key}={os.environ.get(key, '')}".encode())
+    return digest.hexdigest()[:16]
+
+
+def cached_eval(run_eval, cache_dir: Path, fingerprint: str, seed: int, stats: dict[str, int]):
+    """Wrap ``run_task_eval`` with a disk cache for deterministic evaluators.
+
+    The key is task, seed, canonical config, and evaluator fingerprint. A hit
+    returns the stored metrics with this call's label and trial index and
+    ``cache_hit: true``; budget accounting is unchanged.
+    """
+    cache_dir = Path(cache_dir)
+
+    def wrapped(task_id, module, label, trial_idx, config):
+        key_text = json.dumps(
+            {"task": task_id, "seed": int(seed), "config": config, "evaluator": fingerprint},
+            sort_keys=True,
+            default=str,
+        )
+        path = cache_dir / task_id / f"{hashlib.sha256(key_text.encode()).hexdigest()}.json"
+        if path.is_file():
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            stats["hits"] = stats.get("hits", 0) + 1
+            return {**stored, "trial": trial_idx, "kind": label, "config": dict(config), "cache_hit": True}
+        result = run_eval(task_id, module, label, trial_idx, config)
+        stats["misses"] = stats.get("misses", 0) + 1
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".tmp{os.getpid()}")
+        tmp.write_text(json.dumps(result, sort_keys=True, default=str) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+        return result
+
+    return wrapped
 
 
 def _fresh_step_dir(root: Path, name: str) -> Path:
@@ -281,6 +343,14 @@ class AgentHPOBenchAdapter:
         self.search_space = runtime.task_search_space(self.task, self.module)
         self.current = runtime.task_base_config(self.task, self.module, self.search_space)
         self._run_task_eval = runtime.run_task_eval
+        # Opt-in: evaluators are deterministic per (task, seed, config), so a
+        # shared cache lets arms and reruns reuse scores instead of retraining.
+        self.cache_stats: dict[str, int] | None = None
+        cache_dir = run_spec.get("eval_cache_dir")
+        if cache_dir:
+            self.cache_stats = {"hits": 0, "misses": 0}
+            fingerprint = evaluator_fingerprint(BENCHMARK_ROOT, task_id, Path(runtime.__file__))
+            self._run_task_eval = cached_eval(runtime.run_task_eval, Path(cache_dir), fingerprint, seed, self.cache_stats)
         # Runtime metadata normalizes direction to "higher"/"lower"; accept the raw form too.
         self.direction = "higher" if self.task["direction"] in {"higher", "higher_is_better"} else "lower"
         self.history: list[dict[str, Any]] = []
@@ -736,6 +806,11 @@ class AgentHPOBenchAdapter:
             "active_score": self._incumbent_score,
             "feedback": f"{self.metric}={metric:.6f}",
         }
+
+
+    def run_metadata(self) -> dict[str, Any]:
+        stats = getattr(self, "cache_stats", None)
+        return {"eval_cache": dict(stats)} if stats is not None else {}
 
 
 def create_adapter(task_id, seed, arm, output_dir, run_spec):

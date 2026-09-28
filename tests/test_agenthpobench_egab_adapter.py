@@ -56,6 +56,42 @@ def test_execute_edits_from_incumbent_after_regression() -> None:
     assert adapter.current == {"a": 0, "b": 1}
 
 
+def test_eval_cache_reuses_scores_per_task_seed_config_and_fingerprint(tmp_path) -> None:
+    from scripts.agenthpobench_egab_adapter import cached_eval
+
+    calls = []
+
+    def run_eval(task_id, module, label, trial_idx, config):
+        calls.append(dict(config))
+        return {"trial": trial_idx, "kind": label, "config": dict(config), "metrics": {"auc": 0.1 * config["C"]}}
+
+    stats: dict[str, int] = {}
+    ev = cached_eval(run_eval, tmp_path, "fp1", 7, stats)
+    first = ev("t", None, "baseline", 0, {"C": 1.0})
+    again = ev("t", None, "intervention_3", 3, {"C": 1.0})
+    assert len(calls) == 1 and stats == {"hits": 1, "misses": 1}
+    assert again["metrics"] == first["metrics"] and again["cache_hit"] is True
+    assert again["trial"] == 3 and again["kind"] == "intervention_3"
+    # A different seed, config, or evaluator fingerprint is a miss.
+    cached_eval(run_eval, tmp_path, "fp1", 8, stats)("t", None, "b", 0, {"C": 1.0})
+    ev("t", None, "b", 1, {"C": 2.0})
+    cached_eval(run_eval, tmp_path, "fp2", 7, stats)("t", None, "b", 0, {"C": 1.0})
+    assert len(calls) == 4
+
+
+def test_evaluator_fingerprint_tracks_sources_and_device_env(tmp_path, monkeypatch) -> None:
+    from scripts.agenthpobench_egab_adapter import evaluator_fingerprint
+
+    task = tmp_path / "tasks" / "main" / "demo"
+    task.mkdir(parents=True)
+    (task / "eval_demo.py").write_text("x = 1\n")
+    base = evaluator_fingerprint(tmp_path, "demo")
+    (task / "eval_demo.py").write_text("x = 2\n")
+    changed = evaluator_fingerprint(tmp_path, "demo")
+    monkeypatch.setenv("EGAB_AGENTHPOBENCH_CPU_ONLY", "1")
+    assert len({base, changed, evaluator_fingerprint(tmp_path, "demo")}) == 3
+
+
 def test_undeclared_direction_is_inferred_from_metric_name() -> None:
     from scripts.run_agenthpobench_sequential_pilot import _is_lower_better_metric
 

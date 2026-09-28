@@ -710,6 +710,35 @@ class ProposalResult:
     timed_out: bool
     wall_seconds: float
     error: str | None
+    repaired: bool = False
+
+
+def parse_last_message(text: str) -> tuple[dict[str, Any], bool]:
+    """Parse a proposal message, recovering from a duplicated stream prefix.
+
+    Some OpenAI-compatible gateways replay the first delta, yielding e.g.
+    ``{"{"key": ...}`` or ``{\\n{\\n  "key": ...}``.  Strict parsing is tried
+    first; otherwise the earliest ``{`` that decodes to one object ending the
+    message is accepted.  Returns ``(payload, repaired)``.
+    """
+    stripped = text.strip()
+    try:
+        parsed = json.loads(stripped)
+    except json.JSONDecodeError as strict_error:
+        decoder = json.JSONDecoder()
+        for index in range(1, len(stripped)):
+            if stripped[index] != "{":
+                continue
+            try:
+                candidate, end = decoder.raw_decode(stripped, index)
+            except json.JSONDecodeError:
+                continue
+            if end == len(stripped) and isinstance(candidate, dict):
+                return candidate, True
+        raise strict_error
+    if not isinstance(parsed, dict):
+        raise ValueError("last message is not a JSON object")
+    return parsed, False
 
 
 class ProposalProvider(Protocol):
@@ -825,6 +854,7 @@ exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \
         last_message = io_root / "last_message.json"
         payload: dict[str, Any] | None = None
         error: str | None = None
+        repaired = False
         if timed_out:
             error = f"Codex proposal timed out after {self.timeout_seconds} seconds"
         elif process.returncode != 0:
@@ -833,10 +863,7 @@ exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \
             error = "Codex did not write last_message.json"
         else:
             try:
-                parsed = json.loads(last_message.read_text(encoding="utf-8"))
-                if not isinstance(parsed, dict):
-                    raise ValueError("last message is not a JSON object")
-                payload = parsed
+                payload, repaired = parse_last_message(last_message.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError, ValueError) as exc:
                 error = f"cannot parse Codex proposal: {exc}"
         return ProposalResult(
@@ -845,6 +872,7 @@ exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \
             timed_out=timed_out,
             wall_seconds=round(wall_seconds, 6),
             error=error,
+            repaired=repaired,
         )
 
 

@@ -1,11 +1,31 @@
 from __future__ import annotations
 
+import pytest
+
 from scripts.agenthpobench_egab_adapter import (
     AgentHPOBenchAdapter,
     _action_id,
     _decode_action,
     _proposal_schema,
+    _resolve_metric_key,
 )
+from scripts.run_prior_yelp_autoresearch import parse_last_message
+
+
+def test_metric_key_maps_task_metadata_onto_evaluator_output() -> None:
+    assert _resolve_metric_key("roc_auc", {"test_auc": 0.87, "train_auc": 1.0}) == "test_auc"
+    assert _resolve_metric_key("test_auc", {"test_auc": 0.87}) == "test_auc"
+    with pytest.raises(KeyError):
+        _resolve_metric_key("rmse", {"test_auc": 0.87})
+
+
+def test_last_message_recovers_duplicated_stream_prefix() -> None:
+    clean = '{"next_action": "a", "reason": "r"}'
+    assert parse_last_message(clean) == ({"next_action": "a", "reason": "r"}, False)
+    assert parse_last_message('{"' + clean) == ({"next_action": "a", "reason": "r"}, True)
+    assert parse_last_message("{\n" + clean + "\n") == ({"next_action": "a", "reason": "r"}, True)
+    with pytest.raises(ValueError):
+        parse_last_message('{"next_action": ')
 
 
 def test_agenthpobench_action_ids_round_trip() -> None:

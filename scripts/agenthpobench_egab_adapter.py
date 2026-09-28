@@ -58,6 +58,19 @@ def _action_key(action: Any) -> str | None:
         return None
 
 
+METRIC_ALIASES = {"roc_auc": ("test_auc",), "auc": ("test_auc",)}
+
+
+def _resolve_metric_key(metric: str, metrics: dict[str, Any]) -> str:
+    """Map task metadata's metric name onto the key the evaluator actually emits."""
+    if metric in metrics:
+        return metric
+    for alias in METRIC_ALIASES.get(metric, ()):
+        if alias in metrics:
+            return alias
+    raise KeyError(f"metric {metric!r} not in evaluator output keys {sorted(metrics)}")
+
+
 def _minimum_public_gain(run_spec: dict[str, Any]) -> float:
     """Return the preregistered public-effect floor, shared by every arm.
 
@@ -268,10 +281,11 @@ class AgentHPOBenchAdapter:
         self.search_space = runtime.task_search_space(self.task, self.module)
         self.current = runtime.task_base_config(self.task, self.module, self.search_space)
         self._run_task_eval = runtime.run_task_eval
-        self.metric = self.task["metric"]
-        self.direction = "higher" if self.task["direction"] == "higher_is_better" else "lower"
+        # Runtime metadata normalizes direction to "higher"/"lower"; accept the raw form too.
+        self.direction = "higher" if self.task["direction"] in {"higher", "higher_is_better"} else "lower"
         self.history: list[dict[str, Any]] = []
         baseline = self._run_task_eval(task_id, self.module, "baseline", 0, self.current)
+        self.metric = _resolve_metric_key(str(self.task["metric"]), baseline["metrics"])
         self.history.append(baseline)
         self._step = 0
         self._actions = self._build_actions()
@@ -349,6 +363,7 @@ class AgentHPOBenchAdapter:
         return {
             "next_action": action,
             "reason": str(result.payload["reason"]),
+            "parse_repaired": bool(getattr(result, "repaired", False)),
             **self._order_metadata(action, legal_actions, legal_actions),
         }
 
@@ -489,6 +504,7 @@ class AgentHPOBenchAdapter:
         proposal = {
             "next_action": action,
             "reason": str(result.payload["reason"]),
+            "parse_repaired": bool(getattr(result, "repaired", False)),
             **self._order_metadata(action, legal_actions, native_order),
         }
         if isinstance(result.payload.get("route"), str):

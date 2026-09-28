@@ -1347,6 +1347,8 @@ def update_state(
         "presented_rank": metadata.get("presented_rank") if isinstance(metadata.get("presented_rank"), int) and not isinstance(metadata.get("presented_rank"), bool) else None,
         "presented_count": metadata.get("presented_count") if isinstance(metadata.get("presented_count"), int) and not isinstance(metadata.get("presented_count"), bool) else None,
         "fixed_order_agreement": metadata.get("fixed_order_agreement") if isinstance(metadata.get("fixed_order_agreement"), bool) else None,
+        # True when the proposal JSON was recovered from a malformed provider stream.
+        "parse_repaired": metadata.get("parse_repaired") if isinstance(metadata.get("parse_repaired"), bool) else None,
         "revisit": metadata.get("revisit"),
         "target_hypotheses": targets,
         "predicted_separation": separation,

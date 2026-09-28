@@ -19,6 +19,43 @@ def test_metric_key_maps_task_metadata_onto_evaluator_output() -> None:
         _resolve_metric_key("rmse", {"test_auc": 0.87})
 
 
+def test_execute_edits_from_incumbent_after_regression() -> None:
+    adapter = AgentHPOBenchAdapter.__new__(AgentHPOBenchAdapter)
+    adapter.task_id = "demo"
+    adapter.module = None
+    adapter.metric = "auc"
+    adapter.direction = "higher"
+    adapter.search_space = {"a": {"choices": [0, 1, 2]}, "b": {"choices": [0, 1]}}
+    adapter.current = {"a": 0, "b": 0}
+    adapter.history = []
+    adapter._step = 0
+    adapter._minimum_gain = 0.0
+    adapter._incumbent = {"a": 0, "b": 0}
+    adapter._incumbent_score = 0.5
+    scores = {(1, 0): 0.4, (0, 1): 0.7, (2, 1): 0.6}
+    evaluated: list[dict] = []
+
+    def fake_eval(task_id, module, kind, trial, config):
+        evaluated.append(dict(config))
+        return {"trial": trial, "config": dict(config), "metrics": {"auc": scores[(config["a"], config["b"])]}}
+
+    adapter._run_task_eval = fake_eval
+    regressed = adapter.execute(_action_id("a", 1), 1.0)
+    assert regressed["candidate"] == {"a": 1, "b": 0}
+    assert regressed["active_candidate"] == {"a": 0, "b": 0}
+    assert regressed["active_score"] == 0.5
+    assert adapter.current == {"a": 0, "b": 0}
+
+    improved = adapter.execute(_action_id("b", 1), 1.0)
+    assert evaluated[1] == {"a": 0, "b": 1}
+    assert improved["active_candidate"] == {"a": 0, "b": 1}
+    assert improved["active_score"] == 0.7
+
+    adapter.execute(_action_id("a", 2), 1.0)
+    assert evaluated[2] == {"a": 2, "b": 1}
+    assert adapter.current == {"a": 0, "b": 1}
+
+
 def test_undeclared_direction_is_inferred_from_metric_name() -> None:
     from scripts.run_agenthpobench_sequential_pilot import _is_lower_better_metric
 

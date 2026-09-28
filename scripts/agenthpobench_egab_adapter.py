@@ -287,6 +287,11 @@ class AgentHPOBenchAdapter:
         baseline = self._run_task_eval(task_id, self.module, "baseline", 0, self.current)
         self.metric = _resolve_metric_key(str(self.task["metric"]), baseline["metrics"])
         self.history.append(baseline)
+        # Edits start from the incumbent: a trial that does not clear the
+        # shared acceptance margin is scored but not built upon.
+        self._minimum_gain = _minimum_public_gain(run_spec)
+        self._incumbent = dict(self.current)
+        self._incumbent_score = float(baseline["metrics"][self.metric])
         self._step = 0
         self._actions = self._build_actions()
         self.provider_kind = str(run_spec.get("provider", "scripted"))
@@ -607,23 +612,29 @@ class AgentHPOBenchAdapter:
         key, value = _decode_action(action)
         if key not in self.search_space or value not in self.search_space[key]["choices"]:
             raise ValueError(f"action is outside search space: {action}")
-        self.current = dict(self.current)
-        self.current[key] = value
+        candidate = dict(self._incumbent)
+        candidate[key] = value
         self._step += 1
         trial = self._run_task_eval(
             self.task_id,
             self.module,
             f"intervention_{self._step}",
             self._step,
-            self.current,
+            candidate,
         )
         self.history.append(trial)
         metric = float(trial["metrics"][self.metric])
+        if _meaningful_public_improvement(metric, self._incumbent_score, self.direction, self._minimum_gain):
+            self._incumbent = dict(candidate)
+            self._incumbent_score = metric
+        self.current = dict(self._incumbent)
         return {
             "action": action,
             "cost": cost,
             "score": metric,
-            "candidate": dict(self.current),
+            "candidate": candidate,
+            "active_candidate": dict(self._incumbent),
+            "active_score": self._incumbent_score,
             "feedback": f"{self.metric}={metric:.6f}",
         }
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- AgentHPOBench adapter: each action now edits the incumbent instead of the last evaluated config. A trial becomes the incumbent only when it clears the shared acceptance margin; results report `active_candidate`/`active_score`. Previously regressions compounded (a bad step became the parent of every later edit), which penalized arms that made an early bad move.
 - AgentHPOBench adapter: fixed the optimization direction (runtime metadata says `higher`, the adapter compared against `higher_is_better` and minimized AUC tasks); task metric names are mapped onto the evaluator's keys (`roc_auc` -> `test_auc`). Added the `run_agenthpobench_sequential_pilot.py` runtime the adapter imports; when a task declares no direction, loss/error-style metric names (loss, MSE, RMSE, MAE, WAPE, FID, WQL) are minimized instead of defaulting to higher-is-better.
 - Codex proposals are parsed with `parse_last_message`, which recovers the object when an OpenAI-compatible gateway replays the first stream delta (`{"{"...`); history records `parse_repaired`.
 

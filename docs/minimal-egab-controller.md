@@ -94,6 +94,15 @@ block and on average the prior effect, feedback effect, and interaction for
 `gain_over_baseline` and `incumbent_auc` (mean best-so-far gain over the full
 budget). A block is skipped if the `EGAB` cell ran with a feedback diagnostic.
 
+The `diagnostic` preset runs `EGAB`, `EGAB-NeutralOrder`, and
+`No-reflection`. `EGAB-NeutralOrder` is EGAB with `route_order: neutral`: the
+adapter presents legal actions in native order instead of the controller's
+route ranking. Adapters report the chosen action's `presented_rank` and
+whether it matched the fixed-order control; `process_metrics` reports
+`first_choice_rate` and `fixed_order_agreement_rate` (fallback events
+excluded). A proposer that almost always picks the first entry, or matches
+`No-reflection`, adds little beyond the ordering.
+
 The default preset exposes three arms:
 
 - `Base`: independent adapter-provided `propose_base()` and a native-only

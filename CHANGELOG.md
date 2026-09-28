@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- AgentHPOBench adapter: the EGAB prompt no longer tells the proposer to follow the first entry of `legal_actions`; it states the list is a controller heuristic, not a recommendation, and that changing any factor is allowed. The hand-written same-factor search rules are only given with the `decision_focus` cue. `route_order: neutral` presents actions in native order. Codex `Base` now uses its own native prompt (full public trial log, no EGAB fields or rules) instead of the EGAB prompt with an empty summary. Proposals report `presented_rank`, `presented_count`, and `fixed_order_agreement`.
+- Matched runner v13: `EGAB-NeutralOrder` arm and `diagnostic` preset (`EGAB`, `EGAB-NeutralOrder`, `No-reflection`); `process_metrics` gains `first_choice_rate` and `fixed_order_agreement_rate`. Controller v16 records the rank fields in history.
+
 - Matched runner v12: arms come from an `ARM_SPECS` table and the input's `arms` field (a list, or the `default`/`factorial` preset). The `factorial` preset adds a 2x2 prior-by-feedback design on the same EGAB proposer (`EGAB`, `EGAB-NoPrior`, `EGAB-MaskedFeedback`, `EGAB-NoPrior-MaskedFeedback`); `EGAB-IrrelevantPrior` is an attention control that needs `irrelevant_prior` in the run spec. `experiment.json` gains a `factorial` block with per-block and mean prior effect, feedback effect, and interaction on `gain_over_baseline` and the new `incumbent_auc`; `summary.csv` gains `incumbent_auc`, `arm_prior`, `arm_feedback`.
 - Minimal controller v15: `masked` and `randomized` views also hide `best_candidate`.
 

@@ -335,3 +335,37 @@ def test_factorial_preset_runs_end_to_end(tmp_path) -> None:
     assert set(result["factorial"]["mean"]) == {"gain_over_baseline", "incumbent_auc"}
     with (tmp_path / "runs" / "summary.csv").open(encoding="utf-8", newline="") as handle:
         assert {"incumbent_auc", "arm_prior", "arm_feedback"} <= set(next(csv.DictReader(handle)))
+
+
+def test_neutral_order_arm_passes_route_order_and_reports_anchoring(tmp_path) -> None:
+    from scripts.run_egab_experiment import ARM_PRESETS
+
+    specs_seen = {}
+
+    class Adapter(_PriorRecordingAdapter):
+        def propose(self, summary, actions):
+            # Pick the second action once, the first otherwise.
+            rank = 1 if len(actions) > 1 and not self.seen.get("picked") else 0
+            self.seen["picked"] = True
+            return {"next_action": actions[rank], "presented_rank": rank, "presented_count": len(actions), "fixed_order_agreement": rank == 0}
+
+    def factory(_task_id, _seed, arm, _output_dir, run_spec):
+        specs_seen[arm] = run_spec
+        return Adapter({}, arm)
+
+    spec = {"task_id": "n", "seed": 1, "budget": 2}
+    state = _run_arm(factory, spec, "EGAB-NeutralOrder", tmp_path)
+    assert specs_seen["EGAB-NeutralOrder"]["route_order"] == "neutral"
+    assert state["arm_route_order"] == "neutral"
+    assert [event["presented_rank"] for event in state["history"]] == [1, 0]
+    assert state["process_metrics"]["first_choice_rate"] == 0.5
+    assert state["process_metrics"]["fixed_order_agreement_rate"] == 0.5
+    _run_arm(factory, {**spec, "task_id": "c"}, "EGAB", tmp_path)
+    assert specs_seen["EGAB"]["route_order"] == "controller"
+    assert ARM_PRESETS["diagnostic"] == ("EGAB", "EGAB-NeutralOrder", "No-reflection")
+
+
+def test_anchoring_rates_are_none_without_rank_metadata(tmp_path) -> None:
+    state = _run_arm(lambda _t, _s, arm, _o, _spec: _PriorRecordingAdapter({}, arm), {"task_id": "r", "seed": 1, "budget": 1}, "EGAB", tmp_path)
+    assert state["process_metrics"]["first_choice_rate"] is None
+    assert state["process_metrics"]["fixed_order_agreement_rate"] is None

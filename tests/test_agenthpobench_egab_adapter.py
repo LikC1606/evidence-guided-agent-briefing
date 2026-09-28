@@ -142,3 +142,66 @@ def test_proposal_schema_includes_nullable_guidance_refs() -> None:
     schema = _proposal_schema([_action_id("C", 1.0)])
     assert "guidance_refs" in schema["required"]
     assert schema["properties"]["guidance_refs"]["type"] == ["array", "null"]
+
+
+class _FakeResult:
+    def __init__(self, payload):
+        self.payload, self.error = payload, None
+
+
+class _FakeProvider:
+    def __init__(self, pick):
+        self.pick, self.prompts = pick, []
+
+    def propose(self, prompt, _step_dir):
+        self.prompts.append(prompt)
+        return _FakeResult({"next_action": self.pick, "reason": "test"})
+
+
+def _bare_adapter(tmp_path, route_order="controller", provider_kind="scripted"):
+    adapter = AgentHPOBenchAdapter.__new__(AgentHPOBenchAdapter)
+    adapter.task_id, adapter.seed, adapter.metric, adapter.direction = "t", 1, "auc", "higher"
+    adapter.current = {"C": 1.0}
+    adapter.history = [{"trial": 0, "config": {"C": 1.0}, "metrics": {"auc": 0.5}}]
+    adapter.search_space = {"C": {"choices": [1.0, 2.0, 4.0]}}
+    adapter.route_order, adapter.provider_kind = route_order, provider_kind
+    adapter.output_dir, adapter._step = tmp_path, 0
+    return adapter
+
+
+_NATIVE = [_action_id("C", 2.0), _action_id("C", 4.0)]
+# The first native action just regressed, so the controller ranking demotes it.
+_REGRESSED_FIRST = {"recent_history": [{"action": _NATIVE[0], "evidence_status": "regressed"}], "action_costs": {}}
+
+
+def test_controller_order_reranks_and_neutral_order_keeps_native(tmp_path) -> None:
+    controller = _bare_adapter(tmp_path).propose(_REGRESSED_FIRST, _NATIVE)
+    assert controller["next_action"] == _NATIVE[1]
+    assert controller["presented_rank"] == 0 and controller["fixed_order_agreement"] is False
+    neutral = _bare_adapter(tmp_path, route_order="neutral").propose(_REGRESSED_FIRST, _NATIVE)
+    assert neutral["next_action"] == _NATIVE[0]
+    assert neutral["fixed_order_agreement"] is True
+
+
+def test_egab_prompt_drops_follow_first_and_gates_same_factor_rule(tmp_path) -> None:
+    adapter = _bare_adapter(tmp_path)
+    plain = adapter._egab_prompt({"legal_actions": _NATIVE})
+    assert "follow the first" not in plain
+    assert "not a recommendation" in plain
+    assert "same factor before leaving" not in plain
+    cued = adapter._egab_prompt({"legal_actions": _NATIVE, "decision_focus": "test_nearby_sibling"})
+    assert "same factor before leaving" in cued
+    neutral = _bare_adapter(tmp_path, route_order="neutral")._egab_prompt({"legal_actions": _NATIVE})
+    assert "carries no preference" in neutral
+
+
+def test_codex_base_uses_an_independent_native_prompt(tmp_path) -> None:
+    adapter = _bare_adapter(tmp_path, provider_kind="codex")
+    adapter.provider = _FakeProvider(_NATIVE[1])
+    proposal = adapter.propose_base({"budget_remaining": 2}, _NATIVE)
+    assert proposal["next_action"] == _NATIVE[1]
+    prompt = adapter.provider.prompts[0]
+    for egab_only in ("external_prior", "prior_status", "incumbent_anchor", "decision_focus", "route_memory", "minimum_evidence_gain"):
+        assert egab_only not in prompt
+    assert '"score": 0.5' in prompt
+    assert proposal["presented_rank"] == 1

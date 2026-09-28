@@ -19,7 +19,7 @@ from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import urlparse
 
 
-MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v15"
+MINIMAL_CONTROLLER_VERSION = "egab.minimal_controller.v16"
 EXTERNAL_PRIOR_V2 = "egab.external_prior.v2"
 FEEDBACK_OBSERVATION_MODES = ("true", "randomized", "masked")
 MAX_PRIOR_GUIDANCE_ITEMS = 4
@@ -1343,6 +1343,10 @@ def update_state(
         "selected_route": action,
         "proposal_route": route,
         "guidance_refs": _guidance_bindings(next_state.get("external_prior"), action, metadata.get("guidance_refs")),
+        # Order-anchoring diagnostics reported by the adapter, when available.
+        "presented_rank": metadata.get("presented_rank") if isinstance(metadata.get("presented_rank"), int) and not isinstance(metadata.get("presented_rank"), bool) else None,
+        "presented_count": metadata.get("presented_count") if isinstance(metadata.get("presented_count"), int) and not isinstance(metadata.get("presented_count"), bool) else None,
+        "fixed_order_agreement": metadata.get("fixed_order_agreement") if isinstance(metadata.get("fixed_order_agreement"), bool) else None,
         "revisit": metadata.get("revisit"),
         "target_hypotheses": targets,
         "predicted_separation": separation,

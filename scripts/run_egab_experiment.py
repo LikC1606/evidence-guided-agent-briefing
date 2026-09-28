@@ -39,7 +39,7 @@ except ModuleNotFoundError:
 
 
 ARMS = ("Base", "EGAB", "No-reflection")
-VERSION = "egab.matched_experiment.v12"
+VERSION = "egab.matched_experiment.v13"
 
 # Each arm fixes its proposer, which prior it sees, and its feedback view.
 # ``feedback: "spec"`` means the run spec's feedback_observation_mode applies
@@ -52,6 +52,9 @@ ARM_SPECS: dict[str, dict[str, Any]] = {
     "EGAB-MaskedFeedback": {"proposer": "egab", "prior": "external", "feedback": "masked", "context": "egab-masked-feedback"},
     "EGAB-NoPrior-MaskedFeedback": {"proposer": "egab", "prior": None, "feedback": "masked", "context": "egab-no-prior-masked-feedback"},
     "EGAB-IrrelevantPrior": {"proposer": "egab", "prior": "irrelevant", "feedback": "true", "context": "egab-irrelevant-prior"},
+    # Same as EGAB, but the adapter presents legal actions in native order so
+    # the LLM's own choice can be separated from the controller's ranking.
+    "EGAB-NeutralOrder": {"proposer": "egab", "prior": "external", "feedback": "true", "context": "egab-neutral-order", "route_order": "neutral"},
 }
 # The 2x2 prior-by-feedback design uses the same proposer in every cell, so
 # the prior and feedback effects are separable from the Base contrast.
@@ -64,6 +67,8 @@ FACTORIAL_CELLS = {
 ARM_PRESETS = {
     "default": ARMS,
     "factorial": ("Base", "No-reflection", *FACTORIAL_CELLS.values()),
+    # Does the LLM add anything beyond the controller's route ranking?
+    "diagnostic": ("EGAB", "EGAB-NeutralOrder", "No-reflection"),
 }
 FACTORIAL_METRICS = ("gain_over_baseline", "incumbent_auc")
 
@@ -113,6 +118,11 @@ def _read_specs(path: Path) -> list[dict[str, Any]]:
             # Same contract as the real prior so the attention control is matched.
             item["irrelevant_prior"] = normalize_external_prior(item["irrelevant_prior"])
     return specs
+
+
+def _rate(history: list[dict[str, Any]], hit: Any, field: str) -> float | None:
+    events = [event for event in history if event.get(field) is not None and not event.get("fallback_used")]
+    return sum(bool(hit(event)) for event in events) / len(events) if events else None
 
 
 def _incumbent_auc(state: dict[str, Any], baseline: float, direction: str, budget: float) -> float:
@@ -208,6 +218,10 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         external_prior = None
     if external_prior is not None:
         arm_spec["external_prior"] = external_prior
+    # An arm-level route order overrides the run spec; adapters that do not
+    # reorder actions simply ignore it.
+    route_order = str(arm_def.get("route_order", spec.get("route_order", "controller")))
+    arm_spec["route_order"] = route_order
     if arm_def["feedback"] == "spec":
         feedback_mode = str(spec.get("feedback_observation_mode", "true"))
     else:
@@ -297,6 +311,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     state["arm"] = arm
     state["arm_prior"] = arm_def["prior"]
     state["arm_feedback"] = feedback_mode
+    state["arm_route_order"] = route_order
     state["incumbent_auc"] = _incumbent_auc(state, baseline_score, direction, config.budget)
     state["seed"] = seed
     state["direction"] = direction
@@ -337,6 +352,10 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         "proposal_failures": len(state.get("proposal_failures", [])),
         "fallback_count": state.get("fallback_count", 0),
         "budget_spent": state.get("budget_spent"),
+        # Share of proposer-chosen actions that were first in the presented list,
+        # and that matched the fixed-order control. Fallback events are excluded.
+        "first_choice_rate": _rate(state["history"], lambda event: event.get("presented_rank") == 0, "presented_rank"),
+        "fixed_order_agreement_rate": _rate(state["history"], lambda event: event.get("fixed_order_agreement") is True, "fixed_order_agreement"),
         "mean_predicted_separation": (
             sum(float(event.get("predicted_separation") or 0) for event in state["history"])
             / max(1, len(state["history"]))

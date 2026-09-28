@@ -276,6 +276,9 @@ class AgentHPOBenchAdapter:
         self._step = 0
         self._actions = self._build_actions()
         self.provider_kind = str(run_spec.get("provider", "scripted"))
+        self.route_order = str(run_spec.get("route_order", "controller"))
+        if self.route_order not in {"controller", "neutral"}:
+            raise ValueError("route_order must be 'controller' or 'neutral'")
         self.provider = None
         self.schema_path = self.output_dir / "action_schema.json"
         self.schema_path.write_text(
@@ -326,9 +329,58 @@ class AgentHPOBenchAdapter:
         return self._actions[0]
 
     def propose_base(self, summary, actions):
-        if self.provider_kind == "codex":
-            return self.propose({}, actions)
-        return {"next_action": self._first_action()}
+        if self.provider_kind != "codex":
+            return {"next_action": self._first_action()}
+        legal_actions = [action for action in actions if self.is_action_applicable(action)]
+        if not legal_actions:
+            return {"_stop": "no_state_changing_action"}
+        request = self._base_request(summary, legal_actions)
+        step_dir = _fresh_step_dir(self.output_dir / "agent_steps", f"base-step-{self._step + 1:02d}")
+        (step_dir / "agent_visible_request.json").write_text(
+            json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        result = self.provider.propose(self._base_prompt(request), step_dir)
+        if result.error or not result.payload:
+            return {"_stop": "proposal_error"}
+        action = result.payload.get("next_action")
+        if action not in legal_actions:
+            return {"_stop": "invalid_action"}
+        return {
+            "next_action": action,
+            "reason": str(result.payload["reason"]),
+            **self._order_metadata(action, legal_actions, legal_actions),
+        }
+
+    def _base_request(self, summary, legal_actions: list[str]) -> dict[str, Any]:
+        """Native reference: the full public trial log, no EGAB fields or cues."""
+        return {
+            "task_id": self.task_id,
+            "seed": self.seed,
+            "metric": self.metric,
+            "direction": self.direction,
+            "current_config": dict(self.current),
+            "budget_remaining": summary.get("budget_remaining"),
+            "history": [
+                {"step": item["trial"], "config": item["config"], "score": item["metrics"][self.metric]}
+                for item in self.history
+            ],
+            "legal_actions": legal_actions,
+        }
+
+    def _base_prompt(self, request: dict[str, Any]) -> str:
+        # Deliberately free of EGAB search rules so Base is an independent
+        # reference, not the EGAB prompt with an empty summary.
+        return (
+            "You are tuning one hyperparameter at a time for a fixed-budget "
+            "AgentHPOBench task. Use only the public JSON below; never use hidden "
+            "labels, benchmark source files, or endpoint information. history lists "
+            "every evaluated configuration and its public score. Choose one "
+            "next_action from legal_actions that you expect to improve the best "
+            "score, and give a short reason. Set route, prior_used, revisit, and "
+            "guidance_refs to null.\n\n"
+            + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
+        )
 
     def _public_summary(
         self, summary: dict[str, Any], legal_actions: list[str]
@@ -401,20 +453,55 @@ class AgentHPOBenchAdapter:
             request["prior_exposed"] = bool(summary.get("prior_exposed", False))
         return request
 
+    def _order_metadata(self, action: str, presented: list[str], native: list[str]) -> dict[str, Any]:
+        """Record where the chosen action sat, to measure order anchoring."""
+        return {
+            "presented_rank": presented.index(action) if action in presented else None,
+            "presented_count": len(presented),
+            "fixed_order_agreement": bool(native) and action == native[0],
+        }
+
     def propose(self, summary, actions):
-        legal_actions = [action for action in actions if self.is_action_applicable(action)]
-        legal_actions = _prioritize_routes(legal_actions, summary)
-        if not legal_actions:
+        native_order = [action for action in actions if self.is_action_applicable(action)]
+        if not native_order:
             return {"_stop": "no_state_changing_action"}
+        # "controller" presents the controller's route ranking; "neutral"
+        # keeps the native action order so the LLM's own choice is measurable.
+        if self.route_order == "controller":
+            legal_actions = _prioritize_routes(native_order, summary)
+        else:
+            legal_actions = list(native_order)
         if self.provider_kind == "scripted":
             # A deterministic public-feedback policy for smoke and regression tests.
-            return {"next_action": legal_actions[0]}
+            return {"next_action": legal_actions[0], **self._order_metadata(legal_actions[0], legal_actions, native_order)}
         request = self._public_summary(summary, legal_actions)
         step_dir = _fresh_step_dir(self.output_dir / "agent_steps", f"step-{self._step + 1:02d}")
         (step_dir / "agent_visible_request.json").write_text(
             json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        result = self.provider.propose(self._egab_prompt(request), step_dir)
+        if result.error or not result.payload:
+            return {"_stop": "proposal_error"}
+        action = result.payload.get("next_action")
+        if action not in legal_actions:
+            return {"_stop": "invalid_action"}
+        proposal = {
+            "next_action": action,
+            "reason": str(result.payload["reason"]),
+            **self._order_metadata(action, legal_actions, native_order),
+        }
+        if isinstance(result.payload.get("route"), str):
+            proposal["route"] = result.payload["route"]
+        if isinstance(result.payload.get("prior_used"), bool):
+            proposal["prior_used"] = result.payload["prior_used"]
+        if isinstance(result.payload.get("revisit"), bool):
+            proposal["revisit"] = result.payload["revisit"]
+        if isinstance(result.payload.get("guidance_refs"), list):
+            proposal["guidance_refs"] = result.payload["guidance_refs"]
+        return proposal
+
+    def _egab_prompt(self, request: dict[str, Any]) -> str:
         prior_rule = ""
         if "external_prior" in request:
             prior_rule = (
@@ -447,39 +534,44 @@ class AgentHPOBenchAdapter:
                 "siblings. "
                 if "best_action" in request else ""
             ),
+            # The same-factor search policy is a hand-written cue, so it is only
+            # given when the decision_focus ablation is switched on.
             "decision_focus": (
                 "Follow decision_focus as a descriptive cue: test_nearby_sibling means "
                 "stay in the same factor but avoid the exact failed action; "
                 "refine_same_factor means compare another sibling from the retained "
-                "incumbent. These cues do not change legal_actions. "
+                "incumbent. If the latest trial did not improve, compare an untried "
+                "value in the same factor before leaving that factor; if it improved "
+                "meaningfully, compare one untried sibling in the same factor. These "
+                "cues do not change legal_actions. "
                 if "decision_focus" in request else ""
             ),
         }
-        prompt = (
+        order_rule = (
+            "legal_actions is sorted by a controller heuristic over public evidence. "
+            "It is not a recommendation: choose on task reasoning, and a later entry "
+            "is as acceptable as the first. "
+            if self.route_order == "controller"
+            else "legal_actions is in a fixed native order that carries no preference. "
+        )
+        return (
             "You are choosing one legal hyperparameter intervention for a fixed-budget "
             "AgentHPOBench task. Use only the public JSON below. Return one JSON object "
             "with next_action from legal_actions and a short reason. Never use "
             "hidden labels, benchmark source files, or endpoint information. A history "
             "entry connects a proposal_reason to its observed score. Use that evidence "
-            "to choose one change expected to beat best_score. If the latest trial did "
-            "not improve, restore the incumbent and compare an untried value in the "
-            "same factor before leaving that factor. If it improved meaningfully, "
-            "preserve the gain and compare one untried sibling in the same factor. "
+            "to choose one change expected to beat best_score. Changing a different "
+            "factor, including model_family, is allowed at any step. "
             "current_objective_delta is direction-normalized: positive is better and "
-            "negative is worse. "
-            "After a regression, demote only the exact action and test an untried "
-            "sibling value in the same factor before leaving that factor. A small "
-            "positive delta below minimum_evidence_gain is tentative: do not stack "
-            "another factor on it. "
+            "negative is worse. A small positive delta below minimum_evidence_gain is "
+            "tentative: do not stack another factor on it. "
             + cue_rules["route_memory"]
             + "Prefer untested actions. "
             "If you select a regressed or failed action, set revisit=true and explain "
             "why that exact retry is informative. Do not retry weak actions without "
-            "justification. The first entries of legal_actions are a "
-            "soft route order derived from public evidence; follow the first "
-            "plausible entry unless task-specific reasoning gives a clear reason "
-            "to choose a later legal action. The list is guidance, not restricted. "
-            "Use action_costs when choosing between otherwise similar routes: "
+            "justification. "
+            + order_rule
+            + "Use action_costs when choosing between otherwise similar routes: "
             "prefer a cheaper legal action when it preserves expected search value. "
             "Never choose an action outside legal_actions. "
             + cue_rules["search_metrics"]
@@ -494,25 +586,6 @@ class AgentHPOBenchAdapter:
             + "route label.\n\n"
             + json.dumps(request, ensure_ascii=False, indent=2, sort_keys=True)
         )
-        result = self.provider.propose(prompt, step_dir)
-        if result.error or not result.payload:
-            return {"_stop": "proposal_error"}
-        action = result.payload.get("next_action")
-        if action not in legal_actions:
-            return {"_stop": "invalid_action"}
-        proposal = {
-            "next_action": action,
-            "reason": str(result.payload["reason"]),
-        }
-        if isinstance(result.payload.get("route"), str):
-            proposal["route"] = result.payload["route"]
-        if isinstance(result.payload.get("prior_used"), bool):
-            proposal["prior_used"] = result.payload["prior_used"]
-        if isinstance(result.payload.get("revisit"), bool):
-            proposal["revisit"] = result.payload["revisit"]
-        if isinstance(result.payload.get("guidance_refs"), list):
-            proposal["guidance_refs"] = result.payload["guidance_refs"]
-        return proposal
 
     def execute(self, action: str, cost: float):
         key, value = _decode_action(action)

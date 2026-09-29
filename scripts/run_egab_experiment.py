@@ -63,6 +63,8 @@ ARM_SPECS: dict[str, dict[str, Any]] = {
     "EGAB-Superset-NoPrior": {"proposer": "egab", "prior": None, "feedback": "true", "context": "egab-superset-no-prior", "egab_view": "superset"},
     # Uniform draw over legal actions, seeded by the run seed.
     "Random": {"proposer": "random", "prior": None, "feedback": "true", "context": "random-search-control"},
+    # Native proposer with the task's knowledge in its prompt (ScienceAgentBench use_knowledge).
+    "Direct-Knowledge": {"proposer": "base", "prior": None, "feedback": "true", "context": "direct-knowledge", "use_knowledge": True},
 }
 # The 2x2 prior-by-feedback design uses the same proposer in every cell, so
 # the prior and feedback effects are separable from the Base contrast.
@@ -79,6 +81,8 @@ ARM_PRESETS = {
     "diagnostic": ("EGAB", "EGAB-NeutralOrder", "No-reflection"),
     # Does EGAB help once it sees everything Base sees?
     "superset": ("Base", "Random", "EGAB-NoPrior", "EGAB-Superset-NoPrior"),
+    # ScienceAgentBench: no knowledge, knowledge in prompt, knowledge as prior, controller alone.
+    "sab": ("Base", "Direct-Knowledge", "EGAB", "EGAB-NoPrior"),
 }
 FACTORIAL_METRICS = ("gain_over_baseline", "incumbent_auc")
 
@@ -312,6 +316,7 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
     arm_spec["route_order"] = route_order
     egab_view = str(arm_def.get("egab_view", spec.get("egab_view", "compact")))
     arm_spec["egab_view"] = egab_view
+    arm_spec["use_knowledge"] = bool(arm_def.get("use_knowledge", False))
     if arm_def["feedback"] == "spec":
         feedback_mode = str(spec.get("feedback_observation_mode", "true"))
     else:
@@ -338,6 +343,8 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
         direction=direction,
         minimum_evidence_gain=margin,
         max_unsupported_prior_actions=int(prior_cap) if prior_cap is not None else None,
+        allow_repeat_actions=bool(spec.get("allow_repeat_actions", False)),
+        stop_at_threshold=bool(spec.get("stop_at_threshold", False)),
     )
 
     initial_result = getattr(adapter, "initial_result", None)

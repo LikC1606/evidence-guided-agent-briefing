@@ -367,6 +367,36 @@ def test_prior_is_withdrawn_after_unsupported_bound_actions() -> None:
     assert metrics["contradicted_guidance_repeats"] == 1
 
 
+def test_repeatable_action_and_stop_at_threshold() -> None:
+    scores = iter([0.0, 0.0, 1.0, 1.0])
+    calls = []
+
+    def execute(action, cost):
+        calls.append(action)
+        return {"action": action, "cost": cost, "score": next(scores), "candidate": len(calls)}
+
+    config = ControllerConfig(budget=4, quality_threshold=1.0, allow_repeat_actions=True, stop_at_threshold=True)
+    state = run_loop(config, ["revise"], lambda s, a: {"next_action": "revise"}, execute,
+                     initial_result={"score": 0.0, "candidate": 0})
+    # One action repeats every round and the run stops at the first success.
+    assert calls == ["revise", "revise", "revise"]
+    assert state["stop_reason"] == "quality_reached"
+    assert state["cost_to_success"] == 3.0
+    # Defaults keep the old behavior: a single action cannot repeat.
+    old = run_loop(ControllerConfig(budget=4), ["revise"], lambda s, a: {"next_action": "revise"},
+                   lambda a, c: {"action": a, "cost": c, "score": 0.0, "candidate": 1},
+                   initial_result={"score": 0.0, "candidate": 0})
+    assert old["stop_reason"] == "no_affordable_action" and len(old["history"]) == 1
+
+
+def test_stop_at_threshold_when_baseline_already_meets_it() -> None:
+    state = run_loop(ControllerConfig(budget=3, quality_threshold=1.0, stop_at_threshold=True), ["a"],
+                     lambda s, a: {"next_action": "a"},
+                     lambda a, c: {"action": a, "cost": c, "score": 1.0, "candidate": 1},
+                     initial_result={"score": 1.0, "candidate": 0})
+    assert state["stop_reason"] == "quality_reached" and state["history"] == []
+
+
 def test_controller_config_rejects_bad_prior_cap() -> None:
     import pytest
 

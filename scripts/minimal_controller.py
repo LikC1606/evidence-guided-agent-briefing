@@ -42,6 +42,11 @@ class ControllerConfig:
     # After this many prior-bound actions without a supported item, the prior
     # is withdrawn so public feedback takes over. None never withdraws it.
     max_unsupported_prior_actions: int | None = None
+    # Debug-style tasks repeat one action ("revise the program") every round.
+    allow_repeat_actions: bool = False
+    # Stop as soon as best_score reaches quality_threshold, as ScienceAgentBench
+    # self-debug stops at the first program that runs and writes its output.
+    stop_at_threshold: bool = False
 
     def __post_init__(self) -> None:
         cap = self.max_unsupported_prior_actions
@@ -746,6 +751,7 @@ def new_state(
         "direction": config.direction,
         "minimum_evidence_gain": config.minimum_evidence_gain,
         "max_unsupported_prior_actions": config.max_unsupported_prior_actions,
+        "allow_repeat_actions": bool(config.allow_repeat_actions),
         "budget_remaining": float(config.budget),
         "external_prior": prior,
         "external_prior_hash": external_prior_hash(prior),
@@ -1257,7 +1263,7 @@ def _select_proposal(
         if actions[name] > remaining:
             rejected.append({"action": name, "reason": "action_exceeds_budget"})
             continue
-        if name == previous and not bool(raw.get("revisit")):
+        if name == previous and not bool(raw.get("revisit")) and not state.get("allow_repeat_actions"):
             rejected.append({"action": name, "reason": "immediate_repeat"})
             continue
         try:
@@ -1379,7 +1385,9 @@ def update_state(
         next_state["best_candidate"] = candidate
     if _reached(next_state.get("best_score"), config) and next_state.get("cost_to_success") is None:
         next_state["cost_to_success"] = config.budget - next_state["budget_remaining"]
-    if next_state["budget_remaining"] <= 0:
+    if config.stop_at_threshold and _reached(next_state.get("best_score"), config):
+        next_state["stop_reason"] = "quality_reached"
+    elif next_state["budget_remaining"] <= 0:
         next_state["stop_reason"] = "budget_exhausted"
 
     metadata = proposal_metadata if isinstance(proposal_metadata, Mapping) else {}
@@ -1527,10 +1535,16 @@ def run_loop(
         state.update({"best_score": initial_score, "current_candidate": initial_result["candidate"], "current_score": initial_score, "best_candidate": initial_result["candidate"], "incumbent_anchor": {"round": 0, "action": None, "route": "baseline", "score": initial_score, "objective_delta": None, "proposal_reason": "initial baseline"}})
         if _reached(initial_score, config):
             state["cost_to_success"] = 0.0
-    if state["budget_remaining"] <= 0:
+            if config.stop_at_threshold:
+                state["stop_reason"] = "quality_reached"
+    if state["stop_reason"] is None and state["budget_remaining"] <= 0:
         state["stop_reason"] = "budget_exhausted"
     while state["stop_reason"] is None:
-        available = tuple(name for name, cost in actions.items() if cost <= float(state["budget_remaining"]) and name != state.get("last_action"))
+        available = tuple(
+            name for name, cost in actions.items()
+            if cost <= float(state["budget_remaining"])
+            and (config.allow_repeat_actions or name != state.get("last_action"))
+        )
         if not available:
             state["stop_reason"] = "no_affordable_action"
             break

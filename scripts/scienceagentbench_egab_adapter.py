@@ -27,7 +27,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-SAB_ROOT = Path(os.environ.get("EGAB_SAB_ROOT", "/home/lzh/workspace/projects/evaluation/science/ScienceAgentBench"))
+SAB_ROOT = Path(os.environ.get("EGAB_SAB_ROOT", "/workspace/external/ScienceAgentBench"))
 ANNOTATIONS = SAB_ROOT / "_download" / "verified.jsonl"
 BASE_IMAGE = os.environ.get("EGAB_SAB_BASE_IMAGE", "sab.base.x86_64:latest")
 BUILD_PROXY = os.environ.get("EGAB_BUILD_PROXY", "http://127.0.0.1:18080")

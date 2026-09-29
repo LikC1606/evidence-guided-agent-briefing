@@ -8,7 +8,7 @@ submit their last program, as official self-debug does; EGAB arms submit the
 incumbent (the program that got furthest). ``last``/``best`` force one rule.
 
 Usage:
-  python scripts/scienceagentbench/seal_eval.py artifacts/<exp>/out --workers 4
+  EGAB_SAB_ROOT=<checkout> python scripts/scienceagentbench/seal_eval.py artifacts/<exp>/out --workers 4
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SAB_ROOT = Path(os.environ.get("EGAB_SAB_ROOT", "/home/lzh/workspace/projects/evaluation/science/ScienceAgentBench"))
+SAB_ROOT = Path(os.environ.get("EGAB_SAB_ROOT", "/workspace/external/ScienceAgentBench"))
 HARNESS_PYTHON = os.environ.get("EGAB_SAB_HARNESS_PYTHON", str(Path.home() / ".venvs/sab-harness/bin/python"))
 
 
@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--submission", choices=["auto", "last", "best"], default="auto")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--judge-key", default="unused-non-figure-tasks", help="GPT-4o judge key; figure tasks only")
     args = parser.parse_args(argv)
     exp = args.experiment.resolve()
     sealed = exp / f"sealed-{args.submission}"
@@ -70,12 +71,14 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 target.write_text("ERROR\n", encoding="utf-8")  # no program was ever executed
         log = work / "eval.jsonl"
-        env = {**os.environ, "HF_ENDPOINT": "https://hf-mirror.com", "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY", "unused-non-figure-tasks")}
+        env = {**os.environ, "HF_ENDPOINT": os.environ.get("HF_ENDPOINT", "https://hf-mirror.com")}
         command = [
             HARNESS_PYTHON, str(HERE / "run_harness.py"), "--benchmark_path", "benchmark",
             "--pred_program_path", str(preds), "--log_fname", str(log), "--run_id", f"egab_{exp.parent.name}_{arm}_{seed}",
             "--split", "verified", "--cache_level", "base", "--max_workers", str(args.workers),
             "--timeout", str(args.timeout), "--instance_ids", *[str(i["task"]) for i in items],
+            # The harness requires a judge key at startup; only figure tasks use it.
+            "--openai_api_key", args.judge_key,
         ]
         with (work / "harness.log").open("w") as handle:
             subprocess.run(command, cwd=SAB_ROOT, env=env, stdout=handle, stderr=subprocess.STDOUT, check=False)

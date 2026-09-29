@@ -34,14 +34,26 @@ if __name__ == "__main__":
     import fcntl
     from pathlib import Path
 
-    # The harness names per-task images and containers by instance id only
+    # The harness names per-task images by instance id only
     # (sab.eval.x86_64.<id>), so two concurrent runs on the same task build and
-    # score each other's program. Hold one lock per checkout for the whole run.
-    lock_path = Path(os.getcwd()) / "_egab_build" / "harness.lock"
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    lock = lock_path.open("w")
-    fcntl.flock(lock, fcntl.LOCK_EX)
-    docker.api.client.APIClient.build = _build
+    # score each other's program. With EGAB_SAB_IMAGE_SUFFIX each run gets its
+    # own image names and runs may overlap (pass --cache_level instance so the
+    # harness cleanup, which force-removes new sab.eval images, leaves other
+    # runs alone; the caller removes its suffixed images). Without a suffix,
+    # hold one lock per checkout for the whole run.
     sys.path.insert(0, os.getcwd())
+    suffix = os.environ.get("EGAB_SAB_IMAGE_SUFFIX", "")
+    if suffix:
+        from evaluation.harness import test_spec
+
+        test_spec.TestSpec.instance_image_key = property(
+            lambda self: f"sab.eval.{self.arch}.{self.instance_id}.{suffix}:latest"
+        )
+    else:
+        lock_path = Path(os.getcwd()) / "_egab_build" / "harness.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock = lock_path.open("w")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    docker.api.client.APIClient.build = _build
     sys.argv[0] = "evaluation.harness.run_evaluation"
     runpy.run_module("evaluation.harness.run_evaluation", run_name="__main__")

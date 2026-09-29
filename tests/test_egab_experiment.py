@@ -437,6 +437,24 @@ def test_paired_summary_reports_censored_cost_to_success_with_threshold() -> Non
     assert block["successes"] == {"arm": 2, "reference": 2}
 
 
+def test_proposal_errors_back_off_exponentially_and_reset(tmp_path, monkeypatch) -> None:
+    import scripts.run_egab_experiment as runner
+
+    sleeps = []
+    monkeypatch.setattr(runner.time, "sleep", sleeps.append)
+    outcomes = iter([{"_stop": "proposal_error"}] * 3 + [{"next_action": "a"}] + [{"_stop": "proposal_error"}] + [{"next_action": "b"}])
+
+    class Adapter(_PriorRecordingAdapter):
+        def propose(self, summary, actions):
+            return next(outcomes)
+
+    spec = {"task_id": "bk", "seed": 1, "budget": 2, "max_proposal_attempts": 4,
+            "proposal_retry_delay_seconds": 60, "proposal_retry_max_delay_seconds": 150}
+    _run_arm(lambda _t, _s, arm, _o, _spec: Adapter({}, arm), spec, "EGAB", tmp_path)
+    # 60, 120, then capped at 150; the success resets the next wait to 60.
+    assert sleeps == [60, 120, 150, 60]
+
+
 def test_runner_withdraws_prior_by_default_and_records_cap(tmp_path) -> None:
     state = _run_arm(lambda _t, _s, arm, _o, _spec: _PriorRecordingAdapter({}, arm),
                      {"task_id": "w", "seed": 1, "budget": 1, "external_prior": _REAL_PRIOR}, "EGAB", tmp_path)

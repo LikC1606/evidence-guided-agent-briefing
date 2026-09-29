@@ -390,12 +390,20 @@ def _run_arm(factory: Any, spec: dict[str, Any], arm: str, output_root: Path) ->
 
     # A provider error (e.g. gateway rate limiting) waits before the retry, so
     # transient 429s do not push an arm onto the fixed-order fallback.
+    # With a max delay the wait doubles per consecutive error (exponential
+    # backoff for account-level concurrency limits) and resets on success.
     retry_delay = float(spec.get("proposal_retry_delay_seconds", 0.0))
+    max_retry_delay = float(spec.get("proposal_retry_max_delay_seconds", retry_delay))
+    consecutive_errors = [0]
 
     def propose(summary, actions):
         proposal = raw_propose(summary, actions)
-        if retry_delay > 0 and isinstance(proposal, dict) and proposal.get("_stop") == "proposal_error":
-            time.sleep(retry_delay)
+        if isinstance(proposal, dict) and proposal.get("_stop") == "proposal_error":
+            consecutive_errors[0] += 1
+            if retry_delay > 0:
+                time.sleep(min(max_retry_delay, retry_delay * 2 ** (consecutive_errors[0] - 1)))
+        else:
+            consecutive_errors[0] = 0
         return proposal
 
     state = run_loop(

@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -36,22 +37,30 @@ def choose(arm: str, rule: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("experiment", type=Path, help="runner --output directory")
+    parser.add_argument("experiments", type=Path, nargs="+", help="runner --output directories")
+    parser.add_argument("--output", type=Path, help="sealed dir (default: <first experiment>/sealed-<rule>)")
     parser.add_argument("--submission", choices=["auto", "last", "best"], default="auto")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=1800)
     parser.add_argument("--judge-key", default="unused-non-figure-tasks", help="GPT-4o judge key; figure tasks only")
     args = parser.parse_args(argv)
-    exp = args.experiment.resolve()
-    sealed = exp / f"sealed-{args.submission}"
+    experiments = [e.resolve() for e in args.experiments]
+    sealed = (args.output or experiments[0] / f"sealed-{args.submission}").resolve()
+    # Unique per sealing: the harness reuses any report.json under a run id.
+    stamp = time.strftime("%m%d%H%M%S")
     if sealed.exists():
         raise SystemExit(f"refusing to overwrite {sealed}")
     order = [json.loads(line)["instance_id"] for line in (SAB_ROOT / "_download/verified.jsonl").read_text().splitlines() if line.strip()]
 
     groups: dict[tuple[str, int], list[dict]] = defaultdict(list)
-    for run_json in sorted(exp.glob("*/seed-*/*/run.json")):
+    seen: set[tuple[str, int, int]] = set()
+    for run_json in sorted(p for exp in experiments for p in exp.glob("*/seed-*/*/run.json")):
         state = json.loads(run_json.read_text())
         meta = state.get("sab") or {}
+        key = (state["arm"], int(state["seed"]), int(meta["instance_id"]))
+        if key in seen:
+            raise SystemExit(f"duplicate arm/seed/task across experiments: {key}")
+        seen.add(key)
         rule = choose(state["arm"], args.submission)
         source = run_json.parent / f"submission_{rule}.py"
         groups[(state["arm"], int(state["seed"]))].append({
@@ -74,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         env = {**os.environ, "HF_ENDPOINT": os.environ.get("HF_ENDPOINT", "https://hf-mirror.com")}
         command = [
             HARNESS_PYTHON, str(HERE / "run_harness.py"), "--benchmark_path", "benchmark",
-            "--pred_program_path", str(preds), "--log_fname", str(log), "--run_id", f"egab_{exp.parent.name}_{arm}_{seed}",
+            "--pred_program_path", str(preds), "--log_fname", str(log), "--run_id", f"egab_{sealed.name}_{stamp}_{arm}_{seed}",
             "--split", "verified", "--cache_level", "base", "--max_workers", str(args.workers),
             "--timeout", str(args.timeout), "--instance_ids", *[str(i["task"]) for i in items],
             # The harness requires a judge key at startup; only figure tasks use it.

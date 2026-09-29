@@ -284,6 +284,25 @@ class ScienceAgentBenchAdapter:
         elif self.provider_kind != "scripted":
             raise ValueError("provider must be 'scripted' or 'codex'")
 
+    def _locked_propose(self, prompt: str, step_dir: Path):
+        """Call the provider, holding ``llm_lock`` if set.
+
+        Parallel shards share one lock so at most one model call is in flight:
+        the account's concurrency limit is about one request, while program
+        builds and runs still overlap across shards.
+        """
+        lock_path = self.run_spec.get("llm_lock")
+        if not lock_path:
+            return self.provider.propose(prompt, step_dir)
+        import fcntl
+
+        with open(lock_path, "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                return self.provider.propose(prompt, step_dir)
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
     # --- controller protocol -------------------------------------------------
     def valid_actions(self) -> dict[str, float]:
         return {ACTION: 1.0}
@@ -306,7 +325,7 @@ class ScienceAgentBenchAdapter:
                 step_dir = self.output_dir / "agent_steps" / f"{prefix}-{self._step + 1:02d}-retry{attempt}"
             step_dir.mkdir(parents=True)
             (step_dir / "agent_visible_request.json").write_text(json.dumps(request, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            result = self.provider.propose(prompt, step_dir)
+            result = self._locked_propose(prompt, step_dir)
             if result.error or not result.payload or not isinstance(result.payload.get("program"), str):
                 return {"_stop": "proposal_error"}
             payload = result.payload

@@ -103,6 +103,29 @@ def test_egab_revises_incumbent_and_shows_prior(tmp_path) -> None:
     assert (out / "submission_best.py").read_text() == "p3" and (out / "submission_last.py").read_text() == "p3"
 
 
+def test_model_call_holds_the_shared_lock(tmp_path) -> None:
+    import fcntl
+
+    lock = tmp_path / "llm.lock"
+    adapter = _adapter(tmp_path, ["p1"], {"p1": 4})
+    adapter.run_spec["llm_lock"] = str(lock)
+    held = []
+
+    class Probe(_Provider):
+        def propose(self, prompt, step_dir):
+            with open(lock, "a") as other:
+                try:
+                    fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    held.append(False)
+                except BlockingIOError:
+                    held.append(True)
+            return super().propose(prompt, step_dir)
+
+    adapter.provider = Probe(["p1"])
+    adapter.propose_base({}, ["write_program"])
+    assert held == [True]
+
+
 def test_unchanged_revision_stops_like_official_self_debug(tmp_path) -> None:
     adapter = _adapter(tmp_path, ["p1", "p1"], {"p1": 2})
     adapter.propose_base({}, ["write_program"])

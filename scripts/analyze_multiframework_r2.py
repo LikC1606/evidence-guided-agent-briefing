@@ -100,7 +100,7 @@ def main() -> None:
     def ds_records():
         rows = {arm: read_jsonl(PLAN / "ds1000" / f"runs_{arm}.jsonl")
                 for arm in ["base", "free_text", "free_text_feedback", "prior",
-                            "feedback", "egab"]}
+                            "feedback", "egab", "egab_v2", "free_text_v2"]}
         rec = defaultdict(dict)
         for arm, rr in rows.items():
             for r in rr:
@@ -111,7 +111,8 @@ def main() -> None:
 
     report = {
         "ds1000": collect(
-            "ds1000", ["base", "free_text", "free_text_feedback", "prior", "feedback", "egab"],
+            "ds1000", ["base", "free_text", "free_text_feedback", "prior", "feedback", "egab",
+                   "egab_v2", "free_text_v2"],
             {"pass_at_1": "pass_at_1", "pass_at_budget": "pass_at_budget"}, "problem_id",
             # Four problems (p726 Scipy, p885 Sklearn, p284 Pandas, p612
             # Matplotlib) repeatedly hit backend read timeouts in at least one
@@ -131,10 +132,16 @@ def main() -> None:
     # is it the evidence itself? Each pair holds the information fixed and varies
     # only the presentation (structured brief vs the same brief as prose).
     ds = collect(
-        "ds1000", ["base", "free_text", "free_text_feedback", "prior", "feedback", "egab"],
+        "ds1000", ["base", "free_text", "free_text_feedback", "prior", "feedback", "egab",
+                   "egab_v2", "free_text_v2"],
         {"pass_at_1": "pass_at_1", "pass_at_budget": "pass_at_budget"}, "problem_id",
         exclude_ids={726, 885, 284, 612})
     structures = {
+        "egab_v2_vs_free_text_v2 (EGAB-2 protocol vs prose, with feedback)":
+            ("egab_v2", "free_text_v2"),
+        "egab_v2_vs_free_text_feedback (EGAB-2 vs round-2 prose control)":
+            ("egab_v2", "free_text_feedback"),
+        "egab_v2_vs_egab (EGAB-2 vs round-2 structured)": ("egab_v2", "egab"),
         "egab_vs_free_text_feedback (structure, with feedback)":
             ("egab", "free_text_feedback"),
         "prior_vs_free_text (structure, no feedback)": ("prior", "free_text"),

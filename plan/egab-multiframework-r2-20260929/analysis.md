@@ -10,6 +10,8 @@
 | prior | 68 | 59 | 65 | 0.8676 | 0.9559 |
 | feedback | 68 | 57 | 65 | 0.8382 | 0.9559 |
 | egab | 68 | 61 | 66 | 0.8971 | 0.9706 |
+| egab_v2 | 68 | 61 | 67 | 0.8971 | 0.9853 |
+| free_text_v2 | 68 | 58 | 68 | 0.8529 | 1.0 |
 
 - free_text vs baseline on pass_at_1: 3W/3L/62T, p=1.0
 - free_text vs baseline on pass_at_budget: 4W/0L/64T, p=0.125
@@ -21,6 +23,10 @@
 - feedback vs baseline on pass_at_budget: 6W/1L/61T, p=0.125
 - egab vs baseline on pass_at_1: 4W/1L/63T, p=0.375
 - egab vs baseline on pass_at_budget: 6W/0L/62T, p=0.0312
+- egab_v2 vs baseline on pass_at_1: 4W/1L/63T, p=0.375
+- egab_v2 vs baseline on pass_at_budget: 7W/0L/61T, p=0.0156
+- free_text_v2 vs baseline on pass_at_1: 5W/5L/58T, p=1.0
+- free_text_v2 vs baseline on pass_at_budget: 8W/0L/60T, p=0.0078
 
 ## scibench
 

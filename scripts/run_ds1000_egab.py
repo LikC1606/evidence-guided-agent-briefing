@@ -46,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from ds1000_eval import evaluate_solution  # noqa: E402
+from ds1000_protocol_v2 import PROTOCOL_UNITS, render_protocol, render_prose_v2  # noqa: E402
 from egab_llm_client import chat  # noqa: E402
 
 DATASET = (
@@ -54,12 +55,17 @@ DATASET = (
 )
 VENV_PY = "/run/determined/workdir/data/EGABnew/artifacts/pmlbmini-venv/bin/python"
 OUTDIR = ROOT / "plan/egab-multiframework-r2-20260929/ds1000"
-ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback")
-FEEDBACK_ARMS = {"feedback", "egab", "free_text_feedback"}
+ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
+        "egab_v2", "free_text_v2")
+FEEDBACK_ARMS = {"feedback", "egab", "free_text_feedback", "egab_v2", "free_text_v2"}
 # `prior`/`egab` get the EGAB-structured brief; `free_text` gets the same
 # guidance rendered as ordinary prose, so the contrast isolates structure.
 PRIOR_ARMS = {"prior", "egab"}
 PROSE_ARMS = {"free_text", "free_text_feedback"}
+# EGAB-2: operational protocol brief (routing + selection + self-check) vs the
+# same sentences as prose. See scripts/ds1000_protocol_v2.py.
+STRUCTURED_V2_ARMS = {"egab_v2"}
+PROSE_V2_ARMS = {"free_text_v2"}
 
 SYSTEM = (
     "You are an expert Python programmer solving a data-science coding problem. "
@@ -229,7 +235,23 @@ def extract_code(text: str) -> str:
 def build_prompt(problem: dict, arm: str) -> str:
     prompt = problem["prompt"]
     library = problem["metadata"]["library"]
-    if arm in PRIOR_ARMS:
+    if arm in STRUCTURED_V2_ARMS:
+        brief = render_protocol(PROTOCOL_UNITS.get(library, "")).replace(
+            "## EGAB-2 Protocol Brief -", f"## EGAB-2 Protocol Brief - {library}")
+        prompt += (
+            "\n\n" + brief + "\n"
+            "Apply the procedure above; the routed units are the only guidance you use.\n"
+        )
+    elif arm in PROSE_V2_ARMS:
+        prose = render_prose_v2(PROTOCOL_UNITS.get(library, ""))
+        prompt += (
+            f"\n\n## Advisory notes on library practice ({library})\n"
+            f"{prose}\n"
+            "Choose the notes that apply to this scaffold and ignore the others. "
+            "Before the code, add a comment line naming the notes you used, then confirm "
+            "each chosen note's check holds.\n"
+        )
+    elif arm in PRIOR_ARMS:
         units = PRIOR_UNITS.get(library, "")
         prompt += (
             "\n\n## EGAB Evidence-Guided Brief (library practice units)\n"

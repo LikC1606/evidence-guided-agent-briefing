@@ -75,3 +75,8 @@ python scripts/run_programbench_egab.py --arm <native|egab> --task <id> --repeat
 `egab` 与 `free_text_feedback` 在全部 68 题上 incumbent 完全一致（0 个不一致对），
 `prior` 仅比 `free_text` 多 1 题。因此本节"EGAB 的结构带来提升"应改读为
 "EGAB 承载的**证据内容**（外加公开反馈窗口）带来提升"。
+
+round 2 还做了一次更强的结构干预 **EGAB-2**（路由表 + 选择契约 + 强制自检，
+见 RESULTS.md §2.3）：`egab_v2` 67/68，反而低于其同内容散文对照 `free_text_v2`
+的 68/68（0W/1L/67T）。两次独立的结构处理都没能超过对照散文，进一步支持
+"起作用的是证据内容，而不是 EGAB 的呈现形式"这一结论。

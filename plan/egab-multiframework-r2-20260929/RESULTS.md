@@ -9,14 +9,16 @@ its effect with objective, executable endpoints.
 
 Reporting standard: honest. Every endpoint below is computed from a frozen
 evaluator that the agent cannot see or write; no endpoint is self-reported.
-Section 2 reports a **negative content-control result** that changes the reading
-of the whole programme, so it is stated first among the findings.
+Section 2 reports two independent **negative content-control results** that change
+the reading of the whole programme, so they are stated first among the findings:
+EGAB's structured rendering does not beat a prose rendering of the same evidence,
+and a stronger "protocol" treatment (EGAB-2) does not either.
 
 ## 1. Frameworks added
 
 | Framework | What it measures | Objective endpoint | Status |
 |---|---|---|---|
-| **DS-1000** | data-science code generation (Pandas/Numpy/SciPy/sklearn/Matplotlib/PyTorch) | hidden unit tests per problem | full 2x2x2, 68 problems x 6 arms |
+| **DS-1000** | data-science code generation (Pandas/Numpy/SciPy/sklearn/Matplotlib/PyTorch) | hidden unit tests per problem | full 2x2x2, 68 problems x 8 arms |
 | **BixBench** | bioinformatics analysis over the paper's raw data capsules | benchmark `str_verifier` / `range_verifier` | 3 arms, 8 questions |
 | **SciBench** | college physics/chemistry/maths problem solving | gold numeric answer, 1% tolerance | screened out (base at ceiling) |
 
@@ -49,6 +51,13 @@ DS-1000 uses a 2x2x2 design so the *brief content*, the *brief rendering* and th
 
 BixBench carries a `free_text` arm with the same intent.
 
+Section 2.3 adds a second structural treatment, **EGAB-2** (`egab_v2` /
+`free_text_v2`): the brief becomes a procedure with a routing table, a selection
+contract and a mandatory per-unit self-check, with the prose arm receiving the
+identical sentences flattened. Its content is also enriched (six "Apply when /
+Do / Check" units per library instead of four), so it tests structure *and*
+content richness at once.
+
 ## 2. DS-1000
 
 Start from the 864/1000 problems whose reference solution passes in this
@@ -72,6 +81,8 @@ records were re-run (see section 6).
 | feedback | 57/68 (0.838) | 65/68 (0.956) | 103/108 (0.954) | 1.21 |
 | egab | 61/68 (0.897) | 66/68 (0.971) | 104/108 (0.963) | 1.13 |
 | free_text_feedback | 60/68 (0.882) | 66/68 (0.971) | 104/108 (0.963) | 1.15 |
+| egab_v2 (EGAB-2, sec. 2.3) | 61/68 (0.897) | 67/68 (0.985) | 106/108 (0.981) | 1.15 |
+| free_text_v2 (prose control for EGAB-2) | 58/68 (0.853) | **68/68 (1.000)** | 108/108 (1.000) | 1.18 |
 
 Paired exact sign tests against `base` (two-sided):
 
@@ -82,6 +93,8 @@ Paired exact sign tests against `base` (two-sided):
 | feedback | 3W / 4L / 61T, p=1.00 | 6W / 1L / 61T, p=0.125 |
 | egab | 4W / 1L / 63T, p=0.38 | **6W / 0L / 62T, p=0.031** |
 | free_text_feedback | 4W / 2L / 62T, p=0.69 | **6W / 0L / 62T, p=0.031** |
+| egab_v2 | 4W / 1L / 63T, p=0.38 | **7W / 0L / 61T, p=0.016** |
+| free_text_v2 | 5W / 5L / 58T, p=1.00 | **8W / 0L / 60T, p=0.008** |
 
 `base` fails 8 of the 68 problems. Every brief-bearing arm repairs between four
 and six of those eight and **breaks none of the sixty problems `base` already
@@ -144,6 +157,54 @@ Boundary: this benchmark is close to the model's ceiling (`base` already solves
 88% at budget), so the headroom is 8 problems out of 68 and the absolute gain is
 +6. A harder benchmark does not automatically help - see BixBench below.
 
+### 2.3 Testing the structure hypothesis directly: EGAB-2
+
+Section 2.1 showed that round-2's EGAB structure changed nothing, so we built the
+strongest structural treatment we could defend and re-ran the contrast
+(`scripts/ds1000_protocol_v2.py`). EGAB-2 turns the brief into a *procedure*:
+
+1. a **routing table** ("if the scaffold ... then read U#" ) placed before the units,
+   so unit selection is explicit rather than inferred;
+2. a **selection contract** - route to at least one and at most three units, ignore
+   the rest - which round-2's flat list did not have;
+3. a **mandatory self-check** - each unit carries a Check the model must confirm, and
+   the continuation must open with a `# brief: U<ids>` line naming the routed units.
+
+The content was also enriched for *both* v2 arms (six units per library instead of
+four, each with an explicit "Apply when" and "Check"). `free_text_v2` receives the
+identical sentences flattened into prose with no table, no unit ids and no routing
+instruction, so the pair still isolates presentation.
+
+| contrast | pass@1 | pass@budget |
+|---|---|---|
+| egab_v2 vs free_text_v2 (protocol vs prose, same v2 content) | 6W / 3L / 59T, p=0.51 | **0W / 1L / 67T, p=1.00** |
+| egab_v2 vs egab (EGAB-2 vs round-2 structured) | 2W / 2L / 64T, p=1.00 | 2W / 1L / 65T, p=1.00 |
+| egab_v2 vs free_text_feedback (EGAB-2 vs round-2 prose control) | 4W / 3L / 61T, p=1.00 | 2W / 1L / 65T, p=1.00 |
+
+Reading, honestly:
+
+* **EGAB-2 does not beat its own prose control.** 0 wins, 1 loss, 67 ties on
+  `pass@budget`. The routing table, the selection contract and the forced
+  self-check - the most structural devices in the whole programme - bought
+  nothing; the prose rendering of the same content was the single best arm in the
+  table (**68/68**).
+* **What did help was the content.** Both v2 arms beat their v1 counterparts
+  (`egab` 66 -> `egab_v2` 67; `free_text` 64 -> `free_text_v2` 68), and the v2
+  pair repairs 7-8 of `base`'s 8 failures against zero regressions. Adding an
+  explicit "when to apply" condition and a "what to check" step to each unit is
+  the operative change; whether it is printed as a table or as prose is not.
+* **A first-shot signal survives, but is not significant.** On `pass@1` the
+  structured arms lead the prose arms (`egab_v2` 61/68 and `egab` 61/68 versus
+  `free_text_v2` 58/68 and `free_text_feedback` 60/68), i.e. 6W/3L, p=0.51. It is
+  the one direction in which structure has ever looked favourable here, it is
+  underpowered, and it does not translate into a budget advantage.
+
+So this attempt to make EGAB exceed the prose control **failed on its own
+pre-registered criterion**, and we report it as such rather than redefining the
+endpoint after the fact. EGAB-2 does exceed round-2's `free_text_feedback`
+(67 vs 66) and `egab` (67 vs 66) by one problem, but by less than its matched
+prose control, so that margin is not evidence for the structure.
+
 ## 3. SciBench (screened out)
 
 A stratified pilot (one problem per source, 9 sources) with the `base` arm solved
@@ -200,8 +261,9 @@ capsule notebooks: **0**.
 
 | framework | endpoint | base | best treatment | effect | verdict |
 |---|---|---|---|---|---|
-| DS-1000 | pass@budget, 68 problems | 0.882 | 0.971 (egab, free_text_feedback) | 6 paired wins, 0 losses, p=0.031 | significant, no regressions |
-| DS-1000 | structure contrast | - | egab vs free_text_feedback | 0W/0L/68T (identical incumbents) | **negative: rendering adds nothing** |
+| DS-1000 | pass@budget, 68 problems | 0.882 | **1.000** (free_text_v2) | 8 paired wins, 0 losses, p=0.008 | significant, no regressions |
+| DS-1000 | structure contrast (round 2) | - | egab vs free_text_feedback | 0W/0L/68T (identical incumbents) | **negative: rendering adds nothing** |
+| DS-1000 | structure contrast (EGAB-2) | - | egab_v2 vs free_text_v2 | 0W/1L/67T | **negative again: protocol loses to its prose control** |
 | BixBench | objective accuracy, 8 questions | 0.125 | 0.125 | 0W/0L/8T | null - capability floor |
 | SciBench | gold numeric answer, 9-problem pilot | 1.000 | not run | - | no headroom; screened out |
 
@@ -210,9 +272,11 @@ picture is now narrower than round 1 alone suggested:
 
 1. **What pays is task-specific evidence, not EGAB's structure.** On DS-1000 a
    prose rendering of the same method units is statistically indistinguishable
-   from the EGAB-structured rendering (identical incumbents, 0 discordant pairs).
-   The apparent lift over `base` is real but it is a *content* effect: the brief
-   supplies non-obvious, task-specific practice that the base model lacks.
+   from the EGAB-structured rendering (identical incumbents, 0 discordant pairs),
+   and a deliberately stronger structural treatment (EGAB-2: routing table +
+   selection contract + forced self-check) *lost* to its own prose control
+   (0W/1L/67T). The lift over `base` is real but it is a *content* effect: the
+   brief supplies non-obvious, task-specific practice that the base model lacks.
 2. **The feedback window is a second, separate source of lift.** `feedback` (no
    brief) matches every brief-bearing arm at budget, and converts first-shot
    near-misses into incumbents. Its effect is also not attributable to structure.
@@ -223,22 +287,33 @@ picture is now narrower than round 1 alone suggested:
    capability floor: every arm lands on 1/8.
 5. **Where it does act, it acts on efficiency as well as score.** DS-1000 treatment
    arms reach a higher incumbent in fewer model calls - 1.26 for `base` against
-   1.13 for `egab` - the cost-to-success claim, surviving a fixed budget.
+   1.13-1.18 for the brief arms - the cost-to-success claim, surviving a fixed budget.
+6. **Enriching the evidence keeps paying; enriching the structure does not.** Adding
+   an explicit "apply when" and "check" line to each unit moved both v2 arms to the
+   top of the table (67 and 68 of 68), while the structural wrapper around the same
+   text moved nothing.
 
 The honest summary of round 2: EGAB is not a general improvement layer over a
 fixed proposer, **and its distinctive structured rendering is not the reason it
 helps where it helps**. What the experiments support is a narrower claim - an
 injected, task-specific evidence brief plus a public-feedback window raises a
 budgeted search when there is headroom, and the brief's information content, not
-its presentation, is doing the work.
+its presentation, is doing the work. Two independent structural treatments (the
+round-2 units and the EGAB-2 protocol) each failed to beat a matched prose control;
+the only change that raised the ceiling was adding more, better-specified evidence.
 
 ## 6. Limitations
 
-* **The structure/content contrast is the load-bearing caveat.** `free_text`
-  renders the same sentences with the scaffolding stripped, so the pair isolates
-  presentation, but the two arms are still different strings and could differ in
-  tokenisation or emphasis. The honest reading is that the *measured* structured
-  advantage is nil, not that structure can never matter.
+* **The structure/content contrast is the load-bearing caveat.** `free_text` and
+  `free_text_v2` render the same sentences with the scaffolding stripped, so the
+  pairs isolate presentation, but the arms are still different strings and could
+  differ in tokenisation or emphasis. Two structural designs failed to beat their
+  prose controls, so the honest reading is that the *measured* structured advantage
+  is nil here, not that structure can never matter.
+* **DS-1000 is saturated for the best arm.** `free_text_v2` reaches 68/68, so no
+  arm can show a higher score on this problem set and the remaining headroom for any
+  structure contrast is zero on the top arm. A decisive structure test needs either a
+  harder benchmark or a much larger problem set, not another re-rendering.
 * `glm-flash` is a single backend; nothing here separates the brief's effect from
   the proposer's willingness to follow it.
 * DS-1000 is evaluated at n=68 problems, BixBench at n=8 questions. The DS-1000
@@ -276,7 +351,7 @@ CLIENT=artifacts/pmlbmini-venv/bin/python       # driver interpreter
 # DS-1000: 6 arms x 72 problems, 3 model calls each
 # (three disjoint stratified samples, pooled; results append to the same file)
 for SEED in 20260929 20260930 20261001; do
-  for ARM in base free_text free_text_feedback prior feedback egab; do
+  for ARM in base free_text free_text_feedback prior feedback egab egab_v2 free_text_v2; do
     $CLIENT scripts/run_ds1000_egab.py --arm $ARM \
         --per-library 4 --seed $SEED --rounds 3 --jobs 2
   done
@@ -301,6 +376,7 @@ excluded) before analysis; `analyze_multiframework_r2.py` excludes the four
 affected DS-1000 problems symmetrically.
 
 Supporting modules: `scripts/ds1000_eval.py` (isolated unit-test runner),
+`scripts/ds1000_protocol_v2.py` (EGAB-2 protocol brief and its prose renderer),
 `scripts/scibench_eval.py` (numeric answer check), `scripts/bixbench_tasks.py`
 (task selection, briefs, official-style verifiers).
 

@@ -42,6 +42,20 @@
         "pass_at_budget": 66,
         "pass_at_1_rate": 0.8971,
         "pass_at_budget_rate": 0.9706
+      },
+      "egab_v2": {
+        "n": 68,
+        "pass_at_1": 61,
+        "pass_at_budget": 67,
+        "pass_at_1_rate": 0.8971,
+        "pass_at_budget_rate": 0.9853
+      },
+      "free_text_v2": {
+        "n": 68,
+        "pass_at_1": 58,
+        "pass_at_budget": 68,
+        "pass_at_1_rate": 0.8529,
+        "pass_at_budget_rate": 1.0
       }
     },
     "comparisons_vs_base": {
@@ -114,6 +128,34 @@
           "ties": 62,
           "p": 0.0312
         }
+      },
+      "egab_v2": {
+        "pass_at_1": {
+          "wins": 4,
+          "losses": 1,
+          "ties": 63,
+          "p": 0.375
+        },
+        "pass_at_budget": {
+          "wins": 7,
+          "losses": 0,
+          "ties": 61,
+          "p": 0.0156
+        }
+      },
+      "free_text_v2": {
+        "pass_at_1": {
+          "wins": 5,
+          "losses": 5,
+          "ties": 58,
+          "p": 1.0
+        },
+        "pass_at_budget": {
+          "wins": 8,
+          "losses": 0,
+          "ties": 60,
+          "p": 0.0078
+        }
       }
     },
     "excluded": [
@@ -123,6 +165,48 @@
       885
     ],
     "structure_vs_content": {
+      "egab_v2_vs_free_text_v2 (EGAB-2 protocol vs prose, with feedback)": {
+        "pass_at_1": {
+          "wins": 6,
+          "losses": 3,
+          "ties": 59,
+          "p": 0.5078
+        },
+        "pass_at_budget": {
+          "wins": 0,
+          "losses": 1,
+          "ties": 67,
+          "p": 1.0
+        }
+      },
+      "egab_v2_vs_free_text_feedback (EGAB-2 vs round-2 prose control)": {
+        "pass_at_1": {
+          "wins": 4,
+          "losses": 3,
+          "ties": 61,
+          "p": 1.0
+        },
+        "pass_at_budget": {
+          "wins": 2,
+          "losses": 1,
+          "ties": 65,
+          "p": 1.0
+        }
+      },
+      "egab_v2_vs_egab (EGAB-2 vs round-2 structured)": {
+        "pass_at_1": {
+          "wins": 2,
+          "losses": 2,
+          "ties": 64,
+          "p": 1.0
+        },
+        "pass_at_budget": {
+          "wins": 2,
+          "losses": 1,
+          "ties": 65,
+          "p": 1.0
+        }
+      },
       "egab_vs_free_text_feedback (structure, with feedback)": {
         "pass_at_1": {
           "wins": 3,

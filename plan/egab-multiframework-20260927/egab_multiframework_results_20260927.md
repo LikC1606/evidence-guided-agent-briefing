@@ -66,3 +66,12 @@ python scripts/run_rebench_egab.py --arm <native|egab> --repeat N
 python scripts/run_programbench_egab.py --arm <native|egab> --task <id> --repeat N
 ```
 运行产物目录：`plan/egab-multiframework-20260927/{mlgym_housing,rebench,programbench}/`（scripts 均已提交跟踪，`artifacts/` 外部依赖被 gitignore）。
+
+## 5. 后续（round 2）与结论修订
+`plan/egab-multiframework-r2-20260929/RESULTS.md`（DS-1000 / BixBench / SciBench）
+加了一个关键的**内容对照臂**：把同样的方法单元渲染成普通散文（`free_text` /
+`free_text_feedback`）。结果与本节"注入非显然先验"的解释一致，但进一步说明
+**起作用的不是 EGAB 的结构化渲染，而是 brief 的信息内容**：在 DS-1000 上
+`egab` 与 `free_text_feedback` 在全部 68 题上 incumbent 完全一致（0 个不一致对），
+`prior` 仅比 `free_text` 多 1 题。因此本节"EGAB 的结构带来提升"应改读为
+"EGAB 承载的**证据内容**（外加公开反馈窗口）带来提升"。

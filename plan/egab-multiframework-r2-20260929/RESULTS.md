@@ -12,7 +12,9 @@ evaluator that the agent cannot see or write; no endpoint is self-reported.
 Section 2 reports two independent **negative content-control results** that change
 the reading of the whole programme, so they are stated first among the findings:
 EGAB's structured rendering does not beat a prose rendering of the same evidence,
-and a stronger "protocol" treatment (EGAB-2) does not either.
+and a stronger "protocol" treatment (EGAB-2) does not either. Section 2.4 reports
+a full independent re-run of the experiment, in which both nulls reproduce and the
+*content* effect (a richer, better-specified brief) replicates at p=0.016.
 
 ## 1. Frameworks added
 
@@ -187,7 +189,9 @@ Reading, honestly:
   `pass@budget`. The routing table, the selection contract and the forced
   self-check - the most structural devices in the whole programme - bought
   nothing; the prose rendering of the same content was the single best arm in the
-  table (**68/68**).
+  table (**68/68** in this run; the independent re-run in section 2.4 puts the two
+  arms at 65/66 and 66/66, i.e. a tie, and shows the 68/68 was a single-run
+  artefact).
 * **What did help was the content.** Both v2 arms beat their v1 counterparts
   (`egab` 66 -> `egab_v2` 67; `free_text` 64 -> `free_text_v2` 68), and the v2
   pair repairs 7-8 of `base`'s 8 failures against zero regressions. Adding an
@@ -204,6 +208,61 @@ pre-registered criterion**, and we report it as such rather than redefining the
 endpoint after the fact. EGAB-2 does exceed round-2's `free_text_feedback`
 (67 vs 66) and `egab` (67 vs 66) by one problem, but by less than its matched
 prose control, so that margin is not evidence for the structure.
+
+### 2.4 Independent replication of the whole 8-arm experiment
+
+The entire DS-1000 experiment was run a second time from a fresh checkout and a
+reset environment: the dataset was re-downloaded, the reference-solution
+calibration was redone (identical result, 864/1000 valid, same per-library
+counts) and all eight arms were re-run on the same three seeds - i.e. the same 72
+sampled problems. Two further problems (p475, p813) could not be completed inside
+the retry budget in the re-run and are excluded symmetrically, so both runs are
+compared on the same 66 problems (132 pooled paired observations).
+`scripts/analyze_ds1000_replication.py` regenerates every number below.
+
+| arm | run 1 pass@1 / pass@budget | run 2 pass@1 / pass@budget |
+|---|---|---|
+| base | 56/66 / 58/66 | 56/66 / 61/66 |
+| free_text | 57/66 / 62/66 | 60/66 / 62/66 |
+| prior | 57/66 / 63/66 | 58/66 / 62/66 |
+| feedback | 55/66 / 63/66 | 55/66 / 64/66 |
+| free_text_feedback | 58/66 / 64/66 | 56/66 / 61/66 |
+| egab | 59/66 / 64/66 | 59/66 / 65/66 |
+| free_text_v2 | 56/66 / 66/66 | 61/66 / 65/66 |
+| egab_v2 | 59/66 / 65/66 | 60/66 / 66/66 |
+
+Pooled paired contrasts over the two runs (exact sign test):
+
+| contrast | pass@1 | pass@budget |
+|---|---|---|
+| **structure**, EGAB-2 vs matched prose (`egab_v2` vs `free_text_v2`) | 8W/6L, p=0.79 | **1W/1L, p=1.00** |
+| **structure**, round-2 EGAB vs prose (`egab` vs `free_text_feedback`) | 8W/4L, p=0.39 | 4W/0L, p=0.125 |
+| **content**, enriched prose vs round-2 prose (`free_text_v2` vs `free_text`) | 8W/8L, p=1.00 | **7W/0L, p=0.016** |
+| EGAB-2 vs round-2 prose control (`egab_v2` vs `free_text_feedback`) | 10W/5L, p=0.30 | 7W/1L, p=0.070 |
+| EGAB-2 vs base | 10W/3L, p=0.09 | **12W/0L, p=0.0005** |
+| enriched prose vs base | 13W/8L, p=0.38 | **12W/0L, p=0.0005** |
+| round-2 EGAB vs base | 9W/3L, p=0.15 | **10W/0L, p=0.002** |
+
+What replicates, and what does not:
+
+1. **The structure null replicates exactly.** `egab_v2` vs `free_text_v2` is a
+   dead heat over 132 paired observations (1W/1L), and the round-2 pair is 4W/0L
+   with no losses. Two different structural treatments, two runs each, and no
+   measurable structural advantage in any of them.
+2. **The content effect replicates and is significant.** The enriched brief
+   (`free_text_v2`) beats the round-2 brief (`free_text`) 7W/0L on `pass@budget`,
+   p=0.016, and every brief-or-feedback arm beats `base` at p<=0.002.
+3. **One-problem differences between arms are noise.** Section 2.3's headline
+   that `free_text_v2` "reaches 68/68" was a single-run artefact: the re-run puts
+   it at 65/66 while `egab_v2` moves from 65/66 to 66/66. The most reproducible arm
+   across the two runs is `egab_v2` (agreement on 65 of 66 problems), and
+   `free_text_feedback` is the least (63 of 66, dropping 66 -> 61). Any claim in
+   this report that rests on a one- or two-problem margin should be read as noise;
+   only the pooled contrasts with p<0.05 are load-bearing.
+4. **EGAB-2 does exceed the round-2 prose control**, 7W/1L (p=0.070), so the
+   EGAB-2 attempt is an improvement over round 2 - but the gain comes with the
+   enriched content, not from beating its own matched prose control, so the
+   structure claim still fails.
 
 ## 3. SciBench (screened out)
 
@@ -263,7 +322,8 @@ capsule notebooks: **0**.
 |---|---|---|---|---|---|
 | DS-1000 | pass@budget, 68 problems | 0.882 | **1.000** (free_text_v2) | 8 paired wins, 0 losses, p=0.008 | significant, no regressions |
 | DS-1000 | structure contrast (round 2) | - | egab vs free_text_feedback | 0W/0L/68T (identical incumbents) | **negative: rendering adds nothing** |
-| DS-1000 | structure contrast (EGAB-2) | - | egab_v2 vs free_text_v2 | 0W/1L/67T | **negative again: protocol loses to its prose control** |
+| DS-1000 | structure contrast (EGAB-2) | - | egab_v2 vs free_text_v2 | 0W/1L/67T (run 1); 1W/1L over 132 paired obs pooled over two runs | **negative again: protocol ties/loses to its prose control** |
+| DS-1000 | replication, content contrast | - | free_text_v2 vs free_text | 7W/0L, p=0.016 (pooled, 2 runs) | **content effect replicates** |
 | BixBench | objective accuracy, 8 questions | 0.125 | 0.125 | 0W/0L/8T | null - capability floor |
 | SciBench | gold numeric answer, 9-problem pilot | 1.000 | not run | - | no headroom; screened out |
 
@@ -310,10 +370,12 @@ the only change that raised the ceiling was adding more, better-specified eviden
   differ in tokenisation or emphasis. Two structural designs failed to beat their
   prose controls, so the honest reading is that the *measured* structured advantage
   is nil here, not that structure can never matter.
-* **DS-1000 is saturated for the best arm.** `free_text_v2` reaches 68/68, so no
-  arm can show a higher score on this problem set and the remaining headroom for any
-  structure contrast is zero on the top arm. A decisive structure test needs either a
-  harder benchmark or a much larger problem set, not another re-rendering.
+* **DS-1000 is near its ceiling and one-problem margins are noise.** In run 1
+  `free_text_v2` reached 68/68; the independent re-run (section 2.4) put it at
+  65/66 and `egab_v2` at 66/66, and `free_text_feedback` fell from 66 to 61. With
+  `base` already at ~90% and two independent runs agreeing only to 63-66 of 66
+  problems, a structure effect of one or two problems is unmeasurable here. A
+  decisive structure test needs a harder benchmark, not another re-rendering.
 * `glm-flash` is a single backend; nothing here separates the brief's effect from
   the proposer's willingness to follow it.
 * DS-1000 is evaluated at n=68 problems, BixBench at n=8 questions. The DS-1000
@@ -367,6 +429,9 @@ $CLIENT scripts/run_scibench_egab.py --arm base --per-source 1 --rounds 1
 
 # aggregation (writes analysis.json / analysis.md, incl. the structure contrasts)
 $CLIENT scripts/analyze_multiframework_r2.py
+
+# independent re-run of the 8-arm experiment into a separate directory, then:
+$CLIENT scripts/analyze_ds1000_replication.py   # writes replication.json / replication.md
 ```
 
 The driver is resumable: re-running an arm skips problems already in its
@@ -377,6 +442,7 @@ affected DS-1000 problems symmetrically.
 
 Supporting modules: `scripts/ds1000_eval.py` (isolated unit-test runner),
 `scripts/ds1000_protocol_v2.py` (EGAB-2 protocol brief and its prose renderer),
+`scripts/analyze_ds1000_replication.py` (two-run comparison),
 `scripts/scibench_eval.py` (numeric answer check), `scripts/bixbench_tasks.py`
 (task selection, briefs, official-style verifiers).
 

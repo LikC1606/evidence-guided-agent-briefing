@@ -65,6 +65,9 @@ def chat(
     temperature: float = 0.6,
     timeout: int = 240,
     retries: int = 5,
+    allow_expand: bool = True,
+    max_tokens_cap: int = 32768,
+    extra_body: dict | None = None,
 ) -> dict:
     """Return {"text", "reasoning", "prompt_tokens", "completion_tokens", "elapsed_s"}."""
     payload = {
@@ -73,6 +76,8 @@ def chat(
         "max_tokens": max_tokens,
         "temperature": temperature,
     }
+    if extra_body:
+        payload.update(extra_body)
     last = ""
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
@@ -86,7 +91,9 @@ def chat(
                 reasoning = message.get("reasoning") or ""
                 if not text and choice.get("finish_reason") == "length":
                     last = "completion hit the token ceiling before emitting content"
-                    payload["max_tokens"] = min(int(payload["max_tokens"]) * 2, 32768)
+                    if not allow_expand:
+                        break
+                    payload["max_tokens"] = min(int(payload["max_tokens"]) * 2, max_tokens_cap)
                     continue
                 usage = body.get("usage") or {}
                 return {

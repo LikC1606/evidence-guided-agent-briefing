@@ -33,3 +33,7 @@ auth.json
 .vscode/
 .idea/
 *.egg-info/
+
+# Local agent scratch workspaces (data symlinks + run scratch); only runs_*.jsonl are tracked
+plan/egab-rb-agent-20261007/*/*/workspace/
+plan/egab-rb-agent-20261007/*/*/.cache/

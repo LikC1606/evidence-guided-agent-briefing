@@ -458,3 +458,19 @@ requests (16 concurrent probes gave 10x200/6x429). The client takes one of
 budget safely; runs with `--jobs 4` produced appreciable 429 attrition, so
 `--jobs 2` is the safe setting. Long-running runs must be started as a foreground
 session because background processes are reaped in this environment.
+
+## 8. Round 3 (2026-10-05): SciCode
+
+A fourth framework, **SciCode** (multi-step scientific code generation, hidden
+numeric targets in `test_data.h5`), was added after DS-1000 saturated. Result:
+the EGAB layer is again not detectable. Dev split (15 problems / 50 sub-steps, 6
+arms, R=3) is a clean null (every arm 62-64% step pass, every pairwise McNemar
+p = 1.000); a 12-problem test-split sample (base 42.9% vs egab 38.1% step pass,
+p = 0.375) shows no gain, and an apparent prose-brief advantage is a single-problem
+cascade that the cluster-correct problem-level test rejects. A follow-up (EGAB v3)
+found the one thing that does move SciCode: a **diagnostic feedback channel** (the
+failing check's inputs + the model's own outputs, target never shown + a structured
+repair protocol) lifts the pooled hard-split step pass from 45.0% to 51.7%
+(24 problems / 120 sub-steps, McNemar p=0.039); the domain-routed prior adds nothing
+robust on top (p=0.77). Full report:
+`plan/egab-scicode-r1-20261005/RESULTS.md`.

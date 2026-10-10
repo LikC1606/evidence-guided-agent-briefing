@@ -591,3 +591,1071 @@ EGAB's entire measurable effect is one focused repair round carrying that verifi
 evidence about the current attempt (+7-8pp, p≈0.008-0.036, replicated on 36 problems /
 205 sub-steps). Knowledge, structure, extra attempts, hypothesis diversity, cross-task
 memory and coherent re-planning all fail to add anything to it.**
+
+## Part T - the channel is exhausted after round 3, and S9 is Pareto-dominant (2026-10-07)
+
+Three free measurements that close the scheme search.
+
+### T.1 Mining S13: re-planning is the worst use of a call
+
+Per-attempt breakdown of the 36 S13 restart runs (205 sub-steps): the 2-round forward pass
+produced **96** passing sub-steps; the whole restart phase (215 further calls) added **3**
+(`wonByRestart` = 3, only 4 sub-steps improved at all). For comparison, adding a third
+plain diagnostic round to the S3 forward pass converts ~2-4x more. So the S13 result is not
+a compute artifact - the restart phase had budget left exactly because it recovered so
+little.
+
+### T.2 The saturation curve (held-out sample, 85 sub-steps)
+
+Cumulative sub-steps passing after each diagnostic round, on the held-out sample:
+
+| rounds run | after r1 | r2 | r3 | r4 | r5 | total | calls |
+|---|---|---|---|---|---|---|---|
+| `feedback_diag` R=3 | 27 | +11 = 38 | +4 = **42** | - | - | 42/85 | 190 |
+| `feedback_diag` R=5 | 31 | +11 = 42 | +1 = 43 | +2 = 45 | +1 = **46** | 46/85 | 264 |
+| `feedback_diag` R=3, T=1.0 | 30 | +10 = 40 | +4 = **44** | - | - | 44/85 | 185 |
+
+Round 2 carries the entire effect (+10..+11); rounds 3-5 together add 3 sub-steps for 74
+extra calls. **The channel is exhausted after the second repair round** - not because the
+budget ran out, but because the remaining failures carry no repairable signal.
+
+### T.3 Efficiency frontier (pooled over the same 36 problems / 205 sub-steps)
+
+Cost measured as actual model calls (a sub-step stops as soon as it passes, so better
+repairs are also cheaper):
+
+| arm | sub-steps | steps% | calls | **steps per 1000 calls** |
+|---|---|---|---|---|
+| base | 89/205 | 43.4% | 444 | 200.5 |
+| `feedback_diag` (S3) | 104/205 | 50.7% | 440 | 236.4 |
+| `feedback_loc` (S11) | 104/205 | 50.7% | 434 | 239.6 |
+| **`feedback_pos` (S9)** | **106/205** | **51.7%** | **430** | **246.5** |
+| `feedback_restart` (S13) | 99/205 | 48.3% | 476 | 208.0 |
+| `feedback_mh` (S12) | 91/205 | 44.4% | 750 | 121.3 |
+
+`feedback_pos` is **Pareto-dominant**: it solves the most sub-steps *and* is the cheapest per
+solved sub-step, using fewer calls than the no-feedback baseline (430 vs 444). Every other
+scheme is dominated on both axes. On the held-out sample alone `feedback_loc` is the best
+single result (45/85 with 183 calls, 246 steps/1k) - the two are statistically tied on
+steps (p=0.81) and it is a coin flip which to ship.
+
+### T.4 Temperature is not a free knob
+
+`feedback_diag` R=3 at T=1.0 vs T=0.6: sample 1 27 vs 33 (worse), sample 2 30 vs 29,
+held-out 44 vs 42; pooled **101 vs 104 sub-steps** (p n.s.) at equal cost. Sampling
+temperature does not reliably raise the ceiling.
+
+## Part U - final answer to "is there a stronger EGAB scheme?"
+
+After 14 schemes and 6 configuration measurements the answer is a measured no:
+
+* the effect is one focused repair round carrying hidden-verifier evidence about the current
+  attempt, worth **+7-8pp of sub-steps (p≈0.008-0.036, 36 problems / 205 sub-steps)**;
+* it is produced almost entirely by the *second* round (+10..+11 sub-steps on 85) and is
+  gone by the fourth (channel exhausted, not budget-limited);
+* every attempt to add to it failed - knowledge, structure, extra attempts, candidate
+  diversity, cross-task memory, coherent re-planning, finer evidence, higher temperature;
+* the best available configuration is **`feedback_pos` (S9)**, which dominates on both
+  accuracy and cost, with `feedback_diag` (S3) and `feedback_loc` (S11) statistically
+  interchangeable.
+
+Further gains therefore have to come from a different benchmark or a stronger base model,
+not from another scheme on SciCode.
+
+## Part V - the effect is a *repair-rate* effect, and it replicates across base models (2026-10-08)
+
+Part U left a specific prediction: if the SciCode finding is real it has to survive a change of
+base model. This part tests it with the two other models the same WestlakeHPC endpoint exposes
+(`deepseek`, `Qwen`), with the identical prompt, harness, hidden-test verifier and call budget
+(`enable_thinking=False` for all three). 6 arms x 12 held-out problems, **0 LLM errors in every
+run**.
+
+### V.1 Why the crude endpoint is the wrong endpoint
+
+SciCode is prefix-locked (Parts R/T): a sub-step written against a broken prefix fails for
+reasons no repair prompt can reach. The first attempt therefore decides most of the score, and
+the *total* step count swings with a single unlucky early sample - on the S1 sample one 14-step
+problem (`p12`) scored 11/14 on the base arm's **first round** versus 1/14 for
+`feedback_posloc` on the **identical round-1 prompt**. Comparing totals across arms measures
+that cascade luck as much as it measures the scheme.
+
+The comparable endpoint is the **conditional repair rate**: among sub-steps that failed their
+first attempt *while the prefix was still correct*, what fraction pass by the last round? This
+holds the prefix and the first attempt fixed and asks only what a repair round buys.
+
+### V.2 Cross-model replication (held-out: 12 problems / 85 sub-steps)
+
+| base model | arm | steps | step% | 1st round | repair (good prefix) | calls | steps/1k |
+|---|---|---|---|---|---|---|---|
+| glm-flash | base | 35/85 | 41.2% | 40.0% | **7.7%** (1/13) | 186 | 188 |
+| glm-flash | `feedback_diag` | 42/85 | 49.4% | 31.8% | **42.9%** (9/21) | 190 | 221 |
+| glm-flash | `feedback_pos` | 40/85 | 47.1% | 34.1% | **45.0%** (9/20) | 188 | 213 |
+| glm-flash | `feedback_loc` | 45/85 | 52.9% | 36.5% | **42.9%** (9/21) | 183 | 246 |
+| deepseek | base | 34/85 | 40.0% | 36.5% | **0.0%** (0/12) | 190 | 179 |
+| deepseek | `feedback_diag` | 41/85 | 48.2% | 36.5% | **25.0%** (4/16) | 188 | 218 |
+| deepseek | `feedback_pos` | 38/85 | 44.7% | 38.8% | **26.7%** (4/15) | 187 | 203 |
+| deepseek | `feedback_posloc` | 34/85 | 40.0% | 35.3% | **7.7%** (1/13) | 191 | 178 |
+| Qwen | base | 32/85 | 37.6% | 36.5% | **0.0%** (0/12) | 193 | 166 |
+| Qwen | `feedback_diag` | 44/85 | 51.8% | 36.5% | **33.3%** (6/18) | 181 | 243 |
+| Qwen | `feedback_pos` | 48/85 | 56.5% | 41.2% | **45.0%** (9/20) | 173 | 278 |
+| Qwen | `feedback_loc` | 44/85 | 51.8% | 37.6% | **33.3%** (6/18) | 183 | 240 |
+| Qwen | `feedback_posloc` | 54/85 | **63.5%** | 44.7% | **45.0%** (9/20) | 168 | 321 |
+
+The mechanism is model-independent: **every diagnostic arm on every model multiplies the
+conditional repair rate by 3-18x over its own base**, and the three base arms all sit at
+37.6-41.2% total with 0-7.7% repair.
+
+Pooling every (model, sample) run collected in this part gives the sharpest statement of the
+mechanism available so far (unpaired two-proportion tests; the `base` denominator includes
+every one of them):
+
+| arm | repaired with a good prefix | rate | vs base |
+|---|---|---|---|
+| base | 8/96 | 8.3% | - |
+| `feedback_diag` | 26/80 | 32.5% | p=0.0001 |
+| `feedback_pos` | 32/100 | 32.0% | p<0.0001 |
+| `feedback_loc` | 18/53 | 34.0% | p=0.0002 |
+| `feedback_posloc` | 16/84 | 19.0% | p=0.047 |
+
+The scheme's whole content - one extra round carrying the failing check's inputs and the
+model's own outputs - converts ~1 failure in 3 instead of ~1 in 12, on every model tested, at
+0.9-1.1x the base arm's call count, and it never sees the hidden target.
+
+### V.3 S14 (`feedback_posloc`) does not replicate - the best number was luck
+
+`feedback_posloc` (S14) merges the only ingredients that ever moved the number: S3 diagnostics
++ S11 localisation + S9 already-passing evidence. On Qwen/held-out it posted **54/85 (63.5%),
+23 a_only vs 1 b_only against base (p<1e-4)** and 6-0 against S9 (p=0.031) - the strongest
+single result in the survey. Out of sample it is not there:
+
+| sample | base | `feedback_pos` (S9) | `feedback_posloc` (S14) | S14 vs S9 |
+|---|---|---|---|---|
+| Qwen held-out (12 problems) | 32/85 | 48/85 | **54/85** | +6 (6-0), p=0.031 |
+| Qwen held-out-2 (20 new problems) | 32/69 | 34/69 | 31/69 | -3, p=0.63 |
+| Qwen S1 (12 problems) | 36/63 | 28/63 | 26/63 | -2, p=0.63 |
+| deepseek held-out | 34/85 | 38/85 | 34/85 | -4, p=0.42 |
+| glm-flash held-out-2 | 26/69 | - | 28/69 | +2, p=0.69 |
+
+Its conditional repair rate is lower than S3's on 4 of the 5 samples (19.0% pooled vs
+32.5%). **S14 is falsified as an improvement on S9**: one of its five samples landed 6-0, and
+that sample is the one the survey had already used. Pooled over 5 samples it is *worse* than
+S3/S9 (p=0.06 vs base), consistent with Parts S/T - adding material to the repair message
+dilutes it rather than adding signal.
+
+### V.4 The same scheme *hurts* on an easy sample, and that is not a contradiction
+
+On the S1 sample every diagnostic arm is **below** base for Qwen:
+
+| arm | Qwen S1 | first round | base Qwen S1 | first round |
+|---|---|---|---|---|
+| base | 36/63 (57.1%) | 55.6% | - | - |
+| `feedback_diag` | 32/63 (50.8%) | 46.0% | 36 | 55.6% |
+| `feedback_pos` | 28/63 (44.4%) | 41.3% | 36 | 55.6% |
+| `feedback_posloc` | 26/63 (41.3%) | 38.1% | 36 | 55.6% |
+
+`feedback_pos` vs base: 2 a_only / 10 b_only, p=0.039; `feedback_posloc` vs base 0 / 10,
+p=0.002. On the *same* sample with glm-flash the arms are **above** base (`feedback_diag`
+33/63 vs 27/63, p=0.031; `feedback_pos` 35 vs 27, p=0.096). The difference is not the model:
+
+* Qwen's base arm solves 55.6% of S1 sub-steps **in round 1**, so S1 exposes only 11-17
+  repairable failures per arm, and its 63 sub-steps are dominated by the one 14-step problem
+  `p12` whose round-1 outcome (11/14 for base vs 1/14 for `feedback_posloc`, identical prompts,
+  temperature 0.6) is a cascade coin flip;
+* conditional repair rates on S1 are 9-18% for every arm - S1 has almost no repairable
+  headroom, and the totals are then decided by first-round luck.
+
+**The benefit of the diagnostic scheme scales with the number of *repairable* failures (good
+prefix + failing step), not with the raw error rate.** A sample on which the base model already
+solves almost every step in one shot cannot show the effect, and reporting totals on such a
+sample - significant in either direction - is reporting noise.
+
+### V.5 A second unseen problem set (`held-out-2`: 20 problems / 69 sub-steps)
+
+The 20 largest test problems never used by any earlier sample (all shallow, 3-5 sub-steps),
+Qwen and glm-flash, 0 LLM errors:
+
+| model | arm | steps | step% | repair (good prefix) |
+|---|---|---|---|---|
+| Qwen | base | 32/69 | 46.4% | 5.9% (1/17) |
+| Qwen | `feedback_pos` | 34/69 | 49.3% | 20.0% (4/20) |
+| Qwen | `feedback_posloc` | 31/69 | 44.9% | 10.5% (2/19) |
+| glm-flash | base | 26/69 | 37.7% | 10.5% (2/19) |
+| glm-flash | `feedback_posloc` | 28/69 | 40.6% | 14.3% (3/21) |
+
+Totals: null (`feedback_pos` +2, p=0.63; `feedback_posloc` -1, p=0.53; S14 vs S9 -3, p=0.63).
+Repair rate: base 5.9% -> `feedback_pos` 20.0% -> `feedback_posloc` 10.5%, the same ordering as
+everywhere else. These problems are shallow, so a problem can expose at most one or two
+repairable failures; the effect survives in the conditional endpoint and is invisible in the
+total.
+
+### V.6 Extra rounds still buy nothing (Qwen, R=5 vs R=3)
+
+| arm | R=3 | R=5 | calls R3 -> R5 |
+|---|---|---|---|
+| base | 32/85 | 37/85 | 193 -> 287 |
+| `feedback_diag` | 44/85 | 48/85 | 181 -> 258 |
+| `feedback_pos` | 48/85 | 45/85 | 173 -> 266 |
+
+The R=5 `feedback_pos` run gains 7 sub-steps in round 2 and 5 more over rounds 3-5 for +93
+calls. The Part T saturation result (channel exhausted after round 2-3) replicates on a second
+base model.
+
+### V.7 Verdict after Part V
+
+* **Positive, replicated across three base models and two problem samples.** The diagnostic
+  repair round multiplies the conditional repair rate by ~4x (base 8.3% -> 32.0-34.0%, pooled
+  p<0.001); it is cheap (0.9-1.1x the base arm's calls) and never needs the hidden target.
+* **Negative.** No scheme tested here beats S3/S9/S11 on the conditional endpoint. S14 - the
+  best-motivated merge of the three - is below them pooled, and its 63.5% single-sample
+  headline does not replicate.
+* **Negative.** On samples without repairable headroom, every feedback arm's total is decided
+  by first-round cascade luck and can be significantly *below* base without the mechanism
+  having failed.
+* **Recommendation unchanged: S9 (`feedback_pos`)** - best conditional repair rate
+  (32.0-45.0%), best held-out totals (56.5% on Qwen; 47.1-52.9% on the other two), still the
+  cheapest per solved sub-step.
+
+## Part VI - a harness defect, the corrected ladder, and why S9's remaining steps fail (2026-10-08)
+
+Part V ended with "S9 is the recommendation and the channel is exhausted". This part first
+re-measured *why* the remaining sub-steps fail, then fixed what the measurement exposed. Two
+of the three findings are defects, not model errors.
+
+### VI.1 Seven held-out sub-steps were impossible for every arm (harness defect)
+
+The hidden test cases of some sub-steps begin with
+``from scicode.compare.cmp import cmp_tuple_or_list`` (or ``are_dicts_close``). The upstream
+``scicode`` package is not on PyPI and this harness never provided it, so the worker raised
+``ModuleNotFoundError`` before reaching any comparison: the check could not pass for **any**
+candidate. Evidence, and a clean separation from model error:
+
+| sub-step | passed in ... |
+|---|---|
+| 63.1, 60.4, 68.1, 68.2, 73.6, 73.7, 73.8 (held-out) | **0 of 24-25 runs** across every arm, model and round |
+| every other held-out sub-step | passes somewhere |
+
+Scope: 7 of the 85 held-out sub-steps (8.2%) and 31 of the 291 sub-steps of the whole test
+split. Because SciCode is prefix-locked, the damage was larger than the count: p63.1 is the
+first sub-step of a 6-step problem, p68.1/p68.2 the first two of an 8-step problem, and
+p73.6-73.8 the last three of a 9-step problem, so every later sub-step of those problems was
+written against a prefix that could never be right.
+
+No other unsatisfiable class exists: across the whole test split the hidden tests import only
+``numpy``/``scipy``/``itertools`` (all present) plus ``scicode`` (now provided).
+
+**Fix.** ``scripts/scicode_cmp.py`` reimplements the upstream helpers, and the evaluator's
+worker now publishes ``scicode.compare.cmp`` before executing the tests. The four held-out
+problems that contain such a step (60, 63, 68, 73) were re-run for every arm and model in
+``plan/egab-crossmodel-20261007/heldout_fixed/``; the other eight problems are carried over
+unchanged from the pre-fix runs because their tests never import it and the evaluator's
+pass/fail logic is untouched. Merged runs: ``heldout_merged_<model>/``.
+
+### VI.2 The corrected ladder (held-out, 3 models, 255 sub-steps, 0 LLM errors)
+
+| model | base | `feedback_diag` (S3) | `feedback_pos` (S9) | `feedback_posloc` (S14) |
+|---|---|---|---|---|
+| glm-flash | 37/85 (43.5%) | 44/85 (51.8%) | 44/85 (51.8%) | 42/85 (49.4%) |
+| deepseek | 37/85 (43.5%) | 44/85 (51.8%) | 42/85 (49.4%) | 38/85 (44.7%) |
+| Qwen | 39/85 (45.9%) | **51/85 (60.0%)** | 50/85 (58.8%) | 53/85 (62.4%) |
+| **pooled** | **113/255 (44.3%)** | **139/255 (54.5%)** | 136/255 (53.3%) | 133/255 (52.2%) |
+| conditional repair | 2/37 (5.4%) | 21/56 (37.5%) | **27/60 (45.0%)** | 24/58 (41.4%) |
+
+McNemar vs base: S3 p=0.0001, S9 p=0.0008, S14 p=0.0037; S3 vs S9 p=0.71 (tied).
+
+The defect was **proportional**, so no conclusion of Parts S-V changes: every arm gains 6-12
+sub-steps from the fix and the effect size stays +9-10pp (p<0.001). What does change is the
+absolute level - the pre-fix numbers in Parts S-V understate every arm, and the nominal leader
+is now S3 rather than S9 (the two are statistically tied; S9 still has the better repair rate
+and the better cost).
+
+### VI.3 Why the sub-steps S9 still fails, fail (post-fix, 255 sub-steps)
+
+``scripts/analyze_scicode_s9_failures.py``, S9 runs only:
+
+| | count | share of the 119 failures |
+|---|---|---|
+| failing sub-steps | 119 (46.7% of all steps) | - |
+| **prefix already broken** (an earlier sub-step never passed) | **66** | **55%** |
+| clean prefix | 53 | 45% |
+| - exactly one hidden check short of passing | 16 | 13% |
+| - diagnostic reads as a match (`relative error <1e-6`/`~1e-3` shown for a failing check) | 10 | 8% |
+| - stuck (byte-identical code in every round) | 7 | 6% |
+| - the code never ran (`SyntaxError` / no definition) | 6 | 5% |
+
+Hidden-test exception for the clean-prefix failures: 22 AssertionError (wrong value), 6
+SyntaxError, 5 TypeError/ValueError/NameError/IndexError.
+
+Two mechanisms behind the numbers:
+
+* **The median hides the failing element.** ``_mismatch`` reports the *median* elementwise
+  relative error, so a 3-element return with one wrong element prints "relative error <1e-6"
+  on a check that just failed. 10 sub-steps were handed evidence saying they match.
+* **One model does not emit code at all.** A reply that never defines the step's function is
+  unusable whatever the model meant:
+
+  | model | first attempts with no valid definition | after 3 rounds |
+  |---|---|---|
+  | glm-flash | 14-24% | 7-9 of 85 sub-steps |
+  | deepseek | 1.2-2.4% | 0 |
+  | Qwen | 0-1.2% | 0-1 |
+
+  Only 10 of 189 such replies contain a recoverable definition, so better parsing does not fix
+  it - glm-flash simply answers with prose and LaTeX. This is the single largest
+  model-specific failure class measured, and it is why glm-flash's numbers are both lower and
+  noisier than the other two models'.
+
+### VI.4 Two schemes built from the taxonomy - both nominally best, neither separable
+
+* **S15 ``feedback_precise``** - states explicitly that every listed check FAILED, reports the
+  *worst*-element magnitude and the disagreeing fraction instead of the median, and switches to
+  a structural-only repair protocol when the code did not run.
+* **S16 ``feedback_format``** - S3's evidence, except that a reply containing no usable
+  definition gets a short format-only retry instead of numeric evidence (targeted at
+  glm-flash's 14-24%).
+
+| model | S3 | S9 | **S15 precise** | **S16 format** |
+|---|---|---|---|---|
+| glm-flash | 44/85 | 44/85 | 49/85 | **50/85 (58.8%)** |
+| deepseek | 44/85 | 42/85 | **47/85 (55.3%)** | 41/85 |
+| Qwen | **51/85 (60.0%)** | 50/85 | 42/85 | 49/85 |
+| **pooled** | 139/255 (54.5%) | 136/255 (53.3%) | 138/255 (54.1%) | **140/255 (54.9%)** |
+| conditional repair | 21/56 (37.5%) | 27/60 (45.0%) | 24/57 (42.1%) | 24/57 (42.1%) |
+| calls | 533 | 534 | 531 | 531 |  (base: 547)
+
+McNemar: S16 vs S3 p=1.00, S16 vs S9 p=0.63, S15 vs S3 p=1.00, S15 vs S9 p=0.86. Every
+feedback arm now sits at 53-55% pooled, and each arm's per-model spread (±5-10 steps) is the
+same size as the differences between arms. **Neither S15 nor S16 is an improvement over S3/S9**
+- S16 is nominally the best pooled arm only because it is the best on one model, and S15 wins
+two models and loses the third by 9.
+
+The one *definite* improvement in this part is the harness fix of VI.1, which is worth ~+4pp
+to every arm and removed 7 impossible checks - and it changed no conclusion, only the level.
+
+### VI.5 Verdict after Part VI
+
+* Fixed: 7 of 85 held-out sub-steps were unsatisfiable and are now graded correctly; every arm
+  gains 6-12 sub-steps from the fix (base 39.6% -> 44.3%, S3 49.8% -> 54.5%).
+* Measured: 55% of S9's remaining failures sit behind an already-broken prefix, which no repair
+  at that sub-step can reach, and the structural interventions that target it (S8, S10, S13)
+  were all null.
+* Measured: the two remaining fixable classes are the median-hides-the-bad-element wording (10
+  sub-steps) and glm-flash's prose replies (7-9 sub-steps for that model alone); S15 and S16
+  target exactly those and land 1-2 sub-steps from S3, inside the noise.
+* Unchanged: **S3/S9 remain the recommendation**; on this evidence no further scheme on SciCode
+  will separate from them at 85-255 sub-steps, and any further claim needs either a larger
+  evaluation set or a benchmark whose failure mass is not behind a prefix.
+
+## Part VII - why the search has stalled, and the best configuration this dataset supports (2026-10-08)
+
+Part VI ended with "no further scheme on SciCode will separate from S3/S9". This part tests that
+directly: it measures the *reasons* the remaining failures are unreachable one more time with a
+clean counterfactual, tries the two mechanisms with real headroom, and then measures the
+run-to-run noise that decides whether any of it is resolvable at all.
+
+### VII.1 The dominant failure cause is not the cause
+
+Part VI showed that 66 of S9's 119 failures (55%) sit behind an already-broken prefix. The
+natural read - "a perfect prefix would unlock them" - is wrong, and the held-out sample can
+settle it without new compute: for each sub-step that fails under a broken prefix, does the
+*same* sub-step pass in another model's clean-prefix run?
+
+| | count |
+|---|---|
+| S9 failures behind a broken prefix (3 models x held-out) | 86 |
+| of which the same sub-step passes elsewhere with a clean prefix | **16 (19%)** |
+| of which the sub-step never passes in *any* model's S9 run | 70 (81%) |
+
+So 81% of the prefix-poisoned failures are sub-steps that no model passes even with a clean
+prefix. They are the intrinsic hard core, not collateral damage - which is why target-the-prefix
+interventions (S8 backtracking, S10 cascade, S13 restart) were all null, and why they should
+stay null.
+
+### VII.2 The two mechanisms that had real headroom, and what they delivered
+
+**(a) Heterogeneous repair (S18 ``feedback_cross``).** The oracle union over the three models
+under S9 is 58/85 (68.2%) against 50/85 for the best single model, so delegating the repair
+rounds to a second model is the one scheme with measured headroom. New driver knob
+``--repair-model`` (round 1 stays with the primary model, later rounds run on the repair model;
+``scripts/run_scicode_egab.py``), same call budget:
+
+| primary | repair | steps | vs its own base | vs the same model's S3 |
+|---|---|---|---|---|
+| Qwen | glm-flash | 51/85 (60.0%) | 39, p=0.0018 | 51, p=1.000 |
+| deepseek | glm-flash | 47/85 (55.3%) | 37, p=0.041 | 44, p=0.607 |
+| glm-flash | deepseek | 43/85 (50.6%) | 37, p=0.146 | 44, p=1.000 |
+| Qwen | glm-flash then deepseek (chain) | 51/85 (60.0%) | 39, p=0.0018 | 51, p=1.000 |
+
+Its conditional repair rate is the best measured (Qwen x glm-flash: 15/27 = 55.6%), but the
+totals do not separate from same-model S3/S9. The oracle's 8-step headroom is not reachable by
+repair: the models' failures are correlated (27 of 85 sub-steps fail for all three), so a second
+model mostly re-samples the same failure rather than covering it.
+
+**(b) The noise floor.** Two runs of the *same* arm on the same 85 sub-steps:
+
+| arm | runs (sub-steps passed / 85) | mean | sd |
+|---|---|---|---|
+| base | 39, 35, 36 | 36.7 (43.1%) | 2.1 |
+| **``feedback_pos`` (S9)** | **50, 48, 49** | **49.0 (57.6%)** | **1.0** |
+| ``feedback_diag`` (S3) | 51, 43 | 47.0 (55.3%) | 5.7 |
+
+Within-arm spread reaches 8 sub-steps (S3: 51 vs 43), which is larger than *every* scheme
+contrast in Parts S-VI (1-3 sub-steps) and as large as the whole effect being chased. Every
+"scheme X beats scheme Y at p<0.05" in this survey that was not checked against a repeat is
+inside this floor; the only contrasts that survive are the ones with 3 repeats behind them.
+
+### VII.3 The best configuration this dataset supports
+
+Qwen as the base model with ``feedback_pos`` (S9), three independent repeats:
+
+| | steps (mean of 3) | step% | conditional repair |
+|---|---|---|---|
+| base | 36.7/85 | 43.1% | 4/39 = 10.3% |
+| **Qwen + S9** | **49.0/85** | **57.6%** | **31/64 = 48.4%** |
+| pooled over the 3 repeats | base 110/255 vs S9 **147/255** | 43.1% -> **57.6%** | +14.5pp |
+
+Best single runs measured on this dataset, for the record (each one run, so each is +-3-5
+sub-steps): Qwen x ``feedback_posloc`` 53/85 (62.4%), Qwen x S18 cross 51/85 (60.0%), Qwen x S3
+51/85 (60.0%), Qwen x S9 50/85 (58.8%). The recommended pick stays S9 because it is the arm with
+three repeats, the lowest variance and the highest conditional repair rate.
+
+### VII.4 Verdict after Part VII
+
+* The failure mass that remains is not addressable by better evidence: 81% of the prefix-poisoned
+  failures are sub-steps no model passes with a clean prefix, and 27 of the 85 held-out sub-steps
+  fail for all three models under every arm.
+* The two mechanisms with genuine headroom - heterogeneous repair and multi-model chains - land
+  on the same plateau (60.0% on Qwen) as same-model S3.
+* The measurement floor on 85 sub-steps is +-2-6 sub-steps per arm and up to 8 between two runs of
+  the same arm, so this dataset can support a claim of the form "Qwen + S9 reaches 57.6% +- 1.2pp
+  against 43.1% +- 2.4pp for base (+14.5pp, 3 repeats each)" but not a claim that any two
+  diagnostic schemes differ.
+
+---
+
+## Part VIII - failure-cause audit of the held-out core, and a budget sweep (2026-10-09)
+
+Parts VI-VII established that diagnostic verifier feedback (S9/S3) is the whole of the EGAB
+effect and that the residual mass sits on ~25 sub-steps no arm passes. This part closes the
+three mechanism questions those parts left open - is the evaluator budget hiding wins, is the
+prose/SyntaxError stream a plumbing defect, and does the effect merely stand in for more
+sampling - and reports the resulting budget sweep.
+
+### VIII.1 The 180 s evaluator timeout is not a confound (and not hiding wins)
+
+Four held-out sub-steps are timeout-dominated: ``57.5`` (shooting method swept over
+``Emax/Estep``), ``60.5``/``64.6`` (MC / GCMC sweeps over ~9 densities) and ``66.6``. The
+timeouts are **uniform across arms**, so they cannot manufacture the arm contrast:
+
+| arm | attempts | timeouts | steps whose incumbent timed out |
+|-----|---------:|---------:|--------------------------------:|
+| base            | 547 | 21 (3.8%) | 7 |
+| feedback_diag   | 533 | 18 (3.4%) | 7 |
+| feedback_loc    | 424 | 12 (2.8%) | 4 |
+| feedback_pos    | 534 | 20 (3.7%) | 7 |
+| feedback_posloc | 539 | 18 (3.3%) | 7 |
+
+``scripts/replay_scicode_timeouts.py`` reconstructs the exact accumulated namespace
+(``deps`` + the incumbent code of every earlier sub-step, exactly as ``run_problem`` built it)
+and re-scores the recorded attempts with a larger cap. Raising 180 s to 900 s converts **none**
+of the glm-flash timed-out attempts into a pass:
+
+```
+glm-flash base  p57.5: 2 timed-out attempt(s); recorded 0/3 -> 900s 0/3  timeout after 900s
+glm-flash base  p60.5: 3 timed-out attempt(s); recorded 0/2 -> 900s 0/2  timeout after 900s
+glm-flash pos   p60.5: 2 timed-out attempt(s); recorded 0/2 -> 900s 0/2  timeout after 900s
+```
+
+A separate replay at 2400 s was still running when its worker was killed, i.e. ``57.5`` exceeds
+**40 min** for the model's code. These candidates are not one budget short; their algorithms are
+one to two orders of magnitude too slow. The timeout class is therefore a genuine *run-time*
+(algorithmic-efficiency) failure, not a hidden correctness win, and the 180 s cap is left as is
+with the budget documented (``scripts/egab_stronger_20261006`` notes in ``TIMEOUT_REPLAY.md``).
+
+### VIII.2 The prose / SyntaxError stream: a model-side failure that is *partly* recoverable
+
+On the never-passing core the second-largest class after genuine assertion failures is the model
+failing to emit runnable Python at all. Over the post-fix held-out runs there are **452**
+SyntaxError attempts. Two mechanisms:
+
+* **prose replies** - 193/452 (43%) do not begin with a definition/import at all; the reply is an
+  analysis ("Let me analyze this problem carefully... $$I(\omega)=-\operatorname{Im}D^0...$$")
+  with LaTeX and no code fence;
+* **unicode math inside the code** - 164/452 contain non-ASCII characters (``—`` U+2014, ``×``
+  U+00D7, ``∥`` U+2225, baremath ``²``/``ħ``/``ψ``/``∇``), which Python rejects.
+
+Both are concentrated on exactly the hard core: ``69.2-69.8`` and ``73.2-73.9`` each spend 25-40%
+of their attempts here. A naive auto-sanitizer that maps the common unicode operators and drops
+the rest fixes **0** of the 452 (the failures are not single bad characters - the reply is not
+code), so this cannot be repaired silently.
+
+Recovery potential is real but does not convert to passes. Of the **150** sub-steps whose first
+reply was a SyntaxError, **117 (78%)** got a *compiling* reply in a later round - the model can
+produce code when re-asked - yet on ``69.x``/``73.x`` none of those compiling replies passes the
+hidden checks either. So this stream inflates the attempt count, not the score: a strict
+format-repair contract (the S16/S19 family) can recover the code but not the answer, which is
+why S15/S16 were both null (Part VI.4).
+
+### VIII.3 Doubling the budget: the gap is stable, not widening
+
+The cleanest remaining question is whether the evidence channel is just a cheaper way to draw
+more samples. Re-ran ``base`` and ``feedback_pos`` (S9) at **R = 6** rounds (1 shot + 5 repairs,
+vs 1 + 2 at R = 3) on the same 3 models x 85 sub-steps; the runner and analysis are
+``scripts/run_rounds6.sh`` / ``scripts/analyze_scicode_rounds.py`` (data:
+``plan/egab-crossmodel-20261007/rounds6/``).
+
+| arm | R = 3 | R = 6 |
+|-----|------:|------:|
+| base         | 113/255 (44.3%) | 120/255 (47.1%) |
+| feedback_pos | 136/255 (53.3%) | 142/255 (55.7%) |
+
+Paired, pooled over models (same problem x step keys):
+
+| contrast | delta | pos/base-only | McNemar p |
+|----------|------:|--------------:|----------:|
+| R3 base vs R3 S9 | +23 | 34 / 11 | 0.0008 |
+| R6 base vs R6 S9 | +22 | 39 / 17 | 0.0046 |
+| R3 base vs R6 base | +7 | 19 / 12 | 0.2810 |
+| R3 S9 vs R6 S9 | +6 | 20 / 14 | 0.3915 |
+| **R6 base vs R3 S9** | **+16** | 33 / 17 | **0.0328** |
+
+Three things follow.
+
+1. The S9 advantage is **budget-stable**: +23 steps at R=3 and +22 at R=6 (both p < 0.01). It is
+   not a sampling artifact.
+2. The advantage does **not widen with compute**: tripling the repair budget buys +6 steps
+   (p = 0.39) and doubling plain sampling buys +7 (p = 0.28). Both channels are saturated by
+   round 3 - consistent with the round-3 saturation curve (Part T.2) and with the prefix-locked
+   ceiling (Part Q).
+3. Compute efficiency, the defensible headline: **S9 at R=3 beats base at R=6** (53.3% vs 47.1%,
+   +16 steps, p = 0.033). One diagnostic repair round is worth more than tripling the sampling
+   budget on this dataset.
+
+### VIII.4 What actually fails on the 25 never-passing sub-steps
+
+Post-fix (``heldout_merged_*``), 25 of 85 held-out sub-steps pass in **no** arm of **no** model:
+``p57.5; p58.5; p60.4-60.5; p64.6; p66.1/66.6; p68.3/68.5/68.8; p69.2-69.8 (7 of 8); p73.2-73.9
+(8 of 9)``. Their failure causes are three distinct things, only one of which is a verifier
+problem:
+
+* **mathematical/derivation hardness** - ``p69`` is the analytic Raman intensity of a
+  semi-infinite layered electron gas (RPA Dyson equation); ``p73`` is X-ray geometry inversion.
+  The hidden checks fail on genuine assertion mismatches (``AssertionError`` across 76-178
+  attempts per step) even when the code compiles, and even when the missing
+  ``scicode.compare.cmp`` helper is supplied (Part VI.1 - the fix removed the
+  ``ModuleNotFoundError`` class but the steps still do not pass). No evidence channel turns a
+  wrong derivation into a right one.
+* **algorithmic efficiency** - ``57.5``/``60.5``/``64.6`` (Part VIII.1): the model's ODE-shooting
+  / Monte-Carlo loops are too slow at 900 s, so their score is capped for every arm.
+* **output-format failure** - the prose/SyntaxError stream of Part VIII.2, which costs attempts
+  but not (on this core) passes.
+
+None of the three is addressable by better *evidence*, which is the structural reason the
+13-scheme search of Parts O-VII plateaued.
+
+### VIII.5 Verdict after Part VIII
+
+* The held-out ladder survives both audits: the 180 s cap hits every arm equally and hides no
+  wins, and the S9 gap is unchanged when the budget is doubled.
+* The strongest available statement is now: **diagnostic verifier feedback (S9 ``feedback_pos``)
+  adds ~+9pp pooled / +14.5pp on Qwen over base on the 12 hardest SciCode problems, is budget-
+  stable (R=3 and R=6), and at R=3 beats base at R=6 - while the residual 25-sub-step core fails
+  for reasons (hard derivations, slow algorithms, non-code replies) that no evidence channel
+  reaches.**
+* Best configuration is unchanged from Part VII.3: Qwen + ``feedback_pos`` (S9), 3 rounds.
+
+### VIII.6 How much headroom is left at all (oracle ceiling)
+
+Taking the per-sub-step **union** over the 15 post-fix runs (3 models x 5 arms, 255
+sub-step-instances each):
+
+| selector | sub-steps passed |
+|----------|-----------------:|
+| best single arm, best model (Qwen x S14 / S3) | 53/85 (62.4%) |
+| best arm within a model, unioned over its 5 arms (Qwen) | 55/85 (64.7%) |
+| union over **all** 3 models x 5 arms (an oracle that always picks the right run) | **60/85 (70.6%)** |
+
+So even an inference-time oracle that knew which model and arm to trust for every sub-step would
+reach only 70.6%: the remaining ~25 sub-steps fail in all 15 runs, and 25 more are passed by some
+run but not by any single configuration. The gap between the best *achievable* single
+configuration (62.4%) and the oracle ceiling (70.6%) is a *selection* gap, not an evidence gap -
+there is no feedback channel left that closes it, which bounds the "stronger EGAB scheme" search
+on this dataset at +8pp and only with an oracle.
+
+### VIII.7 S19 (`feedback_posfmt`): the diagnosis-driven combined arm - nominal best, not separable
+
+Part VIII.2 identifies the prose/SyntaxError stream as the one failure class that is *partly*
+recoverable (78% of round-1 non-code replies compile on a re-ask). S19 is the arm that follows
+directly from that: S9's diagnostic evidence, **plus** an explicit format-retry paragraph
+prepended whenever the previous reply was not valid Python (``_compiles`` on the extracted code).
+It is a strict superset of S9's message and costs nothing extra (same rounds). Data:
+``plan/egab-crossmodel-20261007/s19/``.
+
+| arm | steps (3 models x 85) | step% |
+|-----|----------------------:|------:|
+| base              | 113/255 | 44.3% |
+| feedback_diag (S3)| 139/255 | 54.5% |
+| feedback_pos (S9) | 136/255 | 53.3% |
+| **feedback_posfmt (S19)** | **142/255** | **55.7%** |
+
+Paired, pooled over models:
+
+| contrast | delta | disc / conc | p |
+|----------|------:|------------:|--:|
+| S19 vs base | +29 | 36 / 7 | < 1e-4 |
+| S19 vs S3   | +3  | 17 / 14 | 0.72 |
+| S19 vs S9   | +6  | 23 / 17 | 0.43 |
+
+Per model, S19 is a large win on one model and a loss on the others - the same pattern that
+falsified S14 (Part V.3):
+
+| model | base | S3 | S9 | S19 |
+|-------|-----:|---:|---:|----:|
+| glm-flash | 37 | 44 | 44 | **53** |
+| deepseek  | 37 | 44 | 42 | 42 |
+| Qwen      | 39 | 51 | 50 | 47 |
+
+S19 posts the highest pooled number ever measured on this sample (55.7%) and beats base
+decisively, but it is statistically indistinguishable from S3 and S9 (p = 0.72 / 0.43) and its
+gain is concentrated in the single model/run with the largest variance. It is **not** a
+separable improvement, and it does not change the recommended configuration. The mechanism is
+exactly the one VIII.2 predicted: a format retry recovers *code*, not *answers*.
+
+---
+
+## Part IX - precise knowledge extraction for the EGAB brief (2026-10-09)
+
+Repo is on the full lab NFS (`nas2.../labdata2/jiajunwang`, 81T, 100% full, ENOSPC), so this is
+staged here and must be copied into `plan/egab-stronger-20261006/SURVEY.md` once space is free.
+Data/scripts were backed up to `/run/determined/workdir/home/egab_backup_20261009/`.
+
+### IX.1 The defect: the brief was routed to the wrong knowledge
+
+`scicode_protocol.route_units` (v1) picks a domain by raw `str.count` substrings over the
+*problem-level* text and defaults to `numerical_linear_algebra` when every score is 0. Measured
+(`scripts/eval_scicode_routing.py`, hand labels of the 12 held-out sub-problems):
+
+| | knowledge actually needed | v1 route |
+|---|---|---|
+| p57 1D harmonic oscillator (Numerov/shooting) | numerical ODE | quantum |
+| p58 Tolman-Oppenheimer-Volkoff | astro | stat_mech_md |
+| p63 Black-Scholes option price | finance | **bio_chem** |
+| p66 Kolmogorov-Crespi potential | molecular potential | **numerical_linear_algebra (default)** |
+| p68 helium diffusion Monte Carlo | quantum MC | stat_mech_md |
+| p69 LEG Dyson/Raman | many-body response | **numerical_linear_algebra (default)** |
+
+**v1 attaches the right knowledge to 6/12 held-out problems.** Split-wide, 20/67 problems score 0
+for every domain and therefore all receive the same arbitrary default, and ties are resolved by
+injecting *all* tied domains (p71 got `quantum` **and** `bio_chem`).
+
+### IX.2 The precise extractor (v2, `scripts/scicode_route_v2.py`)
+
+* a 12-domain taxonomy that matches what SciCode asks for (numerical ODE/PDE, many-body response,
+  quantum Monte Carlo, molecular potentials, astro, finance, optics/EM, diffraction, electronic
+  structure, quantum information, statistical mechanics, numerical linear algebra);
+* word-boundary matching of *distinct* terms (so `spin` no longer fires inside `spinning`);
+* routing on the problem text **plus the current sub-step's description/background**, so a step
+  that pivots (e.g. the MC step inside an analytic problem) gets its own unit;
+* **abstention** instead of a default when nothing matches;
+* an extracted **reuse contract**: the exact signatures of every earlier sub-step's function, and
+  which of them this step's description names as required (55/291 = 19% of test sub-steps name
+  one; nothing about this was ever surfaced before).
+
+Result: **precision@1 12/12 and top-2 recall 12/12** on the held-out set (from 6/12).
+
+### IX.3 Does the precision convert into results? (S20, held-out 3 models x 85 sub-steps, R=3, 2 samples)
+
+Two independent samples of every arm (``s20/`` and ``s20rep/``), poolable per
+(sample, model, problem, step); ``scripts/analyze_scicode_ix.py``.
+
+| arm | what it carries | steps |
+|-----|-----------------|------:|
+| base | nothing | 226/510 (44.3%) |
+| feedback_diag (S3) | diagnostics | 278/510 (54.5%) |
+| feedback_pos (S9) | diagnostics + passing evidence | 272/510 (53.3%) |
+| egab_v3 | protocol + **v1 routed units** + diagnostics | 280/510 (54.9%) |
+| egab_v3n | protocol + diagnostics, **no routed units** | 267/510 (52.4%) |
+| egab_route2 | **v2 precise units**, no feedback | 119/255 (46.7%) |
+| egab_route3 | v2 precise units + reuse contract, no feedback | 107/255 (42.0%) |
+| egab_route2fb | v2 precise units + diagnostics | 138/255 (54.1%) |
+| egab_route3fb | v2 precise units + reuse contract + diagnostics | 132/255 (51.8%) |
+
+Paired (pooled, same keys):
+
+| contrast | delta | p |
+|----------|------:|---:|
+| egab_v3 vs base | +54 | <1e-4 |
+| egab_v3 vs feedback_diag | +2 | 0.91 |
+| egab_v3 vs feedback_pos | +8 | 0.42 |
+| egab_v3 vs egab_v3n (**routed units on/off**) | +13 | 0.15 |
+| egab_v3n vs feedback_diag | -11 | 0.22 |
+| egab_route2fb vs egab_v3 (**precise vs imprecise routing**) | -7 | 0.30 |
+| egab_route3fb vs egab_v3 | -13 | 0.053 |
+
+Three conclusions:
+
+1. **The knowledge brief alone does nothing.** Without feedback, the precise brief (46.7%) and
+   the precise brief + reuse contract (42.0%) are statistically identical to base (44.3%).
+   This is the v1 result of the whole survey, unchanged.
+2. **More precise routing does not help.** Holding diagnostics fixed, the v2 precise router
+   (route2fb 138/255, route3fb 132/255) is *no better* than the imprecise v1 router
+   (egab_v3 145/255 in that sample): -7 (p=0.30) and -13 (p=0.053). Precision per se is not the
+   lever.
+3. **The "routed units add +17" signal from the first sample did not replicate.** Sample 1 gave
+   egab_v3 145 vs egab_v3n 128 (+17, p=0.0095); sample 2 gave 135 vs 139 (**-4**, p=0.60).
+   Pooled over both samples the ablation is **+13 (p=0.15)**, and null in *every* model separately
+   (glm-flash +4 p=0.57, deepseek +7 p=0.19, Qwen +2 p=0.83). This is the S14 pattern again: a
+   p<0.05 single-sample effect that a repeat erases. **The routed domain units add nothing
+   measurable.**
+
+### IX.4 Verdict after Part IX
+
+* The hypothesis "extract the needed knowledge more precisely" is **falsified** on this dataset.
+  The router is now verifiably correct (12/12 vs 6/12 held-out; abstains instead of guessing;
+  adds exact reuse contracts), and the score does not move: precise routing on top of diagnostics
+  is -7/-13 steps vs the imprecise router, and the brief adds +2 over diagnostics alone (p=0.91).
+* The knowledge channel as a whole remains **feedback-dependent**: alone it is null, and on top of
+  diagnostics it is not separable. Everything that moves the number on SciCode is the
+  *verifier diagnostic*, not the *brief*.
+* Best configuration is therefore unchanged and now with a wider base: diagnostics (S3
+  `feedback_diag` / S9 `feedback_pos`); ``egab_v3`` (protocol + routed units + diagnostics) posts
+  the highest single number (56.9% in one sample) but is statistically tied with S3 (54.5%) over
+  two samples (p=0.91).
+
+## Part X - problem-specific knowledge extraction, again: three more nulls and the real blocker (2026-10-09)
+
+Part IX falsified *routing* precision. Part X tests the other reading of "extract the knowledge the
+problem needs": do not classify the domain - quote the problem's own mathematics. Everything below
+is held-out (12 problems / 85 sub-steps), 3 models (glm-flash, deepseek, Qwen), R=3.
+
+### X.1 S21 - the equation/contract spec sheet is null (`scripts/scicode_spec.py`)
+
+New module `scicode_spec.render_step_spec` extracts, verbatim from the current sub-step's own text,
+(a) every displayed equation in the step description / background / problem statement, (b) the
+header docstring parsed into `name -> meaning, type, unit` rows, (c) quoted unit/convention
+sentences, (d) the declared `return` line. Coverage on the 85 held-out steps: **equations 63/85
+(74%), contract rows 84/85 (99%)**, mean sheet 1176 chars. Verified by hand on p69.6 (the Dyson
+self-energy integral) and p63.3 (the full Black-Scholes finite-difference stencil with a/b/c
+coefficients and `V^{n+1} = D V^n + B`) - formulas that were previously buried in LaTeX prose are
+now surfaced explicitly.
+
+Arms: `spec` (sheet only, no feedback) and `egab_spec` (sheet + diagnostics).
+
+| arm | steps |
+|-----|------:|
+| base | 113/255 (44.3%) |
+| spec (sheet, no feedback) | 108/255 (42.4%) |
+| feedback_diag (S3) | 139/255 (54.5%) |
+| egab_spec (sheet + diagnostics) | 139/255 (54.5%) |
+| egab_v3 | 145/255 (56.9%) |
+
+Paired: `spec` vs `base` **-5 (p=0.33)**; `egab_spec` vs `feedback_diag` **+0, 13/13 discordant,
+p=1.00**; `egab_spec` vs `egab_v3` -6 (p=0.39).
+
+Two things are worth separating. The extraction is *correct* - it really does surface the equations
+and the contract. But it does not help, for a structural reason: **every line of the sheet is quoted
+from the prompt the model already receives.** The spec sheet only re-orders and emphasises in-context
+text, so it cannot add knowledge. That is the clean explanation of a repeated null: on this benchmark
+the solver's problem-specific knowledge is *in the prompt already*, and re-presenting it is a no-op.
+
+### X.2 The real blocker on the unsolvable steps: the model never emits code
+
+Scanning all 1086 attempts of S21, 114 die at import/setup with a `SyntaxError`. Of those, 89 have a
+stored candidate that does not compile, and **88/89 hit the 4096 completion ceiling with zero code
+emitted** (median = max = 4096); 83 are glm-flash, and they are concentrated almost entirely on the
+two problems that never pass: p69 (40 attempts) and p73 (31). The reply is a wall of reasoning prose
+that runs out of budget before the function is written, and `extract_code` used to hand that prose
+straight to the evaluator.
+
+Direct probes on p69/p73 (glm-flash, one call each):
+
+| intervention | result |
+|---|---|
+| `max_tokens` 4096 -> 8192 | 4096: 9311 chars of prose, no `def`. 8192: 19404 chars of prose, no `def`. Budget is not the constraint. |
+| code-conversion re-ask (hand the model its own analysis back, "reply with only the code") | still prose; no fence |
+| assistant prefill (` ```python\ndef <header>(): `) | ignored - the model starts its own prose |
+| fresh minimal prompt, "write ONLY the implementation", 2048 tokens | 2048 tokens of prose, no code |
+
+So the residual failures on p69/p73 are **not** a knowledge-extraction problem and **not** a budget
+problem: glm-flash enters an unbounded deliberation loop on these two problems and does not commit to
+code at any budget or under any instruction we tried. (Qwen's `egab_v3` does solve 4/9 of p73, so the
+problem is solvable within the model pool; glm-flash alone is blocked.)
+
+Harness clean-up that came out of this and is kept (`_has_code`, prose-free `extract_code`): a
+non-compiling or empty candidate is no longer evaluated as if it were a program, and `POSFMT` now
+tests non-emptiness as well as parseability (`_compiles("")` is `True`, which silently disabled the
+original guard). This changes telemetry, not scores.
+
+### X.3 Where the brief *does* pay, and why it is not additive
+
+Per-problem, per-model, the two briefs win on **disjoint** families:
+
+| problem | base | egab_v3 | egab_spec | best |
+|---|---|---|---|---|
+| p57 1D harmonic oscillator (glm) | 2/5 | **4/5** | 2/5 | v3 |
+| p64 GCMC (glm) | 3/6 | **5/6** | 4/6 | v3 |
+| p65 GHZ fidelity (glm) | 3/6 | **5/6** | 4/6 | v3 |
+| p66 Kolmogorov-Crespi (glm) | 3/6 | **4/6** | 3/6 | v3 |
+| p11 GADC entanglement (glm) | 8/12 | 11/12 | **12/12** | spec |
+| p63 Black-Scholes (glm) | 4/6 | 3/6 | **5/6** | spec |
+| p71 GADC coherent info (glm / Qwen) | 1/9 / 1/9 | 9/9 / 6/9 | **9/9 / 9/9** | - |
+
+p11 (8/12 -> 12/12, +4 steps) and p71 (1/9 -> 9/9, +8 steps) in two of three models are the largest,
+most reproducible single-problem effects in the whole survey, and each is produced by a *brief*, not
+by the diagnostic loop - `feedback_diag` reaches only 11/12 and 7/9 on them. So a targeted,
+problem-shaped brief really can buy steps - precisely on the problems where the model can terminate
+its reasoning and act on it. That is the positive half of the answer.
+
+### X.4 S23 (union brief) and S24 (brief ensemble): merging the two winners is harmful
+
+Since the two briefs win on disjoint problems, the obvious move is to combine them. It does not work.
+
+* **S23 `egab_v3s`** appends the routed-domain brief *and* the spec sheet in one prompt:
+  **125/255 (49.0%)**, vs `egab_v3` **-20 (p=0.0003)**, vs `egab_spec` -14 (p=0.020), vs
+  `feedback_diag` -14 (p=0.029), vs base +12 (p=0.096). It loses both donors' wins
+  (Qwen p63 6/6 -> 1/6; glm p71 9/9 -> 6/9). Padding the prompt with more correct knowledge is
+  worse than either brief alone.
+* **S24 `egab_ens`** draws both briefs (round 1), evaluates each, keeps the one with the higher
+  visible partial pass count, then repairs only the winner (cost-matched: `--rounds 2` = 3 calls
+  per step, the same as every R=3 single-brief arm). Result **127/255 (49.8%)**, vs `egab_v3`
+  -18 (p=0.005), vs `egab_spec` -12 (p=0.043), vs base +14 (p=0.020). The coarse `passed/total`
+  signal does not identify the better brief, and spending the round-1 budget on two briefs rather
+  than one draw-plus-repairs costs more than the selection recovers. (Caveat: `--rounds 2` gives the
+  ensemble one fewer repair round than the R=3 comparators; per problem it still fails to dominate
+  either donor, e.g. glm p71 6/9 vs v3 9/9, so the deficit is not only the round count.)
+
+Both S23 and S24 ran after the X.2 extractor clean-up, so their `base` / `feedback_diag` / `egab_v3`
+comparators are the earlier runs taken with the old extractor. That change is pass-rate-neutral by
+construction: it only replaces "prose was evaluated and raised a `SyntaxError`" with "an empty
+candidate was evaluated and failed to define the function", i.e. the attempt fails either way.
+
+### X.5 Verdict after Part X
+
+* "Extract the problem's own needed knowledge more precisely / more completely" is **falsified a
+  third time** (S21 sheet, S23 union, S24 ensemble). The sheet is correct and still worth nothing,
+  because its content is already in the prompt; combining briefs and re-selecting between them makes
+  things worse.
+* The unified explanation across Parts VI, IX and X: on SciCode the *knowledge* channel
+  (briefs, in any form) moves the score only through the **verifier repair loop**; the briefs are
+  worth something only where the model already reaches code (p11, p71). The two hard problems
+  (p69, p73) are blocked by a *generation* failure - the model never emits code - which no prompt
+  content can repair.
+* **Best EGAB is unchanged: `egab_v3`** (protocol + routed units + diagnostic feedback),
+  **145/255 = 56.9%** on the held-out 12-problem SciCode set, statistically tied with S3
+  `feedback_diag` (54.5%) and S9 `feedback_pos` (53.3%) over two samples, and clearly above base
+  (44.3%). Best dataset remains the SciCode held-out core (12 problems / 85 sub-steps).
+* Practical recommendation: do not invest further in brief content. The two levers left with
+  support in the data are (i) the models that terminate - Qwen solves p73 4/9 where glm-flash gets
+  0/9 - and (ii) the repair-loop budget, which Part VIII showed is Pareto-optimal at R=3.
+
+Artifacts: `scripts/scicode_spec.py`, `scripts/analyze_scicode_s21.py`, `scripts/analyze_scicode_s22.py`,
+`scripts/analyze_scicode_s23.py`, `scripts/analyze_scicode_s24.py`; arms `spec`, `egab_spec`,
+`egab_code`, `egab_spec_code`, `egab_v3s`, `egab_ens` in `scripts/run_scicode_egab.py`; data in
+`plan/egab-crossmodel-20261007/{s21,s22probe2,s23,s24}/`.
+
+## Part XI - the one knowledge layer the prompt does not contain, and the ensemble ceiling (2026-10-10)
+
+Part X established *why* the spec sheet was worth nothing: every line of it is quoted from the
+prompt. Part XI tests the complementary case - knowledge that is genuinely external - and then the
+last structural idea left, a verifier-selected cross-model ensemble. Both are null, and together
+they close the search. Held-out (12 problems / 85 sub-steps), 3 models, R=3 unless stated.
+
+### XI.1 What the failures are actually made of (measured, not assumed)
+
+Taxonomy of every failing attempt over the held-out core (`errors`/`first_failure` of every attempt
+of `base` and `feedback_diag`, all three models):
+
+| cause | glm-flash | deepseek | Qwen |
+|---|---:|---:|---:|
+| value mismatch (AssertionError) | 45 | 83 | 92 |
+| code channel (SyntaxError/NameError) | 67 (base) | 19 | 21 |
+| shape / index | 14 | 19 | 12 |
+| API use (TypeError/AttributeError/Import) | 7 | 12 | 4 |
+| timeout (>180 s) | 5 | 9 | 7 |
+
+Two facts follow. (a) Outside glm-flash's rambling, the dominant failure is a **wrong value**; API
+and library misuse is a rounding error (4-12), so "give the model the library API" is not the lever.
+(b) The *size* of those value errors is the informative part: over deepseek's residual failures the
+verifier's bins are `~1e0` (92), `~1e1` (28), `>1e2` (26) against `~1e-1` (12) and `~1e-3` (12).
+A 10x/100x error is a unit-system or physical-constant slip, not a wrong formula.
+
+And the prompt never supplies those constants: the entire method KB (`scicode_protocol.DOMAIN_UNITS`
++ `scicode_route_v2.DOMAIN_UNITS_V2`, 12 domains) contains **zero numeric constants** - the only unit
+sentence anywhere is "eV vs J" - and four held-out problems (p11, p65, p68, p71) contain no unit
+token at all, so their convention has to come from the solver's own knowledge.
+
+### XI.2 S25 - the constants / unit-system card (`scripts/scicode_constants.py`)
+
+A domain-keyed card (routed by the Part IX v2 router, which is 12/12 precise) giving the unit system
+and the exact CODATA/2019-SI values with the inversions that are easy to get wrong: Ha=27.211386245988 eV,
+Ry=13.605693122994 eV (half a Ha), a0=0.529177210903 A, e^2/4pi eps0=14.399645478 eV*A,
+k_B=3.166811563e-6 Ha/K=8.617333262e-5 eV/K, hc=1239.841984 eV*nm, kcal/mol=0.043364105 eV, the
+Busing-Levy B matrix, the LJ well depth, log2 vs ln in entropy, and an explicit rule to fix the unit
+system before coding. Nothing is keyed to a problem id and nothing comes from the hidden tests.
+
+| arm | steps |
+|-----|------:|
+| base | 113/255 (44.3%) |
+| **units** (constants card only) | **120/255 (47.1%)** |
+| spec (Part X sheet only) | 108/255 (42.4%) |
+| egab_route2 (Part IX precise units only) | 119/255 (46.7%) |
+| feedback_diag (S3) | 139/255 (54.5%) |
+| **egab_units** (card + diagnostics) | **135/255 (52.9%)** |
+| egab_v3 | 145/255 (56.9%) |
+
+Paired: `units` vs `base` **+7 (p=0.12)**; `egab_units` vs `feedback_diag` **-4 (p=0.58)**.
+
+So the constants card is the *best-motivated and best-performing knowledge-only arm in the entire
+survey* (47.1% vs 44.3% base, ahead of the precise routed units at 46.7% and the spec sheet at
+42.4%) - and it still does not convert. On top of the verifier it is, if anything, 4 steps worse.
+The pattern across five contents is now sharp:
+
+| knowledge-only arm | content | steps |
+|---|---|---|
+| spec | equations quoted from the prompt | 42.4% |
+| egab_route3 | precisely routed method units + reuse contract | 42.0% |
+| egab_route2 | precisely routed method units | 46.7% |
+| units | exact numeric constants + unit system | 47.1% |
+| **all knowledge+diagnostics arms** | *any* of the above | **51.8 - 54.5%** |
+| base | nothing | 44.3% |
+
+Every knowledge-only arm sits in a 42-47% band around base; every knowledge+diagnostics arm sits in a
+52-55% band statistically indistinguishable from diagnostics alone. **The content of the brief is
+almost irrelevant; the verifier is the channel.**
+
+### XI.3 S26 - verifier-selected cross-model ensemble (`egab_xm`)
+
+The per-model spread is large (egab_v3: glm-flash 54/85, deepseek 40/85, Qwen 51/85) and the models
+solve *different* problems (Qwen gets p73 4/9 where glm gets 0/9; glm gets p66 4/6 where Qwen gets
+4/6 and deepseek 4/6). A naive per-step oracle over the three models is **59/85 (69.4%)**, i.e. 5
+steps of real headroom above the best single model. The selection signal the harness already trusts -
+the visible partial pass count `passed/total` - is exact enough for this in principle, because
+`all_passed` implies `passed == total` is maximal.
+
+Implementation: round 1 draws once from each of the three models with the `egab_v3` brief **on the
+shared accumulated prefix**, keeps the candidate with the higher visible pass count, and repairs only
+the winner with its own model. Cost 5 calls/step; the cost-matched control is glm-flash `egab_v3` at
+R=5 (also 5 calls/step).
+
+| configuration | steps (same 85) |
+|---|---:|
+| egab_xm, 3-model ensemble | **54/85 (63.5%)** |
+| egab_v3 glm-flash (best single config) | **54/85 (63.5%)** |
+| egab_v3 Qwen | 51/85 |
+| egab_v3 deepseek | 40/85 |
+| egab_v3 glm-flash @ R=5 (cost-matched control) | 50/85 |
+| naive per-step oracle (3 models) | 59/85 (69.4%) |
+
+Paired: `egab_xm` vs glm-flash **+0 (4/4, p=1.00)**; vs deepseek +14 (p=0.004); vs Qwen +3 (p=0.61);
+vs the cost-matched glm-flash@R=5 **+4 (7/3, p=0.34)**. More rounds on one model does not help either
+(glm-flash R=5 50/85 vs R=3 54/85, -4 p=0.29), confirming Part VIII's budget-stability.
+
+The ensemble therefore **ties the best single model exactly and captures 0 of the 5-step oracle
+headroom**, at 1.67x cost. Two mechanisms, both already visible in the survey:
+
+* **Prefix-locking (Part Q) defeats per-step selection.** A candidate validated under its own chain
+  is not the same candidate under the ensemble's shared chain. That is why the ensemble loses
+  p57 (2/5 vs glm's 4/5) and p64/p66 while gaining p58 (5/5) and p63 (6/6, against <=3/6 for every
+  donor): the *prefix*, not the selection, is what moves. The gains and losses cancel.
+* The coarse `passed/total` signal makes argmax degenerate on ties, so selection is often just "the
+  first draw".
+
+### XI.4 A reporting correction, and the final answer
+
+The pooled "145/255 (56.9%)" figure quoted since Part IX is the **sum of the three separate model
+runs over the same 85 sub-steps**, i.e. an average over models (48.3/85 each); it is not the rate of
+any single configuration. The best single configuration on this held-out set is
+**glm-flash `egab_v3` = 54/85 = 63.5%** (Qwen `egab_v3` = 51/85 = 60.0%). The cross-model ensemble's
+63.5% is therefore *tied*, not an improvement.
+
+Five consecutive knowledge-side schemes now fail to beat the verifier arm (S21 spec sheet, S23 union
+brief, S24 brief ensemble, S25 constants card, S26 cross-model ensemble). The answer to "what
+knowledge is useful" is measured rather than argued: **not any static brief - the verifier's own
+evidence (the failing check's inputs and the model's own outputs) inside a repair loop.** Every
+static content tested, including the one layer absent from the prompt, lands within 3 points of base;
+every arm that carries the verifier lands 8-11 points above it, regardless of what else it carries.
+Remaining levers with any support in the data: model choice, and the repair loop (flat or slightly
+negative beyond R=3).
+
+Artifacts: `scripts/scicode_constants.py`, `scripts/analyze_scicode_s25.py`,
+`scripts/analyze_scicode_s26.py`; arms `units`, `egab_units`, `egab_v3u`, `egab_xm` in
+`scripts/run_scicode_egab.py`; data in `plan/egab-crossmodel-20261007/{s25,s26}/`.
+
+## Part XII - an audit of what the brief actually says about the problem (2026-10-10)
+
+Parts IX-XI measured whether the brief *changes the score*. This part answers the prior question:
+is the brief's content about the problem it is attached to? Measured with
+`scripts/audit_brief_usefulness.py` and a symbol-coverage probe over all 85 held-out sub-steps.
+
+### XII.1 Four levels, four different answers
+
+| level | measure | answer |
+|---|---|---|
+| domain | Part IX router vs hand labels | **12/12 correct** |
+| facts | numeric literals in the brief absent from the prompt | 0-13 per problem (0 for the atomic-unit ones until XII.2) |
+| *the step's own objects* | fraction of the step's symbols named in the brief | **27% (330/1229); 14/85 steps get 0%** |
+| score | Part XI paired contrasts | **no effect** (see XII.3) |
+
+The symbol probe takes, for each sub-step, the identifiers in that step's own displayed equations
+plus its argument names, and asks how many appear anywhere in the brief. The matched-domain brief
+covers 27%; a *shuffled* brief (another problem's domain, same step index) covers 9%. So the routing
+is doing real work - on-topicness triples the coverage - but three quarters of the quantities the
+step is about are never mentioned.
+
+The failures are not marginal misses, they are the object of the step:
+
+* **p66.3** - the Kolmogorov-Crespi coefficients `C0, C2, C4, C_0, C_2, C_4`: **0/35** covered
+  (the card discusses LJ-like potentials, not this potential's coefficient series).
+* **p11.1 / p71.1** - the operator products `a_1b_1, a_2b_2, a_1b_n, ...`: **0/25**.
+* **p68.4** - `nabla_, r_, frac, aligned, begin, end`: **0/8**.
+
+At the same time, redundancy is lower than Part X implied: only 10-53% of the brief's sentences
+overlap the prompt, i.e. most of the brief *is* new text. It is new text about the general method
+("use a stable solver", "keep energies complex"), not about `C4`.
+
+So the sharp statement of the result is: **the EGAB brief describes the class of problem, not the
+quantity to compute - and the quantity to compute is the one thing the prompt already supplies.**
+That is exactly why the spec sheet (Part X, quoted from the prompt) and the routed units (Part IX,
+about the class) both fail to convert, and it locates the missing layer precisely: to help, the brief
+would have to name the step's own objects, which is either already in the prompt or is the answer.
+
+### XII.2 A defect in the constants card, the fix, and the second sample (S25b)
+
+The audit found a real bug in my own Part XI card: the atomic-unit domain blocks open with
+"Same atomic-unit system as C1" - and C1 was never included. p68 (helium DMC) and p69 (Dyson)
+therefore received **0 numeric constants**, exactly the two problems whose failures are 1e0-1e1
+scale errors. Fixed: `electronic_structure`, `many_body_response` and `qm_monte_carlo` now carry
+`_ATOMIC_AU`; p68 and p69 go from 0 to 13 novel numerals each.
+
+Re-ran the arm (S25b) with the corrected card, same 12 problems, 3 models, R=3:
+
+| arm | S25 (card missing C1) | S25b (card fixed) |
+|---|---:|---:|
+| base | 113/255 | 113/255 |
+| units (card only) | 120/255 (47.1%) | **107/255 (42.0%)** |
+| feedback_diag (S3) | 139/255 | 139/255 |
+| egab_units (card + diagnostics) | 135/255 (52.9%) | **138/255 (54.1%)** |
+
+Paired, S25b: `units` vs base **-6 (p=0.26)**; `egab_units` vs `feedback_diag` **-1 (p=1.00)**;
+`egab_units` vs `egab_spec` -1 (p=1.00).
+
+Per problem, the newly-constant-bearing problems move by noise and cancel: p57 glm-flash 2/5 -> 4/5,
+p69 deepseek 0/8 -> 1/8, p68 Qwen 2/8 -> 3/8, against glm-flash p71 9/9 -> 3/9 in the same arm.
+Delivering the correct constants to the problems that lacked them changed nothing.
+
+The constants card now has **two independent samples, both null on the decisive contrast**
+(-4 p=0.58; -1 p=1.00). Knowledge-only it is if anything harmful once it is complete (-6 vs base).
+
+### XII.3 Direct answer to "is the EGAB brief useful for solving the corresponding problem?"
+
+* **As defined knowledge (domain):** yes - the router picks the right field 12/12, and the brief's
+  facts are correct (CODATA constants, the right unit system, the right Busing-Levy B matrix).
+* **As a description of the problem at hand:** mostly no - 27% symbol coverage, 16% of steps at 0%.
+  It is advice about the class.
+* **As an effect on solving:** no. Five contents, two samples of the best one, and every paired
+  contrast on top of the verifier is within +-4 steps with p >= 0.26. Alone, the best knowledge-only
+  arm is +7/-6 around base depending on the sample.
+* The knowledge that *is* useful is the verifier's evidence inside the repair loop (Part XI.4), which
+  is the only channel that has ever moved this benchmark.
+
+Artifacts: `scripts/audit_brief_usefulness.py`; fixed `scripts/scicode_constants.py`;
+`scripts/analyze_scicode_s25b.py`; data in `plan/egab-crossmodel-20261007/s25b/`.

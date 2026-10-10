@@ -19,11 +19,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 WORKER = r'''
-import ast, json, os, sys, traceback
+import ast, json, os, sys, traceback, types
 sys.path.insert(0, os.environ["SCICODE_SCRIPTS"])
 import numpy as np
 import scipy as sp
 from scicode_h5 import process_hdf5_to_tuple
+from scicode_cmp import are_dicts_close, cmp_tuple_or_list
+
+
+def _install_scicode_compare():
+    """Publish the upstream ``scicode.compare.cmp`` helpers that some test cases
+    import. Without them those tests raise ModuleNotFoundError for every
+    candidate, which is an unsatisfiable check rather than a wrong answer."""
+    root = types.ModuleType("scicode")
+    root.__path__ = []
+    compare = types.ModuleType("scicode.compare")
+    compare.__path__ = []
+    cmp_mod = types.ModuleType("scicode.compare.cmp")
+    cmp_mod.cmp_tuple_or_list = cmp_tuple_or_list
+    cmp_mod.are_dicts_close = are_dicts_close
+    compare.cmp = cmp_mod
+    root.compare = compare
+    sys.modules.setdefault("scicode", root)
+    sys.modules.setdefault("scicode.compare", compare)
+    sys.modules.setdefault("scicode.compare.cmp", cmp_mod)
+
+
+_install_scicode_compare()
 
 
 def _summarize(v):
@@ -60,6 +82,37 @@ def _relerr_class(a, b):
         if r <= lo:
             return lab
     return ">1e2"
+
+
+def _bin(r):
+    for lo, lab in ((1e-6, "<1e-6"), (1e-3, "~1e-3"), (1e-2, "~1e-2"),
+                    (1e-1, "~1e-1"), (1.0, "~1e0"), (10.0, "~1e1"), (100.0, "~1e2")):
+        if r <= lo:
+            return lab
+    return ">1e2"
+
+
+def _worst(model_val, target_val, rel_cut=1e-2):
+    """Un-aggregated mismatch: worst-element magnitude and how many elements disagree.
+
+    ``_mismatch`` reports the *median* relative error, which reads as a match when
+    only one element of a short tuple is wrong - and the hidden check has still
+    failed. These are the same numbers without the median, kept structured so an
+    arm can render them (the values themselves are still never emitted).
+    """
+    try:
+        a = np.asarray(model_val, dtype=float).reshape(-1)
+        b = np.asarray(target_val, dtype=float).reshape(-1)
+    except Exception:
+        return None
+    if a.shape != b.shape or a.size == 0:
+        return None
+    with np.errstate(all="ignore"):
+        rel = np.abs(a - b) / np.maximum(np.abs(b), 1e-12)
+    if not np.all(np.isfinite(rel)):
+        return {"worst_rel": "non-finite", "n_disagree": int(a.size), "n": int(a.size)}
+    return {"worst_rel": _bin(float(rel.max())),
+            "n_disagree": int(np.sum(rel > rel_cut)), "n": int(a.size)}
 
 
 def _mismatch(model_val, target_val):
@@ -157,6 +210,40 @@ def _localization_for(test_code, ns, target):
     return ""
 
 
+def _worst_for(test_code, ns, target):
+    """Worst-element mismatch for the first target comparison the failing test makes."""
+    try:
+        tree = ast.parse(test_code)
+    except Exception:
+        return None
+    env = dict(ns)
+    setup = [n for n in tree.body if not isinstance(n, ast.Assert)]
+    if setup:
+        try:
+            mod = ast.Module(body=setup, type_ignores=[])
+            ast.fix_missing_locations(mod)
+            exec(compile(mod, "<setup>", "exec"), env)
+        except Exception:
+            pass
+    for node in tree.body:
+        if not isinstance(node, ast.Assert):
+            continue
+        for call in ast.walk(node.test):
+            if not isinstance(call, ast.Call):
+                continue
+            for a in call.args:
+                if isinstance(a, ast.Name) and a.id == "target":
+                    continue
+                try:
+                    val = eval(compile(ast.Expression(body=a), "<m>", "eval"), env)
+                except Exception:
+                    continue
+                worst = _worst(val, target)
+                if worst:
+                    return worst
+    return None
+
+
 def _model_outputs(test_code, ns, target=None):
     """Evaluate the model's own outputs for the calls the failing assert makes.
 
@@ -234,7 +321,8 @@ for index, test in enumerate(payload["test_cases"]):
         out["errors"].append("test %d: %s: %s" % (index + 1, type(exc).__name__, str(exc)[:200]))
         out["failed"].append({"index": index + 1,
                               "outputs": _model_outputs(test, ns, target=targets[index]),
-                              "localization": _localization_for(test, ns, targets[index])})
+                              "localization": _localization_for(test, ns, targets[index]),
+                              "worst": _worst_for(test, ns, targets[index])})
         if not out["first_failure"]:
             out["first_failure"] = "\n".join(tb[-6:])
 json.dump(out, open(sys.argv[2], "w"))

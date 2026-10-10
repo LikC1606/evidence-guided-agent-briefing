@@ -41,6 +41,9 @@ from egab_llm_client import chat  # noqa: E402
 from scicode_eval import evaluate_step  # noqa: E402
 from scicode_protocol import (PROTOCOL_UNITS, render_protocol, render_prose,  # noqa: E402
                               render_v3_prose, render_v3_structured)
+from scicode_route_v2 import render_brief_v2, render_brief_v3  # noqa: E402
+from scicode_spec import render_step_spec  # noqa: E402
+from scicode_constants import render_constants_card  # noqa: E402
 
 ASSETS = Path("/run/determined/workdir/data/egabnn/scicode_assets")
 DATASETS = {"dev": ASSETS / "problems_dev.jsonl", "test": ASSETS / "problems_test.jsonl"}
@@ -55,18 +58,44 @@ ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "mem_prior", "egab_mem",
         "feedback_loc", "egab_loc",
         "feedback_mh", "egab_mh",
-        "feedback_restart", "egab_restart")
+        "feedback_restart", "egab_restart", "feedback_posloc", "feedback_precise",
+        "feedback_format", "feedback_cross", "feedback_posfmt", "egab_route2", "egab_route2n",
+        "egab_route3", "egab_v3n", "egab_route2fb", "egab_route3fb",
+        "spec", "egab_spec", "egab_code", "egab_spec_code", "egab_v3s", "egab_ens",
+        "units", "egab_units", "egab_v3u", "egab_xm")
 # v3 = diagnostic feedback channel (failing check inputs + the model's own outputs,
 # never the hidden target) + a structured repair protocol; egab_v3/free_text_v3
 # additionally carry the domain-routed content brief in structured / prose form.
+CODE_ARMS = {"egab_code", "egab_spec_code"}   # S22: prose-only reply -> convert the model's own text to code
+V3S_ARMS = {"egab_v3s"}                       # S23: routed domain brief (v3) + problem-specific spec sheet (the union of the two briefs)
+ENS_ARMS = {"egab_ens"}                       # S24: brief ensemble - draw both briefs, keep the one whose visible partial pass count is higher
+CONST_ARMS = {"units", "egab_units", "egab_v3u"}  # S25: domain-keyed numeric constants + unit-system card
+CONST_FEEDBACK_ARMS = {"egab_units", "egab_v3u"}  # S25b: constants card + diagnostics
+V3U_ARMS = {"egab_v3u"}                       # S25c: routed method units + constants card + diagnostics
+XM_ARMS = {"egab_xm"}                         # S26: cross-model ensemble - one draw per model with the best brief, keep the one the verifier scores higher
 DIAG_ARMS = {"feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
             "feedback_pos", "egab_pos", "egab_mem", "feedback_loc", "egab_loc",
-            "feedback_mh", "egab_mh", "feedback_restart", "egab_restart"}
+            "feedback_mh", "egab_mh", "feedback_restart", "egab_restart",
+            "feedback_posloc", "feedback_precise", "feedback_format", "feedback_cross",
+            "feedback_posfmt", "egab_v3n", "egab_route2fb", "egab_route3fb", "egab_spec"} | CODE_ARMS | V3S_ARMS | ENS_ARMS | CONST_FEEDBACK_ARMS | XM_ARMS
 QUANT_ARMS = {"feedback_quant", "egab_v4"}      # coarse numeric mismatch + contract-first
 BACK_ARMS = {"feedback_back", "egab_back", "feedback_casc", "egab_casc"}  # backtracking repair
 BACK_STRUCTURED_ARMS = {"egab_back", "egab_casc"}   # backtracking + structured brief
 POS_ARMS = {"feedback_pos", "egab_pos"}         # diagnostics + the passing checks' evidence
 LOC_ARMS = {"feedback_loc", "egab_loc"}         # diagnostics + where the mismatch is
+POSLOC_ARMS = {"feedback_posloc"}               # diagnostics + localisation + passing evidence
+PRECISE_ARMS = {"feedback_precise"}             # S15: un-aggregated, explicitly-FAILED diagnostics
+FORMAT_ARMS = {"feedback_format"}               # S16: format-only retry when the reply had no code
+POSFMT_ARMS = {"feedback_posfmt"}               # S19: S9 diagnostics + an explicit format retry when the reply was not Python
+ROUTE2_ARMS = {"egab_route2", "egab_route2n", "egab_route3"}   # S20: precise, step-level domain routing
+ROUTE2_NOUNITS_ARMS = {"egab_route2n"}          # S20b: precise brief WITHOUT the generic protocol units
+ROUTE3_ARMS = {"egab_route3", "egab_route3fb"}  # S20c: precise routing + extracted reuse contract
+V3_NOUNITS_ARMS = {"egab_v3n"}                  # S20d ablation: protocol units + diagnostics, NO routed units
+ROUTE2FB_ARMS = {"egab_route2fb"}               # S20e: precise routing + diagnostics
+SPEC_ARMS = {"spec", "egab_spec", "egab_spec_code"}   # S21: problem-specific spec sheet (equations + contract)
+SPEC_FEEDBACK_ARMS = {"egab_spec"}              # S21b: spec sheet + diagnostics
+
+CROSS_ARMS = {"feedback_cross"}                 # S18: diagnostic repair performed by another model
 MH_ARMS = {"feedback_mh", "egab_mh"}            # multi-hypothesis repair (verifier picks)
 RESTART_ARMS = {"feedback_restart", "egab_restart"}   # coherent suffix restart
 MEM_ARMS = {"mem_prior", "egab_mem"}            # cross-task verified-evidence memory
@@ -135,11 +164,89 @@ def select_problems(problems: list[dict], limit: int | None, seed: int,
     return problems
 
 
-def extract_code(text: str) -> str:
+def _defines(code: str, name: str | None) -> bool:
+    if not name:
+        return False
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    return any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+               and n.name == name for n in ast.walk(tree))
+
+
+def _compiles(code: str) -> bool:
+    try:
+        compile(code, "<candidate>", "exec")
+        return True
+    except SyntaxError:
+        return False
+
+
+def _has_code(code: str) -> bool:
+    """True only for a non-empty, syntactically valid program.
+
+    ``_compiles("")`` is True because the empty module parses, so any guard written as
+    ``not _compiles(code)`` silently accepts a reply that contained no code at all.
+    """
+    return bool(code and code.strip()) and _compiles(code)
+
+
+def _recover_definition(text: str, want: str | None) -> str:
+    """Recover a definition from a reply that contains no code fence.
+
+    Weak models (glm-flash in particular) answer with prose - reasoning, LaTeX,
+    the plan - and never emit a fenced block, so the executor used to receive the
+    prose and fail with a SyntaxError: 14-24% of glm-flash's first attempts never
+    defined the step's function at all, against 0-2% for deepseek and Qwen. This
+    scans the reply for top-level ``def``/``class`` statements and keeps the
+    longest indentation-consistent chunk that parses.
+    """
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines)
+              if re.match(r"^(def |class |async def |@)", line)]
+    candidates = []
+    for start in starts:
+        chunk: list[str] = []
+        for line in lines[start:]:
+            if chunk and line.strip() and not line.startswith((" ", "\t")):
+                break
+            chunk.append(line)
+        candidate = "\n".join(chunk).strip()
+        try:
+            ast.parse(candidate)
+        except SyntaxError:
+            continue
+        candidates.append(candidate)
+    if not candidates:
+        return ""
+    for candidate in sorted(candidates, key=len, reverse=True):
+        if _defines(candidate, want):
+            return candidate
+    return max(candidates, key=len)
+
+
+def extract_code(text: str, want: str | None = None) -> str:
     blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, re.DOTALL)
+    if not blocks:
+        blocks = [b for b in re.findall(r"```(.*?)```", text, re.DOTALL) if b.strip()]
     if blocks:
-        return max(blocks, key=len).strip()
-    return text.strip()
+        blocks = [b.strip() for b in blocks]
+        for block in sorted(blocks, key=len, reverse=True):
+            if _defines(block, want):
+                return block
+        return max(blocks, key=len)
+    recovered = _recover_definition(text, want)
+    if recovered:
+        return recovered
+    # Last resort: only accept the raw text if it is actually Python. Handing prose
+    # (LaTeX / reasoning / unicode) to the evaluator produces a SyntaxError at import
+    # time, so the hidden tests never run and the attempt is silently wasted.
+    try:
+        compile(text.strip(), "<candidate>", "exec")
+        return text.strip()
+    except SyntaxError:
+        return ""
 
 
 def extract_codes(text: str, limit: int = 3) -> list[str]:
@@ -316,7 +423,56 @@ def build_step_prompt(problem: dict, previous_code: list[str], step_index: int, 
             "`# CONTRACT: <inputs> -> <output(s)>; shape=<...>; dtype=<...>; units=<...>`\n"
             "stating the input->output mapping, the required shape and dtype, and the units."
         )
-    if arm in V3_STRUCTURED_ARMS or arm in V4_STRUCTURED_ARMS or arm in BACK_STRUCTURED_ARMS:
+    if arm in V3U_ARMS:
+        # S25c: the routed method units AND the domain constants card. The constants are a
+        # genuinely external layer (numeric values the prompt never states), unlike the spec
+        # sheet, so a union with the method units is not the S23 padding failure.
+        card = render_constants_card(problem, step_index)
+        brief = render_brief_v3(problem, step_index)
+        parts = [render_protocol(PROTOCOL_UNITS)]
+        if brief:
+            parts.append(brief)
+        if card:
+            parts.append(card)
+        prompt += ("\n\n" + "\n\n".join(parts)
+                   + "\nApply the protocol, the reuse contract, the routed units and the "
+                     "constants/unit-system card above while writing this step.\n")
+    elif arm in CONST_ARMS:
+        card = render_constants_card(problem, step_index)
+        prompt += ("\n\n" + card) if card else ""
+    elif arm in V3S_ARMS:
+        # S23: union of the two briefs that each win on a different family of problems -
+        # the domain-routed unit brief (wins p57/p64/p65) and the problem-specific
+        # equation/contract sheet (wins p11/p71). Both are quoted from the problem's own
+        # text, so the union never invents anything the two arms could not already state.
+        sheet = render_step_spec(problem, step_index)
+        brief = render_brief_v3(problem, step_index)
+        parts = [render_protocol(PROTOCOL_UNITS)]
+        if brief:
+            parts.append(brief)
+        if sheet:
+            parts.append(sheet)
+        prompt += ("\n\n" + "\n\n".join(parts)
+                   + "\nApply the protocol, the reuse contract, the routed units and the "
+                     "symbol/equation contract above while writing this step.\n")
+    elif arm in SPEC_ARMS:
+        sheet = render_step_spec(problem, step_index)
+        prompt += ("\n\n" + sheet + "\n") if sheet else ""
+    elif arm in V3_NOUNITS_ARMS:
+        prompt += ("\n\n" + render_protocol(PROTOCOL_UNITS)
+                   + "\nApply the protocol units above while writing this step.\n")
+    elif arm in ROUTE3_ARMS:
+        brief = render_brief_v3(problem, step_index)
+        prompt += ("\n\n" + render_protocol(PROTOCOL_UNITS) + "\n\n" + brief
+                   + "\nApply the protocol, the reuse contract and the routed units above.\n") if brief else ""
+    elif arm in ROUTE2_ARMS or arm in ROUTE2FB_ARMS:
+        brief = render_brief_v2(problem, step_index)
+        if arm in ROUTE2_NOUNITS_ARMS and arm not in ROUTE2FB_ARMS:
+            prompt += ("\n\n" + brief + "\nApply the routed units above while writing this step.\n") if brief else ""
+        else:
+            prompt += ("\n\n" + render_protocol(PROTOCOL_UNITS) + "\n\n" + brief
+                       + "\nApply the protocol and the routed units above while writing this step.\n")
+    elif arm in V3_STRUCTURED_ARMS or arm in V4_STRUCTURED_ARMS or arm in BACK_STRUCTURED_ARMS:
         prompt += ("\n\n" + render_v3_structured(problem)
                    + "\nApply the protocol and the routed domain units above while writing this step.\n")
     elif arm in V3_PROSE_ARMS:
@@ -464,14 +620,43 @@ LOC_HEADER = (
 )
 
 
-def loc_feedback(step: dict, result: dict) -> str:
-    base = diagnostic_feedback(step, result)
+def _loc_block(result: dict) -> str:
     failed = result.get("failed") or []
     lines = [item.get("localization") for item in failed[:3] if item.get("localization")]
     if not lines:
+        return ""
+    return LOC_HEADER + "\n" + "\n".join(f"- check {i.get('index')}: {l}"
+                                        for i, l in zip(failed[:3], lines))
+
+
+def loc_feedback(step: dict, result: dict) -> str:
+    base = diagnostic_feedback(step, result)
+    block = _loc_block(result)
+    return base if not block else base + "\n\n" + block
+
+
+def posloc_feedback(step: dict, result: dict) -> str:
+    """S14: the two ingredients that ever moved the number, merged - diagnostic
+    repair (S3) + localisation of the disagreement (S11) + the already-passing
+    checks as positive evidence (S9)."""
+    base = diagnostic_feedback(step, result)
+    block = _loc_block(result)
+    if block:
+        base = base + "\n\n" + block
+    ev = result.get("passed_evidence") or []
+    if not ev:
         return base
-    return base + "\n\n" + LOC_HEADER + "\n" + "\n".join(f"- check {i.get('index')}: {l}"
-                                                       for i, l in zip(failed[:3], lines))
+    tests = step.get("test_cases") or []
+    lines = [base, "", PASSING_HEADER]
+    for item in ev[:3]:
+        idx = item.get("index", 0)
+        source = tests[idx - 1] if 0 <= idx - 1 < len(tests) else ""
+        shown = re.sub(r"\btarget\b", "<hidden expected>", source)
+        lines.append(f"Passing check {idx} (its inputs):\n```python\n{shown[:600]}\n```")
+        if item.get("outputs"):
+            lines.append("Your function returned, for that check's call:")
+            lines.extend(f"  - {o}" for o in item["outputs"][:3])
+    return "\n".join(lines)
 
 
 MH_PROTOCOL = (
@@ -493,11 +678,113 @@ def mh_feedback(step: dict, result: dict) -> str:
     return diagnostic_feedback(step, result).replace(REPAIR_PROTOCOL, MH_PROTOCOL)
 
 
+PRECISE_HEADER = (
+    "PRECISE DIAGNOSTICS. Every check listed below FAILED - a sub-step only counts when "
+    "ALL of its hidden checks pass, so a small *aggregate* error above does not mean you "
+    "are close. The worst-element magnitude and the fraction of disagreeing elements are "
+    "given for each failing check; the hidden expected values are never shown."
+)
+
+REPAIR_PROTOCOL_PRECISE = (
+    "Repair protocol:\n"
+    "1. Restate the input->output contract this step requires (symbols, units, shapes, dtypes).\n"
+    "2. Classify the failure from the evidence above: does your code not run at all, is the "
+    "shape/dtype wrong, is the disagreement confined to a few elements (indexing/axis/slice/"
+    "edge case) or spread over all of them (formula, factor, unit convention), or is the "
+    "right value returned in the wrong container/order?\n"
+    "3. Change only that cause, and keep everything the other checks already exercise.\n"
+    "Reply with the complete corrected function in a single ```python block."
+)
+
+NO_RUN_PROTOCOL = (
+    "YOUR CODE DID NOT RUN. The hidden checks never reached a comparison, so nothing above "
+    "says anything about your mathematics - the failure is structural:\n{errors}\n"
+    "Repair protocol:\n"
+    "1. Fix ONLY that structural problem: valid Python (no prose or unicode punctuation "
+    "inside the code block), no imports beyond the provided dependencies, the exact function "
+    "header and name from the step.\n"
+    "2. Do not change the formula or the numerical method.\n"
+    "Reply with the complete corrected function in a single ```python block."
+)
+
+
+def precise_feedback(step: dict, result: dict) -> str:
+    """S15: S3's evidence, but the failure is stated explicitly and the mismatch is
+    reported un-aggregated (worst element + disagreeing fraction) instead of by the
+    median, which can read as a match for a short tuple with one wrong element. Code
+    that does not execute gets a structural repair protocol instead of the numeric one.
+    """
+    lines = [f"Your previous implementation of `{step['step_number']}` FAILED: it passed "
+             f"{result['passed']}/{result['total']} hidden checks for this step."]
+    failed = result.get("failed") or []
+    tests = step.get("test_cases") or []
+    if failed:
+        lines.append(PRECISE_HEADER)
+        for item in failed[:3]:
+            idx = item.get("index", 0)
+            source = tests[idx - 1] if 0 <= idx - 1 < len(tests) else ""
+            shown = re.sub(r"\btarget\b", "<hidden expected>", source)
+            lines.append(f"Check {idx} FAILED. Its call:\n```python\n{shown[:900]}\n```")
+            if item.get("outputs"):
+                lines.append("Your function returned, for that call:")
+                lines.extend(f"  - {o}" for o in item["outputs"][:3])
+            worst = item.get("worst")
+            if worst:
+                lines.append(
+                    f"Disagreement: the WORST element is off by {worst['worst_rel']} relative "
+                    f"error and {worst['n_disagree']}/{worst['n']} elements disagree by more "
+                    "than 1%.")
+    elif result.get("errors"):
+        return NO_RUN_PROTOCOL.format(
+            errors="\n".join(f"- {e}" for e in result["errors"][:3]))
+    if result.get("first_failure"):
+        tb = "\n".join(str(result["first_failure"]).splitlines()[-6:])
+        lines.append("Representative traceback:\n```\n" + tb[:900] + "\n```")
+    lines.append(REPAIR_PROTOCOL_PRECISE)
+    return "\n".join(lines)
+
+
+CONVERT_TO_CODE = (
+    "CODE CONVERSION. Your previous reply reasoned about this sub-step but never emitted a "
+    "usable Python function, so the hidden tests could not run at all. Nothing about your "
+    "mathematics is being judged here. Take the analysis you just wrote and turn it into "
+    "code: reply with ONLY a single ```python block containing the complete implementation of "
+    "THIS sub-step's function, using the exact function header given earlier. Preserve every "
+    "formula, constant, unit and sign convention you derived above. No prose, no explanation, "
+    "no LaTeX outside docstrings, no example usage."
+)
+
+
+FORMAT_RETRY = (
+    "FORMAT RETRY. Your previous reply did not contain a usable function definition - it "
+    "was prose, or it did not define the step's function with the exact header. Nothing "
+    "about the mathematics is being judged here. Reply with ONLY a single ```python code "
+    "block containing the complete implementation of the step, using the exact function "
+    "header given earlier. No prose, no explanation, no LaTeX, no example usage."
+)
+
+
+def format_feedback(step: dict, result: dict) -> str:
+    """S16: S3's diagnostic, except that a reply which never produced a definition gets a
+    short format-only retry instead of the numeric evidence. glm-flash writes no usable
+    definition in 14-24% of first attempts (deepseek/Qwen: 0-2%), so for that model the
+    repair budget is being spent on parsing failures rather than on wrong values."""
+    return diagnostic_feedback(step, result)
+
+
 def arm_feedback(arm: str, step: dict, result: dict) -> str:
     if arm in MH_ARMS:
         return mh_feedback(step, result)
     if arm in QUANT_ARMS:
         return quant_feedback(step, result)
+    if arm in PRECISE_ARMS:
+        return precise_feedback(step, result)
+    if arm in FORMAT_ARMS or arm in CROSS_ARMS:
+        return diagnostic_feedback(step, result)
+    if arm in POSFMT_ARMS:
+        return pos_feedback(step, result)
+    if arm in POSLOC_ARMS:
+        return posloc_feedback(step, result)
     if arm in POS_ARMS:
         return pos_feedback(step, result)
     if arm in LOC_ARMS:
@@ -521,13 +808,35 @@ def feedback_message(step: dict, result: dict) -> str:
     return "\n".join(lines)
 
 
+def convert_to_code(messages: list[dict], raw_reply: str, model: str, want: str | None,
+                    max_tokens: int = 3072) -> str:
+    """S22: turn a prose-only reply into code, keeping the model's own derivation as context.
+
+    On hard sub-steps the reasoning model spends its whole completion budget on prose and
+    never writes the function (glm-flash: 88/89 of its non-compiling attempts hit the token
+    ceiling with no ``def``). Raising the ceiling does not help - it just rambles longer - so
+    we hand the model its own analysis back and ask only for the translation to code.
+    """
+    convo = list(messages) + [
+        {"role": "assistant", "content": raw_reply[:8000]},
+        {"role": "user", "content": CONVERT_TO_CODE},
+    ]
+    try:
+        reply = chat(convo, model=model, max_tokens=max_tokens, temperature=0.2,
+                     allow_expand=True, max_tokens_cap=8192, timeout=480,
+                     extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+    except Exception:
+        return ""
+    return extract_code(reply["text"], want=want)
+
+
 def evaluate_accumulated(deps: str, previous_code: list[str], code: str, step: dict) -> dict:
     full = deps + "\n" + "\n\n".join(c for c in previous_code if c) + "\n\n" + code
     return evaluate_step(full, step, H5PY_FILE, python=VENV_PY, timeout=180)
 
 
 def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: int,
-                temperature: float) -> dict:
+                temperature: float, repair_model: str | None = None) -> dict:
     deps = problem["required_dependencies"] or ""
     previous_code: list[str] = []
     step_records: list[dict] = []
@@ -540,8 +849,16 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
         attempts: list[dict] = []
         incumbent: dict | None = None
         for round_idx in range(rounds):
+            # S18: the repair rounds are delegated to a second model, so the same call
+            # budget buys an independent sample of the repair problem rather than a
+            # third draw from the model whose failure is being repaired.
+            if repair_model and round_idx > 0:
+                chain = [x.strip() for x in repair_model.split(",") if x.strip()]
+                round_model = chain[(round_idx - 1) % len(chain)]
+            else:
+                round_model = model
             try:
-                reply = chat(messages, model=model, max_tokens=max_tokens, temperature=temperature,
+                reply = chat(messages, model=round_model, max_tokens=max_tokens, temperature=temperature,
                              allow_expand=True, max_tokens_cap=16384, timeout=480,
                              extra_body={"chat_template_kwargs": {"enable_thinking": False}})
             except Exception as exc:
@@ -553,14 +870,25 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
                 if not cands:
                     cands = [""]
             else:
-                cands = [strip_prior_functions(extract_code(reply["text"]), prior_names)]
+                cands = [strip_prior_functions(
+                    extract_code(reply["text"], want=_function_name(step["function_header"])),
+                    prior_names)]
+            converted_flag = False
+            if arm in CODE_ARMS and not _has_code(cands[0] if cands else ""):
+                converted = convert_to_code(messages, reply["text"], round_model,
+                                            _function_name(step["function_header"]))
+                if _compiles(converted):
+                    cands = [strip_prior_functions(converted, prior_names)]
+                    converted_flag = True
             best_attempt = None
             for cand_rank, code in enumerate(cands):
                 result = evaluate_accumulated(deps, previous_code, code, step)
                 attempt = {
                     "round": round_idx + 1,
+                    "model": round_model,
                     "candidate": cand_rank + 1,
                     "code": code,
+                    "code_converted": converted_flag,
                     "passed": result["passed"],
                     "total": result["total"],
                     "all_passed": result["all_passed"],
@@ -585,12 +913,23 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
                 incumbent = attempt
             if result["all_passed"]:
                 break
-            if arm in FEEDBACK_ARMS:
+            if arm in POSFMT_ARMS and not _has_code(code):
+                # S19: the reply was not Python at all (prose/LaTeX/unicode). Say so
+                # explicitly *and* keep the S9 diagnostic, because the failure taxonomy
+                # shows the model can produce code on a re-ask but needs the evidence too.
+                payload = FORMAT_RETRY + "\n\n" + arm_feedback(arm, step, result)
+            elif arm in FORMAT_ARMS and not _defines(code, _function_name(step["function_header"])):
+                payload = FORMAT_RETRY
+            elif arm in FEEDBACK_ARMS:
+                payload = arm_feedback(arm, step, result)
+            else:
+                payload = None
+            if payload is not None:
                 messages = [
                     {"role": "system", "content": SYSTEM},
                     {"role": "user", "content": base_prompt},
                     {"role": "assistant", "content": f"```python\n{code}\n```"},
-                    {"role": "user", "content": arm_feedback(arm, step, result)},
+                    {"role": "user", "content": payload},
                 ]
             else:
                 messages = [{"role": "system", "content": SYSTEM},
@@ -629,6 +968,121 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
     }
 
 
+ENS_VARIANTS = ("egab_v3", "egab_spec")   # the two briefs that each win on a different family
+
+
+def run_problem_ens(problem: dict, arm: str, rounds: int, model: str, max_tokens: int,
+                    temperature: float, variants: tuple[str, ...] = ENS_VARIANTS,
+                    draws: list[tuple[str, str]] | None = None) -> dict:
+    """S24/S26: ensemble with verifier-based selection.
+
+    egab_v3 (domain-routed units) and egab_spec (the problem's own equation/contract sheet)
+    win on *disjoint* problems - v3 on p57/p64/p65/p66/p73, spec on p11/p63/p71 - while the
+    union of both briefs in one prompt is harmful. So instead of merging them, draw both
+    briefs, evaluate each, and repair only the one that passes more of this step's hidden
+    checks. The selection signal is the partial pass count the single-brief arms already use
+    to keep an incumbent, so no expected value is ever revealed.
+    """
+    deps = problem["required_dependencies"] or ""
+    previous_code: list[str] = []
+    step_records: list[dict] = []
+    for step_index, step in enumerate(problem["sub_steps"]):
+        prior_names = {_function_name(s["function_header"])
+                       for s in problem["sub_steps"][:step_index] if _function_name(s["function_header"])}
+        want = _function_name(step["function_header"])
+        attempts: list[dict] = []
+        incumbent: dict | None = None
+        incumbent_msgs: list[dict] | None = None
+        for variant, draw_model in (draws or [(v, model) for v in variants]):
+            prompt = build_step_prompt(problem, previous_code, step_index, variant)
+            msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+            try:
+                reply = chat(msgs, model=draw_model, max_tokens=max_tokens, temperature=temperature,
+                             allow_expand=True, max_tokens_cap=16384, timeout=480,
+                             extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+            except Exception as exc:
+                attempts.append({"round": 1, "variant": variant,
+                                 "error": f"{type(exc).__name__}: {exc}"})
+                continue
+            code = strip_prior_functions(extract_code(reply["text"], want=want), prior_names)
+            result = evaluate_accumulated(deps, previous_code, code, step)
+            att = {"round": 1, "variant": variant, "model": draw_model, "candidate": 1,
+                   "code": code, "passed": result["passed"], "total": result["total"],
+                   "all_passed": result["all_passed"], "errors": result["errors"][:3],
+                   "failed": result.get("failed", [])[:3],
+                   "first_failure": str(result.get("first_failure", ""))[:600],
+                   "prompt_tokens": reply["prompt_tokens"],
+                   "completion_tokens": reply["completion_tokens"],
+                   "elapsed_s": reply["elapsed_s"]}
+            attempts.append(att)
+            if incumbent is None or att["passed"] > incumbent["passed"]:
+                incumbent, incumbent_msgs = att, msgs
+        if incumbent is None:
+            previous_code.append("")
+            step_records.append({"step_number": step["step_number"], "rounds_used": len(attempts),
+                                 "passed": 0, "total": len(step["test_cases"]), "all_passed": False,
+                                 "first_round_passed": 0, "first_round_all_passed": False,
+                                 "n_errors": len(attempts), "attempts": attempts})
+            continue
+        for round_idx in range(1, rounds):
+            if incumbent["all_passed"]:
+                break
+            res = {k: incumbent[k] for k in ("passed", "total", "all_passed", "errors",
+                                             "failed", "first_failure")}
+            msgs = list(incumbent_msgs) + [
+                {"role": "assistant", "content": f"```python\n{incumbent['code']}\n```"},
+                {"role": "user", "content": arm_feedback("feedback_diag", step, res)}]
+            try:
+                reply = chat(msgs, model=incumbent.get("model") or model, max_tokens=max_tokens,
+                             temperature=temperature,
+                             allow_expand=True, max_tokens_cap=16384, timeout=480,
+                             extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+            except Exception as exc:
+                attempts.append({"round": round_idx + 1, "variant": incumbent.get("variant"),
+                                 "error": f"{type(exc).__name__}: {exc}"})
+                break
+            code = strip_prior_functions(extract_code(reply["text"], want=want), prior_names)
+            result = evaluate_accumulated(deps, previous_code, code, step)
+            att = {"round": round_idx + 1, "variant": incumbent.get("variant"),
+                   "model": incumbent.get("model") or model,
+                   "candidate": 1, "code": code, "passed": result["passed"],
+                   "total": result["total"], "all_passed": result["all_passed"],
+                   "errors": result["errors"][:3], "failed": result.get("failed", [])[:3],
+                   "first_failure": str(result.get("first_failure", ""))[:600],
+                   "prompt_tokens": reply["prompt_tokens"],
+                   "completion_tokens": reply["completion_tokens"],
+                   "elapsed_s": reply["elapsed_s"]}
+            attempts.append(att)
+            if att["passed"] > incumbent["passed"]:
+                incumbent, incumbent_msgs = att, msgs
+        previous_code.append(incumbent.get("code") or "")
+        step_records.append({
+            "step_number": step["step_number"],
+            "rounds_used": len(attempts),
+            "passed": incumbent["passed"], "total": len(step["test_cases"]),
+            "all_passed": bool(incumbent["all_passed"]),
+            "winner": incumbent.get("variant"),
+            "first_round_passed": attempts[0]["passed"] if attempts and "passed" in attempts[0] else 0,
+            "first_round_all_passed": attempts[0]["all_passed"] if attempts and "all_passed" in attempts[0] else False,
+            "n_errors": sum(1 for a in attempts if "error" in a),
+            "attempts": attempts,
+        })
+    n_steps = len(problem["sub_steps"])
+    steps_passed = sum(1 for s in step_records if s["all_passed"])
+    tests_passed = sum(s["passed"] for s in step_records)
+    tests_total = sum(s["total"] for s in step_records)
+    return {
+        "problem_id": problem["problem_id"], "problem_name": problem["problem_name"],
+        "arm": arm, "n_steps": n_steps, "steps_passed": steps_passed,
+        "step_pass_rate": steps_passed / n_steps if n_steps else 0.0,
+        "test_pass_rate": tests_passed / tests_total if tests_total else 0.0,
+        "problem_solved": steps_passed == n_steps,
+        "first_round_steps_passed": sum(1 for s in step_records if s["first_round_all_passed"]),
+        "n_step_errors": sum(s["n_errors"] for s in step_records),
+        "steps": step_records,
+    }
+
+
 def _attempt_step(problem: dict, step_index: int, step: dict, prefix_codes: list[str],
                   messages: list[dict], model: str, max_tokens: int, temperature: float,
                   deps: str) -> tuple[dict, str, dict]:
@@ -636,7 +1090,7 @@ def _attempt_step(problem: dict, step_index: int, step: dict, prefix_codes: list
     reply = chat(messages, model=model, max_tokens=max_tokens, temperature=temperature,
                  allow_expand=True, max_tokens_cap=16384, timeout=480,
                  extra_body={"chat_template_kwargs": {"enable_thinking": False}})
-    code = extract_code(reply["text"])
+    code = extract_code(reply["text"], want=_function_name(step["function_header"]))
     prior_names = {_function_name(st["function_header"])
                    for st in problem["sub_steps"][:step_index] if _function_name(st["function_header"])}
     code = strip_prior_functions(code, prior_names)
@@ -893,6 +1347,8 @@ def main() -> None:
     ap.add_argument("--split", default="dev", choices=["dev", "test"])
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--model", default="glm-flash")
+    ap.add_argument("--repair-model", default="",
+                    help="model(s) used for rounds >= 2, comma-separated to cycle (S18)")
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument("--temperature", type=float, default=0.6)
     ap.add_argument("--jobs", type=int, default=2)
@@ -920,7 +1376,17 @@ def main() -> None:
 
     def work(problem: dict) -> dict | None:
         try:
-            if args.arm in RESTART_ARMS:
+            if args.arm in XM_ARMS:
+                # S26: one draw per model with the best brief (egab_v3), then repair only the
+                # model the verifier scored higher. cost-matched control: egab_v3 at R=5.
+                record = run_problem_ens(problem, args.arm, args.rounds, args.model,
+                                         args.max_tokens, args.temperature,
+                                         draws=[("egab_v3", "glm-flash"), ("egab_v3", "deepseek"),
+                                                ("egab_v3", "Qwen")])
+            elif args.arm in ENS_ARMS:
+                record = run_problem_ens(problem, args.arm, args.rounds, args.model,
+                                         args.max_tokens, args.temperature)
+            elif args.arm in RESTART_ARMS:
                 record = run_problem_restart(problem, args.arm, args.rounds, args.model,
                                              args.max_tokens, args.temperature)
             elif args.arm in BACK_ARMS:
@@ -928,7 +1394,8 @@ def main() -> None:
                                                   args.max_tokens, args.temperature)
             else:
                 record = run_problem(problem, args.arm, args.rounds, args.model,
-                                     args.max_tokens, args.temperature)
+                                     args.max_tokens, args.temperature,
+                                     repair_model=args.repair_model or None)
         except Exception as exc:  # keep one bad problem from killing the arm
             print(f"[{args.arm}] p{problem['problem_id']} CRASHED: {type(exc).__name__}: {exc}",
                   flush=True)

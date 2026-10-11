@@ -78,7 +78,7 @@ ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "egab_route3", "egab_v3n", "egab_route2fb", "egab_route3fb",
         "spec", "egab_spec", "egab_code", "egab_spec_code", "egab_v3s", "egab_ens",
         "units", "egab_units", "egab_v3u", "egab_xm", "egab_ptsel", "egab_ptsel2", "egab_ptsel_same",
-        "feedback_struct", "egab_v5", "egab_ptsel_t", "egab_ptsel_t2")
+        "feedback_struct", "egab_v5", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3")
 # v3 = diagnostic feedback channel (failing check inputs + the model's own outputs,
 # never the hidden target) + a structured repair protocol; egab_v3/free_text_v3
 # additionally carry the domain-routed content brief in structured / prose form.
@@ -89,7 +89,7 @@ CONST_ARMS = {"units", "egab_units", "egab_v3u"}  # S25: domain-keyed numeric co
 CONST_FEEDBACK_ARMS = {"egab_units", "egab_v3u"}  # S25b: constants card + diagnostics
 V3U_ARMS = {"egab_v3u"}                       # S25c: routed method units + constants card + diagnostics
 XM_ARMS = {"egab_xm"}                         # S26: cross-model ensemble - one draw per model with the best brief, keep the one the verifier scores higher
-PTSEL_ARMS = {"egab_ptsel", "egab_ptsel2", "egab_ptsel_same", "egab_ptsel_t", "egab_ptsel_t2"}    # S27/S28: per-PROBLEM trajectory selection - the prefix-safe ensemble unit
+PTSEL_ARMS = {"egab_ptsel", "egab_ptsel2", "egab_ptsel_same", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3"}    # S27/S28: per-PROBLEM trajectory selection - the prefix-safe ensemble unit
 PTSEL_POOL = [("egab_v3", "glm-flash"), ("egab_v3", "Qwen"),
               ("egab_spec", "glm-flash"), ("egab_spec", "Qwen")]
 # S28: the pool is widened along the axis that the held-out cost curve says still pays -
@@ -111,6 +111,9 @@ PTSEL_T_POOL = [("egab_v3", "deepseek")] * 2 + [("egab_v3", "glm-flash")] * 2
 # S31 lost p73 to glm-flash thinking candidates that never terminate; this pool is the
 # same ensemble restricted to deepseek so the arm is complete on all 12 problems.
 PTSEL_T2_POOL = [("egab_v3", "deepseek")] * 2
+# S31c: the same deepseek-only thinking pool at K=4, so the *complete* 12-problem run is
+# cost-matched to S27/S28's K=4 ensembles and can be compared to them directly.
+PTSEL_T3_POOL = [("egab_v3", "deepseek")] * 4
 DIAG_ARMS = {"feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
             "feedback_pos", "egab_pos", "egab_mem", "feedback_loc", "egab_loc",
             "feedback_mh", "egab_mh", "feedback_restart", "egab_restart",
@@ -1536,7 +1539,8 @@ def main() -> None:
                     pool={"egab_ptsel2": PTSEL2_POOL,
                           "egab_ptsel_same": PTSEL_SAME_POOL,
                           "egab_ptsel_t": PTSEL_T_POOL,
-                          "egab_ptsel_t2": PTSEL_T2_POOL}.get(args.arm))
+                          "egab_ptsel_t2": PTSEL_T2_POOL,
+                          "egab_ptsel_t3": PTSEL_T3_POOL}.get(args.arm))
             elif args.arm in XM_ARMS:
                 # S26: one draw per model with the best brief (egab_v3), then repair only the
                 # model the verifier scored higher. cost-matched control: egab_v3 at R=5.

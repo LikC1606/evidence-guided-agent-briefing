@@ -23,6 +23,7 @@ S31 = ROOT / "plan/egab-crossmodel-20261007/s31"
 ARMS = {
     "s31 ptsel_t (think,K=4)":     S31 / "ptsel_t/runs_egab_ptsel_t.jsonl",
     "s31b ptsel_t2 (think,K=2ds)": S31 / "ptsel_t2/runs_egab_ptsel_t2.jsonl",
+    "s31c ptsel_t3 (think,K=4ds)": S31 / "ptsel_t3/runs_egab_ptsel_t3.jsonl",
     "s30 ctrl (no think)":         S30 / "ctrl/runs_egab_v3.jsonl",
     "s30 think_deepseek (1 draw)": S30 / "think_deepseek/runs_egab_v3.jsonl",
 }
@@ -104,7 +105,7 @@ def main() -> None:
         print("    (no arm passed any of the 15)")
 
     print("\n  did the verifier's pick beat the best fixed candidate in its pool?")
-    for a in [a0, "s31b ptsel_t2 (think,K=2ds)"]:
+    for a in [a0, "s31b ptsel_t2 (think,K=2ds)", "s31c ptsel_t3 (think,K=4ds)"]:
         if a not in data:
             continue
         for p in sorted(data[a], key=int):

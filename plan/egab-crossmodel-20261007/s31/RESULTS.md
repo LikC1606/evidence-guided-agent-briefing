@@ -35,5 +35,31 @@ complete on 11/12 problems. The hybrid substitutes `s31b`'s `p73` (deepseek-only
 arm and same selector, a smaller pool - and is quoted with that caveat. Every claim above is also
 true on the 11-problem intersection alone (62/76, +13, 14/1, p=0.0010).
 
-Reproduce: `bash plan/egab-crossmodel-20261007/s31/run_s31.sh` and `run_s31b.sh`;
-`python scripts/analyze_scicode_s31.py`. Pools: `PTSEL_T_POOL`, `PTSEL_T2_POOL`.
+## S31c - and the lever is *diversity*, exactly the opposite of the non-thinking regime
+
+`s31c` (`--arm egab_ptsel_t3`) is the same thinking ensemble cost-matched to S27/S28's K=4, but
+with a single model: 4 draws of `egab_v3`/deepseek.
+
+| run | pool | K | steps | acc |
+|---|---|---:|---:|---:|
+| `s30/think_deepseek` | 1 draw deepseek, thinking | 1 | 59/85 | 69.4% |
+| `s31b/ptsel_t2` | deepseek, thinking | 2 | 61/85 | 71.8% |
+| `s31c/ptsel_t3` | deepseek, thinking | 4 | 59/85 | 69.4% |
+| `s31/ptsel_t` (11 problems) | deepseek + glm-flash, thinking | 4 | 62/76 | 81.6% |
+| **hybrid** | mixed, thinking | 4 | **66/85** | **77.6%** |
+
+- **Four draws of one thinking model are worth exactly one draw: 59 vs 59, 0/0 discordant,
+  p=1.0000.** K=2 gives 61 (+2, 0/2, p=0.50) - noise. Adding draws of the *same* model saturates
+  immediately once the model is thinking, presumably because the samples collapse onto the same
+  reasoning.
+- **Every one of the hybrid's +7 steps over `s31c` comes from the glm-flash thinking draws**
+  (7/0 discordant, **p=0.0156**): `p57` 2 -> 4/5, `p63` 4 -> 6/6, `p69` 1 -> 4/8 (which is where
+  `69.3` and `69.7` flip).
+- This is the **mirror image of Part XIII/XIV's S28 result**. There, on non-thinking draws,
+  `same4` (4 draws of one config) exactly matched a 4-config diverse pool and tripling the pool to
+  9 diverse configs bought nothing - the conclusion was "the gain is best-of-K, not diversity".
+  With thinking on, K buys nothing and diversity is the whole gain. The two regimes want opposite
+  pools, and a pool built for one is the wrong pool for the other.
+
+Reproduce: `bash plan/egab-crossmodel-20261007/s31/run_s31.sh`, `run_s31b.sh`, `run_s31c.sh`;
+`python scripts/analyze_scicode_s31.py`. Pools: `PTSEL_T_POOL`, `PTSEL_T2_POOL`, `PTSEL_T3_POOL`.

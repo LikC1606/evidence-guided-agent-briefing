@@ -2184,3 +2184,33 @@ unreachable *by briefing alone*.
 
 Artifacts: `PTSEL_T_POOL`/`PTSEL_T2_POOL` and `_think_extra()` in `scripts/run_scicode_egab.py`;
 `scripts/analyze_scicode_s31.py`; `plan/egab-crossmodel-20261007/s31/{RESULTS.md,run_s31.sh,run_s31b.sh}`.
+
+### XV.4 S31c - thinking inverts the ensemble's cost curve: K buys nothing, diversity is everything
+
+S28/Part XIII measured the non-thinking ensemble and concluded the opposite of what S31 measures.
+`s31c` is the control that makes the contrast exact: the same arm, same selector, thinking on, but
+a single model - 4 draws of `egab_v3`/deepseek, i.e. cost-matched to S27/S28's K=4 and to S31.
+
+| run | pool | thinking | K | steps | acc |
+|---|---|---|---:|---:|---:|
+| `s30/think_deepseek` | deepseek | on | 1 | 59/85 | 69.4% |
+| `s31b/ptsel_t2` | deepseek | on | 2 | 61/85 | 71.8% |
+| `s31c/ptsel_t3` | deepseek | on | 4 | 59/85 | 69.4% |
+| `s31/ptsel_t` | deepseek + glm-flash | on | 4 | 62/76 (11 problems) | 81.6% |
+| **hybrid** | deepseek + glm-flash | on | 4 | **66/85** | **77.6%** |
+
+- **K=4 of one thinking model is worth K=1: 59 vs 59, 0/0 discordant, p=1.0000.** K=2 is 61
+  (0/2, p=0.50). Sampling one thinking model repeatedly saturates at once.
+- **All +7 of the mixed pool over `s31c` is glm-flash** (7/0 discordant, **p=0.0156**): `p57`
+  2 -> 4/5, `p63` 4 -> 6/6, `p69` 1 -> 4/8 - and `p69` is where `69.3`/`69.7` flip.
+- **This is exactly the reverse of S28 (Part XIII.5/XIV.6).** There, on non-thinking draws,
+  `same4` (4 draws of one config) tied the diverse 4-config pool, and widening to 9 diverse
+  configs bought nothing - "the gain is best-of-K, not configuration diversity". Turn thinking on
+  and the sentence flips: K buys nothing, diversity is the entire gain.
+
+So the pool must be built for the regime. The survey's earlier ensemble design - which concluded,
+correctly for its regime, that diversity was worthless - would have thrown away the only thing that
+matters once the solver is allowed to think. A single-model K=4 pool was the wrong pool and looked
+like a null; a mixed pool of the same size is worth +7 at p=0.016.
+
+Artifacts: `PTSEL_T3_POOL`, `plan/egab-crossmodel-20261007/s31/{run_s31c.sh,ptsel_t3/}`.

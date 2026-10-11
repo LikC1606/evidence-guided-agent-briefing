@@ -2054,7 +2054,133 @@ honest headline for the paper is therefore: *on SciCode's held-out core EGAB's e
 the verifier's evidence in the repair loop, its knowledge layer is not merely weak but provably
 orthogonal to the residual, and the residual itself is dominated by under-specification.*
 
+> **Correction (Part XV.3).** The classification in XIV.6 stands, but the inference drawn from
+> it - that no lever reaches the hard core - does not. It was measured at a single solver
+> setting (thinking off). Part XV turns thinking on, and `69.3` and `69.7` flip. The hard core
+> is a property of the *joint* (evidence, solver) configuration, not of the evidence channel
+> alone. XIV.6 should be read as "no *brief or diagnostic* reaches them", not "nothing does".
+
+
 Artifacts: `scripts/audit_hard_steps.py`, `scripts/audit_hard_conventions.py`,
 `scripts/analyze_scicode_s29.py`; arms `feedback_struct`/`egab_v5` and `_struct_diff` in
 `scripts/scicode_eval.py` / `scripts/run_scicode_egab.py`; data in
 `plan/egab-crossmodel-20261007/s29/`.
+
+---
+
+## Part XV - Thinking mode: the first non-verifier lever that moves the score, and its ceiling
+
+Parts VI-XIV established a clean negative: on SciCode's held-out core, the *content* of the
+briefing (five brief contents, a router, constants cards, spec sheets) and the *precision* of the
+evidence channel (structural + per-check exception diagnostics) are both null, and the entire EGAB
+effect is the verifier's diagnostic feedback inside the repair loop. Part XIV then showed the
+residual is 15 sub-steps no recorded trajectory ever passed - twelve capability failures on
+QMC/DMC-style numerics and three under-specified conventions - and argued no evidence channel can
+reach them.
+
+Part XV tests the one lever that does not touch either axis: the model's own deliberation budget.
+Every EGAB arm since the first run has passed `chat_template_kwargs={"enable_thinking": False}`.
+`EGAB_THINK=1` flips that flag for every call in the process (default 0 leaves every recorded arm
+byte-identical), and S30 runs four same-session arms of `egab_v3` at R=3 on the held-out 12.
+
+### XV.1 S30 - a single thinking run of `egab_v3`/deepseek reaches 59/85
+
+| arm | model | think | steps | acc | paired vs `ctrl` |
+|---|---|---:|---:|---:|---|
+| `s29/v3` (previous session) | glm-flash | 0 | 49/85 | 57.6% | drift check |
+| `ctrl` | glm-flash | 0 | 49/85 | 57.6% | - |
+| `think_glm` (11/12) | glm-flash | 1 | 51/76 | 67.1% | -2, 5/7, p=0.77 |
+| `think_deepseek` | deepseek | 1 | **59/85** | **69.4%** | **+10, 1/11, p=0.0063** |
+| `think_qwen` | Qwen | 1 | - | - | abandoned (0/12 in 32 min) |
+
+`think_deepseek` also beats the out-of-session `s29/v3` reference by **+10 (10/0, p=0.0020)**. It is
+the best single-run EGAB number recorded on this dataset: every non-ensemble arm sits in the
+43-56/85 band, and 59/85 is above the best *fixed* configuration inside any `egab_ptsel` pool
+(50-54/85); only the verifier-selected K=4 ensembles (56-62/85) are above it.
+
+**Where the ten steps come from.** `p11` 9->12/12, `p63` 2->4/6, `p65` 5->6/6, `p64` 4->5/6 and
+**`p73` 0/9 -> 4/9** (the problem the Part-XIV audit called the least reachable). `p69` stays 1/8 and
+`p71` stays 9/9.
+
+**Where they do not come from.** Not one of the fifteen never-passed sub-steps
+(`57.5 60.4 66.1 66.6 68.3 68.5 68.8 69.2 69.3 69.5 69.7 73.6 73.7 73.8 73.9`) flips. `p73`'s four
+new steps are `73.1-73.5`; the `73.6-73.9` tail is exactly the private dict-key convention and
+private ordering Part XIV identified as unreachable from outside the reference implementation. A
+bigger deliberation budget buys numerics, not conventions.
+
+**It is the model, not the flag.** `think_glm` is a null (`-2`, 5/7 discordant, p=0.77) and lands in
+the same 49-51 band as every other glm-flash `egab_v3` sample. Only deepseek converts the budget
+into passes.
+
+**Drift is zero.** `ctrl` and the previous session's `s29/v3` are both exactly 49/85, so S29's
+nulls are not session artefacts. (Their per-sub-step vectors differ in six places - the totals
+reproduce, the individual steps do not - which is a useful reminder that +-2 steps at this n is
+noise.)
+
+`think_qwen` produced 0 problems in 32 minutes of wall clock and was killed; a trivial-prompt probe
+had shown the flag is accepted, so this is Qwen's thinking generation running past the per-call
+timeout, not a 400.
+
+### XV.2 What Part XV does to the headline
+
+The negative results of Parts VI-XIV stand, and Part XV sharpens rather than contradicts them:
+
+- The knowledge layer of EGAB is still orthogonal to the residual (Part XIV), and the evidence
+  channel is still the whole of the EGAB effect on the *mechanism* arms (Parts IX-XIII).
+- But "the residual is only reachable by a better solver" (XIV.6) was a prediction, not a result.
+  S30 tests it directly: a stronger solver configuration - free, a template flag, no new data - is
+  worth **+10 sub-steps** (p=0.006), the largest single-arm move in the survey, while leaving all 15
+  convention/capability sub-steps exactly where they were.
+- So the two levers are disjoint and both real: **evidence** (the repair-loop diagnostic, ~+7 over
+  no-diagnostic, Part IX) and **solver strength** (thinking, +10). Neither is the knowledge brief,
+  whose effect is indistinguishable from zero at every measurement so far.
+
+S31 asks the compositional question: does the verifier-selected ensemble - Part XIII's strongest
+lever - still add on top of the stronger thinking draws? Pool: 2 draws of `egab_v3`/deepseek +
+2 draws of `egab_v3`/glm-flash, all with `EGAB_THINK=1` (`--arm egab_ptsel_t`, `PTSEL_T_POOL`).
+
+Artifacts: `EGAB_THINK` / `_think_extra()` in `scripts/run_scicode_egab.py`,
+`scripts/analyze_scicode_s30.py`, data and write-up in `plan/egab-crossmodel-20261007/s30/`.
+
+### XV.3 S31 - the thinking ensemble reaches 66/85 and breaks the hard core
+
+Part XV.2 asked the compositional question. S31 puts the Part-XIII verifier-selected ensemble on
+top of the Part-XV thinking draws: pool = 2 draws of `egab_v3`/deepseek + 2 draws of
+`egab_v3`/glm-flash, all with `EGAB_THINK=1` (`--arm egab_ptsel_t`). `s31b` is the same arm with a
+deepseek-only pool (`--arm egab_ptsel_t2`), run so that all 12 problems complete.
+
+| run | pool | think | problems | steps | acc |
+|---|---|---|---:|---:|---:|
+| `s30/ctrl` | 1 draw glm-flash | off | 12 | 49/85 | 57.6% |
+| `s30/think_deepseek` | 1 draw deepseek | on | 12 | 59/85 | 69.4% |
+| `s31/ptsel_t` | 2 deepseek + 2 glm-flash | on | 11 | 62/76 | 81.6% |
+| `s31b/ptsel_t2` | 2 deepseek | on | 12 | 61/85 | 71.8% |
+| **hybrid** (s31 on 11, s31b's p73) | - | on | 12 | **66/85** | **77.6%** |
+
+- **66/85 = 77.6%**, +17 over the control (18/1 discordant, **p=0.0001**), +7 over a single strong
+  thinking draw (7/0, **p=0.0156**), +5 over the deepseek-only ensemble (6/1, p=0.125). Best EGAB
+  number on this dataset, above S27's 62/85 (72.9%). On the 11-problem intersection alone the
+  ensemble is 62/76 = 81.6% (+13, 14/1, **p=0.0010**).
+- **`69.3` and `69.7` flip.** Two of the fifteen never-passed sub-steps now pass (`p69` 1/8 -> 4/8).
+  **This corrects Part XIV.6.** Its classification stands - the twelve "capability failures" are
+  capability failures, not conventions - but its inference ("no evidence or knowledge lever reaches
+  them") was drawn over a fixed solver. Change the solver and the wall moves: the hard core was
+  never a property of the *evidence channel*, it was a property of the *joint* (evidence, solver)
+  configuration. Likewise Part XIII's "selection cannot reach a trajectory that does not exist" is
+  true but not binding - thinking *creates* the trajectory, and selection is what recovers it
+  (the verifier picked the pool maximum on all 23 problems, so the ensemble is oracle-optimal over
+  its own candidates; per model, `p57` 4/5 and `p69` 4/8 come from glm-flash draws while `p63` 6/6
+  is deepseek's, and only the ensemble has both).
+- Caveat: glm-flash thinking does not terminate on `p73` within the per-call retry budget, so
+  `s31/ptsel_t` is 11/12; the hybrid row substitutes `s31b`'s p73 (4/9) and is labelled as such.
+  `61/85` for the complete deepseek-only run already beats the best fixed single config (50-54/85).
+
+**Revised headline for the paper.** The knowledge layer of EGAB remains provably orthogonal to the
+residual (Parts VI-XIV), and the diagnosis of *why* (under-specification + numerics) is unchanged.
+What Part XV adds is a second, larger, orthogonal lever that had been held fixed at the template
+default for the entire survey: the solver's deliberation budget (+10 on its own, p=0.006) and the
+verifier-selected ensemble over it (66/85, p=0.0001). The residual is not unreachable; it was
+unreachable *by briefing alone*.
+
+Artifacts: `PTSEL_T_POOL`/`PTSEL_T2_POOL` and `_think_extra()` in `scripts/run_scicode_egab.py`;
+`scripts/analyze_scicode_s31.py`; `plan/egab-crossmodel-20261007/s31/{RESULTS.md,run_s31.sh,run_s31b.sh}`.

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import random
 import re
 import sys
@@ -51,6 +52,20 @@ H5PY_FILE = str(ASSETS / "test_data.h5")
 VENV_PY = "/run/determined/workdir/data/EGABnew/artifacts/pmlbmini-venv/bin/python"
 OUTDIR = ROOT / "plan/egab-scicode-r1-20261005/scicode"
 
+def _think_extra() -> dict:
+    """S30: thinking-mode switch.
+
+    Every EGAB arm so far has run with ``enable_thinking=False``. The 15 never-passed
+    sub-steps are capability failures (Part XIV), so the one lever left that does not
+    touch the evidence channel is to let the model reason. ``EGAB_THINK=1`` flips the
+    template flag for *all* calls in the process; default preserves the incumbent arms
+    byte-for-byte so the control is the already-recorded run.
+    """
+    on = str(os.environ.get("EGAB_THINK", "0")).strip().lower() not in ("", "0", "no", "false", "off")
+    return {"chat_template_kwargs": {"enable_thinking": on}}
+
+
+
 ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
         "feedback_back", "egab_back", "feedback_casc", "egab_casc",
@@ -63,7 +78,7 @@ ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "egab_route3", "egab_v3n", "egab_route2fb", "egab_route3fb",
         "spec", "egab_spec", "egab_code", "egab_spec_code", "egab_v3s", "egab_ens",
         "units", "egab_units", "egab_v3u", "egab_xm", "egab_ptsel", "egab_ptsel2", "egab_ptsel_same",
-        "feedback_struct", "egab_v5")
+        "feedback_struct", "egab_v5", "egab_ptsel_t", "egab_ptsel_t2")
 # v3 = diagnostic feedback channel (failing check inputs + the model's own outputs,
 # never the hidden target) + a structured repair protocol; egab_v3/free_text_v3
 # additionally carry the domain-routed content brief in structured / prose form.
@@ -74,7 +89,7 @@ CONST_ARMS = {"units", "egab_units", "egab_v3u"}  # S25: domain-keyed numeric co
 CONST_FEEDBACK_ARMS = {"egab_units", "egab_v3u"}  # S25b: constants card + diagnostics
 V3U_ARMS = {"egab_v3u"}                       # S25c: routed method units + constants card + diagnostics
 XM_ARMS = {"egab_xm"}                         # S26: cross-model ensemble - one draw per model with the best brief, keep the one the verifier scores higher
-PTSEL_ARMS = {"egab_ptsel", "egab_ptsel2", "egab_ptsel_same"}    # S27/S28: per-PROBLEM trajectory selection - the prefix-safe ensemble unit
+PTSEL_ARMS = {"egab_ptsel", "egab_ptsel2", "egab_ptsel_same", "egab_ptsel_t", "egab_ptsel_t2"}    # S27/S28: per-PROBLEM trajectory selection - the prefix-safe ensemble unit
 PTSEL_POOL = [("egab_v3", "glm-flash"), ("egab_v3", "Qwen"),
               ("egab_spec", "glm-flash"), ("egab_spec", "Qwen")]
 # S28: the pool is widened along the axis that the held-out cost curve says still pays -
@@ -87,6 +102,15 @@ PTSEL2_POOL = [(a, m) for a in ("egab_v3", "egab_spec", "egab_units")
 # arm would match it; if it is the pool's diversity, this arm lands near the K=4 single-config
 # level and S27 does not.
 PTSEL_SAME_POOL = [("egab_v3", "glm-flash")] * 4
+# S31: the same verifier-selected ensemble, but every draw runs with EGAB_THINK=1.
+# S30 showed a single thinking run of egab_v3/deepseek reaches 59/85 on the held-out 12,
+# +10 over the identical non-thinking control, and lifts p73 from 0/9 to 4/9. Whether
+# selection still adds on top of the stronger draws is the open question.
+PTSEL_T_POOL = [("egab_v3", "deepseek")] * 2 + [("egab_v3", "glm-flash")] * 2
+# S31b: thinking draws only from the model that converts deliberation into passes.
+# S31 lost p73 to glm-flash thinking candidates that never terminate; this pool is the
+# same ensemble restricted to deepseek so the arm is complete on all 12 problems.
+PTSEL_T2_POOL = [("egab_v3", "deepseek")] * 2
 DIAG_ARMS = {"feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
             "feedback_pos", "egab_pos", "egab_mem", "feedback_loc", "egab_loc",
             "feedback_mh", "egab_mh", "feedback_restart", "egab_restart",
@@ -906,7 +930,7 @@ def convert_to_code(messages: list[dict], raw_reply: str, model: str, want: str 
     try:
         reply = chat(convo, model=model, max_tokens=max_tokens, temperature=0.2,
                      allow_expand=True, max_tokens_cap=8192, timeout=480,
-                     extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+                     extra_body=_think_extra())
     except Exception:
         return ""
     return extract_code(reply["text"], want=want)
@@ -944,7 +968,7 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
             try:
                 reply = chat(messages, model=round_model, max_tokens=max_tokens, temperature=temperature,
                              allow_expand=True, max_tokens_cap=16384, timeout=480,
-                             extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+                             extra_body=_think_extra())
             except Exception as exc:
                 attempts.append({"round": round_idx + 1, "error": f"{type(exc).__name__}: {exc}"})
                 break
@@ -1084,7 +1108,7 @@ def run_problem_ens(problem: dict, arm: str, rounds: int, model: str, max_tokens
             try:
                 reply = chat(msgs, model=draw_model, max_tokens=max_tokens, temperature=temperature,
                              allow_expand=True, max_tokens_cap=16384, timeout=480,
-                             extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+                             extra_body=_think_extra())
             except Exception as exc:
                 attempts.append({"round": 1, "variant": variant,
                                  "error": f"{type(exc).__name__}: {exc}"})
@@ -1122,7 +1146,7 @@ def run_problem_ens(problem: dict, arm: str, rounds: int, model: str, max_tokens
                 reply = chat(msgs, model=incumbent.get("model") or model, max_tokens=max_tokens,
                              temperature=temperature,
                              allow_expand=True, max_tokens_cap=16384, timeout=480,
-                             extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+                             extra_body=_think_extra())
             except Exception as exc:
                 attempts.append({"round": round_idx + 1, "variant": incumbent.get("variant"),
                                  "error": f"{type(exc).__name__}: {exc}"})
@@ -1218,7 +1242,7 @@ def _attempt_step(problem: dict, step_index: int, step: dict, prefix_codes: list
     """One model call + evaluation, with the same guards as run_problem."""
     reply = chat(messages, model=model, max_tokens=max_tokens, temperature=temperature,
                  allow_expand=True, max_tokens_cap=16384, timeout=480,
-                 extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+                 extra_body=_think_extra())
     code = extract_code(reply["text"], want=_function_name(step["function_header"]))
     prior_names = {_function_name(st["function_header"])
                    for st in problem["sub_steps"][:step_index] if _function_name(st["function_header"])}
@@ -1510,7 +1534,9 @@ def main() -> None:
                 record = run_problem_ptsel(
                     problem, args.arm, args.rounds, args.model, args.max_tokens, args.temperature,
                     pool={"egab_ptsel2": PTSEL2_POOL,
-                          "egab_ptsel_same": PTSEL_SAME_POOL}.get(args.arm))
+                          "egab_ptsel_same": PTSEL_SAME_POOL,
+                          "egab_ptsel_t": PTSEL_T_POOL,
+                          "egab_ptsel_t2": PTSEL_T2_POOL}.get(args.arm))
             elif args.arm in XM_ARMS:
                 # S26: one draw per model with the best brief (egab_v3), then repair only the
                 # model the verifier scored higher. cost-matched control: egab_v3 at R=5.

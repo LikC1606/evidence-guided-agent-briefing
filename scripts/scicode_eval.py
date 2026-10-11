@@ -143,6 +143,76 @@ def _mismatch(model_val, target_val):
     return ("relative error " + cls) if cls else "values differ"
 
 
+def _key_kind(key):
+    if isinstance(key, str):
+        try:
+            float(key)
+            return "numeric strings"
+        except ValueError:
+            return "strings"
+    if isinstance(key, tuple):
+        return f"tuples of {len(key)}"
+    return f"{type(key).__name__}"
+
+
+def _struct_diff(model_val, target_val, label="", depth=0, maxdepth=3):
+    """Structural (never numeric) difference between the model's value and the expected one.
+
+    ``_mismatch`` only compares shapes when *both* sides are bare ndarrays, so the commonest
+    SciCode comparison - ``cmp_tuple_or_list((positions, L, n), target)``, where both sides are
+    tuples - degrades to the useless string "values differ" even when the model's array is 8 rows
+    long and the expected one is 10. This walks the containers positionally and reports, per
+    element, only the kind of disagreement that is a *contract* fact: shape, dtype class, keys,
+    container length, type. It never emits a value.
+    """
+    out: list[str] = []
+    if depth > maxdepth:
+        return out
+    if isinstance(target_val, dict):
+        if not isinstance(model_val, dict):
+            return [f"{label}type differs: yours {type(model_val).__name__} vs expected dict"]
+        missing = [k for k in target_val if k not in model_val]
+        extra = [k for k in model_val if k not in target_val]
+        # Only the *kind* of key is reported: for some steps the keys themselves are the
+        # quantities being computed, so printing them would hand over the answer.
+        if missing:
+            out.append(f"{label}{len(missing)} expected key(s) are absent "
+                       f"(theirs are {_key_kind(missing[0])})")
+        if extra:
+            out.append(f"{label}{len(extra)} of your key(s) are not in the expected mapping "
+                       f"(yours are {_key_kind(extra[0])})")
+        for k in list(target_val)[:4]:
+            if k in model_val:
+                out += _struct_diff(model_val[k], target_val[k], f"{label}{k}: ", depth + 1, maxdepth)
+        return out
+    if isinstance(target_val, (list, tuple)):
+        if not isinstance(model_val, (list, tuple)):
+            return [f"{label}type differs: yours {type(model_val).__name__} "
+                    f"vs expected {type(target_val).__name__} of length {len(target_val)}"]
+        if len(model_val) != len(target_val):
+            out.append(f"{label}container length {len(model_val)} vs expected {len(target_val)}")
+        for i in range(min(len(model_val), len(target_val))):
+            out += _struct_diff(model_val[i], target_val[i], f"{label}[{i + 1}] ", depth + 1, maxdepth)
+        return out
+    sa, sb = getattr(model_val, "shape", None), getattr(target_val, "shape", None)
+    if sa is not None or sb is not None:
+        if tuple(sa or ()) != tuple(sb or ()):
+            out.append("%sshapes differ: yours %s vs expected %s"
+                       % (label, tuple(sa) if sa is not None else type(model_val).__name__,
+                          tuple(sb) if sb is not None else type(target_val).__name__))
+            return out
+        da, db = getattr(model_val, "dtype", None), getattr(target_val, "dtype", None)
+        if (da is not None and db is not None
+                and np.issubdtype(da, np.complexfloating) != np.issubdtype(db, np.complexfloating)):
+            out.append(f"{label}dtype class differs: yours {da} vs expected {db}")
+        return out
+    if (type(model_val) is not type(target_val)
+            and not isinstance(model_val, (int, float, complex, np.number))):
+        out.append(f"{label}type differs: yours {type(model_val).__name__} "
+                   f"vs expected {type(target_val).__name__}")
+    return out
+
+
 def _localize(model_val, target_val, rel_cut=1e-2):
     """Where the model's value disagrees, without ever emitting the target.
 
@@ -244,7 +314,41 @@ def _worst_for(test_code, ns, target):
     return None
 
 
-def _model_outputs(test_code, ns, target=None):
+def _struct_diff_checked(test_code, ns, target):
+    """Same walk as _model_outputs but returning only the structural diff lines."""
+    try:
+        tree = ast.parse(test_code)
+    except Exception:
+        return []
+    env = dict(ns)
+    setup = [n for n in tree.body if not isinstance(n, ast.Assert)]
+    if setup:
+        try:
+            mod = ast.Module(body=setup, type_ignores=[])
+            ast.fix_missing_locations(mod)
+            exec(compile(mod, "<setup>", "exec"), env)
+        except Exception:
+            pass
+    for node in tree.body:
+        if not isinstance(node, ast.Assert):
+            continue
+        for call in ast.walk(node.test):
+            if not isinstance(call, ast.Call):
+                continue
+            if not any(isinstance(a, ast.Name) and a.id == "target" for a in call.args):
+                continue
+            for a in call.args:
+                if isinstance(a, ast.Name) and a.id == "target":
+                    continue
+                try:
+                    val = eval(compile(ast.Expression(body=a), "<m>", "eval"), env)
+                except Exception:
+                    continue
+                return _struct_diff(val, target)
+    return []
+
+
+def _model_outputs(test_code, ns, target=None, struct=False):
     """Evaluate the model's own outputs for the calls the failing assert makes.
 
     Only the candidate's *own* return values are reported; the hidden ``target``
@@ -279,7 +383,13 @@ def _model_outputs(test_code, ns, target=None):
                     val = eval(compile(ast.Expression(body=a), "<m>", "eval"), env)
                     outs.append(_summarize(val))
                     if target is not None and call.args:
-                        outs.append("diff vs expected: " + _mismatch(val, target))
+                        if struct:
+                            diffs = _struct_diff(val, target)
+                            outs.append("structural diff vs expected: "
+                                        + ("; ".join(diffs) if diffs
+                                           else "same structure, values differ"))
+                        else:
+                            outs.append("diff vs expected: " + _mismatch(val, target))
                 except Exception as exc:
                     outs.append("<could not evaluate: %s: %s>" % (type(exc).__name__, str(exc)[:80]))
     deduped = []
@@ -318,11 +428,17 @@ for index, test in enumerate(payload["test_cases"]):
                                            "outputs": _model_outputs(test, ns, target=None)})
     except Exception as exc:
         tb = traceback.format_exc().strip().splitlines()
-        out["errors"].append("test %d: %s: %s" % (index + 1, type(exc).__name__, str(exc)[:200]))
-        out["failed"].append({"index": index + 1,
-                              "outputs": _model_outputs(test, ns, target=targets[index]),
-                              "localization": _localization_for(test, ns, targets[index]),
-                              "worst": _worst_for(test, ns, targets[index])})
+        message = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+        out["errors"].append("test %d: %s" % (index + 1, message))
+        item = {"index": index + 1,
+                "error": message,
+                "outputs": _model_outputs(test, ns, target=targets[index],
+                                          struct=payload.get("struct_diag", False)),
+                "localization": _localization_for(test, ns, targets[index]),
+                "worst": _worst_for(test, ns, targets[index])}
+        if payload.get("struct_diag", False):
+            item["struct"] = _struct_diff_checked(test, ns, targets[index])
+        out["failed"].append(item)
         if not out["first_failure"]:
             out["first_failure"] = "\n".join(tb[-6:])
 json.dump(out, open(sys.argv[2], "w"))
@@ -330,7 +446,7 @@ json.dump(out, open(sys.argv[2], "w"))
 
 
 def evaluate_step(code: str, step: dict, h5py_file: str, *, python: str = sys.executable,
-                  timeout: int = 180) -> dict:
+                  timeout: int = 180, struct_diag: bool = False) -> dict:
     """Return {"passed", "total", "errors", "first_failure", "all_passed"}."""
     tests = step["test_cases"]
     with tempfile.TemporaryDirectory(prefix="scicodeeval-") as tmp:
@@ -342,6 +458,7 @@ def evaluate_step(code: str, step: dict, h5py_file: str, *, python: str = sys.ex
             "step_id": str(step["step_number"]),
             "test_cases": tests,
             "h5": h5py_file,
+            "struct_diag": bool(struct_diag),
         }))
         result = tmp_path / "result.json"
         env = dict(os.environ)

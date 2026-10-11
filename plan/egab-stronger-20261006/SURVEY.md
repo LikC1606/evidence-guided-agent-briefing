@@ -1659,3 +1659,402 @@ The constants card now has **two independent samples, both null on the decisive 
 
 Artifacts: `scripts/audit_brief_usefulness.py`; fixed `scripts/scicode_constants.py`;
 `scripts/analyze_scicode_s25b.py`; data in `plan/egab-crossmodel-20261007/s25b/`.
+
+## Part XIII - the prefix-safe ensemble unit: whole-problem trajectory selection (2026-10-10)
+
+Parts VI-XII closed every *content* channel: the brief can be rerouted to the right field
+12/12 and still not convert, because it describes the class of problem and the prompt already
+supplies the quantity. Part XI.4 then isolated the one channel that has ever moved this
+benchmark - the verifier's own evidence inside the repair loop - and S26 tried to ensemble it
+*per sub-step* and got exactly nothing (+0 steps, p=1.00). Part XIII identifies why that failed,
+fixes the unit of selection, and turns the verifier into the first scheme that beats the best
+single configuration.
+
+### XIII.1 Why per-sub-step selection cannot work, and whole-problem selection must
+
+SciCode is prefix-locked (Part Q): P(sub-step passes | previous sub-step passed) = 63.8%, but
+only 19.5% after a failure, because every later sub-step is written against the earlier code.
+That makes the S26 design invalid rather than merely weak: a sub-step that passed under
+candidate B's prefix is not the same sub-step under candidate A's prefix, so splicing B's good
+step into A's chain destroys the very evidence that validated it, and the verifier's step-level
+score cannot see that it has been destroyed.
+
+Make the **whole chain** the unit and the problem disappears. Each candidate is a complete,
+internally consistent run of the problem - its own prefix, its own sub-steps - so choosing
+between candidates is prefix-safe by construction. It is also exactly the unit the benchmark
+grades, and exactly the unit the incumbent rule (highest visible pass count, then most whole
+sub-steps) already trusts at step level, just aggregated to the problem.
+
+### XIII.2 Implementation (`egab_ptsel`, `scripts/run_scicode_egab.py`)
+
+* Pool (S27): `[(egab_v3, glm-flash), (egab_v3, Qwen), (egab_spec, glm-flash), (egab_spec, Qwen)]`
+  - two brief *contents* (domain units / spec sheet) x two models, one draw each.
+* Every candidate is run on the same problem; the pick is
+  `max(checks_passed, whole_sub_steps_passed)` over the candidates; the winner's full record is
+  emitted, plus every candidate's totals and (since S28) its per-sub-step vector.
+* Cost: 4 whole-problem runs per problem. The pool is an *arm*, not a post-hoc search: the
+  selector never reads a hidden expected value, only per-step hidden-check counts - the same
+  signal `feedback_diag` already uses (Part XI.4).
+
+### XIII.3 Two independent samples
+
+| sample | selected | best fixed config | oracle over the same candidates | paired test |
+|---|---:|---:|---:|---|
+| 1 - offline pool from recorded s20/s21 runs | **62/85 (72.9%)** | 54/85 (`egab_v3`/glm-flash) | 62/85 (100% capture) | **+8**, 8/0 discordant, McNemar **p=0.0078** (n=85) |
+| 2 - fresh `egab_ptsel` run (`s27/rep/`) | **58/85 (68.2%)** | 51/85 (`egab_v3`/glm-flash) | 58/85 (100% capture) | +7 vs the best *fixed* config; selection is never worse than the pool's per-problem best on any of the 12 problems |
+
+Sample 2's four candidates were **51 / 49 / 49 / 49** - the gain is not one lucky strong
+candidate but the diversity of the pool, and the selector captured 100% of the pool's oracle in
+both samples. Sample 1's per-config spread is wider (54 / 52 / 51 / 48) and the same holds.
+
+The mechanism is visible per problem. In sample 2, `p73` (X-ray conversion II, 9 sub-steps)
+scored **0** for `egab_v3`/glm-flash and **0** for `egab_spec`/glm-flash - the glm-flash
+failure documented in Part X.2, where 88/89 attempts burn the token ceiling on unbounded prose -
+and **4** for `egab_v3`/Qwen. Selection converts a sub-step mass that one model cannot reach at
+all into 4/9 without a single new idea being added to the brief. Likewise `p63` and `p71` are
+won by Qwen in sample 2 and `p63`/`p11` by the spec sheet in sample 1.
+
+### XIII.3b Selection loses nothing to an unattainable per-step splice oracle
+
+The obvious worry about making the whole chain the unit is that it should cost something: a
+per-step oracle that could splice the best sub-step from each candidate would, if prefix-locking
+were a real constraint, be strictly better. It is not better. On sample 1's four candidates the
+per-step splice oracle is **62/85 (72.9%)** and the trajectory selection is **62/85 (72.9%)** -
+the selector captures 100% of it. The reason is visible in the residual: **23/85 sub-steps
+(27.1%) are passed by no candidate at all** (`57.5 58.5 60.4 60.5 64.6 65.2 66.1 66.6 68.3 68.5
+68.8 69.2-69.8 73.1 73.6-73.9`), so the entire gap between 62/85 and 85/85 is not a selection
+problem but a capability problem - and the prefix-lock that makes per-sub-step splicing invalid
+costs exactly zero steps here. Part Q's 63.8% / 19.5% conditional pass rates and this zero both
+say the same thing: inside a chain the sub-steps are coupled, which is why the chain is the right
+unit to choose between.
+
+### XIII.4 How much of this is diversity, and how much is left (`scripts/analyze_scicode_pool.py`)
+
+1150 distinct trajectories have been recorded on these 12 problems across every arm and model
+ever run. Treating each as a candidate and drawing K of them at random per problem, the
+verifier-selected best-of-K gives an honest cost/accuracy curve:
+
+| K | 1 | 2 | 3 | 4 | 6 | 8 | 12 | 16 | 24 | 32 | 48 | 64 | all (~95) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| steps/85 | 43.0 | 49.9 | 53.2 | 55.2 | 57.8 | 59.1 | 61.0 | 62.0 | 63.6 | 64.5 | 65.9 | 66.7 | **68** |
+| acc | 50.6% | 58.7% | 62.6% | 65.0% | 68.0% | 69.6% | 71.8% | 72.9% | 74.8% | 75.9% | 77.5% | 78.5% | **80.0%** |
+
+Three things follow:
+
+* The selector signal is **not** the bottleneck. At K=4, selecting by check counts, by whole
+  sub-steps, or by the graded `test_pass_rate` all land within **0.1 steps** of each other
+  (55.2 / 55.3 / 55.3). The per-step check aggregate is a faithful proxy for the graded metric.
+* The gain is **sub-linear but never saturating**: +6.9 steps from K=1 to K=2, +2.0 from 4 to 8,
+  +1.0 from 8 to 16, +2.9 from 16 to 64. Every doubling still pays, which is why S27's 4-candidate
+  pool is a *starting point* rather than the ceiling.
+* A K=4 pool drawn at random from history gives 65.0%; S27's K=4 pool realised 68-73%. Pool
+  *composition* looks like it matters at small K, but S28 (XIII.6) tested that directly and it
+  does not: what the curve is really describing is the number of independent *draws*.
+
+### XIII.5 Pool design: which four-to-nine configs to buy (`analyze_scicode_pool.py`, post-hoc)
+
+Per-problem best over the recorded draws of each pool's configurations (an upper bound for a
+selector that gets one draw of each config):
+
+| pool | configs | steps/85 | acc |
+|---|---:|---:|---:|
+| S27's pool (`v3`+`spec` x glm-flash/Qwen) | 4 | 63 | 74.1% |
+| `egab_v3` x 3 models | 3 | 63 | 74.1% |
+| `v3`+`spec`+`units` x 3 models | 9 | 64 | 75.3% |
+| top-8 configurations by mean accuracy | 8 | 64 | 75.3% |
+| top-16 configurations by mean accuracy | 16 | 64 | 75.3% |
+| all 77 distinct configurations | 77 | **68** | **80.0%** |
+
+Two observations shaped S28 - the second survived the experiment, the first did not. First,
+`egab_v3` alone across three models ties the S27 pool's ceiling, which looked like evidence that
+the model axis is the valuable one; S28 showed the tie was about the number of draws, not about
+which configurations supply them (XIII.6). Second, the constants card (`egab_units`) is *null on its own
+mean* (Part XII.2: -1 step on the decisive contrast, p=1.00) yet contributes to the pool's
+per-problem best - `p63`'s and `p64`'s and `p68`'s best runs all come from `units`, and `p11`'s
+recorded 12/12 comes from `units`/glm-flash. That is the ensemble working as intended: a
+scheme that is a wash on average is still useful as a *draw*.
+
+### XIII.6 S28 - the gain is best-of-K, not configuration diversity
+
+`egab_ptsel2` widened the pool to three brief contents x three models (K=9, 9x cost) along the
+axis XIII.5's post-hoc table said still paid; `egab_ptsel_same` is the control at the same cost as
+S27 (K=4) with *no* configuration diversity - four independent draws of the single best config,
+`egab_v3`/glm-flash. Both ran the same held-out 12 problems.
+
+| pool | K | distinct configs | selected | best fixed config in the pool | paired vs that config | oracle over its own candidates |
+|---|---:|---:|---:|---:|---|---:|
+| S27 sample 1 | 4 | 2 briefs x 2 models | **62/85 (72.9%)** | 54/85 | +8, 8/0, **p=0.0078** | 62/85 (100%) |
+| S27 sample 2 (`s27/rep`) | 4 | 2 briefs x 2 models | 58/85 (68.2%) | 51/85 | +7 | 58/85 (100%) |
+| S28 `pool9` | 9 | 3 briefs x 3 models | 56/85 (65.9%) | 50/85 | +6, 8/2, p=0.109 | 56/85 (100%) |
+| S28 `same4` (control) | 4 | **1** | 58/85 (68.2%) | 54/85 | +4, 4/0, p=0.125 | 58/85 (100%) |
+
+Two clear readings, and one correction to XIII.5:
+
+* **The lever is K, not composition.** Four draws of one configuration (58/85) match four draws of
+  two briefs x two models (58/85) exactly - paired at sub-step level they are *indistinguishable*:
+  58 vs 58, 5/5 discordant, **p=1.00**. Tripling the pool to nine diverse configurations bought
+  nothing (56/85, i.e. within noise of, if anything below, K=4).
+* **Every pool beats its own best fixed configuration** (+8, +7, +6, +4; 26 discordant sub-steps
+  against 2 across the four pools). The direction is unanimous even though no single K=4 pool
+  reaches significance on its own except sample 1.
+* **Correction to XIII.5.** The post-hoc table there read the diversity axis as the valuable one
+  because `egab_v3` x 3 models tied the four-config pool. The realised experiment says that tie was
+  about *draws*, not about the configs: what the selector needs is several independent attempts at
+  the same problem, and the cheapest way to get them is to sample one good configuration again.
+
+The per-problem variance is what makes this look like a diversity effect in post-hoc tables and
+disappear in the realised runs. `p73` scores 0/9 for every draw in `pool9` except one (`units`/Qwen
+gets 1) - but the *same* `egab_v3`/Qwen that got 4/9 in S27's sample 2 got 0/9 here; likewise
+`same4` recovered `p57` to 4/5 (S27's pools got 2) and `p71` to a perfect 9/9 (S27 got 8). Pool
+composition looks decisive only because single draws of these two problems swing between 0 and 4.
+
+### XIII.6b Where the remaining mass actually is (`scripts/audit_never_passed.py`)
+
+Across all ~1150 trajectories ever recorded on the held-out 12, **70 of 85 sub-steps** have been
+passed by *something*; the whole-trajectory best per problem is **68/85**, and the per-step splice
+ceiling over everything recorded is **70/85**. So the entire distance from the best *achievable*
+number today (68) to a perfect score is 15 sub-steps, and **15 sub-steps have never been passed by
+any configuration at all**:
+
+```
+57.5  60.4  66.1  66.6  68.3  68.5  68.8  69.2  69.3  69.5  69.7  73.6  73.7  73.8  73.9
+```
+
+Only three more are even close (passed by exactly one or two trajectories out of ~115: `58.5`,
+`60.5`, `64.6`). The concentration is stark: **four of `p69`'s eight sub-steps and four of
+`p73`'s last five have never been passed**, and `p68` contributes three. That is where any further
+EGAB work has to go, and it is a *content* problem, not a selection problem - the selection lever
+Part XIII has just spent is maxed out at 68/85 and cannot touch these 15 steps, because it can only
+choose between trajectories that already exist.
+
+### XIII.7 Caveats, and the verdict after Part XIII
+
+* **Cost, and a paid-for null.** S27 is 4 whole-problem runs per problem and S28's `pool9` is 9;
+  the gain is a spend, not a free lunch. But 9x bought *nothing* over 4x (56 vs 58), and the K=4
+  control with a single configuration matched the K=4 diverse pool exactly (58 vs 58, p=1.00) -
+  so the price of the effect is 4x, and the fourth draw is where the value is. Parts XI-XII's
+  cost-matched controls agree the gain is not "more computation inside a chain": `egab_v3` at R=5
+  scores 50/85 vs 54/85 at R=3 (rounds6), and the per-step ensemble (S26) spent 2-3x for +0.
+* **The unit is load-bearing.** The same selector at sub-step granularity is worth +0 (S26); at
+  trajectory granularity it is worth +7 to +8 with p=0.008. That contrast is the evidence for the
+  prefix-lock explanation, not just for the ensemble.
+* **No answer leakage.** The selector reads only per-step hidden-check counts. It does assume a
+  queryable verifier, which is the framework's stated premise (`feedback_diag` would not exist
+  otherwise) - but it never reads the expected values the agent is being asked to produce, and it
+  cannot be applied sub-step-wise to cherry-pick a chain's steps.
+* **Honesty about sample 1.** Sample 1's pool is assembled from runs recorded for other
+  experiments (s20/s21), so it is the same 4 configurations and the same 12 problems but not a
+  purpose-built run; sample 2 is the purpose-built fresh run, and the effect replicates
+  (72.9% -> 68.2%, both >=2 tails above their best fixed config).
+* **What is left (XIII.6b).** 15 sub-steps have never been passed by any of ~1150 recorded
+  trajectories, and they account for the whole distance between the best achievable number today
+  (68/85, and 70/85 for an unattainable per-step splice) and 85/85. Four of `p69`'s eight and four
+  of `p73`'s last five are in that set. Selection cannot reach a trajectory that does not exist,
+  so no pool size fixes them; `p69`/`p73` need a *content* lever the survey has not found, and
+  `p73`'s recorded 4/9 (S27) is pure draw variance around a 0-4 range, not a fix.
+
+Verdict: **selection over whole trajectories, using the verifier, is the first scheme in this
+survey to beat the best single EGAB configuration on the held-out core.** It does so in four
+independent pools (+8 / +7 / +6 / +4 steps, 26 discordant sub-steps against 2, per-pool paired
+p from 0.008 to 0.125), captures 100% of each pool's own oracle, and - per S28 - needs only K>=4
+independent draws of one good configuration rather than any configuration diversity. Parts VI-XII
+spent five knowledge contents and 400+ runs finding nothing on this dataset; the same runs,
+re-used as candidates for a prefix-safe selector, are worth roughly +6 steps over the best single
+configuration at 4x cost. What is *not* solved is the 15-sub-step hard core
+(XIII.6b) - selection cannot reach a trajectory that does not exist, and no configuration ever
+run has passed those 15 steps.
+
+Artifacts: `scripts/analyze_scicode_s27.py`, `scripts/analyze_scicode_s28.py`,
+`scripts/analyze_scicode_pool.py`, `scripts/audit_never_passed.py`; arms
+`egab_ptsel`/`egab_ptsel2`/`egab_ptsel_same` in `scripts/run_scicode_egab.py`; data in
+`plan/egab-crossmodel-20261007/s27/`, `plan/egab-crossmodel-20261007/s28/`.
+
+## Part XIV - attacking the 15 never-passed sub-steps (2026-10-11)
+
+Part XIII.6b showed that selection is maxed out because 15 of the 85 held-out sub-steps have never
+been passed by any of ~1150 recorded trajectories. This part asks what those 15 actually are, and
+whether EGAB's evidence channel can reach any of them.
+
+### XIV.1 The failure taxonomy (`scripts/audit_hard_steps.py`)
+
+~6,000 recorded attempts on the 15 steps, classified by what the evaluator saw:
+
+| step | attempts | best ever | dominant failure kind | the *same* check fails every time | median completion tokens when 0 passed / when best |
+|---|---:|---:|---|---|---:|
+| 57.5 | 401 | 1/3 | **timeout** 258/401 | t1 102, t3 102 | 1128 / 1458 |
+| 60.4 | 445 | 2/3 | assertion 354 | **t2 in 443/445** | 325 / 333 |
+| 66.1 | 378 | 0/3 | assertion 279 | all three in 347/378 | 1261 / 1261 |
+| 66.6 | 379 | 3/6 | assertion 260 | t1-t3 in 302/379 | 1254 / 674 |
+| 68.3 | 425 | 4/6 | assertion 345 | t5/t6 353, t4 317 (t1/t2 only 33) | 4096 / 512 |
+| 68.5 | 427 | 0/3 | assertion 416 | all three in 426/427 | 360 / 360 |
+| 68.8 | 427 | 1/5 | assertion 339 | t1-t3 in 414/427 | 4096 / 579 |
+| 69.2 | 382 | 2/3 | assertion 219, syntax 115 | t1-t2 in 265/382 | 1966 / 997 |
+| 69.3 | 381 | 1/3 | assertion 206, syntax 117 | t2-t3 in 262/381 | 1016 / 600 |
+| 69.5 | 377 | 0/3 | assertion 183, syntax 129 | all three in 230/377 | 1775 / 1775 |
+| 69.7 | 381 | 1/3 | assertion 199, syntax 132 | t2-t3 in 235/381 | 1896 / 1202 |
+| 73.6 | 431 | 0/3 | assertion 208, syntax 125 | all three in 293/431 | 933 / 933 |
+| 73.7 | 433 | 0/3 | syntax 124, assertion 112 | all three in 299/433 | 667 / 667 |
+| 73.8 | 430 | 0/3 | other_error 142, syntax 124 | all three in 293/430 | 1489 / 1489 |
+| 73.9 | 432 | 2/4 | assertion 164, syntax 125 | t1 in 286/432 | 1070 / 1037 |
+
+Three readings:
+
+* **These are not "no answer" steps.** Every one of the 15 produces a compiling function in the
+  large majority of attempts and fails on the values. Only `57.5` is dominated by the 180 s
+  evaluator timeout (258/401) and only the `69.x` family has a substantial no-code share
+  (25-40% of attempts; Part X.2's prose failure).
+* **The failure is often one specific check, hit every single time** - `60.4` fails test 2 in
+  443 of 445 attempts while tests 1 and 3 pass; `68.3` fails its last three checks 317-353 times
+  and its first two only 33 times. A single always-failing check on an otherwise-working step is
+  the signature of a *convention*, not of a method the model does not know.
+* **The historical `ModuleNotFoundError`s are a fixed harness bug, not a finding.** 445 of `60.4`'s
+  attempts and 45-49 per `73.x` step failed on `No module named 'scicode'` before
+  `scripts/scicode_cmp.py` shipped the `scicode.compare.cmp` shim; the recent-runs-only cut
+  (s23-s29) contains no import failures at all. Every number in Part XIII already post-dates the
+  fix.
+
+### XIV.2 The convention audit (`scripts/audit_hard_conventions.py`)
+
+For each step the best-ever attempt is re-executed **with the rest of its own trajectory as the
+prefix** (the context it actually had), and its return value is compared to the hidden target as an
+*object*: shape, dtype, container length, key set, and whether the two are the same values in a
+different order, a transpose, a reversal, or a constant shift of one another. Three of the 15 have
+a structural signature and are, by the prompt's own text, **unanswerable**:
+
+* **`73.6`** - the expected object is a dict keyed by the `d*` values themselves, as numeric
+  strings; every recorded attempt keys by `(h,k,l)` tuples. The step's prompt says only "Calculate
+  `d* = 1/d` ... for a given `(h,k,l)`", so keying by `hkl` is the natural reading and keying by
+  `d*` is the reference's private choice. Best attempts: *"7 expected key(s) are absent (theirs are
+  numeric strings); 9 of your key(s) are not in the expected mapping (yours are tuples of 2)"*.
+* **`73.7`** - in every recorded attempt the first compared element is **the same multiset of
+  values in a different order**; the reference's ordering is not stated anywhere in the prompt.
+* **`60.4`** - the prompt asks for "a system of particles ... N particles" on a cubic grid; the
+  hidden target returns `ceil(N^(1/3))^3` grid points (27 for N=10) rather than N. The model's
+  best attempt differs from the target by exactly `27 - 10 = 17` in the compared length. Returning
+  exactly N points is the faithful reading of the prompt.
+
+The other 12 are genuine failures. `66.6`, `69.5`, `69.7` and `69.2` are wrong by one to two
+**orders of magnitude** on scalar comparisons (`~1e2`, `~1e1`, `~1e1`, `~1e1` relative error);
+`66.1`, `68.5`, `68.8`, `73.9` mismatch 72-100% of elements; `68.3` is *close* on its last checks
+(1e-3 - 1e-2) but not inside the comparator's tolerance; `57.5` and `73.8` cannot even be executed
+from their best attempt.
+
+*Correction to an earlier draft of this section.* A first pass reported `66.6`, `69.5`, `69.7` and
+`68.3` as "constant additive difference, i.e. a reference/zero-point convention". That test is
+vacuous for **scalar** comparisons - a single-element difference is trivially "constant" - and the
+steps' compared objects are scalars. Re-run as a scalar relative error the same attempts are wrong
+by orders of magnitude. The convention class is 3 steps, not 8.
+
+### XIV.3 The incumbent diagnostic throws away exactly the evidence these three need
+
+`evaluate_step` *has* the structural information - it computes the model's own output descriptor
+and a `_mismatch` string - and then loses it:
+
+* `_mismatch` only compares **shapes** when *both* sides are bare ndarrays. SciCode's standard
+  comparison is `cmp_tuple_or_list((positions, L, n), target)`, i.e. tuple vs tuple, so the
+  commonest case degrades to the string **"diff vs expected: values differ"** even when the model's
+  array is 8 rows long and the expected one is 10, and even when its dict keys are of an entirely
+  different kind.
+* The per-check exception is collected (`test 2: ValueError: operands could not be broadcast
+  together with shapes (8,3) (10,3)`) but `diagnostic_feedback` only renders the `errors` list when
+  **no** check produced detail - so on a 2/3 step like `60.4` the single most informative line in
+  the whole record is silently dropped, and the model reads a traceback from an unrelated check.
+
+Verified on `60.4` with a candidate that returns the 8 grid points of `round(10^(1/3))`:
+
+```
+Failing check 2 (its inputs):
+    N2 = 10
+    positions2, L2 = init_system(N2, rho2)
+    assert cmp_tuple_or_list((positions2[:10], L2, len(positions2)), <hidden expected>)
+Your function returned, for that check's call:
+  - tuple len=3 first=ndarray shape=(8, 3) ...
+  - diff vs expected: values differ          <-- all it says
+This check raised: (not rendered)            <-- the broadcast message existed in the record
+```
+
+### XIV.4 S29 - the structural + exception diagnostic (`feedback_struct`, `egab_v5`)
+
+New arms that change *only* the evidence channel, leaving the brief and the repair protocol alone:
+
+* **structural diff** (`_struct_diff`): the model's value and the expected value are walked
+  positionally as containers, and the report states the *kind* of every disagreement - shape,
+  dtype class, Python type, container length, dict key count and key kind. No number from the
+  expected value is ever emitted, and dict **keys are reported by kind only** ("numeric strings",
+  "tuples of 2"), because for `73.6` the keys *are* the computed answer; that sanitisation was
+  added after the first draft of this arm leaked them, and `p73` was re-run on the fixed code.
+* **per-check exception**: each failing check now carries the exception its own comparison raised,
+  at the check it belongs to rather than in a separate list.
+* **`REPAIR_PROTOCOL_V5`**: classify in the order *container/shape wrong* → *broadcast/type error,
+  i.e. the wrong kind of object reached the comparison* → *structure matches, only values differ*
+  (which is where formula, unit and convention errors live).
+* Arms: `feedback_struct` (structural diagnostics, no brief) and `egab_v5` (the `egab_v3` routed
+  brief + structural diagnostics), against a same-session `egab_v3` control, all on the held-out
+  12 with glm-flash, R=3.
+
+### XIV.5 S29 result - a paid-for null
+
+Three same-session arms on the held-out 12 with glm-flash, R=3:
+
+| arm | evidence channel | brief | steps/85 | acc |
+|---|---|---:|---:|---:|
+| `egab_v3` (control) | incumbent (`diff vs expected: values differ`) | routed units | 49 | 57.6% |
+| `egab_v5` | **structural + exception** | routed units | 48 | 56.5% |
+| `feedback_struct` | **structural + exception** | none | 51 | 60.0% |
+
+Paired at sub-step level: `egab_v5` vs `egab_v3` -1 (7/6, **p=1.00**); `feedback_struct` vs
+`egab_v3` +2 (3/5, **p=0.73**). **Not one of the 15 never-passed sub-steps flipped in any arm** -
+`60.4`, `73.6`, `73.7` and the twelve others are exactly as unreachable as before. Every arm lands
+in the same 49-51/85 band as every other `egab_v3` sample ever run (48-54), i.e. this is a paid-for
+null in the same direction as Parts VI-XII.
+
+The `60.4` case study is worth recording, because the channel *did* do what it promised and the
+step still did not pass. Under the incumbent diagnostic the model wrote `round(N**(1/3))` and
+scored 0/3. Under the structural diagnostic it received *"shapes differ: yours (8, 3) vs expected
+(10, 3)"*, changed to `ceil`, and scored **2/3** - the grid-size bug the channel describes was
+fixed. What remains is `len(positions2)`: the failing check's own (visible) source compares
+`(positions2[:10], L2, len(positions2))`, and the reference wants the *whole* `ceil(N^(1/3))^3 = 27`
+grid - all 27 points, not the 10 the prompt asked for. The model's first ten coordinates now match
+the target **exactly**, and it still returns ten points, because the prompt says "a system of
+particles ... N particles" and it is being faithful to it. (`ceil` + cell centres scores 3/3,
+verified directly: the step is reachable, but only through the reference's private convention.)
+
+So the last mile on `60.4` is not evidence. The check's source is shown to the model, it contains
+`len(positions2)`, and the model still truncates the array it was explicitly asked to truncate.
+More evidence cannot fix a prompt that disagrees with its own reference implementation.
+
+### XIV.6 Verdict after Part XIV
+
+**The 15 never-passed sub-steps, classified (XIV.1-XIV.3).** Three are *under-specified
+conventions* - the prompt's honest reading produces the wrong object and only the hidden target
+knows the convention: `60.4` (return N points vs the reference's full `ceil(N^(1/3))^3` grid),
+`73.6` (dict keyed by `hkl` vs keyed by the `d*` values as numeric strings), `73.7` (right values,
+reference-private ordering). Twelve are genuine capability failures - `66.6` 1e2, `69.2` 1e1,
+`69.5` 1e1 and `69.7` 1e1 wrong on scalar comparisons, `66.1`/`68.5`/`68.8`/`73.9` mismatching
+72-100% of elements, `68.3` within 1e-3-1e-2 but outside tolerance, and `57.5`/`73.8` whose best
+attempts do not even execute.
+
+**Better evidence does not touch them.** The structural + exception diagnostic is the most direct
+fix the taxonomy admits, it demonstrably changed the model's behaviour on `60.4` (`round` -> `ceil`),
+and it moved the score by nothing (`egab_v5` -1, p=1.00; `feedback_struct` +2, p=0.73; zero of the
+15 flipped). Together with Part XIII's ceiling - 68/85 is the best whole trajectory any of ~1150
+recorded runs ever produced, and 70/85 is the unattainable per-step splice ceiling over the same
+pool - the picture is now consistent from three sides: **the remaining 17 sub-steps of headroom do
+not contain any knowledge or evidence that EGAB can supply.** Twelve need a better *solver* on
+QMC/DMC-style numerics; three need a *specification* that only exists inside the reference
+implementation; two need the model to emit code at all.
+
+**What this means for the claim.** Part XIII's verifier-selected trajectory ensemble (+4 to +8
+steps, four independent pools, 26 discordant sub-steps against 2) is the strongest lever this
+survey found, and it is a *spend* that reads the grader rather than a knowledge intervention. The
+knowledge intervention itself - five brief contents, two samples of the best one, a precise router,
+and now a strictly better evidence channel - is null on this dataset, and Part XIV explains why: the
+failures left after `feedback_diag` are not of the kind a brief or a diagnostic can address. The
+honest headline for the paper is therefore: *on SciCode's held-out core EGAB's effect is entirely
+the verifier's evidence in the repair loop, its knowledge layer is not merely weak but provably
+orthogonal to the residual, and the residual itself is dominated by under-specification.*
+
+Artifacts: `scripts/audit_hard_steps.py`, `scripts/audit_hard_conventions.py`,
+`scripts/analyze_scicode_s29.py`; arms `feedback_struct`/`egab_v5` and `_struct_diff` in
+`scripts/scicode_eval.py` / `scripts/run_scicode_egab.py`; data in
+`plan/egab-crossmodel-20261007/s29/`.

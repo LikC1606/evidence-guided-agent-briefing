@@ -62,7 +62,8 @@ ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "feedback_format", "feedback_cross", "feedback_posfmt", "egab_route2", "egab_route2n",
         "egab_route3", "egab_v3n", "egab_route2fb", "egab_route3fb",
         "spec", "egab_spec", "egab_code", "egab_spec_code", "egab_v3s", "egab_ens",
-        "units", "egab_units", "egab_v3u", "egab_xm")
+        "units", "egab_units", "egab_v3u", "egab_xm", "egab_ptsel", "egab_ptsel2", "egab_ptsel_same",
+        "feedback_struct", "egab_v5")
 # v3 = diagnostic feedback channel (failing check inputs + the model's own outputs,
 # never the hidden target) + a structured repair protocol; egab_v3/free_text_v3
 # additionally carry the domain-routed content brief in structured / prose form.
@@ -73,6 +74,19 @@ CONST_ARMS = {"units", "egab_units", "egab_v3u"}  # S25: domain-keyed numeric co
 CONST_FEEDBACK_ARMS = {"egab_units", "egab_v3u"}  # S25b: constants card + diagnostics
 V3U_ARMS = {"egab_v3u"}                       # S25c: routed method units + constants card + diagnostics
 XM_ARMS = {"egab_xm"}                         # S26: cross-model ensemble - one draw per model with the best brief, keep the one the verifier scores higher
+PTSEL_ARMS = {"egab_ptsel", "egab_ptsel2", "egab_ptsel_same"}    # S27/S28: per-PROBLEM trajectory selection - the prefix-safe ensemble unit
+PTSEL_POOL = [("egab_v3", "glm-flash"), ("egab_v3", "Qwen"),
+              ("egab_spec", "glm-flash"), ("egab_spec", "Qwen")]
+# S28: the pool is widened along the axis that the held-out cost curve says still pays -
+# different *brief contents* (v3 domain units, spec sheet, constants card), one draw per
+# model each. Still non-leaking: the pick reads only per-step hidden-check counts.
+PTSEL2_POOL = [(a, m) for a in ("egab_v3", "egab_spec", "egab_units")
+               for m in ("glm-flash", "Qwen", "deepseek")]
+# S28b control: the SAME cost (4 whole-problem runs) but no configuration diversity - four
+# independent draws of the single best config. If the S27 gain were just "more samples", this
+# arm would match it; if it is the pool's diversity, this arm lands near the K=4 single-config
+# level and S27 does not.
+PTSEL_SAME_POOL = [("egab_v3", "glm-flash")] * 4
 DIAG_ARMS = {"feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
             "feedback_pos", "egab_pos", "egab_mem", "feedback_loc", "egab_loc",
             "feedback_mh", "egab_mh", "feedback_restart", "egab_restart",
@@ -95,6 +109,10 @@ ROUTE2FB_ARMS = {"egab_route2fb"}               # S20e: precise routing + diagno
 SPEC_ARMS = {"spec", "egab_spec", "egab_spec_code"}   # S21: problem-specific spec sheet (equations + contract)
 SPEC_FEEDBACK_ARMS = {"egab_spec"}              # S21b: spec sheet + diagnostics
 
+STRUCT_ARMS = {"feedback_struct", "egab_v5"}    # S29: the diagnostic carries the *structure* of the mismatch
+                                                # (shape/dtype/keys/container length vs the expected
+                                                # value, never its values) and the exception this
+                                                # check raised, instead of the string "values differ"
 CROSS_ARMS = {"feedback_cross"}                 # S18: diagnostic repair performed by another model
 MH_ARMS = {"feedback_mh", "egab_mh"}            # multi-hypothesis repair (verifier picks)
 RESTART_ARMS = {"feedback_restart", "egab_restart"}   # coherent suffix restart
@@ -102,9 +120,9 @@ MEM_ARMS = {"mem_prior", "egab_mem"}            # cross-task verified-evidence m
 MEM_FEEDBACK_ARMS = {"egab_mem"}                # memory + diagnostic feedback
 CASC_ARMS = {"feedback_casc", "egab_casc"}      # backtracking + downstream-impact evidence
 V4_STRUCTURED_ARMS = {"egab_v4"}                # quant diagnostics + structured brief
-V3_STRUCTURED_ARMS = {"egab_v3"}
+V3_STRUCTURED_ARMS = {"egab_v3", "egab_v5"}
 V3_PROSE_ARMS = {"free_text_v3"}
-FEEDBACK_ARMS = {"feedback", "egab", "free_text_feedback"} | DIAG_ARMS | BACK_ARMS
+FEEDBACK_ARMS = {"feedback", "egab", "free_text_feedback"} | DIAG_ARMS | BACK_ARMS | STRUCT_ARMS
 PRIOR_ARMS = {"prior", "egab"}
 PROSE_ARMS = {"free_text", "free_text_feedback"}
 
@@ -523,6 +541,68 @@ def quant_feedback(step: dict, result: dict) -> str:
     return diagnostic_feedback(step, result).replace(REPAIR_PROTOCOL, REPAIR_PROTOCOL_V4)
 
 
+STRUCT_HEADER = (
+    "EGAB structural diagnostic. The hidden checks for this step call your function with the "
+    "inputs shown below and compare the result to a hidden expected value. The expected value is "
+    "NEVER shown; what is reported is (a) your own return values, (b) how the *structure* of your "
+    "value differs from the structure of the expected one - shape, dtype class, dict keys, "
+    "container length, Python type, never any number - and (c) the exception this check raised. "
+    "Use (b) and (c) first: a shape or length difference or a broadcast error means your function "
+    "returned the wrong *kind of object*, which is a different bug from a wrong formula."
+)
+
+REPAIR_PROTOCOL_V5 = (
+    "Repair protocol:\n"
+    "1. Restate the input->output contract this step requires (symbols, units, shapes, dtypes).\n"
+    "2. Classify the failure from the evidence above, in this order: (i) the container or shape "
+    "is wrong (your value is shorter, differently shaped, a different type, or a missing/extra "
+    "key); (ii) the exception is a broadcast/type error, which means the wrong object kind "
+    "reached the comparison; (iii) the structure matches and only the values differ, which "
+    "points at the formula, a unit/scale factor, a sign/origin convention or an index/axis.\n"
+    "3. Fix only the classified cause and keep every behaviour the passing checks exercise.\n"
+    "Reply with the complete corrected function in a single ```python block."
+)
+
+
+def _check_error_map(result: dict) -> dict:
+    out = {}
+    for e in result.get("errors") or []:
+        m = re.match(r"test (\d+): (.*)", str(e), re.S)
+        if m:
+            out[int(m.group(1))] = m.group(2).strip()
+    return out
+
+
+def struct_feedback(step: dict, result: dict) -> str:
+    lines = [f"Your previous implementation of `{step['step_number']}` passed "
+             f"{result['passed']}/{result['total']} hidden checks for this step."]
+    failed = result.get("failed") or []
+    if failed:
+        lines.append(STRUCT_HEADER)
+        tests = step.get("test_cases") or []
+        errs = _check_error_map(result)
+        for item in failed[:3]:
+            idx = item.get("index", 0)
+            source = tests[idx - 1] if 0 <= idx - 1 < len(tests) else ""
+            shown = re.sub(r"\btarget\b", "<hidden expected>", source)
+            lines.append(f"Failing check {idx} (its inputs):\n```python\n{shown[:900]}\n```")
+            if errs.get(idx):
+                lines.append(f"This check raised: {errs[idx][:300]}")
+            for diff in (item.get("struct") or [])[:4]:
+                lines.append(f"Structural difference: {diff}")
+            if item.get("outputs"):
+                lines.append("Your function returned, for that check's call:")
+                lines.extend(f"  - {o}" for o in item["outputs"][:3])
+    elif result.get("errors"):
+        lines.append("Failures:")
+        lines.extend(f"- {e}" for e in result["errors"][:3])
+    if result.get("first_failure"):
+        tb = "\n".join(str(result["first_failure"]).splitlines()[-6:])
+        lines.append("Representative traceback:\n```\n" + tb[:900] + "\n```")
+    lines.append(REPAIR_PROTOCOL_V5)
+    return "\n".join(lines)
+
+
 def diagnostic_feedback(step: dict, result: dict) -> str:
     lines = [f"Your previous implementation of `{step['step_number']}` passed "
              f"{result['passed']}/{result['total']} hidden checks for this step."]
@@ -773,6 +853,8 @@ def format_feedback(step: dict, result: dict) -> str:
 
 
 def arm_feedback(arm: str, step: dict, result: dict) -> str:
+    if arm in STRUCT_ARMS:
+        return struct_feedback(step, result)
     if arm in MH_ARMS:
         return mh_feedback(step, result)
     if arm in QUANT_ARMS:
@@ -830,9 +912,11 @@ def convert_to_code(messages: list[dict], raw_reply: str, model: str, want: str 
     return extract_code(reply["text"], want=want)
 
 
-def evaluate_accumulated(deps: str, previous_code: list[str], code: str, step: dict) -> dict:
+def evaluate_accumulated(deps: str, previous_code: list[str], code: str, step: dict,
+                         struct_diag: bool = False) -> dict:
     full = deps + "\n" + "\n\n".join(c for c in previous_code if c) + "\n\n" + code
-    return evaluate_step(full, step, H5PY_FILE, python=VENV_PY, timeout=180)
+    return evaluate_step(full, step, H5PY_FILE, python=VENV_PY, timeout=180,
+                         struct_diag=struct_diag)
 
 
 def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: int,
@@ -882,7 +966,8 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
                     converted_flag = True
             best_attempt = None
             for cand_rank, code in enumerate(cands):
-                result = evaluate_accumulated(deps, previous_code, code, step)
+                result = evaluate_accumulated(deps, previous_code, code, step,
+                                               struct_diag=arm in STRUCT_ARMS)
                 attempt = {
                     "round": round_idx + 1,
                     "model": round_model,
@@ -1005,7 +1090,8 @@ def run_problem_ens(problem: dict, arm: str, rounds: int, model: str, max_tokens
                                  "error": f"{type(exc).__name__}: {exc}"})
                 continue
             code = strip_prior_functions(extract_code(reply["text"], want=want), prior_names)
-            result = evaluate_accumulated(deps, previous_code, code, step)
+            result = evaluate_accumulated(deps, previous_code, code, step,
+                                           struct_diag=arm in STRUCT_ARMS)
             att = {"round": 1, "variant": variant, "model": draw_model, "candidate": 1,
                    "code": code, "passed": result["passed"], "total": result["total"],
                    "all_passed": result["all_passed"], "errors": result["errors"][:3],
@@ -1042,7 +1128,8 @@ def run_problem_ens(problem: dict, arm: str, rounds: int, model: str, max_tokens
                                  "error": f"{type(exc).__name__}: {exc}"})
                 break
             code = strip_prior_functions(extract_code(reply["text"], want=want), prior_names)
-            result = evaluate_accumulated(deps, previous_code, code, step)
+            result = evaluate_accumulated(deps, previous_code, code, step,
+                                           struct_diag=arm in STRUCT_ARMS)
             att = {"round": round_idx + 1, "variant": incumbent.get("variant"),
                    "model": incumbent.get("model") or model,
                    "candidate": 1, "code": code, "passed": result["passed"],
@@ -1083,6 +1170,48 @@ def run_problem_ens(problem: dict, arm: str, rounds: int, model: str, max_tokens
     }
 
 
+
+def run_problem_ptsel(problem: dict, arm: str, rounds: int, model: str, max_tokens: int,
+                      temperature: float, pool: list[tuple[str, str]] | None = None) -> dict:
+    """S27: select a whole *trajectory*, not a sub-step.
+
+    S26 selected per sub-step and lost: SciCode is prefix-locked (Part Q), so a candidate
+    validated under its own chain is not the same candidate under a shared chain. Making the
+    chain the unit removes that failure - every candidate is a complete, self-consistent run
+    of the problem, and the verifier's own totals (checks passed, then steps fully passed)
+    pick between them. That is the same signal the incumbent rule already uses at step level,
+    aggregated; the hidden expected values are never read.
+    """
+    pool = pool or PTSEL_POOL
+    cands: list[dict] = []
+    for draw_i, (cand_arm, cand_model) in enumerate(pool):
+        try:
+            rec = run_problem(problem, cand_arm, rounds, cand_model, max_tokens, temperature)
+        except Exception as exc:
+            cands.append({"arm": cand_arm, "model": cand_model, "draw": draw_i,
+                          "error": f"{type(exc).__name__}: {exc}"})
+            continue
+        cands.append({
+            "arm": cand_arm, "model": cand_model, "draw": draw_i,
+            "steps_passed": rec["steps_passed"], "n_steps": rec["n_steps"],
+            "checks": sum(s["passed"] for s in rec["steps"]),
+            "checks_total": sum(s["total"] for s in rec["steps"]),
+            # per-step vector kept so the paired contrast against any single candidate is
+            # computable from the stored record alone (the nested record is dropped below).
+            "steps_vec": [bool(s["all_passed"]) for s in rec["steps"]],
+            "record": rec,
+        })
+    usable = [c for c in cands if "record" in c]
+    if not usable:
+        raise RuntimeError("every candidate failed")
+    best = max(usable, key=lambda c: (c["checks"], c["steps_passed"]))
+    out = dict(best["record"])
+    out["arm"] = arm
+    out["selected"] = {"arm": best["arm"], "model": best["model"]}
+    out["candidates"] = [{k: v for k, v in c.items() if k != "record"} for c in cands]
+    return out
+
+
 def _attempt_step(problem: dict, step_index: int, step: dict, prefix_codes: list[str],
                   messages: list[dict], model: str, max_tokens: int, temperature: float,
                   deps: str) -> tuple[dict, str, dict]:
@@ -1094,7 +1223,8 @@ def _attempt_step(problem: dict, step_index: int, step: dict, prefix_codes: list
     prior_names = {_function_name(st["function_header"])
                    for st in problem["sub_steps"][:step_index] if _function_name(st["function_header"])}
     code = strip_prior_functions(code, prior_names)
-    result = evaluate_accumulated(deps, prefix_codes, code, step)
+    result = evaluate_accumulated(deps, prefix_codes, code, step,
+                                   struct_diag=arm in STRUCT_ARMS)
     return reply, code, result
 
 
@@ -1376,7 +1506,12 @@ def main() -> None:
 
     def work(problem: dict) -> dict | None:
         try:
-            if args.arm in XM_ARMS:
+            if args.arm in PTSEL_ARMS:
+                record = run_problem_ptsel(
+                    problem, args.arm, args.rounds, args.model, args.max_tokens, args.temperature,
+                    pool={"egab_ptsel2": PTSEL2_POOL,
+                          "egab_ptsel_same": PTSEL_SAME_POOL}.get(args.arm))
+            elif args.arm in XM_ARMS:
                 # S26: one draw per model with the best brief (egab_v3), then repair only the
                 # model the verifier scored higher. cost-matched control: egab_v3 at R=5.
                 record = run_problem_ens(problem, args.arm, args.rounds, args.model,

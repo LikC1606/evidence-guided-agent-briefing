@@ -2214,3 +2214,68 @@ matters once the solver is allowed to think. A single-model K=4 pool was the wro
 like a null; a mixed pool of the same size is worth +7 at p=0.016.
 
 Artifacts: `PTSEL_T3_POOL`, `plan/egab-crossmodel-20261007/s31/{run_s31c.sh,ptsel_t3/}`.
+
+---
+
+## Part XVI - EGAB on top of a weak existing method (Reflexion)
+
+Parts VI-XV all measure EGAB against *plain* scaffolding or against other EGAB arms. Part XVI asks
+the portability question instead: take an existing, deliberately weak agent method, leave it
+untouched, and measure EGAB's incremental effect on top of it.
+
+**Baseline: Reflexion.** It is the canonical weak method and the exact foil for EGAB's claim. Its
+only repair signal is the model's critique of its own code - no verifier, no hidden-check counts, no
+error messages, no domain brief. The two arms differ in one place (the repair-round payload):
+
+- `reflexion` = attempt, then a self-critique prompt with **no external evidence**, then rewrite.
+- `reflexion_egab` = the same self-critique **plus** the EGAB layer (routed domain brief in the base
+  prompt, diagnostic verifier evidence in every repair round; expected values never shown).
+
+Held-out 12 SciCode test problems / 85 sub-steps, R=3, no tools, incumbent retention, identical call
+budget in every arm.
+
+| arm | model | steps | acc |
+|---|---|---:|---:|
+| `base` (no method) | glm-flash | 35/85 | 41.2% |
+| `reflexion` | glm-flash | 39/85 | 45.9% |
+| `reflexion` | deepseek | 35/85 | 41.2% |
+| `egab_v3` (EGAB alone) | glm-flash | 49/85 | 57.6% |
+| **`reflexion_egab`** | glm-flash | **53/85** | **62.4%** |
+| **`reflexion_egab`** | deepseek | **46/85** | **54.1%** |
+
+Paired, sub-step level, exact pairing:
+
+| contrast | model | delta | discordant | p |
+|---|---|---:|---|---:|
+| `reflexion` vs `base` | glm-flash | +4 | 7/3 | 0.34 |
+| **`reflexion_egab` vs `reflexion`** | **glm-flash** | **+14** | **15/1** | **0.0005** |
+| **`reflexion_egab` vs `reflexion`** | **deepseek** | **+11** | **13/2** | **0.0074** |
+| `reflexion_egab` vs `egab_v3` | glm-flash | +4 | 8/4 | 0.39 |
+| `egab_v3` vs `base` | glm-flash | +14 | 18/4 | 0.0043 |
+
+### XVI.1 What this adds
+
+1. **EGAB is portable onto a weak method.** +14 (p=0.0005) on glm-flash and +11 (p=0.0074) on
+   deepseek, two models, same direction, both significant - on a method that by itself is not
+   separable from doing nothing (+4, p=0.34).
+2. **The evidence layer is the whole effect, again.** `egab_v3` is +14 over `base`; `reflexion_egab`
+   is +14 over `reflexion`. Adding the reflexion scaffold on top of EGAB is worth a nominal +4
+   (p=0.39). The self-critique neither substitutes for the evidence nor obstructs it.
+3. **This is the cleanest form of the survey's central claim.** Parts VI-XV argue the useful signal
+   is the verifier's evidence inside the repair loop, not the model's own reasoning about its
+   program. Part XVI makes the two literally the same scaffold with one difference, and the
+   difference is +11 to +14 sub-steps.
+
+### XVI.2 Caveats
+
+- One seed per arm, 12 problems / 85 sub-steps. The two-model agreement (glm-flash and deepseek,
+  both p<0.01, both 13-15/1 discordant) is the evidence, not either arm alone.
+- `reflexion_egab` vs `egab_v3` is not separable at this n (+4, p=0.39), so the honest statement is
+  that applying EGAB to Reflexion reaches EGAB-alone's level or slightly better, not that the
+  scaffold helps.
+- Reflexion here is re-implemented on the SciCode driver (self-critique + rewrite, same budget), not
+  the authors' repository code. What is being tested is the *method* (self-critique as the only
+  repair signal), not their implementation.
+
+Artifacts: arms `reflexion` / `reflexion_egab` (`REFLEXION_ARMS` / `REFLEXION_EGAB_ARMS`, the
+payload built in `arm_feedback`) in `scripts/run_scicode_egab.py`; `plan/egab-crossmodel-20261007/s34/{RESULTS.md,run_s34.sh}`.

@@ -78,7 +78,8 @@ ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "egab_route3", "egab_v3n", "egab_route2fb", "egab_route3fb",
         "spec", "egab_spec", "egab_code", "egab_spec_code", "egab_v3s", "egab_ens",
         "units", "egab_units", "egab_v3u", "egab_xm", "egab_ptsel", "egab_ptsel2", "egab_ptsel_same",
-        "feedback_struct", "egab_v5", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3")
+        "feedback_struct", "egab_v5", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3", "egab_ptsel_base",
+        "reflexion", "reflexion_egab")
 # v3 = diagnostic feedback channel (failing check inputs + the model's own outputs,
 # never the hidden target) + a structured repair protocol; egab_v3/free_text_v3
 # additionally carry the domain-routed content brief in structured / prose form.
@@ -89,7 +90,7 @@ CONST_ARMS = {"units", "egab_units", "egab_v3u"}  # S25: domain-keyed numeric co
 CONST_FEEDBACK_ARMS = {"egab_units", "egab_v3u"}  # S25b: constants card + diagnostics
 V3U_ARMS = {"egab_v3u"}                       # S25c: routed method units + constants card + diagnostics
 XM_ARMS = {"egab_xm"}                         # S26: cross-model ensemble - one draw per model with the best brief, keep the one the verifier scores higher
-PTSEL_ARMS = {"egab_ptsel", "egab_ptsel2", "egab_ptsel_same", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3"}    # S27/S28: per-PROBLEM trajectory selection - the prefix-safe ensemble unit
+PTSEL_ARMS = {"egab_ptsel", "egab_ptsel2", "egab_ptsel_same", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3", "egab_ptsel_base"}    # S27/S28: per-PROBLEM trajectory selection - the prefix-safe ensemble unit
 PTSEL_POOL = [("egab_v3", "glm-flash"), ("egab_v3", "Qwen"),
               ("egab_spec", "glm-flash"), ("egab_spec", "Qwen")]
 # S28: the pool is widened along the axis that the held-out cost curve says still pays -
@@ -114,6 +115,33 @@ PTSEL_T2_POOL = [("egab_v3", "deepseek")] * 2
 # S31c: the same deepseek-only thinking pool at K=4, so the *complete* 12-problem run is
 # cost-matched to S27/S28's K=4 ensembles and can be compared to them directly.
 PTSEL_T3_POOL = [("egab_v3", "deepseek")] * 4
+# S32/S33 control: the SAME ensemble machinery, SAME thinking flag, SAME K=4 and the same
+# two models - but with the EGAB evidence layer switched off entirely. `base` is the plain
+# agent loop: no domain brief, no routed units, and no diagnostic verifier feedback.
+PTSEL_BASE_POOL = [("base", "deepseek")] * 2 + [("base", "glm-flash")] * 2
+# S34: an existing, deliberately weak agent method as the baseline - Reflexion.
+# Reflexion's only signal is the model's *own* critique of its own failed attempt: no verifier,
+# no hidden-check counts, no error messages, no domain brief. It is the standard foil for EGAB,
+# whose whole claim is that the useful evidence lives outside the model. `reflexion_egab` is the
+# same scaffold with the EGAB layer bolted on (routed brief in the prompt + diagnostic verifier
+# evidence in each repair round), so the difference between the two arms is EGAB's effect on the
+# baseline method and nothing else.
+REFLEXION_ARMS = {"reflexion", "reflexion_egab"}
+REFLEXION_EGAB_ARMS = {"reflexion_egab"}
+
+REFLEXION_NO_EVIDENCE = (
+    "Reflexion self-critique. There is no verifier in this loop and no test results are shown: "
+    "the only thing you may reason about is your own implementation above."
+)
+
+REFLEXION_INSTRUCTION = (
+    "1. In at most three lines, critique that implementation: restate the input->output "
+    "contract this step requires (symbols, units, shapes, dtypes) and name the one invariant "
+    "you are least confident about.\n"
+    "2. Rewrite the complete function so that invariant cannot be violated.\n"
+    "Reply with the critique, then this step's complete function in a single ```python block."
+)
+
 DIAG_ARMS = {"feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
             "feedback_pos", "egab_pos", "egab_mem", "feedback_loc", "egab_loc",
             "feedback_mh", "egab_mh", "feedback_restart", "egab_restart",
@@ -147,9 +175,10 @@ MEM_ARMS = {"mem_prior", "egab_mem"}            # cross-task verified-evidence m
 MEM_FEEDBACK_ARMS = {"egab_mem"}                # memory + diagnostic feedback
 CASC_ARMS = {"feedback_casc", "egab_casc"}      # backtracking + downstream-impact evidence
 V4_STRUCTURED_ARMS = {"egab_v4"}                # quant diagnostics + structured brief
-V3_STRUCTURED_ARMS = {"egab_v3", "egab_v5"}
+V3_STRUCTURED_ARMS = {"egab_v3", "egab_v5", "reflexion_egab"}
 V3_PROSE_ARMS = {"free_text_v3"}
-FEEDBACK_ARMS = {"feedback", "egab", "free_text_feedback"} | DIAG_ARMS | BACK_ARMS | STRUCT_ARMS
+FEEDBACK_ARMS = ({"feedback", "egab", "free_text_feedback"} | DIAG_ARMS | BACK_ARMS
+                 | STRUCT_ARMS | REFLEXION_ARMS)
 PRIOR_ARMS = {"prior", "egab"}
 PROSE_ARMS = {"free_text", "free_text_feedback"}
 
@@ -880,6 +909,13 @@ def format_feedback(step: dict, result: dict) -> str:
 
 
 def arm_feedback(arm: str, step: dict, result: dict) -> str:
+    if arm in REFLEXION_ARMS:
+        # `reflexion_egab` sees the EGAB evidence (hidden-check outcomes, never the
+        # expected values) plus the same self-critique step; `reflexion` sees only
+        # its own code. Same wording, same call budget, one difference.
+        parts = ([diagnostic_feedback(step, result)] if arm in REFLEXION_EGAB_ARMS
+                 else [REFLEXION_NO_EVIDENCE])
+        return "\n\n".join(parts + [REFLEXION_INSTRUCTION])
     if arm in STRUCT_ARMS:
         return struct_feedback(step, result)
     if arm in MH_ARMS:
@@ -1540,7 +1576,8 @@ def main() -> None:
                           "egab_ptsel_same": PTSEL_SAME_POOL,
                           "egab_ptsel_t": PTSEL_T_POOL,
                           "egab_ptsel_t2": PTSEL_T2_POOL,
-                          "egab_ptsel_t3": PTSEL_T3_POOL}.get(args.arm))
+                          "egab_ptsel_t3": PTSEL_T3_POOL,
+                          "egab_ptsel_base": PTSEL_BASE_POOL}.get(args.arm))
             elif args.arm in XM_ARMS:
                 # S26: one draw per model with the best brief (egab_v3), then repair only the
                 # model the verifier scored higher. cost-matched control: egab_v3 at R=5.

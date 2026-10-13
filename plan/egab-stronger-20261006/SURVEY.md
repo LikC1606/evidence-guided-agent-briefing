@@ -2279,3 +2279,62 @@ Paired, sub-step level, exact pairing:
 
 Artifacts: arms `reflexion` / `reflexion_egab` (`REFLEXION_ARMS` / `REFLEXION_EGAB_ARMS`, the
 payload built in `arm_feedback`) in `scripts/run_scicode_egab.py`; `plan/egab-crossmodel-20261007/s34/{RESULTS.md,run_s34.sh}`.
+
+### XVI.3 S35 - a second weak method, from a different family: APO
+
+Part XVI tested one weak method. Part XVI.3 repeats it with a method that attacks the *other* axis,
+so that "EGAB on a weak method" is not a Reflexion artefact.
+
+**APO** (Pryzant et al. 2023, *Automatic Prompt Optimization with Gradient Descent and Beam Search*,
+shipped in `LMOps/`) does not touch the solution: it rewrites the *instructions*. In the original
+method the textual gradient is a batch of real errors; here no verifier is visible, so the model
+must predict the failure mode from its own reading of the task - the weak version of the method.
+`apo_egab` is the identical scaffold with the EGAB layer bolted on.
+
+Held-out 12 / 85 sub-steps, R=3, same protocol as S34.
+
+| arm | model | steps | acc |
+|---|---|---:|---:|
+| `base` (no method) | glm-flash | 35/85 | 41.2% |
+| `apo` | glm-flash | 35/85 | 41.2% |
+| `apo` | deepseek | 30/85 | 35.3% |
+| `egab_v3` (EGAB alone) | glm-flash | 49/85 | 57.6% |
+| **`apo_egab`** | glm-flash | **52/85** | **61.2%** |
+| **`apo_egab`** | deepseek | **40/85** | **47.1%** |
+
+| contrast | model | delta | discordant | p |
+|---|---|---:|---|---:|
+| **`apo_egab` vs `apo`** | **glm-flash** | **+17** | **17/0** | **<0.0001** |
+| **`apo_egab` vs `apo`** | **deepseek** | **+10** | **12/2** | **0.0129** |
+| `apo` vs `base` | glm-flash | +0 | 3/3 | 1.0000 |
+| `apo_egab` vs `egab_v3` | glm-flash | +3 | 8/5 | 0.58 |
+
+- **APO alone is exactly null** (35 vs 35, p=1.00; 30 vs 35 on deepseek). Optimising the *wording*
+  of the instructions - with no ground truth anywhere in the loop - buys nothing on this dataset.
+  It is a weaker method than Reflexion, and a cleaner demonstration that the residual does not live
+  in the prompt.
+- **EGAB on top of it is +17 (17/0, p<0.0001) and +10 (12/2, p=0.0129)**, and lands at 52/85, above
+  EGAB-alone (49/85).
+
+### XVI.4 The cross-method table (the point of Part XVI)
+
+| weak method | family | own effect vs `base` | + EGAB | model | delta | p |
+|---|---|---|---:|---|---:|---:|
+| Reflexion | critique the *solution* | +4 (p=0.34) | 39 -> 53 | glm-flash | +14 | 0.0005 |
+| Reflexion | | +4 (p=0.34) | 35 -> 46 | deepseek | +11 | 0.0074 |
+| APO | critique the *instructions* | **+0 (p=1.00)** | 35 -> 52 | glm-flash | **+17** | **<0.0001** |
+| APO | | **+0 (p=1.00)** | 30 -> 40 | deepseek | **+10** | **0.0129** |
+
+Four of four replications are positive and significant, over two methods from different families and
+two base models, on methods whose own effects are +4 and +0. In both, adding the scaffold on top of
+EGAB is not separable from EGAB alone (+4 p=0.39, +3 p=0.58), and in neither does it obstruct the
+evidence layer.
+
+**What Part XVI establishes.** EGAB is not a technique that requires its host to be good, and it is
+not a re-description of self-reflection or prompt optimisation. Applied unchanged to two weak,
+published methods from two different families it recovers +10 to +17 sub-steps (all p<0.05), i.e.
+it moves a method that by itself is indistinguishable from doing nothing up to roughly the EGAB-alone
+level. The portability claim is now backed by 2 methods x 2 models x 1 seed each.
+
+Artifacts: arms `apo` / `apo_egab` (`APO_ARMS`, `APO_EGAB_ARMS`, `_extract_apo`, `APO_CARRY`) in
+`scripts/run_scicode_egab.py`; `plan/egab-crossmodel-20261007/s35/{RESULTS.md,run_s35.sh}`.

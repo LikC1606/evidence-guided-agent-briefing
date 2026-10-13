@@ -79,7 +79,7 @@ ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "spec", "egab_spec", "egab_code", "egab_spec_code", "egab_v3s", "egab_ens",
         "units", "egab_units", "egab_v3u", "egab_xm", "egab_ptsel", "egab_ptsel2", "egab_ptsel_same",
         "feedback_struct", "egab_v5", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3", "egab_ptsel_base",
-        "reflexion", "reflexion_egab")
+        "reflexion", "reflexion_egab", "apo", "apo_egab")
 # v3 = diagnostic feedback channel (failing check inputs + the model's own outputs,
 # never the hidden target) + a structured repair protocol; egab_v3/free_text_v3
 # additionally carry the domain-routed content brief in structured / prose form.
@@ -142,6 +142,38 @@ REFLEXION_INSTRUCTION = (
     "Reply with the critique, then this step's complete function in a single ```python block."
 )
 
+# S35: a second weak baseline, from a different family. Where Reflexion (S34) critiques the
+# *solution*, APO (Pryzant et al. 2023, "Automatic Prompt Optimization with Gradient Descent and
+# Beam Search", shipped in LMOps) critiques the *instructions*: a textual gradient that rewrites
+# the prompt rather than the program. The gradient in the original method is a batch of errors;
+# here nothing external is visible, so the model is asked to imagine what could go wrong from its
+# own reading of the task - which is exactly the weak version of the method.
+# `apo`       : rewrite the step's instructions, then implement from them. No verifier, no brief.
+# `apo_egab`  : same scaffold, grounded in the EGAB routed brief + diagnostic verifier evidence.
+APO_ARMS = {"apo", "apo_egab"}
+APO_EGAB_ARMS = {"apo_egab"}
+APO_OPEN = "<<<REVISED_INSTRUCTIONS"
+APO_CLOSE = "REVISED_INSTRUCTIONS>>>"
+
+APO_NO_EVIDENCE = (
+    "Textual gradient - prompt optimisation. No verifier is available, so the gradient has to be "
+    "predicted: read the task description and your own implementation above, then write down the "
+    "one way this step's instructions are most likely to be misread (an unstated unit, a shape, a "
+    "convention, an ordering, a required reuse of an earlier function)."
+)
+
+APO_INSTRUCTION = (
+    "Rewrite the instructions for this step so that the misreading above cannot happen: keep the "
+    "same task, make the ambiguity explicit, and state the input->output contract. Emit the "
+    "rewritten instructions between the markers\n"
+    "    " + APO_OPEN + "\n    ...\n    " + APO_CLOSE + "\n"
+    "then implement the step from your rewritten instructions, in a single ```python block."
+)
+
+APO_CARRY = (
+    "## Optimised instructions for this problem (carried over by the prompt optimiser)\n"
+)
+
 DIAG_ARMS = {"feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
             "feedback_pos", "egab_pos", "egab_mem", "feedback_loc", "egab_loc",
             "feedback_mh", "egab_mh", "feedback_restart", "egab_restart",
@@ -175,10 +207,10 @@ MEM_ARMS = {"mem_prior", "egab_mem"}            # cross-task verified-evidence m
 MEM_FEEDBACK_ARMS = {"egab_mem"}                # memory + diagnostic feedback
 CASC_ARMS = {"feedback_casc", "egab_casc"}      # backtracking + downstream-impact evidence
 V4_STRUCTURED_ARMS = {"egab_v4"}                # quant diagnostics + structured brief
-V3_STRUCTURED_ARMS = {"egab_v3", "egab_v5", "reflexion_egab"}
+V3_STRUCTURED_ARMS = {"egab_v3", "egab_v5", "reflexion_egab", "apo_egab"}
 V3_PROSE_ARMS = {"free_text_v3"}
 FEEDBACK_ARMS = ({"feedback", "egab", "free_text_feedback"} | DIAG_ARMS | BACK_ARMS
-                 | STRUCT_ARMS | REFLEXION_ARMS)
+                 | STRUCT_ARMS | REFLEXION_ARMS | APO_ARMS)
 PRIOR_ARMS = {"prior", "egab"}
 PROSE_ARMS = {"free_text", "free_text_feedback"}
 
@@ -359,6 +391,16 @@ def strip_prior_functions(code: str, prior_names: set[str]) -> str:
         return ast.unparse(ast.Module(body=kept, type_ignores=[]))
     except Exception:
         return code
+
+
+def _extract_apo(text: str) -> str:
+    """Pull the rewritten instructions between the APO markers, if the model emitted them."""
+    import re as _re
+    m = _re.search(_re.escape(APO_OPEN) + r"(.*?)" + _re.escape(APO_CLOSE), text, _re.DOTALL)
+    if not m:
+        return ""
+    body = m.group(1).strip()
+    return body[:1200]
 
 
 def _function_name(header: str | None) -> str | None:
@@ -909,6 +951,10 @@ def format_feedback(step: dict, result: dict) -> str:
 
 
 def arm_feedback(arm: str, step: dict, result: dict) -> str:
+    if arm in APO_ARMS:
+        parts = ([diagnostic_feedback(step, result)] if arm in APO_EGAB_ARMS
+                 else [APO_NO_EVIDENCE])
+        return "\n\n".join(parts + [APO_INSTRUCTION])
     if arm in REFLEXION_ARMS:
         # `reflexion_egab` sees the EGAB evidence (hidden-check outcomes, never the
         # expected values) plus the same self-critique step; `reflexion` sees only
@@ -988,9 +1034,12 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
     previous_code: list[str] = []
     step_records: list[dict] = []
     prior_names = {_function_name(s["function_header"]) for s in problem["sub_steps"] if _function_name(s["function_header"])}
+    apo_instruction = ""      # S35: the prompt the APO arm is optimising, carried across steps
     for step_index, step in enumerate(problem["sub_steps"]):
         prior_names = {_function_name(s["function_header"]) for s in problem["sub_steps"][:step_index] if _function_name(s["function_header"])}
         base_prompt = build_step_prompt(problem, previous_code, step_index, arm)
+        if arm in APO_ARMS and apo_instruction:
+            base_prompt = base_prompt + "\n\n" + APO_CARRY + apo_instruction
         messages = [{"role": "system", "content": SYSTEM},
                     {"role": "user", "content": base_prompt}]
         attempts: list[dict] = []
@@ -1011,6 +1060,10 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
             except Exception as exc:
                 attempts.append({"round": round_idx + 1, "error": f"{type(exc).__name__}: {exc}"})
                 break
+            if arm in APO_ARMS:
+                rewritten = _extract_apo(reply["text"])
+                if rewritten:
+                    apo_instruction = rewritten
             if arm in MH_ARMS and round_idx > 0:
                 cands = [strip_prior_functions(c, prior_names)
                          for c in extract_codes(reply["text"], limit=3)]

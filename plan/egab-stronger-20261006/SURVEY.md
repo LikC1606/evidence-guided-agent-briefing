@@ -2414,3 +2414,5 @@ Artifacts: arms `apo`/`apo_egab` (`APO_ARMS`, `_extract_apo`, `APO_CARRY`), `cov
 (`COVE_ARMS`), `selfdiscover`/`selfdiscover_egab` (`SELFDISCOVER_ARMS`, `REASONING_MODULES`) in
 `scripts/run_scicode_egab.py`; `plan/egab-crossmodel-20261007/s36/{RESULTS.md,run_s36.sh}` and
 `s37/{RESULTS.md,run_s37.sh}`; analysis `scripts/analyze_weak_method_portability.py`.
+Consolidated write-up with the full protocol, per-method tables and caveats:
+`plan/egab-crossmodel-20261007/WEAK_METHOD_PORTABILITY.md`.

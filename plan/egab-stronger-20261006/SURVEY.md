@@ -2316,25 +2316,101 @@ Held-out 12 / 85 sub-steps, R=3, same protocol as S34.
 - **EGAB on top of it is +17 (17/0, p<0.0001) and +10 (12/2, p=0.0129)**, and lands at 52/85, above
   EGAB-alone (49/85).
 
-### XVI.4 The cross-method table (the point of Part XVI)
+### XVI.4 S36 - a third weak method: CoVe (simulate a verifier)
+
+XVI.3 moved to the other critique axis. XVI.4 moves to a different kind of method *entirely*: CoVe
+(Dhuliawala et al. 2023, *Chain-of-Verification Reduces Hallucination in LLMs*) does not critique
+anything - it makes the model **simulate a verifier**, drafting the verification questions a hidden
+test would ask, answering them from the task text and its own code alone (anything unestablishable
+marked UNKNOWN), and revising. This is the sharpest foil in Part XVI, because the *loop shape* is
+identical to EGAB's; the only difference is that one verifier is imagined and the other is measured.
+
+Held-out 12 / 85 sub-steps, R=3, same protocol as S34/S35.
+
+| arm | model | steps | acc |
+|---|---|---:|---:|
+| `base` (no method) | glm-flash | 35/85 | 41.2% |
+| `cove` | glm-flash | 36/85 | 42.4% |
+| `cove` | deepseek | 30/85 | 35.3% |
+| `egab_v3` (EGAB alone) | glm-flash | 49/85 | 57.6% |
+| **`cove_egab`** | glm-flash | **47/85** | **55.3%** |
+| **`cove_egab`** | deepseek | **43/85** | **50.6%** |
+
+| contrast | model | delta | discordant | p |
+|---|---|---:|---|---:|
+| **`cove_egab` vs `cove`** | **glm-flash** | **+11** | **11/0** | **0.0010** |
+| **`cove_egab` vs `cove`** | **deepseek** | **+13** | **16/3** | **0.0044** |
+| `cove` vs `base` | glm-flash | +1 | 4/3 | 1.0000 |
+| `cove` vs `base` | deepseek | -5 | 6/11 | 0.33 |
+| `cove_egab` vs `egab_v3` | glm-flash | -2 | 4/6 | 0.75 |
+
+- **CoVe alone is null** (36 vs 35, p=1.00; 30 vs 35 on deepseek), and this is the most informative
+  null in Part XVI: the loop is EGAB's loop. Simulating a verifier adds nothing because the questions
+  the model invents are exactly the questions it already believes it has answered correctly, so the
+  simulated check cannot surface the invariant the hidden check actually tests. The value is in the
+  real evidence, not the loop shape.
+- **EGAB on top of it is +11 (11/0, p=0.0010) and +13 (16/3, p=0.0044)**, landing at 47/85 -
+  statistically level with EGAB alone (-2, p=0.75).
+
+### XVI.5 S37 - a fourth weak method: Self-Discover (compose a reasoning structure)
+
+The first three are all *critique* variants. Self-Discover (Zhou et al. 2024, *Self-Discover: Large
+Language Models Self-Compose Reasoning Structures*) is from a fourth family: it composes a
+*reasoning structure* out of a fixed list of generic reasoning modules, choosing the 2-3 that bear on
+the step (SELECT), rewriting each as a concrete instruction (ADAPT), and reasoning through them
+(IMPLEMENT). The modules carry no domain content, so the method can only re-arrange what the model
+already knows - the exact contrast EGAB's routed domain units are meant to make.
+
+| arm | model | steps | acc |
+|---|---|---:|---:|
+| `base` (no method) | glm-flash | 35/85 | 41.2% |
+| `selfdiscover` | glm-flash | 37/85 | 43.5% |
+| `selfdiscover` | deepseek | 29/85 | 34.1% |
+| `egab_v3` (EGAB alone) | glm-flash | 49/85 | 57.6% |
+| **`selfdiscover_egab`** | glm-flash | **51/85** | **60.0%** |
+| **`selfdiscover_egab`** | deepseek | **46/85** | **54.1%** |
+
+| contrast | model | delta | discordant | p |
+|---|---|---:|---|---:|
+| **`selfdiscover_egab` vs `selfdiscover`** | **glm-flash** | **+14** | **16/2** | **0.0013** |
+| **`selfdiscover_egab` vs `selfdiscover`** | **deepseek** | **+17** | **18/1** | **0.0001** |
+| `selfdiscover` vs `base` | glm-flash | +2 | 5/3 | 0.73 |
+| `selfdiscover` vs `base` | deepseek | -6 | 5/11 | 0.21 |
+| `selfdiscover_egab` vs `egab_v3` | glm-flash | +2 | 5/3 | 0.73 |
+
+- **Self-Discover alone is null** (37 vs 35, p=0.73; 29 vs 35 on deepseek). Selecting from a list of
+  platitudes - decompose, check units, check shapes, reuse the earlier helper - is not knowledge.
+- **EGAB on top of it is +14 (16/2, p=0.0013) and +17 (18/1, p=0.0001)** - the largest deepseek
+  effect of the four methods - landing at 51/85, level with EGAB alone (+2, p=0.73).
+
+### XVI.6 The cross-method table (the point of Part XVI)
 
 | weak method | family | own effect vs `base` | + EGAB | model | delta | p |
 |---|---|---|---:|---|---:|---:|
 | Reflexion | critique the *solution* | +4 (p=0.34) | 39 -> 53 | glm-flash | +14 | 0.0005 |
-| Reflexion | | +4 (p=0.34) | 35 -> 46 | deepseek | +11 | 0.0074 |
-| APO | critique the *instructions* | **+0 (p=1.00)** | 35 -> 52 | glm-flash | **+17** | **<0.0001** |
-| APO | | **+0 (p=1.00)** | 30 -> 40 | deepseek | **+10** | **0.0129** |
+| Reflexion | | +0 (p=1.00) | 35 -> 46 | deepseek | +11 | 0.0074 |
+| APO | critique the *instructions* | +0 (p=1.00) | 35 -> 52 | glm-flash | +17 | <0.0001 |
+| APO | | -5 (p=0.30) | 30 -> 40 | deepseek | +10 | 0.0129 |
+| CoVe | simulate a verifier | +1 (p=1.00) | 36 -> 47 | glm-flash | +11 | 0.0010 |
+| CoVe | | -5 (p=0.33) | 30 -> 43 | deepseek | +13 | 0.0044 |
+| Self-Discover | compose a reasoning structure | +2 (p=0.73) | 37 -> 51 | glm-flash | +14 | 0.0013 |
+| Self-Discover | | -6 (p=0.21) | 29 -> 46 | deepseek | +17 | 0.0001 |
 
-Four of four replications are positive and significant, over two methods from different families and
-two base models, on methods whose own effects are +4 and +0. In both, adding the scaffold on top of
-EGAB is not separable from EGAB alone (+4 p=0.39, +3 p=0.58), and in neither does it obstruct the
-evidence layer.
+Eight of eight replications are positive and significant, over four methods from four different
+families and two base models, on methods whose own effects against `base` are +4, +0, +1 and +2
+(never significant - on deepseek every method is at or below the plain agent). In every case, adding
+the scaffold on top of EGAB is not separable from EGAB alone on glm-flash (+4 p=0.39, +3 p=0.58,
+-2 p=0.75, +2 p=0.73), and in no case does it obstruct the evidence layer.
 
 **What Part XVI establishes.** EGAB is not a technique that requires its host to be good, and it is
-not a re-description of self-reflection or prompt optimisation. Applied unchanged to two weak,
-published methods from two different families it recovers +10 to +17 sub-steps (all p<0.05), i.e.
-it moves a method that by itself is indistinguishable from doing nothing up to roughly the EGAB-alone
-level. The portability claim is now backed by 2 methods x 2 models x 1 seed each.
+not a re-description of self-reflection, prompt optimisation, simulated verification, or reasoning-
+structure composition. Applied unchanged to four weak, published methods from four different
+families it recovers +10 to +17 sub-steps (all p<0.05), i.e. it moves a method that by itself is
+indistinguishable from doing nothing up to roughly the EGAB-alone level. The portability claim is now
+backed by 4 methods x 2 models x 1 seed each. CoVe is the decisive case: identical loop, null
+effect - so what EGAB contributes cannot be the loop shape.
 
-Artifacts: arms `apo` / `apo_egab` (`APO_ARMS`, `APO_EGAB_ARMS`, `_extract_apo`, `APO_CARRY`) in
-`scripts/run_scicode_egab.py`; `plan/egab-crossmodel-20261007/s35/{RESULTS.md,run_s35.sh}`.
+Artifacts: arms `apo`/`apo_egab` (`APO_ARMS`, `_extract_apo`, `APO_CARRY`), `cove`/`cove_egab`
+(`COVE_ARMS`), `selfdiscover`/`selfdiscover_egab` (`SELFDISCOVER_ARMS`, `REASONING_MODULES`) in
+`scripts/run_scicode_egab.py`; `plan/egab-crossmodel-20261007/s36/{RESULTS.md,run_s36.sh}` and
+`s37/{RESULTS.md,run_s37.sh}`; analysis `scripts/analyze_weak_method_portability.py`.

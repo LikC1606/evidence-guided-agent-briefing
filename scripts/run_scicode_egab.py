@@ -79,7 +79,8 @@ ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
         "spec", "egab_spec", "egab_code", "egab_spec_code", "egab_v3s", "egab_ens",
         "units", "egab_units", "egab_v3u", "egab_xm", "egab_ptsel", "egab_ptsel2", "egab_ptsel_same",
         "feedback_struct", "egab_v5", "egab_ptsel_t", "egab_ptsel_t2", "egab_ptsel_t3", "egab_ptsel_base",
-        "reflexion", "reflexion_egab", "apo", "apo_egab")
+        "reflexion", "reflexion_egab", "apo", "apo_egab",
+        "cove", "cove_egab", "selfdiscover", "selfdiscover_egab")
 # v3 = diagnostic feedback channel (failing check inputs + the model's own outputs,
 # never the hidden target) + a structured repair protocol; egab_v3/free_text_v3
 # additionally carry the domain-routed content brief in structured / prose form.
@@ -174,6 +175,69 @@ APO_CARRY = (
     "## Optimised instructions for this problem (carried over by the prompt optimiser)\n"
 )
 
+# S36: a third weak baseline from a third family. CoVe (Dhuliawala et al. 2023, "Chain-of-
+# Verification Reduces Hallucination in Large Language Models") does not critique the program and
+# does not touch the prompt: it makes the model *simulate a verifier* - draft verification questions
+# about its own implementation, answer each one from the task text and the code alone, then revise.
+# It is the exact foil for EGAB, which uses a real verifier: same loop shape, one is imagined and
+# one is measured. `cove_egab` is the identical scaffold with the EGAB layer bolted on.
+COVE_ARMS = {"cove", "cove_egab"}
+COVE_EGAB_ARMS = {"cove_egab"}
+
+COVE_NO_EVIDENCE = (
+    "Chain-of-Verification. No verifier is available and no test results are shown, so you must "
+    "simulate the verification yourself."
+)
+
+COVE_INSTRUCTION = (
+    "Do this in three numbered parts, then answer:\n"
+    "1. Write 2-3 verification questions that a hidden test of this step would ask (edge cases, "
+    "shapes/dtypes, units, sign conventions, reuse of an earlier step's function).\n"
+    "2. Answer each question by reading the task text and your own implementation above. Mark any "
+    "answer you cannot establish from those alone as UNKNOWN.\n"
+    "3. Revise the function so that every question whose answer is not what the task requires is "
+    "fixed.\n"
+    "Reply with the three parts, then this step's complete function in a single ```python block."
+)
+
+# S37: a fourth weak baseline, from a fourth family. Self-Discover (Zhou et al. 2024,
+# "Self-Discover: Large Language Models Self-Compose Reasoning Structures") neither critiques
+# the program (Reflexion), rewrites the prompt (APO) nor simulates a verifier (CoVe): it
+# composes a *reasoning structure* - it selects which generic reasoning modules apply to the
+# step, adapts each into a concrete instruction, then reasons through that structure to a new
+# implementation. The modules are generic and carry no domain content, so the method can only
+# re-arrange what the model already knows. `selfdiscover_egab` is the identical scaffold with
+# the EGAB layer bolted on (routed brief in the prompt + diagnostic verifier evidence in each
+# repair round).
+SELFDISCOVER_ARMS = {"selfdiscover", "selfdiscover_egab"}
+SELFDISCOVER_EGAB_ARMS = {"selfdiscover_egab"}
+
+REASONING_MODULES = (
+    "1. Decompose the computation into the smallest ordered sub-computations.\n"
+    "2. Carry units and physical constants through every expression.\n"
+    "3. Track array/tensor shapes and dtypes at each interface.\n"
+    "4. Reuse the exact helper defined by an earlier step instead of re-deriving it.\n"
+    "5. Evaluate the formula on a limiting case (0, 1, infinity, a symmetry).\n"
+    "6. Check the output contract: name, return type, container kind and ordering."
+)
+
+SELFDISCOVER_NO_EVIDENCE = (
+    "Self-Discover structure composition. There is no verifier in this loop and no test "
+    "results are shown: build the reasoning structure yourself, from the task text and your "
+    "own implementation above."
+)
+
+SELFDISCOVER_INSTRUCTION = (
+    "Work in three labelled parts, then answer:\n"
+    "SELECT: from the reasoning modules below, name the 2-3 that bear on this step.\n"
+    + REASONING_MODULES + "\n"
+    "ADAPT: rewrite each selected module as one concrete, step-specific instruction.\n"
+    "IMPLEMENT: apply the adapted structure and rewrite the complete function so it "
+    "satisfies every adapted instruction.\n"
+    "Reply with SELECT/ADAPT/IMPLEMENT, then this step's complete function in a single "
+    "```python block."
+)
+
 DIAG_ARMS = {"feedback_diag", "egab_v3", "free_text_v3", "feedback_quant", "egab_v4",
             "feedback_pos", "egab_pos", "egab_mem", "feedback_loc", "egab_loc",
             "feedback_mh", "egab_mh", "feedback_restart", "egab_restart",
@@ -207,10 +271,10 @@ MEM_ARMS = {"mem_prior", "egab_mem"}            # cross-task verified-evidence m
 MEM_FEEDBACK_ARMS = {"egab_mem"}                # memory + diagnostic feedback
 CASC_ARMS = {"feedback_casc", "egab_casc"}      # backtracking + downstream-impact evidence
 V4_STRUCTURED_ARMS = {"egab_v4"}                # quant diagnostics + structured brief
-V3_STRUCTURED_ARMS = {"egab_v3", "egab_v5", "reflexion_egab", "apo_egab"}
+V3_STRUCTURED_ARMS = {"egab_v3", "egab_v5", "reflexion_egab", "apo_egab", "cove_egab", "selfdiscover_egab"}
 V3_PROSE_ARMS = {"free_text_v3"}
 FEEDBACK_ARMS = ({"feedback", "egab", "free_text_feedback"} | DIAG_ARMS | BACK_ARMS
-                 | STRUCT_ARMS | REFLEXION_ARMS | APO_ARMS)
+                 | STRUCT_ARMS | REFLEXION_ARMS | APO_ARMS | COVE_ARMS | SELFDISCOVER_ARMS)
 PRIOR_ARMS = {"prior", "egab"}
 PROSE_ARMS = {"free_text", "free_text_feedback"}
 
@@ -951,6 +1015,14 @@ def format_feedback(step: dict, result: dict) -> str:
 
 
 def arm_feedback(arm: str, step: dict, result: dict) -> str:
+    if arm in SELFDISCOVER_ARMS:
+        parts = ([diagnostic_feedback(step, result)] if arm in SELFDISCOVER_EGAB_ARMS
+                 else [SELFDISCOVER_NO_EVIDENCE])
+        return "\n\n".join(parts + [SELFDISCOVER_INSTRUCTION])
+    if arm in COVE_ARMS:
+        parts = ([diagnostic_feedback(step, result)] if arm in COVE_EGAB_ARMS
+                 else [COVE_NO_EVIDENCE])
+        return "\n\n".join(parts + [COVE_INSTRUCTION])
     if arm in APO_ARMS:
         parts = ([diagnostic_feedback(step, result)] if arm in APO_EGAB_ARMS
                  else [APO_NO_EVIDENCE])

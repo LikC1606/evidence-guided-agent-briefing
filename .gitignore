@@ -37,3 +37,7 @@ auth.json
 # Local agent scratch workspaces (data symlinks + run scratch); only runs_*.jsonl are tracked
 plan/egab-rb-agent-20261007/*/*/workspace/
 plan/egab-rb-agent-20261007/*/*/.cache/
+
+# Part XVII raw dataset (27 MB); re-download with
+#   datasets-server / HF mirror `hotpotqa/hotpot_qa` (distractor, validation)
+plan/egab-reflexion-20261013/data/hotpot_distractor_val.parquet

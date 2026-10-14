@@ -2416,3 +2416,41 @@ Artifacts: arms `apo`/`apo_egab` (`APO_ARMS`, `_extract_apo`, `APO_CARRY`), `cov
 `s37/{RESULTS.md,run_s37.sh}`; analysis `scripts/analyze_weak_method_portability.py`.
 Consolidated write-up with the full protocol, per-method tables and caveats:
 `plan/egab-crossmodel-20261007/WEAK_METHOD_PORTABILITY.md`.
+
+> **Caveat added by Part XVII.** The four Part XVI baselines are deliberately weakened versions of
+> the published methods. Part XVII runs Reflexion *unmodified* on its own five datasets and finds
+> EGAB to be neutral against it (+0/-0 on HumanEval, +1/-0 on MBPP, +1/-0 on LeetCode-Hard, +3/-4
+> on HotPotQA, +0/-1 on ALFWorld; 553 paired tasks). The "EGAB is not a re-description of
+> self-reflection" reading of Part XVI does not survive that test - against a baseline that is
+> allowed to retry, EGAB's contribution is subsumed. See
+> `plan/egab-reflexion-20261013/RESULTS.md`.
+
+---
+
+## Part XVII - Reflexion, unmodified, on its own datasets
+
+Part XVI measured EGAB on crippled methods; the user asked instead for the published methods run at
+their own strength on their own benchmarks. Reflexion (NeurIPS 2023) is method #1, run on all five
+of its datasets: HumanEval, MBPP, LeetCode-Hard, HotPotQA and ALFWorld. Three arms, identical
+budgets, model `glm-flash` throughout: the paper's one-shot baseline (`direct`/`react`), the intact
+Reflexion loop (`actor` -> self-generated tests -> self-reflection -> short memory -> retry), and
+the same loop plus EGAB's diagnostic channel at the reflection step.
+
+| dataset | n | baseline | reflexion | reflexion+EGAB | base -> refl | refl -> EGAB |
+|---|---:|---:|---:|---:|---|---|
+| HumanEval | 162 | 153 (94.4%) | 158 (97.5%) | 158 (97.5%) | +5/-0, p=0.06 | +0/-0 |
+| MBPP | 149 | 149 (100%) | 148 (99.3%) | 149 (100%) | +0/-1 | +1/-0 |
+| LeetCode-Hard | 102 | 88 (86.3%) | 99 (97.1%) | 100 (98.0%) | +11/-0, **p=0.001** | +1/-0 |
+| HotPotQA (EM) | 100 | 65 (65.0%) | 75 (75.0%) | 74 (74.0%) | +11/-1, **p=0.006** | +3/-4 |
+| ALFWorld | 40 | 38 (95.0%) | 38 (95.0%) | 37 (92.5%) | +0/-0 | +0/-1 |
+
+Across 553 paired tasks EGAB fixes 5 and breaks 5. Reflexion itself reproduces its paper's effect
+(significant on LeetCode-Hard and HotPotQA); EGAB on top of it is indistinguishable from nothing.
+Two of the five datasets are saturated for a 2026-era model (MBPP 100%, ALFWorld 95%), and the
+LeetCode-Hard replay uses a local judge in place of the paper's judge-based gym, which is why
+one-shot accuracy there (86%) is far above the 2023 numbers.
+
+Artifacts: `scripts/run_reflexion_multidata.py`, `scripts/run_reflexion_hotpotqa.py`,
+`scripts/run_reflexion_alfworld.py`, `scripts/build_leetcode_tests.py`,
+`scripts/build_leetcode_tests_from_examples.py`, `scripts/analyze_reflexion_faithful.py`,
+`plan/egab-reflexion-20261013/{RESULTS.md,run_*.sh,rerun_holes.sh}`.

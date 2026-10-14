@@ -166,3 +166,42 @@ Method #2 of the published-baseline sweep is APO/ProTeGi (EMNLP 2023), then CoVe
 MultiSpanQA and Longform for CoVe, BIG-Bench Hard for Self-Discover). Part XVI already showed EGAB
 is positive on deliberately weakened versions of all four; the Part XVII protocol requires the
 unmodified versions on the original data.
+
+## Addendum A - LeetCode-Hard again, this time with headroom (2026-10-14)
+
+The first LeetCode row above is a *contaminated* replay: it used ids 4-882, the oldest Hard
+problems in the pool, which a 2026 model has memorised, and one-shot accuracy was 86.3%. Reflexion's
+paper does not do that. Its `LeetcodeHardGym` deliberately grades **uncontaminated** problems -
+those published after the evaluated model's knowledge cutoff (`paths-in-matrix-whose-sum-is
+-divisible-by-k` marks the first uncontaminated problem) - which is why the published numbers are
+7.5% (GPT-4) and 15.0% (Reflexion+GPT-4).
+
+Re-running the same protocol on the *newest* free Hard problems (ids 3317-3981, fetched with
+`--newest`; 164 fetched, 126 with a working offline judge) finally puts this benchmark in that
+regime - and it is the first experiment in this whole programme that is faithful, has real
+headroom, and can still separate the arms:
+
+| arm | resolved | first-trial |
+|---|---:|---:|
+| `direct` (one attempt) | 29/126 (23.0%) | 29 (23.0%) |
+| `reflexion` (4 trials, self-reflection) | **44/126 (34.9%)** | 26 (20.6%) |
+| `reflexion_egab` (same loop + EGAB evidence) | 40/126 (31.7%) | 27 (21.4%) |
+
+Paired, on the 126 tasks every arm finished:
+
+- `direct` -> `reflexion`: **+17 / -2, p=0.0007** - Reflexion's published effect, reproduced at last
+  on its own benchmark, in the low-accuracy regime where the paper measured it.
+- `reflexion` -> `reflexion_egab`: **+5 / -9, p=0.42** - EGAB is, if anything, slightly behind.
+- `direct` -> `reflexion_egab`: +14 / -3, p=0.013.
+
+So the conclusion of Part XVII does not depend on saturation, on a weak judge, or on contaminated
+data. Given 126 genuinely unseen Hard problems, a 23% one-shot baseline and a retry loop that lifts
+it to 35%, the diagnostic evidence still buys nothing over the agent's own reflection. The
+mechanism EGAB relies on - telling the agent precisely what its own solution did wrong - is already
+extracted by a retrying agent from the failure it can see.
+
+An endpoint note that matters for reproducing this: on this API,
+`chat_template_kwargs.enable_thinking=false` does not suppress deliberation, it moves it into
+`content` (the `reasoning` field goes empty), and a small `max_tokens` makes the model spend the
+whole budget deliberating and return an empty `content`. The LeetCode driver therefore runs with
+the flag on; the classification driver (APO below) runs with it off.

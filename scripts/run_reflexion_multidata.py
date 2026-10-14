@@ -40,6 +40,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from egab_llm_client import chat  # noqa: E402
+def _think_extra() -> dict:
+    """Disable the model's thinking channel unless EGAB_THINK=1.
+
+    With thinking on, glm-flash spends the entire completion budget on `reasoning` and returns an
+    empty `content`; on the newest LeetCode Hard statements that happens at every size up to the
+    32k cap, so every call fails. This mirrors the SciCode driver's flag.
+    """
+    on = str(os.environ.get("EGAB_THINK", "0")).strip().lower() not in ("", "0", "no", "false", "off")
+    return {"chat_template_kwargs": {"enable_thinking": on}}
+
+
+def _chat(messages, **kwargs):
+    kwargs.setdefault("extra_body", _think_extra())
+    return chat(messages, **kwargs)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA = ROOT / "plan/egab-reflexion-20261013/data"
@@ -252,6 +267,10 @@ def _load_all(name: str, data_dir: Path) -> list[CodeTask]:
         return load_mbpp(data_dir / "sanitized-mbpp.json", 0)
     if name == "leetcode":
         return load_leetcode(data_dir / "leetcode_hard_tests.jsonl", 0)
+    if name == "leetcode_unc":
+        # LeetcodeHardGym's *uncontaminated* selection: the newest Hard problems, i.e. the ones
+        # published after the evaluated model's knowledge cutoff (see fetch_leetcode_hard.py).
+        return load_leetcode(data_dir / "leetcode_hard_uncontaminated_tests.jsonl", 0)
     raise SystemExit(f"unknown dataset {name}")
 
 
@@ -356,7 +375,7 @@ def run_task(task: CodeTask, arm: str, trials: int, model: str, temperature: flo
     if arm == "direct":
         # Reflexion's own baseline: one attempt, no self-tests, no reflection, no evidence.
         try:
-            reply = chat([{"role": "system", "content": ACTOR_SYSTEM},
+            reply = _chat([{"role": "system", "content": ACTOR_SYSTEM},
                           {"role": "user", "content": actor_prompt(task, "")}],
                          model=model, max_tokens=max_tokens, temperature=temperature)
         except Exception as exc:
@@ -377,7 +396,7 @@ def run_task(task: CodeTask, arm: str, trials: int, model: str, temperature: flo
     for trial in range(trials):
         prompt = actor_prompt(task, memory)
         try:
-            reply = chat([{"role": "system", "content": ACTOR_SYSTEM},
+            reply = _chat([{"role": "system", "content": ACTOR_SYSTEM},
                           {"role": "user", "content": prompt}],
                          model=model, max_tokens=max_tokens, temperature=temperature)
         except Exception as exc:
@@ -392,7 +411,7 @@ def run_task(task: CodeTask, arm: str, trials: int, model: str, temperature: flo
 
         # Reflexion's self-evaluation: the agent writes and runs its own tests.
         try:
-            gen = chat([{"role": "system", "content": TESTGEN_SYSTEM},
+            gen = _chat([{"role": "system", "content": TESTGEN_SYSTEM},
                         {"role": "user", "content": task.prompt + "\n\n```python\n" + code + "\n```"}],
                        model=model, max_tokens=min(max_tokens, 1024), temperature=temperature)
             self_tests = extract_asserts(gen["text"])
@@ -418,7 +437,7 @@ def run_task(task: CodeTask, arm: str, trials: int, model: str, temperature: flo
             user += "\n\n" + egab_evidence(task, hidden)
         user += "\n\nWrite the reflection."
         try:
-            ref = chat([{"role": "system", "content": REFLECT_SYSTEM},
+            ref = _chat([{"role": "system", "content": REFLECT_SYSTEM},
                         {"role": "user", "content": user}],
                        model=model, max_tokens=min(max_tokens, 768), temperature=temperature)
         except Exception as exc:
@@ -435,7 +454,8 @@ def run_task(task: CodeTask, arm: str, trials: int, model: str, temperature: flo
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", required=True, choices=["humaneval", "mbpp", "leetcode"])
+    ap.add_argument("--dataset", required=True,
+                    choices=["humaneval", "mbpp", "leetcode", "leetcode_unc"])
     ap.add_argument("--arm", required=True, choices=["direct", "reflexion", "reflexion_egab"])
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--data-dir", default=str(DEFAULT_DATA))

@@ -65,18 +65,36 @@ def post(query: str, variables: dict, retries: int = 4) -> dict:
     raise RuntimeError(f"graphql failed: {last}")
 
 
-def list_hard(limit: int) -> list[dict]:
+def list_hard(limit: int, newest: bool = False) -> list[dict]:
+    """List free-vs-paid Hard problems. `newest` starts from the end of the list.
+
+    LeetcodeHardGym (the environment Reflexion's paper introduces) deliberately grades
+    *uncontaminated* problems - ones published after the evaluated model's knowledge cutoff. The
+    `problemsetQuestionList` endpoint orders problems by frontend id ascending, so the newest
+    problems are the last page, which is what we want when the model is newer than the cutoff the
+    paper used.
+    """
     out, skip = [], 0
+    total = None
     while len(out) < limit:
-        page = post(LIST_QUERY, {"categorySlug": "", "limit": 50, "skip": skip,
+        body = post(LIST_QUERY, {"categorySlug": "", "limit": 50, "skip": skip,
                                  "filters": {"difficulty": "HARD"}})
-        questions = page["data"]["problemsetQuestionList"]["questions"]
+        listing = body["data"]["problemsetQuestionList"]
+        questions = listing["questions"]
         if not questions:
             break
+        if total is None:
+            total = listing["total"]
+            if newest:
+                skip = max(0, total - limit)
+                if skip <= 0:
+                    newest = False
+                else:
+                    continue
         out.extend(questions)
         skip += 50
         time.sleep(0.6)
-    return out[:limit]
+    return out[-limit:] if newest else out[:limit]
 
 
 def strip_html(content: str) -> str:
@@ -101,9 +119,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=180)
+    ap.add_argument("--newest", action="store_true",
+                    help="take the newest Hard problems instead of the oldest (uncontaminated)")
     args = ap.parse_args()
 
-    listing = list_hard(args.limit)
+    listing = list_hard(args.limit, args.newest)
     print(f"hard problems listed: {len(listing)}", flush=True)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

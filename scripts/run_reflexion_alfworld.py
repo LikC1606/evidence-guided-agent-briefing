@@ -36,6 +36,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from egab_llm_client import chat  # noqa: E402
+def _think_extra() -> dict:
+    """Disable the model's thinking channel unless EGAB_THINK=1.
+
+    With thinking on, glm-flash spends the entire completion budget on `reasoning` and returns an
+    empty `content`; on the newest LeetCode Hard statements that happens at every size up to the
+    32k cap, so every call fails. This mirrors the SciCode driver's flag.
+    """
+    on = str(os.environ.get("EGAB_THINK", "0")).strip().lower() not in ("", "0", "no", "false", "off")
+    return {"chat_template_kwargs": {"enable_thinking": on}}
+
+
+def _chat(messages, **kwargs):
+    kwargs.setdefault("extra_body", _think_extra())
+    return chat(messages, **kwargs)
+
 
 DEFAULT_CFG = ROOT / "plan/egab-reflexion-20261013/alfworld/base_config.yaml"
 ALFWORLD_DATA = os.environ.get("ALFWORLD_DATA",
@@ -205,7 +220,7 @@ def run_episode(env, arm: str, memory: str, model: str, temperature: float,
         admissible = list(info["admissible_commands"][0])
         prompt = build_prompt(goal, observation, admissible, history, memory)
         try:
-            reply = chat([{"role": "system", "content": SYSTEM},
+            reply = _chat([{"role": "system", "content": SYSTEM},
                           {"role": "user", "content": prompt}],
                          model=model, max_tokens=max_tokens, temperature=temperature)
         except Exception as exc:  # noqa: BLE001
@@ -245,7 +260,7 @@ def run_game(game_file: str, cfg, arm: str, trials: int, model: str, temperature
                    + "\n\n" if arm == "reflexion_egab" else "")
                 + "Write the reflection.")
         try:
-            ref = chat([{"role": "system", "content": REFLECT_SYSTEM},
+            ref = _chat([{"role": "system", "content": REFLECT_SYSTEM},
                         {"role": "user", "content": user}],
                        model=model, max_tokens=min(max_tokens, 512), temperature=temperature)
         except Exception:  # noqa: BLE001

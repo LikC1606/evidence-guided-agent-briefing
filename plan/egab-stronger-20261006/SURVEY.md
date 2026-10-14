@@ -2461,3 +2461,26 @@ Artifacts: `scripts/run_reflexion_multidata.py`, `scripts/run_reflexion_hotpotqa
 `scripts/run_reflexion_alfworld.py`, `scripts/build_leetcode_tests.py`,
 `scripts/build_leetcode_tests_from_examples.py`, `scripts/analyze_reflexion_faithful.py`,
 `plan/egab-reflexion-20261013/{RESULTS.md,run_*.sh,rerun_holes.sh}`.
+
+**Addendum (2026-10-14) - LeetCode-Hard with headroom.** The LeetCode row above used the *oldest*
+Hard problems (ids 4-882), which a 2026 model has memorised (86.3% one-shot). Reflexion's own
+`LeetcodeHardGym` grades *uncontaminated* problems published after the model's cutoff, which is why
+its published numbers are 7.5%/15.0%. Re-running on the newest Hard problems (ids 3317-3981, 126
+with a working judge) gives one-shot 23.0%, Reflexion 34.9% (+17/-2 over one-shot, p=0.0007), and
+Reflexion+EGAB 31.7% (+5/-9 vs Reflexion, p=0.42). The null is therefore not an artefact of
+saturation or of contaminated data: on Reflexion's own hardest benchmark, in its own low-accuracy
+regime, EGAB still adds nothing over self-reflection.
+
+## Part XVIII - method #2: APO / ProTeGi on LIAR (in progress, 2026-10-14)
+
+The second published method in the sweep is ProTeGi (Pryzant et al., EMNLP 2023, arXiv 2305.03495),
+re-implemented from `microsoft/LMOps/prompt_optimization` against the same endpoint: natural-language
+gradients sampled from minibatch errors, applied to the task instruction, beam search over the
+candidates. Data is the paper's own LIAR split shipped in that repo (train 3681 / test 461,
+Yes/No). Arms: `zeroshot` (the repo's initial prompt), `protegi`, and `protegi_egab`, where the EGAB
+channel adds the predictor's own stated decision evidence for each minibatch error to the gradient.
+Both optimiser arms get the identical (reduced, documented) budget. Status: rounds 0-1 of 3
+complete; on the 24-example scoring set the initial prompt scores 0.875-0.917 and no rewritten
+candidate beats it, so the optimisation is not moving the training score so far. Artifacts:
+`scripts/run_apo_liar.py`, `plan/egab-reflexion-20261013/run_apo_liar.sh`,
+`plan/egab-reflexion-20261013/apo_liar/{zeroshot,protegi,protegi_egab}/`.

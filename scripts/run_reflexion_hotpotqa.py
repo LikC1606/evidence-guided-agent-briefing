@@ -29,6 +29,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from egab_llm_client import chat  # noqa: E402
+def _think_extra() -> dict:
+    """Disable the model's thinking channel unless EGAB_THINK=1.
+
+    With thinking on, glm-flash spends the entire completion budget on `reasoning` and returns an
+    empty `content`; on the newest LeetCode Hard statements that happens at every size up to the
+    32k cap, so every call fails. This mirrors the SciCode driver's flag.
+    """
+    on = str(os.environ.get("EGAB_THINK", "0")).strip().lower() not in ("", "0", "no", "false", "off")
+    return {"chat_template_kwargs": {"enable_thinking": on}}
+
+
+def _chat(messages, **kwargs):
+    kwargs.setdefault("extra_body", _think_extra())
+    return chat(messages, **kwargs)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA = ROOT / "plan/egab-reflexion-20261013/data"
@@ -162,7 +177,7 @@ def second_opinion(task: QuestionTask, model: str, temperature: float) -> dict:
     evidence by a reader that has not seen the agent's answer, so its disagreement is new
     information rather than a restatement of the agent's own trace. No gold value is involved.
     """
-    reply = chat([{"role": "system", "content": VERIFIER_SYSTEM},
+    reply = _chat([{"role": "system", "content": VERIFIER_SYSTEM},
                   {"role": "user", "content": f"## Paragraphs\n\n{task.context()}\n\n"
                                               f"## Question\n\n{task.question}"}],
                  model=model, max_tokens=1024, temperature=min(temperature, 0.3))
@@ -210,7 +225,7 @@ def run_task(task: QuestionTask, arm: str, trials: int, model: str, temperature:
     records: list[dict] = []
     for trial in range(trials):
         try:
-            reply = chat([{"role": "system", "content": SYSTEM},
+            reply = _chat([{"role": "system", "content": SYSTEM},
                           {"role": "user", "content": build_prompt(task, memory)}],
                          model=model, max_tokens=max_tokens, temperature=temperature)
         except Exception as exc:  # noqa: BLE001
@@ -237,7 +252,7 @@ def run_task(task: QuestionTask, arm: str, trials: int, model: str, temperature:
             user += verifier_evidence(task, answer, opinion)
         user += "\n\nWrite the reflection."
         try:
-            ref = chat([{"role": "system", "content": REFLECT_SYSTEM},
+            ref = _chat([{"role": "system", "content": REFLECT_SYSTEM},
                         {"role": "user", "content": user}],
                        model=model, max_tokens=min(max_tokens, 512), temperature=temperature)
         except Exception:  # noqa: BLE001

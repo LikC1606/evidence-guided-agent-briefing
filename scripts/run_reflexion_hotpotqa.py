@@ -146,6 +146,51 @@ def egab_evidence(task: QuestionTask, answer: str, cited: list[str], n_titles: i
     return "\n".join(lines)
 
 
+VERIFIER_SYSTEM = (
+    "You are an independent reader. You answer a question from supplied paragraphs using only "
+    "those paragraphs. Think step by step, then finish with exactly two lines:\n"
+    "Supporting: <title 1>; <title 2>\n"
+    "Answer: <the shortest possible answer - for comparison questions just `yes` or `no`; "
+    "otherwise just the entity, date or number, with no sentence around it>"
+)
+
+
+def second_opinion(task: QuestionTask, model: str, temperature: float) -> dict:
+    """An independent verifier answers the same question from the same paragraphs.
+
+    This is what the reflection loop cannot generate for itself: it is a reading of the identical
+    evidence by a reader that has not seen the agent's answer, so its disagreement is new
+    information rather than a restatement of the agent's own trace. No gold value is involved.
+    """
+    reply = chat([{"role": "system", "content": VERIFIER_SYSTEM},
+                  {"role": "user", "content": f"## Paragraphs\n\n{task.context()}\n\n"
+                                              f"## Question\n\n{task.question}"}],
+                 model=model, max_tokens=1024, temperature=min(temperature, 0.3))
+    answer, cited = parse_reply(reply["text"])
+    return {"answer": answer, "cited": cited}
+
+
+def verifier_evidence(task: QuestionTask, agent_answer: str, opinion: dict) -> str:
+    agrees = exact_match(opinion["answer"], agent_answer)
+    lines = ["", "EGAB independent re-read. A second reader - a different model, which never saw "
+             "your answer - was given the same paragraphs and the same question and answered it "
+             "itself. Its answer and the paragraphs it relied on are new evidence, not a summary "
+             "of your own trace:"]
+    if agrees:
+        lines.append(f"- the second reader agrees with your answer (`{opinion['answer']}`), so the "
+                     "disagreement is with the oracle and probably lies in the reading of the "
+                     "paragraphs")
+    else:
+        lines.append(f"- the second reader concluded a different answer: `{opinion['answer']}` "
+                     f"(you said `{agent_answer}`)")
+    if opinion["cited"]:
+        gold = {normalize(t) for t in task.gold_titles}
+        lines.append("- it based that on: " + ", ".join(
+            f"`{t}`" + ("" if normalize(t) in gold else " (which the oracle does not treat as "
+                                                        "supporting)") for t in opinion["cited"][:4]))
+    return "\n".join(lines)
+
+
 # --------------------------------------------------------------------------------------
 # the loop
 # --------------------------------------------------------------------------------------
@@ -160,7 +205,7 @@ def build_prompt(task: QuestionTask, memory: str) -> str:
 
 
 def run_task(task: QuestionTask, arm: str, trials: int, model: str, temperature: float,
-             max_tokens: int) -> dict:
+             max_tokens: int, verifier_model: str = "") -> dict:
     memory = ""
     records: list[dict] = []
     for trial in range(trials):
@@ -182,6 +227,14 @@ def run_task(task: QuestionTask, arm: str, trials: int, model: str, temperature:
                 "An oracle says this answer is wrong.")
         if arm == "reflexion_egab":
             user += "\n\n" + egab_evidence(task, answer, cited, len(task.titles))
+        if arm == "reflexion_egab_v2":
+            user += "\n\n" + egab_evidence(task, answer, cited, len(task.titles))
+            try:
+                opinion = second_opinion(task, verifier_model, temperature)
+            except Exception as exc:  # noqa: BLE001
+                raise Transient(f"verifier: {type(exc).__name__}: {exc}"[:200]) from exc
+            records[-1]["verifier_answer"] = opinion["answer"]
+            user += verifier_evidence(task, answer, opinion)
         user += "\n\nWrite the reflection."
         try:
             ref = chat([{"role": "system", "content": REFLECT_SYSTEM},
@@ -200,12 +253,14 @@ def run_task(task: QuestionTask, arm: str, trials: int, model: str, temperature:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["react", "reflexion", "reflexion_egab"])
+    ap.add_argument("--arm", required=True,
+                    choices=["react", "reflexion", "reflexion_egab", "reflexion_egab_v2"])
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--data-dir", default=str(DEFAULT_DATA))
     ap.add_argument("--trials", type=int, default=4)
     ap.add_argument("--limit", type=int, default=100)
     ap.add_argument("--model", default="glm-flash")
+    ap.add_argument("--verifier-model", default="deepseek")
     ap.add_argument("--temperature", type=float, default=0.6)
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=20261013)
@@ -234,7 +289,7 @@ def main() -> None:
             started = time.time()
             try:
                 rec = run_task(task, args.arm, args.trials, args.model, args.temperature,
-                               args.max_tokens)
+                               args.max_tokens, args.verifier_model)
             except Transient as exc:
                 print(f"[hotpotqa/{args.arm}] {task.task_id} deferred: {exc}", flush=True)
                 continue

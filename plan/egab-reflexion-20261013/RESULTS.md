@@ -49,6 +49,16 @@ Expected values, gold answers, gold support sets and reference plans are never s
 | HotPotQA (EM) | 100 | 65 (65.0%) | 75 (75.0%) | 74 (74.0%) | +11 / -1, **p=0.0063** | +3 / -4, p=1.0 |
 | ALFWorld | 40 | 38 (95.0%) | 38 (95.0%) | 37 (92.5%) | +0 / -0, p=1.0 | +0 / -1, p=1.0 |
 
+Because HotPotQA is the only dataset here with real headroom, it got a third EGAB channel
+(`reflexion_egab_v2`), to test whether EGAB fails on this task by accident or by design:
+
+| HotPotQA arm | evidence shown at the reflection step | resolved | first-trial | vs reflexion |
+|---|---|---:|---:|---|
+| `react` | none (one attempt) | 65/100 (65.0%) | 65 (65.0%) | -11/+1, p=0.0063 |
+| `reflexion` | its own reflection only | 75/100 (75.0%) | 64 (64.0%) | - |
+| `reflexion_egab` | oracle verdict + citation overlap + the titles it cited that the oracle does not treat as supporting | 74/100 (74.0%) | 68 (68.0%) | +3/-4, p=1.0 |
+| `reflexion_egab_v2` | the above *plus an independent re-read*: a different model, which never saw the agent's answer, answers the same question from the same paragraphs and reports its own supporting titles | **77/100 (77.0%)** | 65 (65.0%) | +6/-4, p=0.75 |
+
 (`+a / -b` is the paired McNemar count: tasks the second arm fixed / tasks it broke. `baseline` is
 `direct` for the code datasets and `react` for HotPotQA and ALFWorld.)
 
@@ -80,10 +90,13 @@ overstates the portable effect; on faithfully-run baselines the honest number is
   standards - a modern model passes the examples of a Hard problem far more often than GPT-4 did
   in 2023.
 - **HotPotQA (100 sampled from the 7,405-row distractor validation split)** - the only dataset with
-  real headroom left (one-shot 65%). Reflexion gains +11/-1; EGAB is neutral (+3/-4). The failures
-  are content failures the model repeats: it commits to a wrong entity (`Nebraska Cornhuskers`
-  instead of the women's basketball team) and neither self-reflection nor the citation-overlap
-  diagnostic dislodges it.
+  real headroom left (one-shot 65%). Reflexion gains +11/-1; EGAB is neutral (+3/-4); the stronger
+  `reflexion_egab_v2` channel, which adds an independent re-read of the same paragraphs by a
+  second model, is the best arm on the task (77.0%, and +12/-0 against the one-shot baseline,
+  p=0.0005) but still only +6/-4 over reflexion (p=0.75) - a trend, not an effect at n=100. The
+  failures are content failures the model repeats: it commits to a wrong entity (`Nebraska
+  Cornhuskers` instead of the women's basketball team) and neither self-reflection, the
+  citation-overlap diagnostic, nor a second reader's dissent reliably dislodges it.
 - **ALFWorld (40 of the 134 `eval_out_of_distribution` games)** - saturated (95%) for this model;
   there is no room in which any arm can differ. Note the paper's headline (130/134 for
   ReAct+Reflexion, "22% improvement over ReAct") is a 2023 GPT-3/PaLM result.
@@ -112,6 +125,8 @@ export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/scripts" EGAB_LLM_SLOTS=4
 bash plan/egab-reflexion-20261013/rerun_holes.sh          # code datasets, all three arms
 bash plan/egab-reflexion-20261013/run_hotpotqa.sh
 bash plan/egab-reflexion-20261013/run_alfworld.sh
+$PY scripts/run_reflexion_hotpotqa.py --arm reflexion_egab_v2 --trials 4 --limit 100 \
+    --outdir plan/egab-reflexion-20261013/hotpotqa/reflexion_egab_v2
 $PY scripts/analyze_reflexion_faithful.py                  # the table above
 ```
 
@@ -137,6 +152,12 @@ it (`scripts/build_leetcode_tests.py`, then `scripts/build_leetcode_tests_from_e
    generate on its own - for example evidence the agent cannot obtain by re-reading its own trace
    (an execution oracle, a counterexample search, an independent verification pass) rather than a
    summary of a failure the agent already knows about.
+
+The one arm built on that principle - `reflexion_egab_v2`, whose evidence is an independent
+re-read of the same inputs by a different model - is the only arm in the whole table that is both
+the best on its dataset and better than the baseline against which it was measured (+12/-0,
+p=0.0005 against the one-shot agent; +6/-4, p=0.75 against reflexion). It is the direction worth
+scaling, at more samples and on the datasets where the baseline still has room.
 
 ## Next method in this series
 

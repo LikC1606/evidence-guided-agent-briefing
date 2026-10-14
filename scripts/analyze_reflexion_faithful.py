@@ -28,7 +28,7 @@ GROUPS = {
     "mbpp": ("mbpp", ["direct", "reflexion", "reflexion_egab"], "runs_mbpp_{arm}.jsonl"),
     "leetcode": ("leetcode", ["direct", "reflexion", "reflexion_egab"],
                  "runs_leetcode_{arm}.jsonl"),
-    "hotpotqa": ("hotpotqa", ["react", "reflexion", "reflexion_egab"],
+    "hotpotqa": ("hotpotqa", ["react", "reflexion", "reflexion_egab", "reflexion_egab_v2"],
                  "runs_hotpotqa_{arm}.jsonl"),
     "alfworld": ("alfworld/runs", ["react", "reflexion", "reflexion_egab"],
                  "runs_alfworld_{arm}.jsonl"),
@@ -80,6 +80,13 @@ def report(dataset: str) -> None:
     fixed = sum(not refl[t]["solved"] and egab[t]["solved"] for t in common)
     broke = sum(refl[t]["solved"] and not egab[t]["solved"] for t in common)
     print(f"  paired reflexion -> EGAB: fixed {fixed}, broke {broke}, p={mcnemar(fixed, broke):.4f}")
+    for arm, rows in runs.items():
+        if arm in (base_arm, "reflexion", "reflexion_egab"):
+            continue
+        extra_fixed = sum(not refl[t]["solved"] and rows[t]["solved"] for t in common)
+        extra_broke = sum(refl[t]["solved"] and not rows[t]["solved"] for t in common)
+        print(f"  paired reflexion -> {arm}: fixed {extra_fixed}, broke {extra_broke}, "
+              f"p={mcnemar(extra_fixed, extra_broke):.4f}")
 
 
 def main() -> None:

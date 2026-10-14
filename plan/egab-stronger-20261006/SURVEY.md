@@ -2442,10 +2442,17 @@ the same loop plus EGAB's diagnostic channel at the reflection step.
 | MBPP | 149 | 149 (100%) | 148 (99.3%) | 149 (100%) | +0/-1 | +1/-0 |
 | LeetCode-Hard | 102 | 88 (86.3%) | 99 (97.1%) | 100 (98.0%) | +11/-0, **p=0.001** | +1/-0 |
 | HotPotQA (EM) | 100 | 65 (65.0%) | 75 (75.0%) | 74 (74.0%) | +11/-1, **p=0.006** | +3/-4 |
+| HotPotQA, EGAB-v2 channel | 100 | 65 (65.0%) | 75 (75.0%) | **77 (77.0%)** | +11/-1, **p=0.006** | +6/-4 |
 | ALFWorld | 40 | 38 (95.0%) | 38 (95.0%) | 37 (92.5%) | +0/-0 | +0/-1 |
 
 Across 553 paired tasks EGAB fixes 5 and breaks 5. Reflexion itself reproduces its paper's effect
 (significant on LeetCode-Hard and HotPotQA); EGAB on top of it is indistinguishable from nothing.
+HotPotQA is the one dataset with headroom, so it also got a stronger channel (`reflexion_egab_v2`):
+on top of the oracle verdict it shows the agent an *independent re-read* - a different model, which
+never saw the agent's answer, answers the same question from the same paragraphs. That is the best
+arm on the task (77.0%, +12/-0 against the one-shot baseline, p=0.0005) but still only +6/-4 over
+reflexion (p=0.75): a trend, not an effect at n=100. It is the only arm in the table that is
+evidence the retry loop cannot generate for itself, and it is the direction to scale.
 Two of the five datasets are saturated for a 2026-era model (MBPP 100%, ALFWorld 95%), and the
 LeetCode-Hard replay uses a local judge in place of the paper's judge-based gym, which is why
 one-shot accuracy there (86%) is far above the 2023 numbers.

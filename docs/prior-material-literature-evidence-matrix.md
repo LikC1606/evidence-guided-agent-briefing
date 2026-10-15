@@ -26,8 +26,8 @@ inference requiring future validation.
 | Vasconcelos et al., 2023, [Explanations and Overreliance](https://doi.org/10.1145/3579605) | `adjacent_human` | Explanations can reduce over-reliance under some decision conditions | Explanation as verification support | Human decision study; effect is condition-dependent |
 | Vaccaro et al., 2024, [Human-AI Combinations](https://pmc.ncbi.nlm.nih.gov/articles/PMC11659167/) | `adjacent_human` | Across 106 studies, human-AI combinations were on average below the better individual system, especially for decision tasks | Complementarity failure, automation bias | Human participants and heterogeneous tasks |
 | Wang et al., 2017, [Warm Starting BO](https://arxiv.org/abs/1608.03585) | `adjacent_human` | Cross-task prior information can reduce expensive optimization cost when task relatedness holds | Warm start, transfer mismatch | Numeric BO rather than language-mediated planning |
-| Repository DS-1000 round 2, [RESULTS](plan/egab-multiframework-r2-20260929/RESULTS.md) | `repository_motivating` | Evidence-bearing arms improved over base modestly, while structured EGAB did not beat matched prose | Content versus structure, headroom | Development result; not confirmatory generalization |
-| Repository BixBench / SciBench screens, [RESULTS](plan/egab-multiframework-r2-20260929/RESULTS.md) | `repository_motivating` | Floor and ceiling tasks showed no room for a prior effect | Headroom boundary | Small screened samples and backend limitations |
+| Repository DS-1000 round 2, [RESULTS](../plan/egab-multiframework-r2-20260929/RESULTS.md) | `repository_motivating` | Evidence-bearing arms improved over base modestly, while structured EGAB did not beat matched prose | Content versus structure, headroom | Development result; not confirmatory generalization |
+| Repository BixBench / SciBench screens, [RESULTS](../plan/egab-multiframework-r2-20260929/RESULTS.md) | `repository_motivating` | Floor and ceiling tasks showed no room for a prior effect | Headroom boundary | Small screened samples and backend limitations |
 
 ## Synthesis
 

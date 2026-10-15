@@ -79,7 +79,8 @@ def check_wheel_install() -> dict[str, object]:
             )
             return payload
 
-        venv.EnvBuilder(with_pip=True).create(env_dir)
+        # Match the POSIX venv CLI default, including relocatable Python runtimes.
+        venv.EnvBuilder(with_pip=True, symlinks=os.name != "nt").create(env_dir)
         python = env_dir / "bin" / "python"
         egab = env_dir / "bin" / "egab"
         isolated_env = isolated_python_env()

@@ -2,7 +2,7 @@
 
 Date: 2026-10-08  
 Campaign: `artifacts/pde-root-cause-prior-20261008/`  
-Protocol: [`stokes-root-cause-prior-protocol-20261008.md`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/stokes-root-cause-prior-protocol-20261008.md)
+Protocol: [`stokes-root-cause-prior-protocol-20261008.md`](stokes-root-cause-prior-protocol-20261008.md)
 
 ## Question
 
@@ -49,6 +49,6 @@ The result does not establish a general EGAB success rate. A follow-up study sho
 
 ## Reproducibility artifacts
 
-- Full machine-readable analysis: [`analysis.json`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/pde-root-cause-prior-20261008/analysis.json)
-- Frozen campaign outputs: [`pde-root-cause-prior-20261008/`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/pde-root-cause-prior-20261008/)
-- Frozen runner: [`run_stokes_root_cause_prior.py`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/run_stokes_root_cause_prior.py)
+- Full machine-readable analysis: [`analysis.json`](../artifacts/pde-root-cause-prior-20261008/analysis.json)
+- Frozen campaign outputs: [`pde-root-cause-prior-20261008/`](../artifacts/pde-root-cause-prior-20261008/)
+- Frozen runner: [`run_stokes_root_cause_prior.py`](../scripts/run_stokes_root_cause_prior.py)

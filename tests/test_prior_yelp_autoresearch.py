@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import tempfile
+import venv
 from argparse import Namespace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from jsonschema import Draft202012Validator
 
 from scripts.prior_protocol import read_json
+from scripts import run_prior_yelp_autoresearch as yelp_runner
 from scripts.run_prior_yelp_autoresearch import (
     ARMS,
     build_prompt,
@@ -413,6 +419,134 @@ def test_candidate_executes_in_namespace_and_preserves_protected_files(
     assert result["protected_files_unchanged"] is True
     assert result["submission_validation"]["valid_rows"] == 3
     assert result["command_contract"]["network_namespace"] == "isolated_no_interfaces"
+
+
+def test_python_runtime_resolves_venv_symlinks_before_relocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime = tmp_path / "base runtime"
+    executable = runtime / "bin/python3"
+    executable.parent.mkdir(parents=True)
+    executable.write_text("fixture executable", encoding="utf-8")
+    alias = tmp_path / "venv-python"
+    alias.symlink_to(executable)
+    monkeypatch.setattr(yelp_runner, "sys", SimpleNamespace(
+        base_prefix=str(runtime), _base_executable=str(alias),
+    ))
+    assert yelp_runner.isolated_python_runtime() == (runtime, "/mnt/python/bin/python3")
+
+
+def test_python_runtime_rejects_an_executable_outside_its_base_prefix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime = tmp_path / "base"
+    runtime.mkdir()
+    executable = tmp_path / "unrelated-python"
+    executable.write_text("fixture executable", encoding="utf-8")
+    monkeypatch.setattr(yelp_runner, "sys", SimpleNamespace(
+        base_prefix=str(runtime), _base_executable=str(executable),
+    ))
+    with pytest.raises(ValueError, match="must reside under sys.base_prefix"):
+        yelp_runner.isolated_python_runtime()
+
+
+@pytest.mark.parametrize("runner_kind", ["yelp", "vectorization"])
+@pytest.mark.parametrize("venv_location", ["home", "tmp"])
+def test_isolated_python_runtime_survives_hidden_venv_paths(
+    runner_kind: str, venv_location: str,
+) -> None:
+    import numpy
+
+    with tempfile.TemporaryDirectory(prefix=".egab-runtime-test-", dir=Path.home()) as home_dir, \
+            tempfile.TemporaryDirectory(prefix="egab-runtime-test-", dir="/tmp") as tmp_dir:
+        home_root, tmp_root = Path(home_dir), Path(tmp_dir)
+        home_marker, tmp_marker = home_root / "host-marker", tmp_root / "host-marker"
+        for marker in (home_marker, tmp_marker):
+            marker.write_text("host-only fixture", encoding="utf-8")
+        venv_root = (home_root if venv_location == "home" else tmp_root) / "venv"
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(venv_root)
+        workspace = tmp_root / "workspace"
+        workspace.mkdir()
+        entrypoint = "train.py" if runner_kind == "yelp" else "public_check.py"
+        (workspace / entrypoint).write_text(f'''
+import errno
+import json
+import os
+from pathlib import Path
+import sys
+import numpy
+import scipy
+import sklearn
+
+hidden_roots = {(['/workspace'] if runner_kind == 'yelp' else ['/root', '/home', '/workspace'])!r}
+
+def read_only(path):
+    try:
+        descriptor = os.open(path, os.O_WRONLY)
+    except OSError as exc:
+        return exc.errno == errno.EROFS
+    else:
+        os.close(descriptor)
+        return False
+
+print(json.dumps({{
+    "prefix": sys.prefix,
+    "executable": sys.executable,
+    "host_home_visible": Path({str(home_marker)!r}).exists(),
+    "host_tmp_visible": Path({str(tmp_marker)!r}).exists(),
+    "hidden_root_contents": {{root: sorted(path.name for path in Path(root).iterdir())
+                              if Path(root).is_dir() else None for root in hidden_roots}},
+    "runtime_read_only": read_only(json.__file__),
+    "dependencies_read_only": read_only(numpy.__file__),
+    "network_isolated": os.readlink("/proc/self/ns/net") != {os.readlink('/proc/self/ns/net')!r},
+    "dependency_result": int(numpy.arange(3).sum()),
+    "args": sys.argv[1:],
+}}))
+''', encoding="utf-8")
+        driver = f'''
+import importlib
+from pathlib import Path
+import subprocess
+import sys
+assert sys.prefix == {str(venv_root)!r}
+runner = importlib.import_module("scripts.run_prior_{runner_kind}_autoresearch")
+workspace = Path({str(workspace)!r})
+cpus = runner.selected_cpus(1)
+if {runner_kind!r} == "yelp":
+    command = runner.isolated_train_command(workspace, cpus, 30)
+    environment = runner.fixed_environment(1)
+else:
+    command = runner.isolated_checker_command(workspace, cpus=cpus, timeout_seconds=30,
+                                              checker_args=["--probe-value", "two words"])
+    environment = runner.fixed_environment()
+result = subprocess.run(command, cwd=workspace, env=environment, capture_output=True, text=True)
+sys.stdout.write(result.stdout)
+sys.stderr.write(result.stderr)
+raise SystemExit(result.returncode)
+'''
+        environment = dict(os.environ)
+        environment.pop("PYTHONHOME", None)
+        environment["PYTHONPATH"] = str(Path(numpy.__file__).resolve().parents[1])
+        result = subprocess.run(
+            [str(venv_root / "bin/python"), "-c", driver],
+            cwd=Path(__file__).resolve().parents[1],
+            env=environment, capture_output=True, text=True, timeout=45,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        report = json.loads(result.stdout)
+        assert report["prefix"] == "/mnt/python"
+        assert report["executable"].startswith("/mnt/python/")
+        # Yelp keeps its existing home visibility; vectorization hides it.
+        assert report["host_home_visible"] is (runner_kind == "yelp")
+        assert report["host_tmp_visible"] is False
+        assert all(contents in ([], None) for contents in report["hidden_root_contents"].values())
+        assert report["runtime_read_only"] is True
+        assert report["dependencies_read_only"] is True
+        assert report["network_isolated"] is True
+        assert report["dependency_result"] == 3
+        assert report["args"] == ([] if runner_kind == "yelp" else ["--probe-value", "two words"])
+        for marker in (home_marker, tmp_marker):
+            assert marker.read_text(encoding="utf-8") == "host-only fixture"
 
 
 def test_endpoint_gate_fails_closed_before_all_search_arms_complete(tmp_path: Path) -> None:

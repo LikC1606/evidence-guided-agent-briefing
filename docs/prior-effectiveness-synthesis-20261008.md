@@ -70,7 +70,7 @@ AC 的三个失败是交付契约错误：一次把列表型 `agent_knobs` 当�
 
 ## 结果文件
 
-- [根因先验结果](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/stokes-root-cause-prior-results-20261008.md)
-- [固定预算消融结果](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/stokes-prior-factorial-results-20261008.md)
-- [跨任务动作/检查结果](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/pde-action-checks-cross-task-results-20261008.md)
-- [跨任务机器结果](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/pde-action-checks-cross-task-20261008/analysis.json)
+- [根因先验结果](stokes-root-cause-prior-results-20261008.md)
+- [固定预算消融结果](stokes-prior-factorial-results-20261008.md)
+- [跨任务动作/检查结果](pde-action-checks-cross-task-results-20261008.md)
+- [跨任务机器结果](../artifacts/pde-action-checks-cross-task-20261008/analysis.json)

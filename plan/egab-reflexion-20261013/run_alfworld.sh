@@ -5,8 +5,9 @@
 #   reflexion_egab  : identical loop + EGAB trace-derived briefing at the reflection step
 set -u
 cd "$(dirname "$0")/../.."
-PY=/run/determined/workdir/home/egab_work/alfworld-venv/bin/python
-export ALFWORLD_DATA=/run/determined/workdir/home/egab_work/alfworld-data
+PY=${ALFWORLD_PYTHON:-python3}
+: "${ALFWORLD_DATA:?Set ALFWORLD_DATA to the extracted ALFWorld dataset}"
+export ALFWORLD_DATA
 export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/scripts:${PYTHONPATH:-}" EGAB_LLM_SLOTS=8
 BASE=plan/egab-reflexion-20261013/alfworld/runs
 for arm in react reflexion reflexion_egab; do

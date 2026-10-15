@@ -1,7 +1,7 @@
 # Stokes prior-component factorial: results
 
 Campaign: `artifacts/pde-stokes-prior-factorial-20261008/`  
-Protocol: [`stokes-prior-factorial-protocol-20261008.md`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/stokes-prior-factorial-protocol-20261008.md)
+Protocol: [`stokes-prior-factorial-protocol-20261008.md`](stokes-prior-factorial-protocol-20261008.md)
 
 ## Design
 
@@ -84,6 +84,6 @@ has already selected the right intervention.
 
 ## Artifacts
 
-- Machine-readable analysis: [`analysis.json`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/pde-stokes-prior-factorial-20261008/analysis.json)
-- Frozen campaign: [`pde-stokes-prior-factorial-20261008/`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/pde-stokes-prior-factorial-20261008/)
-- Runner: [`run_stokes_prior_factorial.py`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/run_stokes_prior_factorial.py)
+- Machine-readable analysis: [`analysis.json`](../artifacts/pde-stokes-prior-factorial-20261008/analysis.json)
+- Frozen campaign: [`pde-stokes-prior-factorial-20261008/`](../artifacts/pde-stokes-prior-factorial-20261008/)
+- Runner: [`run_stokes_prior_factorial.py`](../scripts/run_stokes_prior_factorial.py)

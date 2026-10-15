@@ -53,8 +53,6 @@ def _chat(messages, **kwargs):
 
 
 DEFAULT_CFG = ROOT / "plan/egab-reflexion-20261013/alfworld/base_config.yaml"
-ALFWORLD_DATA = os.environ.get("ALFWORLD_DATA",
-                               "/run/determined/workdir/home/egab_work/alfworld-data")
 
 SYSTEM = (
     "You are an agent acting in a text-based household. At every turn reply with exactly two "

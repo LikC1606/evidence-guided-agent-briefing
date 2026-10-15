@@ -1,7 +1,7 @@
 # Cross-task executable action and check ablation: results
 
 Campaign: `artifacts/pde-action-checks-cross-task-20261008/`  
-Protocol: [`pde-action-checks-cross-task-protocol-20261008.md`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/pde-action-checks-cross-task-protocol-20261008.md)
+Protocol: [`pde-action-checks-cross-task-protocol-20261008.md`](pde-action-checks-cross-task-protocol-20261008.md)
 
 ## Design and integrity gates
 
@@ -65,6 +65,6 @@ compliance.
 
 ## Artifacts
 
-- Machine-readable analysis: [`analysis.json`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/pde-action-checks-cross-task-20261008/analysis.json)
-- Frozen campaign: [`pde-action-checks-cross-task-20261008/`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/pde-action-checks-cross-task-20261008/)
-- Runner: [`run_pde_action_checks_cross_task.py`](/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/run_pde_action_checks_cross_task.py)
+- Machine-readable analysis: [`analysis.json`](../artifacts/pde-action-checks-cross-task-20261008/analysis.json)
+- Frozen campaign: [`pde-action-checks-cross-task-20261008/`](../artifacts/pde-action-checks-cross-task-20261008/)
+- Runner: [`run_pde_action_checks_cross_task.py`](../scripts/run_pde_action_checks_cross_task.py)

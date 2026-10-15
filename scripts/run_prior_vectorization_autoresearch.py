@@ -56,6 +56,7 @@ try:
         ProposalProvider,
         ProposalResult,
         SequenceProposalProvider,
+        isolated_python_runtime,
         provider_transport_schema,
     )
 except ModuleNotFoundError:
@@ -97,6 +98,7 @@ except ModuleNotFoundError:
         ProposalProvider,
         ProposalResult,
         SequenceProposalProvider,
+        isolated_python_runtime,
         provider_transport_schema,
     )
 
@@ -446,21 +448,25 @@ def isolated_checker_command(
     except ModuleNotFoundError as exc:
         raise ValueError("NumPy is required to execute the vectorization public checker") from exc
     site_packages = Path(numpy.__file__).resolve().parents[1]
+    runtime_root, python_bin = isolated_python_runtime()
     shell = """
 mount --make-rprivate /
 mount -t tmpfs -o size=64m tmpfs /mnt
-mkdir -p /mnt/task /mnt/site-packages
+mkdir -p /mnt/task /mnt/site-packages /mnt/python
 mount --bind "$1" /mnt/task
 mount --bind "$2" /mnt/site-packages
 mount -o remount,bind,ro /mnt/site-packages
+mount --bind "$3" /mnt/python
+mount -o remount,bind,ro /mnt/python
 mount -t tmpfs -o size=256m tmpfs /tmp
 for hidden in /root /home /workspace; do
   if [ -d "$hidden" ]; then mount -t tmpfs -o size=4m tmpfs "$hidden"; fi
 done
 cd /mnt/task
+export PYTHONHOME=/mnt/python
 export PYTHONPATH=/mnt/site-packages
-python_bin="$3"
-shift 3
+python_bin="$4"
+shift 4
 exec "$python_bin" public_check.py "$@"
 """.strip()
     return [
@@ -485,7 +491,8 @@ exec "$python_bin" public_check.py "$@"
         "egab-vectorization-public-check",
         str(workspace.resolve()),
         str(site_packages),
-        sys.executable,
+        str(runtime_root),
+        python_bin,
         *checker_args,
     ]
 

@@ -477,20 +477,37 @@ def fixed_environment(threads: int) -> dict[str, str]:
     return env
 
 
+def isolated_python_runtime() -> tuple[Path, str]:
+    """Relocate the base runtime before hiding host home and temporary paths."""
+    runtime_root = Path(sys.base_prefix).resolve()
+    executable = Path(sys._base_executable).resolve()
+    try:
+        relative_executable = executable.relative_to(runtime_root)
+    except ValueError as exc:
+        raise ValueError("Python base executable must reside under sys.base_prefix") from exc
+    if runtime_root == Path(runtime_root.anchor) or not executable.is_file():
+        raise ValueError("Python base runtime is missing or has an unsafe root")
+    return runtime_root, str(Path("/mnt/python") / relative_executable)
+
+
 def isolated_train_command(workspace: Path, cpus: list[int], timeout_seconds: int) -> list[str]:
     site_packages = Path(__import__("sklearn").__file__).resolve().parents[1]
+    runtime_root, python_bin = isolated_python_runtime()
     shell = """
 mount --make-rprivate /
 mount -t tmpfs -o size=64m tmpfs /mnt
-mkdir -p /mnt/task /mnt/site-packages
+mkdir -p /mnt/task /mnt/site-packages /mnt/python
 mount --bind "$1" /mnt/task
 mount --bind "$2" /mnt/site-packages
 mount -o remount,bind,ro /mnt/site-packages
+mount --bind "$3" /mnt/python
+mount -o remount,bind,ro /mnt/python
 mount -t tmpfs -o size=512m tmpfs /tmp
 if [ -d /workspace ]; then mount -t tmpfs -o size=4m tmpfs /workspace; fi
 cd /mnt/task
+export PYTHONHOME=/mnt/python
 export PYTHONPATH=/mnt/site-packages
-exec "$3" train.py
+exec "$4" train.py
 """.strip()
     return [
         "timeout",
@@ -514,7 +531,8 @@ exec "$3" train.py
         "egab-yelp-train",
         str(workspace.resolve()),
         str(site_packages),
-        sys.executable,
+        str(runtime_root),
+        python_bin,
     ]
 
 

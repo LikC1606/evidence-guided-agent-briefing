@@ -23,7 +23,7 @@ def isolated_python_env() -> dict[str, str]:
 
 def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
     env_dir = tmp_path / "venv"
-    venv.EnvBuilder(with_pip=True).create(env_dir)
+    venv.EnvBuilder(with_pip=True, symlinks=os.name != "nt").create(env_dir)
     python = env_dir / "bin" / "python"
     egab = env_dir / "bin" / "egab"
     env = isolated_python_env()
@@ -73,7 +73,7 @@ def test_editable_install_exposes_egab_command(tmp_path: Path) -> None:
 def test_wheel_install_exposes_basic_egab_command(tmp_path: Path) -> None:
     env_dir = tmp_path / "venv"
     dist_dir = tmp_path / "dist"
-    venv.EnvBuilder(with_pip=True).create(env_dir)
+    venv.EnvBuilder(with_pip=True, symlinks=os.name != "nt").create(env_dir)
     python = env_dir / "bin" / "python"
     egab = env_dir / "bin" / "egab"
 

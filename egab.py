@@ -519,6 +519,7 @@ def run_check(name: str, command: list[str]) -> dict[str, Any]:
         "status": "ok" if result.returncode == 0 else "failed",
     }
     if result.returncode != 0:
+        payload["stdout"] = result.stdout[-4000:]
         payload["stderr"] = result.stderr[-4000:]
     return payload
 

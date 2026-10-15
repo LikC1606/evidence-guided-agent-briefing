@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_SUFFIXES = [
     "configs/repair_templates.json",
     "configs/missing_check_registry.json",
+    "configs/documentation_link_policy.json",
     "schemas/experiment_report.schema.json",
     "schemas/prior_card.schema.json",
     "schemas/ledger_annotation.schema.json",

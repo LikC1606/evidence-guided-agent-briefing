@@ -14,14 +14,23 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(ROOT))
 
-from scripts.check_release_cleanliness import DEFAULT_MAX_FILE_BYTES, RECOMMENDED_ACTIONS, scan_release_cleanliness
+from scripts.check_release_cleanliness import (
+    DEFAULT_MAX_FILE_BYTES,
+    RECOMMENDED_ACTIONS,
+    ReleaseIndexError,
+    scan_release_cleanliness,
+    tracked_release_paths,
+)
 
 
 def cleanup_target(path: str, reason: str) -> str:
     if reason == "ignored_release_path":
-        if path.startswith("literature/task-bootstrap/"):
-            return "literature/task-bootstrap"
-        return path.split("/", 1)[0]
+        parts = Path(path).parts
+        for index, part in enumerate(parts[:-1]):
+            if part in {"artifacts", "handoffs", "tmp"}:
+                return Path(*parts[: index + 1]).as_posix()
+            if part == "literature" and parts[index + 1] == "task-bootstrap":
+                return Path(*parts[: index + 2]).as_posix()
     return path
 
 
@@ -43,6 +52,8 @@ def cleanup_description(reason: str) -> str:
 
 
 def build_cleanup_plan(root: Path, max_file_bytes: int = DEFAULT_MAX_FILE_BYTES) -> dict[str, Any]:
+    root = root.expanduser().resolve()
+    tracked_paths = tracked_release_paths(root)
     scan = scan_release_cleanliness(root, max_file_bytes=max_file_bytes)
     safe_commands: list[dict[str, str]] = []
     manual_review: list[dict[str, str]] = []
@@ -51,8 +62,10 @@ def build_cleanup_plan(root: Path, max_file_bytes: int = DEFAULT_MAX_FILE_BYTES)
 
     for item in scan["findings"]:
         target = cleanup_target(item["path"], item["reason"])
+        if any(path == target or path.startswith(target + "/") for path in tracked_paths):
+            target = item["path"]
         key = (target, item["reason"])
-        if item["reason"] in {"ignored_release_path", "archive_file"}:
+        if item["reason"] in {"ignored_release_path", "archive_file"} and target not in tracked_paths:
             if key in seen_safe:
                 continue
             seen_safe.add(key)
@@ -86,6 +99,19 @@ def build_cleanup_plan(root: Path, max_file_bytes: int = DEFAULT_MAX_FILE_BYTES)
 
 
 def render_cleanup_plan_markdown(payload: dict[str, Any]) -> str:
+    if payload.get("error"):
+        return "\n".join(
+            [
+                "# Release Cleanup Plan",
+                "",
+                f"**Status:** `{payload['status']}`",
+                "",
+                f"Error: {payload['error']}",
+                "",
+                "No cleanup commands were generated.",
+                "",
+            ]
+        )
     lines = [
         "# Release Cleanup Plan",
         "",
@@ -131,12 +157,21 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    payload = build_cleanup_plan(args.root, args.max_file_bytes)
+    try:
+        payload = build_cleanup_plan(args.root, args.max_file_bytes)
+    except ReleaseIndexError as exc:
+        payload = {
+            "status": "failed",
+            "dry_run": True,
+            "error": str(exc),
+            "safe_commands": [],
+            "manual_review": [],
+        }
     if args.format == "markdown":
         print(render_cleanup_plan_markdown(payload))
     else:
         print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
-    return 0
+    return 1 if payload["status"] == "failed" else 0
 
 
 if __name__ == "__main__":

@@ -3,30 +3,32 @@
 
 from __future__ import annotations
 
+import argparse
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 SECRET_PATTERNS = [
-    re.compile(r"auth\.json"),
-    re.compile(r"OPENAI_API_KEY"),
     re.compile(r"\bsk-(?:proj-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{20,})\b"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
+    re.compile(
+        r"\b(?:[A-Z0-9_]*API_KEY|api[_-]?key|access[_-]?token|client[_-]?secret|password)"
+        r"\b[\"']?\s*[:=]\s*(?:[\"'][A-Za-z0-9_+/.=-]{20,}[\"']"
+        r"|[A-Za-z0-9_+/.=-]{20,}(?=$|[\s;#]))",
+        re.IGNORECASE,
+    ),
 ]
 PRIVATE_PATH_PATTERNS = [
-    re.compile(r"/home/[^/\s]+/"),
+    re.compile(r"/(?:home|Users)/[^/\s\"'<>]+/"),
 ]
+URL_RE = re.compile(r"https?://[^\s<>\"']+")
+SENSITIVE_FILENAMES = {"auth.json", ".env"}
+SENSITIVE_SUFFIXES = {".env", ".key", ".pem"}
 IGNORED_DIRS = {".git", ".pytest_cache", "__pycache__", ".venv", "build", "dist", "node_modules"}
 IGNORED_FILES = {".gitignore"}
 IGNORED_PATH_PREFIXES = {
     "artifacts/deepscientist_benchmarks/",
-}
-IGNORED_EXAMPLE_FILES = {
-    "scripts/check_release_safety.py",
-    "scripts/check_release_cleanliness.py",
-    "tests/test_release_cleanup_plan.py",
-    "tests/test_release_cleanliness.py",
-    "tests/test_release_safety.py",
 }
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".pdf", ".zip", ".gz", ".tar", ".pyc"}
 
@@ -81,20 +83,43 @@ def iter_files(root: Path):
             yield path
 
 
-def main() -> int:
-    root = Path(__file__).resolve().parents[1]
+def historical_record(path: Path) -> bool:
+    return path.parts[0] in {"plan", "artifacts"} and path.suffix in {".md", ".json", ".jsonl"}
+
+
+def check_repository(root: Path) -> tuple[list[str], list[str]]:
+    root = root.resolve()
     findings: list[str] = []
+    historical_paths: list[str] = []
     for path in iter_files(root):
-        rel_path = path.relative_to(root).as_posix()
+        relative = path.relative_to(root)
+        rel_path = relative.as_posix()
+        if path.name in SENSITIVE_FILENAMES or path.suffix.lower() in SENSITIVE_SUFFIXES:
+            findings.append(f"{rel_path}: credential file must not be published")
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
         for line_no, line in enumerate(text.splitlines(), 1):
-            if rel_path in IGNORED_EXAMPLE_FILES and ("auth" in line or "OPENAI" in line or "/home/" in line or "sk-" in line):
-                continue
-            if any(pattern.search(line) for pattern in SECRET_PATTERNS + PRIVATE_PATH_PATTERNS):
-                findings.append(f"{path.relative_to(root)}:{line_no}: {line}")
+            if any(pattern.search(line) for pattern in SECRET_PATTERNS):
+                findings.append(f"{rel_path}:{line_no}: possible embedded credential (value redacted)")
+            if any(pattern.search(URL_RE.sub("", line)) for pattern in PRIVATE_PATH_PATTERNS):
+                location = f"{rel_path}:{line_no}: machine-specific filesystem path"
+                # Frozen observations retain their provenance; executable defaults must be portable.
+                if historical_record(relative):
+                    historical_paths.append(location)
+                else:
+                    findings.append(location)
+    return findings, historical_paths
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args(argv)
+    findings, historical_paths = check_repository(args.root)
+    if historical_paths:
+        print(f"Historical machine paths retained in research records: {len(historical_paths)}")
     if findings:
         print("Release safety check failed:")
         print("\n".join(findings))

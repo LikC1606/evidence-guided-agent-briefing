@@ -49,6 +49,41 @@ The expected result is:
 - `make release-check` runs the normal development check plus wheel packaging, wheel install smoke checks, and release cleanliness review; it may fail on local ignored outputs until those files are removed or kept out of the release.
 - `make cleanup-plan` is the safe next step after a failed cleanliness review; copy commands only after manually checking the listed targets.
 
+The documentation checker uses [the link policy](../configs/documentation_link_policy.json)
+to list exact historical local-evidence targets that are allowed to be absent.
+Its summary reports how many declared targets are missing; this is not an evidence
+availability or reproducibility check. Unlisted paths, including new artifact
+references and misspelled filenames, still fail. Review each new exception against
+the publishing boundary in `README.md` and `docs/RESEARCH_STATUS.md`; do not add
+wildcards or published files. Archived README snapshots use their original source
+locations from the policy, so their retained relative links are still checked.
+When Git metadata exists, an unreadable index also fails this check.
+
+Selected lightweight historical evidence under `artifacts/` is intentionally tracked in Git.
+The cleanliness review accepts those tracked paths while still checking their sensitive
+filenames, size, and archive format. Untracked or ignored local outputs remain findings;
+without Git metadata, artifact paths require review. Cleanup plans never offer deletion
+commands for tracked files or their parent directories.
+When Git metadata exists but its index cannot be read, both checks fail and the
+cleanup plan generates no deletion commands; fix Git access before retrying.
+
+The reviewed archive exception is limited to the tracked
+`plan/egab-reflexion-20261013/data/HumanEval.jsonl.gz`, the public MIT-licensed
+HumanEval dataset from <https://github.com/openai/human-eval> used by the historical
+Reflexion reproduction. Its provenance is recorded in
+`plan/egab-reflexion-20261013/RESULTS.md`; its approved SHA-256 is
+`b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef`.
+Any changed bytes or other archive require review, including tracked archives.
+
+The safety checker accepts references to environment variable names such as
+`OPENAI_API_KEY` and filenames such as `auth.json`; actual tokens, hard-coded
+credentials, and sensitive files still fail. Historical machine paths in Markdown,
+JSON, and JSONL evidence under `plan/` and `artifacts/` are reported as counts for
+review. Absolute local paths in executable Python or shell defaults still fail;
+URL path segments such as `/home/` are not local filesystem paths. The historical
+ALFWorld launcher requires explicit `ALFWORLD_DATA` and accepts `ALFWORLD_PYTHON`
+to select its Python environment.
+
 ## 3. Required CI Checks
 
 - `.github/workflows/ci.yml` runs on push, pull request, and manual dispatch.

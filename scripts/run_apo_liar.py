@@ -98,10 +98,12 @@ def render(prompt: str, text: str) -> str:
     return f"{prompt}\n\nText: {text}\n\nAnswer:"
 
 
-def predict(prompt: str, text: str, model: str, temperature: float, max_tokens: int = 3072) -> int:
+def predict(prompt: str, text: str, model: str, temperature: float, max_tokens: int = 3072,
+            timeout: int = 240, retries: int = 5) -> int:
     reply = _chat([{"role": "system", "content": SYSTEM},
                    {"role": "user", "content": render(prompt, text)}],
-                  model=model, max_tokens=max_tokens, temperature=temperature)
+                  model=model, max_tokens=max_tokens, temperature=temperature,
+                  timeout=timeout, retries=retries)
     return parse_label(reply["text"])
 
 

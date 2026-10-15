@@ -167,6 +167,83 @@ MultiSpanQA and Longform for CoVe, BIG-Bench Hard for Self-Discover). Part XVI a
 is positive on deliberately weakened versions of all four; the Part XVII protocol requires the
 unmodified versions on the original data.
 
+# Part XVIII - method #2: APO / ProTeGi on LIAR (run 2026-10-14/15)
+
+The second published method in the sweep is **ProTeGi / APO** (Pryzant et al., *Automatic Prompt
+Optimization with "Gradient Descent" and Beam Search*, EMNLP 2023, arXiv 2305.03495,
+DOI 10.18653/v1/2023.emnlp-main.494), re-implemented from
+`microsoft/LMOps/prompt_optimization`. Its own dataset is the LIAR split shipped in that repo
+(train 3681 / test 461, Yes/No). It is a *prompt optimiser*, not a retry loop: it never re-runs a
+hard example, it rewrites the instruction. Natural-language gradients are sampled from minibatch
+errors, applied to the task instruction, and the candidates go through beam search.
+
+Arms, identical budget in both optimiser arms:
+
+- `zeroshot`  - the repo's initial prompt for LIAR, no optimisation (ProTeGi's own baseline).
+- `protegi`   - the paper's textual-gradient loop.
+- `protegi_egab` - the same loop, with the EGAB channel spliced into the gradient step: for every
+  minibatch error the optimiser is additionally shown the predictor's *own stated decision
+  evidence* - which words of the statement drove the answer it gave - elicited from the predictor
+  itself. That is evidence about the failing cases that the (true label, predicted label) pair
+  alone does not contain.
+
+Budget note: the paper's defaults (rounds=6, beam=4, minibatch=64, 4 gradients, 8 MC samples, UCB
+evaluation with a 2048-sample budget per round) cost ~12k model calls per run on this endpoint, so
+the driver keeps the algorithm and the shape of every hyper-parameter but reduces the numbers
+(rounds=3, beam=2, minibatch=16, scoring set 24). The identical reduced budget is spent on both
+optimiser arms, so the ProTeGi-vs-ProTeGi+EGAB contrast is unaffected.
+
+## Test-set accuracy, paired on one 200-example LIAR test sample (glm-flash)
+
+| arm | accuracy | true-lie | true-not-lie |
+|---|---:|---:|---:|
+| `zeroshot` (paper's initial prompt) | 149/200 (**74.5%**) | 69.8% | 81.0% |
+| `protegi` (optimiser's final prompt) | 149/200 (**74.5%**) | 67.2% | 84.5% |
+| `protegi_egab` (optimiser + EGAB channel) | 154/200 (**77.0%**) | 69.0% | 88.1% |
+
+Paired McNemar on the same 200 examples (1-2 examples were unanswerable on this endpoint and are
+counted as wrong for the arm that hit them):
+
+- `zeroshot -> protegi`: fixed 16 / broke 16, **p=1.00** - the optimiser changes *which* 16
+  examples it gets wrong and gains nothing overall.
+- `zeroshot -> protegi_egab`: fixed 19 / broke 14, p=0.49.
+- `protegi -> protegi_egab`: fixed 17 / broke 12, p=0.46.
+
+All three arms agree on 126/200; no contrast in this table is significant.
+
+## The optimiser's own training trace
+
+On the 24-example scoring set the score the optimiser is maximising, the initial prompt is already
+0.875-0.917 and candidate rewrites essentially never beat it:
+
+- `protegi`: r0 `[0.917]`, r1 `[0.875, .833, .792x3, .708]`, r2 `[0.917, .875, .833, .792x4, .75x3, .708, .667, .375]`, r3 `[0.917, .917, .875x2, .833, .75x2, .708, .667, .375]`
+- `protegi_egab`: r0 `[0.875]`, r1 `[0.875, .833, .792, .75, .667, .333]`, r2 `[.917, .917, .875x2, .833x4, .792x3, .708]`, r3 `[.958, .875x2, .833x4, .75, .708x2]`
+
+The `protegi_egab` trace does contain one candidate (0.958) that beats the initial prompt, which
+`protegi`'s trace never does - the EGAB channel at least gives the optimiser something to climb on.
+
+## Reproducibility caveat (important)
+
+The same `zeroshot` prompt on the same 200-example sample scored **0.805** in the standalone run
+and **0.745** in this paired re-run; the standalone `protegi_egab` test run scored 0.750 against
+0.770 here. The endpoint is not deterministic at temperature 0, so run-to-run noise on LIAR is
+about +/-3 points. Every number in the paired table above is a single draw, and the 2.5-point
+`protegi_egab` edge is *inside* that noise band - it is a trend, not an effect. The paired design
+is what makes the contrast interpretable at all (all three arms see the identical examples).
+
+## Verdict
+
+ProTeGi's rewrites do not beat its own initial prompt on LIAR with a 2026-era model: the
+optimisation is a wash (74.5% -> 74.5% paired; 0.805 -> 0.750 standalone). EGAB on top of it is
+nominally the best of the three (77.0%) but not significantly. As with Reflexion, EGAB's
+mechanism - telling the agent precisely what its own failure was - is largely information the
+baseline can already obtain; here it is the *optimiser* rather than a retry loop that already has
+the true labels, so the marginal value of the model's own decision evidence is small.
+
+Artifacts: `scripts/run_apo_liar.py`, `scripts/eval_apo_liar_prompts.py`,
+`plan/egab-reflexion-20261013/run_apo_liar.sh`,
+`plan/egab-reflexion-20261013/apo_liar/{zeroshot,protegi,protegi_egab,paired200}/`.
+
 ## Addendum A - LeetCode-Hard again, this time with headroom (2026-10-14)
 
 The first LeetCode row above is a *contaminated* replay: it used ids 4-882, the oldest Hard

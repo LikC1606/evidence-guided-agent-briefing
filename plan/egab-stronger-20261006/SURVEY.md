@@ -2471,16 +2471,42 @@ Reflexion+EGAB 31.7% (+5/-9 vs Reflexion, p=0.42). The null is therefore not an 
 saturation or of contaminated data: on Reflexion's own hardest benchmark, in its own low-accuracy
 regime, EGAB still adds nothing over self-reflection.
 
-## Part XVIII - method #2: APO / ProTeGi on LIAR (in progress, 2026-10-14)
+## Part XVIII - method #2: APO / ProTeGi on LIAR (run 2026-10-14/15)
 
 The second published method in the sweep is ProTeGi (Pryzant et al., EMNLP 2023, arXiv 2305.03495),
 re-implemented from `microsoft/LMOps/prompt_optimization` against the same endpoint: natural-language
 gradients sampled from minibatch errors, applied to the task instruction, beam search over the
-candidates. Data is the paper's own LIAR split shipped in that repo (train 3681 / test 461,
-Yes/No). Arms: `zeroshot` (the repo's initial prompt), `protegi`, and `protegi_egab`, where the EGAB
-channel adds the predictor's own stated decision evidence for each minibatch error to the gradient.
-Both optimiser arms get the identical (reduced, documented) budget. Status: rounds 0-1 of 3
-complete; on the 24-example scoring set the initial prompt scores 0.875-0.917 and no rewritten
-candidate beats it, so the optimisation is not moving the training score so far. Artifacts:
-`scripts/run_apo_liar.py`, `plan/egab-reflexion-20261013/run_apo_liar.sh`,
-`plan/egab-reflexion-20261013/apo_liar/{zeroshot,protegi,protegi_egab}/`.
+candidates. Data is the paper's own LIAR split shipped in that repo (train 3681 / test 461, Yes/No).
+Arms: `zeroshot` (the repo's initial prompt, i.e. ProTeGi's own baseline), `protegi` (the paper's
+loop), and `protegi_egab`, where the EGAB channel adds the predictor's own stated decision evidence
+(which words drove its answer) for each minibatch error to the gradient. Both optimiser arms get the
+identical reduced-but-documented budget (rounds=3, beam=2, minibatch=16 vs the paper's 6/4/64).
+
+Test-set accuracy, all three arms paired on the same 200-example LIAR test sample, model `glm-flash`:
+
+| arm | accuracy | true-lie | true-not-lie |
+|---|---:|---:|---:|
+| `zeroshot` (paper's initial prompt) | 149/200 (74.5%) | 69.8% | 81.0% |
+| `protegi` (optimiser's final prompt) | 149/200 (74.5%) | 67.2% | 84.5% |
+| `protegi_egab` (optimiser + EGAB channel) | **154/200 (77.0%)** | 69.0% | 88.1% |
+
+Paired McNemar: `zeroshot -> protegi` fixed 16 / broke 16, **p=1.00**; `zeroshot -> protegi_egab`
++19/-14, p=0.49; `protegi -> protegi_egab` +17/-12, p=0.46. All three arms agree on 126/200. On the
+24-example scoring set the optimiser is maximising, the initial prompt is already 0.875-0.917 and
+`protegi`'s rewrites never beat it; only the `protegi_egab` trace contains a candidate above it.
+
+Two honest caveats. First, the whole table is inside run-to-run noise: the same `zeroshot` prompt on
+the same 200-example sample scored 0.805 standalone and 0.745 in the paired re-run, so this endpoint
+wanders about +/-3 points at temperature 0. Second, the 2.5-point edge for `protegi_egab` is
+therefore a trend, not an effect. What is solid is the headline: **ProTeGi's optimisation does not
+beat its own initial prompt on LIAR with a 2026-era model**, and EGAB on top of it is the best of
+the three arms but not significantly so. That is the third published method in a row (SciCode,
+Reflexion x5 datasets, ProTeGi) where EGAB is neutral-to-marginal once the baseline is intact.
+
+Artifacts: `scripts/run_apo_liar.py`, `scripts/eval_apo_liar_prompts.py`,
+`plan/egab-reflexion-20261013/run_apo_liar.sh`,
+`plan/egab-reflexion-20261013/apo_liar/{zeroshot,protegi,protegi_egab,paired200}/`, and the full
+write-up in `plan/egab-reflexion-20261013/RESULTS.md` (Part XVIII).
+
+Next in the sweep: CoVe (Findings of ACL 2024) on WikiData list-QA / MultiSpanQA / Longform, then
+Self-Discover (NeurIPS 2024) on BIG-Bench Hard.

@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-06",
+  "purpose": "Outcome-blind source and task-contract audit before a real scientific prior screen",
+  "additional_model_calls": 0,
+  "original_sab": {
+    "annotation_snapshot": "9c6e96c9e74572e979b0930ee735041cef528cb7",
+    "annotation_sha256": "c6f937863a220bd1762a00c20a0f79cc8dfca900b819bdb552150310731ae147",
+    "candidate_ids": [3, 71],
+    "official_bundle_http_status": 401,
+    "local_assets": "No complete task assets found in bounded existing asset/cache search; not a whole-host absence claim",
+    "original_tasks_executed": false,
+    "bulk_modulus_train_preview_audit": {
+      "relation": "K = 2 * G * (1 + nu) / (3 * (1 - 2 * nu))",
+      "examples": [
+        {"G_VRH": 110.729547405, "poisson_ratio": 0.300597811521, "K_VRH": 240.74394255400003, "absolute_reconstruction_error": 1.1083898243668955e-9},
+        {"G_VRH": 91.3885939807, "poisson_ratio": 0.318017855437, "K_VRH": 220.629335072, "absolute_reconstruction_error": 2.035847046499839e-10},
+        {"G_VRH": 20.9005568647, "poisson_ratio": 0.276946960007, "K_VRH": 39.8842394193, "absolute_reconstruction_error": 2.7547741865419084e-11}
+      ],
+      "scope": "Three displayed training rows only; test-column availability and full-dataset shortcut prevalence are unverified"
+    }
+  },
+  "matbench_derived_task": {
+    "source_url": "https://ml.materialsproject.org/projects/matbench_log_kvrh.json.gz",
+    "archive_bytes": 4174387,
+    "archive_sha256": "44b113ddb7e23aa18731a62c74afa7e5aa654199e0db5f951c8248a00955c9cd",
+    "source_rows": 10987,
+    "columns": ["structure", "log10(K_VRH)"],
+    "duplicates_removed_after_structural_sanitization": 0,
+    "split": {"train": 1500, "public_validation": 256, "final_test": 512},
+    "split_label": "Fixed index-hash within-dataset development split, not official Matbench folds",
+    "correlated_elastic_property_columns_in_inputs": false,
+    "public_reference_geometry_mae": 0.1375880946494915,
+    "public_reference_domain_mae": 0.09798141011383919,
+    "reference_comparison_scope": "Handwritten pipelines on public validation, not a measured LLM prior effect"
+  },
+  "eeg": {
+    "upstream_readme_url": "https://raw.githubusercontent.com/ZitongLu1996/EEG2EEG/master/README.md",
+    "file_listing_url": "https://api.osf.io/v2/nodes/anp5v/files/osfstorage/?page%5Bsize%5D=100",
+    "subject_archives": [
+      {"name": "sub-01.zip", "bytes": 1071722467, "download": "https://osf.io/download/nb8wr/"},
+      {"name": "sub-03.zip", "bytes": 1071567672, "download": "https://osf.io/download/fy4n6/"}
+    ],
+    "combined_archive_bytes": 2143290139,
+    "status": "Deferred data preparation; no data download, reference run or EEG model call in this round"
+  }
+}

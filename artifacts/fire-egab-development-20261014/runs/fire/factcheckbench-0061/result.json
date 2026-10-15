@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0061",
+  "row_index": 61,
+  "dataset": "factcheckbench",
+  "claim": "Giant planets are more likely to be affected by the gravitational pull of other objects in the solar system.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Are giant planets more affected by gravitational pull of other objects in solar system?",
+        "result": "The Moon has only about 16% of Earth's gravity, while giant planets like Jupiter have much stronger gravity. These differences affect how much ... Planets that are massive and have the largest diameters have the most gravity. Which properties do not influence gravity? The presence of an atmosphere, ... According to Dr. O'Donoghue, large planets have gravity comparable to smaller ones at the surface—for example, Uranus attracts the ball down ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 7.3664472214877605,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 589,
+  "output_tokens": 35,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

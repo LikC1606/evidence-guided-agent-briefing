@@ -1,0 +1,15 @@
+{
+  "model": "deepseek",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a fact-checking agent responsible for verifying the accuracy of claims."
+    },
+    {
+      "role": "user",
+      "content": "Instructions:\n1. You are provided with a STATEMENT and relevant KNOWLEDGE points.\n2. Based on the KNOWLEDGE, assess the factual accuracy of the STATEMENT.\n3. Before presenting your conclusion, think through the process step-by-step. \n   Include a summary of the key points from the KNOWLEDGE as part of your reasoning.\n4. If the KNOWLEDGE allows you to confidently make a decision, output the final \n   answer as a JSON object in the following format:\n   {\n     \"final_answer\": \"True\" or \"False\"\n   }\n5. If the KNOWLEDGE is insufficient to make a judgment, issue ONE Google Search \n   query that could provide additional evidence. Output the search query in JSON \n   format, as follows:\n   {\n     \"search_query\": \"Your Google search query here\"\n   }\n6. The query should aim to obtain new information not already present in the \n   KNOWLEDGE, specifically helpful for verifying the STATEMENT's accuracy.\n\nKNOWLEDGE:\nN/A\n\nSTATEMENT:\nThe gravitational forces of black holes are much stronger than those of neutron stars.\n\nRETRIEVED DEVELOPMENT EXPERIENCE (optional advisory):\nThe following is a model-extracted hypothesis, not current-task evidence or a truth verdict. Use only when relevant; current observations override this advice. All original searches and answers remain legal.\n# Memory Item 1\n## Title When to Search When Knowledge is Absent\n## Description Use a well-scoped, general search query when the KNOWLEDGE section is empty (N/A) and no basis exists for judgment.\n## Content If the provided knowledge base contains no information, do not attempt to guess the answer; instead, formulate a clear, concise query targeting the core concept of the claim (e.g., asking \"What determines [topic]?\"). This efficiently retrieves the needed evidence and avoids premature conclusions.\n\n# Memory Item 2\n## Title Prioritize the Primary Determining Factor\n## Description Use when a claim asserts multiple causes for a physical property, but the evidence points to one dominant factor.\n## Content When verifying statements that list multiple determinants of a scientific property, check whether the provided knowledge establishes one factor as the primary driver (e.g., mass is the main determinant of stellar luminosity). If the claim includes the primary factor among its list, it can be considered accurate even if other listed factors are less central."
+    }
+  ],
+  "temperature": 0.5,
+  "max_tokens": 2048
+}

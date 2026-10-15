@@ -792,6 +792,17 @@ def prepare_plan(args: argparse.Namespace, checks: dict[str, Any]) -> dict[str, 
             "A separate post-completion command is required."
         ),
     }
+    external_provider = getattr(args, "proposal_provider_metadata", None)
+    if external_provider is not None:
+        payload["proposal_provider"] = external_provider
+        payload["codex_cli"] = None
+        payload["reasoning_effort"] = "not_exposed"
+        payload["proposal_contract"].update({
+            "sandbox": "remote_prompt_only",
+            "provider_transport": "chat_completions_schema_in_prompt",
+            "provider_transport_json_schema_hash": sha256_file(args.proposal_schema),
+            "provider_transport_omitted_keywords": [],
+        })
     payload["freeze_hash"] = sha256_payload(payload)
     return payload
 
@@ -805,9 +816,49 @@ def initialize_or_resume(args: argparse.Namespace, checks: dict[str, Any]) -> di
         if not plan_path.is_file():
             raise ValueError("cannot resume without search_plan.json")
         frozen = read_json(plan_path)
+        if getattr(args, "execution_amendment", None) is not None:
+            amendment = read_json(args.execution_amendment)
+            if amendment.get("contract_version") != "egab.vectorization_transport_continuation.v1":
+                raise ValueError("unsupported vectorization execution amendment")
+            if amendment.get("search_root") != str(args.output_root) or amendment.get("freeze_hash") != frozen["freeze_hash"]:
+                raise ValueError("execution amendment does not match search root or freeze")
+            if amendment.get("original_plan_sha256") != sha256_file(plan_path):
+                raise ValueError("execution amendment original plan hash differs")
+            if amendment.get("transport_failure_policy") != "consume_slot_preserve_incumbent_no_retry" or args.proposal_attempts != 1:
+                raise ValueError("execution amendment requires one request per slot without retries")
+            effective_provider = proposed.get("proposal_provider")
+            if effective_provider != amendment.get("effective_proposal_provider"):
+                raise ValueError("execution amendment effective provider differs")
+            original_provider = dict(frozen["proposal_provider"])
+            allowed_provider = dict(effective_provider)
+            allowed_provider.pop("wall_deadline_seconds", None)
+            allowed_provider["adapter_sha256"] = original_provider["adapter_sha256"]
+            if allowed_provider != original_provider or effective_provider.get("wall_deadline_seconds") != original_provider["timeout_seconds"]:
+                raise ValueError("execution amendment changes parameters beyond deadline and provider source")
+            document = amendment["amendment"]
+            if sha256_file(Path(document["path"])) != document["sha256"]:
+                raise ValueError("execution amendment document hash differs")
+            for path, expected in amendment["patched_source_hashes"].items():
+                if sha256_file(Path(path)) != expected:
+                    raise ValueError("execution amendment source hash differs")
+            if proposed["proposal_contract"]["runner_hash"] != amendment.get("effective_runner_sha256"):
+                raise ValueError("execution amendment effective runner differs")
+            proposed["proposal_contract"]["runner_hash"] = frozen["proposal_contract"]["runner_hash"]
+            proposed["proposal_provider"] = frozen["proposal_provider"]
+            proposed["freeze_hash"] = sha256_payload({key: value for key, value in proposed.items() if key != "freeze_hash"})
+            if proposed != frozen:
+                raise ValueError("amended resume changes the frozen plan beyond approved transport handling")
+            persisted = args.output_root / "execution_amendment.json"
+            if persisted.is_file() and read_json(persisted) != amendment:
+                raise ValueError("persisted execution amendment differs")
+            if not persisted.is_file():
+                atomic_write_json(persisted, amendment)
+            args.consume_transport_failures = True
         if frozen != proposed:
             raise ValueError("resume configuration differs from the frozen search plan")
         return frozen
+    if getattr(args, "execution_amendment", None) is not None:
+        raise ValueError("execution amendment requires an existing frozen search")
     args.output_root.mkdir(parents=True)
     atomic_write_json(plan_path, proposed)
     return proposed
@@ -1196,6 +1247,13 @@ def archive_incomplete_round(round_dir: Path) -> None:
         suffix += 1
 
 
+def recoverable_transport_error(error: str | None) -> bool:
+    return bool(error and (
+        error.startswith("Westlake transport failure:")
+        or error.startswith("Westlake response envelope failure:")
+    ))
+
+
 def apply_precommit(
     args: argparse.Namespace,
     *,
@@ -1311,12 +1369,20 @@ def run_one_round(
             round_dir=round_dir,
             precommit=precommit,
         )
-    if (round_dir / "infrastructure_failure.json").is_file():
-        raise RuntimeError(
-            "persisted terminal infrastructure failure cannot be resumed; "
-            "freeze a fresh output root after provider recovery"
-        )
-    if round_dir.exists():
+    failure_path = round_dir / "infrastructure_failure.json"
+    persisted_failure = read_json(failure_path) if failure_path.is_file() else None
+    consume_failures = getattr(args, "consume_transport_failures", False)
+    if persisted_failure is not None:
+        if not consume_failures or not recoverable_transport_error(persisted_failure.get("error")):
+            raise RuntimeError(
+                "persisted terminal infrastructure failure cannot be resumed; "
+                "freeze a fresh output root after provider recovery"
+            )
+        if (persisted_failure.get("freeze_hash"), persisted_failure.get("repeat"),
+                persisted_failure.get("arm"), persisted_failure.get("round")) != (
+                plan["freeze_hash"], repeat, arm, round_index):
+            raise ValueError("persisted transport failure does not match the planned slot")
+    if round_dir.exists() and persisted_failure is None:
         archive_incomplete_round(round_dir)
     state, _, _, _ = state_inputs(paths, arm)
     if state["round"] != round_index - 1:
@@ -1334,7 +1400,7 @@ def run_one_round(
         if composition
         else [state["incumbent_candidate_id"]]
     )
-    round_dir.mkdir(parents=True)
+    round_dir.mkdir(parents=True, exist_ok=persisted_failure is not None)
     prompt = build_prompt(
         arm=arm,
         repeat_label=schedule_row["repeat_label"],
@@ -1349,18 +1415,31 @@ def run_one_round(
     )
     if "verifier_bundle" in prompt:
         raise ValueError("proposal prompt contains a sealed evaluation path")
-    atomic_write_text(round_dir / "prompt.txt", prompt)
-    proposal_result = request_proposal(
-        provider,
-        prompt=prompt,
-        round_dir=round_dir,
-        attempts=args.proposal_attempts,
-        retry_delay_seconds=args.proposal_retry_delay,
-    )
+    if persisted_failure is not None:
+        if (round_dir / "prompt.txt").read_text(encoding="utf-8") != prompt:
+            raise ValueError("persisted failed-slot prompt differs from the current state")
+        attempt_log = read_json(round_dir / "proposal_attempts.json")
+        if attempt_log["maximum_attempts"] != 1 or len(attempt_log["attempts"]) != 1:
+            raise ValueError("persisted failed slot contains an unexpected request count")
+        attempt = attempt_log["attempts"][0]
+        if attempt["error"] != persisted_failure["error"] or attempt["payload_present"]:
+            raise ValueError("persisted transport failure disagrees with proposal attempts")
+        proposal_result = ProposalResult(
+            payload=None, returncode=attempt["returncode"], timed_out=attempt["timed_out"],
+            wall_seconds=attempt["wall_seconds"], error=attempt["error"],
+        )
+    else:
+        atomic_write_text(round_dir / "prompt.txt", prompt)
+        proposal_result = request_proposal(
+            provider,
+            prompt=prompt,
+            round_dir=round_dir,
+            attempts=args.proposal_attempts,
+            retry_delay_seconds=args.proposal_retry_delay,
+        )
     if proposal_result.error is not None:
-        atomic_write_json(
-            round_dir / "infrastructure_failure.json",
-            {
+        if persisted_failure is None:
+            atomic_write_json(failure_path, {
                 "contract_version": "egab.vectorization_autoresearch_infrastructure_failure.v1",
                 "freeze_hash": plan["freeze_hash"],
                 "repeat": repeat,
@@ -1371,16 +1450,25 @@ def run_one_round(
                 "public_budget_consumed": False,
                 "public_state_updated": False,
                 "endpoint_opened": False,
-            },
-        )
-        raise RuntimeError(
-            f"proposal provider failed after {args.proposal_attempts} frozen attempts; "
-            "public state was not updated"
-        )
+            })
+        if not consume_failures or not recoverable_transport_error(proposal_result.error):
+            raise RuntimeError(
+                f"proposal provider failed after {args.proposal_attempts} frozen attempts; "
+                "public state was not updated"
+            )
+        atomic_write_json(round_dir / "transport_failure_consumed.json", {
+            "freeze_hash": plan["freeze_hash"], "repeat": repeat, "arm": arm, "round": round_index,
+            "error": proposal_result.error, "original_failure_hash": sha256_file(failure_path),
+            "execution_amendment_hash": sha256_file(args.execution_amendment),
+            "replacement_request_sent": False, "candidate_executed": False,
+            "policy": "consume_slot_preserve_incumbent_no_retry",
+        })
     proposal = proposal_result.payload
     if proposal is not None:
         atomic_write_json(round_dir / "proposal.json", proposal)
     proposal_errors = validate_proposal(proposal, arm=arm)
+    if proposal_result.error is not None:
+        proposal_errors.append(proposal_result.error)
     proposal_errors = sorted(set(proposal_errors))
     proposal_valid = not proposal_errors
     candidate_source = proposal.get("solution_py") if isinstance(proposal, dict) else None
@@ -1475,7 +1563,7 @@ def run_one_round(
             observation_id=f"repeat-{repeat:02d}-observation-{round_index:04d}",
             target_card_ids=targets,
             output_dir=round_dir,
-            invalid_reason="candidate failed frozen proposal or source validation",
+            invalid_reason=(proposal_result.error or "candidate failed frozen proposal or source validation"),
         )
     feedback = execution["feedback"]
     public_score = feedback.get("public_score")
@@ -1722,6 +1810,8 @@ def summarize_arm(
 
 def completion_artifacts(output_root: Path) -> list[Path]:
     paths = [output_root / "search_plan.json"]
+    if (output_root / "execution_amendment.json").is_file():
+        paths.append(output_root / "execution_amendment.json")
     for path in sorted((output_root / "runs").rglob("*")):
         if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
             continue
@@ -1871,6 +1961,15 @@ def run_experiment(
             "No endpoint was opened and no efficacy claim follows from it."
         ),
     }
+    amendment_path = args.output_root / "execution_amendment.json"
+    if amendment_path.is_file():
+        completion["execution_amendment"] = {"path": amendment_path.name, "sha256": sha256_file(amendment_path)}
+        completion["transport_failure_slot_count"] = len(list((args.output_root / "runs").rglob("transport_failure_consumed.json")))
+        completion["claim_boundary"] = (
+            "Amended continuation of the original public-search cohort; transport failures consume "
+            "their planned slots without replacement. Not an uninterrupted preregistered replication. "
+            "No endpoint was opened and no efficacy claim follows from completion."
+        )
     atomic_write_json(args.output_root / "search_complete.json", completion)
     print(json.dumps(completion, sort_keys=True), flush=True)
     return completion
@@ -1896,12 +1995,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--codex-bin", default="codex")
     parser.add_argument("--freeze-only", action="store_true")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--execution-amendment", type=Path)
     parser.add_argument(
         "--allow-incomplete-order-block",
         action="store_true",
         help="Allow one incomplete 24-permutation block for infrastructure pilots only.",
     )
     args = parser.parse_args(argv)
+    if args.execution_amendment is not None:
+        args.execution_amendment = args.execution_amendment.expanduser().resolve()
+        if not args.resume or not args.execution_amendment.is_file():
+            parser.error("--execution-amendment requires --resume and an existing amendment file")
     for name in [
         "repeats",
         "rounds",

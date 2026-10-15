@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0589",
+  "row_index": 589,
+  "dataset": "factcheckbench",
+  "claim": "C# has features such as garbage collection.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "C# garbage collection features",
+        "result": "The garbage collector allocates and frees virtual memory for you on the managed heap. If you're writing native code, you use Windows functions ... Garbage collection simplifies memory handling and ensures that applications can scale without compromising performance and stability. Cross- ... Features of Garbage Collection · Automatic memory management: no need for explicit free() or delete. · Optimized allocation: memory is managed in ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.9379242938011885,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1903,
+  "output_tokens": 26,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

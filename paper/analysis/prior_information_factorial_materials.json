@@ -1,0 +1,66 @@
+{
+  "version": "prior-information-factorial-v1",
+  "families": {
+    "weighted_spread": {
+      "case": {
+        "description": "fixed case weights",
+        "formula": "Fixed case weights: return Q/(W-W2/W). W=sum(weights), W2=sum(w*w for w in weights), mean=sum(w*x)/W, and Q=sum(w*(x-mean)^2)."
+      },
+      "frequency": {
+        "description": "integer frequency weights",
+        "formula": "Integer frequency weights: return Q/(W-1). W=sum(weights), mean=sum(w*x)/W, and Q=sum(w*(x-mean)^2)."
+      }
+    },
+    "importance_expectation": {
+      "exact": {
+        "description": "normalized density ratios",
+        "formula": "Normalized density ratios: return sum(w*x)/N, where N is the number of observations."
+      },
+      "self_normalized": {
+        "description": "density ratios known only up to scale",
+        "formula": "Density ratios known only up to scale: return sum(w*x)/sum(weights)."
+      }
+    },
+    "group_se": {
+      "rows": {
+        "description": "independently sampled observation rows",
+        "formula": "Independently sampled observation rows: mean=sum(values)/N; return sqrt(sum((x-mean)^2)/(N*(N-1)))."
+      },
+      "clusters": {
+        "description": "independently sampled groups with arbitrary within-group dependence",
+        "formula": "Independently sampled groups with arbitrary within-group dependence: mean=sum(values)/N; for each group g set U_g=sum(x-mean for observations in g); G is the number of distinct groups; return sqrt((G/(G-1))*sum(U_g^2)/N^2)."
+      }
+    },
+    "risk_summary": {
+      "schema": "data has a top-level protocol string A or B and an intervals list in time order. Each interval has positive at_risk and nonnegative cause and competing counts whose sum is smaller than at_risk. Both event types are terminal.",
+      "observed": {
+        "description": "observed cumulative incidence with terminal competing events",
+        "formula": "Observed cumulative incidence with terminal competing events: initialize S=1 and F=0; for each interval first add S*cause/at_risk to F, then multiply S by (1-(cause+competing)/at_risk); return F."
+      },
+      "net": {
+        "description": "hypothetical net risk treating competing events as censoring",
+        "formula": "Hypothetical net risk treating competing events as censoring: return 1-product(1-cause/at_risk) over the time-ordered intervals."
+      }
+    },
+    "missing_mean": {
+      "omit": {
+        "description": "omitting null values",
+        "formula": "Omitting null values: sum the numeric observations and divide by the number of numeric observations."
+      },
+      "zero": {
+        "description": "treating null as an observed zero for this report",
+        "formula": "Treating null as an observed zero for this report: replace each null with 0.0, sum all values, and divide by the original list length."
+      }
+    },
+    "group_average": {
+      "micro": {
+        "description": "micro averaging over all observation records",
+        "formula": "Micro averaging over all observation records: return sum(record scores)/number_of_records."
+      },
+      "macro": {
+        "description": "macro averaging with equal weight per group",
+        "formula": "Macro averaging with equal weight per group: compute the arithmetic mean of record scores separately within each group, then return the unweighted arithmetic mean of these group means."
+      }
+    }
+  }
+}

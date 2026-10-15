@@ -1,0 +1,53 @@
+{
+  "id": "factcheckbench-0115",
+  "row_index": 115,
+  "dataset": "factcheckbench",
+  "claim": "Intellicontext is a tool developed by Mondeca.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Mondeca Intellicontext tool",
+        "result": "With Intelligent Taxonomy Manager (ITM) you can manage enterprise data and sync with external systems to drive informed decisions. Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management. Fluree Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The provided KNOWLEDGE does not mention 'Intellicontext' at all. It only describes Mondeca's product suite in general terms (taxonomy management, AI annotation, knowledge graph management). No passage identifies 'Intellicontext' as a Mondeca tool.\",\n      \"next_test\": \"Search for 'Mondeca Intellicontext' to see if any official source links the two.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The statement's material fact is that 'Intellicontext' is a tool developed by Mondeca. The KNOWLEDGE provides no information about 'Intellicontext' whatsoever, so no material information unit is supported.\",\n      \"next_test\": \"Query for direct evidence of the relationship between Intellicontext and Mondeca.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No passage in the KNOWLEDGE explicitly contradicts the statement. The absence of evidence is not counterevidence.\",\n      \"next_test\": \"No further test needed unless new evidence appears.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 10.731089431792498,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2380,
+  "output_tokens": 328,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The provided KNOWLEDGE does not mention 'Intellicontext' at all. It only describes Mondeca's product suite in general terms (taxonomy management, AI annotation, knowledge graph management). No passage identifies 'Intellicontext' as a Mondeca tool.",
+      "next_test": "Search for 'Mondeca Intellicontext' to see if any official source links the two."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The statement's material fact is that 'Intellicontext' is a tool developed by Mondeca. The KNOWLEDGE provides no information about 'Intellicontext' whatsoever, so no material information unit is supported.",
+      "next_test": "Query for direct evidence of the relationship between Intellicontext and Mondeca."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No passage in the KNOWLEDGE explicitly contradicts the statement. The absence of evidence is not counterevidence.",
+      "next_test": "No further test needed unless new evidence appears."
+    }
+  }
+}

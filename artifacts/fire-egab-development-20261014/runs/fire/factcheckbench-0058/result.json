@@ -1,0 +1,26 @@
+{
+  "id": "factcheckbench-0058",
+  "row_index": 58,
+  "dataset": "factcheckbench",
+  "claim": "The more massive an object is, the more inertia it has.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 2.413078313693404,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 244,
+  "output_tokens": 11,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

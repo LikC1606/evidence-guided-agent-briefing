@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0001",
+  "row_index": 1,
+  "dataset": "factcheckbench",
+  "claim": "Justice William O. Douglas was born on October 16, 1898.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "William O. Douglas birth date October 16 1898",
+        "result": "William Orville Douglas (October 16, 1898 – January 19, 1980) was an American jurist who served as an associate justice of the Supreme Court of the United ... WILLIAM O. DOUGLAS was born in Maine, Minnesota, on October 16, 1898, and raised in Yakima, Washington. died on January 19, 1980, at the age of eighty-one. William Orville Douglas was born on October 16, 1898 in Maine, Minnesota to Reverend William and Julia Douglas. Although many accounts of Douglas' childhood ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"working_note\": \"Knowledge explicitly states William Orville Douglas was born on October 16, 1898, in Maine, Minnesota, matching the statement's entity and birth date. No contradiction found.\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.398691430687904,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1966,
+  "output_tokens": 76,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

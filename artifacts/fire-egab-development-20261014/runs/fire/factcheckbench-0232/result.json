@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0232",
+  "row_index": 232,
+  "dataset": "factcheckbench",
+  "claim": "Jing Jiang served as the sponsorship chair for the 2019 Annual Meeting of the Association for Computational Linguistics (ACL).",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Jing Jiang sponsorship chair ACL 2019 Annual Meeting Association for Computational Linguistics",
+        "result": "d registration at most ACL-sponsored conferences, An annual meeting is held each summer , University of Washington VP-elect Jing Jiang, Australian National ... Recently selected as VP-elect of the Association for Computational Linguistics (ACL), Prof. Jing Jiang will lead NLP's future identity as a ... by A Korhonen · 2019 · Cited by 1 — ACL 2019, the 57th Annual Meeting of the Association for Computational Linguistics. held on July 28–August 2, Jiang, Jing Jiang, Jyun-Yu Jiang,"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 7.85691780410707,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 618,
+  "output_tokens": 36,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,972 @@
+{
+  "schema": "egab.stage5.v1",
+  "frozen_at_utc": "2026-10-03T10:31:20.813509+00:00",
+  "selected": {
+    "Numpy": [
+      395,
+      355
+    ],
+    "Pandas": [
+      263,
+      101
+    ],
+    "Scipy": [
+      761,
+      771
+    ],
+    "Sklearn": [
+      825,
+      907
+    ]
+  },
+  "task_count": 8,
+  "cells": [
+    {
+      "problem_id": 395,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "matched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "matched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "matched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "matched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "matched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "matched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "matched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "matched_after",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "matched_before",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "matched_after",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_before",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "matched_before",
+      "model": "deepseek"
+    }
+  ],
+  "prompts": {
+    "395/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI could not find a built-in function in Python to generate a log uniform distribution given a min and max value (the R equivalent is here), something like: loguni[n, min, max, base] that returns n log uniformly distributed in the range min and max.\nThe closest I found though was numpy.random.uniform.\nThat is, given range of x, I want to get samples of given size (n) that suit log-uniform distribution. \nAny help would be appreciated!\nA:\n<code>\nimport numpy as np\n\nmin = 1\nmax = np.e\nn = 10000\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "fbd0536d945d1fc0269ef0dbc4c40d1cb57fd62165e4c6c556e1ab066ee7129c"
+    },
+    "395/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI could not find a built-in function in Python to generate a log uniform distribution given a min and max value (the R equivalent is here), something like: loguni[n, min, max, base] that returns n log uniformly distributed in the range min and max.\nThe closest I found though was numpy.random.uniform.\nThat is, given range of x, I want to get samples of given size (n) that suit log-uniform distribution. \nAny help would be appreciated!\nA:\n<code>\nimport numpy as np\n\nmin = 1\nmax = np.e\nn = 10000\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "3e179b49424b1d06ba6e8966545fa4123c96a3c223edd0912e417609bc5cd88c"
+    },
+    "395/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI could not find a built-in function in Python to generate a log uniform distribution given a min and max value (the R equivalent is here), something like: loguni[n, min, max, base] that returns n log uniformly distributed in the range min and max.\nThe closest I found though was numpy.random.uniform.\nThat is, given range of x, I want to get samples of given size (n) that suit log-uniform distribution. \nAny help would be appreciated!\nA:\n<code>\nimport numpy as np\n\nmin = 1\nmax = np.e\nn = 10000\n</code>\nresult = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "b4f05047e29c56751679bb8e368e57ff8d9cd7ec85b1e7a3757eeaeb1a50f013"
+    },
+    "395/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI could not find a built-in function in Python to generate a log uniform distribution given a min and max value (the R equivalent is here), something like: loguni[n, min, max, base] that returns n log uniformly distributed in the range min and max.\nThe closest I found though was numpy.random.uniform.\nThat is, given range of x, I want to get samples of given size (n) that suit log-uniform distribution. \nAny help would be appreciated!\nA:\n<code>\nimport numpy as np\n\nmin = 1\nmax = np.e\nn = 10000\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "59ff785cb7f608f0781b86661aa90118640396ab922ad5b5d0a5aafe64b37c8d"
+    },
+    "395/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI could not find a built-in function in Python to generate a log uniform distribution given a min and max value (the R equivalent is here), something like: loguni[n, min, max, base] that returns n log uniformly distributed in the range min and max.\nThe closest I found though was numpy.random.uniform.\nThat is, given range of x, I want to get samples of given size (n) that suit log-uniform distribution. \nAny help would be appreciated!\nA:\n<code>\nimport numpy as np\n\nmin = 1\nmax = np.e\nn = 10000\n</code>\nresult = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "8972049b9dd7b2eaef1cb78ba0c816142340dc92beba0ff84e91f4958e6fa157"
+    },
+    "263/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "f52b9f5f86710263a0fa4354e667f6e5d12f0396585ae21f6f7e53e41bddfc7e"
+    },
+    "263/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "79d56ff747ea19e29723dfa3d0421a3e81433924a65de95b7c9b427b084e6205"
+    },
+    "263/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "37e4c1f0315025bb9a2b0dbd916419deb6837187864021a69887069bd994f51d"
+    },
+    "263/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "ffa38d160db91504776a97ffeb9b113d9d7f45e89419b75f2366f4eadfa56479"
+    },
+    "263/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "803de5cf1703685c17f493f2dcdd4926391b25ae19be071a820506df94f01cec"
+    },
+    "761/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nHow to calculate kurtosis (the fourth standardized moment, according to Pearson\u2019s definition) without bias correction?\nI have tried scipy.stats.kurtosis, but it gives a different result. I followed the definition in mathworld.\nA:\n<code>\nimport numpy as np\na = np.array([   1. ,    2. ,    2.5,  400. ,    6. ,    0. ])\n</code>\nkurtosis_result = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "3f315c0eb31b4dbf2cae9610f4e14f2f1398b83570dd73e1f8c9eb5853621690"
+    },
+    "761/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nHow to calculate kurtosis (the fourth standardized moment, according to Pearson\u2019s definition) without bias correction?\nI have tried scipy.stats.kurtosis, but it gives a different result. I followed the definition in mathworld.\nA:\n<code>\nimport numpy as np\na = np.array([   1. ,    2. ,    2.5,  400. ,    6. ,    0. ])\n</code>\nkurtosis_result = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "007a74217fa69348a62a70c95320241ca2f0ea125d3c483ad536980e4cf63b1f"
+    },
+    "761/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nHow to calculate kurtosis (the fourth standardized moment, according to Pearson\u2019s definition) without bias correction?\nI have tried scipy.stats.kurtosis, but it gives a different result. I followed the definition in mathworld.\nA:\n<code>\nimport numpy as np\na = np.array([   1. ,    2. ,    2.5,  400. ,    6. ,    0. ])\n</code>\nkurtosis_result = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "4747df05e0e79670cbebe689b9207901da0d780f72d65196e3d32300574a45de"
+    },
+    "761/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nHow to calculate kurtosis (the fourth standardized moment, according to Pearson\u2019s definition) without bias correction?\nI have tried scipy.stats.kurtosis, but it gives a different result. I followed the definition in mathworld.\nA:\n<code>\nimport numpy as np\na = np.array([   1. ,    2. ,    2.5,  400. ,    6. ,    0. ])\n</code>\nkurtosis_result = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "8564c8e7cb2d0623d7b6a5d9bdb3e0a6dba2cb7d6523cdb5a0ab08fcb0488bef"
+    },
+    "761/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nHow to calculate kurtosis (the fourth standardized moment, according to Pearson\u2019s definition) without bias correction?\nI have tried scipy.stats.kurtosis, but it gives a different result. I followed the definition in mathworld.\nA:\n<code>\nimport numpy as np\na = np.array([   1. ,    2. ,    2.5,  400. ,    6. ,    0. ])\n</code>\nkurtosis_result = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "ad90d72629fe130ad56eb3ff4f5563f31ed9cd0c39d3565bf6e3049daa936b86"
+    },
+    "825/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI would like to break down a pandas column, which is the last column, consisting of a list of elements into as many columns as there are unique elements i.e. one-hot-encode them (with value 0 representing a given element existing in a row and 1 in the case of absence).\n\nFor example, taking dataframe df\n\nCol1   Col2         Col3\n C      33     [Apple, Orange, Banana]\n A      2.5    [Apple, Grape]\n B      42     [Banana]\nI would like to convert this to:\n\ndf\n\nCol1   Col2   Apple   Orange   Banana   Grape\n C      33     0        0        0       1\n A      2.5    0        1        1       0\n B      42     1        1        0       1\nSimilarly, if the original df has four columns, then should do the operation to the 4th one.\nCould any one give me any suggestion of pandas or sklearn methods? thanks!\n\nA:\n\n<code>\nimport pandas as pd\nimport numpy as np\nimport sklearn\ndf = load_data()\n</code>\ndf_out = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "bb47e66a773fa0bdad4840094d50432477f913ab17f67f7c0920f511127ef0d1"
+    },
+    "825/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI would like to break down a pandas column, which is the last column, consisting of a list of elements into as many columns as there are unique elements i.e. one-hot-encode them (with value 0 representing a given element existing in a row and 1 in the case of absence).\n\nFor example, taking dataframe df\n\nCol1   Col2         Col3\n C      33     [Apple, Orange, Banana]\n A      2.5    [Apple, Grape]\n B      42     [Banana]\nI would like to convert this to:\n\ndf\n\nCol1   Col2   Apple   Orange   Banana   Grape\n C      33     0        0        0       1\n A      2.5    0        1        1       0\n B      42     1        1        0       1\nSimilarly, if the original df has four columns, then should do the operation to the 4th one.\nCould any one give me any suggestion of pandas or sklearn methods? thanks!\n\nA:\n\n<code>\nimport pandas as pd\nimport numpy as np\nimport sklearn\ndf = load_data()\n</code>\ndf_out = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "3bb0a9bcc6c3959f0616fe0c34192cf4ad9bbd6064d2db83631e140a7224d136"
+    },
+    "825/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI would like to break down a pandas column, which is the last column, consisting of a list of elements into as many columns as there are unique elements i.e. one-hot-encode them (with value 0 representing a given element existing in a row and 1 in the case of absence).\n\nFor example, taking dataframe df\n\nCol1   Col2         Col3\n C      33     [Apple, Orange, Banana]\n A      2.5    [Apple, Grape]\n B      42     [Banana]\nI would like to convert this to:\n\ndf\n\nCol1   Col2   Apple   Orange   Banana   Grape\n C      33     0        0        0       1\n A      2.5    0        1        1       0\n B      42     1        1        0       1\nSimilarly, if the original df has four columns, then should do the operation to the 4th one.\nCould any one give me any suggestion of pandas or sklearn methods? thanks!\n\nA:\n\n<code>\nimport pandas as pd\nimport numpy as np\nimport sklearn\ndf = load_data()\n</code>\ndf_out = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "47532edfc7c1c562d8b5141f7039f7787c441a10c9dc251b6886da779ca20545"
+    },
+    "825/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI would like to break down a pandas column, which is the last column, consisting of a list of elements into as many columns as there are unique elements i.e. one-hot-encode them (with value 0 representing a given element existing in a row and 1 in the case of absence).\n\nFor example, taking dataframe df\n\nCol1   Col2         Col3\n C      33     [Apple, Orange, Banana]\n A      2.5    [Apple, Grape]\n B      42     [Banana]\nI would like to convert this to:\n\ndf\n\nCol1   Col2   Apple   Orange   Banana   Grape\n C      33     0        0        0       1\n A      2.5    0        1        1       0\n B      42     1        1        0       1\nSimilarly, if the original df has four columns, then should do the operation to the 4th one.\nCould any one give me any suggestion of pandas or sklearn methods? thanks!\n\nA:\n\n<code>\nimport pandas as pd\nimport numpy as np\nimport sklearn\ndf = load_data()\n</code>\ndf_out = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "bf4198cea1de390ba75e15dfe35abb88729aaeaf170a71798fad6ea028eb627a"
+    },
+    "825/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI would like to break down a pandas column, which is the last column, consisting of a list of elements into as many columns as there are unique elements i.e. one-hot-encode them (with value 0 representing a given element existing in a row and 1 in the case of absence).\n\nFor example, taking dataframe df\n\nCol1   Col2         Col3\n C      33     [Apple, Orange, Banana]\n A      2.5    [Apple, Grape]\n B      42     [Banana]\nI would like to convert this to:\n\ndf\n\nCol1   Col2   Apple   Orange   Banana   Grape\n C      33     0        0        0       1\n A      2.5    0        1        1       0\n B      42     1        1        0       1\nSimilarly, if the original df has four columns, then should do the operation to the 4th one.\nCould any one give me any suggestion of pandas or sklearn methods? thanks!\n\nA:\n\n<code>\nimport pandas as pd\nimport numpy as np\nimport sklearn\ndf = load_data()\n</code>\ndf_out = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "0d255d8d76277124c9011a04d507358ab2066a10f0158efc4bfb47f4d9c612de"
+    },
+    "355/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "300bb2bfa3d8e28b7a3d9e82855fa368a9bc98deff29b1c0d687f4e25fa274cd"
+    },
+    "355/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "1ab2bf17a58bd48f8a62af1801ec6ce7e4aee911db3e6b36b7c630a384b8f4e1"
+    },
+    "355/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "17381527bd67cbb3333998205376ee8706d550bd230c159318a6f36a4cfb016e"
+    },
+    "355/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "539be2327cbe8001b18d351d491a8b7b1034fc38f5e800a5b01dd257064d81a0"
+    },
+    "355/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "c960dee5ec8f2470d4d1265cae7627105f2829dbff9f594b7bb70795b5aeffd6"
+    },
+    "101/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nIn pandas, how do I replace &LT; with '<' from all columns where &LT could be in any position in a string?\nFor example, in column Title if there is a value 'Good &LT; bad', how do I replace it with 'Good < bad'?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'A': ['Good &LT bad', 'BB', 'CC', 'DD', 'Good &LT; bad'], 'B': range(5), 'C': ['Good &LT; bad'] * 5})\n</code>\ndf = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "af7a8546bd4c047d66d189fde36b3eef8dfa00267e385092e5d97f3ead4fd156"
+    },
+    "101/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nIn pandas, how do I replace &LT; with '<' from all columns where &LT could be in any position in a string?\nFor example, in column Title if there is a value 'Good &LT; bad', how do I replace it with 'Good < bad'?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'A': ['Good &LT bad', 'BB', 'CC', 'DD', 'Good &LT; bad'], 'B': range(5), 'C': ['Good &LT; bad'] * 5})\n</code>\ndf = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "cf4543ae5c52a2946cbcbb5dff5704b697e1d5200ef05a4d889c9d8af2029928"
+    },
+    "101/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nIn pandas, how do I replace &LT; with '<' from all columns where &LT could be in any position in a string?\nFor example, in column Title if there is a value 'Good &LT; bad', how do I replace it with 'Good < bad'?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'A': ['Good &LT bad', 'BB', 'CC', 'DD', 'Good &LT; bad'], 'B': range(5), 'C': ['Good &LT; bad'] * 5})\n</code>\ndf = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: indexing discipline\n- Select with `.loc` / `.iloc` rather than chained `df[a][b]` indexing, which silently\n  returns a copy and raises `SettingWithCopyWarning`.\n- Preserve the dtype required by the problem; avoid implicit casts.\n\n### Method Unit 2: vectorisation over iteration\n- Prefer vectorised column/c frame operations (`groupby().transform`, `map`, `merge`,\n  `pivot_table`) over row-wise `apply` loops.\n\n### Method Unit 3: shape and index invariants\n- Preserve the row order/index the problem's example shows unless it is explicitly\n  re-indexed. `reset_index(drop=True)` only when the example is positional.\n\n### Method Unit 4: in-place vs copy\n- Return a new object when the problem requires the original to remain untouched.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "b5c2cffb4f5b9286e401be26d8a02bbadd012cafba8a673531701083d10add85"
+    },
+    "101/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nIn pandas, how do I replace &LT; with '<' from all columns where &LT could be in any position in a string?\nFor example, in column Title if there is a value 'Good &LT; bad', how do I replace it with 'Good < bad'?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'A': ['Good &LT bad', 'BB', 'CC', 'DD', 'Good &LT; bad'], 'B': range(5), 'C': ['Good &LT; bad'] * 5})\n</code>\ndf = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "fd73e81a3ed2817331410338da95aef619770e4b3f5c10400c57e54de17d0586"
+    },
+    "101/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nIn pandas, how do I replace &LT; with '<' from all columns where &LT could be in any position in a string?\nFor example, in column Title if there is a value 'Good &LT; bad', how do I replace it with 'Good < bad'?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'A': ['Good &LT bad', 'BB', 'CC', 'DD', 'Good &LT; bad'], 'B': range(5), 'C': ['Good &LT; bad'] * 5})\n</code>\ndf = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "7a2518e05ce9bf95957b97334f424865ba8024ff6897cf5a60c897ef3731ae5e"
+    },
+    "771/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "b0057ba733a5d3f9eea34141fa443fbe1c4f929453a6727e72a5d83568b3b795"
+    },
+    "771/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "1ab1b5524a155688ede88b24f534a864ea15e95b3bab4a1ef5f3abc6c43af86d"
+    },
+    "771/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: use the specialised routine\n- Prefer `scipy.special`, `scipy.stats` and `scipy.linalg` over hand-rolled formulas;\n  the tests check numerical agreement.\n\n### Method Unit 2: parameterisation\n- `scipy.stats` distributions take `loc`/`scale`; do not pass mean/sd directly.\n\n### Method Unit 3: numerical tolerance\n- The tests compare with tolerances, so an algebraically equivalent but\n  numerically unstable form can fail. Prefer the stable formulation.\n\n### Method Unit 4: return types\n- Know whether the routine returns a tuple, an object with attributes, or an array.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "7d1f426587049f84961f801df6bf7c65ae9e3387a972bcb048167ecfd624e07c"
+    },
+    "771/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "1103efc98c319f7abc3842043feb8b4995c7226f51fea23b922dd57f2716c0c2"
+    },
+    "771/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "44d4e824485e89445769fc5a5b66293fefa60d0fbca612ca69cdf43468ef1af7"
+    },
+    "907/base": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "dc1b8830d1120509ff57dc10c220eea7ae7f9bfb39f2e314ec0ceae41987d4c0"
+    },
+    "907/matched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "0bdeecb3531a131008ae68b9252b99d7db11dd3e46b027707293201420c77ec9"
+    },
+    "907/matched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: estimator protocol\n- Use `fit`/`predict`/`transform` through estimators rather than reimplementing them.\n\n### Method Unit 2: leakage-safe composition\n- Put preprocessing inside a `Pipeline` when the example fits on one split and\n  applies to another, so statistics come from the training split only.\n\n### Method Unit 3: shapes\n- `predict` returns a 1-D array; `predict_proba` a 2-D one. Return what the example\n  shows, and keep the original index when the example does.\n\n### Method Unit 4: determinism\n- Pass `random_state` when the example shows a reproducible result.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "a4334097d8c2d67b36f5a66bc0e386bdce684f33bf262067f34d028924de5f73"
+    },
+    "907/mismatched_after": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\n"
+        }
+      ],
+      "sha256": "9963142a6dd6618168cba324380ba0ae115c0a81c742991864a5851e772ef8e2"
+    },
+    "907/mismatched_before": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\n\n\n## Advisory library practice units\n### Method Unit 1: vectorised algebra\n- Express the computation as array algebra (`einsum`, `matmul`, broadcasting,\n  `ufunc.reduce`) instead of Python loops.\n\n### Method Unit 2: axis discipline\n- State which axis is reduced before writing the call. Most failures come from an\n  `axis` off by one, not from a wrong formula.\n\n### Method Unit 3: dtype and shape contracts\n- Keep the dtype the example shows; avoid silent int/float promotion and avoid\n  `copy()` unless aliasing is the point of the task.\n\n### Method Unit 4: view vs copy\n- Reshape/transpose return views; if the answer must be independent of the input,\n  materialise it.\n\nUse only guidance that applies to the task; ignore inapplicable guidance.\nBEGIN SOLUTION\n<code>\n"
+        }
+      ],
+      "sha256": "917c76bcec71aca721b58a897b3939629882c37a6929ca9f36e9aadcbb9430ac"
+    }
+  },
+  "dataset": "/tmp/ds1000.jsonl",
+  "cohort": "paper/analysis/STAGE4_COHORT.json",
+  "outdir": "paper/analysis/results/stage5_raw",
+  "eval_python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python",
+  "max_tokens": 4096,
+  "temperature": 0.6,
+  "request_retries": 2,
+  "request_timeout_s": 90,
+  "api_model_seed": null,
+  "dependency_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "sha256": {
+    "/tmp/ds1000.jsonl": "26a492838b05f9d030b2f08a5715c6bafecafb601c157da912bf417fd8b0d363",
+    "paper/analysis/STAGE4_COHORT.json": "a48e6fe634918683f195877a0320959e0fac540152f381df47248a44bcded7fa",
+    "paper/analysis/run_stage5.py": "da010a8cd0d5c4b69859197be808a54ce900bf3f2a9a87f360b15b00e3b53813",
+    "docs/stage5-interface-placement-protocol.md": "feaeaa17aea642934e41dbd50f72233195959749bc4c540f84150175a3e80f26",
+    "scripts/run_ds1000_egab.py": "ea5dbfe1f9f403f0a9c36e1d5fe1595d8e79f1e7d69a627391df9ea5c747f68d",
+    "scripts/ds1000_eval.py": "9404275e07a6e2dc4939ec0eab9901fc37a292d16dc6cc299fc019d428eafea5",
+    "scripts/ds1000_protocol_v2.py": "d86f8f12ce4139b17eec259d9bc476531888b5af1c52b58fc689685a9dcf6cb2",
+    "scripts/egab_llm_client.py": "0c105d9bc1c2d1004fe80a8825795ebfc5c1db6311bb5e4e53f3128c4b206430"
+  }
+}

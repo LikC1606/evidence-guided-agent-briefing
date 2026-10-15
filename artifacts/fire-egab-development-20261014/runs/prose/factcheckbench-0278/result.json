@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0278",
+  "row_index": 278,
+  "dataset": "factcheckbench",
+  "claim": "The balanced chemical equation for copper reacting with ferrous sulphate is: Cu(s) + FeSO4(aq) → CuSO4(aq) + Fe(s)",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "copper ferrous sulphate reaction balanced equation Cu FeSO4",
+        "result": "To balance Fe + CuSO4 = Cu + FeSO4 you'll need to be sure to count all of atoms on each side of the chemical equation. Copper(II) How do we balance this equation? Fe + CuSO4 → FeSO4 + Cu Cu+FeSO4 reacts to give\na)CuSO4+Fe\nb)Cu.FeSO4\nc)No reaction \nd)CuSO4"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"working_note\": \"The knowledge states that Fe + CuSO4 yields FeSO4 + Cu (iron displaces copper), but the statement claims the reverse: Cu + FeSO4 yields CuSO4 + Fe. This contradicts the reactivity series; copper is less reactive than iron and cannot displace it. The knowledge also notes 'Cu+FeSO4 reacts to give c) No reaction', explicitly contradicting the statement.\"\n}",
+    "answer": "False"
+  },
+  "seconds": 8.029963217675686,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1966,
+  "output_tokens": 121,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

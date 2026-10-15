@@ -1,0 +1,618 @@
+{
+  "kind": "Post-run descriptive mechanism diagnosis, not an agent evaluation",
+  "patterns_by_batch": {
+    "fire-passage-cards-20261015": {
+      "all_correct": 59,
+      "all_wrong": 16,
+      "disagreement": 5
+    },
+    "fire-passage-replication-20261015": {
+      "all_correct": 58,
+      "disagreement": 11,
+      "all_wrong": 11
+    }
+  },
+  "changed_cases": [
+    {
+      "id": "factcheckbench-0158",
+      "batch": "fire-passage-cards-20261015",
+      "claim": "Mey Eden offers still water products.",
+      "original_label": "true",
+      "predictions": {
+        "native": "false",
+        "page_only": "true",
+        "prose": "true",
+        "egab": "true"
+      },
+      "has_pages": true,
+      "knowledge": "Mey Eden has also started to product water coolers, water container holders as well as eco-friendly disposable cups made with compostable plant-based materials. We offer a wide range of specialty food products, sourced from Israel\\u2019s best farmers and food artisans. the products you prefer, ... The water bar was created to be a platform for Mey Eden's future dispensing products, where the next generation products could reuse the majority of parts ...",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Mey Eden still water products",
+          "title": "Mey Eden",
+          "url": "https://en.wikipedia.org/wiki/Mey_Eden",
+          "cache_key": "09497aceb4007eb08ab19612fb7f0fd249ec3b19a310c361921022984b467e15",
+          "text_sha256": "09df8e2cd2b9bda13efd527a81f96fb6edbb666cf94b85e4d8cb9ecb1a90da1d",
+          "start": 431,
+          "end": 1009,
+          "quote": "Mey Eden is a leading mineral water company in Israel. The brand and company were created in 1980 after development of the Salukia wellspring in Katzrin, Golan Heights. After additional tests with the wellspring water, Mey Eden received permission to market its water in 1983. Mey Eden has also started to product water coolers, water container holders as well as eco-friendly disposable cups made with compostable plant-based materials.[2] Organisations boycotting purchases of produce from Israeli-occupied territories have from time to time boycotted Mey Eden water.[1][3][4]"
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Mey Eden still water products",
+          "title": "Mey Eden",
+          "url": "https://www.123fresh.co.il/brand/mey-eden",
+          "cache_key": "d05f8778f2b8d6a0bc51600c4a9cb1e1e2e94c8a57af8e403b27164d25595d62",
+          "text_sha256": "6421e80ad3313c7a62d412c37097be5e19fe081109b991c4bc1dd8d2ae81065f",
+          "start": 391,
+          "end": 461,
+          "quote": "The price may change after the collection and weighing of the products"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0172",
+      "batch": "fire-passage-cards-20261015",
+      "claim": "Dr. Marloes Arts has conducted research on conservation.",
+      "original_label": "false",
+      "predictions": {
+        "native": "true",
+        "page_only": "false",
+        "prose": "false",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "The scientist works with conservators to gain a better understanding of artworks undergoing conservation treatment. Conservation professionals prepare artworks for exhibition and loan, assess new acquisitions, study materials and techniques, and seek to prevent future ... Research of AFM techniques on acrylic paints to study surface characterization of vinyl paints. understanding and practice of modern paint conservation and ...",
+      "page_records": [
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Dr. Marloes Arts conservation research",
+          "title": "Conservation and Technical Research",
+          "url": "https://thewalters.org/art-research/conservation-technical-research/",
+          "cache_key": "36e26b59cd16ecdff0ba3495f43cc17710e40cb20f80569ff2e03e457018e601",
+          "text_sha256": "f63703c926ec5593667cc1025c13973d752843d09362e9ae766ea5a92f2b0199",
+          "start": 6015,
+          "end": 6615,
+          "quote": "The preservation and research of Ethiopian art have long been an interest of the Conservation and Technical Research lab due to the museum’s extensive collection. In preparation for Ethiopia at the Crossroads, conservators and conservation scientists explored the Walters collection and beyond to offer new insights into Ethiopia’s rich and interconnected artistic heritage. This research explored the materials, construction techniques, history of use, and artistic exchanges that shaped Ethiopian art from the 12th to the 20th centuries, revealing deep connections with the Middle East and Europe. "
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0226",
+      "batch": "fire-passage-cards-20261015",
+      "claim": "Ming Zhou is a research manager at Microsoft Research Asia.",
+      "original_label": "false",
+      "predictions": {
+        "native": "true",
+        "page_only": "false",
+        "prose": "false",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "Zhou Ming is the Founder of Langboat Technology and former Deputy Managing Director of Microsoft Research Asia. He is a world-renowned NLP expert, ... Microsoft Research Asia is a world-class research lab in Beijing, China, engaging with the academic community to innovate and turn ideas into reality. In 1999, Zhou Ming joined Microsoft Asia Research Institute and soon began to take charge of natural language research group. ... In recent years, Ming Zhou led a ...",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Ming Zhou Microsoft Research Asia research manager",
+          "title": "Ming Zhou | 2024 Machine Learning Summit",
+          "url": "https://ml-summit.org/speaker/843?uid=c1041&lang=en",
+          "cache_key": "e7f28afe8a4ff301cec60578100a851e2215a3d11523fa6f4c1aaa2fe1c1079b",
+          "text_sha256": "6a02c6969abee03bd0c62018b647bce1fe7ba7bde64f75512f3a38fa43077330",
+          "start": 244,
+          "end": 695,
+          "quote": "Zhou Ming is the Founder of Langboat Technology and former Deputy Managing Director of Microsoft Research Asia. He is a world-renowned NLP expert, with around 100 publications in ACL conferences and an H-index of 110. He serves as Vice Chair of the China Computer Federation (CCF) and has previously held positions as President of the International Committee on Computational Linguistics (ICCL) and Deputy Managing Director at Microsoft Research Asia."
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Ming Zhou Microsoft Research Asia research manager",
+          "title": "Microsoft Research Asia - Microsoft Research: People",
+          "url": "https://www.microsoft.com/en-us/research/lab/microsoft-research-asia/people/",
+          "cache_key": "0072aea344bc87e67d8194149b7dd9a72279e620b56a93c15487713d697d14c6",
+          "text_sha256": "17d0c75d3e5d178068b6b2ba754ad1dbb5aafe2f85b11e89b7b27ad5e542b624",
+          "start": 0,
+          "end": 52,
+          "quote": "Microsoft Research Asia - Microsoft Research: People"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0449",
+      "batch": "fire-passage-cards-20261015",
+      "claim": "Bristly Bellflowers are found along roadsides.",
+      "original_label": "true",
+      "predictions": {
+        "native": "false",
+        "page_only": "true",
+        "prose": "true",
+        "egab": "true"
+      },
+      "has_pages": true,
+      "knowledge": "Life cycle: biennial, short-lived perennial ; Origin: Europe ; Habitat: sun; moist to dry meadows, woodland edges ; Bloom season: July - August ; Plant height: 1 to ... Habitat: Bristly Bellflower is a plant of the north temperate zones of Eurasia. It grows in woodlands, dry grasslands and uplands where it is not too moist ... Habitat. Forest margins, hillside meadows, dry meadows and banks. Flowering ... Bristly bellflower is a large plant that is one of our most handsome bellflowers.",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Bristly Bellflowers habitat roadsides",
+          "title": "Campanula cervicaria (Bristly Bellflower)",
+          "url": "https://www.minnesotawildflowers.info/flower/bristly-bellflower",
+          "cache_key": "3d24d5733f91d1b35d53abf2e8f27ba9c5e7e26dcb770292475697156c31ba77",
+          "text_sha256": "aa49c4debf3f63d3cbf24e6523dd9aa8b947b89e5aeb1079f29c9ea3d693f7da",
+          "start": 1460,
+          "end": 1679,
+          "quote": "The lower leaf surface has short, bristly hairs, especially along the edges and midvein; the upper surface hairs are more scattered. Stems are unbranched, with sharp vertical ridges and densely covered in bristly hairs."
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Bristly Bellflowers habitat roadsides",
+          "title": "Bristly Bellflower, Campanula cervicaria L.",
+          "url": "https://friendsofeloisebutler.org/pages/plants/bristlybellflower.html",
+          "cache_key": "3f38defec1b4025f9419a24cf620372fbd399c76ca768ff0bc8fcf55b7844a1d",
+          "text_sha256": "7375ef8f5dab8ba16ac8aa187811bf1d6d067d6ad5898c12fefa752314022b3b",
+          "start": 5114,
+          "end": 5714,
+          "quote": "a Crone reported collecting plants that were growing along a road about 10 miles north of Duluth. The DNR surveys report that C. cervicaria is found in both Lake and St. Louis Counties in the Arrowhead region. Thus it is possible that Bristly Bellflower is the species she brought in, not C. glomerata, however, she listed the species as C. glomerata in her 1950 entry and just as \"cluster bell flower\" in the 1953 entry, which was also noted as \"from Duluth.\" In North America Bristly Bellflower is found in the northern tier of states in the U.S., most of New England and in Canada in Manitoba, Ont"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0456",
+      "batch": "fire-passage-cards-20261015",
+      "claim": "A surfboard is made of foam, fiberglass, and resin.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "false",
+        "prose": "true",
+        "egab": "true"
+      },
+      "has_pages": true,
+      "knowledge": "The most common are soft-top foam, wood, polyurethane, and epoxy. Polyurethane (poly) surfboards. Poly boards are made with a PU core usually ... Modern surfboards are made of polyurethane or polystyrene foam. hard top surfboards are also covered with layers of fiberglass cloth, polyester or epoxy resin. solid wood, balsa wood, processed foam products such as polyurethane, expanded polystyrene, extruded polystyrene, and dense composite sandwich blends",
+      "page_records": [
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "What materials are surfboards made of?",
+          "title": "Surfboard",
+          "url": "https://en.wikipedia.org/wiki/Surfboard",
+          "cache_key": "077afcb2a1ed57ea32f5056cfce20dc70c4d5af0cad05270ddca6f389f56c5ba",
+          "text_sha256": "3b4c491b2ba44abfcccbbcb1cf67ff25d02a4e036760eab205b469fcd75f1e3e",
+          "start": 20574,
+          "end": 21174,
+          "quote": "Hollow wooden surfboards are made of wood and epoxy or oil (as a sustainable alternative to epoxy), and are a reversion to using wood after the foam became dominant in the 1950s. Hollow wooden surfboards specifically have no foam in their construction. (Boards made with foam and wood are commonly known as compsands or veneer boards.) Various construction methods are used to hollow the inside of the surfboard and lighten the weight of the completed board. Generally, a hollow wood surfboard is 30% to 300% heavier than a standard foam and resin surfboard. The main inspiration, apart from beauty, "
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0051",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "Black holes are much more massive than neutron stars.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "true",
+        "prose": "false",
+        "egab": "true"
+      },
+      "has_pages": true,
+      "knowledge": "Thank you. Surpassed only by black holes, neutron stars … stars have a radius on the order of 10 kilometers (6 miles) and a mass of about 1.4 solar masses ( M ☉). Black ... A black hole is not less dense than a neutron star. it's volume is infinitely small, IE a singularity. It's far, far more dense than a neutron ...",
+      "page_records": [
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Black hole vs neutron star mass comparison",
+          "title": "Neutron star",
+          "url": "https://en.wikipedia.org/wiki/Neutron_star",
+          "cache_key": "8a075b60d1e2ad17ea4e8f02b21f59c1185c944375f74843d26368d0a2175fcc",
+          "text_sha256": "d4d38080d4c1d32b7409010ba44dcaa9e63efd4931dc2922257309cc9b23d68e",
+          "start": 18684,
+          "end": 18856,
+          "quote": "ification needed] If the true maximum mass of neutron stars was known, it would help characterize compact objects in that mass range as either neutron stars or black holes."
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0120",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "Intelliresponse is a tool for building intelligent chatbots and virtual assistants using natural language processing.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "false",
+        "prose": "false",
+        "egab": "true"
+      },
+      "has_pages": true,
+      "knowledge": "These conversational bots use natural language processing technology to understand and respond to user input. This research investigates the various challenges ... Natural Language Processing (NLP), a subset of AI, enables virtual assistants (chatbots) to understand language as we humans speak it & know the intent. Introducing NLP technologies for creating virtual assistants and chatbots that understand complex requests, generate responses and automate ...",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Intelliresponse chatbot virtual assistant natural language processing",
+          "title": "The Use Of Natural Language Processing In Virtual ...",
+          "url": "https://www.ijert.org/the-use-of-natural-language-processing-in-virtual-assistants-and-chatbots",
+          "cache_key": "29b7e7fcc0e3c8c14b077dfa83e4a197d3f0a23e701aab5dabd5dd997593199c",
+          "text_sha256": "84c02f0823fc11f15498527dedb400102d89d77e5b497b6d1fdaa2f2863b054f",
+          "start": 23787,
+          "end": 24198,
+          "quote": "In this research paper, we have discussed about the various algorithms that use NLP in virtual assistants and chatbots. The operations that are performed such as speech recognition, machine translation, text generation and text processing which are the important features of virtual assistants and chatbots. This paper gives overview of the use of Natural Language Processing in virtual assistants and chatbots."
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Intelliresponse chatbot virtual assistant natural language processing",
+          "title": "What is Natural Language Processing",
+          "url": "https://www.egain.com/what-is-natural-language-processing/",
+          "cache_key": "9e6027fff6708a898b209dfc73b18aa7c972636984956112f695a10b738cf633",
+          "text_sha256": "12893891ea7c6f1b3bc8ebb80633160bcbcc38cf3ae5d55995c86796cca1db55",
+          "start": 311,
+          "end": 641,
+          "quote": "Natural Language Processing (NLP), a subset of Artificial Intelligence (AI), enables virtual assistants (VA’s) to understand (NLU) and generate (NLG) language as we humans speak and write it. It means that the VA doesn’t just read the words but can understand the intent of a consumer’s question and answer it in natural language."
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0171",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "Dr. Marloes Arts has conducted research on climate change.",
+      "original_label": "false",
+      "predictions": {
+        "native": "true",
+        "page_only": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "Her scientific work has shown that human activities are already affecting global rainfall and cloud patterns. Hear them discuss their experience on a research project in the Arctic Ocean where they gathered and examined sediment cores from 66,000 years ... by AR Lustig · 2025 · Cited by 7 — Art x Climate was the first-ever gallery of visual art to be included in the National Climate Assessment. This letter outlines the purpose ...",
+      "page_records": [
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Dr. Marloes Arts climate change research",
+          "title": "Integrating the Arts into climate research with Dr. Katherine ...",
+          "url": "https://www.youtube.com/watch?v=H26fwt1IpOk",
+          "cache_key": "dec95caf8c1a16b12e3db10c527baf50bf4a9237d22f87a92de138905e4e6964",
+          "text_sha256": "3a678a497d542d09d12fe90b7c117df63f88ff9550d7e53d73415470debc17d1",
+          "start": 0,
+          "end": 109,
+          "quote": "Integrating the Arts into climate research with Dr. Katherine Richardson and artist Angela Rawlings - YouTube"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0256",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "'Blackpink in Your Area' includes all of Blackpink's previous releases and additional tracks such as 'Ddu-Du Ddu-Du' and 'Forever Young'.",
+      "original_label": "true",
+      "predictions": {
+        "native": "false",
+        "page_only": "true",
+        "prose": "true",
+        "egab": "true"
+      },
+      "has_pages": true,
+      "knowledge": "Track listing · 1. \"Ddu-Du Ddu-Du\" (Blackpink Arena Tour 2018) · 2. \"Forever Young\" (Blackpink Arena Tour 2018; Korean version) · 3. \"Whistle\" (Blackpink Arena ... DDU-DU DDU-DU (Live) · 3:30 ; Forever Young (Live) · 4:17 ; STAY (Remix Version) [Live] · 3:42 ; WHISTLE (Live) · 3:38 ; YOU & I + ONLY LOOK AT ME (Live) · 3:10. As If It's Your Last (마지막처럼)\" - 3:33; \"Ddu-Du Ddu-Du (뚜두뚜두)\" - 3:29; \"Forever Young\" - 3:57; \"Really\" - 3:17; \"See U Later\" - 3:18. Blu-ray / DVD (2CD+ ...",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Blackpink in Your Area album tracklist Ddu-Du Ddu-Du Forever Young",
+          "title": "Blackpink in Your Area",
+          "url": "https://en.wikipedia.org/wiki/Blackpink_in_Your_Area",
+          "cache_key": "f6f777118f11f5435ba1f062732fe8e82f074982774b3c4cc52bbc22a15fc35e",
+          "text_sha256": "9d3bcf62c4c3f2b9e108f2cbffe5c991ba742106b2e483d6559d33bdd6f99816",
+          "start": 4945,
+          "end": 5006,
+          "quote": "2.\"Forever Young\" (Blackpink Arena Tour 2018; Korean version)"
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Blackpink in Your Area album tracklist Ddu-Du Ddu-Du Forever Young",
+          "title": "DDU-DU DDU-DU (Live) - song and lyrics by BLACKPINK",
+          "url": "https://open.spotify.com/track/4k2iYdpCZYH3eQX2bVKOku",
+          "cache_key": "e980c71c48aeadd033adab3e3672f4cf16946318d4f719519daf038a15ff0c10",
+          "text_sha256": "20e10cae7c84d937121a57e529593016bfb3fc75cfb445748ae3a8c769d5f1ad",
+          "start": 0,
+          "end": 61,
+          "quote": "DDU-DU DDU-DU (Live) - song and lyrics by BLACKPINK | Spotify"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0311",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "The red sauce used in patatas bravas could have existed in some form in 1490.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "Patatas Bravas originated in Madrid in the mid-20th century. Like many iconic Spanish dishes, they were created from humble ingredients Patatas bravas … is a dish native to Spain. served hot with a spicy \"brava\" sauce. The brava sauce is primarily sweet or smoked paprika. The dish is commonly ... Madrid is credited as the birthplace of this beloved dish. Patatas Bravas emerged from the tapas tradition, Though it started in Madrid, the ...",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "history of patatas bravas sauce origin 15th century",
+          "title": "The Story of Patatas Bravas (Spicy Potato)",
+          "url": "https://socarratnyc.com/blog/food-culture/patatas-bravas/",
+          "cache_key": "196ab815103f122b00028e820bab88934d5e32f06290b348f59566304b95a06c",
+          "text_sha256": "b5a5075b7f40db8c22623d76a847f6dd9cf253a8f0211b13604e6123bb11b05b",
+          "start": 712,
+          "end": 948,
+          "quote": "Patatas Bravas originated in Madrid in the mid-20th century. Like many iconic Spanish dishes, they were created from humble ingredients — affordable potatoes transformed into something extraordinary with the addition of a vibrant sauce."
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "history of patatas bravas sauce origin 15th century",
+          "title": "Patatas bravas",
+          "url": "https://en.wikipedia.org/wiki/Patatas_bravas",
+          "cache_key": "9e8696f52dc3c72368a9d6206eb815b78fce354afb1aba2eafacaefb7112c044",
+          "text_sha256": "c2a4e36fcc2afaf1fe726971cf26f073f5806dbecd9415ce13aa8777bcb3d5ad",
+          "start": 541,
+          "end": 1077,
+          "quote": "Patatas bravas, also called patatas a la brava or tortilla, all meaning \"spicy potatoes\") is a dish native to Spain.[1] It typically consists of white potatoes that have been cut into two-centimeter-wide (3⁄4-inch) cubes, then fried in oil and served hot with a spicy \"brava\" sauce. The brava sauce is primarily sweet or smoked paprika (using high-quality Spanish pimentón de la Vera [es] and olive-oil-based, often thickened with cornstarch. Some regions call for the addition of tomato paste, although there can be many variations.[2]"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0358",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "The sound of This Mortal Coil was created by combining elements of post-punk, dream pop, ambient music, and folk.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "true",
+        "prose": "true",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "This Mortal Coil were a British music collective. Genres Dream pop [1] The project is known for its gothic, dream pop and ethereal wave sound. the British post ... Released under the project name This Mortal Coil — taken not from the Hamlet soliloquy directly but from a 1968 deep cut by L.A. psych-rockers ... This Mortal Coil is a haunting masterpiece of ethereal wave and dream pop. punk, postpunk, goth & indie",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "This Mortal Coil musical style post-punk dream pop ambient folk",
+          "title": "This Mortal Coil",
+          "url": "https://en.wikipedia.org/wiki/This_Mortal_Coil",
+          "cache_key": "ef13e088684de9af5344ad64609b30c5c765a0d37c38b3b451131ecd8248b006",
+          "text_sha256": "44a9fb29eed97388c90bf547ffda0462937be3c163fc6105e52f4da256165189",
+          "start": 1332,
+          "end": 1856,
+          "quote": "Watts-Russell had founded 4AD in 1980, and the label established itself as one of the key labels in the British post-punk movement.[citation needed] Following several releases, Watts-Russell developed the idea of collaborating under the name This Mortal Coil.[10] The name is taken from a line in the song Dream Within a Dream by Spirit (\"...Stepping off this mortal coil will be my pleasure...\"),[11] which in turn alludes to Shakespeare's Hamlet (\"... what dreams may come, when we have shuffled off this mortal coil...\")."
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0360",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "The layers of sound in the music of This Mortal Coil was created by lush, dreamy vocal harmonies.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "... song featuring the guitar of Robin Guthrie and voice of Elizabeth Fraser (Cocteau Twins) ... Tim Buckley - Song to the siren with Lyrics. resain57• ... Vocals on “Sixteen Days” and “Sixteen Days (Reprise)” by Elizabeth Fraser, featuring Cinder, credited as 'Gordon Sharp'. · Vocals on “Song to the Siren” by ... For music similar to This Mortal Coil's ethereal and orchestral soundscapes, I'd recommend checking out Cocteau Twins, especially their album \" ...",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "This Mortal Coil music layers sound vocal harmonies",
+          "title": "This Mortal Coil - Song To The Siren (Official Video)",
+          "url": "https://www.youtube.com/watch?v=HFWKJ2FUiAQ",
+          "cache_key": "060a919d1e4caf810b980853af50aa4db580bacfbde53f00c38ca40885b7486e",
+          "text_sha256": "dfb97fb2a72e03c59c5dba1f89cc08adeee51cbe2f1cd6c92056a6b2e2850522",
+          "start": 0,
+          "end": 63,
+          "quote": "This Mortal Coil - Song To The Siren (Official Video) - YouTube"
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "This Mortal Coil music layers sound vocal harmonies",
+          "title": "This Mortal Coil: Sixteen Days and It'll End in Tears",
+          "url": "https://cocteautwins.com/this-mortal-coil-itll-end-in-tears.html",
+          "cache_key": "e600c0d8a0add58ec3e721992420d66c02c5f7b0994b257537619b6ad03461be",
+          "text_sha256": "325977265ae239e9c8b4071ce226096b0fab9e72c2002e5b47bbbc30cbeda0f4",
+          "start": 0,
+          "end": 89,
+          "quote": "This Mortal Coil: Sixteen Days and It'll End in Tears / Cocteau Twins // Official website"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0471",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "Ironworking was introduced to North Africa around 500 BCE.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "false",
+        "prose": "true",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "Other historians believe that the Assyrians, with their iron weapons, introduced iron smelting to North Africa when they attacked the Egyptians. ... 500 B.C.E., ... North Africa, ironworking … 1362–1195 BCE; in Libya (which had Iron by 500 BCE) iron tools were found dated to 1362–1195 BCE; Did iron working reach sub saharan Africa from the north or did it in fact have the earliest iron age? History in Africa, 32, 41-94.",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Ironworking introduction North Africa 500 BCE history",
+          "title": "Ironworking in Sub-Saharan Africa | History",
+          "url": "https://www.ebsco.com/research-starters/history/ironworking-sub-saharan-africa/",
+          "cache_key": "036bedd7e1f2a67d53ef605364d73319c978b82c404f00d34c798166dde3b035",
+          "text_sha256": "e2b38d205543133a647dcecbc0a73c03e114b5f6fa14f026533ba308a8ca3e11",
+          "start": 2811,
+          "end": 3274,
+          "quote": "How Meroë acquired the iron-smelting process has engendered some debate. Some scholars suggest that the Phoenicians brought the technology to North Africa. They claim that the trans-Saharan trade probably carried the process across the desert and eventually into West Africa. Other historians believe that the Assyrians, with their iron weapons, introduced iron smelting to North Africa when they attacked the Egyptians. Evidence supports both groups of scholars."
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Ironworking introduction North Africa 500 BCE history",
+          "title": "A General History of Iron Technology in Africa ca. 2000BC- ...",
+          "url": "https://www.africanhistoryextra.com/p/a-general-history-of-iron-technology",
+          "cache_key": "0b280223852a49c36b2d56352c5dcb67ada1cd5cfebaaa51b5b7d1a246b13304",
+          "text_sha256": "16a73c01e47c1acf5ff558b4668e4b930352513a4d9e286d5eb88815099674b9",
+          "start": 3178,
+          "end": 3687,
+          "quote": "A number of radiocarbon dates within the range of 2200 to 800 BCE have since been accumulated across multiple sites. This includes sites such as; Oboui and Gbatoro in Cameroon and Central Africa, where iron furnaces, bloom fragments, slag pieces, and at least 174 iron tools were found dated to c. 2200–1965 BCE; at Ngayene in the Senegambian megaliths, where iron tools were found dated to 1362–1195 BCE; and at Gbabiri (north of Oboui) where similar iron objects and forges were found dated to 900–750 BCE.6"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0473",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "Some archaeological evidence suggests that ironworking in West Africa may have begun around the 2nd century BCE.,",
+      "original_label": "false",
+      "predictions": {
+        "native": "false",
+        "page_only": "true",
+        "prose": "true",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "Some archaeologists believe that iron metallurgy was developed in sub-Saharan Africa neighbouring parts of Northeast Africa as early as 2000 BC. during the 2nd ... The earliest evidence for iron production is thought to date to the 2nd millennium BCE in Anatolia—modern-day Turkey—and the Caucasus. Did iron working reach sub saharan Africa from the north or did it in fact have the earliest iron age? the Beginning of 3. Ancient Iron ...",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "earliest ironworking West Africa archaeological evidence 2nd century BCE",
+          "title": "Iron Age",
+          "url": "https://en.wikipedia.org/wiki/Iron_Age",
+          "cache_key": "de73846f1970c0b1014f90285741a5451a42d3eb75f93206eb769bee2a4bf4c6",
+          "text_sha256": "83a47ce3a5152f0b730b963ec316b6e2c238734b72b665f547f7fa5e58471383",
+          "start": 32228,
+          "end": 32414,
+          "quote": "1 2 3 Eggert, Manfred (2014). \"Early iron in West and Central Africa\". In Breunig, P (ed.). Nok: African Sculpture in Archaeological Context. Frankfurt, Germany: Africa Magna. pp. 51–59."
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "earliest ironworking West Africa archaeological evidence 2nd century BCE",
+          "title": "Tracking the footsteps of West Africa's prehistoric ...",
+          "url": "https://popular-archaeology.com/article/tracking-the-footsteps-of-west-africas-prehistoric-metalworkers/",
+          "cache_key": "80b5f5a24b86f6c7dee05e35908acb63ee44c22b35d0013778de9f78d19617e5",
+          "text_sha256": "5213f303840cf13b8f2bff61d4fea76424d4fb363f08db1d2c0af9b4a52198f5",
+          "start": 1008,
+          "end": 1445,
+          "quote": "In Europe, the Iron Age is generally dated from around 800 BCE to the end of the 1st century CE. However, these chronological frameworks vary widely across different regions of the world. The earliest evidence for iron production is thought to date to the 2nd millennium BCE in Anatolia—modern-day Turkey—and the Caucasus. This technique spread from there to Europe, but did it develop independently in Africa? The question remains open."
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0475",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "Marcus Morton was born on February 19, 1784.",
+      "original_label": "false",
+      "predictions": {
+        "native": "false",
+        "page_only": "true",
+        "prose": "true",
+        "egab": "true"
+      },
+      "has_pages": true,
+      "knowledge": "Marcus Morton (December 19, 1784 – February 6, 1864) was an American lawyer, jurist, and politician from Taunton, Massachusetts. He served two terms as the ... Gov. Marcus Morton ; Born December 19, 1784 ; Passed February 6, 1864 ; Birth State Massachusetts ; School Brown University ; Family Married Charlotte Hodges; two ... Marcus, son of Nathaniel Morton & Polly, was born on 19 February 1784 in Freetown, Bristol, Massachusetts, United States. Timeline:.",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Marcus Morton born February 19 1784",
+          "title": "Marcus Morton",
+          "url": "https://en.wikipedia.org/wiki/Marcus_Morton",
+          "cache_key": "a0deac8ac544f3b29b0513f1f641250a3ff808e7631cadb2098d5acb3ea6720d",
+          "text_sha256": "ac67e27a181a0d99b3f7efd3573e6d7216971625554b2630785ff83c68393f76",
+          "start": 2804,
+          "end": 3294,
+          "quote": "Morton was born in East Freetown, Massachusetts in 1784, the only son of Nathaniel and Mary (Cary) Morton. Sources report his day of birth to be either February 19 or December 19.[1][2] Morton's gravestone uses the February 19 date.[3] His father was a farmer who was politically active, serving for a time on the Governor's Council.[2] Morton received his early education at home, and was placed at age fourteen in the academy of Reverend Calvin Chaddock at Rochester, Massachusetts.[4][5]"
+        },
+        {
+          "id": "S1.P2",
+          "search_id": "S1",
+          "rank": 2,
+          "query": "Marcus Morton born February 19 1784",
+          "title": "Gov. Marcus Morton",
+          "url": "https://www.nga.org/governor/marcus-morton/",
+          "cache_key": "b86f55863d3ceb2f99e68274e5e3f5115d7253f046ef8d4c1c3ccb8f9f758804",
+          "text_sha256": "79a572eb862ac8f699913dcce9fd9e623cafa75c20cc7899ae94e85fecc8bec5",
+          "start": 53,
+          "end": 653,
+          "quote": "MARCUS MORTON, the twelfth, seventeenth and nineteenth governor to serve Massachusetts, was born in Freetown, Massachusetts on December 19, 1784. His education was attained at Brown University, where he graduated in 1804. He studied at the Tapping Reeve Law School, was admitted to the bar in 1807, and then established his legal career in Taunton, Massachusetts. Morton first entered politics in 1811, serving as clerk of the Massachusetts State Senate, a position he held until 1812. He also served as a member of the U.S. House of Representatives from 1817 to 1821, was a member of the Massachuset"
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0596",
+      "batch": "fire-passage-replication-20261015",
+      "claim": "Linux is known for its stability.",
+      "original_label": "true",
+      "predictions": {
+        "native": "true",
+        "page_only": "true",
+        "prose": "true",
+        "egab": "false"
+      },
+      "has_pages": true,
+      "knowledge": "The Evidence Gap Is the Durable Lesson. eBPF remains one of Linux's most flexible mechanisms for observability, networking, and security work. Linux kernel community took charge of issuing CVEs for any found vulnerability in their codebase. CVEs are assigned, huge number of new CVEs ... How should organisations balance CAF and NIS2 access evidence for Linux estates?\nSerious issues as reported by a user of a distribution kernel may also be considered if they fix a notable performance or interactivity issue. As these fixes ... The Linux Foundation has sponsored a review of the Linux Kernel's practices and policies around how security vulnerabilities are reported to ... Linux kernel community took charge of issuing CVEs for any found vulnerability in their codebase. took away the ability",
+      "page_records": [
+        {
+          "id": "S1.P1",
+          "search_id": "S1",
+          "rank": 1,
+          "query": "Linux stability reputation evidence",
+          "title": "eBPF Security Research Highlights Its Attack Surface Gaps",
+          "url": "https://linuxsecurity.com/features/ebpf-security-research-attack-surface-gap",
+          "cache_key": "1b373d02a09be6eb967ce57195a44fbd5877ef79155874b094e1375ec46a1b3e",
+          "text_sha256": "1c139851e7f858fb1521e4924642094e9b1f19ba5d300bb4f056101662548d81",
+          "start": 10425,
+          "end": 10513,
+          "quote": "Linux Security - Your source for Top Linux News, Advisories, HOWTOs and Feature Releases"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Already observed claims; no confirmatory interpretation",
+    "All-wrong outputs do not establish retrieval failure or an evidence ceiling",
+    "One stochastic response per condition; no-page prompts are identical across conditions",
+    "Historical full-loop and forced-final metrics are different estimands",
+    "No independent semantic truth or label adjudication"
+  ]
+}

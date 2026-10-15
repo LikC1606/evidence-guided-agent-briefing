@@ -1,0 +1,58 @@
+{
+  "id": "factcheckbench-0205",
+  "row_index": 205,
+  "dataset": "factcheckbench",
+  "claim": "'land' cannot be found on Neptune.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Neptune planet land surface",
+        "result": "Neptune does not have a solid surface. Its atmosphere (made up mostly of hydrogen, helium, and methane) extends to great depths, gradually ... Neptune has no definite surface layer. Instead, the gas transits into a slushy ice and water layer. The water-ammonia ocean serves as the ... Neptune is the eighth and farthest known planet orbiting the Sun. It is the fourth-largest planet in the Solar System by diameter, the third-most-massive ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \" quote\": \"Neptune does not have a solid surface.\"\n        }\n      ],\n      \"reason\": \"The passage explicitly refers to Neptune and its lack of a solid surface, matching the statement's entity (Neptune) and relation (cannot find land, i.e., solid ground).\",\n      \"next_test\": \"None needed.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Neptune does not have a solid surface. Its atmosphere (made up mostly of hydrogen, helium, and methane) extends to great depths, gradually ... Neptune has no definite surface layer. Instead, the gas transits into a slushy ice and water layer.\"\n        }\n      ],\n      \"reason\": \"The statement's single material claim—that land (a solid surface) cannot be found on Neptune—is directly supported by multiple passages stating there is no solid surface or definite surface layer.\",\n      \"next_test\": \"None needed.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No passage explicitly contradicts the statement; all observed evidence is consistent with the claim that Neptune lacks a solid surface.\",\n      \"next_test\": \"No further query needed; absence of counterevidence does not block the conclusion.\"\n    }\n  ]\n}\n```",
+    "answer": "True"
+  },
+  "seconds": 11.09204264730215,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2398,
+  "output_tokens": 380,
+  "accepted_state_changes": 1,
+  "rejected_updates": 1,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Neptune does not have a solid surface. Its atmosphere (made up mostly of hydrogen, helium, and methane) extends to great depths, gradually ... Neptune has no definite surface layer. Instead, the gas transits into a slushy ice and water layer."
+        }
+      ],
+      "reason": "The statement's single material claim—that land (a solid surface) cannot be found on Neptune—is directly supported by multiple passages stating there is no solid surface or definite surface layer.",
+      "next_test": "None needed."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No passage explicitly contradicts the statement; all observed evidence is consistent with the claim that Neptune lacks a solid surface.",
+      "next_test": "No further query needed; absence of counterevidence does not block the conclusion."
+    }
+  }
+}

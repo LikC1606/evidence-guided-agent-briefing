@@ -1,0 +1,64 @@
+{
+  "version": "fire-egab-development-v1",
+  "seed": 20261014,
+  "sample_size": 80,
+  "sources": {
+    "fever": {
+      "title": "FEVER: a Large-scale Dataset for Fact Extraction and VERification",
+      "url": "https://aclanthology.org/N18-1074.pdf",
+      "snapshot": "sources/fever.body.txt"
+    },
+    "factscore": {
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "url": "https://aclanthology.org/2023.emnlp-main.741.pdf",
+      "snapshot": "sources/factscore.body.txt"
+    }
+  },
+  "cards": [
+    {
+      "card_id": "identity",
+      "source_id": "fever",
+      "source_span": "of the page could also be used as evidence to re-\nsolve co-reference, but this decision was not ex-\nplicitly recorded.",
+      "role": "entity and relation alignment",
+      "claim": "Evidence must refer to the statement's entity and relation before it can support the statement.",
+      "rival": "A relevant-looking result concerns a namesake, a different entity, or a different relation.",
+      "test": "Inspect the subject and relation of a retrieved passage; if ambiguous, issue a query that distinguishes the competing entities or relations.",
+      "expected_observation": "A passage identifies the relevant entity and asserts the relation under investigation.",
+      "applicability": "The statement names an entity or relation that can be confused with another.",
+      "falsification": "The passage's subject or relation differs from the statement's, despite similar keywords.",
+      "abstain_if": "A snippet does not establish which entity or relation it concerns.",
+      "task_hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "notes": "FEVER directly discusses resolving co-reference. Extending that requirement to query selection and relation alignment is a design inference, not an established effect."
+    },
+    {
+      "card_id": "coverage",
+      "source_id": "factscore",
+      "source_span": "using a sentence as a unit; however, even a single\nsentence is a mix of supported and unsupported\nfacts",
+      "role": "material fact and qualifier coverage",
+      "claim": "Support for one part of a statement does not establish its other material facts or qualifiers.",
+      "rival": "The passages support a nearby fact while a date, quantity, location, comparison, or other material clause remains unsupported or contradicted.",
+      "test": "Identify the material information units of the statement and match each to a passage; query the most consequential unresolved unit.",
+      "expected_observation": "The relevant passages cover the material information units without dropping a qualifier.",
+      "applicability": "The statement contains multiple facts or a material qualifier.",
+      "falsification": "A material information unit has contradictory evidence, or support covers only a different or weaker statement.",
+      "abstain_if": "The available passages leave a material information unit unresolved.",
+      "task_hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "notes": "FActScore supplies atomic evaluation and the mixed-support observation. The final True/False decision remains FIRE's decision; atomic FActScore is not substituted for the dataset label."
+    },
+    {
+      "card_id": "counterevidence",
+      "source_id": "fever",
+      "source_span": "The RTE component must correctly classify a\nclaim as NOTENOUGHINFO when the evidence\nretrieved is not relevant or informative.",
+      "role": "explicit counterevidence and uncertainty",
+      "claim": "Irrelevant or uninformative retrieval leaves the evidential question unresolved; it does not by itself refute the statement.",
+      "rival": "The observed evidence explicitly contradicts a material part of the statement under matching conditions.",
+      "test": "If evidence is ambiguous or incompatible, choose a query that separates support, explicit contradiction, and missing information; cite the decisive passage.",
+      "expected_observation": "A passage states an incompatible fact, or additional evidence resolves the missing information.",
+      "applicability": "Retrieval is inconclusive, partial, or contains apparently incompatible claims.",
+      "falsification": "A relevant passage provides explicit counterevidence rather than merely failing to mention the statement.",
+      "abstain_if": "No observed passage establishes support or an explicit contradiction.",
+      "task_hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "notes": "Supported or contradicted runtime states refer to this task-local counterevidence hypothesis, not to whether the general prior rule is true. Missing evidence cannot support this hypothesis."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0453",
+  "row_index": 453,
+  "dataset": "factcheckbench",
+  "claim": "Meadows are a possible location to find Bristly Bellflowers in the wild.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Bristly Bellflower habitat wild meadows",
+        "result": "Life cycle: biennial, short-lived perennial ; Origin: Europe ; Habitat: sun; moist to dry meadows, woodland edges ; Bloom season: July - August ; Plant height: 1 to ... The species thrives in light and open spaces. Bristly bellflower's original habitats are in central European park-like forests, hedgerows and damp meadows. The ... Habitat: Bristly Bellflower is a plant of the north temperate zones of Eurasia. It grows in woodlands, dry grasslands and uplands where it is not too moist ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.888669885694981,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 607,
+  "output_tokens": 29,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

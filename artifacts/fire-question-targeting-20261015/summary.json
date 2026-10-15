@@ -1,0 +1,262 @@
+{
+  "tasks": 183,
+  "arms": {
+    "initial_only": {
+      "attempted": 183,
+      "valid": 183,
+      "correct": 133,
+      "accuracy_all_tasks": 0.726775956284153,
+      "confusion": {
+        "tp": 85,
+        "tn": 48,
+        "fp": 37,
+        "fn": 13
+      },
+      "macro_f1": 0.7151307596513076,
+      "tokens": 63230,
+      "model_calls": 183,
+      "logical_new_searches": 0
+    },
+    "generic_search": {
+      "attempted": 183,
+      "valid": 183,
+      "correct": 139,
+      "accuracy_all_tasks": 0.7595628415300546,
+      "confusion": {
+        "tp": 85,
+        "tn": 54,
+        "fp": 31,
+        "fn": 13
+      },
+      "macro_f1": 0.7524594195769798,
+      "tokens": 136930,
+      "model_calls": 366,
+      "logical_new_searches": 183
+    },
+    "prose_prior": {
+      "attempted": 183,
+      "valid": 183,
+      "correct": 137,
+      "accuracy_all_tasks": 0.7486338797814208,
+      "confusion": {
+        "tp": 85,
+        "tn": 52,
+        "fp": 33,
+        "fn": 13
+      },
+      "macro_f1": 0.7401851851851853,
+      "tokens": 205343,
+      "model_calls": 366,
+      "logical_new_searches": 183
+    },
+    "egab_prior": {
+      "attempted": 183,
+      "valid": 183,
+      "correct": 143,
+      "accuracy_all_tasks": 0.7814207650273224,
+      "confusion": {
+        "tp": 88,
+        "tn": 55,
+        "fp": 30,
+        "fn": 10
+      },
+      "macro_f1": 0.774074074074074,
+      "tokens": 233474,
+      "model_calls": 366,
+      "logical_new_searches": 183
+    }
+  },
+  "pairs": {
+    "prose_prior_vs_generic_search": {
+      "helped": 8,
+      "harmed": 10,
+      "net": -2,
+      "mcnemar_exact_p": 0.8145294189453125,
+      "token_ratio": 1.4996202439202513
+    },
+    "egab_prior_vs_generic_search": {
+      "helped": 12,
+      "harmed": 8,
+      "net": 4,
+      "mcnemar_exact_p": 0.5034446716308594,
+      "token_ratio": 1.7050609800628058
+    },
+    "egab_prior_vs_prose_prior": {
+      "helped": 11,
+      "harmed": 5,
+      "net": 6,
+      "mcnemar_exact_p": 0.210113525390625,
+      "token_ratio": 1.1369951739285
+    },
+    "generic_search_vs_initial_only": {
+      "helped": 13,
+      "harmed": 7,
+      "net": 6,
+      "mcnemar_exact_p": 0.26317596435546875,
+      "token_ratio": 2.1655859560335284
+    },
+    "prose_prior_vs_initial_only": {
+      "helped": 13,
+      "harmed": 9,
+      "net": 4,
+      "mcnemar_exact_p": 0.5234670639038086,
+      "token_ratio": 3.2475565396172703
+    },
+    "egab_prior_vs_initial_only": {
+      "helped": 12,
+      "harmed": 2,
+      "net": 10,
+      "mcnemar_exact_p": 0.012939453125,
+      "token_ratio": 3.692456112604776
+    }
+  },
+  "stratified": {
+    "context_flagged": {
+      "initial_only": {
+        "attempted": 20,
+        "valid": 20,
+        "correct": 8,
+        "accuracy_all_tasks": 0.4,
+        "confusion": {
+          "tp": 7,
+          "tn": 1,
+          "fp": 12,
+          "fn": 0
+        },
+        "macro_f1": 0.34065934065934067,
+        "tokens": 6601,
+        "model_calls": 20,
+        "logical_new_searches": 0
+      },
+      "generic_search": {
+        "attempted": 20,
+        "valid": 20,
+        "correct": 10,
+        "accuracy_all_tasks": 0.5,
+        "confusion": {
+          "tp": 7,
+          "tn": 3,
+          "fp": 10,
+          "fn": 0
+        },
+        "macro_f1": 0.4791666666666667,
+        "tokens": 14268,
+        "model_calls": 40,
+        "logical_new_searches": 20
+      },
+      "prose_prior": {
+        "attempted": 20,
+        "valid": 20,
+        "correct": 10,
+        "accuracy_all_tasks": 0.5,
+        "confusion": {
+          "tp": 7,
+          "tn": 3,
+          "fp": 10,
+          "fn": 0
+        },
+        "macro_f1": 0.4791666666666667,
+        "tokens": 21653,
+        "model_calls": 40,
+        "logical_new_searches": 20
+      },
+      "egab_prior": {
+        "attempted": 20,
+        "valid": 20,
+        "correct": 11,
+        "accuracy_all_tasks": 0.55,
+        "confusion": {
+          "tp": 7,
+          "tn": 4,
+          "fp": 9,
+          "fn": 0
+        },
+        "macro_f1": 0.5396419437340154,
+        "tokens": 25040,
+        "model_calls": 40,
+        "logical_new_searches": 20
+      }
+    },
+    "not_flagged": {
+      "initial_only": {
+        "attempted": 163,
+        "valid": 163,
+        "correct": 125,
+        "accuracy_all_tasks": 0.7668711656441718,
+        "confusion": {
+          "tp": 78,
+          "tn": 47,
+          "fp": 25,
+          "fn": 13
+        },
+        "macro_f1": 0.7581224617307092,
+        "tokens": 56629,
+        "model_calls": 163,
+        "logical_new_searches": 0
+      },
+      "generic_search": {
+        "attempted": 163,
+        "valid": 163,
+        "correct": 129,
+        "accuracy_all_tasks": 0.7914110429447853,
+        "confusion": {
+          "tp": 78,
+          "tn": 51,
+          "fp": 21,
+          "fn": 13
+        },
+        "macro_f1": 0.7855263157894736,
+        "tokens": 122662,
+        "model_calls": 326,
+        "logical_new_searches": 163
+      },
+      "prose_prior": {
+        "attempted": 163,
+        "valid": 163,
+        "correct": 127,
+        "accuracy_all_tasks": 0.7791411042944786,
+        "confusion": {
+          "tp": 78,
+          "tn": 49,
+          "fp": 23,
+          "fn": 13
+        },
+        "macro_f1": 0.7719216417910448,
+        "tokens": 183690,
+        "model_calls": 326,
+        "logical_new_searches": 163
+      },
+      "egab_prior": {
+        "attempted": 163,
+        "valid": 163,
+        "correct": 132,
+        "accuracy_all_tasks": 0.8098159509202454,
+        "confusion": {
+          "tp": 81,
+          "tn": 51,
+          "fp": 21,
+          "fn": 10
+        },
+        "macro_f1": 0.8031477657875258,
+        "tokens": 208434,
+        "model_calls": 326,
+        "logical_new_searches": 163
+      }
+    }
+  },
+  "quality_floor_passed": true,
+  "content_screen_passed": false,
+  "egab_screen_passed": false,
+  "unique_new_searches": 518,
+  "new_model_calls": 1281,
+  "host": "nv-h100-022",
+  "slurm_job_id": "127356",
+  "limitations": [
+    "Exposed historical benchmark, single stochastic run, no independent validation.",
+    "Fixed-budget continuation diagnostic, not original adaptive FIRE reproduction.",
+    "Static EGAB prior rendering only: no full compiler, independent review or feedback ledger.",
+    "Generic condition rules are transfer hypotheses, not newly established method novelty.",
+    "Question premises and benchmark labels may be ambiguous; retain all original labels.",
+    "New snippets do not by themselves prove factual truth or mechanism."
+  ]
+}

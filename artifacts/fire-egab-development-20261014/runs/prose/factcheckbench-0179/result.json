@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0179",
+  "row_index": 179,
+  "dataset": "factcheckbench",
+  "claim": "A pig has 38 chromosomes in each of its cells.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "pig chromosome number 38 diploid cells",
+        "result": "by PG Vishnu · 2015 · Cited by 6 — The present study involved analysis of total 900 metaphase plates and revealed a modal diploid chromosome number (2n) of 38, which includes 18 pairs of ... The list of organisms by chromosome count describes the numbers of chromosomes in the cells of various plants, animals, protists, and other living organisms ... The diploid (2n) chromosome number of the domestic swine has been shown to be 38. McConnell et al., 1963)."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"working_note\": \"Knowledge states domestic swine diploid number is 38; statement says 38 chromosomes in each cell, which is imprecise for gametes but generally accepted for somatic cells. No contradiction found.\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.830213535577059,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1940,
+  "output_tokens": 75,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

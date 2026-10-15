@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0568",
+  "row_index": 568,
+  "dataset": "factcheckbench",
+  "claim": "Some popular tropical travel destinations for people on the east coast of the United States include Costa Rica.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "popular tropical travel destinations for east coast United States Costa Rica",
+        "result": "Costa Rica may be small, but it's overflowing with natural beauty, from palm-fringed beaches to Insta-worthy national parks. Manuel Antonio's popular national park, gorgeous white sandy beaches and tropical rainforest makes it the number one tourist area in Costa Rica. South Pacific. The South Pacific area of Costa Rica is one of the most untouched regions and is covered in lush rainforests and fringed by stunning beaches."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Costa Rica may be small, but it's overflowing with natural beauty, from palm-fringed beaches to Insta-worthy national parks. Manuel Antonio's popular national park, gorgeous white sandy beaches and tropical rainforest makes it the number one tourist area in Costa Rica.\"\n        }\n      ],\n      \"reason\": \"The knowledge identifies Costa Rica as a popular tourist destination with natural attractions, matching the entity and relation of the statement (Costa Rica as a travel destination). The statement's qualifier 'for people on the east coast of the United States' is not explicitly mentioned, but the knowledge's general popularity of Costa Rica as a tourist destination supports the claim that it is a popular tropical destination, and the statement does not specify exclusivity to east coast travelers.\",\n      \"next_test\": \"No further test needed; identity is supported by the knowledge.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Costa Rica may be small, but it's overflowing with natural beauty, from palm-fringed beaches to Insta-worthy national parks.\"\n        }\n      ],\n      \"reason\": \"The knowledge confirms Costa Rica is a tropical destination with beaches and national parks, which are typical attractions for tropical travel. While the specific qualifier 'east coast of the United States' is not addressed, the statement's core claim that Costa Rica is a popular tropical travel destination is supported. The qualifier is not contradicted and is plausible given Costa Rica's general popularity.\",\n      \"next_test\": \"No further test needed; coverage is supported.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No explicit counterevidence was observed in the knowledge. The knowledge does not contradict the statement; it only provides supporting information about Costa Rica's popularity as a tourist destination.\",\n      \"next_test\": \"No further test needed; no counterevidence exists in the provided knowledge.\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 9.710906527936459,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2554,
+  "output_tokens": 778,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Costa Rica may be small, but it's overflowing with natural beauty, from palm-fringed beaches to Insta-worthy national parks. Manuel Antonio's popular national park, gorgeous white sandy beaches and tropical rainforest makes it the number one tourist area in Costa Rica."
+        }
+      ],
+      "reason": "The knowledge identifies Costa Rica as a popular tourist destination with natural attractions, matching the entity and relation of the statement (Costa Rica as a travel destination). The statement's qualifier 'for people on the east coast of the United States' is not explicitly mentioned, but the kn",
+      "next_test": "No further test needed; identity is supported by the knowledge."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Costa Rica may be small, but it's overflowing with natural beauty, from palm-fringed beaches to Insta-worthy national parks."
+        }
+      ],
+      "reason": "The knowledge confirms Costa Rica is a tropical destination with beaches and national parks, which are typical attractions for tropical travel. While the specific qualifier 'east coast of the United States' is not addressed, the statement's core claim that Costa Rica is a popular tropical travel des",
+      "next_test": "No further test needed; coverage is supported."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No explicit counterevidence was observed in the knowledge. The knowledge does not contradict the statement; it only provides supporting information about Costa Rica's popularity as a tourist destination.",
+      "next_test": "No further test needed; no counterevidence exists in the provided knowledge."
+    }
+  }
+}

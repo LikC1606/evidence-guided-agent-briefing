@@ -1,8 +1,11 @@
 # Evidence-Guided Experiment Planning Collaborator Handoff
 
+> 历史交接说明（2026-10-11）：以下流程不再是当前论文实验安排。
+> 项目研究已暂停；状态见 [RESEARCH_STATUS.md](RESEARCH_STATUS.md)。
+
 This is the operational path for the simplified, document-only skill. The
 repository keeps the historical `EGAB` CLI and route-policy pipeline for
-compatibility, but the primary paper experiment uses prior cards, a rendered
+compatibility. The historical paper experiment profile uses prior cards, a rendered
 `AGENTS.md`, a free-route agent, and a replayable belief ledger.
 
 ## Primary Workflow

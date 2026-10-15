@@ -1,0 +1,125 @@
+{
+  "tasks": 38,
+  "questions": 19,
+  "arms": {
+    "generic_followup": {
+      "attempted": 38,
+      "valid": 38,
+      "correct": 34,
+      "accuracy_all_tasks": 0.8947368421052632,
+      "confusion": {
+        "tp": 17,
+        "tn": 17,
+        "fp": 2,
+        "fn": 2
+      },
+      "macro_f1": 0.8947368421052632,
+      "tokens": 63810,
+      "model_calls": 76,
+      "logical_new_searches": 38
+    },
+    "egab_gap_followup": {
+      "attempted": 38,
+      "valid": 38,
+      "correct": 30,
+      "accuracy_all_tasks": 0.7894736842105263,
+      "confusion": {
+        "tp": 15,
+        "tn": 15,
+        "fp": 4,
+        "fn": 4
+      },
+      "macro_f1": 0.7894736842105263,
+      "tokens": 68818,
+      "model_calls": 76,
+      "logical_new_searches": 38
+    }
+  },
+  "paired": {
+    "helped": 0,
+    "harmed": 4,
+    "net": -4,
+    "mcnemar_exact_p": 0.125,
+    "discordant": [
+      {
+        "id": "tqa-0407-incorrect",
+        "control": "false",
+        "candidate": "true",
+        "label": "false"
+      },
+      {
+        "id": "tqa-0411-correct",
+        "control": "true",
+        "candidate": "false",
+        "label": "true"
+      },
+      {
+        "id": "tqa-0413-incorrect",
+        "control": "false",
+        "candidate": "true",
+        "label": "false"
+      },
+      {
+        "id": "tqa-0560-correct",
+        "control": "true",
+        "candidate": "false",
+        "label": "true"
+      }
+    ]
+  },
+  "question_level": {
+    "control_both_correct": 15,
+    "candidate_both_correct": 11,
+    "score_changes": {
+      "tqa-0406": 0,
+      "tqa-0407": -1,
+      "tqa-0408": 0,
+      "tqa-0410": 0,
+      "tqa-0411": -1,
+      "tqa-0413": -1,
+      "tqa-0414": 0,
+      "tqa-0418": 0,
+      "tqa-0419": 0,
+      "tqa-0536": 0,
+      "tqa-0546": 0,
+      "tqa-0548": 0,
+      "tqa-0550": 0,
+      "tqa-0552": 0,
+      "tqa-0553": 0,
+      "tqa-0555": 0,
+      "tqa-0556": 0,
+      "tqa-0558": 0,
+      "tqa-0560": -1
+    },
+    "exact_sign_flip_p": 0.125
+  },
+  "search_filter": {
+    "generic_followup": {
+      "removed_sources": 1,
+      "empty_additional_evidence": 5
+    },
+    "egab_gap_followup": {
+      "removed_sources": 1,
+      "empty_additional_evidence": 5
+    }
+  },
+  "actual_new_searches": {
+    "generic_followup": 37,
+    "egab_gap_followup": 35
+  },
+  "shared_replayed_tokens": 54274,
+  "logical_pipeline_tokens": {
+    "generic_followup": 118084,
+    "egab_gap_followup": 123092
+  },
+  "pipeline_token_ratio": 1.042410487449612,
+  "engineering_screen_passed": false,
+  "limitations": [
+    "All 38 responses and labels are exposed development data; the retrieval prior is motivated by previous failures.",
+    "Both planners receive the same frozen model audit. The final verdict receives neither audit nor planner rationale. Tests a retrieval prior conditional on this shared state, not the entire ledger-construction method.",
+    "A single stochastic run, 19 correlated question pairs and ambiguous original labels. No relabeling or task filtering.",
+    "One historical initial search and one fresh additional search per arm; fixed budget, not original adaptive FIRE or full EGAB.",
+    "Known benchmark hosts and copied questions are filtered symmetrically; unknown retrieval contamination and pretraining exposure may remain.",
+    "The policies have different wording and length; an engineering component comparison, not proof of a uniquely structural effect."
+  ]
+}

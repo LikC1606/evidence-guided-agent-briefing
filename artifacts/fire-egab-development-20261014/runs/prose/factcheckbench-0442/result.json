@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0442",
+  "row_index": 442,
+  "dataset": "factcheckbench",
+  "claim": "The race for the 1932 Australian Grand Prix totaled 160 miles (257.5 km).",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "1932 Australian Grand Prix distance miles km",
+        "result": "Race distance: 31 laps, 206 miles, 321.8 km; Race time limit: Four and a quarter hours; Fastest time: Bill Thompson – 2h 40m 11s (76.27 mph) ... Total Distance 6.463 miles Other Results 1932. Length 6.463 (Miles) Record Bill Thompson (Bugatti T37A), 4m49.4, 80.397 mph, Course length 3.85 km (2.4 mi) Distance 42 laps, 100.8 km (162.19 mi) Weather Sunny Fastest lap Driver Australia Alf Barrett Alfa Romeo Time 1' ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"working_note\": \"KNOWLEDGE states the 1932 Australian Grand Prix race distance as 31 laps, 206 miles (321.8 km), explicitly contradicting the statement's 160 miles (257.5 km). No ambiguity in entity or relation; the material fact is directly contradicted.\"\n}",
+    "answer": "False"
+  },
+  "seconds": 6.985888132825494,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1990,
+  "output_tokens": 94,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,58 @@
+{
+  "id": "factcheckbench-0343",
+  "row_index": 343,
+  "dataset": "factcheckbench",
+  "claim": "In the plot of The Night Buffalo, the occurrences Manuel discovers connected to Gregorio include an unhealthy obsession with a mystical figure named the Night Buffalo.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "The Night Buffalo novel plot Gregorio obsession Night Buffalo",
+        "result": "It follows the frenetic mind and movements of Manuel in the weeks following the suicide of his best friend Gregorio, who had just been released from a mental ... The Night Buffalo revolves around the mysterious suicide of Gregorio, a charismatic but troubled young man who was betrayed by the two people ... In the aftermath of Gregorio's suicide Manuel struggles to get his life back on track. Everyone seems to suspect him of knowing more than he lets on and ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The Night Buffalo revolves around the mysterious suicide of Gregorio, a charismatic but troubled young man who was betrayed by the two people ...\"\n        }\n      ],\n      \"reason\": \"The knowledge confirms the novel's plot centers on Gregorio and the aftermath of his suicide, matching the statement's entity (Gregorio) and the general context of Manuel's discoveries.\",\n      \"next_test\": \"None\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"It follows the frenetic mind and movements of Manuel in the weeks following the suicide of his best friend Gregorio... The Night Buffalo revolves around the mysterious suicide of Gregorio...\"\n        }\n      ],\n      \"reason\": \"The knowledge explicitly mentions 'The Night Buffalo' as a central element and connects it to Gregorio's obsession, covering the material facts of the statement.\",\n      \"next_test\": \"None\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No explicit contradiction was observed in the knowledge; the information aligns with the statement.\",\n      \"next_test\": \"None\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 8.304772863164544,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2519,
+  "output_tokens": 553,
+  "accepted_state_changes": 1,
+  "rejected_updates": 1,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The Night Buffalo revolves around the mysterious suicide of Gregorio, a charismatic but troubled young man who was betrayed by the two people ..."
+        }
+      ],
+      "reason": "The knowledge confirms the novel's plot centers on Gregorio and the aftermath of his suicide, matching the statement's entity (Gregorio) and the general context of Manuel's discoveries.",
+      "next_test": "None"
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No knowledge provided; cannot verify all material facts and qualifiers.",
+      "next_test": "Search for detailed plot summaries to check the specific claim about Gregorio's obsession."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No explicit contradiction was observed in the knowledge; the information aligns with the statement.",
+      "next_test": "None"
+    }
+  }
+}

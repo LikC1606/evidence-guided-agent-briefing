@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0219",
+  "row_index": 219,
+  "dataset": "factcheckbench",
+  "claim": "South Carolina is a top peach-producing state in U.S.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Is South Carolina a top peach-producing state in the U.S.?",
+        "result": "Peach Production by State 2026 ; South Carolina Flag. South Carolina, 93K ; Georgia Flag. Georgia, 17K ; Colorado Flag. Colorado, 11K ; Michigan Flag. Michigan, 8.5 ... According to USDA reports, the top 10 peach-producing states in 2018 were, in order, California, South Carolina, New Jersey, Georgia, ... Nationwide, the top four states in peach production are California, South Carolina, Georgia and New Jersey. California is a significant producer of both fresh ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.429661666974425,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 593,
+  "output_tokens": 34,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

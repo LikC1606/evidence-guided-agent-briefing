@@ -1,0 +1,68 @@
+{
+  "id": "factcheckbench-0276",
+  "row_index": 276,
+  "dataset": "factcheckbench",
+  "claim": "Copper (Cu) forms copper sulfate (CuSO4) when it reacts with ferrous sulphate.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Does copper react with ferrous sulphate to form copper sulphate?",
+        "result": "In this video, Mr. Krug performs a simple single replacement reaction, adding iron metal nails to a solution of copper(II) sulfate. Is the reaction between iron sulphate and copper possible? Iron displaces copper ions from an aqueous solution of copper sulphate. It is a single displacement reaction of one metal by another metal: Fe + ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"contradicted\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Iron displaces copper ions from an aqueous solution of copper sulphate. It is a single displacement reaction of one metal by another metal: Fe + ...\"\n        }\n      ],\n      \"reason\": \"The knowledge states that iron displaces copper from copper sulfate, meaning iron reacts with copper sulfate, not copper reacting with ferrous sulfate. The entities in the statement (copper and ferrous sulfate) are not the ones that react; the reaction is between iron and copper sulfate.\",\n      \"next_test\": \"No further test needed; the statement is contradicted.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"contradicted\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Iron displaces copper ions from an aqueous solution of copper sulphate.\"\n        }\n      ],\n      \"reason\": \"The material facts of the statement (copper reacting with ferrous sulfate to form copper sulfate) are not supported. Instead, the knowledge indicates the opposite reaction: iron reacts with copper sulfate. Thus, the claimed reaction does not occur.\",\n      \"next_test\": \"No further test needed; the material facts are contradicted.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Iron displaces copper ions from an aqueous solution of copper sulphate.\"\n        }\n      ],\n      \"reason\": \"The knowledge explicitly states that iron displaces copper from copper sulfate, which contradicts the statement that copper reacts with ferrous sulfate to form copper sulfate. The reaction direction is opposite to the claim.\",\n      \"next_test\": \"No further test needed; explicit counterevidence found.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 11.210261043161154,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2513,
+  "output_tokens": 688,
+  "accepted_state_changes": 3,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "contradicted",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Iron displaces copper ions from an aqueous solution of copper sulphate. It is a single displacement reaction of one metal by another metal: Fe + ..."
+        }
+      ],
+      "reason": "The knowledge states that iron displaces copper from copper sulfate, meaning iron reacts with copper sulfate, not copper reacting with ferrous sulfate. The entities in the statement (copper and ferrous sulfate) are not the ones that react; the reaction is between iron and copper sulfate.",
+      "next_test": "No further test needed; the statement is contradicted."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "contradicted",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Iron displaces copper ions from an aqueous solution of copper sulphate."
+        }
+      ],
+      "reason": "The material facts of the statement (copper reacting with ferrous sulfate to form copper sulfate) are not supported. Instead, the knowledge indicates the opposite reaction: iron reacts with copper sulfate. Thus, the claimed reaction does not occur.",
+      "next_test": "No further test needed; the material facts are contradicted."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Iron displaces copper ions from an aqueous solution of copper sulphate."
+        }
+      ],
+      "reason": "The knowledge explicitly states that iron displaces copper from copper sulfate, which contradicts the statement that copper reacts with ferrous sulfate to form copper sulfate. The reaction direction is opposite to the claim.",
+      "next_test": "No further test needed; explicit counterevidence found."
+    }
+  }
+}

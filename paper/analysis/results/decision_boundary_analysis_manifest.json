@@ -1,0 +1,21 @@
+{
+  "completed_at": "2026-10-03T17:48:49.642687+00:00",
+  "rows": 256,
+  "families": 8,
+  "source_hashes": {
+    "paper/analysis/decision_boundary_tasks.json": "629c67644d355e48f6180b648ca494cca24adc1d1fc5313ecabb423664ef638b",
+    "docs/decision-boundary-prior-protocol.md": "e4ee3adb6b882d35d9255d26c43e337c44c668cd40a7c3c840991f039bb07476",
+    "paper/analysis/run_decision_boundary.py": "e25f95ba3de776d04b5fb702fd20b8391ff066ded704c2e9fee5f3cc1006f415",
+    "scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be"
+  },
+  "manifest_sha256": "b88157f97edce2adfdf074c18811fe0796b042af7fc792fd174e15df1e2cfd22",
+  "raw_sha256": "534c8a8558c180f86491349193597172f7107e445e9f4c028105650cd1a6b174",
+  "service_provenance_sha256": "b99e16f8674c89134d889701957edcad86312e46583d379f88fce5b89b2b3097",
+  "output_hashes": {
+    "decision_boundary_arm_summary.csv": "6feb30393998af55080f38d5bcde1cd792a54e1c779abb7a3848e53ad826bd28",
+    "decision_boundary_contrasts.csv": "7bcbd2d8ad5d4555eea7376031d9aea427637483792b995768530f5fa4b745eb",
+    "decision_boundary_task_matrix.csv": "ca0a813db01a43a274a10d8a46c242ded54acb7ca8323ebea1886aaefd9c61ac",
+    "decision_boundary_family_matrix.csv": "883a9a9a9be6ebc30ac73b7daac361f5ef3f4fb338cdd90e131ad1792d27f49f",
+    "decision_boundary_material_lengths.csv": "e239148111e21233f1962370faac80c259f41f566345dea5cf877869abd22496"
+  }
+}

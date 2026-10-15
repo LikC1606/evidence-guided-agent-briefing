@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0179",
+  "row_index": 179,
+  "dataset": "factcheckbench",
+  "claim": "A pig has 38 chromosomes in each of its cells.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "number of chromosomes in a pig cell",
+        "result": "by PG Vishnu · 2015 · Cited by 6 — The modal chromosome number (2n) in indigenous pigs was found to be 38 and a fundamental number of 64 as in the exotic. First chromosome was the longest ... The diploid chromosome number is 2n = 14 with four pair of long acrocentric chromosomes ranging from 14.4 μm to 17.9 μm and three pair of short sub ... Pigs have 19 chromosome pairs for a total of 38 chromosomes (Figure 1). This contrasts with humans, who have 23 chromosome pairs for a total of 46."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.814517069607973,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 610,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

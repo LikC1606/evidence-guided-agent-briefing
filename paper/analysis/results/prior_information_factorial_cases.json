@@ -1,0 +1,82 @@
+{
+  "analysis": "post_hoc_output_fingerprints",
+  "input_sha256": {
+    "manifest.json": "1c9b74ac2316f89fbbcaf50fd1be0a5927f5af74679639bb265b4eb9a8be7f72",
+    "runs.jsonl": "f81b3f2e2d207023ac9b3375b24cc8e4dff122dc61a85b8d26415acbe768579a",
+    "prior_information_factorial_analysis.json": "878fb0504e53c07693c9076206c593fccafd2cde1e0e35180816d6eebf2d6ece"
+  },
+  "cases": [
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:mapping_only",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "fingerprint": "Q/(1-W2/W^2), missing a W normalization",
+      "affected_branch_cases": 4,
+      "numerical_matches": 4,
+      "error_matches": 0,
+      "correct_hidden_cases": 4,
+      "both_hidden_pass": true,
+      "evidence": "numeric output fingerprint with stored source inspection; not isolated textual causation"
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:mapping_only",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "fingerprint": "Q/(N-1), using observation count as the case-weight denominator",
+      "affected_branch_cases": 4,
+      "numerical_matches": 4,
+      "error_matches": 0,
+      "correct_hidden_cases": 4,
+      "both_hidden_pass": true,
+      "evidence": "numeric output fingerprint with stored source inspection; not isolated textual causation"
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:mapping_only",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "fingerprint": "self-normalized weighted mean in the normalized-density-ratio branch",
+      "affected_branch_cases": 4,
+      "numerical_matches": 4,
+      "error_matches": 0,
+      "correct_hidden_cases": 4,
+      "both_hidden_pass": true,
+      "evidence": "numeric output fingerprint with stored source inspection; not isolated textual causation"
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:mapping_only",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "fingerprint": "raw weighted sum without division by N in the normalized-density-ratio branch",
+      "affected_branch_cases": 4,
+      "numerical_matches": 4,
+      "error_matches": 0,
+      "correct_hidden_cases": 4,
+      "both_hidden_pass": true,
+      "evidence": "numeric output fingerprint with stored source inspection; not isolated textual causation"
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:mapping_only",
+      "family": "group_se",
+      "codebook": 0,
+      "fingerprint": "standard error of the unweighted group-mean average instead of the observation mean",
+      "affected_branch_cases": 4,
+      "numerical_matches": 4,
+      "error_matches": 0,
+      "correct_hidden_cases": 7,
+      "both_hidden_pass": true,
+      "evidence": "numeric output fingerprint with stored source inspection; not isolated textual causation"
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:mapping_only",
+      "family": "group_se",
+      "codebook": 1,
+      "fingerprint": "runtime TypeError: len() called on an integer group size",
+      "affected_branch_cases": 4,
+      "numerical_matches": 0,
+      "error_matches": 4,
+      "correct_hidden_cases": 4,
+      "both_hidden_pass": true,
+      "evidence": "numeric output fingerprint with stored source inspection; not isolated textual causation"
+    }
+  ]
+}

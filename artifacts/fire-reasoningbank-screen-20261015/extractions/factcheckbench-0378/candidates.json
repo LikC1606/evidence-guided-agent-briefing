@@ -1,0 +1,64 @@
+{
+  "schema": "egab.experience_candidates.v1",
+  "status": "needs_review",
+  "origin": "model_extracted_development_experience",
+  "upstream": {
+    "repository": "https://github.com/google-research/reasoning-bank",
+    "commit": "ed80611788292ea739f1effd31f16c53823b8a0d",
+    "components": [
+      "WebArena/prompts/memory_instruction.py",
+      "WebArena/induce_memory.py:format_trajectory"
+    ],
+    "license": "Apache-2.0"
+  },
+  "source_task_id": "factcheckbench-0378",
+  "source_outcome": "success",
+  "sources": [
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/manifest.json",
+      "sha256": "bee96c991ca5b2f33cbb73f45a28b8a9fedc40a3557381b8d98278c4a12c406e"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-reasoningbank-screen-20261015/manifest.json",
+      "sha256": "8542696ea4a9b738962ec805b0c7ab13519c4655e29005eb75555af54f9061a1"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0378/result.json",
+      "sha256": "d5d649b866c320d4773f54413b2859bede6beaf50d959e67cf13d26b24097d93"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0378/calls/001/request.json",
+      "sha256": "b11cb13f9fd59c4ad15ed69cf800ca6a5d18b33454d90af507ae499a459e974f"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0378/calls/001/response.json",
+      "sha256": "38860ed11e0c06eee7890f027454344f00ab0471496647bb0ca59d2dc4ecb852"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0378/calls/002/request.json",
+      "sha256": "e4f6af5643c6694544719ec5dfb113cc3b8cea638925a040046ceab8d06eae8a"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0378/calls/002/response.json",
+      "sha256": "82fd501bc56191e2fc8b45655dc555119f6c275702e52b1e2929679c62f32a90"
+    }
+  ],
+  "feedback": {
+    "kind": "development_gold_correctness",
+    "causal_attribution_verified": false
+  },
+  "extraction_request_sha256": "b65d79f117434008111196881a73b9fdcbf48de5c87f7d822db59ac7bd4e6c51",
+  "extraction_response_sha256": "1fb2059c3a2d38e22d171af53c9ada811b0576f16c29dee23f3a6cf0c9897a4a",
+  "memory_items": [
+    "# Memory Item 1\n## Title Use targeted dietary allowance searches when knowledge is unavailable\n## Description When no background knowledge is provided for a factual health/nutrition claim, issue a Google search query that targets official reference values (e.g., recommended dietary allowances) rather than attempting a direct verdict.\n## Content Identify the key population and nutrient in the statement, then construct a search with the population, nutrient, and a scope qualifier (e.g., \"by age\" or \"Recommended dietary allowance\"). The query should aim to retrieve reference tables that provide age-grouped values, which are typically sufficient to confirm or refute statements about dose variation across demographics.",
+    "# Memory Item 2\n## Title Verify variation claims by finding age-segmented recommended values\n## Description When a statement asserts that a nutrient amount varies by a factor such as age, determine truth by locating authoritative data that lists distinct recommended intakes across multiple age brackets for the relevant population.\n## Content Check whether retrieved knowledge contains multiple distinct dietary values for different age groups of the specified population (e.g., different milligram amounts for adolescent vs. adult women). If the source explicitly gives different recommended amounts for different age ranges, a statement claiming variation by age is confirmed; conversely, if only a single universal value exists, the claim would be unsupported.",
+    "# Memory Item 3\n## Title Prioritize direct evidence matching the claim's scope over general safety limits\n## Description When knowledge includes both relevant reference values and unrelated safety or intake data from other contexts, use the data most directly tied to the statement's specific population and variable to make the judgment.\n## Content For claims about recommended amounts for a specific demographic, rely on recommended dietary allowance values for that exact population segment rather than broader safety thresholds (e.g., tolerable upper intake levels) or values for other groups. The presence of multiple age-specific recommended values for the stated population is the decisive evidence in a variation claim."
+  ],
+  "prose": "# Memory Item 1\n## Title Use targeted dietary allowance searches when knowledge is unavailable\n## Description When no background knowledge is provided for a factual health/nutrition claim, issue a Google search query that targets official reference values (e.g., recommended dietary allowances) rather than attempting a direct verdict.\n## Content Identify the key population and nutrient in the statement, then construct a search with the population, nutrient, and a scope qualifier (e.g., \"by age\" or \"Recommended dietary allowance\"). The query should aim to retrieve reference tables that provide age-grouped values, which are typically sufficient to confirm or refute statements about dose variation across demographics.\n\n# Memory Item 2\n## Title Verify variation claims by finding age-segmented recommended values\n## Description When a statement asserts that a nutrient amount varies by a factor such as age, determine truth by locating authoritative data that lists distinct recommended intakes across multiple age brackets for the relevant population.\n## Content Check whether retrieved knowledge contains multiple distinct dietary values for different age groups of the specified population (e.g., different milligram amounts for adolescent vs. adult women). If the source explicitly gives different recommended amounts for different age ranges, a statement claiming variation by age is confirmed; conversely, if only a single universal value exists, the claim would be unsupported.\n\n# Memory Item 3\n## Title Prioritize direct evidence matching the claim's scope over general safety limits\n## Description When knowledge includes both relevant reference values and unrelated safety or intake data from other contexts, use the data most directly tied to the statement's specific population and variable to make the judgment.\n## Content For claims about recommended amounts for a specific demographic, rely on recommended dietary allowance values for that exact population segment rather than broader safety thresholds (e.g., tolerable upper intake levels) or values for other groups. The presence of multiple age-specific recommended values for the stated population is the decisive evidence in a variation claim.",
+  "review_required": [
+    "observation support",
+    "applicability and falsification",
+    "rival and legal discriminating test",
+    "transfer beyond the source task"
+  ]
+}

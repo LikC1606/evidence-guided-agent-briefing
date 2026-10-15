@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0531",
+  "row_index": 531,
+  "dataset": "factcheckbench",
+  "claim": "Combinatorial optimisation has applications in logistics.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "combinatorial optimization applications in logistics",
+        "result": "by LLN Bao · 2018 · Cited by 16 — In this paper, we will discuss briefly about some common heuristic and metaheuristic ones, as well as their principles and how they are applied to seek the ... Combinatorial optimization can be used to solve a variety of problems that arise in supply chain management, such as: Designing transportation routes. Combinatorial optimization is a very active international research frontier with a wide range of applications in areas such as transportation and logistics. In ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.185089828446507,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 575,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

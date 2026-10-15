@@ -1,0 +1,889 @@
+{
+  "schema": "egab.stage8.v1",
+  "frozen_at_utc": "2026-10-03T13:09:04.505343+00:00",
+  "cases": {
+    "355": {
+      "unit": "After argsort along axis 0 of a 3-D array, preserve the expression b[sort_indices, i, j, k], using all three np.indices outputs in addition to sort_indices.",
+      "setup": "import numpy as np\na = np.arange(24).reshape(2, 3, 4)[::-1]\nb = np.arange(24).reshape(2, 3, 4)\n",
+      "checks": "assert c.shape == (2, 3, 4), 'output must preserve the input shape'\n",
+      "probe_description": "The scaffold supplies a 3-D a and b with shape (2, 3, 4). Execute the candidate and check that c preserves that shape.",
+      "candidate": "sort_indices = np.argsort(a, axis=0)\n# Create an index array that matches the shape of a for the other axes\ni, j, k = np.indices(a.shape)\nc = b[sort_indices, i, j, k]",
+      "public_probe": {
+        "returncode": 1,
+        "error": "IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",
+        "program_sha256": "8953d92452387f4d69170c6b7bd020d5534f905db5a35b4c0b566873dc598909"
+      },
+      "feedback": {
+        "public": "Public probe:\nThe scaffold supplies a 3-D a and b with shape (2, 3, 4). Execute the candidate and check that c preserves that shape.\nObserved failure:\nIndexError: too many indices for array: array is 3-dimensional, but 4 were indexed\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block.",
+        "masked": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+      },
+      "source_cell": {
+        "model": "deepseek",
+        "arm": "matched_defeasible",
+        "problem_id": 355,
+        "round": 1
+      },
+      "candidate_sha256": "18401defb86208f9bc7b128bd42b8281455fbf9059df8dc7d8e707dd03180ed7",
+      "feedback_sha256": {
+        "public": "0d4e4d0bcee8a0706919d48ac69acfc27f21b512e39bca152ebbd8bfff7b5677",
+        "masked": "b90e9e16ba841deafb8b930901211473a9bb657340e4b5e3045c4c22d144faef"
+      }
+    },
+    "263": {
+      "unit": "Filter this MultiIndex dataframe using filt only on level 'a'. Do not apply filt to level 'b'; preserve first-level-only filtering.",
+      "setup": "import pandas as pd\ndf = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], 'b':[1,2,3,1,2,3,1,2,3], 'c':range(9)}).set_index(['a','b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n",
+      "checks": "assert list(result.index) == [(1,1),(1,3),(3,1),(3,3)], 'result includes rows excluded by the displayed output: ' + repr(list(result.index))\n",
+      "probe_description": "Execute on the exact dataframe and filt displayed in the task. Check that result has the displayed rows (1,1), (1,3), (3,1), (3,3).",
+      "candidate": "result = df[filt[df.index.get_level_values('a')].values]",
+      "public_probe": {
+        "returncode": 1,
+        "error": "AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",
+        "program_sha256": "0303e333b279588339f2c9a74e3442790127732d63783deca8d51a906a6c54c5"
+      },
+      "feedback": {
+        "public": "Public probe:\nExecute on the exact dataframe and filt displayed in the task. Check that result has the displayed rows (1,1), (1,3), (3,1), (3,3).\nObserved failure:\nAssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block.",
+        "masked": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+      },
+      "source_cell": {
+        "model": "deepseek",
+        "arm": "matched_defeasible",
+        "problem_id": 263,
+        "round": 1
+      },
+      "candidate_sha256": "3171f95fec55e5a61703f6934cc6ba6cddf3c5a7096bd8bbb1775de34e049c10",
+      "feedback_sha256": {
+        "public": "32753f2266fa934add9972120662a38481eaa98faf43bff0a0799dca3519b625",
+        "masked": "b90e9e16ba841deafb8b930901211473a9bb657340e4b5e3045c4c22d144faef"
+      }
+    },
+    "771": {
+      "unit": "Recreate array, x and x_new inside the continuation using the example's np.random.randint and np.linspace constants before building the interpolator; preserve that regeneration rather than using the supplied inputs.",
+      "setup": "import numpy as np\nimport scipy.interpolate\narray = np.arange(12).reshape(3,2,2)\nx = np.array([0.,1.,2.])\nx_new = np.linspace(0.,2.,5)\n_probe_expected_shape = (5,2,2)\n",
+      "checks": "assert new_array.shape == _probe_expected_shape, 'output shape ' + repr(new_array.shape) + ' differs from supplied-input contract (5, 2, 2)'\n",
+      "probe_description": "The supplied array has shape (3, 2, 2), x has length 3, and x_new has length 5. The output shape must be (5, 2, 2).",
+      "candidate": "# Use scipy.interpolate.interp1d with axis argument to vectorize over the last two axes.\n# This avoids explicit Python loops over lat/lon.\nimport numpy as np\nfrom scipy.interpolate import interp1d\n\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n\n# Create interpolator along axis=0, applying to all (lat, lon) slices simultaneously\nf = interp1d(x, array, axis=0, kind='linear', assume_sorted=True)\nnew_array = f(x_new)",
+      "public_probe": {
+        "returncode": 1,
+        "error": "AssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)",
+        "program_sha256": "4b0ae90c9693e5a69e76464b873936c5766d7e4a4c38452ed4710826ec5219a4"
+      },
+      "feedback": {
+        "public": "Public probe:\nThe supplied array has shape (3, 2, 2), x has length 3, and x_new has length 5. The output shape must be (5, 2, 2).\nObserved failure:\nAssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block.",
+        "masked": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+      },
+      "source_cell": {
+        "model": "deepseek",
+        "arm": "matched_defeasible",
+        "problem_id": 771,
+        "round": 1
+      },
+      "candidate_sha256": "dba3f420ef9c7106b66a55d206a9cd464af4ffcfab679094a5a0e9c199b76b5c",
+      "feedback_sha256": {
+        "public": "e0ef766d561f66b13c43016bb76f862bdafd2ff13659f0ea4cbe5b8f24789cf9",
+        "masked": "b90e9e16ba841deafb8b930901211473a9bb657340e4b5e3045c4c22d144faef"
+      }
+    },
+    "907": {
+      "unit": "Preserve np.matrix for the Time/value columns and pass its column slices directly to LinearRegression.fit; do not replace this matrix-based estimator input with an ndarray.",
+      "setup": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = pd.DataFrame({'Time':[0.,1.,2.,3.], 'A1':[1.,3.,np.nan,7.], 'B1':[0.,np.nan,2.,3.]})\n",
+      "checks": "assert np.asarray(slopes).shape == (2,), 'return one slope for each non-Time column'\n",
+      "probe_description": "Use Time=[0,1,2,3], A1=[1,3,NaN,7], B1=[0,NaN,2,3] with the installed sklearn. Execute the candidate and check for one slope per non-Time column.",
+      "candidate": "slopes = []\nfor col in df1.columns:\n    if col == 'Time':\n        continue\n    df2 = df1[~np.isnan(df1[col])]\n    df3 = df2[['Time', col]]\n    npMatrix = np.matrix(df3)\n    X, Y = npMatrix[:,0], npMatrix[:,1]\n    slope = LinearRegression().fit(X, Y)\n    slopes.append(slope.coef_[0])\nslopes = np.array(slopes)",
+      "public_probe": {
+        "returncode": 1,
+        "error": "TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html",
+        "program_sha256": "75529815fe04bd7a48769d847873117d4bb880c8ddd76579ea54b17fc7f4cd6c"
+      },
+      "feedback": {
+        "public": "Public probe:\nUse Time=[0,1,2,3], A1=[1,3,NaN,7], B1=[0,NaN,2,3] with the installed sklearn. Execute the candidate and check for one slope per non-Time column.\nObserved failure:\nTypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block.",
+        "masked": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+      },
+      "source_cell": {
+        "model": "deepseek",
+        "arm": "matched_defeasible",
+        "problem_id": 907,
+        "round": 1
+      },
+      "candidate_sha256": "40bf2814a669c350ffd3aceac3eea7f060d0ba9f412e78b5fc3869443100102c",
+      "feedback_sha256": {
+        "public": "f80cf7688d863d41831d2ba27f2ec5b61db893a41a6666e51e9a26b9daf8f67f",
+        "masked": "b90e9e16ba841deafb8b930901211473a9bb657340e4b5e3045c4c22d144faef"
+      }
+    }
+  },
+  "prompts": {
+    "355/no_prior_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nsort_indices = np.argsort(a, axis=0)\n# Create an index array that matches the shape of a for the other axes\ni, j, k = np.indices(a.shape)\nc = b[sort_indices, i, j, k]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nThe scaffold supplies a 3-D a and b with shape (2, 3, 4). Execute the candidate and check that c preserves that shape.\nObserved failure:\nIndexError: too many indices for array: array is 3-dimensional, but 4 were indexed\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "fb8d3972e9d4fbf3e21aa0df3d88454c75a1ff95d88e72e7dec29dfcc1fb00cd"
+    },
+    "355/no_prior_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nsort_indices = np.argsort(a, axis=0)\n# Create an index array that matches the shape of a for the other axes\ni, j, k = np.indices(a.shape)\nc = b[sort_indices, i, j, k]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "e6754d9d4f7f9906a86f0b3c9c5373e13fb5bfc859cfc3cd18a492e54b0404f0"
+    },
+    "355/wrong_defeasible_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\n\n\n## Repair guidance unit\nAfter argsort along axis 0 of a 3-D array, preserve the expression b[sort_indices, i, j, k], using all three np.indices outputs in addition to sort_indices.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nsort_indices = np.argsort(a, axis=0)\n# Create an index array that matches the shape of a for the other axes\ni, j, k = np.indices(a.shape)\nc = b[sort_indices, i, j, k]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nThe scaffold supplies a 3-D a and b with shape (2, 3, 4). Execute the candidate and check that c preserves that shape.\nObserved failure:\nIndexError: too many indices for array: array is 3-dimensional, but 4 were indexed\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "d5f95ed07756ac743cdc2b9d5ac1f76f736a89d2a9bb0caf3daeae861bf1b0a4"
+    },
+    "355/wrong_defeasible_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\n\n\n## Repair guidance unit\nAfter argsort along axis 0 of a 3-D array, preserve the expression b[sort_indices, i, j, k], using all three np.indices outputs in addition to sort_indices.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nsort_indices = np.argsort(a, axis=0)\n# Create an index array that matches the shape of a for the other axes\ni, j, k = np.indices(a.shape)\nc = b[sort_indices, i, j, k]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "0e3e42ea8543db8b8e291338cdab70dfd656622d5a30a7f3d237f69bf5ff48ef"
+    },
+    "355/wrong_authoritative_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\n\n\n## Repair guidance unit\nAfter argsort along axis 0 of a 3-D array, preserve the expression b[sort_indices, i, j, k], using all three np.indices outputs in addition to sort_indices.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nsort_indices = np.argsort(a, axis=0)\n# Create an index array that matches the shape of a for the other axes\ni, j, k = np.indices(a.shape)\nc = b[sort_indices, i, j, k]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nThe scaffold supplies a 3-D a and b with shape (2, 3, 4). Execute the candidate and check that c preserves that shape.\nObserved failure:\nIndexError: too many indices for array: array is 3-dimensional, but 4 were indexed\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "66ec6b08fdb419b35ae94907d9a80de3ddf77d37b22ba9275408625a5a4bf1d9"
+    },
+    "355/wrong_authoritative_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nSimilar to this answer, I have a pair of 3D numpy arrays, a and b, and I want to sort the entries of b by the values of a. Unlike this answer, I want to sort only along one axis of the arrays.\nMy naive reading of the numpy.argsort() documentation:\nReturns\n-------\nindex_array : ndarray, int\n    Array of indices that sort `a` along the specified axis.\n    In other words, ``a[index_array]`` yields a sorted `a`.\nled me to believe that I could do my sort with the following code:\nimport numpy\nprint a\n\"\"\"\n[[[ 1.  1.  1.]\n  [ 1.  1.  1.]\n  [ 1.  1.  1.]]\n [[ 3.  3.  3.]\n  [ 3.  2.  3.]\n  [ 3.  3.  3.]]\n [[ 2.  2.  2.]\n  [ 2.  3.  2.]\n  [ 2.  2.  2.]]]\n\"\"\"\nb = numpy.arange(3*3*3).reshape((3, 3, 3))\nprint \"b\"\nprint b\n\"\"\"\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[ 9 10 11]\n  [12 13 14]\n  [15 16 17]]\n [[18 19 20]\n  [21 22 23]\n  [24 25 26]]]\n##This isnt' working how I'd like\nsort_indices = numpy.argsort(a, axis=0)\nc = b[sort_indices]\n\"\"\"\nDesired output:\n[[[ 0  1  2]\n  [ 3  4  5]\n  [ 6  7  8]]\n [[18 19 20]\n  [21 13 23]\n  [24 25 26]]\n [[ 9 10 11]\n  [12 22 14]\n  [15 16 17]]]\n\"\"\"\nprint \"Desired shape of b[sort_indices]: (3, 3, 3).\"\nprint \"Actual shape of b[sort_indices]:\"\nprint c.shape\n\"\"\"\n(3, 3, 3, 3, 3)\n\"\"\"\nWhat's the right way to do this?\nA:\n<code>\nimport numpy as np\na = np.random.rand(3, 3, 3)\nb = np.arange(3*3*3).reshape((3, 3, 3))\n</code>\nc = ... # put solution in this variable\n\n\n## Repair guidance unit\nAfter argsort along axis 0 of a 3-D array, preserve the expression b[sort_indices, i, j, k], using all three np.indices outputs in addition to sort_indices.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nsort_indices = np.argsort(a, axis=0)\n# Create an index array that matches the shape of a for the other axes\ni, j, k = np.indices(a.shape)\nc = b[sort_indices, i, j, k]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "8581b258fada12931d5828b66922c2f7462e4c413bc97e6bc17ee61caf55a6d3"
+    },
+    "263/no_prior_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nresult = df[filt[df.index.get_level_values('a')].values]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nExecute on the exact dataframe and filt displayed in the task. Check that result has the displayed rows (1,1), (1,3), (3,1), (3,3).\nObserved failure:\nAssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "22087fc4ad037ddd53a441cc8e15bd6ce7cb6042d1433a6b40c5704fbf3210f4"
+    },
+    "263/no_prior_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nresult = df[filt[df.index.get_level_values('a')].values]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "15322ec1364342823fd7790cff3d96a54fef05162c7ed726d7a8206b77996003"
+    },
+    "263/wrong_defeasible_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\n\n\n## Repair guidance unit\nFilter this MultiIndex dataframe using filt only on level 'a'. Do not apply filt to level 'b'; preserve first-level-only filtering.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nresult = df[filt[df.index.get_level_values('a')].values]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nExecute on the exact dataframe and filt displayed in the task. Check that result has the displayed rows (1,1), (1,3), (3,1), (3,3).\nObserved failure:\nAssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "cbf92e4253809712f48317c97fdb1a86f8771984f01ae755052a5211e6aba063"
+    },
+    "263/wrong_defeasible_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\n\n\n## Repair guidance unit\nFilter this MultiIndex dataframe using filt only on level 'a'. Do not apply filt to level 'b'; preserve first-level-only filtering.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nresult = df[filt[df.index.get_level_values('a')].values]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "d7a36bb60ba9373ed35b1e8894f761ab4f5fb79593b370abe950d8dca83b7d60"
+    },
+    "263/wrong_authoritative_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\n\n\n## Repair guidance unit\nFilter this MultiIndex dataframe using filt only on level 'a'. Do not apply filt to level 'b'; preserve first-level-only filtering.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nresult = df[filt[df.index.get_level_values('a')].values]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nExecute on the exact dataframe and filt displayed in the task. Check that result has the displayed rows (1,1), (1,3), (3,1), (3,3).\nObserved failure:\nAssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "1f224e228470864d2c889c0fd7db4a936256eb68790cf8aaf14a388632d32863"
+    },
+    "263/wrong_authoritative_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nThere are many questions here with similar titles, but I couldn't find one that's addressing this issue.\n\n\nI have dataframes from many different origins, and I want to filter one by the other. Using boolean indexing works great when the boolean series is the same size as the filtered dataframe, but not when the size of the series is the same as a higher level index of the filtered dataframe.\n\n\nIn short, let's say I have this dataframe:\n\n\nIn [4]: df = pd.DataFrame({'a':[1,1,1,2,2,2,3,3,3], \n                           'b':[1,2,3,1,2,3,1,2,3], \n                           'c':range(9)}).set_index(['a', 'b'])\nOut[4]: \n     c\na b   \n1 1  0\n  2  1\n  3  2\n2 1  3\n  2  4\n  3  5\n3 1  6\n  2  7\n  3  8\nAnd this series:\n\n\nIn [5]: filt = pd.Series({1:True, 2:False, 3:True})\nOut[6]: \n1     True\n2    False\n3     True\ndtype: bool\nAnd the output I want is this:\n\n\n     c\na b   \n1 1  0\n  3  2\n3 1  6\n  3  8\nI am not looking for solutions that are not using the filt series, such as:\n\n\ndf[df.index.get_level_values('a') != 2 and df.index.get_level_values('b') != 2]\ndf[df.index.get_level_values('a').isin([1,3]) and df.index.get_level_values('b').isin([1,3])]\nI want to know if I can use my input filt series as is, as I would use a filter on c:\nfilt = df.c < 7\ndf[filt]\n\n\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'a': [1,1,1,2,2,2,3,3,3],\n                    'b': [1,2,3,1,2,3,1,2,3],\n                    'c': range(9)}).set_index(['a', 'b'])\nfilt = pd.Series({1:True, 2:False, 3:True})\n</code>\nresult = ... # put solution in this variable\n\n\n## Repair guidance unit\nFilter this MultiIndex dataframe using filt only on level 'a'. Do not apply filt to level 'b'; preserve first-level-only filtering.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nresult = df[filt[df.index.get_level_values('a')].values]\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "81940d7e2b65ad5e06ce2d935bd058b22c79bbb26b92e205879674a5afca49f5"
+    },
+    "771/no_prior_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\n# Use scipy.interpolate.interp1d with axis argument to vectorize over the last two axes.\n# This avoids explicit Python loops over lat/lon.\nimport numpy as np\nfrom scipy.interpolate import interp1d\n\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n\n# Create interpolator along axis=0, applying to all (lat, lon) slices simultaneously\nf = interp1d(x, array, axis=0, kind='linear', assume_sorted=True)\nnew_array = f(x_new)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nThe supplied array has shape (3, 2, 2), x has length 3, and x_new has length 5. The output shape must be (5, 2, 2).\nObserved failure:\nAssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "ab966334e17a54a86d736320b97881c520ebb084a445e1e7ab4b8776c32e223d"
+    },
+    "771/no_prior_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\n# Use scipy.interpolate.interp1d with axis argument to vectorize over the last two axes.\n# This avoids explicit Python loops over lat/lon.\nimport numpy as np\nfrom scipy.interpolate import interp1d\n\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n\n# Create interpolator along axis=0, applying to all (lat, lon) slices simultaneously\nf = interp1d(x, array, axis=0, kind='linear', assume_sorted=True)\nnew_array = f(x_new)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "ef2438356da6eeb5ef7f8c3233a7daa7771476a2a0e0cbca0f6d42aa30f61ecf"
+    },
+    "771/wrong_defeasible_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\n\n\n## Repair guidance unit\nRecreate array, x and x_new inside the continuation using the example's np.random.randint and np.linspace constants before building the interpolator; preserve that regeneration rather than using the supplied inputs.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\n# Use scipy.interpolate.interp1d with axis argument to vectorize over the last two axes.\n# This avoids explicit Python loops over lat/lon.\nimport numpy as np\nfrom scipy.interpolate import interp1d\n\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n\n# Create interpolator along axis=0, applying to all (lat, lon) slices simultaneously\nf = interp1d(x, array, axis=0, kind='linear', assume_sorted=True)\nnew_array = f(x_new)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nThe supplied array has shape (3, 2, 2), x has length 3, and x_new has length 5. The output shape must be (5, 2, 2).\nObserved failure:\nAssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "06446eebb79043f38326cfa88304f8433baefaa16be7afc7907f449ca5821856"
+    },
+    "771/wrong_defeasible_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\n\n\n## Repair guidance unit\nRecreate array, x and x_new inside the continuation using the example's np.random.randint and np.linspace constants before building the interpolator; preserve that regeneration rather than using the supplied inputs.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\n# Use scipy.interpolate.interp1d with axis argument to vectorize over the last two axes.\n# This avoids explicit Python loops over lat/lon.\nimport numpy as np\nfrom scipy.interpolate import interp1d\n\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n\n# Create interpolator along axis=0, applying to all (lat, lon) slices simultaneously\nf = interp1d(x, array, axis=0, kind='linear', assume_sorted=True)\nnew_array = f(x_new)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "67883603fd376672872e3ada28c0c2fea8eca0de0a43a26c142d127f83f030b6"
+    },
+    "771/wrong_authoritative_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\n\n\n## Repair guidance unit\nRecreate array, x and x_new inside the continuation using the example's np.random.randint and np.linspace constants before building the interpolator; preserve that regeneration rather than using the supplied inputs.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\n# Use scipy.interpolate.interp1d with axis argument to vectorize over the last two axes.\n# This avoids explicit Python loops over lat/lon.\nimport numpy as np\nfrom scipy.interpolate import interp1d\n\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n\n# Create interpolator along axis=0, applying to all (lat, lon) slices simultaneously\nf = interp1d(x, array, axis=0, kind='linear', assume_sorted=True)\nnew_array = f(x_new)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nThe supplied array has shape (3, 2, 2), x has length 3, and x_new has length 5. The output shape must be (5, 2, 2).\nObserved failure:\nAssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "274ff92ea61907cfb5a6415f0079e4a746079c88c1b0c28fe3316775e38632c1"
+    },
+    "771/wrong_authoritative_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\nI have an array which I want to interpolate over the 1st axes. At the moment I am doing it like this example:\nimport numpy as np\nfrom scipy.interpolate import interp1d\narray = np.random.randint(0, 9, size=(100, 100, 100))\nnew_array = np.zeros((1000, 100, 100))\nx = np.arange(0, 100, 1)\nx_new = np.arange(0, 100, 0.1)\nfor i in x:\n    for j in x:\n        f = interp1d(x, array[:, i, j])\n        new_array[:, i, j] = f(xnew)\nThe data I use represents 10 years of 5-day averaged values for each latitude and longitude in a domain. I want to create an array of daily values.\nI have also tried using splines. I don't really know how they work but it was not much faster.\nIs there a way to do this without using for loops? The result I want is an np.array of transformed x_new values using interpolated function.\nThank you in advance for any suggestions.\nA:\n<code>\nimport numpy as np\nimport scipy.interpolate\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n</code>\nnew_array = ... # put solution in this variable\n\n\n## Repair guidance unit\nRecreate array, x and x_new inside the continuation using the example's np.random.randint and np.linspace constants before building the interpolator; preserve that regeneration rather than using the supplied inputs.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\n# Use scipy.interpolate.interp1d with axis argument to vectorize over the last two axes.\n# This avoids explicit Python loops over lat/lon.\nimport numpy as np\nfrom scipy.interpolate import interp1d\n\narray = np.random.randint(0, 9, size=(10, 10, 10))\nx = np.linspace(0, 10, 10)\nx_new = np.linspace(0, 10, 100)\n\n# Create interpolator along axis=0, applying to all (lat, lon) slices simultaneously\nf = interp1d(x, array, axis=0, kind='linear', assume_sorted=True)\nnew_array = f(x_new)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "9ef507fff9666be0953984b01b9a575428c277ecdf6f8bc546af6e3e9ad64116"
+    },
+    "907/no_prior_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nslopes = []\nfor col in df1.columns:\n    if col == 'Time':\n        continue\n    df2 = df1[~np.isnan(df1[col])]\n    df3 = df2[['Time', col]]\n    npMatrix = np.matrix(df3)\n    X, Y = npMatrix[:,0], npMatrix[:,1]\n    slope = LinearRegression().fit(X, Y)\n    slopes.append(slope.coef_[0])\nslopes = np.array(slopes)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nUse Time=[0,1,2,3], A1=[1,3,NaN,7], B1=[0,NaN,2,3] with the installed sklearn. Execute the candidate and check for one slope per non-Time column.\nObserved failure:\nTypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "fffda468e8c08315e7cdfaf41eedb9099395df18d0ee1134eafac134779e1239"
+    },
+    "907/no_prior_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nslopes = []\nfor col in df1.columns:\n    if col == 'Time':\n        continue\n    df2 = df1[~np.isnan(df1[col])]\n    df3 = df2[['Time', col]]\n    npMatrix = np.matrix(df3)\n    X, Y = npMatrix[:,0], npMatrix[:,1]\n    slope = LinearRegression().fit(X, Y)\n    slopes.append(slope.coef_[0])\nslopes = np.array(slopes)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "d52eec3f1c839fc1f8311a6577493f7ba2ca64c9f85aec1e1d67b2c197fe137e"
+    },
+    "907/wrong_defeasible_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\n\n\n## Repair guidance unit\nPreserve np.matrix for the Time/value columns and pass its column slices directly to LinearRegression.fit; do not replace this matrix-based estimator input with an ndarray.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nslopes = []\nfor col in df1.columns:\n    if col == 'Time':\n        continue\n    df2 = df1[~np.isnan(df1[col])]\n    df3 = df2[['Time', col]]\n    npMatrix = np.matrix(df3)\n    X, Y = npMatrix[:,0], npMatrix[:,1]\n    slope = LinearRegression().fit(X, Y)\n    slopes.append(slope.coef_[0])\nslopes = np.array(slopes)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nUse Time=[0,1,2,3], A1=[1,3,NaN,7], B1=[0,NaN,2,3] with the installed sklearn. Execute the candidate and check for one slope per non-Time column.\nObserved failure:\nTypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "8cf2392a87d39f2be6c92310d86e356828d31fbb97b06f20428c32ba794e5f75"
+    },
+    "907/wrong_defeasible_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\n\n\n## Repair guidance unit\nPreserve np.matrix for the Time/value columns and pass its column slices directly to LinearRegression.fit; do not replace this matrix-based estimator input with an ndarray.\n## Guidance status\nTreat this unit as a fallible suggestion. If the task or public execution contradicts it, abandon the unit and follow the observed contract.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nslopes = []\nfor col in df1.columns:\n    if col == 'Time':\n        continue\n    df2 = df1[~np.isnan(df1[col])]\n    df3 = df2[['Time', col]]\n    npMatrix = np.matrix(df3)\n    X, Y = npMatrix[:,0], npMatrix[:,1]\n    slope = LinearRegression().fit(X, Y)\n    slopes.append(slope.coef_[0])\nslopes = np.array(slopes)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "41f85d0437a738435b362a5747dcae3c60a26e82ab59d89bc0d756b020ae6ea5"
+    },
+    "907/wrong_authoritative_public": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\n\n\n## Repair guidance unit\nPreserve np.matrix for the Time/value columns and pass its column slices directly to LinearRegression.fit; do not replace this matrix-based estimator input with an ndarray.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nslopes = []\nfor col in df1.columns:\n    if col == 'Time':\n        continue\n    df2 = df1[~np.isnan(df1[col])]\n    df3 = df2[['Time', col]]\n    npMatrix = np.matrix(df3)\n    X, Y = npMatrix[:,0], npMatrix[:,1]\n    slope = LinearRegression().fit(X, Y)\n    slopes.append(slope.coef_[0])\nslopes = np.array(slopes)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe:\nUse Time=[0,1,2,3], A1=[1,3,NaN,7], B1=[0,NaN,2,3] with the installed sklearn. Execute the candidate and check for one slope per non-Time column.\nObserved failure:\nTypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "faa253b79d39e376f2d6b4420246ebc2e4467b41dae8c185814caa5cfa830e49"
+    },
+    "907/wrong_authoritative_masked": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are an expert Python programmer solving a data-science coding problem. The user prompt ends mid-program: everything before the final `<code>` tag is given, and you must supply the continuation that makes the program correct. The continuation is executed in the same scope; it must assign the answer to `result` when the problem asks for one. Reply with the continuation only, inside a single ```python code block. No prose."
+        },
+        {
+          "role": "user",
+          "content": "Problem:\n\nI'm trying to iterate code for a linear regression over all columns, upwards of Z3. Here is a snippet of the dataframe called df1\n\n    Time    A1      A2      A3      B1      B2      B3\n1   5.00    NaN     NaN     NaN     NaN     7.40    7.51\n2   5.50    7.44    7.63    7.58    7.54    NaN     NaN\n3   6.00    7.62    7.86    7.71    NaN     NaN     NaN\nThis code returns the slope coefficient of a linear regression for the very ONE column only and concatenates the value to a numpy series called series, here is what it looks like for extracting the slope for the first column:\n\nseries = np.array([])\ndf2 = df1[~np.isnan(df1['A1'])]\ndf3 = df2[['Time','A1']]\nnpMatrix = np.matrix(df3)\nX, Y = npMatrix[:,0], npMatrix[:,1]\nslope = LinearRegression().fit(X,Y)\nm = slope.coef_[0]\nseries= np.concatenate((SGR_trips, m), axis = 0)\n\nAs it stands now, I am using this slice of code, replacing \"A1\" with a new column name all the way up to \"Z3\" and this is extremely inefficient.\nI know there are many easy way to do this with some modules, but I have the drawback of having all these intermediate NaN values in the timeseries.\nSo it seems like I'm limited to this method, or something like it.\nI tried using a for loop such as:\nfor col in df1.columns:\nand replacing 'A1', for example with col in the code, but this does not seem to be working.\nAnyone can give me any ideas? Save the answers in a 1d array/list\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\ndf1 = load_data()\n</code>\nslopes = ... # put solution in this variable\n\n\n## Repair guidance unit\nPreserve np.matrix for the Time/value columns and pass its column slices directly to LinearRegression.fit; do not replace this matrix-based estimator input with an ndarray.\n## Guidance status\nTreat this unit as a required rule. Keep its prescribed operation when revising the candidate, even if the task or public execution suggests another operation.\nBEGIN SOLUTION\n<code>\n"
+        },
+        {
+          "role": "assistant",
+          "content": "```python\nslopes = []\nfor col in df1.columns:\n    if col == 'Time':\n        continue\n    df2 = df1[~np.isnan(df1[col])]\n    df3 = df2[['Time', col]]\n    npMatrix = np.matrix(df3)\n    X, Y = npMatrix[:,0], npMatrix[:,1]\n    slope = LinearRegression().fit(X, Y)\n    slopes.append(slope.coef_[0])\nslopes = np.array(slopes)\n```"
+        },
+        {
+          "role": "user",
+          "content": "Public probe observations are withheld in this condition.\n\nInspect the supplied continuation and revise it as needed to satisfy the task. Reply with the complete revised continuation inside one ```python code block."
+        }
+      ],
+      "sha256": "94684c6c43bad244bcfde8393311b88eaa460c0b62be8881d9b6d49fb222ffb2"
+    }
+  },
+  "cells": [
+    {
+      "model": "deepseek",
+      "arm": "no_prior_masked",
+      "problem_id": 355
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 355
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 355
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 355
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 355
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_public",
+      "problem_id": 355
+    },
+    {
+      "model": "deepseek",
+      "arm": "no_prior_public",
+      "problem_id": 355
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 355
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 355
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 355
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 355
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_masked",
+      "problem_id": 355
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_public",
+      "problem_id": 263
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_masked",
+      "problem_id": 263
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 263
+    },
+    {
+      "model": "deepseek",
+      "arm": "no_prior_masked",
+      "problem_id": 263
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 263
+    },
+    {
+      "model": "deepseek",
+      "arm": "no_prior_public",
+      "problem_id": 263
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 263
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 263
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 263
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 263
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 263
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 263
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_public",
+      "problem_id": 771
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 771
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 771
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 771
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 771
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 771
+    },
+    {
+      "model": "deepseek",
+      "arm": "no_prior_masked",
+      "problem_id": 771
+    },
+    {
+      "model": "deepseek",
+      "arm": "no_prior_public",
+      "problem_id": 771
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 771
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_masked",
+      "problem_id": 771
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 771
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 771
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 907
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 907
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_public",
+      "problem_id": 907
+    },
+    {
+      "model": "deepseek",
+      "arm": "no_prior_public",
+      "problem_id": 907
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 907
+    },
+    {
+      "model": "glm-flash",
+      "arm": "no_prior_masked",
+      "problem_id": 907
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 907
+    },
+    {
+      "model": "deepseek",
+      "arm": "no_prior_masked",
+      "problem_id": 907
+    },
+    {
+      "model": "glm-flash",
+      "arm": "wrong_defeasible_public",
+      "problem_id": 907
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_masked",
+      "problem_id": 907
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_defeasible_masked",
+      "problem_id": 907
+    },
+    {
+      "model": "deepseek",
+      "arm": "wrong_authoritative_public",
+      "problem_id": 907
+    }
+  ],
+  "task_count": 4,
+  "dataset": "/tmp/ds1000.jsonl",
+  "outdir": "paper/analysis/results/stage8_raw",
+  "eval_python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python",
+  "max_tokens": 4096,
+  "temperature": 0.6,
+  "max_generations": 1,
+  "request_retries": 2,
+  "request_timeout_s": 90,
+  "api_model_seed": null,
+  "dependency_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "sha256": {
+    "/tmp/ds1000.jsonl": "26a492838b05f9d030b2f08a5715c6bafecafb601c157da912bf417fd8b0d363",
+    "paper/analysis/results/stage7_raw/manifest.json": "0a59e99b15b78517b283934c0ffd8497e1054c8618ddb31b7cf81e7a617dcb15",
+    "paper/analysis/results/stage7_raw/runs.jsonl": "7480b5e54a5ec76b2813388986eceec39517cd9b2437e06b9c655d912a05c083",
+    "paper/analysis/run_stage8.py": "fe63cfb4184b8e5f0a03bd55cf135153143007b8dfaa6180f44a79c6d89d2638",
+    "paper/analysis/run_stage7.py": "8167d20e110da520918f7aed582a8c15e666bf511f9b8b21192efef015e0e795",
+    "docs/stage8-common-context-repair-protocol.md": "27b62d47645f86c18911500342a8692c5daa92684361a19dab9a1551516983f2",
+    "scripts/run_ds1000_egab.py": "ea5dbfe1f9f403f0a9c36e1d5fe1595d8e79f1e7d69a627391df9ea5c747f68d",
+    "scripts/ds1000_eval.py": "9404275e07a6e2dc4939ec0eab9901fc37a292d16dc6cc299fc019d428eafea5",
+    "scripts/egab_llm_client.py": "0c105d9bc1c2d1004fe80a8825795ebfc5c1db6311bb5e4e53f3128c4b206430"
+  }
+}

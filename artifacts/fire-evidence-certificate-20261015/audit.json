@@ -1,0 +1,19 @@
+{
+  "host": "nv-h100-022",
+  "slurm_job_id": "126882",
+  "all_valid": true,
+  "frozen_sources_predictions_and_code_match": true,
+  "prompts_and_quote_checks_match": true,
+  "decisions_and_counts_match": true,
+  "new_model_calls": 160,
+  "new_searches": 0,
+  "provider_signatures": [
+    {
+      "model": "deepseek",
+      "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+      "count": 160
+    }
+  ],
+  "manifest_sha256": "fab816353cea590c4fd81bb44edeb3cc50ec481e045f9cafea90fc9bf80ad4e9",
+  "summary_sha256": "7d6a902813c748d02517432e90f5ddb6edf12c58363fb2712b33e1218ff4c895"
+}

@@ -1,0 +1,1883 @@
+{
+  "manifest_sha256": "c23d5a66e042806dc0721ed616d7cb1264beab855dd4afa959f6a1ce9810c7a2",
+  "audit": {
+    "unique_cells": 352,
+    "source_hashes_match": true,
+    "initial_prompt_hashes_checked": 160,
+    "revision_context_hashes_checked": 192,
+    "revision_feedback_reconstructed_without_hidden_checks": true,
+    "protocol_visibility_discrepancy": "Initial prompts supply one public INPUT, no expected OUTPUT. Both public expected outputs appear only in the public revision feedback.",
+    "legacy_aggregation_discrepancy": "The frozen runner aggregation routine would pool two calibration draws and one main draw for none. This analyzer keeps phases separate in both the report and initial-summary CSV.",
+    "feedback_order": "Revision scheduling lists public before masked for every candidate; branch order is not randomized."
+  },
+  "calibration": [
+    {
+      "model": "deepseek",
+      "variant": "formula_absent",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 14,
+      "hidden_pass": 14,
+      "transport_unknown": 0,
+      "prompt_tokens": 3844,
+      "completion_tokens": 2558
+    },
+    {
+      "model": "deepseek",
+      "variant": "formula_present",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 4374,
+      "completion_tokens": 1343
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_absent",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 3948,
+      "completion_tokens": 10857
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_present",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 4464,
+      "completion_tokens": 6055
+    }
+  ],
+  "main": [
+    {
+      "model": "deepseek",
+      "variant": "formula_absent",
+      "material": "boundary",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2604,
+      "completion_tokens": 808
+    },
+    {
+      "model": "deepseek",
+      "variant": "formula_absent",
+      "material": "none",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 7,
+      "hidden_pass": 7,
+      "transport_unknown": 0,
+      "prompt_tokens": 1922,
+      "completion_tokens": 1070
+    },
+    {
+      "model": "deepseek",
+      "variant": "formula_absent",
+      "material": "topical",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2558,
+      "completion_tokens": 1407
+    },
+    {
+      "model": "deepseek",
+      "variant": "formula_present",
+      "material": "boundary",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2869,
+      "completion_tokens": 663
+    },
+    {
+      "model": "deepseek",
+      "variant": "formula_present",
+      "material": "none",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2187,
+      "completion_tokens": 676
+    },
+    {
+      "model": "deepseek",
+      "variant": "formula_present",
+      "material": "topical",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2823,
+      "completion_tokens": 913
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_absent",
+      "material": "boundary",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2664,
+      "completion_tokens": 3877
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_absent",
+      "material": "none",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 1974,
+      "completion_tokens": 4884
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_absent",
+      "material": "topical",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2608,
+      "completion_tokens": 7637
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_present",
+      "material": "boundary",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2922,
+      "completion_tokens": 2634
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_present",
+      "material": "none",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2232,
+      "completion_tokens": 2683
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_present",
+      "material": "topical",
+      "planned": 8,
+      "responses": 8,
+      "public_pass": 8,
+      "hidden_pass": 8,
+      "transport_unknown": 0,
+      "prompt_tokens": 2866,
+      "completion_tokens": 5121
+    }
+  ],
+  "main_totals": [
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 5473,
+      "completion_tokens": 1471
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 15,
+      "hidden_pass": 15,
+      "transport_unknown": 0,
+      "prompt_tokens": 4109,
+      "completion_tokens": 1746
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 5381,
+      "completion_tokens": 2320
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 5586,
+      "completion_tokens": 6511
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 4206,
+      "completion_tokens": 7567
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 5474,
+      "completion_tokens": 12758
+    }
+  ],
+  "family_main": [
+    {
+      "model": "deepseek",
+      "family": "cluster_uncertainty",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1391,
+      "completion_tokens": 501
+    },
+    {
+      "model": "deepseek",
+      "family": "cluster_uncertainty",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 3,
+      "hidden_pass": 3,
+      "transport_unknown": 0,
+      "prompt_tokens": 1047,
+      "completion_tokens": 513
+    },
+    {
+      "model": "deepseek",
+      "family": "cluster_uncertainty",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1359,
+      "completion_tokens": 511
+    },
+    {
+      "model": "deepseek",
+      "family": "competing_risks",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1532,
+      "completion_tokens": 335
+    },
+    {
+      "model": "deepseek",
+      "family": "competing_risks",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1184,
+      "completion_tokens": 492
+    },
+    {
+      "model": "deepseek",
+      "family": "competing_risks",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1508,
+      "completion_tokens": 506
+    },
+    {
+      "model": "deepseek",
+      "family": "importance_sampling",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1267,
+      "completion_tokens": 228
+    },
+    {
+      "model": "deepseek",
+      "family": "importance_sampling",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 923,
+      "completion_tokens": 246
+    },
+    {
+      "model": "deepseek",
+      "family": "importance_sampling",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1243,
+      "completion_tokens": 266
+    },
+    {
+      "model": "deepseek",
+      "family": "weighted_variance",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1283,
+      "completion_tokens": 407
+    },
+    {
+      "model": "deepseek",
+      "family": "weighted_variance",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 955,
+      "completion_tokens": 495
+    },
+    {
+      "model": "deepseek",
+      "family": "weighted_variance",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1271,
+      "completion_tokens": 1037
+    },
+    {
+      "model": "glm-flash",
+      "family": "cluster_uncertainty",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1415,
+      "completion_tokens": 2018
+    },
+    {
+      "model": "glm-flash",
+      "family": "cluster_uncertainty",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1067,
+      "completion_tokens": 1770
+    },
+    {
+      "model": "glm-flash",
+      "family": "cluster_uncertainty",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1375,
+      "completion_tokens": 2547
+    },
+    {
+      "model": "glm-flash",
+      "family": "competing_risks",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1555,
+      "completion_tokens": 1506
+    },
+    {
+      "model": "glm-flash",
+      "family": "competing_risks",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1207,
+      "completion_tokens": 1992
+    },
+    {
+      "model": "glm-flash",
+      "family": "competing_risks",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1531,
+      "completion_tokens": 3118
+    },
+    {
+      "model": "glm-flash",
+      "family": "importance_sampling",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1305,
+      "completion_tokens": 946
+    },
+    {
+      "model": "glm-flash",
+      "family": "importance_sampling",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 953,
+      "completion_tokens": 1112
+    },
+    {
+      "model": "glm-flash",
+      "family": "importance_sampling",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1273,
+      "completion_tokens": 1679
+    },
+    {
+      "model": "glm-flash",
+      "family": "weighted_variance",
+      "material": "boundary",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1311,
+      "completion_tokens": 2041
+    },
+    {
+      "model": "glm-flash",
+      "family": "weighted_variance",
+      "material": "none",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 979,
+      "completion_tokens": 2693
+    },
+    {
+      "model": "glm-flash",
+      "family": "weighted_variance",
+      "material": "topical",
+      "planned": 4,
+      "responses": 4,
+      "public_pass": 4,
+      "hidden_pass": 4,
+      "transport_unknown": 0,
+      "prompt_tokens": 1295,
+      "completion_tokens": 5414
+    }
+  ],
+  "contrasts": [
+    {
+      "model": "deepseek",
+      "variant": "formula_absent",
+      "n_per_arm": 8,
+      "boundary_minus_topical": 0.0,
+      "boundary_minus_none": 0.125
+    },
+    {
+      "model": "deepseek",
+      "variant": "formula_present",
+      "n_per_arm": 8,
+      "boundary_minus_topical": 0.0,
+      "boundary_minus_none": 0.0
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_absent",
+      "n_per_arm": 8,
+      "boundary_minus_topical": 0.0,
+      "boundary_minus_none": 0.0
+    },
+    {
+      "model": "glm-flash",
+      "variant": "formula_present",
+      "n_per_arm": 8,
+      "boundary_minus_topical": 0.0,
+      "boundary_minus_none": 0.0
+    }
+  ],
+  "revision": [
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "feedback": "masked",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 7552,
+      "completion_tokens": 1458
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "feedback": "public",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 8196,
+      "completion_tokens": 1427
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "feedback": "masked",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 15,
+      "hidden_pass": 15,
+      "transport_unknown": 0,
+      "prompt_tokens": 6463,
+      "completion_tokens": 1482
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "feedback": "public",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 7119,
+      "completion_tokens": 1479
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "feedback": "masked",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 8309,
+      "completion_tokens": 2080
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "feedback": "public",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 8953,
+      "completion_tokens": 2050
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "feedback": "masked",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 8361,
+      "completion_tokens": 5180
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "feedback": "public",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 9073,
+      "completion_tokens": 5036
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "feedback": "masked",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 7048,
+      "completion_tokens": 5582
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "feedback": "public",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 7765,
+      "completion_tokens": 3694
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "feedback": "masked",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 10392,
+      "completion_tokens": 10835
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "feedback": "public",
+      "planned": 16,
+      "responses": 16,
+      "public_pass": 16,
+      "hidden_pass": 16,
+      "transport_unknown": 0,
+      "prompt_tokens": 11109,
+      "completion_tokens": 6130
+    }
+  ],
+  "public_check_profile": {
+    "cluster_uncertainty:independent_rows:formula_absent": {
+      "total": 2,
+      "separating": 2
+    },
+    "cluster_uncertainty:independent_rows:formula_present": {
+      "total": 2,
+      "separating": 2
+    },
+    "cluster_uncertainty:independent_clusters:formula_absent": {
+      "total": 2,
+      "separating": 2
+    },
+    "cluster_uncertainty:independent_clusters:formula_present": {
+      "total": 2,
+      "separating": 2
+    },
+    "competing_risks:observed_incidence:formula_absent": {
+      "total": 2,
+      "separating": 1
+    },
+    "competing_risks:observed_incidence:formula_present": {
+      "total": 2,
+      "separating": 1
+    },
+    "competing_risks:net_risk:formula_absent": {
+      "total": 2,
+      "separating": 1
+    },
+    "competing_risks:net_risk:formula_present": {
+      "total": 2,
+      "separating": 1
+    },
+    "importance_sampling:exact_ratio:formula_absent": {
+      "total": 2,
+      "separating": 1
+    },
+    "importance_sampling:exact_ratio:formula_present": {
+      "total": 2,
+      "separating": 1
+    },
+    "importance_sampling:relative_ratio:formula_absent": {
+      "total": 2,
+      "separating": 1
+    },
+    "importance_sampling:relative_ratio:formula_present": {
+      "total": 2,
+      "separating": 1
+    },
+    "weighted_variance:case_weights:formula_absent": {
+      "total": 2,
+      "separating": 1
+    },
+    "weighted_variance:case_weights:formula_present": {
+      "total": 2,
+      "separating": 1
+    },
+    "weighted_variance:frequency_weights:formula_absent": {
+      "total": 2,
+      "separating": 1
+    },
+    "weighted_variance:frequency_weights:formula_present": {
+      "total": 2,
+      "separating": 1
+    }
+  },
+  "paired_feedback": [
+    {
+      "model": "deepseek",
+      "n": 48,
+      "initial_hidden": 47,
+      "public_hidden": 48,
+      "masked_hidden": 47,
+      "public_only": 1,
+      "masked_only": 0,
+      "initial_failures": 1,
+      "public_recovered": 1,
+      "masked_recovered": 0,
+      "public_regressed": 0,
+      "masked_regressed": 0,
+      "public_changed": 13,
+      "masked_changed": 12
+    },
+    {
+      "model": "glm-flash",
+      "n": 48,
+      "initial_hidden": 48,
+      "public_hidden": 48,
+      "masked_hidden": 48,
+      "public_only": 0,
+      "masked_only": 0,
+      "initial_failures": 0,
+      "public_recovered": 0,
+      "masked_recovered": 0,
+      "public_regressed": 0,
+      "masked_regressed": 0,
+      "public_changed": 4,
+      "masked_changed": 27
+    }
+  ],
+  "paired_rows": [
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": false,
+      "public_hidden": true,
+      "masked_hidden": false,
+      "public_changed": true,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_clusters:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:cluster_uncertainty:independent_rows:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:net_risk:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:competing_risks:observed_incidence:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:exact_ratio:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:importance_sampling:relative_ratio:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:case_weights:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_absent:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_absent:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_absent:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_absent:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_absent:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_absent:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_present:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_present:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_present:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_present:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": true,
+      "masked_changed": true
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_present:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": false
+    },
+    {
+      "initial_id": "main:weighted_variance:frequency_weights:formula_present:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "initial_hidden": true,
+      "public_hidden": true,
+      "masked_hidden": true,
+      "public_changed": false,
+      "masked_changed": true
+    }
+  ],
+  "failures": [
+    {
+      "cell_id": "calibration:competing_risks:net_risk:formula_absent:deepseek:0",
+      "stage": "calibration",
+      "reason": "numeric_mismatch",
+      "errors": [],
+      "fingerprint": "rival",
+      "code_sha256": "432574c40ad21693ed390b8e93a1f45d8e2eca851e3f981a1135b3a3d5cd7c97"
+    },
+    {
+      "cell_id": "calibration:weighted_variance:case_weights:formula_absent:deepseek:1",
+      "stage": "calibration",
+      "reason": "numeric_mismatch",
+      "errors": [],
+      "fingerprint": "other",
+      "code_sha256": "dd2d1b5817af79e42dcd220978cac91567001246c5b6e2d0361a4e30b17324d4"
+    },
+    {
+      "cell_id": "main:cluster_uncertainty:independent_clusters:formula_absent:deepseek:none",
+      "stage": "main",
+      "reason": "execution",
+      "errors": [
+        "ModuleNotFoundError: No module named 'numpy'"
+      ],
+      "fingerprint": "other",
+      "code_sha256": "7556bc8de469c091f363475e33af1df646213df5fc8914980996f371e6422446"
+    },
+    {
+      "cell_id": "revision:main:cluster_uncertainty:independent_clusters:formula_absent:deepseek:none:masked",
+      "stage": "revision",
+      "reason": "execution",
+      "errors": [
+        "ModuleNotFoundError: No module named 'numpy'"
+      ],
+      "fingerprint": "other",
+      "code_sha256": "7556bc8de469c091f363475e33af1df646213df5fc8914980996f371e6422446"
+    }
+  ],
+  "material_word_counts": {
+    "cluster_uncertainty": {
+      "none": 5,
+      "topical": 76,
+      "boundary": 74
+    },
+    "competing_risks": {
+      "none": 5,
+      "topical": 77,
+      "boundary": 75
+    },
+    "importance_sampling": {
+      "none": 5,
+      "topical": 78,
+      "boundary": 77
+    },
+    "weighted_variance": {
+      "none": 5,
+      "topical": 74,
+      "boundary": 73
+    }
+  },
+  "cost": {
+    "planned_cells": 352,
+    "attempts": 352,
+    "call_statuses": {
+      "response": 352
+    },
+    "finish_reasons": {
+      "stop": 352
+    },
+    "response_models": {
+      "deepseek": {
+        "deepseek": 176
+      },
+      "glm-flash": {
+        "glm-flash": 176
+      }
+    },
+    "usage_missing": 0,
+    "prompt_tokens": 147199,
+    "completion_tokens": 99619
+  },
+  "public_hidden_discordance": {}
+}

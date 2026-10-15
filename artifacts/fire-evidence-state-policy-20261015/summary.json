@@ -1,0 +1,127 @@
+{
+  "analysis": "Retrospective cached policy stitching; no online agent intervention",
+  "baselines": {
+    "initial_only": {
+      "tasks": 80,
+      "correct": 68,
+      "accuracy": 0.85,
+      "macro_f1": 0.8,
+      "tokens": 33950,
+      "model_calls": 80,
+      "logical_searches": 80
+    },
+    "generic_search": {
+      "tasks": 80,
+      "correct": 65,
+      "accuracy": 0.8125,
+      "macro_f1": 0.7614788312462731,
+      "tokens": 83872,
+      "model_calls": 160,
+      "logical_searches": 160
+    },
+    "targeted_search": {
+      "tasks": 80,
+      "correct": 69,
+      "accuracy": 0.8625,
+      "macro_f1": 0.8250844762472669,
+      "tokens": 90025,
+      "model_calls": 160,
+      "logical_searches": 160
+    }
+  },
+  "policy_including_state_cost": {
+    "tasks": 80,
+    "correct": 69,
+    "accuracy": 0.8625,
+    "macro_f1": 0.8250844762472669,
+    "tokens": 157871,
+    "model_calls": 289,
+    "logical_searches": 129
+  },
+  "state_cost": {
+    "tokens": 89788,
+    "model_calls": 160
+  },
+  "extra_searches_selected": 49,
+  "state_output_status": {
+    "completed": 78,
+    "model_output_failure": 2
+  },
+  "paired_vs_baselines": {
+    "initial_only": {
+      "corrected": 2,
+      "harmed": 1,
+      "net": 1,
+      "token_ratio": 4.650103092783505
+    },
+    "generic_search": {
+      "corrected": 5,
+      "harmed": 1,
+      "net": 4,
+      "token_ratio": 1.8822849103395651
+    },
+    "targeted_search": {
+      "corrected": 0,
+      "harmed": 0,
+      "net": 0,
+      "token_ratio": 1.7536351013607332
+    }
+  },
+  "state_strata": {
+    "support": {
+      "tasks": 24,
+      "correct_initial": 21,
+      "targeted_corrects": 0,
+      "targeted_harms": 0
+    },
+    "refute": {
+      "tasks": 5,
+      "correct_initial": 5,
+      "targeted_corrects": 0,
+      "targeted_harms": 0
+    },
+    "insufficient": {
+      "tasks": 49,
+      "correct_initial": 41,
+      "targeted_corrects": 2,
+      "targeted_harms": 1
+    },
+    "None": {
+      "tasks": 2,
+      "correct_initial": 1,
+      "targeted_corrects": 0,
+      "targeted_harms": 0
+    }
+  },
+  "same_search_budget_random_reference": {
+    "matched_extra_searches": 49,
+    "sampling": "Uniform subset of all 80 tasks of exactly this size; includes identical full state overhead.",
+    "expected_correct": 68.6125,
+    "expected_tokens": 158083.9375,
+    "correct_gain_distribution": {
+      "-1": 0.09244157740993184,
+      "0": 0.35052336903602727,
+      "1": 0.40912852969814995,
+      "2": 0.14790652385589095
+    },
+    "chance_to_match_or_exceed_policy_given_cached_predictions": 0.5570350535540409,
+    "interpretation": "Conditional reference distribution over these recorded predictions, not a population significance test; tokens are matched in expectation only."
+  },
+  "recorded_prediction_oracles": {
+    "initial_or_targeted": 70,
+    "any_recorded_arm": 71,
+    "targeted_corrects_initial_errors": 2,
+    "targeted_harms_initial_correct": 1,
+    "warning": "Outcome-aware oracle over recorded predictions only; not deployable, not a bound on future queries, models, or reruns."
+  },
+  "new_model_calls": 0,
+  "new_searches": 0,
+  "new_embeddings": 0,
+  "limitations": [
+    "All 80 development tasks and prior results were already exposed; routing is retrospective.",
+    "Policy splices frozen predictions without exposing the state to the cached query planner or verifier.",
+    "Matching initial evidence does not establish the semantic validity of the state labels.",
+    "No natural-group-independent evaluation or full FIRE/EGAB comparison is performed.",
+    "Benchmark-label agreement can differ from evidence sufficiency and factual validity."
+  ]
+}

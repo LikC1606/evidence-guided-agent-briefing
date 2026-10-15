@@ -1,0 +1,52 @@
+{
+  "frozen_at": 1791286228.0595803,
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_stream_transfer.py": "0b67a5ad36bec41767f1de63b7d9212bf917fbaca2dd9b88844c6a6ec928841b",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-eeg-stream-transfer-protocol.md": "97c9f02f9b6501df7788a6208be31b3db02f1b4fe5acbd3d663c4e9af0395a9d",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_operational_transfer.py": "bdd5c8c604715d0b0cb18216541f2393a3f1176ffebb6c637845d1c1d1e4f13f",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/prior_stream_transport.py": "a508009b55c8fe169d02c088b69bf8f0744a99bb889afee9d3174a7ba8f62ac4",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_agent_calibration.py": "9554dc9ef2fffa6e77dcfbb11bb21c9d4f4fced6ada91a0dbbe01ee21f5e5094",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/calibrate_prior_numerical_delivery.py": "d62bab64bb366a43703af73d33b6e19595f5a750c84eb39ce07131c4a886b910",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_numerical_delivery_contract_raw/analysis.json": "1e3c94728606d8d17b920cbec984f2cdabfaedc48b09a8b06731bed91c1a2b61"
+  },
+  "subjects": {
+    "09": {
+      "file_id": "62f6bfe60beb5f05efb0a877",
+      "size": 1071469818,
+      "sha256": "7c5a67083e5c5b73f2d2ede03d7e76f082f6d61ae4f74ec08783ce5841b0604b"
+    },
+    "10": {
+      "file_id": "62f6bfe52331f10c51b0ec10",
+      "size": 1071595380,
+      "sha256": "6cd7111bbd8d62d29b05abe0533fa6bca8f634ef85ce9c19ae8ab0a853681094"
+    }
+  },
+  "final_indices": [
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+  ]
+}

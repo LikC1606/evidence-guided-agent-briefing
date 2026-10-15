@@ -1,0 +1,266 @@
+{
+  "audit": {
+    "aggregate_sha256": "768f7d739d3217908e2f88a576ed8a9d7af05593329d9fd90a3aafd77d63abc3",
+    "analysis_source_sha256": "770936e524ccc5722e311574ed63181e3d55edd47ac2f8bc8f32c7c254af39a7",
+    "compared_pairs": 96,
+    "executed_candidates": 0,
+    "requested_models": 0,
+    "all_invalid_candidates_length_terminated": true
+  },
+  "comparisons": [
+    {
+      "model": "deepseek",
+      "intervention": "registry_before",
+      "baseline": "briefing_before",
+      "transitions": {
+        "correct_mapping -> correct_mapping": 11,
+        "correct_mapping -> inverse_mapping": 1
+      },
+      "inverse_to_correct": [],
+      "observed_net": -1,
+      "length_unknown_assignment_lower": -1,
+      "length_unknown_assignment_upper": -1,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "intervention": "registry_after",
+      "baseline": "briefing_after",
+      "transitions": {
+        "inverse_mapping -> correct_mapping": 2,
+        "correct_mapping -> correct_mapping": 8,
+        "inverse_mapping -> inverse_mapping": 2
+      },
+      "inverse_to_correct": [
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "baseline_cell": "review:group_se:1:inverse:deepseek:briefing_after",
+          "intervention_cell": "review:group_se:1:inverse:deepseek:registry_after"
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "baseline_cell": "review:group_average:1:inverse:deepseek:briefing_after",
+          "intervention_cell": "review:group_average:1:inverse:deepseek:registry_after"
+        }
+      ],
+      "observed_net": 2,
+      "length_unknown_assignment_lower": 2,
+      "length_unknown_assignment_upper": 2,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "intervention": "briefing_after",
+      "baseline": "briefing_before",
+      "transitions": {
+        "correct_mapping -> inverse_mapping": 4,
+        "correct_mapping -> correct_mapping": 8
+      },
+      "inverse_to_correct": [],
+      "observed_net": -4,
+      "length_unknown_assignment_lower": -4,
+      "length_unknown_assignment_upper": -4,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "intervention": "registry_after",
+      "baseline": "registry_before",
+      "transitions": {
+        "correct_mapping -> correct_mapping": 10,
+        "inverse_mapping -> inverse_mapping": 1,
+        "correct_mapping -> inverse_mapping": 1
+      },
+      "inverse_to_correct": [],
+      "observed_net": -1,
+      "length_unknown_assignment_lower": -1,
+      "length_unknown_assignment_upper": -1,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "intervention": "registry_before",
+      "baseline": "briefing_before",
+      "transitions": {
+        "inverse_mapping -> correct_mapping": 6,
+        "invalid_code -> invalid_code": 2,
+        "correct_mapping -> correct_mapping": 2,
+        "invalid_code -> correct_mapping": 2
+      },
+      "inverse_to_correct": [
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "baseline_cell": "review:importance_expectation:1:inverse:glm-flash:briefing_before",
+          "intervention_cell": "review:importance_expectation:1:inverse:glm-flash:registry_before"
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "baseline_cell": "review:weighted_spread:1:inverse:glm-flash:briefing_before",
+          "intervention_cell": "review:weighted_spread:1:inverse:glm-flash:registry_before"
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "baseline_cell": "review:missing_mean:0:inverse:glm-flash:briefing_before",
+          "intervention_cell": "review:missing_mean:0:inverse:glm-flash:registry_before"
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "baseline_cell": "review:group_se:0:inverse:glm-flash:briefing_before",
+          "intervention_cell": "review:group_se:0:inverse:glm-flash:registry_before"
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "baseline_cell": "review:importance_expectation:0:inverse:glm-flash:briefing_before",
+          "intervention_cell": "review:importance_expectation:0:inverse:glm-flash:registry_before"
+        },
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "baseline_cell": "review:group_average:0:inverse:glm-flash:briefing_before",
+          "intervention_cell": "review:group_average:0:inverse:glm-flash:registry_before"
+        }
+      ],
+      "observed_net": 8,
+      "length_unknown_assignment_lower": 4,
+      "length_unknown_assignment_upper": 10,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "intervention": "registry_after",
+      "baseline": "briefing_after",
+      "transitions": {
+        "inverse_mapping -> invalid_code": 2,
+        "inverse_mapping -> correct_mapping": 6,
+        "invalid_code -> invalid_code": 1,
+        "correct_mapping -> correct_mapping": 1,
+        "invalid_code -> correct_mapping": 1,
+        "inverse_mapping -> inverse_mapping": 1
+      },
+      "inverse_to_correct": [
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "baseline_cell": "review:risk_summary:1:inverse:glm-flash:briefing_after",
+          "intervention_cell": "review:risk_summary:1:inverse:glm-flash:registry_after"
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "baseline_cell": "review:group_average:1:inverse:glm-flash:briefing_after",
+          "intervention_cell": "review:group_average:1:inverse:glm-flash:registry_after"
+        },
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "baseline_cell": "review:group_average:0:inverse:glm-flash:briefing_after",
+          "intervention_cell": "review:group_average:0:inverse:glm-flash:registry_after"
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "baseline_cell": "review:missing_mean:1:inverse:glm-flash:briefing_after",
+          "intervention_cell": "review:missing_mean:1:inverse:glm-flash:registry_after"
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "baseline_cell": "review:missing_mean:0:inverse:glm-flash:briefing_after",
+          "intervention_cell": "review:missing_mean:0:inverse:glm-flash:registry_after"
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "baseline_cell": "review:importance_expectation:0:inverse:glm-flash:briefing_after",
+          "intervention_cell": "review:importance_expectation:0:inverse:glm-flash:registry_after"
+        }
+      ],
+      "observed_net": 7,
+      "length_unknown_assignment_lower": 5,
+      "length_unknown_assignment_upper": 10,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "intervention": "briefing_after",
+      "baseline": "briefing_before",
+      "transitions": {
+        "inverse_mapping -> inverse_mapping": 5,
+        "correct_mapping -> inverse_mapping": 2,
+        "invalid_code -> inverse_mapping": 2,
+        "inverse_mapping -> correct_mapping": 1,
+        "invalid_code -> invalid_code": 2
+      },
+      "inverse_to_correct": [
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "baseline_cell": "review:weighted_spread:1:inverse:glm-flash:briefing_before",
+          "intervention_cell": "review:weighted_spread:1:inverse:glm-flash:briefing_after"
+        }
+      ],
+      "observed_net": -1,
+      "length_unknown_assignment_lower": -5,
+      "length_unknown_assignment_upper": 1,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "intervention": "registry_after",
+      "baseline": "registry_before",
+      "transitions": {
+        "correct_mapping -> invalid_code": 2,
+        "correct_mapping -> correct_mapping": 7,
+        "invalid_code -> invalid_code": 1,
+        "invalid_code -> correct_mapping": 1,
+        "correct_mapping -> inverse_mapping": 1
+      },
+      "inverse_to_correct": [],
+      "observed_net": -2,
+      "length_unknown_assignment_lower": -4,
+      "length_unknown_assignment_upper": 1,
+      "denominator": 12
+    }
+  ],
+  "token_pairs": [
+    {
+      "model": "deepseek",
+      "placement": "before",
+      "equal_bytes": true,
+      "registry_minus_briefing_prompt_token_differences": {
+        "-1": 12
+      }
+    },
+    {
+      "model": "deepseek",
+      "placement": "after",
+      "equal_bytes": true,
+      "registry_minus_briefing_prompt_token_differences": {
+        "-1": 12
+      }
+    },
+    {
+      "model": "glm-flash",
+      "placement": "before",
+      "equal_bytes": true,
+      "registry_minus_briefing_prompt_token_differences": {
+        "-1": 12
+      }
+    },
+    {
+      "model": "glm-flash",
+      "placement": "after",
+      "equal_bytes": true,
+      "registry_minus_briefing_prompt_token_differences": {
+        "-1": 12
+      }
+    }
+  ]
+}

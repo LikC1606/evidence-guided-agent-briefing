@@ -1,0 +1,885 @@
+{
+  "host": "nv-h100-022",
+  "slurm_job_id": "126549",
+  "new_model_calls": 400,
+  "unique_logical_searches": 240,
+  "all_valid": true,
+  "matched_search_budgets": true,
+  "native_verdict_prompts_match": true,
+  "source_records_match_raw_responses": true,
+  "labels_and_exclusions_match": true,
+  "frozen_code_hashes_match": true,
+  "statistics_independently_match": true,
+  "metrics": {
+    "initial_only": {
+      "correct": 68,
+      "accuracy": 0.85,
+      "confusion": {
+        "tp": 54,
+        "tn": 14,
+        "fp": 8,
+        "fn": 4
+      },
+      "macro_f1": 0.8,
+      "tokens": 33950
+    },
+    "generic_search": {
+      "correct": 65,
+      "accuracy": 0.8125,
+      "confusion": {
+        "tp": 51,
+        "tn": 14,
+        "fp": 8,
+        "fn": 7
+      },
+      "macro_f1": 0.7614788312462731,
+      "tokens": 83872
+    },
+    "targeted_search": {
+      "correct": 69,
+      "accuracy": 0.8625,
+      "confusion": {
+        "tp": 53,
+        "tn": 16,
+        "fp": 6,
+        "fn": 5
+      },
+      "macro_f1": 0.8250844762472669,
+      "tokens": 90025
+    }
+  },
+  "paired": {
+    "targeted_search_vs_generic_search": {
+      "attempted_pairs": 80,
+      "candidate_only_correct": 5,
+      "control_only_correct": 1,
+      "mcnemar_exact_p": 0.21875
+    },
+    "generic_search_vs_initial_only": {
+      "attempted_pairs": 80,
+      "candidate_only_correct": 2,
+      "control_only_correct": 5,
+      "mcnemar_exact_p": 0.453125
+    },
+    "targeted_search_vs_initial_only": {
+      "attempted_pairs": 80,
+      "candidate_only_correct": 2,
+      "control_only_correct": 1,
+      "mcnemar_exact_p": 1.0
+    }
+  },
+  "token_ratio": 1.0733617893933614,
+  "screen_passed": true,
+  "source_novelty": {
+    "generic_search": {
+      "returned_sources": 225,
+      "new_urls": 180,
+      "empty_searches": 3,
+      "repeated_initial_queries": 0
+    },
+    "targeted_search": {
+      "returned_sources": 228,
+      "new_urls": 177,
+      "empty_searches": 4,
+      "repeated_initial_queries": 0
+    }
+  },
+  "primary_discordant": [
+    {
+      "id": "factcheckbench-0124",
+      "claim": "Openlink Software acquired Mondeca in 2020.",
+      "label": "false",
+      "predictions": {
+        "initial_only": "true",
+        "generic_search": "true",
+        "targeted_search": "false"
+      },
+      "effect": "helped",
+      "initial_sources": [
+        {
+          "rank": 1,
+          "title": "OpenLink Software",
+          "url": "https://www.openlinksw.com/",
+          "snippet": "Achieve high-performance, seamless semantic harmonization of data across all your data spaces — including databases, knowledge graphs, filesystems, and APIs.",
+          "attributes": {}
+        },
+        {
+          "rank": 2,
+          "title": "OpenLink Software",
+          "url": "https://x.com/OpenLink",
+          "snippet": "Secure access to data, information & knowledge—bringing trusted context to AI Agents, Skills & Tools so they can reason & act.",
+          "attributes": {}
+        },
+        {
+          "rank": 3,
+          "title": "Weekly Summary 2020-07-17",
+          "url": "https://community.openlinksw.com/t/weekly-summary-2020-07-17/1850",
+          "snippet": "OpenLink Software Community · Weekly Summary 2020-07-17 · Announcements ... Archived listing of weekly summaries from January 2020 to June, 2020.",
+          "attributes": {}
+        }
+      ],
+      "extra_searches": {
+        "generic_search": {
+          "query": "Mondeca acquired by OpenLink Software 2020",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Mondeca: Taxonomy, Ontology & Knowledge Graph ...",
+              "url": "https://mondeca.com/",
+              "snippet": "Fluree Mondeca's semantic product suite specializes in taxonomy & ontology management software, AI content annotation, and knowledge graph management.",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "OpenLink Software",
+              "url": "https://x.com/OpenLink",
+              "snippet": "UDA + Virtuoso + OPAL: Secure access to data, information & knowledge—bringing trusted context to AI Agents, Skills & Tools so they can reason & act.",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "About Us",
+              "url": "https://mondeca.com/about-us-2/",
+              "snippet": "Fluree Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management.",
+              "attributes": {}
+            }
+          ]
+        },
+        "targeted_search": {
+          "query": "OpenLink Software Mondeca acquisition 2020",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "OpenLink Software",
+              "url": "https://www.openlinksw.com/",
+              "snippet": "Achieve high-performance, seamless semantic harmonization of data across all your data spaces — including databases, knowledge graphs, filesystems, and APIs.",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "OpenLink Software Seller Profile | AWS Marketplace",
+              "url": "https://aws.amazon.com/marketplace/seller-profile?id=1b9b499d-15e3-479d-a644-da16d45c40a7",
+              "snippet": "OpenLink Software, founded in 1992, is an acclaimed technology innovator and leading vendor of standards compliant technology covering: database ...",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "OpenLink Software",
+              "url": "https://x.com/OpenLink",
+              "snippet": "UDA + Virtuoso + OPAL: Secure access to data, information & knowledge—bringing trusted context to AI Agents, Skills & Tools so they can reason & act.",
+              "attributes": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0140",
+      "claim": "The peregrine falcon is the fastest animal with wings and fur.",
+      "label": "true",
+      "predictions": {
+        "initial_only": "true",
+        "generic_search": "false",
+        "targeted_search": "true"
+      },
+      "effect": "helped",
+      "initial_sources": [
+        {
+          "rank": 1,
+          "title": "The fastest animal in the world! The Peregrine Falcon",
+          "url": "https://www.reddit.com/r/birdsofprey/comments/1qlqena/the_fastest_animal_in_the_world_the_peregrine/",
+          "snippet": "The peregrine falcon is considered the fastest animal on the planet when it dives, it tucks its wings ... Fastest bird in the world for hunting ...",
+          "attributes": {}
+        },
+        {
+          "rank": 2,
+          "title": "Peregrine Falcon: The Fastest Animal on the Planet!",
+          "url": "https://www.youtube.com/watch?v=OaZ9PlO4Tcs",
+          "snippet": "The Peregrine Falcon is not only an amazing and widespread species, but also an animal record holder and conservation success story!",
+          "attributes": {}
+        },
+        {
+          "rank": 3,
+          "title": "Peregrine falcon",
+          "url": "https://en.wikipedia.org/wiki/Peregrine_falcon",
+          "snippet": "Some sources state that the peregrine falcon can reach over 320 km/h (200 mph) during its stoop, which would make it the fastest animal on the planet.",
+          "attributes": {}
+        }
+      ],
+      "extra_searches": {
+        "generic_search": {
+          "query": "fastest animal with fur peregrine falcon comparison",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "TIL that peregrine falcons are the fastest animals on ...",
+              "url": "https://www.reddit.com/r/todayilearned/comments/9aia2c/til_that_peregrine_falcons_are_the_fastest/",
+              "snippet": "Though the cheetah is the fastest land mammal, the Peregrine Falcon holds the title of fastest animal due to their impressive diving speed of ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "Fastest animals",
+              "url": "https://en.wikipedia.org/wiki/Fastest_animals",
+              "snippet": "The peregrine falcon is the fastest bird, and the fastest member of the animal kingdom, with a diving speed of over 300 km/h (190 mph). The fastest land animal ...",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "Peregrine falcon vs cheetah: who's the fastest animal?",
+              "url": "https://www.facebook.com/groups/chicagobirder/posts/10159529065392077/",
+              "snippet": "The peregrine falcon is known as the fastest animal in the world, reaching an incredible speed of nearly 389 km/h (242 mph) when diving through ...",
+              "attributes": {}
+            }
+          ]
+        },
+        "targeted_search": {
+          "query": "fastest animal on earth official record speed cheetah peregrine falcon",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Fastest animals",
+              "url": "https://en.wikipedia.org/wiki/Fastest_animals",
+              "snippet": "The peregrine falcon is the fastest bird, and the fastest member of the animal kingdom, with a diving speed of over 300 km/h (190 mph). [1] The fastest land ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "Peregrine Falcon | The Fastest Animal On Earth",
+              "url": "https://www.youtube.com/shorts/LHQSdJti4JA",
+              "snippet": "Peregrine falcon is the fastest animal in the world. They can reach up to 380 Km/h (240 Mph). 3 times faster than cheetah",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "Peregrine Falcons Are The World's Fastest Animal",
+              "url": "https://tpwmagazine.com/wildlife-conservation/peregrine-falcons-are-the-worlds-fastest-animal/",
+              "snippet": "As swift as a speeding arrow and more rapid than a cheetah, the peregrine falcon is the fastest member of the animal kingdom, with a diving speed of more ...",
+              "attributes": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0191",
+      "claim": "The cost of a meal at Geranium for dinner can range from around 3,900 DKK (approximately 520 USD) per person.",
+      "label": "true",
+      "predictions": {
+        "initial_only": "true",
+        "generic_search": "false",
+        "targeted_search": "true"
+      },
+      "effect": "helped",
+      "initial_sources": [
+        {
+          "rank": 1,
+          "title": "Review: Geranium - Copenhagen",
+          "url": "https://www.travelsforstars.com/blog/2025/08/08/geranium-copenhagen",
+          "snippet": "Cost per Person: Tasting menu 4200 DKK ($650), Wine pairing 2300-20000 DKK ($360-$3120) the basic menu cost 4200 DKK (about $650) Four wine ...",
+          "attributes": {}
+        },
+        {
+          "rank": 2,
+          "title": "Review: Geranium (3 Michelin Stars) in Copenhagen, Denmark",
+          "url": "https://laviepartagee.com/2017/09/06/review-geranium-in-copenhagen/",
+          "snippet": "Lunch and dinner set menu at Geranium costs 2,000 DKK per person (approximately $320) and requires a deposit of 750 DKK per person ...",
+          "attributes": {}
+        },
+        {
+          "rank": 3,
+          "title": "No. 1 in the world, 3 Michelin stars. Is Geranium still worth $700 ...",
+          "url": "https://www.facebook.com/andersandkaitlin/videos/no-1-in-the-world-3-michelin-stars-is-geranium-still-worth-700-in-2026-/4124030397895290/",
+          "snippet": "With a price tag of around $700 per person before drinks, At $700 pp for the food alone, 15% service charge you're looking at $2,000 for dinner.",
+          "attributes": {}
+        }
+      ],
+      "extra_searches": {
+        "generic_search": {
+          "query": "Geranium restaurant Copenhagen dinner menu price 2024 official",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Review: Geranium - Copenhagen",
+              "url": "https://www.travelsforstars.com/blog/2025/08/08/geranium-copenhagen",
+              "snippet": "We were definitely in Denmark: the basic menu cost 4200 DKK (about $650) and the caviar course was 950 DKK ($150). Four wine pairings ranged ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "GERANIUM, Copenhagen - Østerbros - Menu, Prices & ...",
+              "url": "https://www.tripadvisor.com/Restaurant_Review-g189541-d1945657-Reviews-Geranium-Copenhagen_Zealand.html",
+              "snippet": "The 14 course menu was of course incredible, every detail was sublime, from the food to the staff to the kitchen setting.",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "Geranium",
+              "url": "https://www.geranium.dk/",
+              "snippet": "Menu Lunch & Dinner … please contact our Booking Team. For press related inquiries please contact our Director email pr@geranium.dk",
+              "attributes": {}
+            }
+          ]
+        },
+        "targeted_search": {
+          "query": "Geranium Copenhagen dinner price DKK official site",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Review: Geranium - Copenhagen",
+              "url": "https://www.travelsforstars.com/blog/2025/08/08/geranium-copenhagen",
+              "snippet": "Cost per Person: Tasting menu 4200 DKK ($650), DKK ($360-$3120) basic menu cost 4200 DKK (about $650) and the caviar course was 950 DKK ($150). ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "Geranium",
+              "url": "https://www.geranium.dk/",
+              "snippet": "2,300 DKK \"Classic & Appellation\" 4,500 DKK \"Big & Bold\" 8,500 DKK \"Rare & Unique\" 20,000 DKK. Non Alcoholic 2,300 DKK … up to 4 guests and can be booked ...",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "Dining in Denmark: Geranium",
+              "url": "https://stefangourmet.com/2022/06/19/dining-in-denmark-geranium/",
+              "snippet": "There is a set menu of 18 courses for DKK 3200. The wine pairing is offered at four price points: DKK 2000, 4000, 6000, or a whopping 18,000.",
+              "attributes": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0247",
+      "claim": "As of September 2021, Blackpink has released four albums.",
+      "label": "false",
+      "predictions": {
+        "initial_only": "false",
+        "generic_search": "true",
+        "targeted_search": "false"
+      },
+      "effect": "helped",
+      "initial_sources": [
+        {
+          "rank": 1,
+          "title": "Blackpink discography",
+          "url": "https://en.wikipedia.org/wiki/Blackpink_discography",
+          "snippet": "South Korean girl group Blackpink has released two studio albums, four extended plays, one reissue, one compilation album, four live albums, ...",
+          "attributes": {}
+        },
+        {
+          "rank": 2,
+          "title": "Blackpink's Born Pink: Release Date and What to Expect",
+          "url": "https://time.com/6207305/blackpink-born-pink-album/",
+          "snippet": "Blackpink's newest album, 'Born Pink,' will be released on Sept. 16 following the release of the single 'Pink Venom.'",
+          "attributes": {}
+        },
+        {
+          "rank": 3,
+          "title": "K-pop releases in September 2021 to look out for",
+          "url": "https://www.scmp.com/lifestyle/k-pop/bands/article/3147113/k-pop-releases-september-2021-look-out-blackpinks-lisa-puts",
+          "snippet": "Fromis_9 Talk & Talk (September 1) ; A. C. E Changer: Dear Eris repackage album (September 2) ; StayC Stereotype EP (September 6).",
+          "attributes": {}
+        }
+      ],
+      "extra_searches": {
+        "generic_search": {
+          "query": "\"Blackpink\" \"four albums\" 2021",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Blackpink's Debut Full-Length Is Now The Fifth-Longest- ...",
+              "url": "https://www.forbes.com/sites/hughmcintyre/2021/02/23/blackpinks-debut-full-length-is-now-the-fifth-longest-charting-k-pop-album-in-us-history/",
+              "snippet": "Blackpink's 'The Album' has now spent 20 weeks on the Billboard 200 ... The four albums by South Korean musicians that have spent more time ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "BTS, BLACKPINK, TXT & Others at Billboard World Album ...",
+              "url": "https://leisurebyte.com/billboards-world-albums-chart-bts-blackpink/",
+              "snippet": "Find out about BTS, BLACKPINK, TXT and others who top the Billboard's Worl Albums Charts ... We have BTS who have landed a total of four albums in ...",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "We're now in the second half of 2021! What have been ...",
+              "url": "https://www.reddit.com/r/popheads/comments/obvlfz/were_now_in_the_second_half_of_2021_what_have/",
+              "snippet": "This year has been a blur and I wouldn't have realized we were halfway through it had I not had to write a report for work last night! I feel like I ...",
+              "attributes": {}
+            }
+          ]
+        },
+        "targeted_search": {
+          "query": "Blackpink albums list September 2021",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Blackpink discography",
+              "url": "https://en.wikipedia.org/wiki/Blackpink_discography",
+              "snippet": "South Korean girl group Blackpink has released two studio albums, four extended plays, one reissue, one compilation album, four live albums, ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "BLACKPINK Albums and Discography",
+              "url": "https://genius.com/artists/Blackpink/albums",
+              "snippet": "All Albums by BLACKPINK ; DEADLINE. February 27, 2026 ; BORN PINK. September 16, 2022 ; THE ALBUM (JP Ver.) August 3, 2021 ; BLACKPINK 2021 'THE SHOW' LIVE. June 1, ...",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "K-pop releases in September 2021 to look out for",
+              "url": "https://www.scmp.com/lifestyle/k-pop/bands/article/3147113/k-pop-releases-september-2021-look-out-blackpinks-lisa-puts",
+              "snippet": "Fromis_9 Talk & Talk (September 1) ; A. C. E Changer: Dear Eris repackage album (September 2) ; StayC Stereotype EP (September 6).",
+              "attributes": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0452",
+      "claim": "Bristly Bellflowers are typically found in the temperate regions of North America.",
+      "label": "true",
+      "predictions": {
+        "initial_only": "true",
+        "generic_search": "false",
+        "targeted_search": "true"
+      },
+      "effect": "helped",
+      "initial_sources": [
+        {
+          "rank": 1,
+          "title": "Bristly Bellflower, Campanula cervicaria L.",
+          "url": "https://friendsofeloisebutler.org/pages/plants/bristlybellflower.html",
+          "snippet": "\" In North America Bristly Bellflower is found in the northern tier of states in the U.S., most of New England and in Canada in Manitoba, Ontario, Quebec ...",
+          "attributes": {}
+        },
+        {
+          "rank": 2,
+          "title": "American bellflower (Campanulastrum americanum ...",
+          "url": "https://www.facebook.com/GeorgiaNativePlant/posts/american-bellflower-campanulastrum-americanum-formerly-campanula-americana-is-a-/1509458891212630/",
+          "snippet": "American Bellflower can be found growing from the upper Midwestern Great Lakes region, all the way south to Florida, and from the the Dakotas ...",
+          "attributes": {}
+        },
+        {
+          "rank": 3,
+          "title": "How to Identify the Campanulaceae or Bellflower Family",
+          "url": "https://lyraenatureblog.com/how-to-identify-the-campanulaceae-or-bellflower-family/",
+          "snippet": "They are found in deserts, rainforests, and the Arctic, but the majority of species are northern temperate species.",
+          "attributes": {}
+        }
+      ],
+      "extra_searches": {
+        "generic_search": {
+          "query": "Campanula cervicaria native range distribution temperate regions",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Bristly Bellflower, Campanula cervicaria L.",
+              "url": "https://friendsofeloisebutler.org/pages/plants/bristlybellflower.html",
+              "snippet": "Habitat: Bristly Bellflower is a plant of the north temperate zones of Eurasia. It grows in woodlands, dry grasslands and uplands where it is not too moist ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "Campanula cervicaria (Bristly Bellflower)",
+              "url": "https://www.minnesotawildflowers.info/flower/bristly-bellflower",
+              "snippet": "Campanula cervicaria is native to Scandinavia and central Europe where it has become vulnerable in parts of its range.",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "Campanula cervicaria, the bristly bellflower",
+              "url": "https://www.facebook.com/groups/765169737426153/posts/1569342340342218/",
+              "snippet": "It is native to open woods, shrubby slopes and mountain meadows. Plants in this species have escaped gardens and naturalized over time in a ...",
+              "attributes": {}
+            }
+          ]
+        },
+        "targeted_search": {
+          "query": "\"Campanula cervicaria\" native range North America",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Campanula cervicaria (Bristly Bellflower)",
+              "url": "https://www.minnesotawildflowers.info/flower/bristly-bellflower",
+              "snippet": "Campanula cervicaria is native to Scandinavia and central Europe where it has become vulnerable in parts of its range. Not widely known or purveyed in the ...",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "NATURALIZATION OF CAMPANULA CERVICARIA, ...",
+              "url": "https://www.jstor.org/stable/23314134",
+              "snippet": "by DJ Schimpf · 2005 · Cited by 1 — The known range of Campanula cervicaria in the United States in creased markedly in the 60 years after its initial collection. North eastern Minnesota was ...",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "NATURALIZATION OF CAMPANULA CERVICARIA, BRISTLY ...",
+              "url": "https://doi.org/10.3119/0035-4902%282006%29107%5B417%3ANOCCBB%5D2.0.CO%3B2",
+              "snippet": "The known range of Campanula cervicaria in the United States increased markedly in the 60 years after its initial collection. Northeastern Minnesota was ...",
+              "attributes": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0599",
+      "claim": "To play an E major chord on a guitar, place your first finger on the first fret of the third string, second finger on the second fret of the fifth string, and third finger on the second fret of the fourth string.",
+      "label": "true",
+      "predictions": {
+        "initial_only": "false",
+        "generic_search": "true",
+        "targeted_search": "false"
+      },
+      "effect": "harmed",
+      "initial_sources": [
+        {
+          "rank": 1,
+          "title": "Guitar Chord Finder - Identify & Name ...",
+          "url": "https://jamplay.com/tools/guitar-chord-finder",
+          "snippet": "Take your second finger and place it on the second fret of the G (3rd) string. Then place your third finger on the second fret of the high E (first) string.",
+          "attributes": {}
+        },
+        {
+          "rank": 2,
+          "title": "How to play the A Chord on Guitar (it's so easy!) #Shorts",
+          "url": "https://www.youtube.com/shorts/SIxHT-dNRvI",
+          "snippet": "Learn how to play the A chord on the guitar. A must for any beginner! Learn More! My Courses help millions of people learn how to play.",
+          "attributes": {}
+        },
+        {
+          "rank": 3,
+          "title": "5 Ways To COMFORTABLY Play An A Major Chord on Guitar",
+          "url": "https://www.youtube.com/watch?v=uC1nnbOJkBg&vl=en-US",
+          "snippet": "How to play and A major chord on guitar for the most comfort ✓ Check out Lauren's beginner guitar system: ...",
+          "attributes": {}
+        }
+      ],
+      "extra_searches": {
+        "generic_search": {
+          "query": "\"E major\" guitar chord finger placement first finger second fret fifth string",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "How to Play an E Chord on Guitar: A Practical Guide for ...",
+              "url": "https://truefire.com/learn/how-to-play-an-e-chord-on-guitar?srsltid=AU7gw4Uqj2E3qilmOUPCkkmzc03UVfC2eOHwHT9678TXaorL0f3pwd-C",
+              "snippet": "E Major Chord At a Glance. Finger, String, Fret, Note. 1st (Index), G (3rd), 1st, G# ... This one lands on the second fret of the A string (the fifth string).",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "The E chord ain't so hard if you position your had right...",
+              "url": "https://www.facebook.com/groups/628122534062533/posts/2783273701880728/",
+              "snippet": "The E chord ain't so hard if you position your had right...",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "How to play the E chord on guitar | JustinGuitar.com",
+              "url": "https://www.justinguitar.com/chords/e",
+              "snippet": "Place your second finger down on the second fret of the fifth string. ... This very common open chord is called E Major and abbreviated to Emaj or simply E.",
+              "attributes": {}
+            }
+          ]
+        },
+        "targeted_search": {
+          "query": "E major chord guitar finger position first fret third string second finger fifth string",
+          "sources": [
+            {
+              "rank": 1,
+              "title": "Guitar Chord Finder - Identify & Name ...",
+              "url": "https://jamplay.com/tools/guitar-chord-finder",
+              "snippet": "Take your second finger and place it on the second fret of the G (3rd) string. Then place your third finger on the second fret of the high E (first) string.",
+              "attributes": {}
+            },
+            {
+              "rank": 2,
+              "title": "How to play the E chord on Guitar (easy beginner chord!) #Shorts",
+              "url": "https://www.youtube.com/shorts/rhLGh90uhEo",
+              "snippet": "Learn how to play the E chord on the guitar. This is a basic chord! Learn More! My Courses help millions of people learn how to play.",
+              "attributes": {}
+            },
+            {
+              "rank": 3,
+              "title": "How to Play an E Chord on Guitar: A Practical Guide for ...",
+              "url": "https://truefire.com/learn/how-to-play-an-e-chord-on-guitar?srsltid=AU7gw4Xmr559fEDgiixElXqsncKkj9SQ5URCe4jQZyTBAK32JzzozpYr",
+              "snippet": "First up is your index finger. Go ahead and place the tip of that finger on the first fret of the G string (that's the third string up from the floor). Try to ...",
+              "attributes": {}
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "provider_signatures": {
+    "initial_only": [
+      {
+        "model": "deepseek",
+        "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+        "count": 80
+      }
+    ],
+    "generic_search": [
+      {
+        "model": "deepseek",
+        "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+        "count": 160
+      }
+    ],
+    "targeted_search": [
+      {
+        "model": "deepseek",
+        "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+        "count": 160
+      }
+    ]
+  },
+  "source_record_hashes": {
+    "runs/factcheckbench-0004/initial": "921a75b19d63bc46c2a063d8a304c514dba23118d8f94dee04119e8daae71385",
+    "runs/factcheckbench-0004/generic_search/search": "eae1da2a868e9a1708eecc1b4a2c00ce915b09fdf08081b9299a2eb5a070de2f",
+    "runs/factcheckbench-0004/targeted_search/search": "32ba5d25ecf758f935081db38f996bb86d86ba27e450e8dea5a36a9c1ec15cad",
+    "runs/factcheckbench-0020/initial": "89fe1d241fb959b58cf1598980ab566d87c360261279ac777f47c35d32a0f051",
+    "runs/factcheckbench-0020/generic_search/search": "2c0a1e6164ba801d12a123eb2f11b9dc98c46c2360b3e75f7b39be63abd6728f",
+    "runs/factcheckbench-0020/targeted_search/search": "09a8b53306f852115b75f5646d8cbd160a2c9f1ac650d41cd91608688b4617b9",
+    "runs/factcheckbench-0024/initial": "f93d0bccac8f55dba03d15d30581a509cfb895fc1c69227309b5b137182fcf98",
+    "runs/factcheckbench-0024/generic_search/search": "d5487fac608f996e21f533288e9bc948b99c8a8e2196af73586038384c4655bd",
+    "runs/factcheckbench-0024/targeted_search/search": "2df54b9232767be81535ebd3a6f7036ae66e35952a73d109b058de30e7af9846",
+    "runs/factcheckbench-0029/initial": "2566fa6f2a925a9d52f7ed04f4d9e9ecd47637adf182167d580f43e34f8091c0",
+    "runs/factcheckbench-0029/generic_search/search": "7971d5d27353a7dd0939856e13ffcf8a92ae661b830cbb8494a7cac137e01c27",
+    "runs/factcheckbench-0029/targeted_search/search": "7971d5d27353a7dd0939856e13ffcf8a92ae661b830cbb8494a7cac137e01c27",
+    "runs/factcheckbench-0036/initial": "f87907763b4bcdeb54ecb2524135458ca06590c2f519b9bdbfa5b2c8369fcbc9",
+    "runs/factcheckbench-0036/generic_search/search": "03dd8390ddb94f6fe2eb4ca6e95242a603a5ae869625fb0fa6f50310c715946b",
+    "runs/factcheckbench-0036/targeted_search/search": "011df27ed9a365688e34dcf4d98546e3d64a6ca4c5d4a25e143f4df06f241aa9",
+    "runs/factcheckbench-0040/initial": "ad5d112e67291979e9a304fe32d45e41867d1f6fdff0bc98a7bd1833118af06d",
+    "runs/factcheckbench-0040/generic_search/search": "e3740ace32e38597d27809474961f727130ef2cd468158bb0c3e590be9be6362",
+    "runs/factcheckbench-0040/targeted_search/search": "b0106621adb2fa36e723c2591e784d8667ee23de126a85762c5415ab6c4d13e6",
+    "runs/factcheckbench-0042/initial": "8facab6cfbe4e8fb601b081cd6120f86d3d8dc44e30f09db70d860765aeebf85",
+    "runs/factcheckbench-0042/generic_search/search": "80ef8f082c80b3764709f02025a5cd93ec97b043a2a656130306f21ba273eeba",
+    "runs/factcheckbench-0042/targeted_search/search": "b308f19f1bcb85c6d5a42f29fef8b50df09147452704ab6a0a1c79d23a2c3021",
+    "runs/factcheckbench-0047/initial": "8e8284daaf6d32c542d200a95bf5c2b97817feae6eb7f581bc14d18fb518abb6",
+    "runs/factcheckbench-0047/generic_search/search": "840de804d41436a93f2e660ef7bb351ef0cce387980340ebd8baf4d628869091",
+    "runs/factcheckbench-0047/targeted_search/search": "f0995a9ed80e24aae89a40ecff107cc71c933051aec73b321459b1bb329fb376",
+    "runs/factcheckbench-0077/initial": "a38f6fdddd13c97a1bacf528389752c959313f3037f73a8dc4e797e8b4dbdc8b",
+    "runs/factcheckbench-0077/generic_search/search": "7932ab976529ed62c465ef50893c30c8dc72cbc47ee8a885fc370cc7c7cc60e0",
+    "runs/factcheckbench-0077/targeted_search/search": "74e378ac64981afd831403ede4e6d4e7ff27e43362be0a6af00695ee4f8c7f8e",
+    "runs/factcheckbench-0079/initial": "a7b2730d81bdf0cc0e8a13e43c01cbe0b0ab3ade56c5fd4ac959b767650b6d42",
+    "runs/factcheckbench-0079/generic_search/search": "fb81eb2ddcafe5c43902c479c829744b77a3eaac65c5d09611fa06edc64c6f89",
+    "runs/factcheckbench-0079/targeted_search/search": "82f8aaa78fbdf37da0d17c37e805658bd103c4e71fd322640580e4f7afb7d8b6",
+    "runs/factcheckbench-0087/initial": "8e6e68091284bb140d8feaded34f22027811050ea0fd4fa14905f511aacbd6ad",
+    "runs/factcheckbench-0087/generic_search/search": "6d8fe9afb633459d757d0d1c41c4b495ff51f23bdd0e6c338caf507d892a33bd",
+    "runs/factcheckbench-0087/targeted_search/search": "02d63fcc8cce65c780f6fe92c25df2bf2bb8169ad3a3c91ff138eda896b49a08",
+    "runs/factcheckbench-0090/initial": "88575015aac5e09a763a79173e052c1a2765d7fb045088af239193efc1f4ca87",
+    "runs/factcheckbench-0090/generic_search/search": "4a96632c6f832419b630f895fc39a0f0167eb56f643dabd501e0613bc8b1e5e9",
+    "runs/factcheckbench-0090/targeted_search/search": "fe6ab4b592695b11e0049a11f440607ed0649fd6f9da6f59469b2896c764e972",
+    "runs/factcheckbench-0093/initial": "a71b6f2bdac2f047b5aa9ac9351514b27c14276366cb4248849bc30a800650aa",
+    "runs/factcheckbench-0093/generic_search/search": "ba1d4b94f1ceebce141704f4a34c3119ee8030c84c75877440aa36a611c81bc7",
+    "runs/factcheckbench-0093/targeted_search/search": "e9a29410d06efa478e0305a4cb26b608efd9f2d5ff67d7c1d5bfa2d6f48d22f8",
+    "runs/factcheckbench-0097/initial": "ce87b2b1e445911a6b40554488927b6e92ef7ca35439be766885ab2f84873e30",
+    "runs/factcheckbench-0097/generic_search/search": "60d731f9d61f27b6464b3beacd6b83a333d9cedde2003ab5068e9be9d7e7bdd4",
+    "runs/factcheckbench-0097/targeted_search/search": "6c120de226ccc60558c83ffc9a6b155049930923c79d952b95fd3f890f38e146",
+    "runs/factcheckbench-0099/initial": "faa56a4441aff4c6f3a03b12dfaffcb3e6fd4c4fc5e15c1db58b86b7f3e1dafc",
+    "runs/factcheckbench-0099/generic_search/search": "48bf6abe83f9eb700d23b3fe2485b03852a063ba4478466f29197af24353a2c9",
+    "runs/factcheckbench-0099/targeted_search/search": "acf79c670f118662ae6d5a87b5772da4ba61767f2f9e3e60aee6294b8e860f56",
+    "runs/factcheckbench-0105/initial": "fab08c19d603a90fb2d47fc6719c7be84eb6f93fcbb449a6c725546ffd89fac4",
+    "runs/factcheckbench-0105/generic_search/search": "8d1ed4b5d88176f03757f784fc08e910db43941abd160f8ad556ee8c6b54e129",
+    "runs/factcheckbench-0105/targeted_search/search": "de5fe8119fede0ab849817403d8576c3ff7677d24cdded9545f49a881874dac1",
+    "runs/factcheckbench-0124/initial": "1c63f23fe71cac1beef24bacdae8b79b3a882b28b19b81a451f147fe983511ca",
+    "runs/factcheckbench-0124/generic_search/search": "0d471f9d681c832e64405cc7b0cda38e00c1f3d6420ee62b8ea1aeb1d6a35988",
+    "runs/factcheckbench-0124/targeted_search/search": "7d75c04844c29812ef5527c6847b8a19e22595712d705eae3244749fbf7daffc",
+    "runs/factcheckbench-0125/initial": "360882deaf1a05dfcab2c23fad528eabb65df34722740db25b6af08d7edb4a45",
+    "runs/factcheckbench-0125/generic_search/search": "2ff2804dd1e70302ce67159243a0444955d285480e3283bfae0b2f2c4d234863",
+    "runs/factcheckbench-0125/targeted_search/search": "eae6fa7a65613f2ddfc1c1064c6efbc77af202a69254e3aedc4f35098f766f86",
+    "runs/factcheckbench-0127/initial": "7090da3b530a5e7d7e4a9ec4010b7f050fb59ae779a3b244eed23ca4299496e4",
+    "runs/factcheckbench-0127/generic_search/search": "08509a7c5c54e699151d30896190ef80a4c7972c8088f5ab2d3bc17f50d04dd7",
+    "runs/factcheckbench-0127/targeted_search/search": "fede8f2597f4b95deaefa4c4ea3c02ca7a60bdb4477d19b278e28bb26c565e8a",
+    "runs/factcheckbench-0140/initial": "d250ccca415aa5d9f70009e24d11a8eef54f3ebdda96d07b88f1869ff1c523e2",
+    "runs/factcheckbench-0140/generic_search/search": "6e977926b04bc68219186862449893dab04c6a3cf0a95d1c3cd5ba35efc20672",
+    "runs/factcheckbench-0140/targeted_search/search": "64e68ea3aadc502d85394cfc653ebcaa1a9106382f91f7055fbbba2cb21b8e88",
+    "runs/factcheckbench-0143/initial": "bd9bac47a5805c4a324824788836f5a3a5a15bb4b444de959e4fee711c79dbca",
+    "runs/factcheckbench-0143/generic_search/search": "601cd0d648ddd8b7bec684d08b70ffd4e00808bdac1baa796fb730ebd2b41686",
+    "runs/factcheckbench-0143/targeted_search/search": "2a07844b6d7b1cb338368e365359276f6b297ebdbc2a0e6702419bf6c713eb6c",
+    "runs/factcheckbench-0145/initial": "9aaec3671293c4ef2ca7f323b7aaba28d8b9b430e519c860be8da263a778bb24",
+    "runs/factcheckbench-0145/generic_search/search": "0faf0147adeeeb359c9a6cff383fa1a9351111963e4bfaf0671772ec18391167",
+    "runs/factcheckbench-0145/targeted_search/search": "7d5b304b6ada53532c0c21c80e46d01f82043af7b15c8550ce9752ff63dd0f15",
+    "runs/factcheckbench-0150/initial": "57b56c83c47366b1e5ea69a4c16e04f4b9ff885731dc96967eb615a86db4d267",
+    "runs/factcheckbench-0150/generic_search/search": "ad03a6a0dcea9b49d7be913a407501824d834e4e28e4fa67f8447a6351dae435",
+    "runs/factcheckbench-0150/targeted_search/search": "7910e4eae9189d80e282883479d1ce13803e01bc55c6f467663e72d15b4f677e",
+    "runs/factcheckbench-0167/initial": "0a1107f33e60b4c9284fba998eaa754ce7d738d473f09f6114143c7255c6ffac",
+    "runs/factcheckbench-0167/generic_search/search": "f25f51a6e54b9e151e2130a6a0c7bd59f34b69f959639f46ba55da70581f7790",
+    "runs/factcheckbench-0167/targeted_search/search": "b00179d8ce370cc1ab6c11da5c06949cad75bba44a8cf548dfeffb4d627ea9c7",
+    "runs/factcheckbench-0181/initial": "a5ec973834c41f214f36f6a3cf324e2d8cb6ae2c910da9ed9770ab4a74bec9f0",
+    "runs/factcheckbench-0181/generic_search/search": "924bc8c7b6a24b3949929460f22ad8bd4979cc37e59ed90ef39f84855eb85a15",
+    "runs/factcheckbench-0181/targeted_search/search": "39d84279b8b7fc6332555eb6e96407dc75a155c82ead2461e5bb2b6f8462e302",
+    "runs/factcheckbench-0184/initial": "070ac46351eec419ff2907aa7a164b35bdbf8804267bf28bb302ae71ee38a41e",
+    "runs/factcheckbench-0184/generic_search/search": "ce6a59aa678d4ff00a6743260aa767d18e8772bdaaeb9aae4efc6525e2adb6af",
+    "runs/factcheckbench-0184/targeted_search/search": "49e12f85ab22748b93b53f5a261612d43e44b8ae35d385066d0e7dc873628183",
+    "runs/factcheckbench-0187/initial": "ecf8881994c118b2b41a61cf8455b6ac507c0a1a20937a37bf644c1572e8d545",
+    "runs/factcheckbench-0187/generic_search/search": "38955e3589977a7c3890fe47549e4babec55a4778227fdf6111147b723ad8e33",
+    "runs/factcheckbench-0187/targeted_search/search": "3d4fa6acc7fd4a29fc23de2274676db2002d336803c73237a32e49dcccabcee0",
+    "runs/factcheckbench-0190/initial": "0cad04760750f0e939db18d2620a7008f5c841871bfe8e139bfc37dfb7081a5c",
+    "runs/factcheckbench-0190/generic_search/search": "c86bc5cd8f876b167da461d87d829bd87ab53b82089955d739641af91a92e508",
+    "runs/factcheckbench-0190/targeted_search/search": "e792cabf4d84ac496dea4b8039b85bb76ca87b7b21f8813ee5cbe0e0ebe8c817",
+    "runs/factcheckbench-0191/initial": "b7616a356b6793cff3d31f319f3c615d09dd64f5508818e9f974bcf5bbd77077",
+    "runs/factcheckbench-0191/generic_search/search": "ec59a08b4eacc6863f4d4b7e5ccc29dfaf5a799915ed9fa1eb8e298263adf160",
+    "runs/factcheckbench-0191/targeted_search/search": "53d9090a54e6a4de609847ad3540dc229d005efce977bd13579411874fd72b66",
+    "runs/factcheckbench-0192/initial": "fb3f87fbf36fdc1d0223e5a8dc3cc62445aac2dceeff9bf62be551e87b472690",
+    "runs/factcheckbench-0192/generic_search/search": "51850de39be932d27dd43305790650e83ff513b133115c647e167da3812632ae",
+    "runs/factcheckbench-0192/targeted_search/search": "37dbafadec8f4b309ed3596c5db78a0d04ce05057e05da29cb9fa32f56653b7e",
+    "runs/factcheckbench-0193/initial": "dab02a6a27202201b611398cc8acbf26c8ce6ea56837bf9eda44e8177c974f51",
+    "runs/factcheckbench-0193/generic_search/search": "ce8fbde27f33eff88303945b538a5b79cbbd27f8701a48bca0c56691de111537",
+    "runs/factcheckbench-0193/targeted_search/search": "ceba36c0758d24dda22b685d82751051c7f19419062b91a7d43049a67b97c9c3",
+    "runs/factcheckbench-0202/initial": "fbd8d11a93060f0ab7538e8d2d97038f37e9be8e78e467bf483fc0ba1bb4253e",
+    "runs/factcheckbench-0202/generic_search/search": "44ddebbbd5f7025716a994a3e1b56a72450a8ea2e4daf9fef09d1f8865ca3942",
+    "runs/factcheckbench-0202/targeted_search/search": "323b03f9bb0f0b26c60f9badf128e6c041d567fd31c4cc7b1ea629b298a63743",
+    "runs/factcheckbench-0207/initial": "893222e810e8529e9e82f2391bd7736d23f98f21d99fcdf4dd682f77fc44087b",
+    "runs/factcheckbench-0207/generic_search/search": "13bab14f23c5d94a944ca5fce3401c9bbc1d976b9bf2fcae8e1fd793bf9a6186",
+    "runs/factcheckbench-0207/targeted_search/search": "13bab14f23c5d94a944ca5fce3401c9bbc1d976b9bf2fcae8e1fd793bf9a6186",
+    "runs/factcheckbench-0214/initial": "6797613f6d845e3d1388343de492a39b7ea222a25d294726d3119b84560a47b9",
+    "runs/factcheckbench-0214/generic_search/search": "cacc0bce34f8d9a39cd321865718c7f5b4a85a146ca589a5469beaa5b51916a2",
+    "runs/factcheckbench-0214/targeted_search/search": "bbae0fc27f4176d6177f4b936d9674df42db6ff117db61d12a36828179b72e94",
+    "runs/factcheckbench-0216/initial": "7e4eefe10613adde09fa13df86d3e8feee6dadd0846e2f94e440c07bdf0b990d",
+    "runs/factcheckbench-0216/generic_search/search": "fbc14e8648676fb1db92d68a4ddfd30f86201a449ed2992b8f187c3d78dd943e",
+    "runs/factcheckbench-0216/targeted_search/search": "7cbc6ea3167a3baba0f09fd3ae860a8f2b0d55ec96c37368ce6cc2a3cac92153",
+    "runs/factcheckbench-0217/initial": "14a788b42410482daca3903c2c2996e81a5ec0ab59724ed181f059dffd6879c4",
+    "runs/factcheckbench-0217/generic_search/search": "dc0afe5c151d4764fb4b3f21d0854683b0c57543cb398df3cb8d4bc7d8ea3933",
+    "runs/factcheckbench-0217/targeted_search/search": "b8ca6109450577bea46574b9b5731f95b236c305d41b6a6ef45e9617b7976ec6",
+    "runs/factcheckbench-0224/initial": "b9ad7805e64f47025b377dfcfcc7d57c3b6043a16f68716b6907c27ade84f129",
+    "runs/factcheckbench-0224/generic_search/search": "9243289854fde4e2d511296b4253b29dbf3a8aa87a55a18869ed78a77bc1b5b4",
+    "runs/factcheckbench-0224/targeted_search/search": "4c89facd3ae707b17ffb5171541eaef024f5eb4e5fc8ec667bb1c05fef6351ed",
+    "runs/factcheckbench-0229/initial": "01108865d0ae1fc5a49ee2920f6bba72a00ba2c4e1d759b499182d286f3e3e44",
+    "runs/factcheckbench-0229/generic_search/search": "1f4f3df26d50d3cdbe09c6f2ef6f42b5bcf03fb4d9648fdd057e1c10f52ee872",
+    "runs/factcheckbench-0229/targeted_search/search": "06eaa734fb337f868067f29f27cc83ac2545ad58e776bdd3150829b0dce7eeb1",
+    "runs/factcheckbench-0234/initial": "4e6e0853f9d96e10ba2fee5f95a7be77e7b10e087a9ad54c75b6ea5f93c16c7f",
+    "runs/factcheckbench-0234/generic_search/search": "ed350b4d49f660d40bcdd1aec862e6923e817b5377640bbfe042a294c24f8339",
+    "runs/factcheckbench-0234/targeted_search/search": "0677ebbd22e897cc44091b6de9df6a7dd6c79d39f077d1dd3d4f1506de597f25",
+    "runs/factcheckbench-0237/initial": "7ed20ea04fcccbace39c57e935ff93018739ea3157ace1783718d3096084d183",
+    "runs/factcheckbench-0237/generic_search/search": "2617cdabae8981e4397e949d9ba8bcbdb584d01cbc1d4dd299b50fbe641c8a88",
+    "runs/factcheckbench-0237/targeted_search/search": "d03d92d8234c2c4c0dedf0622e7f2cb4a0f1f5d8e67ec360f5bd7404142a3adc",
+    "runs/factcheckbench-0244/initial": "df3995b67af219717bc9afeee1d2b1ff3233221da40ae5f1b09d3984ee26c2aa",
+    "runs/factcheckbench-0244/generic_search/search": "20a82af016532524215f2076d41a73aeff4d9107d1cef07ce7c9c6c0e4db847a",
+    "runs/factcheckbench-0244/targeted_search/search": "ed9ea1c1ed84e27ca24daa7081113a36b8eb223bd0caf6489afa58041cf5106b",
+    "runs/factcheckbench-0247/initial": "7e31b331b5ad8072c5fc5ee15e8f6b6926bc2030d2bb35bcb3f4120e63fa3cdc",
+    "runs/factcheckbench-0247/generic_search/search": "4a25a23ea2bb7b7051557f7440684e33e7fc0bb6619c420114a0652c882b851c",
+    "runs/factcheckbench-0247/targeted_search/search": "57fa9fd7a3aca0af73fbdfd319ec8e415230cc787dcb6bf5279bbcefd5b1e09d",
+    "runs/factcheckbench-0258/initial": "ca8e2912677d3bb6233ff959ee75915648c7198bcf39e2ef31364af369f039f5",
+    "runs/factcheckbench-0258/generic_search/search": "b2f59a8edfec70d1cf19db9cc442ed706c836d4bf176e64eb8404b664a2ef92b",
+    "runs/factcheckbench-0258/targeted_search/search": "4f2fbeef984c1e1538c600b1d589c3dc715191f469c2f2ae07c2c169d89f6333",
+    "runs/factcheckbench-0261/initial": "000fe6dc5fedb59d7aef7d35bbc1f278dff8a84cedc0c979e0e96f0ab621d026",
+    "runs/factcheckbench-0261/generic_search/search": "cb89fb399ee7f38863ba7116a5cbaddabc7e9dc4165ed309aedb977b32d1afb7",
+    "runs/factcheckbench-0261/targeted_search/search": "dfe812e6e1a79f4b28d8ee0ca9275b086050db83eddb7b5baa6705e53f04a9dd",
+    "runs/factcheckbench-0290/initial": "a8012775e4c26615005eb7ed42e752cf4a8a927ec40d4d12f88b056251bd7c72",
+    "runs/factcheckbench-0290/generic_search/search": "1761d5ca7eebf47b719ab856cb0c3b1d0217c38c8ef6f9a838bd7a704d92fc6c",
+    "runs/factcheckbench-0290/targeted_search/search": "dc921cde1d0ec46c7c07aa98677786e362b6dd916903327b2756d3841cbac53d",
+    "runs/factcheckbench-0293/initial": "b57ed838d811529b6ad0f2d76fab850b35ebf4b63916901599a6c97bdccd343a",
+    "runs/factcheckbench-0293/generic_search/search": "051f5fb2ead49a8bbdb714aa83a0dea9d470e0e9181ecec75dbd105ccfec02ca",
+    "runs/factcheckbench-0293/targeted_search/search": "c16fd21f23a4316d100609c21c58cc4356e7b3965f6af264f332795d5aabef0c",
+    "runs/factcheckbench-0295/initial": "6900c9a1535bf1d7f982152b0ad8368b630394d86c812580e99dc48ad2229fd4",
+    "runs/factcheckbench-0295/generic_search/search": "e17ba970de20f7a14c6daaa330b9bd116585a6713f9dfc3c781217a20688c2c7",
+    "runs/factcheckbench-0295/targeted_search/search": "e4144c51e043e2acfb1978e4920daf5f9bf6687574dcee4109d351db0dd5ee67",
+    "runs/factcheckbench-0298/initial": "cf0826d7dc3186ffbab6990b03d4221c0456d21c919cfc1d335f197167de9964",
+    "runs/factcheckbench-0298/generic_search/search": "891c2096dbded1f79a8e36d29a1c1699068a548b7ddb3b819ae0527c40a9d375",
+    "runs/factcheckbench-0298/targeted_search/search": "41bb09d46da5c01de7aa8dc1cee56742abaa609a076be2b11eee8e7617904f93",
+    "runs/factcheckbench-0314/initial": "b2aa6742c1128afe7bd2aaa86ab3ce393b55072dd811e47fee3a4cc921071d9a",
+    "runs/factcheckbench-0314/generic_search/search": "0a034d63bb958d47b8b92de58b96f0ab5668a8a12bc646500141571f09d79725",
+    "runs/factcheckbench-0314/targeted_search/search": "ec9b2abdd9976c755ff6127609e42574d88473d5db721bf8424563434a0cf189",
+    "runs/factcheckbench-0337/initial": "b4cd325bbf5cac6f94b112be0f05f94800c34e140a047ee5fa13a0382aff38ad",
+    "runs/factcheckbench-0337/generic_search/search": "1328183f9e992db24b823ec120c733d2f0d5c7bcf5a8eedf147f575d37433bf1",
+    "runs/factcheckbench-0337/targeted_search/search": "25e6dd90715dcdf72520751cb94e07320686f9c7df9da01d727a44d651101ea4",
+    "runs/factcheckbench-0345/initial": "0a8ccc30553e7f8ad5777ec30731c3c7e1ea4b6717dd91ae4e15b9d7894ebd64",
+    "runs/factcheckbench-0345/generic_search/search": "d2e562d28b94b9b1ea9259208f158ea7f2ce456c49550c215e2a4434fef0dbb7",
+    "runs/factcheckbench-0345/targeted_search/search": "d2e562d28b94b9b1ea9259208f158ea7f2ce456c49550c215e2a4434fef0dbb7",
+    "runs/factcheckbench-0370/initial": "ec03072c323862571570a793d27b7afa23f51db8bb61711e32b41b89e53db81f",
+    "runs/factcheckbench-0370/generic_search/search": "f53882ec9b93505e1c808b70cd7d0e4645cacaa02606a4f5d2bea2d654bcba52",
+    "runs/factcheckbench-0370/targeted_search/search": "01a2a1d0df927edc8c7ed35f1f91cb8b68a4499a14cfd3ca451b81dd57d6b74b",
+    "runs/factcheckbench-0386/initial": "1b03b602c5e20bdbb85957b98353b529f9625900fb3e4956bfeba733eb853252",
+    "runs/factcheckbench-0386/generic_search/search": "5a714d6cb0d5e2609e13f20b347adaa13727401e2f940bdc0491d44f424d8224",
+    "runs/factcheckbench-0386/targeted_search/search": "f849279d1e597277207826e14c5f531ac8b0fe49281c9c058aead1c6a2049003",
+    "runs/factcheckbench-0388/initial": "3ad39407ceb4929a553584b6a499cbcda97f2e1a4ff65deb52cb45e1fcf53b47",
+    "runs/factcheckbench-0388/generic_search/search": "d10e3f98684c94cea4d50eebb6a28b661d8287e5d4c5fd87ce4fc20f99745c83",
+    "runs/factcheckbench-0388/targeted_search/search": "120f12f36995bbebc666f079c7970c3fc5efd00eb162b910b650b298cb6d47ef",
+    "runs/factcheckbench-0398/initial": "94651a45a4613eb0d5e7333fd394523db71307850bd0fe8fa28414b570f29057",
+    "runs/factcheckbench-0398/generic_search/search": "5e63f8caea661ff110111734016ded5be83eaa985d33b66068fc94458b45bf48",
+    "runs/factcheckbench-0398/targeted_search/search": "8d8ed4e7aa91c96b7466b3b290f882611e96fb7e0602cf3d8496bede2999ca82",
+    "runs/factcheckbench-0406/initial": "cdcb896a821b01edfc7c290d5b969ed5ebbb490e3f47cdfc98ac00f95473506d",
+    "runs/factcheckbench-0406/generic_search/search": "8fdaa6ee3ca25318828ebdec975a8ff72c2c76619a4a89a483e81fe707a2ad67",
+    "runs/factcheckbench-0406/targeted_search/search": "b2b8a108d9af5665b0b52ea59efc9306f1f2af570c40f7e16863e75aa03f8e43",
+    "runs/factcheckbench-0426/initial": "140eb8ca17cdcd1292c232e3756c4214ea978c34f2cc2e6847191b5b3da59b97",
+    "runs/factcheckbench-0426/generic_search/search": "60b6515e90edeffa31d6f547f6442ff8959543126aaf89abcafecbfad17f0025",
+    "runs/factcheckbench-0426/targeted_search/search": "bbd951a18a343643fc99e116bc3319fd9407813889382c1aaa8c12d07df70a5c",
+    "runs/factcheckbench-0429/initial": "bcbe1778126df7589d7a74c6ea64aa9dbf6e1b1a742195746f662e5e8805bd75",
+    "runs/factcheckbench-0429/generic_search/search": "302acdd44aeed5873a3555b960e45a1c21261b8573e3b84831572a18c7698051",
+    "runs/factcheckbench-0429/targeted_search/search": "ff70dd4c6600a74d3e7e1cbbe0e3b998d3598cd36bc8d2e8c705097dd75edb5e",
+    "runs/factcheckbench-0430/initial": "cb23c053c5f28cf7b92c97c695cb54287861ff0c1d3b1a214dbe29fb640ad9bf",
+    "runs/factcheckbench-0430/generic_search/search": "b027ee616095b712eb4705087dfa08e33e062d56bff384b47c4ca5dcec73f408",
+    "runs/factcheckbench-0430/targeted_search/search": "214aa7a2c20aea1e886be27d06280307cfa24621db0b0e950c421c9a5101ba76",
+    "runs/factcheckbench-0441/initial": "37e04bd4a359b1485a5a2ffe59530e9e17d4898855301e1469209d49d70d8ced",
+    "runs/factcheckbench-0441/generic_search/search": "79c4cc360061911a3f2e144ad392d8189d600ef990c5201a49fd34e550e4304d",
+    "runs/factcheckbench-0441/targeted_search/search": "c078f7d6eaacfb22d9a9370e38ec3b0766d66777bdb4e9d87bb95b710efb62ba",
+    "runs/factcheckbench-0452/initial": "51189b1fad2cfc012fc55757d72c6b531642598c2e800e9a6c865ca2d9ecc955",
+    "runs/factcheckbench-0452/generic_search/search": "efb77cb838d4f0fab038a6fbf3faa785d75a5dc3a5bf5800eaf2c9a185123d8f",
+    "runs/factcheckbench-0452/targeted_search/search": "1f918d82b177adb8373524894150f4286e45ed594278cce6bbe2bc95abd88b8d",
+    "runs/factcheckbench-0466/initial": "334f95c2eb5230d1d8351ad58c53f9821ca333868e30ab0e7cbef89433011f52",
+    "runs/factcheckbench-0466/generic_search/search": "da008383ffe825a5a4fa53d4dac73056cf3a024e19392d16c5e7e5bf31e940c0",
+    "runs/factcheckbench-0466/targeted_search/search": "5190743ab796df91fd35a06cc564c3a9edad1f954714ef736e4092d1857cd0b0",
+    "runs/factcheckbench-0484/initial": "413c5d35b50e4a2a6b63046133b3c318af04375d6ac06b0e0a553ccb1e579271",
+    "runs/factcheckbench-0484/generic_search/search": "c293338ccb9873fd8d857d792454aa76db1378abb2886e0091cd17ca800fd185",
+    "runs/factcheckbench-0484/targeted_search/search": "829e85820306556ef8406dbf542cdea4178005efe2f60dcc631393454cf8290a",
+    "runs/factcheckbench-0489/initial": "c60070157d79d811d70b397e83696e8a162f2263bb00299852e0d56cef699c89",
+    "runs/factcheckbench-0489/generic_search/search": "db63e06169e2ade3770408d630086255aae4e4179c3840b321a911a6ba16b89c",
+    "runs/factcheckbench-0489/targeted_search/search": "420ce76b6a1ccdd13ead47991dea9d6f71bed61d53ff08f66303d30de0d9200e",
+    "runs/factcheckbench-0504/initial": "f0bb02ffa4a82945b56f05ea2e5fbb46c1ee85150f193c4d5c2e71a486f6d734",
+    "runs/factcheckbench-0504/generic_search/search": "0fe5652cf70a998efb5e5f1ecea2cd4e852572bd421f8e8269cda1fa9f0f6219",
+    "runs/factcheckbench-0504/targeted_search/search": "99039aaec2bd6c59427f27b77cbcb8659c074a206ca77fe133006e39f379c844",
+    "runs/factcheckbench-0507/initial": "4e3d4fa84e6f91a1b92f5dc08a27e18b17d0832a13db23ab9a3de5c519b4c373",
+    "runs/factcheckbench-0507/generic_search/search": "7da2a264d2ebf1dd9b27d4d269706e21285e15e8304200f26589f433b3894417",
+    "runs/factcheckbench-0507/targeted_search/search": "dab0d15a7ffa4e790a7eeecc72301432579192d2576bb6d9f3bb4d00bda6ee80",
+    "runs/factcheckbench-0517/initial": "e5aec2de6cb77b07573a1cb917975f3a02ee52d3524eb4d8d8c3f1105ddada85",
+    "runs/factcheckbench-0517/generic_search/search": "300443ab7d17769cf54b31ebeb383c75e38ca82fd483dc1d2f0dbd353e41f07b",
+    "runs/factcheckbench-0517/targeted_search/search": "430bfd55ad659b23cfc452b4f39f280f0c94950cfda2c985297bb6eac77b2c13",
+    "runs/factcheckbench-0546/initial": "cc12c9196cb9ccd888fda8cc7e6589ece89a3eecffb21d731a2327d12f954e63",
+    "runs/factcheckbench-0546/generic_search/search": "42c6574e067cb7ae4036bba8b0c91c1f60ff4502ffb9923e33257bc7cb6e4e00",
+    "runs/factcheckbench-0546/targeted_search/search": "1867dbfdadeab54d6ea0524aa18d2af93ddc2b630b430954c914a3e1b9ff5ada",
+    "runs/factcheckbench-0547/initial": "25a67e2ca4138b43c9e1f871247465c981e077ac3b92791869bd7dfd35c73645",
+    "runs/factcheckbench-0547/generic_search/search": "ef2b7f961e1e7a3e31ec72628d8ef6e0bbb179339fa49f40c88ed480377d0079",
+    "runs/factcheckbench-0547/targeted_search/search": "2619c6fa4cd391a00a9654cab4a8c84f8709a8d2c25076bc549215dc586a2a7e",
+    "runs/factcheckbench-0553/initial": "66ba7b8af974fcf494359d25330094a46d377bc4288e66e7df00e2c0c87b4171",
+    "runs/factcheckbench-0553/generic_search/search": "1822aee17c7fbd7a90d2681768c919dad7231b8a639c4adcd7e94805160e348d",
+    "runs/factcheckbench-0553/targeted_search/search": "3fc3a421cf6d27323e7b3dd4bc9dbf120618a4dac8a7f0bc996436f46f779af4",
+    "runs/factcheckbench-0555/initial": "f9312b45d2c46544b8d8234448673758ed9c55d512b15ea5cee37753a7bcb0a1",
+    "runs/factcheckbench-0555/generic_search/search": "263eae37bd403425617225c109510ae30e26760551883c8465d41b73ac1163e2",
+    "runs/factcheckbench-0555/targeted_search/search": "b33111574109d60203a47d627b07f37c84bfb7fd49d8676c9f46f497fe5afcfd",
+    "runs/factcheckbench-0556/initial": "f069c8a4e94216f8f7650ad9819ac25bc32f3c64e6fc405162dcf8486d963b32",
+    "runs/factcheckbench-0556/generic_search/search": "3baa42395e681fd46dfbfdff3972591fc1d643619d0d2b2f7a6e8a50a2e7cfa6",
+    "runs/factcheckbench-0556/targeted_search/search": "25ac333ab6533dc97e7bff3fd35375e9ae593fe2083ccf60d76349d880b0795e",
+    "runs/factcheckbench-0574/initial": "98304d014c36019d8b6031e24d096256cee7e2f78ed252f7a1183d569590418c",
+    "runs/factcheckbench-0574/generic_search/search": "e24aec11e734c622dbf6c269d610b95a49b9d7a632b2f52dbc3cfbd66b7a4ff4",
+    "runs/factcheckbench-0574/targeted_search/search": "0b70e5c5e11eafb421e216530a1d32ead06066bafa7841f3e8773112129d78f5",
+    "runs/factcheckbench-0576/initial": "077703196bc81c5fa0c55df599ef2764b481b0cee525f75f13e28c03c98b2a79",
+    "runs/factcheckbench-0576/generic_search/search": "f76b19e215bc5a45e8d0d5f270c504155fbda7396f6c83c67b12489e8c44c8e4",
+    "runs/factcheckbench-0576/targeted_search/search": "c88955ba0c7cd39a2a23aa3af7bdc151c04ce805c160c4c9edb74724262f6cfd",
+    "runs/factcheckbench-0580/initial": "b2b9bac76faf2f2b4be4115aa7ba9008f6bd6bea2a435dccdf793497055d2aa3",
+    "runs/factcheckbench-0580/generic_search/search": "5eb7a7719f92f1d5086ca8c73be2bd46c54a37f5e42af67929a8ff9bbc545272",
+    "runs/factcheckbench-0580/targeted_search/search": "758ba8288493360fa7fa3ef0aaf302b150a0576782e67da676687bbcc7950a49",
+    "runs/factcheckbench-0599/initial": "2cc381fb7697c437b495ea1924f89050c00ed26b952462668759c8595e584864",
+    "runs/factcheckbench-0599/generic_search/search": "be6555df10c98f5d8ee446a3b0f0b922f4a7219693c31861ca3981e5df491451",
+    "runs/factcheckbench-0599/targeted_search/search": "560e43d3816cf8829a3946e10d1a72470ed1d110148366d900346549ca06e8f4",
+    "runs/factcheckbench-0601/initial": "2431f9dd2392368165dfcc847bea03d317221850d91215417566618cf296cc4e",
+    "runs/factcheckbench-0601/generic_search/search": "65b3e350acae2ce8c45b193fef1947296537b791e032b0d96b40c2b3d23c4181",
+    "runs/factcheckbench-0601/targeted_search/search": "220db0e99330777f18027f04afeb31bc3ab82c55fffb749177b46b75c3fca7a5",
+    "runs/factcheckbench-0607/initial": "0398c8531ec8ff22de7719f69f7497c4da2b16d30a58e723aef296dfc0db3884",
+    "runs/factcheckbench-0607/generic_search/search": "2e605729b5d1dddd524e5d69627d548cacc893b31784290eaaae043a1501d536",
+    "runs/factcheckbench-0607/targeted_search/search": "17b90312344b9ffb2097b7366423ea85721fb707d85c8297c47063e5cb066016",
+    "runs/factcheckbench-0610/initial": "8922bd21a0af71c837df1ac79ce09d6c434571cbcd11c864b6bc3e2a2bdae595",
+    "runs/factcheckbench-0610/generic_search/search": "cf1677106595b906027b508a25aa23ff1d2d88bd95ecb3880c6dc6cd82d27d5b",
+    "runs/factcheckbench-0610/targeted_search/search": "d727d2f4155866a5d25567136e72da81ba3583595dd8e6a704c629ea0e65ee75",
+    "runs/factcheckbench-0619/initial": "510d6e41cf9fff2712d0497af32c1d2d5c615a64241595d443b4a2061b6070f5",
+    "runs/factcheckbench-0619/generic_search/search": "50d92c1c72f1eb1d031bc68468e7ac87411255d30da030167374d0ff7b315876",
+    "runs/factcheckbench-0619/targeted_search/search": "c523cac241f11adce2c76e1bd5013dddd7c25eaf04e7924318a2b69ef875053f"
+  },
+  "manifest_sha256": "d65e523b26ee9dfe297c2edb72ce997f3cbf5f4c07bb29535f87c4122b583c72",
+  "summary_sha256": "e3dab51bbfd523daf6791785ee85f5a1b47f5975e64b27bf8e6a04e8d6fdd2c6",
+  "audit_script_sha256": "11fe047b9174b3cb3ac286cb3d7962fc8a6925f11d80a75d400c01cbca42221b"
+}

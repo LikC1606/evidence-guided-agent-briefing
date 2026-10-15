@@ -1,0 +1,63 @@
+{
+  "schema": "egab.experience_candidates.v1",
+  "status": "needs_review",
+  "origin": "model_extracted_development_experience",
+  "upstream": {
+    "repository": "https://github.com/google-research/reasoning-bank",
+    "commit": "ed80611788292ea739f1effd31f16c53823b8a0d",
+    "components": [
+      "WebArena/prompts/memory_instruction.py",
+      "WebArena/induce_memory.py:format_trajectory"
+    ],
+    "license": "Apache-2.0"
+  },
+  "source_task_id": "factcheckbench-0531",
+  "source_outcome": "success",
+  "sources": [
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/manifest.json",
+      "sha256": "bee96c991ca5b2f33cbb73f45a28b8a9fedc40a3557381b8d98278c4a12c406e"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-reasoningbank-screen-20261015/manifest.json",
+      "sha256": "8542696ea4a9b738962ec805b0c7ab13519c4655e29005eb75555af54f9061a1"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0531/result.json",
+      "sha256": "4cca2a775a7be21a645b1b725568ea80b28363f88cc033d7e459c8dcadfe98d7"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0531/calls/001/request.json",
+      "sha256": "579cb394b194e8c37f4a1f787a35fd415c0c50e01de0a15112f5e96b1ade7fad"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0531/calls/001/response.json",
+      "sha256": "9d2754828efd3cef6d12eab0c56de02ad858b460d5d780c02a8c1cb5de831e88"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0531/calls/002/request.json",
+      "sha256": "e3aa70992ad966a372b5056dd30a7bdc030d35bd0fc56e5a867e079c0b1ae396"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0531/calls/002/response.json",
+      "sha256": "aebc4777513e07b8b327a521662e3c3c052e37655ff8f6ed926fb375e7f2dede"
+    }
+  ],
+  "feedback": {
+    "kind": "development_gold_correctness",
+    "causal_attribution_verified": false
+  },
+  "extraction_request_sha256": "c9a8c1489e0553220f526fe23bb5e276a7b1f61f5aa2aecb7a2accc6864d2d31",
+  "extraction_response_sha256": "6936bf0f3f4da8bd19a0010ae7fa8b5831829993d5427d893946397099905343",
+  "memory_items": [
+    "# Memory Item 1\n## Title When Knowledge Is Missing, Search for General Application Claims\n## Description Use this when the provided knowledge is absent or insufficient to verify a broad statement about a field having applications in an industry.\n## Content When knowledge is unavailable, a general domain-to-industry application claim can be efficiently verified with a single exploratory search query pairing the field name with the industry term. The retrieved snippets typically contain direct evidence of applicability. If the search results confirm the claim's essence in even one source, a confident True verdict is appropriate.",
+    "# Memory Item 2\n## Title Prioritize Claim Confirmation Over Exhaustive Verification\n## Description Use this when a statement is broad and any supporting evidence in the search results is sufficient to make a judgment.\n## Content For broad, generic claims (e.g., \"field X has applications in domain Y\"), a single confirming snippet is sufficient to verify the statement. There is no need for additional searches or cross-referencing once the core assertion is supported, as the claim's generality means partial evidence is adequate for a confident conclusion."
+  ],
+  "prose": "# Memory Item 1\n## Title When Knowledge Is Missing, Search for General Application Claims\n## Description Use this when the provided knowledge is absent or insufficient to verify a broad statement about a field having applications in an industry.\n## Content When knowledge is unavailable, a general domain-to-industry application claim can be efficiently verified with a single exploratory search query pairing the field name with the industry term. The retrieved snippets typically contain direct evidence of applicability. If the search results confirm the claim's essence in even one source, a confident True verdict is appropriate.\n\n# Memory Item 2\n## Title Prioritize Claim Confirmation Over Exhaustive Verification\n## Description Use this when a statement is broad and any supporting evidence in the search results is sufficient to make a judgment.\n## Content For broad, generic claims (e.g., \"field X has applications in domain Y\"), a single confirming snippet is sufficient to verify the statement. There is no need for additional searches or cross-referencing once the core assertion is supported, as the claim's generality means partial evidence is adequate for a confident conclusion.",
+  "review_required": [
+    "observation support",
+    "applicability and falsification",
+    "rival and legal discriminating test",
+    "transfer beyond the source task"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "status": "zero_call_descriptive_uncertainty",
+  "summary": "paper/analysis/results/prior_uncertainty_summary.csv",
+  "figures": [
+    "paper/figures/decision_boundary_framework.svg",
+    "paper/figures/prior_effect_intervals.svg"
+  ],
+  "interval": "95% Wilson arm intervals; Newcombe difference intervals",
+  "rows": 14
+}

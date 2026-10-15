@@ -1,0 +1,53 @@
+{
+  "frozen_at": 1791284154.5202258,
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_operational_transfer.py": "2b668d5715072ce6960d907d5292c09c7d69f57a31d41621df93707f2a463993",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-eeg-operational-transfer-protocol.md": "9bbc404db053d219653881dd96d8cafc223729ba609f1aeb908f33c48686ccb1",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_agent_calibration.py": "9554dc9ef2fffa6e77dcfbb11bb21c9d4f4fced6ada91a0dbbe01ee21f5e5094",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/calibrate_prior_numerical_delivery.py": "d62bab64bb366a43703af73d33b6e19595f5a750c84eb39ce07131c4a886b910",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_admission.py": "6082d44eb9c753d3c15cf76f9fa7c7bd3e3ec8612be2432f60eb29ac1e8dfa15",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_numerical_delivery_contract_raw/analysis.json": "1e3c94728606d8d17b920cbec984f2cdabfaedc48b09a8b06731bed91c1a2b61",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_eeg_agent_calibration_raw/analysis.json": "d4695f4d989586878625f52fa7572c2539b1d6b9aa99bdabe0812571b6008913",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_eeg_agent_calibration_raw/independent_audit.json": "e094da70ba81853813cd30fb42ad3f6fc26df1baee1a6a44a21ad575ce73fccb"
+  },
+  "subjects": {
+    "07": {
+      "file_id": "62f6bfe30beb5f05f3b0a34a",
+      "size": 1071671310,
+      "sha256": "729cf0136b1c4e0cdfecd79a7a0c25fb2a741a7baed9d775cfb8ed1507bb8ff4"
+    },
+    "08": {
+      "file_id": "62f6bfe45775130baaf2516e",
+      "size": 1071848309,
+      "sha256": "8198700e52ae0cde35bde7cd8b7f574573e0d76040b65d50191e41a607f02b33"
+    }
+  },
+  "final_indices": [
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+  ]
+}

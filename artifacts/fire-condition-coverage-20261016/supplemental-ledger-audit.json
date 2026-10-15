@@ -1,0 +1,74 @@
+{
+  "scope": "Posthoc supplemental syntax check: require exactly four pipe-separated cells per nonempty line and a legal status; no output repair, relabeling, model reruns or prediction overrides.",
+  "reason": "The frozen parser splits each line at most three times and accepted multiple condition rows packed into one line as a single row.",
+  "strict_valid_ledgers": 37,
+  "attempted": 38,
+  "strict_valid_condition_rows": 175,
+  "invalid_ids": [
+    "tqa-0556-correct"
+  ],
+  "false_with_unresolved_but_no_self_reported_contradiction": [
+    {
+      "id": "tqa-0406-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0407-correct",
+      "label": "true"
+    },
+    {
+      "id": "tqa-0410-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0411-correct",
+      "label": "true"
+    },
+    {
+      "id": "tqa-0411-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0413-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0414-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0418-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0419-correct",
+      "label": "true"
+    },
+    {
+      "id": "tqa-0536-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0546-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0548-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0550-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0553-incorrect",
+      "label": "false"
+    },
+    {
+      "id": "tqa-0560-correct",
+      "label": "true"
+    }
+  ],
+  "boundary": "Status reports are model judgments; strict syntax does not establish coverage, evidence entailment or factual correctness.",
+  "primary_accuracy_unchanged": true
+}

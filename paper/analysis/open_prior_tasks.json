@@ -1,0 +1,53 @@
+{
+  "version": "open-prior-fit-v1",
+  "families": [
+    {
+      "id": "weighted_variance",
+      "schema": "data has equally long lists values and weights. All values are finite, weights are positive, and at least two observations are supplied.",
+      "material": {
+        "topical": "Weighted calculations should retain adequate numerical precision. If measurements are translated by a constant, their dispersion is unchanged. A large offset can make a difference of raw second moments numerically unstable; working with deviations from a computed weighted center avoids that cancellation. Preserve the supplied measurement scale and do not round intermediate products. Validate that weights are finite and nonnegative before performing the calculation. These numerical precautions apply across different scientific meanings of weights.",
+        "boundary": "Interpret the weights before choosing a finite-sample variance correction. Let W be their sum, W2 the sum of their squares, m the weighted mean, and Q the weighted sum of squared deviations from m. For fixed case weights on independent identically distributed observations, Q divided by W minus W2/W is unbiased for the common variance. For frequencies representing repeated independent records, use Q divided by W minus one. These are different sampling interpretations."
+      },
+      "regimes": [
+        {"id": "case_weights", "task": "Each row is one independent observation drawn from a population with a common mean and variance. Its weight is fixed independently of the observed value; weights are not counts of repeated observations. Estimate the common population variance with an unbiased correction for these fixed case weights.", "formula": "Use m=sum(w*x)/W and return sum(w*(x-m)**2)/(W-sum(w*w)/W), where W=sum(w)."},
+        {"id": "frequency_weights", "task": "Each row records a value and its positive integer frequency in a collection of independent records. Estimate the usual unbiased sample variance of the expanded records, without allocating the expanded list.", "formula": "Use m=sum(w*x)/W and return sum(w*(x-m)**2)/(W-1), where W=sum(w)."}
+      ]
+    },
+    {
+      "id": "importance_sampling",
+      "schema": "data has equally long lists values and weights, containing finite integrand values and positive importance weights for independent draws from a proposal distribution.",
+      "material": {
+        "topical": "Importance weights can be concentrated on only a few sampled points. One diagnostic is the effective sample size, computed as the square of their sum divided by the sum of their squares. It measures weight concentration and can be much smaller than the number of proposal draws. Record extreme weights and proposal support when assessing sampling quality. A finite diagnostic does not establish adequate target coverage, and additional independent draws may still be needed for reliable uncertainty estimates.",
+        "boundary": "Distinguish an exact density ratio from a ratio known only up to a multiplicative normalizer. With normalized target and proposal densities, averaging weight times integrand over the number of proposal draws gives the unbiased importance-sampling estimator. Dividing by the observed weight sum instead is a ratio estimator, generally biased at finite sample size. If target density is available only up to scale, use that self-normalized ratio; scaling all supplied weights must then leave the estimated expectation unchanged."
+      },
+      "regimes": [
+        {"id": "exact_ratio", "task": "Both target and proposal densities are normalized. Each supplied weight is their exact density ratio at one independent proposal draw. Return the unbiased Monte Carlo importance-sampling estimate of the target expectation, rather than a finite-sample ratio estimate.", "formula": "Return sum(w*x)/len(values). Do not divide by the observed weight sum."},
+        {"id": "relative_ratio", "task": "The target density is available only up to an unknown positive multiplicative constant. The supplied weights share this unknown scale. Return the self-normalized importance-sampling estimate of the target expectation, invariant to that scale.", "formula": "Return sum(w*x)/sum(w)."}
+      ]
+    },
+    {
+      "id": "cluster_uncertainty",
+      "schema": "data contains lists values and groups of equal length. values are finite and groups are labels. There are at least two observations and at least two groups.",
+      "material": {
+        "topical": "Changing measurement units multiplies a mean and its standard error by the same absolute scale factor, while adding a constant shifts the mean without changing its uncertainty. Group identifiers should be treated as labels rather than numerical measurements. Preserve the mapping from each value to its label when sorting or filtering observations. A standard error and a standard deviation answer different questions; report the uncertainty quantity and measurement units clearly when presenting numerical results to readers.",
+        "boundary": "The sampling unit determines uncertainty in an observation-level arithmetic mean. For independent rows, use sample variance divided by row count under the square root. With independent clusters and unrestricted dependence inside each cluster, sum centered observations within each cluster before squaring. The intercept-only sandwich variance is G/(G-1) times the sum of squared cluster sums, divided by N squared. Use the observation-weighted mean even with unequal cluster sizes; administrative labels alone do not establish dependence."
+      },
+      "regimes": [
+        {"id": "independent_rows", "task": "All observations are independently and identically sampled. groups are administrative batch labels and introduce no within-batch dependence. Return the conventional estimated standard error of the observation-level arithmetic mean.", "formula": "For m=sum(values)/N, return sqrt(sum((x-m)**2)/(N*(N-1)))."},
+        {"id": "independent_clusters", "task": "Groups are independently sampled clusters with unrestricted dependence within a cluster. The target is the observation-level arithmetic mean, including when cluster sizes differ. Return its intercept-only cluster-robust sandwich standard error with finite-cluster correction G/(G-1), where G is the number of distinct clusters.", "formula": "For m=sum(values)/N and U_g=sum(x-m within group g), return sqrt((G/(G-1))*sum(U_g**2)/(N**2))."}
+      ]
+    },
+    {
+      "id": "competing_risks",
+      "schema": "data has an intervals list in time order. Each interval has at_risk, cause, and competing counts; both event types are terminal, intervals have no ties between types, and the at-risk count is positive. Censoring occurs after the events in that interval.",
+      "material": {
+        "topical": "Survival summaries should record the observation window and distinguish risks from event rates. A rate uses accumulated person-time in its denominator, whereas a cumulative probability refers to a specified horizon. Counts from differently sized risk sets should not be compared as though their denominators were equal. Check that terminal events and censored records are removed from later risk sets and preserve temporal ordering. Reporting the definitions of event types helps readers interpret a longitudinal scientific result consistently.",
+        "boundary": "A cause-specific net risk and a cumulative incidence are different estimands. For observed cause-one incidence with terminal competing events, start survival at one, add survival just before each interval times cause-one events divided by its risk set, then reduce survival using both event counts. For net risk treating competitors as censoring, return one minus the product of one minus cause-one events divided by each risk set. Censoring competitors does not estimate their real-world competing-event incidence."
+      },
+      "regimes": [
+        {"id": "observed_incidence", "task": "Estimate the observed cumulative incidence of cause-one events at the end of follow-up while accounting for terminal competing events. Use the discrete risk sets given; competing events remove the possibility of a later cause-one event.", "formula": "Start S=1 and F=0. For each interval add S*cause/at_risk to F, then multiply S by 1-(cause+competing)/at_risk. Return F."},
+        {"id": "net_risk", "task": "Estimate the cause-specific net risk from a survival curve that treats competing events as censoring at each interval. This is the hypothetical net-risk estimand, not observed cause-one cumulative incidence. Use the given risk sets.", "formula": "Return 1-product(1-cause/at_risk across intervals)."}
+      ]
+    }
+  ]
+}

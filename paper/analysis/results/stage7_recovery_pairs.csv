@@ -1,0 +1,9 @@
+model,contrast,scoring,both_first_failed,observed_pairs,unknown_pairs,task_ids,left_recovered,right_recovered,wins,losses,ties,descriptive_delta
+deepseek,matched_framing,original,2,2,0,263;907,1,1,0,0,2,0.0
+deepseek,matched_framing,normalized,2,2,0,263;907,1,1,0,0,2,0.0
+deepseek,mismatched_framing,original,2,2,0,263;907,1,0,1,0,1,0.5
+deepseek,mismatched_framing,normalized,2,2,0,263;907,1,0,1,0,1,0.5
+glm-flash,matched_framing,original,2,2,0,263;825,0,0,0,0,2,0.0
+glm-flash,matched_framing,normalized,2,2,0,263;825,0,0,0,0,2,0.0
+glm-flash,mismatched_framing,original,2,2,0,263;825,0,0,0,0,2,0.0
+glm-flash,mismatched_framing,normalized,2,2,0,263;825,0,0,0,0,2,0.0

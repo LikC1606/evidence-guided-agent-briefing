@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0323",
+  "row_index": 323,
+  "dataset": "factcheckbench",
+  "claim": "The anti-slave treaties contributed to the development of new economies in Africa.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "anti-slave treaties development new economies Africa",
+        "result": "In 1807, the British Parliament passed a bill banning the British slave trade between Africa and the Americas, which based plantation agriculture throughout ... Evidence suggests that Africa's slave trades played an important part in the shaping of the continent not only in terms of economic outcomes ... Africa lost many millions of its population. Africans were prevented from developing their own banks and manufacturing and shipping companies, and economies ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"working_note\": \"Knowledge states slave trades prevented African economic development (banks, manufacturing, shipping), not that anti-slave treaties contributed to new economies. No support for the statement; evidence contradicts it.\"\n}",
+    "answer": "False"
+  },
+  "seconds": 8.454233177006245,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1953,
+  "output_tokens": 117,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

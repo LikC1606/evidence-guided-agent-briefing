@@ -1,0 +1,26 @@
+{
+  "id": "factcheckbench-0454",
+  "dataset": "factcheckbench",
+  "row_index": 454,
+  "claim": "Open fields are a possible location to find Bristly Bellflowers in the wild.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 2.249025361612439,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 248,
+  "output_tokens": 11,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

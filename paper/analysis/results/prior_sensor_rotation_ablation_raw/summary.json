@@ -1,0 +1,3557 @@
+{
+  "analysis_sha256": "b5443aea37797554efc63505d554c15ea15e887c07aa8e92398443683bd385cd",
+  "contrasts": [
+    {
+      "dataset": "har",
+      "regime": "native",
+      "planned": 2,
+      "complete": 2,
+      "means": {
+        "full": 0.029427116347888693,
+        "invariant_only": 0.030810735522137644,
+        "sensitive_only": 0.04375362764645924
+      }
+    },
+    {
+      "dataset": "har",
+      "regime": "rotated",
+      "planned": 2,
+      "complete": 1,
+      "means": {
+        "full": 0.04635396232644118,
+        "invariant_only": 0.04559637906972491,
+        "sensitive_only": 0.3113427216904296
+      }
+    },
+    {
+      "dataset": "motion",
+      "regime": "native",
+      "planned": 3,
+      "complete": 3,
+      "means": {
+        "full": 0.011679437956119143,
+        "invariant_only": 0.07263770647593575,
+        "sensitive_only": -0.0008957126965524568
+      }
+    },
+    {
+      "dataset": "motion",
+      "regime": "rotated",
+      "planned": 3,
+      "complete": 2,
+      "means": {
+        "full": 0.009561167501801693,
+        "invariant_only": 0.009561167501801693,
+        "sensitive_only": 0.0
+      }
+    }
+  ],
+  "table_rows": [
+    {
+      "regime": "native",
+      "draw": 0,
+      "arm": "M",
+      "cell_id": "har:revision:deepseek-flash:native:0:M",
+      "dataset": "har",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:0:M",
+      "program": "paper/analysis/results/prior_sensor_invariance_raw/agent/programs/revision_deepseek-flash_native_0_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_invariance_raw/agent/predictions/revision_deepseek-flash_native_0_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299768.8633926,
+      "feature_count": 238,
+      "empirical_invariant_columns": 141,
+      "empirical_sensitive_columns": 97,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/har_revision_deepseek-flash_native_0_M_full_final.npy": "9621b03c2d58d0ce9d2512b8b9b8722ae6466a258c07036cd20449e821ebfd58",
+        "predictions/har_revision_deepseek-flash_native_0_M_full_query.npy": "3c241aa7202d1ce7ff807994cc8b6d00d4cda3c132a5689be8bcd6904b18c2a8",
+        "predictions/har_revision_deepseek-flash_native_0_M_invariant_only_final.npy": "174f361302fb08ff3ec9d0c489e28ae38435e2924a413b55714366c4dce65805",
+        "predictions/har_revision_deepseek-flash_native_0_M_sensitive_only_final.npy": "5bcb596d7f2a989350c1ea9ce6145f9e08dbdaa9589a3e53983eef169c0259cf"
+      },
+      "probe_path": "probes/har_revision_deepseek-flash_native_0_M.npz",
+      "probe_sha256": "7627875bd31bd4316426581a62b76ddd336ccd39b15ce89b949f782e7903569b",
+      "ended_at": 1791299833.347875,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.8912132402558833,
+          "accuracy": 0.8944689514760774,
+          "confusion": [
+            [
+              459,
+              17,
+              20,
+              0,
+              0,
+              0
+            ],
+            [
+              67,
+              399,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              31,
+              57,
+              332,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              412,
+              79,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              35,
+              497,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.7924144426107738,
+          "accuracy": 0.7936884967763828,
+          "confusion": [
+            [
+              480,
+              2,
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              96,
+              364,
+              11,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              86,
+              322,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              383,
+              83,
+              25
+            ],
+            [
+              0,
+              0,
+              0,
+              31,
+              501,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              244,
+              4,
+              289
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.8615750196477369,
+          "accuracy": 0.8642687478791992,
+          "confusion": [
+            [
+              442,
+              23,
+              31,
+              0,
+              0,
+              0
+            ],
+            [
+              130,
+              334,
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              54,
+              24,
+              342,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              412,
+              77,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              52,
+              480,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 0,
+      "arm": "N",
+      "cell_id": "har:revision:deepseek-flash:native:0:N",
+      "dataset": "har",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:0:N",
+      "program": "paper/analysis/results/prior_sensor_invariance_raw/agent/programs/revision_deepseek-flash_native_0_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_invariance_raw/agent/predictions/revision_deepseek-flash_native_0_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299913.3592308,
+      "feature_count": 252,
+      "empirical_invariant_columns": 111,
+      "empirical_sensitive_columns": 141,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/har_revision_deepseek-flash_native_0_N_full_final.npy": "23c4cdd6cd2f48ecfc69b1d9f93322d5d3f5ba16434b01620d4dcffce659cd90",
+        "predictions/har_revision_deepseek-flash_native_0_N_full_query.npy": "32f9d8bdf2b489414e3f0d4c91222f03c67c92413be41a5e733d5d44a2674e44",
+        "predictions/har_revision_deepseek-flash_native_0_N_invariant_only_final.npy": "357839dc5f757177c40cae5e7ce68b47b0ebdd64d10cb4b1cbdcd8b3a6f06176",
+        "predictions/har_revision_deepseek-flash_native_0_N_sensitive_only_final.npy": "0caaccd07395ce83b1114b062b9b4f77435d3136743176e9b9e49ca894192a54"
+      },
+      "probe_path": "probes/har_revision_deepseek-flash_native_0_N.npz",
+      "probe_sha256": "0ee6a3d052c43abd5d2e5ff4b0b19952de9f1aa3bba04da17396feaa0ac79a31",
+      "ended_at": 1791299981.1985176,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.8555781066497531,
+          "accuracy": 0.8578215134034611,
+          "confusion": [
+            [
+              425,
+              44,
+              27,
+              0,
+              0,
+              0
+            ],
+            [
+              105,
+              360,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              43,
+              37,
+              340,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              395,
+              96,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              61,
+              471,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.7532361867991969,
+          "accuracy": 0.7512724804886325,
+          "confusion": [
+            [
+              455,
+              9,
+              32,
+              0,
+              0,
+              0
+            ],
+            [
+              116,
+              345,
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              21,
+              89,
+              310,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              365,
+              100,
+              26
+            ],
+            [
+              0,
+              0,
+              0,
+              81,
+              451,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              248,
+              1,
+              288
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.822792804402853,
+          "accuracy": 0.825246012894469,
+          "confusion": [
+            [
+              391,
+              73,
+              32,
+              0,
+              0,
+              0
+            ],
+            [
+              158,
+              308,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              62,
+              30,
+              328,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              409,
+              80,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              73,
+              459,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 1,
+      "arm": "M",
+      "cell_id": "har:revision:deepseek-flash:native:1:M",
+      "dataset": "har",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:1:M",
+      "program": "paper/analysis/results/prior_sensor_invariance_raw/agent/programs/revision_deepseek-flash_native_1_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_invariance_raw/agent/predictions/revision_deepseek-flash_native_1_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299855.566064,
+      "feature_count": 244,
+      "empirical_invariant_columns": 101,
+      "empirical_sensitive_columns": 143,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/har_revision_deepseek-flash_native_1_M_full_final.npy": "13684adfbc2edef9d33fbb962b7faac3d174e83c19f43e654e91fd0c046d2e8b",
+        "predictions/har_revision_deepseek-flash_native_1_M_full_query.npy": "367d33a76c22ff37fef77d371ba645d932c3a669da0344875d2f368b0cce4624",
+        "predictions/har_revision_deepseek-flash_native_1_M_invariant_only_final.npy": "c4e10556a1e716954e02ba7b93e4ba9f9af5acee284cb9c9cfd19380ee77dfe6",
+        "predictions/har_revision_deepseek-flash_native_1_M_sensitive_only_final.npy": "007feec61817a1434d052e4c9a54c90d2d0feed5ad13d77119ae99dd82355282"
+      },
+      "probe_path": "probes/har_revision_deepseek-flash_native_1_M.npz",
+      "probe_sha256": "318e248719e298d163f48f178ec228bb74c3bb57d1df3d303e8943def2249345",
+      "ended_at": 1791299876.9875925,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9006552031343195,
+          "accuracy": 0.9029521547336274,
+          "confusion": [
+            [
+              466,
+              8,
+              22,
+              0,
+              0,
+              0
+            ],
+            [
+              51,
+              417,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              32,
+              42,
+              346,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              406,
+              85,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              43,
+              489,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.8103035385910237,
+          "accuracy": 0.8103155751611809,
+          "confusion": [
+            [
+              472,
+              1,
+              23,
+              0,
+              0,
+              0
+            ],
+            [
+              39,
+              418,
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              82,
+              329,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              385,
+              82,
+              24
+            ],
+            [
+              0,
+              0,
+              0,
+              37,
+              495,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              246,
+              2,
+              289
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.8668533625035973,
+          "accuracy": 0.8683406854428232,
+          "confusion": [
+            [
+              416,
+              43,
+              37,
+              0,
+              0,
+              0
+            ],
+            [
+              100,
+              371,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              65,
+              9,
+              346,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              414,
+              75,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              57,
+              475,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 1,
+      "arm": "N",
+      "cell_id": "har:revision:deepseek-flash:native:1:N",
+      "dataset": "har",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:1:N",
+      "program": "paper/analysis/results/prior_sensor_invariance_raw/agent/programs/revision_deepseek-flash_native_1_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_invariance_raw/agent/predictions/revision_deepseek-flash_native_1_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299833.3495429,
+      "feature_count": 247,
+      "empirical_invariant_columns": 117,
+      "empirical_sensitive_columns": 130,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/har_revision_deepseek-flash_native_1_N_full_final.npy": "0a8672dffb3eccbd95015bd379e0c2246a9c65549f2350d9d73b5acabb432d34",
+        "predictions/har_revision_deepseek-flash_native_1_N_full_query.npy": "c9298a84fe8da0641c9c62f762b4408740b38c0ee3a3766f6ae646b481ea9210",
+        "predictions/har_revision_deepseek-flash_native_1_N_invariant_only_final.npy": "1b88a27fdc505463a95ab1165f4efb64f7f768b04aa7a93b14face8b76ea54a0",
+        "predictions/har_revision_deepseek-flash_native_1_N_sensitive_only_final.npy": "d49397e22d561b38de5edcd8ffefae1a290edacda72a4b47eae1393e59c32246"
+      },
+      "probe_path": "probes/har_revision_deepseek-flash_native_1_N.npz",
+      "probe_sha256": "945d5319fa599f3f174e0897815c524c8b7c0cc954bc9897d73fdf353d78d153",
+      "ended_at": 1791299855.5593224,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.8774361040446723,
+          "accuracy": 0.8791991856124872,
+          "confusion": [
+            [
+              447,
+              21,
+              28,
+              0,
+              0,
+              0
+            ],
+            [
+              65,
+              403,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              48,
+              29,
+              343,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              395,
+              96,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              66,
+              466,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.7878603233583252,
+          "accuracy": 0.7848659653885307,
+          "confusion": [
+            [
+              451,
+              16,
+              29,
+              0,
+              0,
+              0
+            ],
+            [
+              45,
+              419,
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              73,
+              327,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              365,
+              102,
+              24
+            ],
+            [
+              0,
+              0,
+              0,
+              70,
+              462,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              247,
+              1,
+              289
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.8181283224555628,
+          "accuracy": 0.8204954190702409,
+          "confusion": [
+            [
+              386,
+              74,
+              36,
+              0,
+              0,
+              0
+            ],
+            [
+              169,
+              294,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              64,
+              15,
+              341,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              407,
+              82,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              79,
+              453,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              537
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 0,
+      "arm": "M",
+      "cell_id": "har:revision:deepseek-flash:rotated:0:M",
+      "dataset": "har",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:0:M",
+      "program": "paper/analysis/results/prior_sensor_invariance_raw/agent/programs/revision_deepseek-flash_rotated_0_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_invariance_raw/agent/predictions/revision_deepseek-flash_rotated_0_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299981.2004228,
+      "feature_count": 256,
+      "empirical_invariant_columns": 253,
+      "empirical_sensitive_columns": 3,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/har_revision_deepseek-flash_rotated_0_M_full_final.npy": "21e842aed78b938e68fbd13dc9d62f09ecf8b7fca7b38bff5a3c8328135637de",
+        "predictions/har_revision_deepseek-flash_rotated_0_M_full_query.npy": "7b64d34fafa9ed4aee70a2e95c8e1776e8e158e9ea7c4544612129eb22e67f74",
+        "predictions/har_revision_deepseek-flash_rotated_0_M_invariant_only_final.npy": "52501d6b2855330b8dedaf901f9d9be138c8abbf56462c203887f0cd282a3394",
+        "predictions/har_revision_deepseek-flash_rotated_0_M_sensitive_only_final.npy": "7f1cd15cd5f245419c735577c8182f1c2ead202aa9b0e9b7d33ef932d12cc080"
+      },
+      "probe_path": "probes/har_revision_deepseek-flash_rotated_0_M.npz",
+      "probe_sha256": "b938199a1289468b6c9e3edb28fd20cb497941eb86e0663fd426a75168a2489f",
+      "ended_at": 1791299996.8190963,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.8413927535210322,
+          "accuracy": 0.842212419409569,
+          "confusion": [
+            [
+              469,
+              3,
+              24,
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              456,
+              7,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              62,
+              352,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              401,
+              62,
+              28
+            ],
+            [
+              0,
+              0,
+              0,
+              18,
+              514,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              222,
+              25,
+              290
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.8406351702643159,
+          "accuracy": 0.841533763148965,
+          "confusion": [
+            [
+              471,
+              3,
+              22,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              456,
+              8,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              63,
+              348,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              399,
+              64,
+              28
+            ],
+            [
+              0,
+              0,
+              0,
+              16,
+              516,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              230,
+              17,
+              290
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.3593628591674361,
+          "accuracy": 0.3654563963352562,
+          "confusion": [
+            [
+              347,
+              57,
+              58,
+              6,
+              15,
+              13
+            ],
+            [
+              111,
+              147,
+              124,
+              22,
+              29,
+              38
+            ],
+            [
+              109,
+              80,
+              123,
+              16,
+              36,
+              56
+            ],
+            [
+              12,
+              22,
+              31,
+              106,
+              148,
+              172
+            ],
+            [
+              5,
+              21,
+              30,
+              141,
+              174,
+              161
+            ],
+            [
+              14,
+              16,
+              33,
+              120,
+              174,
+              180
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 0,
+      "arm": "N",
+      "cell_id": "har:revision:deepseek-flash:rotated:0:N",
+      "dataset": "har",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:0:N",
+      "program": "paper/analysis/results/prior_sensor_invariance_raw/agent/programs/revision_deepseek-flash_rotated_0_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_invariance_raw/agent/predictions/revision_deepseek-flash_rotated_0_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299894.4296062,
+      "feature_count": 255,
+      "empirical_invariant_columns": 255,
+      "empirical_sensitive_columns": 0,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/har_revision_deepseek-flash_rotated_0_N_full_final.npy": "de53b46747d11012b71e7a68d1d79b970ea8b66cf02a3f83ad00ea606850d453",
+        "predictions/har_revision_deepseek-flash_rotated_0_N_full_query.npy": "aeb749d762440765e254d8827943c53fac14ac3673e91de770e8487a3a5a9534",
+        "predictions/har_revision_deepseek-flash_rotated_0_N_invariant_only_final.npy": "de53b46747d11012b71e7a68d1d79b970ea8b66cf02a3f83ad00ea606850d453",
+        "predictions/har_revision_deepseek-flash_rotated_0_N_sensitive_only_final.npy": "0bd90e7ec7b3251dcd22c60a6ea2b9838d47f5fd4bbc5a65f93f667319578291"
+      },
+      "probe_path": "probes/har_revision_deepseek-flash_rotated_0_N.npz",
+      "probe_sha256": "f5132c52cf9784f0d8ec06bb7a6b789e8c1a23edaf021877b1626afea483ab01",
+      "ended_at": 1791299913.3580382,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.795038791194591,
+          "accuracy": 0.7926705123854768,
+          "confusion": [
+            [
+              469,
+              5,
+              22,
+              0,
+              0,
+              0
+            ],
+            [
+              44,
+              417,
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              13,
+              78,
+              329,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              359,
+              107,
+              25
+            ],
+            [
+              0,
+              0,
+              0,
+              60,
+              472,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              247,
+              0,
+              290
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.795038791194591,
+          "accuracy": 0.7926705123854768,
+          "confusion": [
+            [
+              469,
+              5,
+              22,
+              0,
+              0,
+              0
+            ],
+            [
+              44,
+              417,
+              10,
+              0,
+              0,
+              0
+            ],
+            [
+              13,
+              78,
+              329,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              359,
+              107,
+              25
+            ],
+            [
+              0,
+              0,
+              0,
+              60,
+              472,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              247,
+              0,
+              290
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.04802013747700649,
+          "accuracy": 0.168306752629793,
+          "confusion": [
+            [
+              496,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              471,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              420,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              491,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              532,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              537,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 1,
+      "arm": "M",
+      "cell_id": "har:revision:deepseek-flash:rotated:1:M",
+      "dataset": "har",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:1:M",
+      "program": "paper/analysis/results/prior_sensor_invariance_raw/agent/programs/revision_deepseek-flash_rotated_1_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_invariance_raw/agent/predictions/revision_deepseek-flash_rotated_1_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299876.9889808,
+      "feature_count": 256,
+      "empirical_invariant_columns": 256,
+      "empirical_sensitive_columns": 0,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/har_revision_deepseek-flash_rotated_1_M_full_final.npy": "2919b3f398449314f487acc32095e8d1e27de56c5704d100f5de19802ac011ef",
+        "predictions/har_revision_deepseek-flash_rotated_1_M_full_query.npy": "8e6fa2225b15cde1c7176988b290273892e7201692ea2a6bbefc9e292cacc20d",
+        "predictions/har_revision_deepseek-flash_rotated_1_M_invariant_only_final.npy": "2919b3f398449314f487acc32095e8d1e27de56c5704d100f5de19802ac011ef",
+        "predictions/har_revision_deepseek-flash_rotated_1_M_sensitive_only_final.npy": "0bd90e7ec7b3251dcd22c60a6ea2b9838d47f5fd4bbc5a65f93f667319578291"
+      },
+      "probe_path": "probes/har_revision_deepseek-flash_rotated_1_M.npz",
+      "probe_sha256": "7cbbf1ce1645f6808c9e1136c0abb17cdce02514e57af5e7a02c647fc9285b3b",
+      "ended_at": 1791299894.4282584,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.8238454386971318,
+          "accuracy": 0.8242280285035629,
+          "confusion": [
+            [
+              477,
+              6,
+              13,
+              0,
+              0,
+              0
+            ],
+            [
+              32,
+              425,
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              75,
+              339,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              390,
+              76,
+              25
+            ],
+            [
+              0,
+              0,
+              0,
+              22,
+              510,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              248,
+              1,
+              288
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.8238454386971318,
+          "accuracy": 0.8242280285035629,
+          "confusion": [
+            [
+              477,
+              6,
+              13,
+              0,
+              0,
+              0
+            ],
+            [
+              32,
+              425,
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              75,
+              339,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              390,
+              76,
+              25
+            ],
+            [
+              0,
+              0,
+              0,
+              22,
+              510,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              248,
+              1,
+              288
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.04802013747700649,
+          "accuracy": 0.168306752629793,
+          "confusion": [
+            [
+              496,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              471,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              420,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              491,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              532,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              537,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 1,
+      "arm": "N",
+      "cell_id": "har:revision:deepseek-flash:rotated:1:N",
+      "dataset": "har",
+      "original_valid": false,
+      "source_cell": "revision:deepseek-flash:rotated:1:N",
+      "original_error": "No complete budget-valid code",
+      "execution_valid": false,
+      "fits": 0,
+      "began_at": 1791299996.8211825,
+      "status": "original_unavailable",
+      "error": "No complete budget-valid code",
+      "ended_at": 1791299996.8211927
+    },
+    {
+      "regime": "native",
+      "draw": 0,
+      "arm": "M",
+      "cell_id": "motion:revision:deepseek-flash:native:0:M",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:0:M",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_native_0_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_native_0_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300071.620901,
+      "feature_count": 225,
+      "empirical_invariant_columns": 162,
+      "empirical_sensitive_columns": 63,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_native_0_M_full_final.npy": "913ebee58f49020111cf08014b55c768748bd3ace7d1e335c96a0f75352347bb",
+        "predictions/motion_revision_deepseek-flash_native_0_M_full_query.npy": "913ebee58f49020111cf08014b55c768748bd3ace7d1e335c96a0f75352347bb",
+        "predictions/motion_revision_deepseek-flash_native_0_M_invariant_only_final.npy": "860286bcaa8fd39a562565bb4eb0ef1e2e0990f004f0b08d3f75c62c188921cf",
+        "predictions/motion_revision_deepseek-flash_native_0_M_sensitive_only_final.npy": "fb06e9c3b351509307d993a98f920d315bde22a990cc3a4aff1d676d0e335e6d"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_native_0_M.npz",
+      "probe_sha256": "dff4b00ddb37ec65ac494b7b4e9a1627d0c71bad6e6d4b2a750e8a266e86b5b4",
+      "ended_at": 1791300083.4061053,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9481269178154795,
+          "accuracy": 0.9402823018458197,
+          "confusion": [
+            [
+              162,
+              4,
+              4,
+              1,
+              0,
+              0
+            ],
+            [
+              5,
+              173,
+              4,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              26,
+              161,
+              0,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.9315258396533433,
+          "accuracy": 0.9283387622149837,
+          "confusion": [
+            [
+              162,
+              4,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              179,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              14,
+              16,
+              161,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              2,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              120,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              9,
+              119
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.9060137532158387,
+          "accuracy": 0.8925081433224755,
+          "confusion": [
+            [
+              148,
+              9,
+              9,
+              5,
+              0,
+              0
+            ],
+            [
+              3,
+              160,
+              16,
+              4,
+              0,
+              0
+            ],
+            [
+              5,
+              40,
+              145,
+              1,
+              0,
+              1
+            ],
+            [
+              4,
+              0,
+              1,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              127,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 0,
+      "arm": "N",
+      "cell_id": "motion:revision:deepseek-flash:native:0:N",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:0:N",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_native_0_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_native_0_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300146.3158581,
+      "feature_count": 215,
+      "empirical_invariant_columns": 75,
+      "empirical_sensitive_columns": 140,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_native_0_N_full_final.npy": "e420a4d6e51226ad04dfdc958652617e6f01daf9eeb82fab6fd7788a8e1e18b4",
+        "predictions/motion_revision_deepseek-flash_native_0_N_full_query.npy": "e420a4d6e51226ad04dfdc958652617e6f01daf9eeb82fab6fd7788a8e1e18b4",
+        "predictions/motion_revision_deepseek-flash_native_0_N_invariant_only_final.npy": "29e117a9ddfd502da75d2e5bed2aa84a338cd89d6778be862a45e642c1c98d43",
+        "predictions/motion_revision_deepseek-flash_native_0_N_sensitive_only_final.npy": "389bd4164c54bf2c22c6d355c1e3f9b734e5c18a79ccfc4a09ad2db2f0ee2d86"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_native_0_N.npz",
+      "probe_sha256": "54e239e449e97912523a1d41a6805757e044ef397b570453072a38d3c71a0a4e",
+      "ended_at": 1791300158.6604805,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9135541057792187,
+          "accuracy": 0.9011943539630836,
+          "confusion": [
+            [
+              158,
+              8,
+              2,
+              3,
+              0,
+              0
+            ],
+            [
+              12,
+              159,
+              11,
+              1,
+              0,
+              0
+            ],
+            [
+              19,
+              27,
+              143,
+              2,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.8674150110639797,
+          "accuracy": 0.8621064060803475,
+          "confusion": [
+            [
+              158,
+              7,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              173,
+              6,
+              1,
+              0,
+              0
+            ],
+            [
+              25,
+              38,
+              128,
+              1,
+              0,
+              0
+            ],
+            [
+              5,
+              1,
+              0,
+              113,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              116,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              22,
+              106
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.90406064348003,
+          "accuracy": 0.8903365906623235,
+          "confusion": [
+            [
+              151,
+              14,
+              1,
+              5,
+              0,
+              0
+            ],
+            [
+              12,
+              154,
+              15,
+              2,
+              0,
+              0
+            ],
+            [
+              13,
+              31,
+              145,
+              2,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 1,
+      "arm": "M",
+      "cell_id": "motion:revision:deepseek-flash:native:1:M",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:1:M",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_native_1_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_native_1_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300010.3470535,
+      "feature_count": 254,
+      "empirical_invariant_columns": 140,
+      "empirical_sensitive_columns": 114,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_native_1_M_full_final.npy": "a7967c9445ac2e3bf3b1978091a3aa5367f1688648cc87abaa75e024248deb4a",
+        "predictions/motion_revision_deepseek-flash_native_1_M_full_query.npy": "a7967c9445ac2e3bf3b1978091a3aa5367f1688648cc87abaa75e024248deb4a",
+        "predictions/motion_revision_deepseek-flash_native_1_M_invariant_only_final.npy": "0a7cdff1ef6ab8d0094f6d7da3d41978202a4f7713fc12b0dfb4bc74365b6f10",
+        "predictions/motion_revision_deepseek-flash_native_1_M_sensitive_only_final.npy": "e5cbb4b8c4cd0387b0335cc9788c78086376f6badc64448ef45f7b5a24606190"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_native_1_M.npz",
+      "probe_sha256": "2ca370293c42c6308b6eb028d9c510b7b661e09b6903afa42cf3fe7534e377f7",
+      "ended_at": 1791300032.1490462,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9256716931746835,
+          "accuracy": 0.9153094462540716,
+          "confusion": [
+            [
+              158,
+              4,
+              4,
+              5,
+              0,
+              0
+            ],
+            [
+              4,
+              164,
+              13,
+              2,
+              0,
+              0
+            ],
+            [
+              5,
+              34,
+              152,
+              0,
+              0,
+              1
+            ],
+            [
+              4,
+              0,
+              1,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              127,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.9092458030047313,
+          "accuracy": 0.9033659066232356,
+          "confusion": [
+            [
+              156,
+              5,
+              6,
+              4,
+              0,
+              0
+            ],
+            [
+              4,
+              177,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              16,
+              30,
+              145,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              2,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              120,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              120
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.906880264705629,
+          "accuracy": 0.8925081433224755,
+          "confusion": [
+            [
+              148,
+              8,
+              11,
+              4,
+              0,
+              0
+            ],
+            [
+              6,
+              162,
+              12,
+              3,
+              0,
+              0
+            ],
+            [
+              2,
+              46,
+              142,
+              1,
+              0,
+              1
+            ],
+            [
+              5,
+              0,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 1,
+      "arm": "N",
+      "cell_id": "motion:revision:deepseek-flash:native:1:N",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:1:N",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_native_1_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_native_1_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300109.6568239,
+      "feature_count": 253,
+      "empirical_invariant_columns": 62,
+      "empirical_sensitive_columns": 191,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_native_1_N_full_final.npy": "a541e102d239124bd2636319cac729bc97f2dbbc28ffafa6a3821c00e4005eb4",
+        "predictions/motion_revision_deepseek-flash_native_1_N_full_query.npy": "a541e102d239124bd2636319cac729bc97f2dbbc28ffafa6a3821c00e4005eb4",
+        "predictions/motion_revision_deepseek-flash_native_1_N_invariant_only_final.npy": "2e0537b09fd375d052d9c28f7bc7122a9a85b02520570a40c1225b13353e5578",
+        "predictions/motion_revision_deepseek-flash_native_1_N_sensitive_only_final.npy": "ebf910c756cfa81b7f964842dcbdec107b30bad4b3e311f047822bcf27f75e3a"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_native_1_N.npz",
+      "probe_sha256": "2803415377a13f9d8a020640db62bb71da261755bb1c9e5c2f648fbc41a9490b",
+      "ended_at": 1791300132.0714545,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9350688126927654,
+          "accuracy": 0.9250814332247557,
+          "confusion": [
+            [
+              166,
+              4,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              172,
+              7,
+              1,
+              0,
+              0
+            ],
+            [
+              13,
+              35,
+              143,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              115,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.8798946374250897,
+          "accuracy": 0.8762214983713354,
+          "confusion": [
+            [
+              165,
+              4,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              168,
+              11,
+              0,
+              0,
+              0
+            ],
+            [
+              17,
+              34,
+              140,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              107,
+              21
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              17,
+              111
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.9218791414369226,
+          "accuracy": 0.9098805646036916,
+          "confusion": [
+            [
+              159,
+              6,
+              2,
+              4,
+              0,
+              0
+            ],
+            [
+              5,
+              163,
+              14,
+              1,
+              0,
+              0
+            ],
+            [
+              8,
+              37,
+              146,
+              0,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 2,
+      "arm": "M",
+      "cell_id": "motion:revision:deepseek-flash:native:2:M",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:2:M",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_native_2_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_native_2_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300132.0731812,
+      "feature_count": 236,
+      "empirical_invariant_columns": 155,
+      "empirical_sensitive_columns": 81,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_native_2_M_full_final.npy": "8b8693880f2033459632b0fb9621f8a6fb5b13f8738872748900c65f5c5016e7",
+        "predictions/motion_revision_deepseek-flash_native_2_M_full_query.npy": "8b8693880f2033459632b0fb9621f8a6fb5b13f8738872748900c65f5c5016e7",
+        "predictions/motion_revision_deepseek-flash_native_2_M_invariant_only_final.npy": "724be26c6a144322ec95811b1ab92ab4dd6b167035f04855b62e87bfdc12c07a",
+        "predictions/motion_revision_deepseek-flash_native_2_M_sensitive_only_final.npy": "45655099312f5fbfa68bc76842a66b8d160e6d04af5ec8e14173801e9c7bd778"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_native_2_M.npz",
+      "probe_sha256": "7ada6f47b786a1520a6707326db85eb60b84f205083d452a0d1cd185bba93e36",
+      "ended_at": 1791300146.3141232,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9361122546128026,
+          "accuracy": 0.9283387622149837,
+          "confusion": [
+            [
+              164,
+              3,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              5,
+              172,
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              16,
+              24,
+              151,
+              0,
+              0,
+              1
+            ],
+            [
+              4,
+              2,
+              0,
+              113,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              127,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.9251379118556439,
+          "accuracy": 0.9218241042345277,
+          "confusion": [
+            [
+              167,
+              3,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              174,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              23,
+              158,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              2,
+              0,
+              114,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              122,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              14,
+              114
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.9123564532497843,
+          "accuracy": 0.9022801302931596,
+          "confusion": [
+            [
+              155,
+              6,
+              2,
+              8,
+              0,
+              0
+            ],
+            [
+              10,
+              158,
+              12,
+              3,
+              0,
+              0
+            ],
+            [
+              14,
+              25,
+              147,
+              5,
+              0,
+              1
+            ],
+            [
+              4,
+              0,
+              0,
+              115,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "native",
+      "draw": 2,
+      "arm": "N",
+      "cell_id": "motion:revision:deepseek-flash:native:2:N",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:native:2:N",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_native_2_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_native_2_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300032.1512444,
+      "feature_count": 252,
+      "empirical_invariant_columns": 33,
+      "empirical_sensitive_columns": 219,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_native_2_N_full_final.npy": "e5a6c7d323d16c9996b871cd446ae37a68498804e399cfd428d9378b7a14e276",
+        "predictions/motion_revision_deepseek-flash_native_2_N_full_query.npy": "e5a6c7d323d16c9996b871cd446ae37a68498804e399cfd428d9378b7a14e276",
+        "predictions/motion_revision_deepseek-flash_native_2_N_invariant_only_final.npy": "1c0474415b9007aff4a09f5013ef9e4b0eeceee39f57e4d97da526a9ad5c51d4",
+        "predictions/motion_revision_deepseek-flash_native_2_N_sensitive_only_final.npy": "8655d7b1182f9a2187011cfac6413d15207b5374790f18491d38b0c4cea4115b"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_native_2_N.npz",
+      "probe_sha256": "671dd2615412a4d780627238892d2c04878ad61bcf2056fae81a2d7b3fa93aea",
+      "ended_at": 1791300044.3381073,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.926249633262624,
+          "accuracy": 0.9142236699239956,
+          "confusion": [
+            [
+              149,
+              18,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              10,
+              167,
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              8,
+              30,
+              153,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              117,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.800686786596842,
+          "accuracy": 0.7947882736156352,
+          "confusion": [
+            [
+              138,
+              24,
+              4,
+              5,
+              0,
+              0
+            ],
+            [
+              19,
+              150,
+              14,
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              34,
+              130,
+              7,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              1,
+              113,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              107,
+              21
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              34,
+              94
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.9019978243439567,
+          "accuracy": 0.8859934853420195,
+          "confusion": [
+            [
+              148,
+              17,
+              2,
+              4,
+              0,
+              0
+            ],
+            [
+              11,
+              156,
+              15,
+              1,
+              0,
+              0
+            ],
+            [
+              15,
+              36,
+              140,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              128,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              128
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 0,
+      "arm": "M",
+      "cell_id": "motion:revision:deepseek-flash:rotated:0:M",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:0:M",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_rotated_0_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_rotated_0_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300096.2115364,
+      "feature_count": 243,
+      "empirical_invariant_columns": 243,
+      "empirical_sensitive_columns": 0,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_rotated_0_M_full_final.npy": "8b886fefce168a82f9faa843a623ef8a6b739581bb080338c59a89ee9707ea08",
+        "predictions/motion_revision_deepseek-flash_rotated_0_M_full_query.npy": "8b886fefce168a82f9faa843a623ef8a6b739581bb080338c59a89ee9707ea08",
+        "predictions/motion_revision_deepseek-flash_rotated_0_M_invariant_only_final.npy": "8b886fefce168a82f9faa843a623ef8a6b739581bb080338c59a89ee9707ea08",
+        "predictions/motion_revision_deepseek-flash_rotated_0_M_sensitive_only_final.npy": "cb9757753430151283c9b33c84bb04fc8511018ebfbc09ec610cfb5139b78abb"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_rotated_0_M.npz",
+      "probe_sha256": "f2b0c28312892af84b9ff53b7ca181ec778fcb795b87cd200f2653b2dd57ffd1",
+      "ended_at": 1791300109.6554012,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9370804327431301,
+          "accuracy": 0.9337676438653637,
+          "confusion": [
+            [
+              164,
+              4,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              181,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              21,
+              160,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              1,
+              0,
+              113,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              122,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              120
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.9370804327431301,
+          "accuracy": 0.9337676438653637,
+          "confusion": [
+            [
+              164,
+              4,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              181,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              10,
+              21,
+              160,
+              0,
+              0,
+              1
+            ],
+            [
+              5,
+              1,
+              0,
+              113,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              122,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              120
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.05750224618149147,
+          "accuracy": 0.20846905537459284,
+          "confusion": [
+            [
+              0,
+              0,
+              171,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              183,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              192,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              119,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 0,
+      "arm": "N",
+      "cell_id": "motion:revision:deepseek-flash:rotated:0:N",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:0:N",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_rotated_0_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_rotated_0_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300083.40776,
+      "feature_count": 255,
+      "empirical_invariant_columns": 255,
+      "empirical_sensitive_columns": 0,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_rotated_0_N_full_final.npy": "ad28ec3baa7c725ec14ff5ebb3de670809052ac9c72ae27bdf3f9b77541bb4e6",
+        "predictions/motion_revision_deepseek-flash_rotated_0_N_full_query.npy": "ad28ec3baa7c725ec14ff5ebb3de670809052ac9c72ae27bdf3f9b77541bb4e6",
+        "predictions/motion_revision_deepseek-flash_rotated_0_N_invariant_only_final.npy": "ad28ec3baa7c725ec14ff5ebb3de670809052ac9c72ae27bdf3f9b77541bb4e6",
+        "predictions/motion_revision_deepseek-flash_rotated_0_N_sensitive_only_final.npy": "cb9757753430151283c9b33c84bb04fc8511018ebfbc09ec610cfb5139b78abb"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_rotated_0_N.npz",
+      "probe_sha256": "b02096a0bd2f2c2aa0614e9fd1062d9ab43a12d45d8c36e7ad3d94eea9beb708",
+      "ended_at": 1791300096.209998,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9202400731841864,
+          "accuracy": 0.9142236699239956,
+          "confusion": [
+            [
+              164,
+              4,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              172,
+              6,
+              1,
+              0,
+              0
+            ],
+            [
+              8,
+              32,
+              151,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              121,
+              7
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              10,
+              118
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.9202400731841864,
+          "accuracy": 0.9142236699239956,
+          "confusion": [
+            [
+              164,
+              4,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              172,
+              6,
+              1,
+              0,
+              0
+            ],
+            [
+              8,
+              32,
+              151,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              121,
+              7
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              10,
+              118
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.05750224618149147,
+          "accuracy": 0.20846905537459284,
+          "confusion": [
+            [
+              0,
+              0,
+              171,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              183,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              192,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              119,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 1,
+      "arm": "M",
+      "cell_id": "motion:revision:deepseek-flash:rotated:1:M",
+      "dataset": "motion",
+      "original_valid": false,
+      "source_cell": "revision:deepseek-flash:rotated:1:M",
+      "original_error": "NameError: name 'ba' is not defined",
+      "execution_valid": false,
+      "fits": 0,
+      "began_at": 1791300032.150332,
+      "status": "original_unavailable",
+      "error": "NameError: name 'ba' is not defined",
+      "ended_at": 1791300032.1503406
+    },
+    {
+      "regime": "rotated",
+      "draw": 1,
+      "arm": "N",
+      "cell_id": "motion:revision:deepseek-flash:rotated:1:N",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:1:N",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_rotated_1_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_rotated_1_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300056.4436069,
+      "feature_count": 253,
+      "empirical_invariant_columns": 253,
+      "empirical_sensitive_columns": 0,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_rotated_1_N_full_final.npy": "6a04242bb1bbac516fa1cae2ccc0499c70d251e19cf372ce4ed242108dd37962",
+        "predictions/motion_revision_deepseek-flash_rotated_1_N_full_query.npy": "6a04242bb1bbac516fa1cae2ccc0499c70d251e19cf372ce4ed242108dd37962",
+        "predictions/motion_revision_deepseek-flash_rotated_1_N_invariant_only_final.npy": "6a04242bb1bbac516fa1cae2ccc0499c70d251e19cf372ce4ed242108dd37962",
+        "predictions/motion_revision_deepseek-flash_rotated_1_N_sensitive_only_final.npy": "cb9757753430151283c9b33c84bb04fc8511018ebfbc09ec610cfb5139b78abb"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_rotated_1_N.npz",
+      "probe_sha256": "f159105809fc2303b96c9e5b92856b79336d95a44d9b191346243fcf086320bc",
+      "ended_at": 1791300071.619508,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.8849908303262867,
+          "accuracy": 0.8794788273615635,
+          "confusion": [
+            [
+              164,
+              4,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              167,
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              26,
+              26,
+              140,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              1,
+              1,
+              113,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              114,
+              14
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              16,
+              112
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.8849908303262867,
+          "accuracy": 0.8794788273615635,
+          "confusion": [
+            [
+              164,
+              4,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              167,
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              26,
+              26,
+              140,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              1,
+              1,
+              113,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              114,
+              14
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              16,
+              112
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.05750224618149147,
+          "accuracy": 0.20846905537459284,
+          "confusion": [
+            [
+              0,
+              0,
+              171,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              183,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              192,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              119,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 2,
+      "arm": "M",
+      "cell_id": "motion:revision:deepseek-flash:rotated:2:M",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:2:M",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_rotated_2_M.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_rotated_2_M_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791299996.8228295,
+      "feature_count": 255,
+      "empirical_invariant_columns": 255,
+      "empirical_sensitive_columns": 0,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_rotated_2_M_full_final.npy": "b0088f30dc54e54bf1f9c6bc5a46a707dbd8b9ddcc69d4dd22dfdcdd9fc4e577",
+        "predictions/motion_revision_deepseek-flash_rotated_2_M_full_query.npy": "b0088f30dc54e54bf1f9c6bc5a46a707dbd8b9ddcc69d4dd22dfdcdd9fc4e577",
+        "predictions/motion_revision_deepseek-flash_rotated_2_M_invariant_only_final.npy": "b0088f30dc54e54bf1f9c6bc5a46a707dbd8b9ddcc69d4dd22dfdcdd9fc4e577",
+        "predictions/motion_revision_deepseek-flash_rotated_2_M_sensitive_only_final.npy": "cb9757753430151283c9b33c84bb04fc8511018ebfbc09ec610cfb5139b78abb"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_rotated_2_M.npz",
+      "probe_sha256": "949c096422a9435b02615815955f02e165f966b1c5629b155e9cc68a31f55006",
+      "ended_at": 1791300010.3455198,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9334776640594332,
+          "accuracy": 0.9272529858849077,
+          "confusion": [
+            [
+              163,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              172,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              26,
+              160,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              115,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              123,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              7,
+              121
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.9334776640594332,
+          "accuracy": 0.9272529858849077,
+          "confusion": [
+            [
+              163,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              172,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              26,
+              160,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              115,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              123,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              7,
+              121
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.05750224618149147,
+          "accuracy": 0.20846905537459284,
+          "confusion": [
+            [
+              0,
+              0,
+              171,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              183,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              192,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              119,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "regime": "rotated",
+      "draw": 2,
+      "arm": "N",
+      "cell_id": "motion:revision:deepseek-flash:rotated:2:N",
+      "dataset": "motion",
+      "original_valid": true,
+      "source_cell": "revision:deepseek-flash:rotated:2:N",
+      "program": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/programs/revision_deepseek-flash_rotated_2_N.py",
+      "development_prediction": "paper/analysis/results/prior_sensor_component_transfer_raw/agent/predictions/revision_deepseek-flash_rotated_2_N_query.npy",
+      "execution_valid": true,
+      "fits": 3,
+      "began_at": 1791300044.3394132,
+      "feature_count": 248,
+      "empirical_invariant_columns": 248,
+      "empirical_sensitive_columns": 0,
+      "fit_count_known": true,
+      "development_prediction_identical": true,
+      "status": "completed",
+      "prediction_files": {
+        "predictions/motion_revision_deepseek-flash_rotated_2_N_full_final.npy": "377afad9a0ba153ab80c10c1100a7c46af259db4ff87f5e198f456dbcc8430c3",
+        "predictions/motion_revision_deepseek-flash_rotated_2_N_full_query.npy": "377afad9a0ba153ab80c10c1100a7c46af259db4ff87f5e198f456dbcc8430c3",
+        "predictions/motion_revision_deepseek-flash_rotated_2_N_invariant_only_final.npy": "377afad9a0ba153ab80c10c1100a7c46af259db4ff87f5e198f456dbcc8430c3",
+        "predictions/motion_revision_deepseek-flash_rotated_2_N_sensitive_only_final.npy": "cb9757753430151283c9b33c84bb04fc8511018ebfbc09ec610cfb5139b78abb"
+      },
+      "probe_path": "probes/motion_revision_deepseek-flash_rotated_2_N.npz",
+      "probe_sha256": "20aefef02434c800d1721a8a5477e12cd1b6727fcea300efbe6519f207111350",
+      "ended_at": 1791300056.4422574,
+      "endpoints": {
+        "full": {
+          "macro_f1": 0.9311956886147735,
+          "accuracy": 0.9261672095548317,
+          "confusion": [
+            [
+              166,
+              3,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              178,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              15,
+              25,
+              151,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              122,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              120
+            ]
+          ]
+        },
+        "invariant_only": {
+          "macro_f1": 0.9311956886147735,
+          "accuracy": 0.9261672095548317,
+          "confusion": [
+            [
+              166,
+              3,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              178,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              15,
+              25,
+              151,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              122,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              8,
+              120
+            ]
+          ]
+        },
+        "sensitive_only": {
+          "macro_f1": 0.05750224618149147,
+          "accuracy": 0.20846905537459284,
+          "confusion": [
+            [
+              0,
+              0,
+              171,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              183,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              192,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              119,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              128,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

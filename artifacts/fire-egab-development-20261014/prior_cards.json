@@ -1,0 +1,188 @@
+{
+  "contract_version": "egab.prior_bundle.v1",
+  "task_id": "fire-factcheckbench-development",
+  "prior_version": "fire-egab-development-v1",
+  "objective": "Verify the statement within the original FIRE budget.",
+  "runtime": {
+    "required_reads": [
+      "STATEMENT",
+      "KNOWLEDGE",
+      "original FIRE instructions"
+    ],
+    "budget": 5,
+    "budget_unit": "FIRE decision steps",
+    "finalization_rule": "At the original mandatory-finalization call output True or False.",
+    "feedback_priority": "Only this arm's publicly retrieved passages inform task evidence state."
+  },
+  "sources": [
+    {
+      "source_id": "fever",
+      "title": "FEVER: a Large-scale Dataset for Fact Extraction and VERification",
+      "locator": "https://aclanthology.org/N18-1074.pdf",
+      "snapshot_path": "sources/fever.body.txt",
+      "snapshot_hash": "sha256:921bc5a0eec45312245d235084750f0707547615757d111d86c12210dcc36e1b",
+      "snapshot_kind": "content",
+      "spans": [
+        "of the page could also be used as evidence to re-\nsolve co-reference, but this decision was not ex-\nplicitly recorded.",
+        "The RTE component must correctly classify a\nclaim as NOTENOUGHINFO when the evidence\nretrieved is not relevant or informative."
+      ]
+    },
+    {
+      "source_id": "factscore",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "locator": "https://aclanthology.org/2023.emnlp-main.741.pdf",
+      "snapshot_path": "sources/factscore.body.txt",
+      "snapshot_hash": "sha256:bc236eda52b7f9465ab7809b76288a45a140ed4a202b27b81f901ef48c1caa1a",
+      "snapshot_kind": "content",
+      "spans": [
+        "using a sentence as a unit; however, even a single\nsentence is a mix of supported and unsupported\nfacts"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "identity",
+      "source_ids": [
+        "fever"
+      ],
+      "role": "entity and relation alignment",
+      "claim": "Evidence must refer to the statement's entity and relation before it can support the statement.",
+      "rival": "A relevant-looking result concerns a namesake, a different entity, or a different relation.",
+      "test": {
+        "design": "Inspect the subject and relation of a retrieved passage; if ambiguous, issue a query that distinguishes the competing entities or relations.",
+        "cost": 1,
+        "expected_observation": "A passage identifies the relevant entity and asserts the relation under investigation."
+      },
+      "applicability": [
+        "The statement names an entity or relation that can be confused with another."
+      ],
+      "falsification": [
+        "The passage's subject or relation differs from the statement's, despite similar keywords."
+      ],
+      "abstain_if": [
+        "A snippet does not establish which entity or relation it concerns."
+      ],
+      "provenance": {
+        "source_spans": [
+          "of the page could also be used as evidence to re-\nsolve co-reference, but this decision was not ex-\nplicitly recorded."
+        ],
+        "source_fingerprint": "sha256:d10c1178148ecdebc96708eb52c095ef2971a794afd8311ff3b271d4bb266e5c",
+        "review_status": "unreviewed",
+        "reviewer_type": "none"
+      },
+      "priority": {
+        "decision_relevance": 1,
+        "criticality": "important"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "moderate",
+        "transfer_uncertainty": "high"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "FEVER directly discusses resolving co-reference. Extending that requirement to query selection and relation alignment is a design inference, not an established effect."
+    },
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "coverage",
+      "source_ids": [
+        "factscore"
+      ],
+      "role": "material fact and qualifier coverage",
+      "claim": "Support for one part of a statement does not establish its other material facts or qualifiers.",
+      "rival": "The passages support a nearby fact while a date, quantity, location, comparison, or other material clause remains unsupported or contradicted.",
+      "test": {
+        "design": "Identify the material information units of the statement and match each to a passage; query the most consequential unresolved unit.",
+        "cost": 1,
+        "expected_observation": "The relevant passages cover the material information units without dropping a qualifier."
+      },
+      "applicability": [
+        "The statement contains multiple facts or a material qualifier."
+      ],
+      "falsification": [
+        "A material information unit has contradictory evidence, or support covers only a different or weaker statement."
+      ],
+      "abstain_if": [
+        "The available passages leave a material information unit unresolved."
+      ],
+      "provenance": {
+        "source_spans": [
+          "using a sentence as a unit; however, even a single\nsentence is a mix of supported and unsupported\nfacts"
+        ],
+        "source_fingerprint": "sha256:6e9b3d1d897ce80f44e71e0cc5da9a7b3b6393dca8758c3cac7fb1aebfc2cd16",
+        "review_status": "unreviewed",
+        "reviewer_type": "none"
+      },
+      "priority": {
+        "decision_relevance": 1,
+        "criticality": "important"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "moderate",
+        "transfer_uncertainty": "high"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "FActScore supplies atomic evaluation and the mixed-support observation. The final True/False decision remains FIRE's decision; atomic FActScore is not substituted for the dataset label."
+    },
+    {
+      "contract_version": "egab.prior_card.v1",
+      "card_id": "counterevidence",
+      "source_ids": [
+        "fever"
+      ],
+      "role": "explicit counterevidence and uncertainty",
+      "claim": "Irrelevant or uninformative retrieval leaves the evidential question unresolved; it does not by itself refute the statement.",
+      "rival": "The observed evidence explicitly contradicts a material part of the statement under matching conditions.",
+      "test": {
+        "design": "If evidence is ambiguous or incompatible, choose a query that separates support, explicit contradiction, and missing information; cite the decisive passage.",
+        "cost": 1,
+        "expected_observation": "A passage states an incompatible fact, or additional evidence resolves the missing information."
+      },
+      "applicability": [
+        "Retrieval is inconclusive, partial, or contains apparently incompatible claims."
+      ],
+      "falsification": [
+        "A relevant passage provides explicit counterevidence rather than merely failing to mention the statement."
+      ],
+      "abstain_if": [
+        "No observed passage establishes support or an explicit contradiction."
+      ],
+      "provenance": {
+        "source_spans": [
+          "The RTE component must correctly classify a\nclaim as NOTENOUGHINFO when the evidence\nretrieved is not relevant or informative."
+        ],
+        "source_fingerprint": "sha256:d10c1178148ecdebc96708eb52c095ef2971a794afd8311ff3b271d4bb266e5c",
+        "review_status": "unreviewed",
+        "reviewer_type": "none"
+      },
+      "priority": {
+        "decision_relevance": 1,
+        "criticality": "important"
+      },
+      "transfer": {
+        "source_reliability": "high",
+        "task_fit": "moderate",
+        "transfer_uncertainty": "high"
+      },
+      "state": "unresolved",
+      "evidence_count": 0,
+      "contradiction_count": 0,
+      "notes": "Supported or contradicted runtime states refer to this task-local counterevidence hypothesis, not to whether the general prior rule is true. Missing evidence cannot support this hypothesis."
+    }
+  ],
+  "review": {
+    "status": "unreviewed",
+    "reviewer_type": "none",
+    "notes": "Exploratory adapter pilot; deterministic source/span and contract checks only."
+  },
+  "abstention": {
+    "active": false,
+    "reason": ""
+  }
+}

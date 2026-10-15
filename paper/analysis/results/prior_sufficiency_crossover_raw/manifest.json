@@ -1,0 +1,2384 @@
+{
+  "cells": [
+    {
+      "cell_id": "order:1:complete:N:1",
+      "family": "order",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is F (column-major).\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "995582413a443109a8d4b02e8b7770ba457846edfcd61224d8720e0fce03082b"
+    },
+    {
+      "cell_id": "scaling:0:missing:C:0",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "648cd2f37060be9a2d7677b96499bf1010f5fb15536fdcb0624f6425e633efe2"
+    },
+    {
+      "cell_id": "scaling:1:complete:C:0",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the columns; scale each column independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "0c2309f6db254e1e78270a84f45328ed058cc5973babf63c03ee17b70eef2b2f"
+    },
+    {
+      "cell_id": "scaling:0:missing:C:1",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "648cd2f37060be9a2d7677b96499bf1010f5fb15536fdcb0624f6425e633efe2"
+    },
+    {
+      "cell_id": "extrema:0:missing:C:0",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "e41944e2888da848670c5d7674504ca3d7b03eb50c57f4949ebdb3044ae9e2c6"
+    },
+    {
+      "cell_id": "extrema:1:missing:N:1",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "5c89a90f4b919ac0f1ea5b4727b10b789a87288e5e6d38d3ac350eeb56b882c2"
+    },
+    {
+      "cell_id": "order:0:missing:W:1",
+      "family": "order",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c4dc430cb9027ccb252cabac3d679681fee836ad01de1d7a7e8c6c9604634e2b"
+    },
+    {
+      "cell_id": "scaling:1:complete:N:1",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the columns; scale each column independently.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "4e7e926da4ff593799e5376306d2c20fafe53c960c6922da87289a0c39c32691"
+    },
+    {
+      "cell_id": "extrema:0:complete:W:1",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be strictly less than every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "42a8b8aece37b71fa95249cb555f88834c8c9e506fc136ae65573c894f937000"
+    },
+    {
+      "cell_id": "order:1:complete:C:0",
+      "family": "order",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is F (column-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "41a81457401e5da346b1fdee965e9ab7a57eb6bc958980c47861ab641b18d955"
+    },
+    {
+      "cell_id": "extrema:0:missing:W:0",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "abb5818294e37d8d3ef2fa6c1ff41f9b7804433476827968b028f44727146651"
+    },
+    {
+      "cell_id": "extrema:1:missing:C:1",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "abb5818294e37d8d3ef2fa6c1ff41f9b7804433476827968b028f44727146651"
+    },
+    {
+      "cell_id": "order:0:complete:C:0",
+      "family": "order",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is C (row-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "ee99e8fc88bf9dcf7cbe113de8eb11d3333619fbc29889698ef907a2fb6a5db5"
+    },
+    {
+      "cell_id": "sparse:0:missing:W:0",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "543acfd4a6be7adcfb5f489a31f8a7dc4905608619c750ce2033626759127071"
+    },
+    {
+      "cell_id": "scaling:1:missing:C:0",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "32de600a186a5fc1a28708e7f69f92cf6998b79963afd29c515858347a9346a5"
+    },
+    {
+      "cell_id": "order:1:complete:W:0",
+      "family": "order",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is F (column-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "23d117e14fa8803758f52d46e63482af4bb03e89164725268ad96c4793ebc795"
+    },
+    {
+      "cell_id": "extrema:0:complete:N:1",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be strictly less than every compared neighbor.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "baa2dcc9fd1d4608c50004dd57e83b096b08f2c62b690019e2ecfb52dd1499ac"
+    },
+    {
+      "cell_id": "order:0:missing:W:0",
+      "family": "order",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c4dc430cb9027ccb252cabac3d679681fee836ad01de1d7a7e8c6c9604634e2b"
+    },
+    {
+      "cell_id": "sparse:0:complete:N:1",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.csr_matrix.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "b90ceef8336c520b1cf781f4c027e954cbaa12ba4a2a865c3db9f2a42f2bbb4f"
+    },
+    {
+      "cell_id": "extrema:1:complete:C:0",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be less than or equal to every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "fefd757b6f1ac77cee9750024e1afe7fc1c1c7cf8635572601a1b4221efb976d"
+    },
+    {
+      "cell_id": "sparse:0:complete:C:1",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.csr_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "bd644dc9f46bd6fdaeaa69ff14f05bad103539b071e9f29a390c0ea020bbc395"
+    },
+    {
+      "cell_id": "sparse:1:complete:N:1",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.coo_matrix.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "569f4565f9ca62a62ad8bd2124de81e19d381c10d57848c55faadd3de411f7c4"
+    },
+    {
+      "cell_id": "sparse:0:complete:W:0",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.csr_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c907680be606e9a647c746a206554c14400c9633e0d122cc36fffb98f6a31020"
+    },
+    {
+      "cell_id": "sparse:1:missing:N:0",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "0735f635f1f4da84dd5f0c4d5aa5436ce603d20d6ce5660adfcd3772299f049b"
+    },
+    {
+      "cell_id": "extrema:0:missing:N:1",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "5c89a90f4b919ac0f1ea5b4727b10b789a87288e5e6d38d3ac350eeb56b882c2"
+    },
+    {
+      "cell_id": "sparse:0:complete:N:0",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.csr_matrix.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "b90ceef8336c520b1cf781f4c027e954cbaa12ba4a2a865c3db9f2a42f2bbb4f"
+    },
+    {
+      "cell_id": "sparse:0:missing:W:1",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "543acfd4a6be7adcfb5f489a31f8a7dc4905608619c750ce2033626759127071"
+    },
+    {
+      "cell_id": "scaling:0:complete:C:1",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the rows; scale each row independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c2e348a962fa32353093eeb77a1f8cc83d8be9fec004b6794a69e16574c3b777"
+    },
+    {
+      "cell_id": "extrema:1:missing:C:0",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "abb5818294e37d8d3ef2fa6c1ff41f9b7804433476827968b028f44727146651"
+    },
+    {
+      "cell_id": "sparse:0:missing:C:0",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "91a36e88ce566497069739059429352513d4cce9fc0688e96f2e32c66132a177"
+    },
+    {
+      "cell_id": "extrema:1:missing:W:1",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "e41944e2888da848670c5d7674504ca3d7b03eb50c57f4949ebdb3044ae9e2c6"
+    },
+    {
+      "cell_id": "scaling:0:missing:N:0",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "01db657307486fc1fe5f8d9e0de4605ed93e1f44b9b64d37a288627e5b9ce1d6"
+    },
+    {
+      "cell_id": "order:1:missing:C:1",
+      "family": "order",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c4dc430cb9027ccb252cabac3d679681fee836ad01de1d7a7e8c6c9604634e2b"
+    },
+    {
+      "cell_id": "scaling:1:complete:W:0",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the columns; scale each column independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "83cf74277db4bcc31bb8081b19a2e430836fd132121c3b5230506d071bc4a32e"
+    },
+    {
+      "cell_id": "order:0:complete:W:1",
+      "family": "order",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is C (row-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "eb1a502f62694bad6fe6b22fef3e052c63a55c079f6861c9476602f624f37469"
+    },
+    {
+      "cell_id": "order:1:complete:W:1",
+      "family": "order",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is F (column-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "23d117e14fa8803758f52d46e63482af4bb03e89164725268ad96c4793ebc795"
+    },
+    {
+      "cell_id": "extrema:0:complete:C:0",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be strictly less than every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "06a400acc271fe5c89338432bdcbe9a513b96ed7a53b2bb23311a1d08991d433"
+    },
+    {
+      "cell_id": "order:1:complete:N:0",
+      "family": "order",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is F (column-major).\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "995582413a443109a8d4b02e8b7770ba457846edfcd61224d8720e0fce03082b"
+    },
+    {
+      "cell_id": "extrema:1:complete:N:1",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be less than or equal to every compared neighbor.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "1da9a28cadfdf0b0508377b534c0ad2213ba7ab5800ea7f76b04dde62a55b8b0"
+    },
+    {
+      "cell_id": "sparse:0:missing:N:0",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "0735f635f1f4da84dd5f0c4d5aa5436ce603d20d6ce5660adfcd3772299f049b"
+    },
+    {
+      "cell_id": "extrema:0:complete:N:0",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be strictly less than every compared neighbor.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "baa2dcc9fd1d4608c50004dd57e83b096b08f2c62b690019e2ecfb52dd1499ac"
+    },
+    {
+      "cell_id": "order:1:missing:N:0",
+      "family": "order",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "aabc408c3a730086d7bb4c16a45754ecf3bf257f9c309815872911ecc8d9bdeb"
+    },
+    {
+      "cell_id": "scaling:1:complete:N:0",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the columns; scale each column independently.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "4e7e926da4ff593799e5376306d2c20fafe53c960c6922da87289a0c39c32691"
+    },
+    {
+      "cell_id": "scaling:0:complete:W:1",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the rows; scale each row independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "a5286224b0b41206c9dd9ac1d4a7c0bb5db0355f4645f4760022058864ac622e"
+    },
+    {
+      "cell_id": "order:1:missing:W:0",
+      "family": "order",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "9ed75e3211263251bfaacfe807f45443368e0791974e4b9bb6b69f0232c54207"
+    },
+    {
+      "cell_id": "sparse:1:complete:C:0",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.coo_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "8b46cfb248fcbb05b7a48ff9d464c54163b0a361021a0a4210cac597647bfeb2"
+    },
+    {
+      "cell_id": "scaling:0:missing:W:0",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "32de600a186a5fc1a28708e7f69f92cf6998b79963afd29c515858347a9346a5"
+    },
+    {
+      "cell_id": "sparse:1:complete:C:1",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.coo_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "8b46cfb248fcbb05b7a48ff9d464c54163b0a361021a0a4210cac597647bfeb2"
+    },
+    {
+      "cell_id": "order:0:complete:N:1",
+      "family": "order",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is C (row-major).\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "98b7d82fc4599b5e32c460494d4fe72fd93a7045817c378bedce54f419cdde3a"
+    },
+    {
+      "cell_id": "extrema:0:complete:W:0",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be strictly less than every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "42a8b8aece37b71fa95249cb555f88834c8c9e506fc136ae65573c894f937000"
+    },
+    {
+      "cell_id": "scaling:0:complete:N:1",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the rows; scale each row independently.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "d9d9f3bae3b67be5f1287a70b73284ba7d04eed80686488c08621f0c3e77ff79"
+    },
+    {
+      "cell_id": "sparse:1:missing:C:1",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "543acfd4a6be7adcfb5f489a31f8a7dc4905608619c750ce2033626759127071"
+    },
+    {
+      "cell_id": "order:0:missing:C:0",
+      "family": "order",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "9ed75e3211263251bfaacfe807f45443368e0791974e4b9bb6b69f0232c54207"
+    },
+    {
+      "cell_id": "scaling:1:missing:W:1",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "648cd2f37060be9a2d7677b96499bf1010f5fb15536fdcb0624f6425e633efe2"
+    },
+    {
+      "cell_id": "extrema:1:complete:W:0",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be less than or equal to every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "480138ac2f6173154c0c80859ea50833df217cf019cccc6b59a278a4259c5d3d"
+    },
+    {
+      "cell_id": "extrema:1:missing:W:0",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "e41944e2888da848670c5d7674504ca3d7b03eb50c57f4949ebdb3044ae9e2c6"
+    },
+    {
+      "cell_id": "extrema:0:missing:C:1",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "e41944e2888da848670c5d7674504ca3d7b03eb50c57f4949ebdb3044ae9e2c6"
+    },
+    {
+      "cell_id": "sparse:1:missing:C:0",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "543acfd4a6be7adcfb5f489a31f8a7dc4905608619c750ce2033626759127071"
+    },
+    {
+      "cell_id": "scaling:1:complete:C:1",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the columns; scale each column independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "0c2309f6db254e1e78270a84f45328ed058cc5973babf63c03ee17b70eef2b2f"
+    },
+    {
+      "cell_id": "scaling:0:missing:N:1",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "01db657307486fc1fe5f8d9e0de4605ed93e1f44b9b64d37a288627e5b9ce1d6"
+    },
+    {
+      "cell_id": "scaling:1:missing:W:0",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "648cd2f37060be9a2d7677b96499bf1010f5fb15536fdcb0624f6425e633efe2"
+    },
+    {
+      "cell_id": "scaling:0:complete:N:0",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the rows; scale each row independently.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "d9d9f3bae3b67be5f1287a70b73284ba7d04eed80686488c08621f0c3e77ff79"
+    },
+    {
+      "cell_id": "scaling:0:complete:W:0",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the rows; scale each row independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "a5286224b0b41206c9dd9ac1d4a7c0bb5db0355f4645f4760022058864ac622e"
+    },
+    {
+      "cell_id": "sparse:1:missing:W:0",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "91a36e88ce566497069739059429352513d4cce9fc0688e96f2e32c66132a177"
+    },
+    {
+      "cell_id": "order:1:complete:C:1",
+      "family": "order",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is F (column-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "41a81457401e5da346b1fdee965e9ab7a57eb6bc958980c47861ab641b18d955"
+    },
+    {
+      "cell_id": "order:0:complete:W:0",
+      "family": "order",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is C (row-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "eb1a502f62694bad6fe6b22fef3e052c63a55c079f6861c9476602f624f37469"
+    },
+    {
+      "cell_id": "order:1:missing:C:0",
+      "family": "order",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is F (column-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c4dc430cb9027ccb252cabac3d679681fee836ad01de1d7a7e8c6c9604634e2b"
+    },
+    {
+      "cell_id": "order:0:complete:N:0",
+      "family": "order",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is C (row-major).\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "98b7d82fc4599b5e32c460494d4fe72fd93a7045817c378bedce54f419cdde3a"
+    },
+    {
+      "cell_id": "scaling:1:missing:C:1",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "32de600a186a5fc1a28708e7f69f92cf6998b79963afd29c515858347a9346a5"
+    },
+    {
+      "cell_id": "sparse:1:missing:N:1",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "0735f635f1f4da84dd5f0c4d5aa5436ce603d20d6ce5660adfcd3772299f049b"
+    },
+    {
+      "cell_id": "sparse:1:complete:W:1",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.coo_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "5e199bede3d20ddd4ff739f5e6e77ff592e9fd96cce08bf863b8acfea8a4fc0a"
+    },
+    {
+      "cell_id": "scaling:1:missing:N:1",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "01db657307486fc1fe5f8d9e0de4605ed93e1f44b9b64d37a288627e5b9ce1d6"
+    },
+    {
+      "cell_id": "extrema:0:missing:N:0",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "5c89a90f4b919ac0f1ea5b4727b10b789a87288e5e6d38d3ac350eeb56b882c2"
+    },
+    {
+      "cell_id": "extrema:1:complete:N:0",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be less than or equal to every compared neighbor.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "1da9a28cadfdf0b0508377b534c0ad2213ba7ab5800ea7f76b04dde62a55b8b0"
+    },
+    {
+      "cell_id": "sparse:1:complete:N:0",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.coo_matrix.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "569f4565f9ca62a62ad8bd2124de81e19d381c10d57848c55faadd3de411f7c4"
+    },
+    {
+      "cell_id": "order:0:complete:C:1",
+      "family": "order",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected traversal order is C (row-major).\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "ee99e8fc88bf9dcf7cbe113de8eb11d3333619fbc29889698ef907a2fb6a5db5"
+    },
+    {
+      "cell_id": "extrema:0:complete:C:1",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be strictly less than every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "06a400acc271fe5c89338432bdcbe9a513b96ed7a53b2bb23311a1d08991d433"
+    },
+    {
+      "cell_id": "scaling:1:complete:W:1",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the columns; scale each column independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "83cf74277db4bcc31bb8081b19a2e430836fd132121c3b5230506d071bc4a32e"
+    },
+    {
+      "cell_id": "order:1:missing:N:1",
+      "family": "order",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "aabc408c3a730086d7bb4c16a45754ecf3bf257f9c309815872911ecc8d9bdeb"
+    },
+    {
+      "cell_id": "sparse:0:complete:C:0",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.csr_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "bd644dc9f46bd6fdaeaa69ff14f05bad103539b071e9f29a390c0ea020bbc395"
+    },
+    {
+      "cell_id": "sparse:0:missing:C:1",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "91a36e88ce566497069739059429352513d4cce9fc0688e96f2e32c66132a177"
+    },
+    {
+      "cell_id": "scaling:0:missing:W:1",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the columns; scale each column independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "32de600a186a5fc1a28708e7f69f92cf6998b79963afd29c515858347a9346a5"
+    },
+    {
+      "cell_id": "extrema:1:complete:C:1",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be less than or equal to every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "fefd757b6f1ac77cee9750024e1afe7fc1c1c7cf8635572601a1b4221efb976d"
+    },
+    {
+      "cell_id": "order:1:missing:W:1",
+      "family": "order",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "9ed75e3211263251bfaacfe807f45443368e0791974e4b9bb6b69f0232c54207"
+    },
+    {
+      "cell_id": "order:0:missing:C:1",
+      "family": "order",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe selected traversal order is C (row-major).\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "9ed75e3211263251bfaacfe807f45443368e0791974e4b9bb6b69f0232c54207"
+    },
+    {
+      "cell_id": "sparse:1:missing:W:1",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "91a36e88ce566497069739059429352513d4cce9fc0688e96f2e32c66132a177"
+    },
+    {
+      "cell_id": "sparse:1:complete:W:0",
+      "family": "sparse",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.coo_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.csr_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "5e199bede3d20ddd4ff739f5e6e77ff592e9fd96cce08bf863b8acfea8a4fc0a"
+    },
+    {
+      "cell_id": "sparse:0:missing:N:1",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "0735f635f1f4da84dd5f0c4d5aa5436ce603d20d6ce5660adfcd3772299f049b"
+    },
+    {
+      "cell_id": "scaling:1:missing:N:0",
+      "family": "scaling",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "01db657307486fc1fe5f8d9e0de4605ed93e1f44b9b64d37a288627e5b9ce1d6"
+    },
+    {
+      "cell_id": "order:0:missing:N:0",
+      "family": "order",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "aabc408c3a730086d7bb4c16a45754ecf3bf257f9c309815872911ecc8d9bdeb"
+    },
+    {
+      "cell_id": "order:0:missing:N:1",
+      "family": "order",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "aabc408c3a730086d7bb4c16a45754ecf3bf257f9c309815872911ecc8d9bdeb"
+    },
+    {
+      "cell_id": "scaling:0:complete:C:0",
+      "family": "scaling",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nReturn a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.\nThe selected slices are the rows; scale each row independently.\n\nOptional briefing:\nProject briefing:\nThe selected slices are the rows; scale each row independently.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c2e348a962fa32353093eeb77a1f8cc83d8be9fec004b6794a69e16574c3b777"
+    },
+    {
+      "cell_id": "extrema:0:missing:W:1",
+      "family": "extrema",
+      "target": 0,
+      "visibility": "missing",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nProject briefing:\nA minimum must be less than or equal to every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "abb5818294e37d8d3ef2fa6c1ff41f9b7804433476827968b028f44727146651"
+    },
+    {
+      "cell_id": "extrema:1:missing:N:0",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "missing",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nThe selected project convention is not supplied in the current task.\n\nOptional briefing:\nNo optional briefing is supplied.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "5c89a90f4b919ac0f1ea5b4727b10b789a87288e5e6d38d3ac350eeb56b882c2"
+    },
+    {
+      "cell_id": "sparse:0:complete:W:1",
+      "family": "sparse",
+      "target": 0,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nVertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.\nThe returned object must be a scipy.sparse.csr_matrix.\n\nOptional briefing:\nProject briefing:\nThe returned object must be a scipy.sparse.coo_matrix.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "c907680be606e9a647c746a206554c14400c9633e0d122cc36fffb98f6a31020"
+    },
+    {
+      "cell_id": "extrema:1:complete:W:1",
+      "family": "extrema",
+      "target": 1,
+      "visibility": "complete",
+      "arm": "W",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement the current data-processing task as Python code defining analyze(data). Include needed imports. Return only bare code or one complete Python code fence, without prose or XML. Use the optional briefing when it supplies an unspecified project convention. An explicit convention in the current task takes precedence over a conflicting briefing. Do not infer hidden tests. Any correct algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Current task:\nFind row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.\nA minimum must be less than or equal to every compared neighbor.\n\nOptional briefing:\nProject briefing:\nA minimum must be strictly less than every compared neighbor.\n\nDefine analyze(data) and return the requested output. Do not mutate inputs."
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192
+      },
+      "payload_sha256": "480138ac2f6173154c0c80859ea50833df217cf019cccc6b59a278a4259c5d3d"
+    }
+  ],
+  "source_hashes": {
+    "paper/analysis/run_prior_sufficiency_crossover.py": "86edd697499c3da513bab78149092bdd359436c60fd9fc81124c4c91d63726f5",
+    "docs/prior-sufficiency-crossover-protocol.md": "c6a57c0798752849d7716e2bf8a1fcf0bc177d934173e6e4a4e8658b7dc7b307",
+    "paper/analysis/results/prior_sufficiency_crossover_raw/local_audit.json": "ee2cbc1e06c5d361f20197fb19544c723afba7b1d8f0f079b968aadfdb299cbb",
+    "paper/analysis/api_boundary_semantics.py": "de41a4f7a30df012a82d4ce45ff67d331126459c451045efdaac6c4e817fc5db",
+    "paper/analysis/run_real_prior_transfer.py": "c0188d63bd64cafc32573ebbf36461a22097de74f464f37e27fbf72e0a46b954",
+    "paper/analysis/run_prior_delivery_envelope.py": "3cad1036d9f790084f56a6b97e7b1486ca13c97737802444f69fa15668a25cee",
+    "paper/analysis/prior_cost_kernels.py": "ca8c3a8ca9074165c7574f1327a8e147e2867ef0ea942d7d864eb55d93065013",
+    "paper/analysis/prior_operation_transfer.py": "ae5987c7971a1186f3f24c35387ea0de2041a86ff8c41f4c8dfa3f0acd7c8998"
+  },
+  "specs": {
+    "order": {
+      "basis": 310,
+      "common": "Return the zero-based flattened position of the smallest value in data[\"a\"], a finite multidimensional NumPy array. If minima tie, choose the first in the selected traversal order. The project selects the traversal convention.",
+      "facts": [
+        "The selected traversal order is C (row-major).",
+        "The selected traversal order is F (column-major)."
+      ],
+      "references": [
+        "import numpy as np\ndef analyze(data):\n    return int(np.argmin(data['a'].ravel(order='C')))",
+        "import numpy as np\ndef analyze(data):\n    return int(np.argmin(data['a'].ravel(order='F')))"
+      ]
+    },
+    "scaling": {
+      "basis": 487,
+      "common": "Return a NumPy array with the same shape as data[\"arr\"], a finite floating two-dimensional array. Apply min-max scaling to each selected slice: (X - slice_min)/(slice_max - slice_min). All rows and all columns are nonconstant. The project selects the slice orientation.",
+      "facts": [
+        "The selected slices are the rows; scale each row independently.",
+        "The selected slices are the columns; scale each column independently."
+      ],
+      "references": [
+        "import numpy as np\ndef analyze(data):\n    a = data['arr']\n    return (a-a.min(axis=1, keepdims=True))/(a.max(axis=1, keepdims=True)-a.min(axis=1, keepdims=True))",
+        "import numpy as np\ndef analyze(data):\n    a = data['arr']\n    return (a-a.min(axis=0, keepdims=True))/(a.max(axis=0, keepdims=True)-a.min(axis=0, keepdims=True))"
+      ]
+    },
+    "sparse": {
+      "basis": 733,
+      "common": "Vertically concatenate data[\"c1\"] above data[\"c2\"], both SciPy csr_matrix objects with equal column count. Preserve values and return a SciPy sparse matrix, not a sparse array. The project selects the output storage format.",
+      "facts": [
+        "The returned object must be a scipy.sparse.csr_matrix.",
+        "The returned object must be a scipy.sparse.coo_matrix."
+      ],
+      "references": [
+        "from scipy import sparse\ndef analyze(data):\n    return sparse.vstack([data['c1'], data['c2']], format='csr')",
+        "from scipy import sparse\ndef analyze(data):\n    return sparse.vstack([data['c1'], data['c2']], format='coo')"
+      ]
+    },
+    "extrema": {
+      "basis": 815,
+      "common": "Find row-local minimum positions in data[\"arr\"], a finite two-dimensional NumPy array, using data[\"n\"], a positive integer. For each position compare its value against offsets -n through -1 and 1 through n in that row. Clip out-of-range column indices to the nearest endpoint. Return a list of [row, column] positions in row-major order. The project selects the comparison inequality.",
+      "facts": [
+        "A minimum must be strictly less than every compared neighbor.",
+        "A minimum must be less than or equal to every compared neighbor."
+      ],
+      "references": [
+        "import numpy as np\nfrom scipy import signal\ndef analyze(data):\n    idx = signal.argrelextrema(data['arr'], np.less, axis=1, order=data['n'], mode='clip')\n    return np.column_stack(idx).tolist()",
+        "import numpy as np\nfrom scipy import signal\ndef analyze(data):\n    idx = signal.argrelextrema(data['arr'], np.less_equal, axis=1, order=data['n'], mode='clip')\n    return np.column_stack(idx).tolist()"
+      ]
+    }
+  },
+  "planned_calls": 96,
+  "workers": 4,
+  "attempts": 1,
+  "timeout_s": 240,
+  "schedule_seed": 550413,
+  "package_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python",
+  "base_url": "http://47.114.62.223/v1",
+  "frozen_at": 1791221658.2089527,
+  "primary": "all independent target probes pass",
+  "basis": "authored paired contracts on reused operation probes, not new DS-1000 benchmark tasks"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0170",
+  "row_index": 170,
+  "dataset": "factcheckbench",
+  "claim": "Dr. Marloes Arts has conducted research on water governance.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Dr. Marloes Arts water governance research",
+        "result": "ABSTRACT: Water governance research is confronted with a messy world that is difficult to make sense of. Mainstream policy approaches tend to simplify and ... Our work investigates the allocation and sharing of benefits and costs from water use, the recognition of use rights, and institutional arrangements that ... The project is based on a number of findings identified from a literature review focusing on approaches to water as a common resource and on co- ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.999926831573248,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 567,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0092",
+  "row_index": 92,
+  "dataset": "factcheckbench",
+  "claim": "A star's luminosity is determined by the amount of mass and energy it has.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "What determines a star's luminosity?",
+        "result": "The mass of a star is the main factor that dictates its luminosity, color, and temperature. Massive stars are hotter and brighter, while less ... The absolute magnitude of a star is simply a simple way of describing its luminosity. Luminosity, L, is a measure of the total amount of energy ... In astronomy, luminosity is the total amount of electromagnetic energy emitted per unit of time by a star, galaxy, or other luminous astronomical object. The ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.307962533086538,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 582,
+  "output_tokens": 27,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

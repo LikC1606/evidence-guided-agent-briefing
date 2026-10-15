@@ -1,0 +1,54 @@
+{
+  "audit_date": "2026-10-07",
+  "purpose": "Result-blind, zero-call admission audit for independent scientific endpoints.",
+  "model_calls": 0,
+  "candidate_ids": ["3", "71"],
+  "annotation_snapshot": {
+    "path": ".cache/huggingface/hub/datasets--osunlp--ScienceAgentBench/snapshots/9c6e96c9e74572e979b0930ee735041cef528cb7/data/verified-00000-of-00001.parquet",
+    "sha256": "c6f937863a220bd1762a00c20a0f79cc8dfca900b819bdb552150310731ae147",
+    "rows": 102,
+    "contains_official_datasets": false,
+    "contains_official_evaluators": false
+  },
+  "official_access": {
+    "readme_url": "https://raw.githubusercontent.com/OSU-NLP-Group/ScienceAgentBench/main/README.md",
+    "readme_sha256": "0696fe4ffa234ea30346901d9d61263d20d548e58810049c873b2049ac1a04b1",
+    "artifact_download_head_status": 401,
+    "github_public_tree_contains_benchmark_assets": false,
+    "official_endpoint_admitted": false
+  },
+  "candidates": {
+    "3": {
+      "domain": "Computational Chemistry",
+      "task": "Crystal-structure and composition prediction of K_VRH with a Random Forest; CSV output.",
+      "github_repo": "hackingmaterials/matminer_examples",
+      "github_tree_sha": "5dbdcd088773da989836765ce2a7a2ca4e83f8e5",
+      "notebook_sha256": "f53b4cfa767eb17bc5f12e58d08eba915a118d01c4aa0ed8ecc18884187e9b1a",
+      "official_sab_status": "not_admitted_missing_dataset_gold_and_evaluator",
+      "replacement_status": "matbench_derived_screen_already_completed_and_not_independent",
+      "preview_shortcut_audit": {
+        "formula": "K = 2 G (1 + nu) / (3 (1 - 2 nu))",
+        "rows_checked": 3,
+        "max_absolute_error": 1.1083898243668955e-09,
+        "full_test_prevalence_verified": false
+      }
+    },
+    "71": {
+      "domain": "Psychology and Cognitive science",
+      "task": "Sub-01 to Sub-03 EEG linear mapping with NPY output.",
+      "github_repo": "ZitongLu1996/EEG2EEG",
+      "github_tree_sha": "715ffbc6d96225f87a54650ccc037613c9f5fe4e",
+      "readme_sha256": "d5314c0f7a26da8d179f242b5bf41880e19eb568fda0a445243517f57b3072b6",
+      "osf_data_pointer": "https://osf.io/3jk45/",
+      "official_sab_status": "not_admitted_missing_dataset_and_evaluator",
+      "replacement_status": "candidate_only_data_and_scoring_contract_not_frozen"
+    }
+  },
+  "existing_matbench_archive_sha256": "44b113ddb7e23aa18731a62c74afa7e5aa654199e0db5f951c8248a00955c9cd",
+  "decision": "Do not report official ScienceAgentBench results. Treat the existing Matbench-derived screen as one real numerical endpoint and require at least one separately sourced task with a frozen independent evaluator before upgrading the paper's generalization claim.",
+  "limitations": [
+    "The SharePoint artifact could not be authenticated from this environment.",
+    "Public repository code and annotation metadata do not prove the official split or scoring behavior.",
+    "The audit does not estimate any prior effect and does not execute candidate programs."
+  ]
+}

@@ -1,0 +1,1308 @@
+{
+  "schema": "egab.ds1000_cpu_cohort.v1",
+  "dataset": "/tmp/ds1000.jsonl",
+  "seed": 20261003,
+  "selection_rule": "seeded uniform sample from statically executable IDs, independently within each library",
+  "reference_gate": true,
+  "reference_replacement_rule": "seeded shuffled candidate order; accept first reference-passing IDs",
+  "reference_checks": [
+    {
+      "problem_id": 458,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 367,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 507,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 491,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 357,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 362,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 399,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 345,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 369,
+      "passed": 5,
+      "total": 5,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 391,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 355,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 395,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 142,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 175,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 52,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 24,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 28,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 74,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 263,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 136,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 109,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 101,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 147,
+      "passed": 3,
+      "total": 3,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 276,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 714,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 737,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 744,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 769,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 771,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 807,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 779,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 798,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 765,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 736,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 761,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 763,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 825,
+      "passed": 4,
+      "total": 4,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 907,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 929,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 844,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 852,
+      "passed": 0,
+      "total": 0,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": false
+    },
+    {
+      "problem_id": 921,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 819,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 916,
+      "passed": 0,
+      "total": 0,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": false
+    },
+    {
+      "problem_id": 821,
+      "passed": 3,
+      "total": 3,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 828,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 911,
+      "passed": 0,
+      "total": 1,
+      "errors": [
+        "test 1: ModuleNotFoundError: No module named 'statsmodels'"
+      ],
+      "first_failure": "Traceback (most recent call last):\n  File \"/tmp/ds1000eval-kmej3xgh/worker.py\", line 14, in <module>\n    exec(compile(code, \"<solution>\", \"exec\"), env)\n  File \"<solution>\", line 5, in <module>\nModuleNotFoundError: No module named 'statsmodels'",
+      "all_passed": false
+    },
+    {
+      "problem_id": 898,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 854,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 817,
+      "passed": 1,
+      "total": 1,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    },
+    {
+      "problem_id": 918,
+      "passed": 0,
+      "total": 0,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": false
+    },
+    {
+      "problem_id": 922,
+      "passed": 2,
+      "total": 2,
+      "errors": [],
+      "first_failure": "",
+      "all_passed": true
+    }
+  ],
+  "outcome_blind": true,
+  "libraries": [
+    "Numpy",
+    "Pandas",
+    "Scipy",
+    "Sklearn"
+  ],
+  "per_library": 12,
+  "excluded_ids": [
+    38,
+    118,
+    126,
+    145,
+    260,
+    279,
+    284,
+    292,
+    298,
+    328,
+    351,
+    383,
+    456,
+    713,
+    724,
+    749,
+    772,
+    781,
+    793,
+    818,
+    823,
+    826,
+    857,
+    868,
+    885
+  ],
+  "selected": {
+    "Numpy": [
+      345,
+      355,
+      357,
+      362,
+      367,
+      369,
+      391,
+      395,
+      399,
+      458,
+      491,
+      507
+    ],
+    "Pandas": [
+      24,
+      28,
+      52,
+      74,
+      101,
+      109,
+      136,
+      142,
+      147,
+      175,
+      263,
+      276
+    ],
+    "Scipy": [
+      714,
+      736,
+      737,
+      744,
+      761,
+      763,
+      765,
+      769,
+      771,
+      779,
+      798,
+      807
+    ],
+    "Sklearn": [
+      817,
+      819,
+      821,
+      825,
+      828,
+      844,
+      854,
+      898,
+      907,
+      921,
+      922,
+      929
+    ]
+  },
+  "selected_ids": [
+    345,
+    355,
+    357,
+    362,
+    367,
+    369,
+    391,
+    395,
+    399,
+    458,
+    491,
+    507,
+    24,
+    28,
+    52,
+    74,
+    101,
+    109,
+    136,
+    142,
+    147,
+    175,
+    263,
+    276,
+    714,
+    736,
+    737,
+    744,
+    761,
+    763,
+    765,
+    769,
+    771,
+    779,
+    798,
+    807,
+    817,
+    819,
+    821,
+    825,
+    828,
+    844,
+    854,
+    898,
+    907,
+    921,
+    922,
+    929
+  ],
+  "candidate_counts": {
+    "Numpy": 204,
+    "Pandas": 238,
+    "Scipy": 93,
+    "Sklearn": 98
+  },
+  "exclusion_counts": {
+    "Numpy": 16,
+    "Pandas": 53,
+    "Scipy": 13,
+    "Sklearn": 21
+  },
+  "exclusion_examples": {
+    "Numpy": [
+      {
+        "problem_id": 292,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 298,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 328,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 351,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 353,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 354,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 377,
+        "reason": "ModuleNotFoundError: No module named 'torch'"
+      },
+      {
+        "problem_id": 378,
+        "reason": "ModuleNotFoundError: No module named 'torch'"
+      },
+      {
+        "problem_id": 379,
+        "reason": "ModuleNotFoundError: No module named 'tensorflow'"
+      },
+      {
+        "problem_id": 380,
+        "reason": "ModuleNotFoundError: No module named 'tensorflow'"
+      },
+      {
+        "problem_id": 383,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 442,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 443,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 455,
+        "reason": "TypeError: Choicelist and default value do not have a common dtype: The DType <class 'numpy.dtypes.StrDType'> could not be promoted by <class 'numpy.dtypes._PyFloatDType'>. This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)"
+      },
+      {
+        "problem_id": 456,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 475,
+        "reason": "NotImplementedError: `interp2d` has been removed in SciPy 1.14.0.\n\nFor legacy code, nearly bug-for-bug compatible replacements are\n`RectBivariateSpline` on regular grids, and `bisplrep`/`bisplev` for\nscattered 2D data.\n\nIn new code, for regular grids use `RegularGridInterpolator` instead.\nFor scattered data, prefer `LinearNDInterpolator` or\n`CloughTocher2DInterpolator`.\n\nFor more details see\nhttps://scipy.github.io/devdocs/tutorial/interpolate/interp_transition_guide.html\n"
+      }
+    ],
+    "Pandas": [
+      {
+        "problem_id": 15,
+        "reason": "ModuleNotFoundError: No module named 'yaml'"
+      },
+      {
+        "problem_id": 33,
+        "reason": "TypeError: Cannot perform reduction 'mean' with string dtype"
+      },
+      {
+        "problem_id": 38,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 39,
+        "reason": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "problem_id": 40,
+        "reason": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "problem_id": 47,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 48,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 49,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 61,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 63,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 64,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 82,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 83,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 84,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 88,
+        "reason": "TypeError: Invalid value '7' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 117,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 118,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 119,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 120,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 126,
+        "reason": "excluded_by_prior_frozen_cohort"
+      }
+    ],
+    "Scipy": [
+      {
+        "problem_id": 713,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 724,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 726,
+        "reason": "AttributeError: module 'scipy.misc' has no attribute 'face'"
+      },
+      {
+        "problem_id": 727,
+        "reason": "AttributeError: 'csr_matrix' object has no attribute 'A'"
+      },
+      {
+        "problem_id": 749,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 772,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 775,
+        "reason": "AttributeError: 'dia_matrix' object has no attribute 'A'"
+      },
+      {
+        "problem_id": 781,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 793,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 794,
+        "reason": "AttributeError: module 'scipy.integrate' has no attribute 'quadrature'"
+      },
+      {
+        "problem_id": 795,
+        "reason": "AttributeError: module 'scipy.integrate' has no attribute 'quadrature'"
+      },
+      {
+        "problem_id": 796,
+        "reason": "AttributeError: 'dok_matrix' object has no attribute '_update'"
+      },
+      {
+        "problem_id": 810,
+        "reason": "ValueError: passed window 25S is not compatible with a datetimelike index"
+      }
+    ],
+    "Sklearn": [
+      {
+        "problem_id": 818,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 823,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 826,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 837,
+        "reason": "ModuleNotFoundError: No module named 'xgboost'"
+      },
+      {
+        "problem_id": 838,
+        "reason": "ModuleNotFoundError: No module named 'xgboost'"
+      },
+      {
+        "problem_id": 857,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 868,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 885,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 908,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 909,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 910,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 915,
+        "reason": "DuplicateError: Expected unique column names, got:\n- 'High' 4 times\n- 'Low' 4 times\n- 'Open' 4 times\n- 'Close' 4 times\n- 'Volume' 4 times\n- 'Adj Close' 4 times\n- 'B/S' 4 times"
+      },
+      {
+        "problem_id": 919,
+        "reason": "TypeError: Cannot setitem on a Categorical with a new category (0), set the categories first"
+      },
+      {
+        "problem_id": 920,
+        "reason": "TypeError: Cannot setitem on a Categorical with a new category (0), set the categories first"
+      },
+      {
+        "problem_id": 924,
+        "reason": "TypeError: incompatible index of inserted column with frame index"
+      },
+      {
+        "problem_id": 925,
+        "reason": "TypeError: incompatible index of inserted column with frame index"
+      },
+      {
+        "problem_id": 931,
+        "reason": "ValueError: setting an array element with a sequence."
+      },
+      {
+        "problem_id": 852,
+        "reason": "reference_failed",
+        "errors": []
+      },
+      {
+        "problem_id": 916,
+        "reason": "reference_failed",
+        "errors": []
+      },
+      {
+        "problem_id": 911,
+        "reason": "reference_failed",
+        "errors": [
+          "test 1: ModuleNotFoundError: No module named 'statsmodels'"
+        ]
+      }
+    ]
+  },
+  "exclusions": {
+    "Numpy": [
+      {
+        "problem_id": 292,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 298,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 328,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 351,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 353,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 354,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 377,
+        "reason": "ModuleNotFoundError: No module named 'torch'"
+      },
+      {
+        "problem_id": 378,
+        "reason": "ModuleNotFoundError: No module named 'torch'"
+      },
+      {
+        "problem_id": 379,
+        "reason": "ModuleNotFoundError: No module named 'tensorflow'"
+      },
+      {
+        "problem_id": 380,
+        "reason": "ModuleNotFoundError: No module named 'tensorflow'"
+      },
+      {
+        "problem_id": 383,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 442,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 443,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 455,
+        "reason": "TypeError: Choicelist and default value do not have a common dtype: The DType <class 'numpy.dtypes.StrDType'> could not be promoted by <class 'numpy.dtypes._PyFloatDType'>. This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)"
+      },
+      {
+        "problem_id": 456,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 475,
+        "reason": "NotImplementedError: `interp2d` has been removed in SciPy 1.14.0.\n\nFor legacy code, nearly bug-for-bug compatible replacements are\n`RectBivariateSpline` on regular grids, and `bisplrep`/`bisplev` for\nscattered 2D data.\n\nIn new code, for regular grids use `RegularGridInterpolator` instead.\nFor scattered data, prefer `LinearNDInterpolator` or\n`CloughTocher2DInterpolator`.\n\nFor more details see\nhttps://scipy.github.io/devdocs/tutorial/interpolate/interp_transition_guide.html\n"
+      }
+    ],
+    "Pandas": [
+      {
+        "problem_id": 15,
+        "reason": "ModuleNotFoundError: No module named 'yaml'"
+      },
+      {
+        "problem_id": 33,
+        "reason": "TypeError: Cannot perform reduction 'mean' with string dtype"
+      },
+      {
+        "problem_id": 38,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 39,
+        "reason": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "problem_id": 40,
+        "reason": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "problem_id": 47,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 48,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 49,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 61,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 63,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 64,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 82,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 83,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 84,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 88,
+        "reason": "TypeError: Invalid value '7' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 117,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 118,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 119,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 120,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 126,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 145,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 151,
+        "reason": "KeyError: 0"
+      },
+      {
+        "problem_id": 152,
+        "reason": "KeyError: 0"
+      },
+      {
+        "problem_id": 153,
+        "reason": "KeyError: 0"
+      },
+      {
+        "problem_id": 154,
+        "reason": "KeyError: 0"
+      },
+      {
+        "problem_id": 155,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'applymap'"
+      },
+      {
+        "problem_id": 181,
+        "reason": "AttributeError: module 'numpy' has no attribute 'NAN'"
+      },
+      {
+        "problem_id": 182,
+        "reason": "AttributeError: module 'numpy' has no attribute 'NAN'"
+      },
+      {
+        "problem_id": 183,
+        "reason": "AttributeError: module 'numpy' has no attribute 'NAN'"
+      },
+      {
+        "problem_id": 184,
+        "reason": "AttributeError: module 'numpy' has no attribute 'NAN'"
+      },
+      {
+        "problem_id": 195,
+        "reason": "TypeError: DataFrame.drop() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 196,
+        "reason": "TypeError: DataFrame.drop() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 197,
+        "reason": "AttributeError: module 'numpy' has no attribute 'NAN'"
+      },
+      {
+        "problem_id": 199,
+        "reason": "TypeError: StringMethods.split() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 200,
+        "reason": "TypeError: StringMethods.split() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 201,
+        "reason": "TypeError: StringMethods.split() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 202,
+        "reason": "TypeError: Invalid value '3.5' for dtype 'int64'"
+      },
+      {
+        "problem_id": 203,
+        "reason": "TypeError: Invalid value '3.5' for dtype 'int64'"
+      },
+      {
+        "problem_id": 204,
+        "reason": "TypeError: Invalid value '3.5' for dtype 'int64'"
+      },
+      {
+        "problem_id": 205,
+        "reason": "TypeError: Invalid value '4.25' for dtype 'int64'"
+      },
+      {
+        "problem_id": 209,
+        "reason": "ValueError: time data \"2016-05-19 21:25:00\" doesn't match format \" %Y-%m-%d %H:%M:%S\". You might want to try:\n    - passing `format` if your strings have a consistent format;\n    - passing `format='ISO8601'` if your strings are all ISO8601 but not necessarily in exactly the same format;\n    - passing `format='mixed'`, and the format will be inferred for each element individually. You might want to use `dayfirst` alongside this."
+      },
+      {
+        "problem_id": 210,
+        "reason": "ValueError: time data \"2016-05-19 21:25:00\" doesn't match format \" %Y-%m-%d %H:%M:%S\". You might want to try:\n    - passing `format` if your strings have a consistent format;\n    - passing `format='ISO8601'` if your strings are all ISO8601 but not necessarily in exactly the same format;\n    - passing `format='mixed'`, and the format will be inferred for each element individually. You might want to use `dayfirst` alongside this."
+      },
+      {
+        "problem_id": 211,
+        "reason": "ValueError: time data \"2016-05-19 21:25:00\" doesn't match format \" %Y-%m-%d %H:%M:%S\". You might want to try:\n    - passing `format` if your strings have a consistent format;\n    - passing `format='ISO8601'` if your strings are all ISO8601 but not necessarily in exactly the same format;\n    - passing `format='mixed'`, and the format will be inferred for each element individually. You might want to use `dayfirst` alongside this."
+      },
+      {
+        "problem_id": 220,
+        "reason": "TypeError: StringMethods.rsplit() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 221,
+        "reason": "TypeError: StringMethods.rsplit() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 222,
+        "reason": "TypeError: StringMethods.rsplit() takes from 1 to 2 positional arguments but 3 were given"
+      },
+      {
+        "problem_id": 257,
+        "reason": "ValueError: Invalid frequency: 2T. Failed to parse with error message: ValueError(\"Invalid frequency: T. Failed to parse with error message: KeyError('T'). Did you mean min?\")"
+      },
+      {
+        "problem_id": 258,
+        "reason": "ValueError: Invalid frequency: 3T. Failed to parse with error message: ValueError(\"Invalid frequency: T. Failed to parse with error message: KeyError('T'). Did you mean min?\")"
+      },
+      {
+        "problem_id": 260,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 279,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 282,
+        "reason": "TypeError: DataFrame.set_axis() got an unexpected keyword argument 'inplace'"
+      },
+      {
+        "problem_id": 283,
+        "reason": "TypeError: DataFrame.set_axis() got an unexpected keyword argument 'inplace'"
+      },
+      {
+        "problem_id": 284,
+        "reason": "excluded_by_prior_frozen_cohort"
+      }
+    ],
+    "Scipy": [
+      {
+        "problem_id": 713,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 724,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 726,
+        "reason": "AttributeError: module 'scipy.misc' has no attribute 'face'"
+      },
+      {
+        "problem_id": 727,
+        "reason": "AttributeError: 'csr_matrix' object has no attribute 'A'"
+      },
+      {
+        "problem_id": 749,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 772,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 775,
+        "reason": "AttributeError: 'dia_matrix' object has no attribute 'A'"
+      },
+      {
+        "problem_id": 781,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 793,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 794,
+        "reason": "AttributeError: module 'scipy.integrate' has no attribute 'quadrature'"
+      },
+      {
+        "problem_id": 795,
+        "reason": "AttributeError: module 'scipy.integrate' has no attribute 'quadrature'"
+      },
+      {
+        "problem_id": 796,
+        "reason": "AttributeError: 'dok_matrix' object has no attribute '_update'"
+      },
+      {
+        "problem_id": 810,
+        "reason": "ValueError: passed window 25S is not compatible with a datetimelike index"
+      }
+    ],
+    "Sklearn": [
+      {
+        "problem_id": 818,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 823,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 826,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 837,
+        "reason": "ModuleNotFoundError: No module named 'xgboost'"
+      },
+      {
+        "problem_id": 838,
+        "reason": "ModuleNotFoundError: No module named 'xgboost'"
+      },
+      {
+        "problem_id": 857,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 868,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 885,
+        "reason": "excluded_by_prior_frozen_cohort"
+      },
+      {
+        "problem_id": 908,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 909,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 910,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 915,
+        "reason": "DuplicateError: Expected unique column names, got:\n- 'High' 4 times\n- 'Low' 4 times\n- 'Open' 4 times\n- 'Close' 4 times\n- 'Volume' 4 times\n- 'Adj Close' 4 times\n- 'B/S' 4 times"
+      },
+      {
+        "problem_id": 919,
+        "reason": "TypeError: Cannot setitem on a Categorical with a new category (0), set the categories first"
+      },
+      {
+        "problem_id": 920,
+        "reason": "TypeError: Cannot setitem on a Categorical with a new category (0), set the categories first"
+      },
+      {
+        "problem_id": 924,
+        "reason": "TypeError: incompatible index of inserted column with frame index"
+      },
+      {
+        "problem_id": 925,
+        "reason": "TypeError: incompatible index of inserted column with frame index"
+      },
+      {
+        "problem_id": 931,
+        "reason": "ValueError: setting an array element with a sequence."
+      },
+      {
+        "problem_id": 852,
+        "reason": "reference_failed",
+        "errors": []
+      },
+      {
+        "problem_id": 916,
+        "reason": "reference_failed",
+        "errors": []
+      },
+      {
+        "problem_id": 911,
+        "reason": "reference_failed",
+        "errors": [
+          "test 1: ModuleNotFoundError: No module named 'statsmodels'"
+        ]
+      },
+      {
+        "problem_id": 918,
+        "reason": "reference_failed",
+        "errors": []
+      }
+    ]
+  },
+  "environment_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  }
+}

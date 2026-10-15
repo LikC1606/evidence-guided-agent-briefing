@@ -1,0 +1,145 @@
+{
+  "schema": "egab.prior_pdeagentbench_admission_audit.v1",
+  "audit_date": "2026-10-07",
+  "model_calls": 0,
+  "purpose": "Outcome-blind admission audit for a separately sourced scientific PDE-agent task.",
+  "source": {
+    "repository": "https://github.com/YusanX/pde-agent-bench",
+    "commit": "0ba9853f82a78196796fa4eeaf0951eb4c000a00",
+    "files": {
+      "README.md": {
+        "url": "https://raw.githubusercontent.com/YusanX/pde-agent-bench/0ba9853f82a78196796fa4eeaf0951eb4c000a00/README.md",
+        "sha256": "5e35d1259ff0aa681618fc2cdeb68d0e943c99947f4280bad002542d974664f7",
+        "bytes": 16260,
+        "status": "retrieved"
+      },
+      "data/benchmark_v2.jsonl": {
+        "url": "https://raw.githubusercontent.com/YusanX/pde-agent-bench/0ba9853f82a78196796fa4eeaf0951eb4c000a00/data/benchmark_v2.jsonl",
+        "sha256": "0a5dd8b8e8e490680f82afababf3d58547f7801018ff06c4ec089632626dba2e",
+        "bytes": 847545,
+        "status": "retrieved"
+      },
+      "pdebench/core/prompt_builder.py": {
+        "url": "https://raw.githubusercontent.com/YusanX/pde-agent-bench/0ba9853f82a78196796fa4eeaf0951eb4c000a00/pdebench/core/prompt_builder.py",
+        "sha256": "c2105351059f2fbca63c0c873976ea003c90de8ee38ebce4b3a938fdc28145de",
+        "bytes": 36837,
+        "status": "retrieved"
+      },
+      "pdebench/sandbox/executor.py": {
+        "url": "https://raw.githubusercontent.com/YusanX/pde-agent-bench/0ba9853f82a78196796fa4eeaf0951eb4c000a00/pdebench/sandbox/executor.py",
+        "sha256": "03efb265a59125147c07113ebfff26fbef6dccbaa10ef5c9a84f28076077beb2",
+        "bytes": 22816,
+        "status": "retrieved"
+      },
+      "pdebench/metrics/universal.py": {
+        "url": "https://raw.githubusercontent.com/YusanX/pde-agent-bench/0ba9853f82a78196796fa4eeaf0951eb4c000a00/pdebench/metrics/universal.py",
+        "sha256": "71207ba4699dfd60b0bfa1ea52bc94191ac9871c577d47f10ff3740bc53ea234",
+        "bytes": 6424,
+        "status": "retrieved"
+      }
+    },
+    "license_file_at_commit": false,
+    "readme_license_badge_mentions": "CC BY 4.0"
+  },
+  "inventory": {
+    "cases": 645,
+    "equation_type_counts": {
+      "biharmonic": 57,
+      "burgers": 43,
+      "convection_diffusion": 84,
+      "heat": 50,
+      "helmholtz": 62,
+      "linear_elasticity": 63,
+      "navier_stokes": 28,
+      "poisson": 91,
+      "reaction_diffusion": 64,
+      "stokes": 61,
+      "wave": 42
+    },
+    "supported_library_counts": {
+      "dealii": 313,
+      "dolfinx": 645,
+      "firedrake": 510
+    },
+    "ids_containing_no_exact": {
+      "biharmonic": 5,
+      "burgers": 0,
+      "convection_diffusion": 10,
+      "heat": 13,
+      "helmholtz": 7,
+      "linear_elasticity": 6,
+      "navier_stokes": 6,
+      "poisson": 15,
+      "reaction_diffusion": 7,
+      "stokes": 11,
+      "wave": 0
+    },
+    "manufactured_solution_key_in_source_cases": 536,
+    "evaluation_tolerance_counts": {
+      "(10, 3)": 539,
+      "(None, 3)": 106
+    }
+  },
+  "endpoint_audit": {
+    "primary_metrics_named_by_project": [
+      "rel_L2_grid",
+      "runtime"
+    ],
+    "reference_solution": true,
+    "agent_output_contract": "solution.npz plus meta.json through solve(case_spec)",
+    "independent_evaluator_source_present": true,
+    "case_level_tolerances_visible_in_agent_case_spec": true
+  },
+  "leakage_and_validity_audit": {
+    "agent_view_hides_manufactured_solution": true,
+    "agent_view_hides_oracle_mesh_fem_solver": true,
+    "source_term_and_boundary_conditions_visible": true,
+    "generated_cases_and_manufactured_source_terms_require_family_holdout": true,
+    "main_risk": "The public repository is mutable and the benchmark cases are generated/manufactured; random case splits can overstate generalization."
+  },
+  "resource_audit": {
+    "dolfinx_or_firedrake_or_dealii_required": true,
+    "docker_claimed_for_firedrake_and_dealii": true,
+    "current_workspace_installation_verified": false,
+    "official_license_verified": false
+  },
+  "admission_decision": "conditional_candidate_not_yet_admitted",
+  "decision_reason": [
+    "Scientific endpoint and method space are materially stronger than the single Matbench-derived property task.",
+    "Immutable source snapshot and evaluator hash are now recorded.",
+    "License, runtime environment, and family-level holdout still require verification before model calls.",
+    "The agent-visible evaluation_config exposes tolerances and must be held constant across arms or removed in a local frozen wrapper."
+  ],
+  "required_gates_before_calls": [
+    "Verify repository/data license and redistribution permission at the pinned commit.",
+    "Materialize one DOLFINx-only subset and run oracle plus evaluator on at least one case.",
+    "Run a zero-prior reference solver and a deliberately malformed solver to verify endpoint/parser behavior.",
+    "Freeze case selection by equation family, not random adjacent case IDs; retain at least one family-level holdout.",
+    "Freeze N/B/M prompts with identical API guide, budget, tools, and output contract; prior must not expose case labels, oracle values, or evaluator internals.",
+    "Record delivery, executable validity, rel_L2, runtime, recovery, and cost in planned denominators."
+  ],
+  "recommended_first_screen": {
+    "backend": "DOLFINx only",
+    "arms": [
+      "N",
+      "B",
+      "M"
+    ],
+    "B": "general finite-element/PDE background with no case-specific route",
+    "M": "condition-specific method cards with applicability conditions and a public check",
+    "primary_endpoint": "paired case-level pass rate plus rel_L2_grid among executable outputs",
+    "secondary_endpoints": [
+      "runtime",
+      "time-to-first-executable-solver",
+      "recovery after public error feedback",
+      "prior-triggered method/check choice"
+    ],
+    "unit_of_replication": "case or pre-registered case block; do not treat 645 rows as independent scientific discoveries"
+  },
+  "execution_gate_artifact": {
+    "path": "paper/analysis/results/prior_pdeagentbench_execution_gate_20261007.json",
+    "report": "docs/prior-pdeagentbench-execution-gate-20261007.md",
+    "decision": "blocked_before_benchmark_execution",
+    "model_calls": 0
+  }
+}

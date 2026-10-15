@@ -794,6 +794,7 @@ cd /mnt/io
 export CODEX_HOME=/mnt/codex-home
 exec /mnt/node-runtime/node /mnt/codex/bin/codex.js exec \
   --ephemeral --sandbox read-only --skip-git-repo-check --ignore-rules \
+  --ignore-user-config \
   --color never --json -C /mnt/io -m "$5" \
   -c "model_reasoning_effort=\"$6\"" -c 'mcp_servers={}' \
   --output-schema /mnt/io/proposal_schema.json \

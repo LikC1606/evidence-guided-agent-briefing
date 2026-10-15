@@ -1,0 +1,13 @@
+model,excluded_family,fact_minus_none,fact_minus_topical,wrong_minus_none,denominator
+deepseek,group_average,10,10,0,10
+deepseek,group_se,9,10,-1,10
+deepseek,importance_expectation,9,10,-1,10
+deepseek,missing_mean,9,10,-1,10
+deepseek,risk_summary,9,10,-1,10
+deepseek,weighted_spread,9,10,-1,10
+glm-flash,group_average,9,9,-1,10
+glm-flash,group_se,9,8,-1,10
+glm-flash,importance_expectation,9,9,-1,10
+glm-flash,missing_mean,9,8,-1,10
+glm-flash,risk_summary,10,8,0,10
+glm-flash,weighted_spread,9,8,-1,10

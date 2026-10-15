@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0269",
+  "row_index": 269,
+  "dataset": "factcheckbench",
+  "claim": "When gold is exposed to hydrochloric acid alone, there is no observable chemical reaction.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "gold hydrochloric acid no reaction chemical inertness",
+        "result": "In the absence of an oxidising agent, there is no electron transfer from gold to hydrogen ions, and no reaction takes place. The chloride ions, ... gold will not dissolve in either concentrated nitric acid or hydrochloric acid when each is used alone. This is due to gold's low reactivity, In this video we explore the chemical resistance of gold. The gold coin survives hydrochloric acid, nitric acid, sulfuric acid, ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"gold will not dissolve in either concentrated nitric acid or hydrochloric acid when each is used alone. This is due to gold's low reactivity\"\n        }\n      ],\n      \"reason\": \"The passage explicitly identifies gold as the entity and states that gold does not dissolve in hydrochloric acid alone, which aligns with the statement's claim of no observable chemical reaction.\",\n      \"next_test\": \"No further testing needed; identity is confirmed.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"gold will not dissolve in either concentrated nitric acid or hydrochloric acid when each is used alone\"\n        }\n      ],\n      \"reason\": \"The passage covers the material claim that gold does not react with hydrochloric acid alone, including the qualifier 'alone' and the specific acid.\",\n      \"next_test\": \"No further testing needed; coverage is complete.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No evidence explicitly contradicts the statement; the observed evidence supports it, so counterevidence remains unresolved.\",\n      \"next_test\": \"No further testing needed; no contradiction found.\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 13.64665112644434,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2497,
+  "output_tokens": 566,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "gold will not dissolve in either concentrated nitric acid or hydrochloric acid when each is used alone. This is due to gold's low reactivity"
+        }
+      ],
+      "reason": "The passage explicitly identifies gold as the entity and states that gold does not dissolve in hydrochloric acid alone, which aligns with the statement's claim of no observable chemical reaction.",
+      "next_test": "No further testing needed; identity is confirmed."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "gold will not dissolve in either concentrated nitric acid or hydrochloric acid when each is used alone"
+        }
+      ],
+      "reason": "The passage covers the material claim that gold does not react with hydrochloric acid alone, including the qualifier 'alone' and the specific acid.",
+      "next_test": "No further testing needed; coverage is complete."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No evidence explicitly contradicts the statement; the observed evidence supports it, so counterevidence remains unresolved.",
+      "next_test": "No further testing needed; no contradiction found."
+    }
+  }
+}

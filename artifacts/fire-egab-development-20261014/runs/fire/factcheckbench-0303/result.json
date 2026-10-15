@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0303",
+  "row_index": 303,
+  "dataset": "factcheckbench",
+  "claim": "Sinking sand is found particularly in areas with fine sand or silt.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "sinking sand fine sand silt areas",
+        "result": "Quicksand, also known as sinking sand, is a colloid consisting of fine granular material (such as sand, silt or clay) and water. It forms in saturated loose ... Quicksand, also known as sinking sand, is a colloid consisting of fine granular material (such as sand, silt or clay) and water. It forms in ... The liquefied soil loses strength and can cause buildings or other objects on the surface to sink or fall over. the sand at the surface may be loose but still ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.966540299355984,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 592,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

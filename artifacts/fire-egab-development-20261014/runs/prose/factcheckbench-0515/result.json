@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0515",
+  "row_index": 515,
+  "dataset": "factcheckbench",
+  "claim": "in airplane glide ratio, Higher numbers in the ratio indicate that the airplane can travel further.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "airplane glide ratio higher number travel further definition",
+        "result": "Higher glide ratio = aircraft can glide farther. Glide ratio represents the distance an aircraft can travel horizontally compared to the ... A higher glide ratio means the aircraft can glide a further distance than an aircraft with a lower glide ratio with the same amount of altitude lost. Even though glide ratio stays constant, your sink rate will be lower if you are lighter, and higher if you are heavier!"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"working_note\": \"Knowledge directly states higher glide ratio means further horizontal travel per altitude lost. No contradiction or missing material qualifier.\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.9551403764635324,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1923,
+  "output_tokens": 59,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

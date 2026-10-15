@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0538",
+  "row_index": 538,
+  "dataset": "factcheckbench",
+  "claim": "Reliability is an important attribute of spacecraft batteries.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "reliability spacecraft batteries importance",
+        "result": "Space batteries must last 10–15 years, often without maintenance. They undergo extensive radiation hardening and thermal cycling tests. by K Sharma · 2025 · Cited by 32 — For celestial body outposts and space stations, batteries are suited for high power and high reliability applications, such as reactionary and critical systems. Li-ion batteries offer a superior combination of high energy density (less weight), exceptional cycle life (longevity), and proven reliability,"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.782424673438072,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 570,
+  "output_tokens": 27,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

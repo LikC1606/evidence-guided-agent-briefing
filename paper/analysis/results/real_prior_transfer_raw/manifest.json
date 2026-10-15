@@ -1,0 +1,777 @@
+{
+  "source_hashes": {
+    "paper/analysis/run_real_prior_transfer.py": "c0188d63bd64cafc32573ebbf36461a22097de74f464f37e27fbf72e0a46b954",
+    "docs/real-prior-transfer-protocol.md": "c4522e637239c132fa79513147e15a7979bfdff53689090cfd83b8effc7a64a4",
+    "paper/analysis/results/real_prior_transfer_raw/tasks.json": "b8828a157e17ac170b154a64048fb8a154cabad2f02a390a116641f8b657c5ea",
+    "paper/analysis/results/real_prior_transfer_raw/cohort.json": "6005a010395782ae907b0f064db157fb5c7c5f69001165984c797946709d4855",
+    "paper/analysis/results/real_prior_transfer_raw/doc_snapshot.json": "c3906cd92af06823d4365a7ea7d454733c4b4c7a7b9ad608fa3ee0f044abb487",
+    "paper/analysis/results/real_prior_transfer_raw/local_audit.json": "8ae272b5ce9de35831d7633612064c8df56faaee853c736aa217e80d0c35c08a",
+    "scripts/ds1000_eval.py": "9404275e07a6e2dc4939ec0eab9901fc37a292d16dc6cc299fc019d428eafea5",
+    "paper/analysis/prior_cost_kernels.py": "ca8c3a8ca9074165c7574f1327a8e147e2867ef0ea942d7d864eb55d93065013",
+    "paper/analysis/run_prior_delivery_envelope.py": "3cad1036d9f790084f56a6b97e7b1486ca13c97737802444f69fa15668a25cee",
+    "paper/analysis/prior_operation_transfer.py": "ae5987c7971a1186f3f24c35387ea0de2041a86ff8c41f4c8dfa3f0acd7c8998",
+    "paper/analysis/prior_condition_executor_corrected.py": "7dbeb6841000ef1f438a4932df12e05d3483d548eddbb3ca3c33d5e7a6320d54",
+    "paper/analysis/prior_condition_public.py": "6e078391c083c08404f07e98f58e5964c31e96be60c1f1db8b57f9b18201acdb",
+    "paper/analysis/run_prior_condition_transfer.py": "171a22465db200214f3fa08ace828cc2964cf0ea4c97502041e3393bd5a5ef14",
+    "paper/analysis/calibrate_prior_code_delivery.py": "790ef1d44d0156b8375629bf4ace017806b76d312f22df4ecf414a8fc103d969"
+  },
+  "dataset_sha256": "26a492838b05f9d030b2f08a5715c6bafecafb601c157da912bf417fd8b0d363",
+  "dataset": "/tmp/ds1000.jsonl",
+  "base_url": "http://47.114.62.223/v1",
+  "tasks": 16,
+  "planned_calls": 80,
+  "initial_cells": [
+    {
+      "cell_id": "initial:216",
+      "problem_id": 216,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nHow do I get the mode and mediean Dates from a dataframe's major axis?\n                value\n2014-03-13  10000.000\n2014-03-21   2000.000\n2014-03-27   2000.000\n2014-03-17    200.000\n2014-03-17      5.000\n2014-03-17     70.000\n2014-03-21    200.000\n2014-03-27      5.000\n2014-03-27     25.000\n2014-03-27      0.020\n2014-03-31     12.000\n2014-03-31     11.000\n2014-03-31      0.022\n\n\nEssentially I want a way to get the mode and mediean dates, i.e. 2014-03-27 and 2014-03-21. I tried using numpy.mode  or df.mode(axis=0), I'm able to get the mode or mediean value but that's not what I want\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'value':[10000,2000,2000,200,5,70,200,5,25,0.02,12,11,0.022]},\n                  index=['2014-03-13','2014-03-21','2014-03-27','2014-03-17','2014-03-17','2014-03-17','2014-03-21','2014-03-27','2014-03-27','2014-03-27','2014-03-31','2014-03-31','2014-03-31'])\n</code>\nmode_result,median_result = ... # put solution in these variables\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "95f98c0b6ff52e7f18475676718ce90987a496035197e806d6d2b61029f1d2a0"
+    },
+    {
+      "cell_id": "initial:267",
+      "problem_id": 267,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nWhile nan == nan is always False, in many cases people want to treat them as equal, and this is enshrined in pandas.DataFrame.equals:\n\n\nNaNs in the same location are considered equal.\n\n\nOf course, I can write\n\n\ndef equalp(x, y):\n    return (x == y) or (math.isnan(x) and math.isnan(y))\nHowever, this will fail on containers like [float(\"nan\")] and isnan barfs on non-numbers (so the complexity increases).\n\n\nImagine I have a DataFrame which may contain some Nan:\n\n\n     c0    c1    c2    c3    c4    c5    c6    c7   c8    c9\n0   NaN   6.0  14.0   NaN   5.0   NaN   2.0  12.0  3.0   7.0\n1   NaN   6.0   5.0  17.0   NaN   NaN  13.0   NaN  NaN   NaN\n2   NaN  17.0   NaN   8.0   6.0   NaN   NaN  13.0  NaN   NaN\n3   3.0   NaN   NaN  15.0   NaN   8.0   3.0   NaN  3.0   NaN\n4   7.0   8.0   7.0   NaN   9.0  19.0   NaN   0.0  NaN  11.0\n5   NaN   NaN  14.0   2.0   NaN   NaN   0.0   NaN  NaN   8.0\n6   3.0  13.0   NaN   NaN   NaN   NaN   NaN  12.0  3.0   NaN\n7  13.0  14.0   NaN   5.0  13.0   NaN  18.0   6.0  NaN   5.0\n8   3.0   9.0  14.0  19.0  11.0   NaN   NaN   NaN  NaN   5.0\n9   3.0  17.0   NaN   NaN   0.0   NaN  11.0   NaN  NaN   0.0\n\n\nI just want to know which columns in row 0 and row 8 are different, please present them as pairs in a list. Desired format:\n\n\n[(nan, 18.0), (nan, 18.0), (17.0, 16.0), (16.0, nan), (0.0, nan)]\n\n\n\n\nA:\n<code>\nimport pandas as pd\nimport numpy as np\n\n\nnp.random.seed(10)\ndf = pd.DataFrame(np.random.randint(0, 20, (10, 10)).astype(float), columns=[\"c%d\"%d for d in range(10)])\ndf.where(np.random.randint(0,2, df.shape).astype(bool), np.nan, inplace=True)\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "6fbfad50169e576c7dcca984b66c84460ded3464e86bfb056d91aaec532f9c73"
+    },
+    {
+      "cell_id": "initial:746",
+      "problem_id": 746,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have a sparse 988x1 vector (stored in col, a column in a csr_matrix) created through scipy.sparse. Is there a way to gets its max and min value without having to convert the sparse matrix to a dense one?\nnumpy.max seems to only work for dense vectors.\n\nA:\n<code>\nimport numpy as np\nfrom scipy.sparse import csr_matrix\n\nnp.random.seed(10)\narr = np.random.randint(4,size=(988,988))\nsA = csr_matrix(arr)\ncol = sA.getcol(0)\n</code>\nMax, Min = ... # put solution in these variables\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "fe4249b4a72913bccd8dc674b1217cf1b09a10ff5de32b77be5646821beafd6c"
+    },
+    {
+      "cell_id": "initial:836",
+      "problem_id": 836,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\n\nIs it possible to delete or insert a certain step in a sklearn.pipeline.Pipeline object?\n\nI am trying to do a grid search with or without one step in the Pipeline object. And wondering whether I can insert or delete a step in the pipeline. I saw in the Pipeline source code, there is a self.steps object holding all the steps. We can get the steps by named_steps(). Before modifying it, I want to make sure, I do not cause unexpected effects.\n\nHere is a example code:\n\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.svm import SVC\nfrom sklearn.decomposition import PCA\nestimators = [('reduce_dim', PCA()), ('svm', SVC())]\nclf = Pipeline(estimators)\nclf\nIs it possible that we do something like steps = clf.named_steps(), then insert or delete in this list? Does this cause undesired effect on the clf object?\n\nA:\n\nInsert ('t1919810', PCA()) right before 'svdm'\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.svm import SVC\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import PolynomialFeatures\nestimators = [('reduce_dIm', PCA()), ('pOly', PolynomialFeatures()), ('svdm', SVC())]\nclf = Pipeline(estimators)\n</code>\nsolve this question with example variable `clf`\nBEGIN SOLUTION\n<code>"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "761c745fc3ed4a9565b89d601e6503cddb9867efe24279594f8170f71562394b"
+    },
+    {
+      "cell_id": "initial:721",
+      "problem_id": 721,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have been trying to get the arithmetic result of a lognormal distribution using Scipy. I already have the Mu and Sigma, so I don't need to do any other prep work. If I need to be more specific (and I am trying to be with my limited knowledge of stats), I would say that I am looking for the expected value and median of the distribution. The problem is that I can't figure out how to do this with just the mean and standard deviation. I'm also not sure which method from dist, I should be using to get the answer. I've tried reading the documentation and looking through SO, but the relevant questions (like this and this) didn't seem to provide the answers I was looking for.\nHere is a code sample of what I am working with. Thanks. Here mu and stddev stands for mu and sigma in probability density function of lognorm.\nfrom scipy.stats import lognorm\nstddev = 0.859455801705594\nmu = 0.418749176686875\ntotal = 37\ndist = lognorm(total,mu,stddev)\nWhat should I do next?\nA:\n<code>\nimport numpy as np\nfrom scipy import stats\nstddev = 2.0785\nmu = 1.744\n</code>\nexpected_value, median = ... # put solution in these variables\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "66eca518fd5c69ab5124ec93113ce64b2b922a46415e00e65b20535be25c4f71"
+    },
+    {
+      "cell_id": "initial:426",
+      "problem_id": 426,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have integers and I would like to convert them to binary numpy arrays of length m. For example, say m = 4. Now 15 = 1111 in binary and so the output should be (1,1,1,1).  2 = 10 in binary and so the output should be (0,0,1,0). If m were 3 then 2 should be converted to (0,1,0).\nI tried np.unpackbits(np.uint8(num)) but that doesn't give an array of the right length. For example,\nnp.unpackbits(np.uint8(15))\nOut[5]: array([0, 0, 0, 0, 1, 1, 1, 1], dtype=uint8)\nPay attention that the integers might overflow, and they might be negative. For m = 4:\n63 = 0b00111111, output should be (1,1,1,1)\n-2 = 0b11111110, output should be (1,1,1,0)\nI would like a method that worked for whatever m I have in the code. Given an n-element integer array, I want to process it as above to generate a (n, m) matrix.\nA:\n<code>\nimport numpy as np\na = np.array([1, 2, 3, 4, 5])\nm = 6\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "216868a9f8418fa7a1ff3c653bc5ef2a07b9d1f8b34f8697f734e8e6f8fbcc2e"
+    },
+    {
+      "cell_id": "initial:789",
+      "problem_id": 789,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI\u2019m trying to solve a simple ODE to visualise the temporal response, which works well for constant input conditions using the new solve_ivp integration API in SciPy. For example:\ndef dN1_dt_simple(t, N1):\n    return -100 * N1\nsol = solve_ivp(fun=dN1_dt_simple, t_span=[0, 100e-3], y0=[N0,])\nHowever, I wonder is it possible to plot the response to a time-varying input? For instance, rather than having y0 fixed at N0, can I find the response to a simple sinusoid? Specifically, I want to add `t-sin(t) if 0 < t < 2pi else 2pi` to original y. The result I want is values of solution at time points.\nIs there a compatible way to pass time-varying input conditions into the API?\nA:\n<code>\nimport scipy.integrate\nimport numpy as np\nN0 = 1\ntime_span = [0, 10]\n</code>\nsolve this question with example variable `sol` and set `result = sol.y`\nBEGIN SOLUTION\n<code>"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "4a47cd94b43606e1a7b04fb186ebce6e12d6f74e294e34a54c5427bd172790ba"
+    },
+    {
+      "cell_id": "initial:833",
+      "problem_id": 833,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\n\nIs it possible to delete or insert a certain step in a sklearn.pipeline.Pipeline object?\n\nI am trying to do a grid search with or without one step in the Pipeline object. And wondering whether I can insert or delete a step in the pipeline. I saw in the Pipeline source code, there is a self.steps object holding all the steps. We can get the steps by named_steps(). Before modifying it, I want to make sure, I do not cause unexpected effects.\n\nHere is a example code:\n\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.svm import SVC\nfrom sklearn.decomposition import PCA\nestimators = [('reduce_dim', PCA()), ('svm', SVC())]\nclf = Pipeline(estimators)\nclf\nIs it possible that we do something like steps = clf.named_steps(), then insert or delete in this list? Does this cause undesired effect on the clf object?\n\nA:\n\nDelete the 2nd step\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.svm import SVC\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import PolynomialFeatures\nestimators = [('reduce_dIm', PCA()), ('pOly', PolynomialFeatures()), ('svdm', SVC())]\nclf = Pipeline(estimators)\n</code>\nsolve this question with example variable `clf`\nBEGIN SOLUTION\n<code>"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "22be0e2f035983bff1d6e54fb3da663860920dfe7e9c64e78268a2effca21640"
+    },
+    {
+      "cell_id": "initial:804",
+      "problem_id": 804,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nAfter clustering a distance matrix with scipy.cluster.hierarchy.linkage, and assigning each sample to a cluster using scipy.cluster.hierarchy.cut_tree, I would like to extract one element out of each cluster, which is the closest to that cluster's centroid.\n\u2022\tI would be the happiest if an off-the-shelf function existed for this, but in the lack thereof:\n\u2022\tsome suggestions were already proposed here for extracting the centroids themselves, but not the closest-to-centroid elements.\n\u2022\tNote that this is not to be confused with the centroid linkage rule in scipy.cluster.hierarchy.linkage. I have already carried out the clustering itself, just want to access the closest-to-centroid elements.\nWhat I want is the vector of the closest point to each cluster, i.e., result[0] is the vector of the closest element to cluster 0.\nA:\n<code>\nimport numpy as np\nimport scipy.spatial\ncentroids = np.random.rand(5, 3)\ndata = np.random.rand(100, 3)\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "c2a1f717e3618acdcce3ef9ca84ac4ab445aca4c71396d2b0a438fa459b600e2"
+    },
+    {
+      "cell_id": "initial:159",
+      "problem_id": 159,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\n   Survived  SibSp  Parch\n0         0      1      0\n1         1      1      0\n2         1      0      0\n3         1      1      1\n4         0      0      1\n\n\nGiven the above dataframe, is there an elegant way to groupby with a condition?\nI want to split the data into two groups based on the following conditions:\n(df['SibSp'] == 1) & (df['Parch'] == 1) =   New Group -\"Has Family\"\n (df['SibSp'] == 0) & (df['Parch'] == 0) = New Group - \"No Family\"\n(df['SibSp'] == 0) & (df['Parch'] == 1) =   New Group -\"New Family\"\n (df['SibSp'] == 1) & (df['Parch'] == 0) = New Group - \"Old Family\"\n\n\nthen take the means of both of these groups and end up with an output like this:\nHas Family    1.0\nNew Family    0.0\nNo Family     1.0\nOld Family    0.5\nName: Survived, dtype: float64\n\n\nCan it be done using groupby or would I have to append a new column using the above conditional statement?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'Survived': [0,1,1,1,0],\n                   'SibSp': [1,1,0,1,0],\n                   'Parch': [0,0,0,0,1]})\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "753f553535c6f8c0875c6c5a0373a74bd756b994f5eb9adda339b4de7ced0181"
+    },
+    {
+      "cell_id": "initial:90",
+      "problem_id": 90,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI am aware there are many questions on the topic of chained logical operators using np.where.\nI have 2 dataframes:\ndf1\n   A  B  C  D  E  F Postset\n0  1  2  3  4  5  6     yes\n1  1  2  3  4  5  6      no\n2  1  2  3  4  5  6     yes\ndf2\n   A  B  C  D  E  F Preset\n0  1  2  3  4  5  6    yes\n1  1  2  3  4  5  6    yes\n2  1  2  3  4  5  6    yes\n\nI want to compare the uniqueness of the rows in each dataframe. To do this, I need to check that all values are equal for a number of selected columns.\nif I am checking columns a b c d e f I can do:\nnp.where((df1.A == df2.A) | (df1.B == df2.B) | (df1.C == df2.C) | (df1.D == df2.D) | (df1.E == df2.E) | (df1.F == df2.F))\n\nWhich correctly gives:\n(array([], dtype=int64),)\n\ni.e. the values in all columns are independently equal for both dataframes.\nThis is fine for a small dataframe, but my real dataframe has a high number of columns that I must check. The np.where condition is too long to write out with accuracy.\nInstead, I would like to put my columns into a list:\ncolumns_check_list = ['A','B','C','D','E','F']\n\nAnd use my np.where statement to perform my check over all columns automatically.\nThis obviously doesn't work, but its the type of form I am looking for. Something like:\ncheck = np.where([df[column) == df[column] | for column in columns_check_list])\n\nPlease output a list like:\n[True True True]\n\nHow can I achieve this?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf1 = pd.DataFrame({'A': [1, 1, 1],\n                   'B': [2, 2, 2],\n                   'C': [3, 3, 3],\n                   'D': [4, 4, 4],\n                   'E': [5, 5, 5],\n                   'F': [6, 6, 6],\n                   'Postset': ['yes', 'no', 'yes']})\n\n\ndf2 = pd.DataFrame({'A': [1, 1, 1],\n                   'B': [2, 2, 2],\n                   'C': [3, 3, 3],\n                   'D': [4, 4, 4],\n                   'E': [5, 5, 5],\n                   'F': [6, 4, 6],\n                   'Preset': ['yes', 'yes', 'yes']})\n\n\ncolumns_check_list = ['A','B','C','D','E','F']\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "fbdd7ebb1cfd5904cf909b8c2f5d8a6f2db9c0f3a990c3bc656b2614f732fed4"
+    },
+    {
+      "cell_id": "initial:322",
+      "problem_id": 322,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nHow can I know the (row, column) index of the minimum(might not be single) of a numpy array/matrix?\nFor example, if A = array([[1, 0], [0, 2]]), I want to get  [[0, 1], [1, 0]]\nIn other words, the resulting indices should be ordered by the first axis first, the second axis next.\nThanks!\nA:\n<code>\nimport numpy as np\na = np.array([[1, 0], [0, 2]])\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "632c807c0562a7c0f13c53c19454d62523867e0000208517ecee8cf4b1768a8d"
+    },
+    {
+      "cell_id": "initial:877",
+      "problem_id": 877,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\n\nGiven a list of variant length features:\n\nfeatures = [\n    ['f1', 'f2', 'f3'],\n    ['f2', 'f4', 'f5', 'f6'],\n    ['f1', 'f2']\n]\nwhere each sample has variant number of features and the feature dtype is str and already one hot.\n\nIn order to use feature selection utilities of sklearn, I have to convert the features to a 2D-array which looks like:\n\n    f1  f2  f3  f4  f5  f6\ns1   0   0   0   1   1   1\ns2   1   0   1   0   0   0\ns3   0   0   1   1   1   1\nHow could I achieve it via sklearn or numpy?\n\nA:\n\n<code>\nimport pandas as pd\nimport numpy as np\nimport sklearn\nfeatures = load_data()\n</code>\nnew_features = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "7305a0b843a5f8561981bced521696573eb3ca9b6540c8e4a604d82b54535e11"
+    },
+    {
+      "cell_id": "initial:904",
+      "problem_id": 904,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\n\nI am trying to vectorize some data using\n\nsklearn.feature_extraction.text.CountVectorizer.\nThis is the data that I am trying to vectorize:\n\ncorpus = [\n 'We are looking for Java developer',\n 'Frontend developer with knowledge in SQL and Jscript',\n 'And this is the third one.',\n 'Is this the first document?',\n]\nProperties of the vectorizer are defined by the code below:\n\nvectorizer = CountVectorizer(stop_words=\"english\",binary=True,lowercase=False,vocabulary={'Jscript','.Net','TypeScript','SQL', 'NodeJS','Angular','Mongo','CSS','Python','PHP','Photoshop','Oracle','Linux','C++',\"Java\",'TeamCity','Frontend','Backend','Full stack', 'UI Design', 'Web','Integration','Database design','UX'})\nAfter I run:\n\nX = vectorizer.fit_transform(corpus)\nprint(vectorizer.get_feature_names())\nprint(X.toarray())\nI get desired results but keywords from vocabulary are ordered alphabetically. The output looks like this:\n\n['.Net', 'Angular', 'Backend', 'C++', 'CSS', 'Database design',\n'Frontend', 'Full stack', 'Integration', 'Java', 'Jscript', 'Linux',\n'Mongo', 'NodeJS', 'Oracle', 'PHP', 'Photoshop', 'Python', 'SQL',\n'TeamCity', 'TypeScript', 'UI Design', 'UX', 'Web']\n\n[\n[0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0]\n[0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0]\n[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]\n[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]\n]\nAs you can see, the vocabulary is not in the same order as I set it above. Is there a way to change this?\nAnd actually, I want my result X be like following instead, if the order of vocabulary is correct, so there should be one more step\n[\n[1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1]\n[1 1 1 1 1 1 0 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 1 1]\n[1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]\n[1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]\n]\n(note this is incorrect but for result explanation)\nThanks for answering!\n\nA:\n\n<code>\nimport numpy as np\nimport pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer\ncorpus = [\n    'We are looking for Java developer',\n    'Frontend developer with knowledge in SQL and Jscript',\n    'And this is the third one.',\n    'Is this the first document?',\n]\n</code>\nfeature_names, X = ... # put solution in these variables\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "812ce22bed8a2449eb77ac27eb67c59e752bb9c8536ee5ffd17ceafa0293ad40"
+    },
+    {
+      "cell_id": "initial:306",
+      "problem_id": 306,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nFollowing-up from this question years ago, is there a canonical \"shift\" function in numpy? Ideally it can be applied to 2-dimensional arrays.\nExample:\nIn [76]: xs\nOut[76]: array([[ 0.,  1.,  2.,  3.,  4.,  5.,  6.,  7.,  8.,  9.],\n\t\t [ 1.,  2.,  3.,  4.,  5.,  6.,  7.,  8.,  9., 10.]])\nIn [77]: shift(xs, 3)\nOut[77]: array([[ nan,  nan,  nan,   0.,   1.,   2.,   3.,   4.,   5.,   6.], [nan, nan, nan, 1.,  2.,  3.,  4.,  5.,  6.,  7.])\nIn [78]: shift(xs, -3)\nOut[78]: array([[  3.,   4.,   5.,   6.,   7.,   8.,   9.,  nan,  nan,  nan], [4.,  5.,  6.,  7.,  8.,  9., 10., nan, nan, nan]])\nAny help would be appreciated.\nA:\n<code>\nimport numpy as np\na = np.array([[ 0.,  1.,  2.,  3.,  4.,  5.,  6.,  7.,  8.,  9.],\n\t\t[1.,  2.,  3.,  4.,  5.,  6.,  7.,  8.,  9., 10.]])\nshift = 3\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "c51ff1e1ab771da94398589c0d206d66adb7f7c6b8fd271b7c8e4f86637c1f3c"
+    },
+    {
+      "cell_id": "initial:335",
+      "problem_id": 335,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Supply only the required Python continuation, optionally inside one complete Python code fence. Preserve indentation required by the visible scaffold. Do not emit XML tags, prose or hidden-test assumptions. Task requirements override optional documentation. Any correct legal algorithm is accepted."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI'd like to calculate element-wise maximum of numpy ndarrays. For example\nIn [56]: a = np.array([10, 20, 30])\nIn [57]: b = np.array([30, 20, 20])\nIn [58]: c = np.array([50, 20, 40])\nWhat I want:\n[50, 20, 40]\nA:\n<code>\nimport numpy as np\na = np.array([10, 20, 30])\nb = np.array([30, 20, 20])\nc = np.array([50, 20, 40])\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "fe239e9d77edba2547a675dec2d93e962fe57d6df8b5f165917affe17049b913"
+    }
+  ],
+  "revision_cells": [
+    {
+      "cell_id": "revision:159:N",
+      "problem_id": 159,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:216:M",
+      "problem_id": 216,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:836:M",
+      "problem_id": 836,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:746:N",
+      "problem_id": 746,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:904:M",
+      "problem_id": 904,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:267:N",
+      "problem_id": 267,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:746:R",
+      "problem_id": 746,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:335:M",
+      "problem_id": 335,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:721:M",
+      "problem_id": 721,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:90:N",
+      "problem_id": 90,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:833:M",
+      "problem_id": 833,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:789:N",
+      "problem_id": 789,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:789:R",
+      "problem_id": 789,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:426:N",
+      "problem_id": 426,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:789:M",
+      "problem_id": 789,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:322:R",
+      "problem_id": 322,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:426:R",
+      "problem_id": 426,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:90:R",
+      "problem_id": 90,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:721:G",
+      "problem_id": 721,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:904:G",
+      "problem_id": 904,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:426:G",
+      "problem_id": 426,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:426:M",
+      "problem_id": 426,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:335:G",
+      "problem_id": 335,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:836:N",
+      "problem_id": 836,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:306:M",
+      "problem_id": 306,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:833:R",
+      "problem_id": 833,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:877:N",
+      "problem_id": 877,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:836:G",
+      "problem_id": 836,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:267:M",
+      "problem_id": 267,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:267:G",
+      "problem_id": 267,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:90:M",
+      "problem_id": 90,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:159:G",
+      "problem_id": 159,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:216:G",
+      "problem_id": 216,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:322:M",
+      "problem_id": 322,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:90:G",
+      "problem_id": 90,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:216:R",
+      "problem_id": 216,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:804:N",
+      "problem_id": 804,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:789:G",
+      "problem_id": 789,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:904:N",
+      "problem_id": 904,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:877:R",
+      "problem_id": 877,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:159:M",
+      "problem_id": 159,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:335:N",
+      "problem_id": 335,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:746:G",
+      "problem_id": 746,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:833:G",
+      "problem_id": 833,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:721:N",
+      "problem_id": 721,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:159:R",
+      "problem_id": 159,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:216:N",
+      "problem_id": 216,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:306:R",
+      "problem_id": 306,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:322:G",
+      "problem_id": 322,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:306:N",
+      "problem_id": 306,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:804:R",
+      "problem_id": 804,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:804:M",
+      "problem_id": 804,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:877:M",
+      "problem_id": 877,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:322:N",
+      "problem_id": 322,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:836:R",
+      "problem_id": 836,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:746:M",
+      "problem_id": 746,
+      "kind": "revision",
+      "arm": "M"
+    },
+    {
+      "cell_id": "revision:877:G",
+      "problem_id": 877,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:335:R",
+      "problem_id": 335,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:267:R",
+      "problem_id": 267,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:904:R",
+      "problem_id": 904,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:306:G",
+      "problem_id": 306,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:804:G",
+      "problem_id": 804,
+      "kind": "revision",
+      "arm": "G"
+    },
+    {
+      "cell_id": "revision:721:R",
+      "problem_id": 721,
+      "kind": "revision",
+      "arm": "R"
+    },
+    {
+      "cell_id": "revision:833:N",
+      "problem_id": 833,
+      "kind": "revision",
+      "arm": "N"
+    }
+  ],
+  "workers": 4,
+  "timeout_s": 240,
+  "attempts": 1,
+  "schedule_seed": 330118,
+  "package_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python",
+  "revision_construction": "frozen task/material plus matching initial code and public feedback only",
+  "frozen_at": 1791211611.8075027,
+  "primary_endpoint": "final all hidden tests pass"
+}

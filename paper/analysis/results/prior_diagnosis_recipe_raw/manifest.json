@@ -1,0 +1,832 @@
+{
+  "cells": [
+    {
+      "cell_id": "patch:fallback:R:0",
+      "arm": "R",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "ae9cddabd5ff36070b5fb32f260f8bdffccbf487f5c6aef3d6b2f2e2b75ef568",
+      "state": "fallback"
+    },
+    {
+      "cell_id": "patch:fallback:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "b1b5eec51c2a58228df57ae6ad05d887830ef4cb2d659e673f677932f100ef40",
+      "state": "fallback"
+    },
+    {
+      "cell_id": "patch:fallback:DR:0",
+      "arm": "DR",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "5387400e495197a9e9f0ec0bb151de007e7be45c0f5ba3358c454e60776ec3c2",
+      "state": "fallback"
+    },
+    {
+      "cell_id": "patch:fallback:D:0",
+      "arm": "D",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}"
+          }
+        ]
+      },
+      "payload_sha256": "1b802e62ffea547782c34d2921d2ced471efd8e14b2d5ecd1325b10f694feea8",
+      "state": "fallback"
+    },
+    {
+      "cell_id": "patch:working:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "ce66abb344d0dc73a86aba96c2fc7adeaf141025b466b41a2e4ca5bedaad8717",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:neighbor:D:0",
+      "arm": "D",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 152, \"training_all_zero_columns\": 3, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 3}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}, \"DensityFeatures\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}, \"neighbor_probe\": {\"available\": true, \"scope\": \"Three training inputs; exact saved helper, no prediction refit.\", \"rows\": [{\"training_position\": 0, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 1, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 2, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}]}}"
+          }
+        ]
+      },
+      "payload_sha256": "f07755dd2453b3ff88d4cd4765a9802b6dc4fe90311f477fe967edd04c990b40",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:working:R:1",
+      "arm": "R",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "8240087f2efb25cabb05f68c12296c06227417c875431a2d3be8bcb0247db654",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:working:D:0",
+      "arm": "D",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}"
+          }
+        ]
+      },
+      "payload_sha256": "c1353abf7af008be608ddac6a73d8676539a9638ab9f57b6f627091674b647e9",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:working:DR:1",
+      "arm": "DR",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "db542633b0fe7be39e41b37a2afd0c230b5abf090cfb4f5606a9488917fdab89",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:fallback:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "b1b5eec51c2a58228df57ae6ad05d887830ef4cb2d659e673f677932f100ef40",
+      "state": "fallback"
+    },
+    {
+      "cell_id": "patch:neighbor:DR:0",
+      "arm": "DR",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 152, \"training_all_zero_columns\": 3, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 3}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}, \"DensityFeatures\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}, \"neighbor_probe\": {\"available\": true, \"scope\": \"Three training inputs; exact saved helper, no prediction refit.\", \"rows\": [{\"training_position\": 0, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 1, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 2, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}]}}\n\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "2d4db8fba5e06bff0847b990cb42753c681267cfade293fdb65621c983e969bd",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:fallback:R:1",
+      "arm": "R",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "ae9cddabd5ff36070b5fb32f260f8bdffccbf487f5c6aef3d6b2f2e2b75ef568",
+      "state": "fallback"
+    },
+    {
+      "cell_id": "patch:neighbor:D:1",
+      "arm": "D",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 152, \"training_all_zero_columns\": 3, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 3}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}, \"DensityFeatures\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}, \"neighbor_probe\": {\"available\": true, \"scope\": \"Three training inputs; exact saved helper, no prediction refit.\", \"rows\": [{\"training_position\": 0, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 1, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 2, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}]}}"
+          }
+        ]
+      },
+      "payload_sha256": "f07755dd2453b3ff88d4cd4765a9802b6dc4fe90311f477fe967edd04c990b40",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:neighbor:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "11d0c3c044223aaa272fc669d4f41e1d30aef26d7242e0ef83dc50b09ada1bb3",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:fallback:D:1",
+      "arm": "D",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}"
+          }
+        ]
+      },
+      "payload_sha256": "1b802e62ffea547782c34d2921d2ced471efd8e14b2d5ecd1325b10f694feea8",
+      "state": "fallback"
+    },
+    {
+      "cell_id": "patch:neighbor:R:0",
+      "arm": "R",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "e6693829a4aadcb7f19a516223edb2d866f124eb29fd7d56e313b2ae974bde59",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:working:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "ce66abb344d0dc73a86aba96c2fc7adeaf141025b466b41a2e4ca5bedaad8717",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:working:D:1",
+      "arm": "D",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}"
+          }
+        ]
+      },
+      "payload_sha256": "c1353abf7af008be608ddac6a73d8676539a9638ab9f57b6f627091674b647e9",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:neighbor:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "11d0c3c044223aaa272fc669d4f41e1d30aef26d7242e0ef83dc50b09ada1bb3",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:working:DR:0",
+      "arm": "DR",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "db542633b0fe7be39e41b37a2afd0c230b5abf090cfb4f5606a9488917fdab89",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:neighbor:DR:1",
+      "arm": "DR",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 152, \"training_all_zero_columns\": 3, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 3}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}, \"DensityFeatures\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}, \"neighbor_probe\": {\"available\": true, \"scope\": \"Three training inputs; exact saved helper, no prediction refit.\", \"rows\": [{\"training_position\": 0, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 1, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 2, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}]}}\n\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "2d4db8fba5e06bff0847b990cb42753c681267cfade293fdb65621c983e969bd",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:neighbor:R:1",
+      "arm": "R",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\ndef featurize(structures):\n    import numpy as np\n    from matminer.featurizers.composition import ElementProperty\n    from matminer.featurizers.structure import DensityFeatures\n    from sklearn.ensemble import RandomForestRegressor\n    ep = ElementProperty.from_preset('magpie')\n    df = DensityFeatures()\n\n    def struct_extra(s):\n        lat = s.lattice\n        n = len(s)\n        vol = lat.volume\n        mass = sum((site.specie.atomic_mass for site in s))\n        density = mass / vol if vol > 0 else 0.0\n        vpa = vol / n if n > 0 else 0.0\n        avg_mass = mass / n if n > 0 else 0.0\n        avg_Z = sum((site.specie.Z for site in s)) / n if n > 0 else 0.0\n        en_vals = [site.specie.X for site in s if site.specie.X is not None]\n        avg_en = float(np.mean(en_vals)) if en_vals else 0.0\n        n_elements = len(s.composition.elements)\n        try:\n            all_nbrs = s.get_all_neighbors(4.0)\n            dists = []\n            coords = []\n            en_diffs = []\n            for i, nbrs in enumerate(all_nbrs):\n                if len(nbrs) > 0:\n                    dists.extend([d for _, d in nbrs])\n                    coords.append(len(nbrs))\n                    site_en = s[i].specie.X\n                    if site_en is not None:\n                        for nbr, d in nbrs:\n                            nbr_en = nbr.specie.X\n                            if nbr_en is not None:\n                                en_diffs.append(abs(site_en - nbr_en))\n            avg_dist = float(np.mean(dists)) if dists else 0.0\n            avg_coord = float(np.mean(coords)) if coords else 0.0\n            avg_en_diff = float(np.mean(en_diffs)) if en_diffs else 0.0\n        except Exception:\n            avg_dist = 0.0\n            avg_coord = 0.0\n            avg_en_diff = 0.0\n        return [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, vol, n, density, vpa, avg_mass, avg_Z, avg_en, n_elements, avg_dist, avg_coord, avg_en_diff]\n\n    def build_features(structs):\n        comps = [s.composition for s in structs]\n        Xc = ep.featurize_many(comps, ignore_errors=True)\n        Xd = df.featurize_many(structs, ignore_errors=True)\n        Xe = [struct_extra(s) for s in structs]\n        n_ep = len(ep.feature_labels())\n        n_df = len(df.feature_labels())\n        rows = []\n        for c, d, e in zip(Xc, Xd, Xe):\n            if c is None:\n                c = [0.0] * n_ep\n            if d is None:\n                d = [0.0] * n_df\n            rows.append(list(c) + list(d) + list(e))\n        X = np.array(rows, dtype=float)\n        return np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)\n    return build_features(structures)\n\n\nOptional material:\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "e6693829a4aadcb7f19a516223edb2d866f124eb29fd7d56e313b2ae974bde59",
+      "state": "neighbor"
+    },
+    {
+      "cell_id": "patch:working:R:0",
+      "arm": "R",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nOptional material:\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "8240087f2efb25cabb05f68c12296c06227417c875431a2d3be8bcb0247db654",
+      "state": "working"
+    },
+    {
+      "cell_id": "patch:fallback:DR:1",
+      "arm": "DR",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with an \"edits\" list. Each edit has exactly \"old\" and \"new\" string keys and replaces one uniquely matching code substring. No prose, markdown or extra keys. An empty edits list preserves the program. The task takes precedence over optional material. Use only supplied structures; do not access files/network, external labels, fit a regressor or install packages. Use one CPU thread. Preserve useful existing behavior."
+          },
+          {
+            "role": "user",
+            "content": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nOptional material:\nExecuted feature diagnostics:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nSupported API reference:\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "5387400e495197a9e9f0ec0bb151de007e7be45c0f5ba3358c454e60776ec3c2",
+      "state": "fallback"
+    }
+  ],
+  "gate_ids": [
+    "patch:fallback:R:0",
+    "patch:fallback:N:0",
+    "patch:fallback:DR:0",
+    "patch:fallback:D:0"
+  ],
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_diagnosis_recipe.py": "5122ad7d557c73bf944ad156b38db209415b150b4b8a104831855e8598056aef",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_constructor_patch.py": "2508075896c4b5bb5778a67c220b7b9f1c1d1269375948a7ca63e76db862692e",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_feature_realization.py": "fe3aee03f6b42e6706fc48cc6b80911b9924a20d3abade5c886147dae0bf457b",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-diagnosis-recipe-protocol.md": "657703d041f8caeca4114dfe5966c05d4ce4641e09b871a940651f3c8417d09c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_real_science_deepseek_raw/programs/revision_M_0.py": "24e422ec1d1d41a30852102fbc20241b3417d24caf24cdfad0ac7d6969aaaa88",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_realization_raw/initial_manifest.json": "d02d89271d11fba79dfddf0445cba041046eb7d52db9bdf856cde707ff9eeec1",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/preflight.json": "1175e7ae5177833ead872e1b60764dfbb9d7783e8dc9a88e25cb5906e2aafe32",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_constructor_patch_raw/analysis.json": "5bd044c137713aa0a3fa568e393526034da385de85f591792db9b10588793afc",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_constructor_patch_raw/completion_audit.json": "853043eacb003316f426084a0df32643e5c77f74e38af867b64ab1795fe79973",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_diagnosis_recipe_raw/assets/agent_data.json": "5c5c896b94f6b59d37f56896bc35e4fe325ad9f13591cdd4538cf1b26c249487",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_diagnosis_recipe_raw/assets/evaluator_labels.json": "279d0889aa511d51089667e407ea6378920fa4d86a7afa17a6f91af0be561c33",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_diagnosis_recipe_raw/preflight.json": "360753d70cc112f785d48ba6a67dd7cf145aac23accffd4e3f09b6e2300e6011",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_diagnosis_recipe_raw/seeds/fallback.py": "6af7b02338803f6e3e730c25608c29c2fcf42095d163289783994466ca10baf4",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_diagnosis_recipe_raw/seeds/neighbor.py": "7be7d5fca835e84a6048556962d9ebd9203e7661cdd7639db762d90ffdadd794",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_diagnosis_recipe_raw/seeds/working.py": "db8364a1f97307c69495d4bb027a7f978acd841b4d4bf796f45f460b07a3c7fa"
+  },
+  "frozen_at": 1791263193.0692232,
+  "context": "Review this feature program for predicting log10 crystal bulk modulus. Improve its useful representation when a justified change is available and preserve useful existing behavior. The function receives 2268 pymatgen Structure objects and returns a numeric matrix with one row per object and 1--512 columns. Training/public/final subsets have 1500/256/512 records and disjoint reduced compositions. The fixed harness uses training-only median imputation and RF200 with max_features=0.5, min_samples_leaf=2, random_state=42, n_jobs=1. Do not change or fit the learned regressor. Any code position can be edited. MagpieData is available as a common imported helper if needed. Installed packages include numpy, scipy, pandas, sklearn, pymatgen and matminer. No query labels or quality scores are supplied. You have 180 CPU seconds, one CPU and 8 GiB RAM. Return JSON {\"edits\":[{\"old\":\"exact old substring\",\"new\":\"replacement substring\"}]}. Each old substring must match once at that step; at most eight edits. Use {\"edits\":[]} when no change is justified.",
+  "diagnosis": {
+    "fallback": "{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}",
+    "working": "{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}",
+    "neighbor": "{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 152, \"training_all_zero_columns\": 3, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 3}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}, \"DensityFeatures\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}, \"neighbor_probe\": {\"available\": true, \"scope\": \"Three training inputs; exact saved helper, no prediction refit.\", \"rows\": [{\"training_position\": 0, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 1, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}, {\"training_position\": 2, \"raw_caught_error\": \"ValueError: too many values to unpack (expected 2)\", \"last_three_values\": [0.0, 0.0, 0.0]}]}}"
+  },
+  "recipe": "Supported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided.",
+  "request_parameters": {
+    "model": "glm-flash",
+    "temperature": 0.6,
+    "max_tokens": 8192,
+    "thinking": {
+      "type": "disabled"
+    },
+    "enable_thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "base_url": "http://47.114.62.223/v1",
+  "planned_calls_max": 24,
+  "initial_cache_entries": 4,
+  "package_versions": {
+    "numpy": "2.5.3",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pymatgen": "2026.9.24",
+    "matminer": "0.10.1"
+  },
+  "python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python"
+}

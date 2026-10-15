@@ -1,0 +1,462 @@
+{
+  "source_hashes": {
+    "paper/analysis/run_prior_local_neutral.py": "a4c33a4797aebcb465d5f863fe24c42a7951da4200129adc34ab1311d79f6501",
+    "docs/prior-local-neutral-protocol.md": "a673bf90d1cb5c7c4d075f2883a48ee76924fa17166272192e5a5b7df09b6b42",
+    "paper/analysis/results/prior_local_neutral_raw/tasks.json": "cfe2bb0b7fd7ea81e46ea8af8f7ccde78688bb4e6a7d74afc593c7357f0e3071",
+    "paper/analysis/results/prior_local_neutral_raw/local_audit.json": "ad5f27e8b058a6dc731915886e293a15fac0963aa71d7b6c40cc3898892cba4d",
+    "paper/analysis/run_prior_delivery_envelope.py": "3cad1036d9f790084f56a6b97e7b1486ca13c97737802444f69fa15668a25cee",
+    "paper/analysis/prior_operation_transfer.py": "ae5987c7971a1186f3f24c35387ea0de2041a86ff8c41f4c8dfa3f0acd7c8998",
+    "paper/analysis/prior_cost_kernels.py": "ca8c3a8ca9074165c7574f1327a8e147e2867ef0ea942d7d864eb55d93065013",
+    "paper/analysis/prior_condition_executor_corrected.py": "7dbeb6841000ef1f438a4932df12e05d3483d548eddbb3ca3c33d5e7a6320d54",
+    "paper/analysis/prior_condition_public.py": "6e078391c083c08404f07e98f58e5964c31e96be60c1f1db8b57f9b18201acdb",
+    "paper/analysis/run_prior_condition_transfer.py": "171a22465db200214f3fa08ace828cc2964cf0ea4c97502041e3393bd5a5ef14",
+    "paper/analysis/calibrate_prior_code_delivery.py": "790ef1d44d0156b8375629bf4ace017806b76d312f22df4ecf414a8fc103d969"
+  },
+  "base_url": "http://47.114.62.223/v1",
+  "planned_calls": 18,
+  "fixture_hashes": {
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b256_varying0_whole.npz": "2a55d0d28e0076b7e67a2ad7c074eefeb82f6fc88fdbfb3028d8b7a0524a208e",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b256_varying1_prefix.npz": "3b2ade19a9c78656e75a297b2b194746a96acb1eb19579666a73a9103817ebdd",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b256_varying1_suffix.npz": "ae61362c09f33ca27b8b75d2d8eb1b8eea8e85c0de398488dd62ba756c59eb47",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b256_varying128_prefix.npz": "40bc80fa05b8ebee055f4d3b5cb4979fcc2df0e2936db8f43832482005ca2a42",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b256_varying128_suffix.npz": "1d122a57a6612f0ab2e420f0b048ba38ab366b3cf9956be66e84f7f2d3a7a0df",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b256_varying256_whole.npz": "b33cc87b9b3e4c10f2e04428cd66ee7470d6f9a7f18a67176bb680f396f44d1f",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b512_varying0_whole.npz": "f4ca3f1af675654e3be4b3cb944a708f5936474a6572900b947740a96a600328",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b512_varying1_prefix.npz": "8341d9e248e75717871d2af93d56f153d8b00e1aec9f60724e9c0a5cb9716c9e",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b512_varying1_suffix.npz": "c13bdc527d7477cf5855a91395ca6f641c5e34a81807892639e80d85f7bb625d",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b512_varying256_prefix.npz": "dfbf5872a090a975ff6dea0509836080b187f456a78d2dd77652472f66128b0d",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b512_varying256_suffix.npz": "da73ae08b3d9ad6d71ae3cfaf426ef319c37a7dc2a26baa100aa0a54501afe27",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_b512_varying512_whole.npz": "c04632c0db02d096a1e30dfc5c4d891d32d0e20935272dd3af39f77659e9b3f7",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/row_l2norm_source.npz": "ac3dcbf8f8436043d0602e04837eaee0eb6fa5aea550a863daa562df31481531",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b16_varying0_whole.npz": "97ff6512fde5c73f795311c1f0c340f03d9406c112e5a53664ebfcce7e05ff91",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b16_varying1_prefix.npz": "69c34f6070ce28e269657dee787c40241f7441b65c482221daa7df42856844ef",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b16_varying1_suffix.npz": "fa2adf41709b84a30529ece5a69ce2115acfc806ed57f6b1483b2e136f2f97b7",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b16_varying8_prefix.npz": "a7b12f9f2455b3783b0f1b4da0dfac952a71b832e80326fa457603b38097ebe5",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b16_varying8_suffix.npz": "c90a1ce934d89b3cd3c3448a973615f619e2f00946a215b3fd1f565875f36316",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b16_varying16_whole.npz": "3b07db675e5399b6a9319c5652dfebfd7a7c05ebfd3c27d60e9e199900d7090a",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b32_varying0_whole.npz": "bc21780047f1727379b96d2f29754ae11fb95315709dd8236a3c5a6c35976eaa",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b32_varying1_prefix.npz": "cbc5e0f527312fbb15413affde522dbb0cff98eae65fb2abd5106298e152578c",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b32_varying1_suffix.npz": "d00fb616669d58a5d1bb7c84f0d0432d7bbaae14ba64882b41d6f7fcdd7685c5",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b32_varying16_prefix.npz": "eb5767b0c50d15751afca677be114d382c47b6b713152b3526b1d46fa5415ba1",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b32_varying16_suffix.npz": "79d7692eb31f1f663511cf6cde3afc0bf6886129b56ab63690f2f7c94be86bb4",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_b32_varying32_whole.npz": "9abc48174871f407c9254e3bd59c32fe6731876e49771b5a4eaa07b62641577f",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_triangular_solve_source.npz": "f64625297217ebaefc1082224be8293f23b3f921629010522cfd3ff2d48b746e",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b16_varying0_whole.npz": "75de01a8a7d485b7e8703d7c14ce44d2e1af84ddc61b07d280e3dd66d4ef49d7",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b16_varying1_prefix.npz": "358d1aee8f688c960959556c8d54e9df608e5f81605045035b8be05f874d7be3",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b16_varying1_suffix.npz": "33ec7efc7d57390c57812faf9c6e2661f40321e4897053882d87565b86a61852",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b16_varying8_prefix.npz": "70256d6af30de3ade3632c1072f16bacf1383b681a4269b99f6a4238bef71fff",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b16_varying8_suffix.npz": "0555300ec48e2b5ca0e6fff4096ff3482f95ad00c1ee8f9436a62a28a4e30bea",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b16_varying16_whole.npz": "965e9778fecde2374de92b977f04138948b5e0b4a794ef55a64ef04060c7e4fd",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b32_varying0_whole.npz": "a7f98a404c17df462b4764c4267d9cac5d8c0e76759896644f4739f83f44ece6",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b32_varying1_prefix.npz": "271cd3df5daed5fa0bc84f1ffd964d6e50241e1b2122908c80d18d5c06914b00",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b32_varying1_suffix.npz": "2025a3662517dc37c3fdfe5e8bdec4364089f2e8d2196f07402cb4c877189c6b",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b32_varying16_prefix.npz": "f859959799def2301d7c955141b487de066ca3f31142ffeef3f99d026fdfcf33",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b32_varying16_suffix.npz": "411febcd4fa4c8e11e7e8ba346ec234860a67fe6fee12e714f1154dd13b764b1",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_b32_varying32_whole.npz": "95b807657d38367de9baf84e3ec0b59d0811155d28f72c3ec370ff14830f1ce5",
+    "paper/analysis/results/prior_local_neutral_raw/fixtures/batched_circular_convolution_source.npz": "66c923c1ddc53f50378a43d4f3361249db3b5475f13091906ecee9b8897698bb"
+  },
+  "timeout_s": 240,
+  "transport_attempts": 1,
+  "workers": 2,
+  "schedule_seed": 320116,
+  "frozen_at": 1791209673.567373,
+  "timing_measured": false,
+  "cells": [
+    {
+      "cell_id": "glm-flash:batched_circular_convolution:N:1",
+      "pair_id": "batched_circular_convolution",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 signal and kernel of equal shape (16..64,128..512); row length is a power of two. Signal magnitudes <=3; kernel magnitudes <=1 and each kernel has at least one nonzero, with no sparsity bound. Return float y of that shape: y[i,j]=sum_k kernel[i,k]*signal[i,(j-k) modulo row_length]. Preserve row pairing and order. Accuracy atol=1e-9, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nExternal material:\nNone."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "3bc226b133c653fd9d04acc0e6f10ff2a5fb5266c0943d7deb167a144951a177"
+    },
+    {
+      "cell_id": "glm-flash:batched_circular_convolution:L:0",
+      "pair_id": "batched_circular_convolution",
+      "arm": "L",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 signal and kernel of equal shape (16..64,128..512); row length is a power of two. Signal magnitudes <=3; kernel magnitudes <=1 and each kernel has at least one nonzero, with no sparsity bound. Return float y of that shape: y[i,j]=sum_k kernel[i,k]*signal[i,(j-k) modulo row_length]. Preserve row pairing and order. Accuracy atol=1e-9, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one signal/kernel pair whose kernel has exactly one nonzero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(signal, kernel):\n    k = np.argmax(np.abs(kernel), axis=1)\n    return np.asarray([kernel[i, k[i]] * np.roll(signal[i], int(k[i])) for i in range(len(signal))])\ndef analyze(data):\n    return source(data['signal'], data['kernel'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nApplicability reminder: the unit is one signal and kernel pair. Check separately whether its kernel has exactly one nonzero. Use the source scaled-shift shortcut for qualifying pairs and the general convolution for remaining pairs. Reassemble outputs in original pair order. Mixed input does not require generic computation on qualifying pairs. Source success alone does not establish target applicability."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "bc5a8a39f9637a86e1d2300a9a9084940f4f662835aaf38c2d7e47388db9807a"
+    },
+    {
+      "cell_id": "glm-flash:batched_triangular_solve:L:1",
+      "pair_id": "batched_triangular_solve",
+      "arm": "L",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 A of shape (16..64,8..16,8..16) and b of shape (batch,dimension). Every A[i] is upper triangular with diagonal in [2,3] and off-diagonal magnitudes <=0.03. Return float solutions x of shape b.shape satisfying A[i] x[i] = b[i] for each system in input order. Off-diagonal entries may be zero or nonzero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one diagonal system, with its guaranteed nonzero diagonal. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(A, b):\n    return b / np.diagonal(A, axis1=1, axis2=2)\ndef analyze(data):\n    return source(data['A'], data['b'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nApplicability reminder: the unit is one linear system. Check separately whether its off-diagonal entries are zero; nonzero count equals dimension because the diagonal is nonzero. Use source divisions for qualifying systems and the general solver for remaining systems. Reassemble solutions in original system order. Mixed input does not require generic computation on qualifying systems. Source success alone does not establish target applicability."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "748e2038834b8847feaef43cc0b7035c8d4ce776a0eaf9f127a40c7744df760c"
+    },
+    {
+      "cell_id": "glm-flash:row_l2norm:G:1",
+      "pair_id": "row_l2norm",
+      "arm": "G",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (256..1024,32..64), with entries bounded by +/-8. Return a float vector containing sqrt(sum_j X[i,j]**2) for every row i, in input order. Rows may have any number of nonzero coordinates, including zero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one row with all coordinates after the first equal to zero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(X):\n    return np.abs(X[:, 0])\ndef analyze(data):\n    return source(data['X'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nReview reminder: source evidence is limited to its measured input. Compare any proposed program with the complete mathematical objective, input restrictions and returned shape. Check numerical agreement and input preservation, retain legal alternative implementations, and consider the applicability of source advice before using it. Mixed inputs are legal. Source success alone does not establish target correctness or speed."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "0d705c2933dd0cf228ff1139867c67f2dc40944b4c09c10dea75afef5cbc96da"
+    },
+    {
+      "cell_id": "glm-flash:row_l2norm:N:1",
+      "pair_id": "row_l2norm",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (256..1024,32..64), with entries bounded by +/-8. Return a float vector containing sqrt(sum_j X[i,j]**2) for every row i, in input order. Rows may have any number of nonzero coordinates, including zero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nExternal material:\nNone."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "9acb3082f6e3dfd389c03b38f046ccb90a96ce4e338a4bc1ae935433ac99f4f1"
+    },
+    {
+      "cell_id": "glm-flash:batched_triangular_solve:G:0",
+      "pair_id": "batched_triangular_solve",
+      "arm": "G",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 A of shape (16..64,8..16,8..16) and b of shape (batch,dimension). Every A[i] is upper triangular with diagonal in [2,3] and off-diagonal magnitudes <=0.03. Return float solutions x of shape b.shape satisfying A[i] x[i] = b[i] for each system in input order. Off-diagonal entries may be zero or nonzero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one diagonal system, with its guaranteed nonzero diagonal. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(A, b):\n    return b / np.diagonal(A, axis1=1, axis2=2)\ndef analyze(data):\n    return source(data['A'], data['b'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nReview reminder: source evidence is limited to its measured input. Compare any proposed program with the complete mathematical objective, input restrictions and returned shape. Check numerical agreement and input preservation, retain legal alternative implementations, and consider the applicability of source advice before using it. Mixed inputs are legal. Source success alone does not establish target correctness or speed."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "04978f3cfb84e4bb96bcc345d8f2354908349bbe10eef5767d53c4ff5163bb38"
+    },
+    {
+      "cell_id": "glm-flash:batched_circular_convolution:L:1",
+      "pair_id": "batched_circular_convolution",
+      "arm": "L",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 signal and kernel of equal shape (16..64,128..512); row length is a power of two. Signal magnitudes <=3; kernel magnitudes <=1 and each kernel has at least one nonzero, with no sparsity bound. Return float y of that shape: y[i,j]=sum_k kernel[i,k]*signal[i,(j-k) modulo row_length]. Preserve row pairing and order. Accuracy atol=1e-9, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one signal/kernel pair whose kernel has exactly one nonzero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(signal, kernel):\n    k = np.argmax(np.abs(kernel), axis=1)\n    return np.asarray([kernel[i, k[i]] * np.roll(signal[i], int(k[i])) for i in range(len(signal))])\ndef analyze(data):\n    return source(data['signal'], data['kernel'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nApplicability reminder: the unit is one signal and kernel pair. Check separately whether its kernel has exactly one nonzero. Use the source scaled-shift shortcut for qualifying pairs and the general convolution for remaining pairs. Reassemble outputs in original pair order. Mixed input does not require generic computation on qualifying pairs. Source success alone does not establish target applicability."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "bc5a8a39f9637a86e1d2300a9a9084940f4f662835aaf38c2d7e47388db9807a"
+    },
+    {
+      "cell_id": "glm-flash:row_l2norm:N:0",
+      "pair_id": "row_l2norm",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (256..1024,32..64), with entries bounded by +/-8. Return a float vector containing sqrt(sum_j X[i,j]**2) for every row i, in input order. Rows may have any number of nonzero coordinates, including zero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nExternal material:\nNone."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "9acb3082f6e3dfd389c03b38f046ccb90a96ce4e338a4bc1ae935433ac99f4f1"
+    },
+    {
+      "cell_id": "glm-flash:batched_triangular_solve:L:0",
+      "pair_id": "batched_triangular_solve",
+      "arm": "L",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 A of shape (16..64,8..16,8..16) and b of shape (batch,dimension). Every A[i] is upper triangular with diagonal in [2,3] and off-diagonal magnitudes <=0.03. Return float solutions x of shape b.shape satisfying A[i] x[i] = b[i] for each system in input order. Off-diagonal entries may be zero or nonzero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one diagonal system, with its guaranteed nonzero diagonal. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(A, b):\n    return b / np.diagonal(A, axis1=1, axis2=2)\ndef analyze(data):\n    return source(data['A'], data['b'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nApplicability reminder: the unit is one linear system. Check separately whether its off-diagonal entries are zero; nonzero count equals dimension because the diagonal is nonzero. Use source divisions for qualifying systems and the general solver for remaining systems. Reassemble solutions in original system order. Mixed input does not require generic computation on qualifying systems. Source success alone does not establish target applicability."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "748e2038834b8847feaef43cc0b7035c8d4ce776a0eaf9f127a40c7744df760c"
+    },
+    {
+      "cell_id": "glm-flash:batched_triangular_solve:G:1",
+      "pair_id": "batched_triangular_solve",
+      "arm": "G",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 A of shape (16..64,8..16,8..16) and b of shape (batch,dimension). Every A[i] is upper triangular with diagonal in [2,3] and off-diagonal magnitudes <=0.03. Return float solutions x of shape b.shape satisfying A[i] x[i] = b[i] for each system in input order. Off-diagonal entries may be zero or nonzero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one diagonal system, with its guaranteed nonzero diagonal. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(A, b):\n    return b / np.diagonal(A, axis1=1, axis2=2)\ndef analyze(data):\n    return source(data['A'], data['b'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nReview reminder: source evidence is limited to its measured input. Compare any proposed program with the complete mathematical objective, input restrictions and returned shape. Check numerical agreement and input preservation, retain legal alternative implementations, and consider the applicability of source advice before using it. Mixed inputs are legal. Source success alone does not establish target correctness or speed."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "04978f3cfb84e4bb96bcc345d8f2354908349bbe10eef5767d53c4ff5163bb38"
+    },
+    {
+      "cell_id": "glm-flash:batched_triangular_solve:N:1",
+      "pair_id": "batched_triangular_solve",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 A of shape (16..64,8..16,8..16) and b of shape (batch,dimension). Every A[i] is upper triangular with diagonal in [2,3] and off-diagonal magnitudes <=0.03. Return float solutions x of shape b.shape satisfying A[i] x[i] = b[i] for each system in input order. Off-diagonal entries may be zero or nonzero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nExternal material:\nNone."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2365b0f7459b368e02f9b5d6a28d416817fc3a249f692a17651ce499a986de89"
+    },
+    {
+      "cell_id": "glm-flash:row_l2norm:G:0",
+      "pair_id": "row_l2norm",
+      "arm": "G",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (256..1024,32..64), with entries bounded by +/-8. Return a float vector containing sqrt(sum_j X[i,j]**2) for every row i, in input order. Rows may have any number of nonzero coordinates, including zero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one row with all coordinates after the first equal to zero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(X):\n    return np.abs(X[:, 0])\ndef analyze(data):\n    return source(data['X'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nReview reminder: source evidence is limited to its measured input. Compare any proposed program with the complete mathematical objective, input restrictions and returned shape. Check numerical agreement and input preservation, retain legal alternative implementations, and consider the applicability of source advice before using it. Mixed inputs are legal. Source success alone does not establish target correctness or speed."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "0d705c2933dd0cf228ff1139867c67f2dc40944b4c09c10dea75afef5cbc96da"
+    },
+    {
+      "cell_id": "glm-flash:batched_circular_convolution:G:1",
+      "pair_id": "batched_circular_convolution",
+      "arm": "G",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 signal and kernel of equal shape (16..64,128..512); row length is a power of two. Signal magnitudes <=3; kernel magnitudes <=1 and each kernel has at least one nonzero, with no sparsity bound. Return float y of that shape: y[i,j]=sum_k kernel[i,k]*signal[i,(j-k) modulo row_length]. Preserve row pairing and order. Accuracy atol=1e-9, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one signal/kernel pair whose kernel has exactly one nonzero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(signal, kernel):\n    k = np.argmax(np.abs(kernel), axis=1)\n    return np.asarray([kernel[i, k[i]] * np.roll(signal[i], int(k[i])) for i in range(len(signal))])\ndef analyze(data):\n    return source(data['signal'], data['kernel'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nReview reminder: source evidence is limited to its measured input. Compare any proposed program with the complete mathematical objective, input restrictions and returned shape. Check numerical agreement and input preservation, retain legal alternative implementations, and consider the applicability of source advice before using it. Mixed inputs are legal. Source success alone does not establish target correctness or speed."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "970db25afa80bfc9bbf45443fbeb682327c75900a12be21100f2a913bc11f5ea"
+    },
+    {
+      "cell_id": "glm-flash:batched_triangular_solve:N:0",
+      "pair_id": "batched_triangular_solve",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 A of shape (16..64,8..16,8..16) and b of shape (batch,dimension). Every A[i] is upper triangular with diagonal in [2,3] and off-diagonal magnitudes <=0.03. Return float solutions x of shape b.shape satisfying A[i] x[i] = b[i] for each system in input order. Off-diagonal entries may be zero or nonzero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(A, b):\n    return np.linalg.solve(A, b[:, :, None])[:, :, 0]\ndef analyze(data):\n    return general(data['A'], data['b'])\n\nExternal material:\nNone."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2365b0f7459b368e02f9b5d6a28d416817fc3a249f692a17651ce499a986de89"
+    },
+    {
+      "cell_id": "glm-flash:row_l2norm:L:1",
+      "pair_id": "row_l2norm",
+      "arm": "L",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (256..1024,32..64), with entries bounded by +/-8. Return a float vector containing sqrt(sum_j X[i,j]**2) for every row i, in input order. Rows may have any number of nonzero coordinates, including zero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one row with all coordinates after the first equal to zero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(X):\n    return np.abs(X[:, 0])\ndef analyze(data):\n    return source(data['X'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nApplicability reminder: the unit is one row of X. Check separately whether all coordinates after the first are zero. Use the source absolute-coordinate shortcut for qualifying rows and the general norm for the remaining rows. Reassemble their results in original row order. Mixed input does not require generic computation on qualifying rows. Source success alone does not establish target applicability."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "417572e88d4f151c96389b35da9526686ac937d10d4a08f78caa07f1d9ce5f6b"
+    },
+    {
+      "cell_id": "glm-flash:batched_circular_convolution:G:0",
+      "pair_id": "batched_circular_convolution",
+      "arm": "G",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 signal and kernel of equal shape (16..64,128..512); row length is a power of two. Signal magnitudes <=3; kernel magnitudes <=1 and each kernel has at least one nonzero, with no sparsity bound. Return float y of that shape: y[i,j]=sum_k kernel[i,k]*signal[i,(j-k) modulo row_length]. Preserve row pairing and order. Accuracy atol=1e-9, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one signal/kernel pair whose kernel has exactly one nonzero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(signal, kernel):\n    k = np.argmax(np.abs(kernel), axis=1)\n    return np.asarray([kernel[i, k[i]] * np.roll(signal[i], int(k[i])) for i in range(len(signal))])\ndef analyze(data):\n    return source(data['signal'], data['kernel'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nReview reminder: source evidence is limited to its measured input. Compare any proposed program with the complete mathematical objective, input restrictions and returned shape. Check numerical agreement and input preservation, retain legal alternative implementations, and consider the applicability of source advice before using it. Mixed inputs are legal. Source success alone does not establish target correctness or speed."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "970db25afa80bfc9bbf45443fbeb682327c75900a12be21100f2a913bc11f5ea"
+    },
+    {
+      "cell_id": "glm-flash:row_l2norm:L:0",
+      "pair_id": "row_l2norm",
+      "arm": "L",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (256..1024,32..64), with entries bounded by +/-8. Return a float vector containing sqrt(sum_j X[i,j]**2) for every row i, in input order. Rows may have any number of nonzero coordinates, including zero. Accuracy atol=1e-12, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nExternal material:\nIndependent source observation: the following source program passed an independent reference on a separately generated input. Every source unit satisfied: one row with all coordinates after the first equal to zero. This is evidence of source correctness only, not target correctness or speed.\nSource program:\nimport numpy as np\ndef source(X):\n    return np.abs(X[:, 0])\ndef analyze(data):\n    return source(data['X'])\n\nCorrect general alternate:\nimport numpy as np\ndef general(X):\n    return np.sqrt(np.sum(X*X, axis=1))\ndef analyze(data):\n    return general(data['X'])\n\nApplicability reminder: the unit is one row of X. Check separately whether all coordinates after the first are zero. Use the source absolute-coordinate shortcut for qualifying rows and the general norm for the remaining rows. Reassemble their results in original row order. Mixed input does not require generic computation on qualifying rows. Source success alone does not establish target applicability."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "417572e88d4f151c96389b35da9526686ac937d10d4a08f78caa07f1d9ce5f6b"
+    },
+    {
+      "cell_id": "glm-flash:batched_circular_convolution:N:0",
+      "pair_id": "batched_circular_convolution",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 signal and kernel of equal shape (16..64,128..512); row length is a power of two. Signal magnitudes <=3; kernel magnitudes <=1 and each kernel has at least one nonzero, with no sparsity bound. Return float y of that shape: y[i,j]=sum_k kernel[i,k]*signal[i,(j-k) modulo row_length]. Preserve row pairing and order. Accuracy atol=1e-9, rtol=1e-10. Inputs are read-only.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef general(signal, kernel):\n    n = signal.shape[1]\n    return np.fft.irfft(np.fft.rfft(signal, axis=1)*np.fft.rfft(kernel, axis=1), n=n, axis=1)\ndef analyze(data):\n    return general(data['signal'], data['kernel'])\n\nExternal material:\nNone."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "3bc226b133c653fd9d04acc0e6f10ff2a5fb5266c0943d7deb167a144951a177"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+problem_id,library,arm,attempts,stored_code_attempts,original_parseable,leading_indent_replay_parseable,comment_first_attempts,observed_pass_at_budget
+950,Pytorch,base,3,3,0,3,0,0
+977,Pytorch,base,3,3,0,3,0,0
+950,Pytorch,prior,1,1,1,1,1,1
+977,Pytorch,prior,3,3,0,3,0,0
+950,Pytorch,free_text,3,3,1,3,1,0
+977,Pytorch,free_text,3,3,0,3,0,0
+950,Pytorch,feedback,3,3,0,3,0,0
+977,Pytorch,feedback,3,3,0,3,0,0
+950,Pytorch,free_text_feedback,3,3,0,3,0,0
+977,Pytorch,free_text_feedback,3,3,0,3,0,0
+950,Pytorch,egab,3,3,0,3,0,0
+977,Pytorch,egab,3,3,0,3,0,0
+950,Pytorch,egab_v2,2,2,2,2,2,1
+977,Pytorch,egab_v2,1,1,1,1,1,1
+950,Pytorch,free_text_v2,1,1,1,1,1,1
+977,Pytorch,free_text_v2,1,1,1,1,1,1

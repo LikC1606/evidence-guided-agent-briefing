@@ -1,0 +1,32 @@
+{
+  "frozen_at": 1791285753.1103647,
+  "payload": {
+    "model": "deepseek-flash",
+    "temperature": 0.6,
+    "max_tokens": 32768,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting. Import only numpy, scipy, sklearn, threadpoolctl, math or warnings. No os."
+      },
+      {
+        "role": "user",
+        "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nImport only numpy, scipy, sklearn, threadpoolctl, math or warnings. No os or environment modification; the runner sets thread limits. This is a synthetic execution check, not real EEG or a scientific utility result. No optional source material. Return the full program."
+      }
+    ]
+  },
+  "payload_sha256": "16b07dd558a990070c887337a6b5d84836cfab7ab34831d1a53fc91c8a1cea1e",
+  "asset_sha256": "7c02ab497f7393cbc21c8295794147b13d49a024db6fcd3d319343246d0df8e4",
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/probe_prior_stream_delivery.py": "a670117481b0dcc8443bc8415c3d870957fcb425a967d3998f50caa5be9ce378",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/prior_stream_transport.py": "a508009b55c8fe169d02c088b69bf8f0744a99bb889afee9d3174a7ba8f62ac4",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_agent_calibration.py": "9554dc9ef2fffa6e77dcfbb11bb21c9d4f4fced6ada91a0dbbe01ee21f5e5094",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-stream-delivery-protocol.md": "249b8233727c2096bf7596cd8b22816334e6483ebb5cb1d3a72ad9cf1f2ad7e3"
+  },
+  "synthetic_seed": 611105,
+  "max_calls": 1
+}

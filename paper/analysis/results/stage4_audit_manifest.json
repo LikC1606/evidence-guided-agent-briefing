@@ -1,0 +1,33 @@
+{
+  "schema": "egab.stage4.observational_audit.v1",
+  "post_hoc": true,
+  "new_model_calls": 0,
+  "recorded_cells": 576,
+  "checked_wrapper_rounds": 101,
+  "execution_manifest_sha256": "47175e29c0b858bba260c8baf315637cb3b6c700a8cbb017a1105d747d1a65a3",
+  "input_sha256": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/stage4_mechanism_audit.py": "9e0d77e4edba0199a505ff08c8507a7dcc30f2efa8e76422bad17f918d45b16e",
+    "paper/analysis/results/stage4_raw/manifest.json": "47175e29c0b858bba260c8baf315637cb3b6c700a8cbb017a1105d747d1a65a3",
+    "paper/analysis/results/stage4_raw/deepseek/runs_base.jsonl": "1a626649acacff650b897979e725995d2eb1c67c1aba4aa5e7f8f6b670fba847",
+    "paper/analysis/results/stage4_raw/deepseek/runs_egab.jsonl": "26f4dfa3119e555e3e0188e36c4c1bef4fe7e5d4adc789a39042d323d114f144",
+    "paper/analysis/results/stage4_raw/deepseek/runs_feedback.jsonl": "567db0c367e481f030ecb22377169c3251bb80465d0616696faaec60a5dfdf28",
+    "paper/analysis/results/stage4_raw/deepseek/runs_mismatched_feedback.jsonl": "54627b772d2512e13ccd96ab526b0f111895656339200dc8a94deba4f0ffb302",
+    "paper/analysis/results/stage4_raw/deepseek/runs_mismatched_prior.jsonl": "a3cc53efa95de1bf7ea96fc0263edf30fef0dc356943bc44fdeec59acba7bcea",
+    "paper/analysis/results/stage4_raw/deepseek/runs_prior.jsonl": "aa83b77c3c2ebead53bf25ce6e105f0e76aaf16986799fa209b7462bd58fc9b8",
+    "paper/analysis/results/stage4_raw/glm-flash/runs_base.jsonl": "5115edd1831aa62878d7e0c249857cbf029748a64a409adb02997263d7c68df8",
+    "paper/analysis/results/stage4_raw/glm-flash/runs_egab.jsonl": "690c4f00e76cc653848a9390ccce00f4da18d26ea2a54030a872fa1956b048e1",
+    "paper/analysis/results/stage4_raw/glm-flash/runs_feedback.jsonl": "030509dc766660f2e246c5934cbf9ac8c0f8a564b6941e3d89f9cb1d9a6697ff",
+    "paper/analysis/results/stage4_raw/glm-flash/runs_mismatched_feedback.jsonl": "262ffe53fc70d49c766e7047fed26c2cf561261eaee12deab5313ffd945aa18f",
+    "paper/analysis/results/stage4_raw/glm-flash/runs_mismatched_prior.jsonl": "17e1cc0360ce25aff03fb7bf9822ba4ec7831cdce9b3b5c12247bdb8a81571b7",
+    "paper/analysis/results/stage4_raw/glm-flash/runs_prior.jsonl": "814414a690d22cfc793bfc17bcc04e78556092a0c9a242ace459d685f26d73c4",
+    "paper/analysis/results/stage4_format_sensitivity_raw.jsonl": "3863a770be6d0f6210348264690e4b069253063d943e753378640c549a22d0e7",
+    "paper/analysis/results/stage4_format_sensitivity.csv": "fe3aed15d7945dd8134b30b6b2e31c5d8a9ee9226c892fba0ae979fd27406de6"
+  },
+  "output_sha256": {
+    "paper/analysis/results/stage4_audit_failure_summary.csv": "41a43481784ea69080aeca439459b18a48bd2f79097e00fc4312c3fe59d4694e",
+    "paper/analysis/results/stage4_audit_repeat_transitions.csv": "88c8e71457a25efa21b27861d71782e610f0259c26e43e09fc5e985a7fd6792c",
+    "paper/analysis/results/stage4_audit_repeat_summary.csv": "53b80972b200ff13e22c2c58d74925122c3108cbc9a967ae642b8e066c8b367b",
+    "paper/analysis/results/stage4_audit_parser_contrasts.csv": "ba1971d55c98c2a1eee89e2f47d9a8178a76696547b4599e442ca32493b26c1a",
+    "paper/analysis/results/stage4_mechanism_audit.md": "f8aa431e1305a5074e67c8cda8f9daddbeaa0ec62855f387d781bd1bc999a84f"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "all_valid": true,
+  "completed_episodes": 160,
+  "arms": {
+    "native_policy": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "correct": 68,
+      "accuracy_all_80": 0.85,
+      "macro_f1": 0.8,
+      "confusion": {
+        "tp": 54,
+        "tn": 14,
+        "fp": 8,
+        "fn": 4
+      },
+      "stop_count": 79,
+      "extra_searches": 1,
+      "model_calls": 81,
+      "tokens": 41471
+    },
+    "coverage_prior": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "correct": 68,
+      "accuracy_all_80": 0.85,
+      "macro_f1": 0.8062953995157385,
+      "confusion": {
+        "tp": 53,
+        "tn": 15,
+        "fp": 7,
+        "fn": 5
+      },
+      "stop_count": 78,
+      "extra_searches": 2,
+      "model_calls": 82,
+      "tokens": 51007
+    }
+  },
+  "paired": {
+    "coverage_prior_vs_native_policy": {
+      "valid_pairs": 80,
+      "helped": 1,
+      "harmed": 1,
+      "mcnemar_exact_p": 1.0
+    },
+    "native_policy_vs_cached_initial_only": {
+      "valid_pairs": 80,
+      "helped": 0,
+      "harmed": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "native_policy_vs_cached_targeted_search": {
+      "valid_pairs": 80,
+      "helped": 1,
+      "harmed": 2,
+      "mcnemar_exact_p": 1.0
+    },
+    "coverage_prior_vs_cached_initial_only": {
+      "valid_pairs": 80,
+      "helped": 1,
+      "harmed": 1,
+      "mcnemar_exact_p": 1.0
+    },
+    "coverage_prior_vs_cached_targeted_search": {
+      "valid_pairs": 80,
+      "helped": 0,
+      "harmed": 1,
+      "mcnemar_exact_p": 1.0
+    }
+  },
+  "prior_token_ratio": 1.2299438161606906,
+  "screen_passed": false,
+  "new_model_calls": 163,
+  "new_unique_logical_searches": 3,
+  "cached_baselines": {
+    "initial_only": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "accuracy": 0.85,
+      "macro_f1": 0.8,
+      "false_recall": 0.6363636363636364,
+      "confusion": {
+        "tp": 54,
+        "tn": 14,
+        "fp": 8,
+        "fn": 4
+      },
+      "search_requests": 80,
+      "input_tokens": 33070,
+      "output_tokens": 880,
+      "zero_search_completed": 0,
+      "wrong_zero_search": 0,
+      "true_precision": 0.8709677419354839,
+      "true_recall": 0.9310344827586207,
+      "true_f1": 0.9,
+      "false_precision": 0.7777777777777778,
+      "false_f1": 0.7
+    },
+    "generic_search": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "accuracy": 0.8125,
+      "macro_f1": 0.7614788312462731,
+      "false_recall": 0.6363636363636364,
+      "confusion": {
+        "tp": 51,
+        "tn": 14,
+        "fp": 8,
+        "fn": 7
+      },
+      "search_requests": 160,
+      "input_tokens": 81538,
+      "output_tokens": 2334,
+      "zero_search_completed": 0,
+      "wrong_zero_search": 0,
+      "true_precision": 0.864406779661017,
+      "true_recall": 0.8793103448275862,
+      "true_f1": 0.8717948717948718,
+      "false_precision": 0.6666666666666666,
+      "false_f1": 0.6511627906976745
+    },
+    "targeted_search": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "accuracy": 0.8625,
+      "macro_f1": 0.8250844762472669,
+      "false_recall": 0.7272727272727273,
+      "confusion": {
+        "tp": 53,
+        "tn": 16,
+        "fp": 6,
+        "fn": 5
+      },
+      "search_requests": 160,
+      "input_tokens": 87733,
+      "output_tokens": 2292,
+      "zero_search_completed": 0,
+      "wrong_zero_search": 0,
+      "true_precision": 0.8983050847457628,
+      "true_recall": 0.9137931034482759,
+      "true_f1": 0.905982905982906,
+      "false_precision": 0.7619047619047619,
+      "false_f1": 0.7441860465116279
+    }
+  },
+  "limitations": [
+    "Reused development set, not independent validation",
+    "Same initial literal-claim search and at most one continuation, not full FIRE reproduction",
+    "The prior can change both early verdicts and retrieval; not an isolated stopping-only effect",
+    "Live search snippets, ambiguous original labels, and one stochastic generation per stage"
+  ]
+}

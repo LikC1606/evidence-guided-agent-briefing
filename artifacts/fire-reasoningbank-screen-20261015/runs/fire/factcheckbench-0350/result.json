@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0350",
+  "dataset": "factcheckbench",
+  "row_index": 350,
+  "claim": "Arsenal won league title in 2002.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Arsenal Premier League champions 2002",
+        "result": "They lost only three times in the division, all of which were at home. At the Millennium Stadium, Arsenal beat Chelsea 2–0 to win the 2002 FA Cup Final. In ... After defeating Birmingham at the start of the season, Arsenal equalled a top-flight record of fourteen straight wins but failed to extend it in their next game ... Arsenal won the Premier League title at Old Trafford on May 15 2002. You danced at the Emirates but we clinched the title at your own yard."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.5868511367589235,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 584,
+  "output_tokens": 29,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

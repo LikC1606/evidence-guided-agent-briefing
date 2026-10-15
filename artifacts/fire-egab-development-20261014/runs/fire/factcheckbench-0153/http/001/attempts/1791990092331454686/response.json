@@ -1,0 +1,5 @@
+{
+  "status_code": 200,
+  "seconds": 2.0959345288574696,
+  "body": "{\"searchParameters\":{\"q\":\"Gary Smith economist research international trade development\",\"gl\":\"us\",\"hl\":\"en\",\"type\":\"search\",\"num\":3,\"engine\":\"google\"},\"organic\":[{\"title\":\"Gary Smith (economist)\",\"link\":\"https://en.wikipedia.org/wiki/Gary_Smith_(economist)\",\"snippet\":\"Gary Nance Smith (born 1945) is the Fletcher Jones Professor of Economics at Pomona College. His research on financial markets statistical reasoning, ...\",\"position\":1},{\"title\":\"Papers - Gary Smith\",\"link\":\"https://www.garysmithn.com/papers\",\"snippet\":\"Artificial intelligence (AI) algorithms are now involved in approximately 70% of all U.S. stock market trades, with about half of that amount high-frequency ...\",\"position\":2},{\"title\":\"Gary Smith | Speaker\",\"link\":\"https://iai.tv/home/speakers-and-authors/gary-smith\",\"snippet\":\"Gary N. Smith is the Fletcher Jones Professor of Economics at Pomona College. His research on financial markets, statistical reasoning, and data mining ...\",\"position\":3}],\"credits\":1}"
+}

@@ -1,0 +1,58 @@
+{
+  "id": "factcheckbench-0208",
+  "row_index": 208,
+  "dataset": "factcheckbench",
+  "claim": "Eise Eisinga was a Dutch amateur astronomer.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Eise Eisinga amateur astronomer",
+        "result": "The Dutch amateur astronomer Eise Eisinga built the model of the solar system more than 200 years ago, when there was no modern technology or ... A beautiful timelapse of the oldest still working planetarium built by the amateur astronomer Eise Jeltes Eisinga in his living room in 1774 in ... by JM de Ridder · Cited by 3 — Eise Eisinga, who in his youth wrote four manuscripts on mathematics and astronomy. Today Eisinga's legacy is the oldest operational mechanical planetarium in ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \" quote\": \"The Dutch amateur astronomer Eise Eisinga built the model of the solar system more than 200 years ago\"\n        }\n      ],\n      \"reason\": \"The passage explicitly identifies Eise Eisinga as a 'Dutch amateur astronomer', matching both the entity (Eise Eisinga) and the relation (being a Dutch amateur astronomer) stated in the claim.\",\n      \"next_test\": \"None needed; identity is confirmed.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The Dutch amateur astronomer Eise Eisinga\"\n        }\n      ],\n      \"reason\": \"The statement contains two material information units: (1) Eise Eisinga was Dutch, and (2) he was an amateur astronomer. The passage 'The Dutch amateur astronomer Eise Eisinga' directly supports both units in a single phrase.\",\n      \"next_test\": \"None needed; all material units are covered.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No observed passage contradicts any part of the statement. The absence of counterevidence does not itself support the hypothesis, but since the statement is directly confirmed by the passage, no contradiction is expected.\",\n      \"next_test\": \"No further testing required; the claim is confirmed by direct evidence.\"\n    }\n  ]\n}\n```",
+    "answer": "True"
+  },
+  "seconds": 11.333665329962969,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2420,
+  "output_tokens": 396,
+  "accepted_state_changes": 1,
+  "rejected_updates": 1,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The Dutch amateur astronomer Eise Eisinga"
+        }
+      ],
+      "reason": "The statement contains two material information units: (1) Eise Eisinga was Dutch, and (2) he was an amateur astronomer. The passage 'The Dutch amateur astronomer Eise Eisinga' directly supports both units in a single phrase.",
+      "next_test": "None needed; all material units are covered."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No observed passage contradicts any part of the statement. The absence of counterevidence does not itself support the hypothesis, but since the statement is directly confirmed by the passage, no contradiction is expected.",
+      "next_test": "No further testing required; the claim is confirmed by direct evidence."
+    }
+  }
+}

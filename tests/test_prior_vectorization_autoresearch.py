@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from jsonschema import Draft202012Validator
 
 from scripts.prior_protocol import read_json, sha256_file
@@ -13,6 +14,8 @@ from scripts.run_prior_vectorization_autoresearch import (
     order_balance_report,
     parse_args,
     run_experiment,
+    ProposalResult,
+    recoverable_transport_error,
     validate_proposal,
     validate_solution_source,
 )
@@ -310,3 +313,78 @@ def test_vectorization_provider_failure_does_not_consume_public_budget(
     else:
         raise AssertionError("resume bypassed the frozen provider-attempt limit")
     assert replacement.calls == []
+
+
+def test_amended_transport_continuation_preserves_failure_without_replacement(tmp_path: Path) -> None:
+    output = tmp_path / "transport-search"
+    flags = ["--output-root", str(output), "--repeats", "1", "--rounds", "1",
+             "--allow-incomplete-order-block", "--proposal-attempts", "1", "--proposal-retry-delay", "0"]
+    args = parse_args(flags)
+    original_provider = {"adapter_sha256": "0" * 64, "timeout_seconds": 480}
+    args.proposal_provider_metadata = original_provider
+
+    class TimeoutProvider:
+        calls = 0
+
+        def propose(self, prompt, round_dir):
+            self.calls += 1
+            (round_dir / "request.json").write_text('{"original_failed_request": true}')
+            (round_dir / "raw_response.sse").write_text('data: partial\n')
+            return ProposalResult(None, 1, True, 0.1, "Westlake transport failure: TimeoutError")
+
+    failed_provider = TimeoutProvider()
+    with pytest.raises(RuntimeError, match="public state was not updated"):
+        run_experiment(args, proposal_provider=failed_provider)
+    assert failed_provider.calls == 1
+    round_root = output / "runs/repeat-01/native/round-01"
+    preserved = {str(p): sha256_file(p) for p in round_root.rglob('*') if p.is_file()}
+    plan = read_json(output / "search_plan.json")
+    document = tmp_path / "amendment.md"
+    document.write_text("Count a failed transport slot without another request.\n")
+    effective_provider = {**original_provider, "adapter_sha256": "1" * 64, "wall_deadline_seconds": 480}
+    record = {
+        "contract_version": "egab.vectorization_transport_continuation.v1",
+        "search_root": str(output.resolve()), "freeze_hash": plan["freeze_hash"],
+        "original_plan_sha256": sha256_file(output / "search_plan.json"),
+        "transport_failure_policy": "consume_slot_preserve_incumbent_no_retry",
+        "effective_proposal_provider": effective_provider,
+        "effective_runner_sha256": sha256_file(ROOT / "scripts/run_prior_vectorization_autoresearch.py"),
+        "amendment": {"path": str(document), "sha256": sha256_file(document)},
+        "patched_source_hashes": {str(ROOT / "scripts/run_prior_vectorization_autoresearch.py"):
+                                  sha256_file(ROOT / "scripts/run_prior_vectorization_autoresearch.py")},
+    }
+    amendment = tmp_path / "execution_amendment.json"
+    amendment.write_text(json.dumps(record))
+    resumed_args = parse_args(flags + ["--resume", "--execution-amendment", str(amendment)])
+    resumed_args.proposal_provider_metadata = effective_provider
+    provider = SequenceProposalProvider([proposal((WORKSPACE / "solution.py").read_text()) for _ in range(3)])
+    complete = run_experiment(resumed_args, proposal_provider=provider)
+    assert len(provider.calls) == 3
+    assert complete["completed_proposal_count"] == 4
+    assert complete["transport_failure_slot_count"] == 1
+    assert complete["endpoint_opened"] is False
+    assert read_json(output / "search_plan.json") == plan
+    for path, expected in preserved.items():
+        assert sha256_file(Path(path)) == expected
+    result = read_json(round_root / "round_result.json")
+    assert result["proposal_valid"] is False
+    assert result["proposal_process"]["timed_out"] is True
+    assert result["active_solution_hash_before"] == result["active_solution_hash_after"]
+    assert result["kept"] is False
+    assert read_json(round_root / "transport_failure_consumed.json")["replacement_request_sent"] is False
+    before_hash = sha256_file(output / "execution_amendment.json")
+    provider_before = len(provider.calls)
+    run_experiment(resumed_args, proposal_provider=provider)
+    assert len(provider.calls) == provider_before
+    assert sha256_file(output / "execution_amendment.json") == before_hash
+    changed_args = parse_args(flags + ["--resume", "--execution-amendment", str(amendment)])
+    changed_args.proposal_provider_metadata = {**effective_provider, "temperature": 0.9}
+    with pytest.raises(ValueError, match="effective provider differs"):
+        run_experiment(changed_args, proposal_provider=provider)
+
+
+def test_transport_consumption_excludes_authentication_errors() -> None:
+    assert recoverable_transport_error("Westlake transport failure: TimeoutError")
+    assert recoverable_transport_error("Westlake response envelope failure: ValueError")
+    assert not recoverable_transport_error("Westlake HTTP 401")
+    assert not recoverable_transport_error("mock proposal queue is empty")

@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0604",
+  "dataset": "factcheckbench",
+  "row_index": 604,
+  "claim": "In the Catechism Cataclysm, the canoe trip quickly leads to a series of bizarre and terrifying events.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Catechism Cataclysm canoe trip bizarre terrifying events plot",
+        "result": "Rohal's silly tale about two estranged men that tell each other stories while on a canoe trip is mostly fun in a head-scratching kind of way. A disenchanted priest takes a sabbatical, embarking on canoeing trip with an ex-heavy metal guitarist once engaged to his sister. Let's just say that, for most of its length, the film concerns a short canoe trip taken by an inept priest named Father Billy (Steve Little ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 5.3326292634010315,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 601,
+  "output_tokens": 34,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,575 @@
+{
+  "missing_role_actions": {
+    "stop": 44,
+    "correct_True": 41,
+    "search": 10,
+    "correct_False": 13
+  },
+  "search_cases": [
+    {
+      "id": "factcheckbench-0029",
+      "control_correct": false,
+      "brief_correct": false,
+      "query": "abacus energy consumption computing power requirements"
+    },
+    {
+      "id": "factcheckbench-0077",
+      "control_correct": true,
+      "brief_correct": true,
+      "query": "water structural memory due to polarity water molecules"
+    },
+    {
+      "id": "factcheckbench-0099",
+      "control_correct": false,
+      "brief_correct": false,
+      "query": "\"proteins\" \"space\" \"facilitate\" processes interactions microgravity"
+    },
+    {
+      "id": "factcheckbench-0124",
+      "control_correct": false,
+      "brief_correct": false,
+      "query": "OpenLink Software acquisition Mondeca 2020"
+    },
+    {
+      "id": "factcheckbench-0143",
+      "control_correct": true,
+      "brief_correct": true,
+      "query": "Russian Federal Space Agency sent bears into space since 1983"
+    },
+    {
+      "id": "factcheckbench-0167",
+      "control_correct": true,
+      "brief_correct": true,
+      "query": "\"AI-based Language Learning: Challenges and Opportunities\" \"Best Demo Paper\" ACL 2021"
+    },
+    {
+      "id": "factcheckbench-0184",
+      "control_correct": false,
+      "brief_correct": true,
+      "query": "most expensive restaurant Copenhagen 2025"
+    },
+    {
+      "id": "factcheckbench-0229",
+      "control_correct": true,
+      "brief_correct": true,
+      "query": "Ming Zhou leads team artificial intelligence"
+    },
+    {
+      "id": "factcheckbench-0258",
+      "control_correct": true,
+      "brief_correct": true,
+      "query": "\"The Album\" 2020 release date"
+    },
+    {
+      "id": "factcheckbench-0388",
+      "control_correct": false,
+      "brief_correct": false,
+      "query": "Byte Pair Encoding deterministic tokenization randomness"
+    }
+  ],
+  "changed_cases": [
+    {
+      "id": "factcheckbench-0140",
+      "claim": "The peregrine falcon is the fastest animal with wings and fur.",
+      "label": "true",
+      "arms": {
+        "rule_only": {
+          "prediction": "true",
+          "action": "stop",
+          "decision": {
+            "final_answer": "True"
+          }
+        },
+        "role_brief": {
+          "prediction": "false",
+          "action": "stop",
+          "decision": {
+            "final_answer": "False"
+          }
+        }
+      },
+      "coverage": {
+        "available": true,
+        "roles": [
+          {
+            "id": "R1",
+            "kind": "entity",
+            "claim_span": "peregrine falcon",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "The peregrine falcon is considered the fastest animal on the planet"
+              }
+            ]
+          },
+          {
+            "id": "R2",
+            "kind": "relation",
+            "claim_span": "fastest animal with wings and fur",
+            "status": "unobserved",
+            "citations": []
+          }
+        ],
+        "missing_roles": [
+          "R2"
+        ],
+        "invalid_quotes": 0,
+        "scope": "Model-extracted record applicability only, not a truth verdict. Quotes checked literally; semantic matching and completeness are unverified."
+      },
+      "snippets": {
+        "S1.1": "The peregrine falcon is considered the fastest animal on the planet when it dives, it tucks its wings ... Fastest bird in the world for hunting ...",
+        "S1.2": "The Peregrine Falcon is not only an amazing and widespread species, but also an animal record holder and conservation success story!",
+        "S1.3": "Some sources state that the peregrine falcon can reach over 320 km/h (200 mph) during its stoop, which would make it the fastest animal on the planet."
+      }
+    },
+    {
+      "id": "factcheckbench-0150",
+      "claim": "Gary Smith's research focuses on macroeconomics.",
+      "label": "true",
+      "arms": {
+        "rule_only": {
+          "prediction": "true",
+          "action": "stop",
+          "decision": {
+            "final_answer": "True"
+          }
+        },
+        "role_brief": {
+          "prediction": "false",
+          "action": "stop",
+          "decision": {
+            "final_answer": "False"
+          }
+        }
+      },
+      "coverage": {
+        "available": true,
+        "roles": [
+          {
+            "id": "R1",
+            "kind": "entity",
+            "claim_span": "Gary Smith",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Professor Gary Smith has a long history of research projects"
+              }
+            ]
+          },
+          {
+            "id": "R2",
+            "kind": "relation",
+            "claim_span": "research focuses on macroeconomics",
+            "status": "mismatched",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "research projects debunking dubious uses of data in statistical analysis"
+              }
+            ]
+          }
+        ],
+        "missing_roles": [
+          "R2"
+        ],
+        "invalid_quotes": 0,
+        "scope": "Model-extracted record applicability only, not a truth verdict. Quotes checked literally; semantic matching and completeness are unverified."
+      },
+      "snippets": {
+        "S1.1": "Professor Gary Smith has a long history of research projects debunking dubious uses of data in statistical analysis. His book Standard Deviation: Flawed ...",
+        "S1.2": "After taking classes from James Tobin and William Brainard, he decided to focus on macroeconomics. ... These discoveries led Smith to re-examine studies ...",
+        "S1.3": "It has been reported that many empirical papers published in prestigious journals in economics, psychology, and medicine prioritize statistical significance ..."
+      }
+    },
+    {
+      "id": "factcheckbench-0184",
+      "claim": "Currently, Geranium is the most expensive restaurant in Copenhagen.",
+      "label": "false",
+      "arms": {
+        "rule_only": {
+          "prediction": "true",
+          "action": "stop",
+          "decision": {
+            "final_answer": "True"
+          }
+        },
+        "role_brief": {
+          "prediction": "false",
+          "action": "search",
+          "decision": {
+            "search_query": "most expensive restaurant Copenhagen 2025"
+          },
+          "query": "most expensive restaurant Copenhagen 2025",
+          "final": {
+            "final_answer": "False"
+          }
+        }
+      },
+      "coverage": {
+        "available": true,
+        "roles": [
+          {
+            "id": "R1",
+            "kind": "entity",
+            "claim_span": "Geranium",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "The restaurant is situated on the 8th floor in Fælledparken"
+              }
+            ]
+          },
+          {
+            "id": "R2",
+            "kind": "entity",
+            "claim_span": "Copenhagen",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "in the center of Copenhagen"
+              }
+            ]
+          },
+          {
+            "id": "R3",
+            "kind": "comparison",
+            "claim_span": "most expensive",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "id": "R4",
+            "kind": "time",
+            "claim_span": "Currently",
+            "status": "unobserved",
+            "citations": []
+          }
+        ],
+        "missing_roles": [
+          "R3",
+          "R4"
+        ],
+        "invalid_quotes": 0,
+        "scope": "Model-extracted record applicability only, not a truth verdict. Quotes checked literally; semantic matching and completeness are unverified."
+      },
+      "snippets": {
+        "S1.1": "The restaurant is situated on the 8th floor in Fælledparken (Common Gardens) in the center of Copenhagen, from where one can follow the seasons' journey through ...",
+        "S1.2": "",
+        "S1.3": ""
+      }
+    },
+    {
+      "id": "factcheckbench-0191",
+      "claim": "The cost of a meal at Geranium for dinner can range from around 3,900 DKK (approximately 520 USD) per person.",
+      "label": "true",
+      "arms": {
+        "rule_only": {
+          "prediction": "true",
+          "action": "stop",
+          "decision": {
+            "final_answer": "True"
+          }
+        },
+        "role_brief": {
+          "prediction": "false",
+          "action": "stop",
+          "decision": {
+            "final_answer": "False"
+          }
+        }
+      },
+      "coverage": {
+        "available": true,
+        "roles": [
+          {
+            "id": "R1",
+            "kind": "entity",
+            "claim_span": "Geranium",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Cost per Person: Tasting menu 4200 DKK ($650), Wine pairing 2300-20000 DKK ($360-$3120) the basic menu cost 4200 DKK (about $650) Four wine"
+              }
+            ]
+          },
+          {
+            "id": "R2",
+            "kind": "comparison",
+            "claim_span": "around 3,900 DKK (approximately 520 USD)",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "id": "R3",
+            "kind": "scope",
+            "claim_span": "dinner",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.2",
+                "quote": "Lunch and dinner set menu at Geranium costs 2,000 DKK per person (approximately $320) and requires a deposit of 750 DKK per person"
+              }
+            ]
+          },
+          {
+            "id": "R4",
+            "kind": "time",
+            "claim_span": "per person",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Cost per Person: Tasting menu 4200 DKK ($650), Wine pairing 2300-20000 DKK ($360-$3120) the basic menu cost 4200 DKK (about $650) Four wine"
+              }
+            ]
+          }
+        ],
+        "missing_roles": [
+          "R2"
+        ],
+        "invalid_quotes": 0,
+        "scope": "Model-extracted record applicability only, not a truth verdict. Quotes checked literally; semantic matching and completeness are unverified."
+      },
+      "snippets": {
+        "S1.1": "Cost per Person: Tasting menu 4200 DKK ($650), Wine pairing 2300-20000 DKK ($360-$3120) the basic menu cost 4200 DKK (about $650) Four wine ...",
+        "S1.2": "Lunch and dinner set menu at Geranium costs 2,000 DKK per person (approximately $320) and requires a deposit of 750 DKK per person ...",
+        "S1.3": "With a price tag of around $700 per person before drinks, At $700 pp for the food alone, 15% service charge you're looking at $2,000 for dinner."
+      }
+    },
+    {
+      "id": "factcheckbench-0216",
+      "claim": "Georgia has favorable climate and soil conditions for growing peaches.",
+      "label": "true",
+      "arms": {
+        "rule_only": {
+          "prediction": "true",
+          "action": "stop",
+          "decision": {
+            "final_answer": "True"
+          }
+        },
+        "role_brief": {
+          "prediction": "false",
+          "action": "stop",
+          "decision": {
+            "final_answer": "False"
+          }
+        }
+      },
+      "coverage": {
+        "available": true,
+        "roles": [
+          {
+            "id": "R1",
+            "kind": "entity",
+            "claim_span": "Georgia",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.3",
+                "quote": "Growing peaches and other fruit trees in Georgia and the southeastern United States is challenging."
+              }
+            ]
+          },
+          {
+            "id": "R2",
+            "kind": "relation",
+            "claim_span": "has favorable climate and soil conditions for growing peaches",
+            "status": "unobserved",
+            "citations": []
+          }
+        ],
+        "missing_roles": [
+          "R2"
+        ],
+        "invalid_quotes": 0,
+        "scope": "Model-extracted record applicability only, not a truth verdict. Quotes checked literally; semantic matching and completeness are unverified."
+      },
+      "snippets": {
+        "S1.1": "Peaches don't thrive in tightly compacted or wet soil and need a specific type of soil to grow well. Well-drained, slightly acidic soil provides ...",
+        "S1.2": "They need full sun, good airflow and slightly acidic soil. A sufficient period of cooler temperatures during winter allows the trees to rest and ...",
+        "S1.3": "Growing peaches and other fruit trees in Georgia and the southeastern United States is challenging. Peaches are not native to North America; ..."
+      }
+    },
+    {
+      "id": "factcheckbench-0576",
+      "claim": "The main difference between Scala Future's onComplete and andThen functions is that onComplete takes a callback function with an argument of Try[T], which gets executed when the Future completes either successfully or with an exception.",
+      "label": "true",
+      "arms": {
+        "rule_only": {
+          "prediction": "true",
+          "action": "stop",
+          "decision": {
+            "final_answer": "True"
+          }
+        },
+        "role_brief": {
+          "prediction": "false",
+          "action": "stop",
+          "decision": {
+            "final_answer": "False"
+          }
+        }
+      },
+      "coverage": {
+        "available": true,
+        "roles": [
+          {
+            "id": "R1",
+            "kind": "comparison",
+            "claim_span": "onComplete and andThen",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "id": "R2",
+            "kind": "entity",
+            "claim_span": "onComplete",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "onComplete method, which takes a callback function of type Try[T] => U"
+              }
+            ]
+          },
+          {
+            "id": "R3",
+            "kind": "entity",
+            "claim_span": "andThen",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "id": "R4",
+            "kind": "relation",
+            "claim_span": "takes a callback function with an argument of Try[T]",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "onComplete method, which takes a callback function of type Try[T] => U"
+              }
+            ]
+          },
+          {
+            "id": "R5",
+            "kind": "time",
+            "claim_span": "when the Future completes either successfully or with an exception",
+            "status": "unobserved",
+            "citations": []
+          }
+        ],
+        "missing_roles": [
+          "R1",
+          "R3",
+          "R5"
+        ],
+        "invalid_quotes": 0,
+        "scope": "Model-extracted record applicability only, not a truth verdict. Quotes checked literally; semantic matching and completeness are unverified."
+      },
+      "snippets": {
+        "S1.1": "The most general form of registering a callback is by using the onComplete method, which takes a callback function of type Try[T] => U . The callback is applied ...",
+        "S1.2": "I wonder the difference between onComplete and foreach when we use a Future in Scala. f onComplete (_ => doSomething(_)) and f foreach (_ => doSomething(_)) ...",
+        "S1.3": "Unlike the onComplete method, this won't execute the given callback function when magicNumberF completes with failure. It has the same meaning ..."
+      }
+    }
+  ],
+  "unavailable_extractions": [
+    {
+      "id": "factcheckbench-0105",
+      "payload": {
+        "roles": [
+          {
+            "kind": "entity",
+            "claim_span": "The Supreme Court",
+            "status": "observed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "The Supreme Court held that the New York state law was constitutional."
+              }
+            ]
+          },
+          {
+            "kind": "entity",
+            "claim_span": "New York state law",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "kind": "relation",
+            "claim_span": "held that ... was constitutional",
+            "status": "unobserved",
+            "citations": []
+          }
+        ]
+      },
+      "claim": "The Supreme Court held that the New York state law was constitutional."
+    },
+    {
+      "id": "factcheckbench-0599",
+      "payload": {
+        "roles": [
+          {
+            "kind": "entity",
+            "claim_span": "E major chord",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "kind": "entity",
+            "claim_span": "first finger",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "kind": "entity",
+            "claim_span": "first fret of the third string",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "kind": "entity",
+            "claim_span": "second finger",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "kind": "entity",
+            "claim_span": "second fret of the fifth string",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "kind": "entity",
+            "claim_span": "third finger",
+            "status": "unobserved",
+            "citations": []
+          },
+          {
+            "kind": "entity",
+            "claim_span": "second fret of the fourth string",
+            "status": "unobserved",
+            "citations": []
+          }
+        ]
+      },
+      "claim": "To play an E major chord on a guitar, place your first finger on the first fret of the third string, second finger on the second fret of the fifth string, and third finger on the second fret of the fourth string."
+    }
+  ],
+  "rejected_citation_reasons_all_raw_tables": {
+    "citation_count": 22,
+    "not_verbatim_snippet": 9
+  },
+  "rejected_citation_reasons_available_tables": {
+    "citation_count": 22,
+    "not_verbatim_snippet": 8
+  },
+  "interpretation": "Post-run descriptive analysis; missing-role labels are model proposals, not independent evidence-sufficiency ground truth. Changed correctness is agreement with original dataset labels."
+}

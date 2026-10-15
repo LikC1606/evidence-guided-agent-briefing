@@ -1,0 +1,12 @@
+benchmark,arm,n,pass_at_1,pass_at_budget,delta_pass_at_1_vs_base,delta_pass_at_budget_vs_base
+DS-1000,base,68,58,60,0,0
+DS-1000,free_text,68,58,64,0,4
+DS-1000,free_text_feedback,68,60,66,2,6
+DS-1000,prior,68,59,65,1,5
+DS-1000,feedback,68,57,65,-1,5
+DS-1000,egab,68,61,66,3,6
+DS-1000,egab_v2,68,61,67,3,7
+DS-1000,free_text_v2,68,58,68,0,8
+BixBench,native,8,1,1,0,0
+BixBench,free_text,8,1,1,0,0
+BixBench,egab,8,1,1,0,0

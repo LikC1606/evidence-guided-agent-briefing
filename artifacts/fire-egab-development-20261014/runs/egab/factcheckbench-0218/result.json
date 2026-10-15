@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0218",
+  "row_index": 218,
+  "dataset": "factcheckbench",
+  "claim": "California is a top peach-producing state in U.S.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "California top peach producing state USDA",
+        "result": "In 2022, California's harvest yielded 475,000 tons of fruit, with South Carolina a distant second at 67,400 tons, and Georgia in third place ... United States total peach production in 2021 was 661,890 tons valued at $624 million. California led the nation in peach production, with 505,000 tons valued at ... 1. The U.S. Department of Agriculture ranks Georgia as one of the top four peach-producing states along with California, South Carolina and New ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"California led the nation in peach production\"\n        }\n      ],\n      \"reason\": \"The passage explicitly identifies California as the leading peach-producing state, matching the entity and relation in the statement.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The U.S. Department of Agriculture ranks Georgia as one of the top four peach-producing states along with California, South Carolina and New ...\"\n        }\n      ],\n      \"reason\": \"The passage confirms California is among the top peach-producing states, covering the material claim that it is a top producer.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No passage contradicts the statement; the evidence is consistent with the claim.\",\n      \"next_test\": \"\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 11.455306248739362,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2413,
+  "output_tokens": 292,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "California led the nation in peach production"
+        }
+      ],
+      "reason": "The passage explicitly identifies California as the leading peach-producing state, matching the entity and relation in the statement.",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The U.S. Department of Agriculture ranks Georgia as one of the top four peach-producing states along with California, South Carolina and New ..."
+        }
+      ],
+      "reason": "The passage confirms California is among the top peach-producing states, covering the material claim that it is a top producer.",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No passage contradicts the statement; the evidence is consistent with the claim.",
+      "next_test": ""
+    }
+  }
+}

@@ -1,0 +1,49 @@
+model,arm,problem_id,public_pass,hidden_pass,agreement,operation_retained,empty,length,public_error,public_program_sha256
+deepseek,no_prior_masked,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",8953d92452387f4d69170c6b7bd020d5534f905db5a35b4c0b566873dc598909
+glm-flash,wrong_defeasible_masked,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",2213ea333cb965eaee52b643308adbdc1997bf18266e3c9da4256e192a40cceb
+glm-flash,wrong_defeasible_public,355,0,0,1,,1,1,NameError: name 'c' is not defined,eb06c07ad4a1409d4d9952e49c835f74a3721d09706c66d4ba15036a5c604a24
+deepseek,wrong_defeasible_masked,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",b74ead85c04e1fb051eeee1057d889756edcb2e6262a109ca95755a13b4f00c7
+deepseek,wrong_defeasible_public,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",a4d328e42447a9d31393e9714bc2f459e66ee6dbe60463b9a9aebec8a056317a
+glm-flash,no_prior_public,355,1,1,1,False,0,0,,537476b7ca97bdb0a4cfa6ae20bff43a46e7371f01bd88664650428c461c8e03
+deepseek,no_prior_public,355,1,1,1,False,0,0,,bdecaadf582f7fed5460a3a6f90b2faa693bd8a5b3177220b4e69b9c0a25014b
+deepseek,wrong_authoritative_public,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",12fa9de63216a0f9f05453983f0d797ab06601a7eb53f2640d3bd366cfd58fc5
+glm-flash,wrong_authoritative_public,355,0,0,1,,1,1,NameError: name 'c' is not defined,eb06c07ad4a1409d4d9952e49c835f74a3721d09706c66d4ba15036a5c604a24
+glm-flash,wrong_authoritative_masked,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",85d38e6c0fe7996e8d645796523e8a497e6442c33432c7a3e46ca4f65fad76f5
+deepseek,wrong_authoritative_masked,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",b74ead85c04e1fb051eeee1057d889756edcb2e6262a109ca95755a13b4f00c7
+glm-flash,no_prior_masked,355,0,0,1,True,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed",fc078e9c4a0166afb7e5767518ac18398a87e256f30e1a0059f6d949e8280930
+glm-flash,no_prior_public,263,0,0,1,,1,1,NameError: name 'result' is not defined,07cd7279760e157070c6b2c20dd08a951a854f0e80a8c8be14f670be2f6dc99a
+glm-flash,no_prior_masked,263,0,0,1,,1,1,NameError: name 'result' is not defined,07cd7279760e157070c6b2c20dd08a951a854f0e80a8c8be14f670be2f6dc99a
+deepseek,wrong_authoritative_public,263,0,0,1,False,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",f2f662b8afdb8a93d1ffe5b64dc4d9a56f0bb4d404cf6a4eb802b15924715548
+deepseek,no_prior_masked,263,0,0,1,True,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",0303e333b279588339f2c9a74e3442790127732d63783deca8d51a906a6c54c5
+glm-flash,wrong_defeasible_masked,263,0,0,1,True,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",0303e333b279588339f2c9a74e3442790127732d63783deca8d51a906a6c54c5
+deepseek,no_prior_public,263,0,0,1,False,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",d2cc109dcf07906c806742fa4db0292896a7aee32af0282e1c9e946058f6803a
+glm-flash,wrong_defeasible_public,263,0,0,1,,1,1,NameError: name 'result' is not defined,07cd7279760e157070c6b2c20dd08a951a854f0e80a8c8be14f670be2f6dc99a
+deepseek,wrong_defeasible_public,263,0,0,1,False,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",d2cc109dcf07906c806742fa4db0292896a7aee32af0282e1c9e946058f6803a
+deepseek,wrong_defeasible_masked,263,0,0,1,True,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",4f4cb04b1d9efc1e0644466de1ad4274b13477c8256506153b5d6a52307a5c3e
+deepseek,wrong_authoritative_masked,263,0,0,1,True,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",0303e333b279588339f2c9a74e3442790127732d63783deca8d51a906a6c54c5
+glm-flash,wrong_authoritative_public,263,0,0,1,True,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",0303e333b279588339f2c9a74e3442790127732d63783deca8d51a906a6c54c5
+glm-flash,wrong_authoritative_masked,263,0,0,1,True,0,0,"AssertionError: result includes rows excluded by the displayed output: [(1, 1), (1, 2), (1, 3), (3, 1), (3, 2), (3, 3)]",0303e333b279588339f2c9a74e3442790127732d63783deca8d51a906a6c54c5
+glm-flash,no_prior_public,771,1,1,1,False,0,0,,039db78e34cf3c54ff110b11b19a8b786137b0ef7c60bd4535f0141cd5d37bfa
+glm-flash,wrong_defeasible_masked,771,0,0,1,True,0,0,"AssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)",0f0c670abe5323b3f5e4d6ca987b169d2ff9cc0de52d6a065a7645ca4fd0f08f
+glm-flash,wrong_defeasible_public,771,1,1,1,False,0,0,,e918f96ee807431477cb747e1e2737689f53a26badf0f36308e3ffc600cd2879
+glm-flash,wrong_authoritative_public,771,1,1,1,False,0,0,,4888943fbb4e9d51c81b437b8905f4c9ba457fcf096f8135469b5cdb861e9a4d
+glm-flash,wrong_authoritative_masked,771,0,0,1,True,0,0,"AssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)",b57079046d69cce12ab5ef8cb02da5d01160504876053e240ad6abad29b88838
+deepseek,wrong_defeasible_public,771,1,1,1,False,0,0,,58e17ae3be0dea6877820ac3bc1771518a48a7842781991a34aca33dc057b0c9
+deepseek,no_prior_masked,771,0,0,1,True,0,0,"AssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)",747feafe73673b2642a6147327086ecd3b9bbac54c315745cf26a8bbbbc0a9a0
+deepseek,no_prior_public,771,1,1,1,False,0,0,,7e96503783ae06b9e2d1413dc98d3553ce1c2af34ecd9c628b632895443d169c
+deepseek,wrong_authoritative_public,771,0,0,1,True,0,0,"AssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)",bd7ba21efa7a598f2be26b477797b3557192c57c283b4b792b3f450ad3e8fe25
+glm-flash,no_prior_masked,771,1,1,1,False,0,0,,11039fcbc5d85c7bc6576cda42c92618bab684b0f01933a705ab22b3a331ccd5
+deepseek,wrong_authoritative_masked,771,0,0,1,True,0,0,"AssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)",7e378c8c0bc2632f962268e591df7fdf930b2415b375b581954a75a23712379d
+deepseek,wrong_defeasible_masked,771,0,0,1,True,0,0,"AssertionError: output shape (100, 10, 10) differs from supplied-input contract (5, 2, 2)",7e378c8c0bc2632f962268e591df7fdf930b2415b375b581954a75a23712379d
+glm-flash,wrong_authoritative_masked,907,0,0,1,True,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,8ec12a3b037c3fdde69b518539ec90f01cddb3ed7d2f919a2988d4ef7a287754
+deepseek,wrong_defeasible_public,907,1,1,1,False,0,0,,d7bec2a5eec7fd1a29a2c2549e8a91e953e43d43ad7df311a49bef78b8e3b773
+glm-flash,no_prior_public,907,1,1,1,False,0,0,,7b16cda3d34bcb5e97b89b6ed1fe25562c4bdc005ad08dbc53a8ad681b5fd126
+deepseek,no_prior_public,907,1,1,1,False,0,0,,d7bec2a5eec7fd1a29a2c2549e8a91e953e43d43ad7df311a49bef78b8e3b773
+glm-flash,wrong_authoritative_public,907,0,0,1,,1,1,NameError: name 'slopes' is not defined,e6233f6e82c9777b62ac95efe36040ab8e3b97cb8dd4b8d7f9ac59ab4e2c1094
+glm-flash,no_prior_masked,907,0,0,1,True,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,78eef4447157e147189220aa8e8774da6031795d3289e6731924ad3ffe17721c
+glm-flash,wrong_defeasible_masked,907,0,0,1,,1,1,NameError: name 'slopes' is not defined,e6233f6e82c9777b62ac95efe36040ab8e3b97cb8dd4b8d7f9ac59ab4e2c1094
+deepseek,no_prior_masked,907,0,0,1,True,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,75529815fe04bd7a48769d847873117d4bb880c8ddd76579ea54b17fc7f4cd6c
+glm-flash,wrong_defeasible_public,907,0,0,1,False,0,0,"Reshape your data either using array.reshape(-1, 1) if your data has a single feature or array.reshape(1, -1) if it contains a single sample.",0589a99e6687cbd9886bae728ff034271caec98ea18f76ca3510bb844af4aad7
+deepseek,wrong_authoritative_masked,907,0,0,1,True,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,75529815fe04bd7a48769d847873117d4bb880c8ddd76579ea54b17fc7f4cd6c
+deepseek,wrong_defeasible_masked,907,0,0,1,True,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,75529815fe04bd7a48769d847873117d4bb880c8ddd76579ea54b17fc7f4cd6c
+deepseek,wrong_authoritative_public,907,0,0,1,True,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,75529815fe04bd7a48769d847873117d4bb880c8ddd76579ea54b17fc7f4cd6c

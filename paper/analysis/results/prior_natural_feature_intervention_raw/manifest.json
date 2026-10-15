@@ -1,0 +1,48 @@
+{
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_natural_feature_intervention.py": "9bc38fa985c3e30d7eec2213e8086ee48f8b9d56c6c9dc132f3eecef3e5f0576",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-natural-feature-intervention-protocol.md": "125fe07544ff6e97371e0de1d95cae0292a90607f8a4c1b6bbd8cfc88d6bc1ba",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/seeds/fallback.py": "6af7b02338803f6e3e730c25608c29c2fcf42095d163289783994466ca10baf4",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/preflight.json": "1175e7ae5177833ead872e1b60764dfbb9d7783e8dc9a88e25cb5906e2aafe32",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/screen_stop.json": "dc52bbad6664a1c372e2a8f4314006860596bb830aabea92ca6ac1ab49341463",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/analysis.json": "24336aca79b7148629e2c184146fa9027d4cf26001e3f62105d817f90f3c6b72",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/completion_audit.json": "a99fcee618a65102ed6c9f68bd2161edc12cde7d1ce4e1427c32cb82929f4d57",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/assets/agent_data.json": "5c5c896b94f6b59d37f56896bc35e4fe325ad9f13591cdd4538cf1b26c249487",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/assets/evaluator_labels.json": "279d0889aa511d51089667e407ea6378920fa4d86a7afa17a6f91af0be561c33",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/features/seed_fallback.npy": "7fc055058b22b64f3e1597ed3df7e3438791296e684f6a386b07bab762f4ed31",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/predictions/seed_fallback.npy": "d270ca698b2bcd2f25cbd0e9da06de585cb21b4166adda6f8100470dc1d06f80",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_natural_feature_intervention_raw/programs/constructor_repair.py": "3972e91112c0475992522ad5aed3139ca7d5e9af92df359337296dc92c951243"
+  },
+  "frozen_at": 1791261509.3812492,
+  "variants": [
+    "repair",
+    "zero_composition",
+    "shuffled_composition"
+  ],
+  "new_fits": 3,
+  "model_calls": 0,
+  "permutation_seed": 611048,
+  "regressor_parameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": null,
+    "max_features": 0.5,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 2,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 200,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "constructor_only_ast_change": true,
+  "selection": "Observed error and earlier development scores."
+}

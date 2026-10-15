@@ -1,0 +1,11 @@
+model,arm,tasks,observed,unknown,original,normalized,xml,syntax,length,empty,success_lower,success_upper,requests,unknown_usage_requests,prompt_tokens,completion_tokens
+deepseek,base,8,8,0,6,6,0,0,0,0,0.75,0.75,8,0,3277,536
+deepseek,matched_defeasible,8,8,0,4,5,1,2,0,0,0.5,0.5,8,0,5049,521
+deepseek,matched_authoritative,8,8,0,6,7,1,1,0,0,0.75,0.75,8,0,4985,816
+deepseek,mismatched_defeasible,8,8,0,4,4,2,2,0,0,0.5,0.5,8,0,5049,934
+deepseek,mismatched_authoritative,8,8,0,3,4,1,2,0,0,0.375,0.375,8,0,4985,927
+glm-flash,base,8,8,0,5,5,0,0,1,1,0.625,0.625,8,0,3393,10178
+glm-flash,matched_defeasible,8,8,0,5,5,0,0,3,3,0.625,0.625,8,0,5149,15170
+glm-flash,matched_authoritative,8,8,0,5,5,0,0,2,2,0.625,0.625,8,0,5077,12378
+glm-flash,mismatched_defeasible,8,8,0,4,4,0,0,2,2,0.5,0.5,8,0,5149,13575
+glm-flash,mismatched_authoritative,8,8,0,4,4,0,0,3,3,0.5,0.5,8,0,5077,18354

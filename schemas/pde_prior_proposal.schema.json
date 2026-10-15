@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["solution_py", "decision_note", "check_plan"],
+  "properties": {
+    "solution_py": {"type": "string", "minLength": 1, "maxLength": 100000},
+    "decision_note": {"type": "string", "maxLength": 4000},
+    "check_plan": {"type": "string", "maxLength": 4000}
+  }
+}

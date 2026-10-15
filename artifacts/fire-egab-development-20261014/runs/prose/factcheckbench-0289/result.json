@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0289",
+  "row_index": 289,
+  "dataset": "factcheckbench",
+  "claim": "Georg Friedrich Parrot was born on October 22, 1767.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Georg Friedrich Parrot born 22 October 1767",
+        "result": "Georg Friedrich Parrot (15 July 1767 – 8 July 1852) was a German scientist and the first rector of the Imperial University of Dorpat in the Governorate of ... Georges-Frédéric Parrot was born in Montbéliard. German scientist Born on July 5, 1767 in Montbeliard, France , France (84 years) Deceased on 1852 in Helsinki, ... Georg Friedrich Parrot, a global citizen in province. Parrot (1767 Montbeliard -1852 Helsinki, rector of the University of Tartu 1802–03, 1805– ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 6.965368976816535,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1974,
+  "output_tokens": 32,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

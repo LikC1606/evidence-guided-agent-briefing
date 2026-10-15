@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Frozen single-round, same-material placement diagnostic; preserve prior stages."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import random
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import run_ds1000_egab as legacy
+from egab_llm_client import chat, LLMError
+
+ARMS = ("base", "matched_after", "matched_before", "mismatched_after", "mismatched_before")
+MODELS = ("deepseek", "glm-flash")
+MARKER = "BEGIN SOLUTION\n<code>\n"
+SOURCES = ("paper/analysis/run_stage5.py", "docs/stage5-interface-placement-protocol.md",
+           "scripts/run_ds1000_egab.py", "scripts/ds1000_eval.py",
+           "scripts/ds1000_protocol_v2.py", "scripts/egab_llm_client.py")
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def messages(problem, arm):
+    if arm not in ARMS:
+        raise ValueError(arm)
+    prompt = problem["prompt"]
+    if arm != "base":
+        source_arm = "mismatched_prior" if arm.startswith("mismatched") else "prior"
+        after = legacy.build_prompt(problem, source_arm, "stage4")
+        material = after[len(prompt):]
+        if arm.endswith("after"):
+            prompt = after
+        else:
+            if not prompt.endswith(MARKER) or prompt.count(MARKER) != 1:
+                raise ValueError("ambiguous solution boundary")
+            prompt = prompt[:-len(MARKER)] + material + MARKER
+    return [{"role": "system", "content": legacy.SYSTEM}, {"role": "user", "content": prompt}]
+
+
+def prompt_sha(msgs):
+    return hashlib.sha256(json.dumps(msgs, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def unwrap(code):
+    match = re.fullmatch(r"\s*<code>\s*\n(.*?)\n\s*</code>\s*", code, re.DOTALL)
+    return match[1].strip() if match else None
+
+
+def freeze(args, problems):
+    cohort = json.loads(args.cohort.read_text())
+    rng = random.Random(20261006)
+    selected = {lib: rng.sample(sorted(cohort["selected"][lib]), 2) for lib in cohort["libraries"]}
+    task_ids = [q for block in zip(*selected.values()) for q in block]
+    schedule_rng = random.Random(20261007)
+    prompts, cells = {}, []
+    for i, q in enumerate(task_ids):
+        for arm in ARMS:
+            msgs = messages(problems[q], arm)
+            prompts[f"{q}/{arm}"] = {"messages": msgs, "sha256": prompt_sha(msgs)}
+        for model in (MODELS if i % 2 == 0 else MODELS[::-1]):
+            arms = list(ARMS)
+            schedule_rng.shuffle(arms)
+            for arm in arms:
+                cells.append(dict(problem_id=q, arm=arm, model=model))
+    return dict(schema="egab.stage5.v1", frozen_at_utc=now(), selected=selected,
+                task_count=len(task_ids), cells=cells, prompts=prompts,
+                dataset=str(args.dataset), cohort=str(args.cohort), outdir=str(args.outdir),
+                eval_python=sys.executable, max_tokens=4096, temperature=0.6,
+                request_retries=2, request_timeout_s=90, api_model_seed=None,
+                dependency_versions={p: importlib.metadata.version(p) for p in
+                                     ("numpy", "pandas", "scipy", "scikit-learn")},
+                sha256={str(args.dataset): sha(args.dataset), str(args.cohort): sha(args.cohort),
+                        **{p: sha(ROOT / p) for p in SOURCES}})
+
+
+def append(path, record):
+    with path.open("a") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def key(row):
+    return row["model"], row["arm"], row["problem_id"]
+
+
+def read_records(path, manifest_hash, expected):
+    done = {}
+    if path.exists():
+        for row in map(json.loads, path.read_text().splitlines()):
+            k = key(row)
+            if k not in expected or k in done or row["manifest_sha256"] != manifest_hash:
+                raise ValueError(f"invalid/duplicate record: {k}")
+            done[k] = row
+    return done
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset", type=Path, default=Path("/tmp/ds1000.jsonl"))
+    ap.add_argument("--cohort", type=Path, default=Path("paper/analysis/STAGE4_COHORT.json"))
+    ap.add_argument("--outdir", type=Path, default=Path("paper/analysis/results/stage5_raw"))
+    ap.add_argument("--freeze-only", action="store_true")
+    args = ap.parse_args()
+    problems = {int(p["metadata"]["problem_id"]): p for p in
+                map(json.loads, args.dataset.read_text().splitlines())}
+    args.outdir.mkdir(parents=True, exist_ok=True)
+    mp = args.outdir / "manifest.json"
+    if not mp.exists():
+        with mp.open("x") as f:
+            f.write(json.dumps(freeze(args, problems), indent=2) + "\n")
+    m = json.loads(mp.read_text())
+    for p, expected_hash in m["sha256"].items():
+        if sha(Path(p) if Path(p).is_absolute() else ROOT / p) != expected_hash:
+            raise ValueError(f"frozen source changed: {p}")
+    for arg in ("dataset", "cohort", "outdir"):
+        if str(getattr(args, arg)) != m[arg]:
+            raise ValueError(f"frozen {arg} changed")
+    if sys.executable != m["eval_python"]:
+        raise ValueError("frozen interpreter changed")
+    for p, version in m["dependency_versions"].items():
+        if importlib.metadata.version(p) != version:
+            raise ValueError(f"frozen dependency changed: {p}")
+    mh = sha(mp)
+    expected = {key(c) for c in m["cells"]}
+    if len(expected) != len(m["cells"]):
+        raise ValueError("duplicate schedule cell")
+    if args.freeze_only:
+        print(f"Frozen {len(expected)} cells, {m['task_count']} tasks; sha256={mh}")
+        return
+    if os.environ.get("EGAB_LLM_SLOTS") != "1":
+        raise ValueError("EGAB_LLM_SLOTS must be 1 before importing client")
+    raw_path, starts_path = args.outdir / "runs.jsonl", args.outdir / "started.jsonl"
+    done = read_records(raw_path, mh, expected)
+    started = read_records(starts_path, mh, expected)
+    if set(started) - set(done):
+        raise ValueError("started but unrecorded calls require reconciliation; will not regenerate")
+    for i, cell in enumerate(m["cells"]):
+        if key(cell) in done:
+            continue
+        problem = problems[cell["problem_id"]]
+        frozen_prompt = m["prompts"][f"{cell['problem_id']}/{cell['arm']}"]
+        if prompt_sha(messages(problem, cell["arm"])) != frozen_prompt["sha256"]:
+            raise ValueError("frozen prompt changed")
+        record = dict(**cell, library=problem["metadata"]["library"],
+                      family=problem["metadata"]["perturbation_origin_id"],
+                      schedule_index=i, manifest_sha256=mh, prompt_sha256=frozen_prompt["sha256"],
+                      started_at_utc=now())
+        append(starts_path, record)
+        try:
+            reply = chat(frozen_prompt["messages"], model=cell["model"],
+                         max_tokens=m["max_tokens"], temperature=m["temperature"],
+                         timeout=m["request_timeout_s"], retries=m["request_retries"],
+                         expand_on_length=False)
+        except LLMError as exc:
+            record.update(transport_error=str(exc), calls=exc.calls)
+        else:
+            code = legacy.extract_code(reply["text"])
+            inner = unwrap(code)
+            original = legacy.evaluate_solution(code, problem, python=sys.executable, timeout=90)
+            normalized = (legacy.evaluate_solution(inner, problem, python=sys.executable, timeout=90)
+                          if inner is not None else original)
+            record.update(reply=reply, code=code, xml_wrapper=inner is not None,
+                          original=original, normalized=normalized, normalized_code=inner)
+        record["finished_at_utc"] = now()
+        append(raw_path, record)
+        done[key(cell)] = record
+        print(f"[{i+1}/{len(m['cells'])}] {cell['model']} {cell['arm']} p{cell['problem_id']} "
+              f"pass={record.get('original', {}).get('all_passed')} "
+              f"xml={record.get('xml_wrapper')} "
+              f"finish={record.get('reply', {}).get('finish_reason')}", flush=True)
+    print(f"Complete: {len(done)} cells", flush=True)
+
+
+if __name__ == "__main__":
+    main()

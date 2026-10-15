@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0558",
+  "row_index": 558,
+  "dataset": "factcheckbench",
+  "claim": "Firms advertise to provide information about product benefits.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Why do firms advertise product benefits information",
+        "result": "The ability to use information to sell products is an incentive to create new information through research. Whether the topic is nutrition, safety, or more ... Effectively marketing your company and its services or products offers both short- and long-term financial benefits. For many companies, tailored advertising is the most cost-effective method to enter the market as it helps companies of all sizes reach customers who are most ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.134586347267032,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 557,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

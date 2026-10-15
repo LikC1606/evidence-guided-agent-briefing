@@ -1,0 +1,53 @@
+{
+  "id": "factcheckbench-0371",
+  "row_index": 371,
+  "dataset": "factcheckbench",
+  "claim": "Using ECharts Java, developers can create interactive and customizable charts.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "ECharts Java library interactive customizable charts",
+        "result": "Apache ECharts provides more than 20 chart types available out of the box, along with a dozen components, and each of them can be arbitrarily combined to use. Apache ECharts is a free, powerful charting and visualization library offering easy ways to add intuitive, interactive, and highly customizable charts to ... Apache ECharts, a powerful, interactive charting and visualization library for browser. ... interactive, and highly-customizable charts. Abundant Chart Types."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 12.785134496167302,
+  "model_calls": 3,
+  "search_requests": 1,
+  "input_tokens": 3871,
+  "output_tokens": 584,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No knowledge passages were provided to confirm that 'ECharts Java' refers to the actual Java wrapper for Apache ECharts and that the relation 'can create interactive and customizable charts' is asserted.",
+      "next_test": "Search for official documentation or reputable sources that describe ECharts Java and its chart capabilities."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No evidence available to verify the material facts: that ECharts Java exists, supports interactivity, and supports customization.",
+      "next_test": "Find sources that explicitly mention interactive and customizable chart features in ECharts Java."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No evidence was observed that contradicts the statement; however, absence of evidence does not confirm or refute it.",
+      "next_test": "Look for any official statements or user reports that ECharts Java lacks interactivity or customization."
+    }
+  }
+}

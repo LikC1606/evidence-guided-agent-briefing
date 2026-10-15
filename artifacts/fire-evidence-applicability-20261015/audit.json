@@ -1,0 +1,12 @@
+{
+  "complete": true,
+  "valid_annotations": 116,
+  "no_pages": 22,
+  "invalid_annotations": 22,
+  "frozen_hashes_checked": true,
+  "valid_response_quotes_checked": true,
+  "labels_and_outputs_absent_from_annotation_inputs": true,
+  "semantic_truth_verified": false,
+  "source_manifest_sha256": "c4527c86900147f55d1ce9e8768f66695d2ffa26d662e21db48ffe5143b15c90",
+  "analysis_sha256": "7ef194702a20a2080a4748cb502b0c9feb8a35e06199513f643948713d798f78"
+}

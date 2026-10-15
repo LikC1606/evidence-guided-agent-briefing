@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0262",
+  "dataset": "factcheckbench",
+  "row_index": 262,
+  "claim": "China made its debut in the Olympic Games in 1952.",
+  "label": "false",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "China first Olympic Games participation 1952",
+        "result": "The Chinese athletes arrived at the athlete's village on July 29 and raised the flag of the People's Republic of China for the first time in Olympic history. In 1952, during the Olympics held in Pyongyang, China, the first Olympic Games were held, despite not being authorized by the IOC. In 1952, the PRC made it's first appearance at an Olympic Games, with swimmer Wu Chuanyu (known as \"flying fish\") becoming the country's ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"True\"\n}\n```",
+    "answer": "True"
+  },
+  "seconds": 5.077193370088935,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1322,
+  "output_tokens": 33,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

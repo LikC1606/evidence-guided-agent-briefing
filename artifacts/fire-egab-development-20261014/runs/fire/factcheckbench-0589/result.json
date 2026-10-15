@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0589",
+  "row_index": 589,
+  "dataset": "factcheckbench",
+  "claim": "C# has features such as garbage collection.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Does C# have garbage collection?",
+        "result": "No. If your aggregated objects still do something, they don't get collected. If they're not referenced any more nor actively running, then yes, ... The garbage collector manages the allocation and release of memory for an application. Therefore, developers working with managed code don't ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.067642545327544,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 532,
+  "output_tokens": 27,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

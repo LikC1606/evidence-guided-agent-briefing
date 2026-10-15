@@ -1,0 +1,238 @@
+{
+  "frozen_at": 1791282269.7388468,
+  "source_hashes": {
+    "paper/analysis/run_prior_eeg_agent_calibration.py": "9554dc9ef2fffa6e77dcfbb11bb21c9d4f4fced6ada91a0dbbe01ee21f5e5094",
+    "docs/prior-eeg-agent-calibration-protocol.md": "4a002f74452aecbec92bf4c8ad0fada6be41316a6f010db6371f4f532bfa8579",
+    "paper/analysis/run_prior_eeg_admission.py": "6082d44eb9c753d3c15cf76f9fa7c7bd3e3ec8612be2432f60eb29ac1e8dfa15",
+    "paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be"
+  },
+  "choices": {
+    "05_to_06": {
+      "4": {
+        "template": "template",
+        "unconditional_source": "centered_full__10000",
+        "source_condition": "template",
+        "raw_validation": "template",
+        "matched_calibration": "template"
+      },
+      "12": {
+        "template": "template",
+        "unconditional_source": "centered_full__10000",
+        "source_condition": "centered_full__10000",
+        "raw_validation": "template",
+        "matched_calibration": "centered_full__10000"
+      },
+      "80": {
+        "template": "template",
+        "unconditional_source": "centered_full__10000",
+        "source_condition": "centered_full__10000",
+        "raw_validation": "template",
+        "matched_calibration": "centered_full__10000"
+      }
+    },
+    "06_to_05": {
+      "4": {
+        "template": "template",
+        "unconditional_source": "centered_full__10000",
+        "source_condition": "template",
+        "raw_validation": "template",
+        "matched_calibration": "template"
+      },
+      "12": {
+        "template": "template",
+        "unconditional_source": "centered_full__10000",
+        "source_condition": "centered_full__10000",
+        "raw_validation": "template",
+        "matched_calibration": "centered_full__10000"
+      },
+      "80": {
+        "template": "template",
+        "unconditional_source": "centered_full__10000",
+        "source_condition": "centered_full__10000",
+        "raw_validation": "template",
+        "matched_calibration": "centered_full__10000"
+      }
+    }
+  },
+  "candidate_scores": {
+    "05_to_06": {
+      "template": {
+        "validation_normalized_mse": 0.8586371756448543,
+        "calibration": {
+          "4": 0.06713389154752308,
+          "12": 0.06713389154752308,
+          "80": 0.06713389154752308
+        }
+      },
+      "channel__1": {
+        "validation_normalized_mse": 0.9561862763506617,
+        "calibration": {
+          "4": 0.16822305609978153,
+          "12": 0.1485971274878468,
+          "80": 0.14025976202875431
+        }
+      },
+      "channel__100": {
+        "validation_normalized_mse": 0.9560916391432834,
+        "calibration": {
+          "4": 0.16813080908460631,
+          "12": 0.14859785679967388,
+          "80": 0.14029551542298135
+        }
+      },
+      "channel__10000": {
+        "validation_normalized_mse": 0.9519125609220714,
+        "calibration": {
+          "4": 0.1641930258164782,
+          "12": 0.1500503234071985,
+          "80": 0.1437406690677342
+        }
+      },
+      "full__1": {
+        "validation_normalized_mse": 1.4699080498849122,
+        "calibration": {
+          "4": 0.7029251419113971,
+          "12": 0.2827363631211868,
+          "80": 0.11518330780295136
+        }
+      },
+      "full__100": {
+        "validation_normalized_mse": 1.1994506303639876,
+        "calibration": {
+          "4": 0.4150179144331463,
+          "12": 0.18429108018611182,
+          "80": 0.0924269665827073
+        }
+      },
+      "full__10000": {
+        "validation_normalized_mse": 0.8738591474500587,
+        "calibration": {
+          "4": 0.08066843010382649,
+          "12": 0.06893348775212566,
+          "80": 0.06515270693891655
+        }
+      },
+      "centered_full__1": {
+        "validation_normalized_mse": 1.4668693876416934,
+        "calibration": {
+          "4": 0.7012086402622,
+          "12": 0.2804021019779044,
+          "80": 0.11441923108773591
+        }
+      },
+      "centered_full__100": {
+        "validation_normalized_mse": 1.1967230594505025,
+        "calibration": {
+          "4": 0.41399293469596327,
+          "12": 0.18257164927552105,
+          "80": 0.09195548481852614
+        }
+      },
+      "centered_full__10000": {
+        "validation_normalized_mse": 0.8700600294799788,
+        "calibration": {
+          "4": 0.0779185060826087,
+          "12": 0.06695905073522156,
+          "80": 0.06376339233287481
+        }
+      }
+    },
+    "06_to_05": {
+      "template": {
+        "validation_normalized_mse": 0.8361292359385585,
+        "calibration": {
+          "4": 0.07060464937669648,
+          "12": 0.07060464937669648,
+          "80": 0.07060464937669648
+        }
+      },
+      "channel__1": {
+        "validation_normalized_mse": 0.9282249439336628,
+        "calibration": {
+          "4": 0.1575514181690993,
+          "12": 0.1381728480846132,
+          "80": 0.1260459215012979
+        }
+      },
+      "channel__100": {
+        "validation_normalized_mse": 0.9281289152771929,
+        "calibration": {
+          "4": 0.15753757510282476,
+          "12": 0.13824030101199627,
+          "80": 0.12614450411117523
+        }
+      },
+      "channel__10000": {
+        "validation_normalized_mse": 0.9256117164548033,
+        "calibration": {
+          "4": 0.15932651217442673,
+          "12": 0.14481853049390264,
+          "80": 0.13464814907499714
+        }
+      },
+      "full__1": {
+        "validation_normalized_mse": 1.4767987594216467,
+        "calibration": {
+          "4": 0.6816651716961144,
+          "12": 0.3237880568450313,
+          "80": 0.1298527246368495
+        }
+      },
+      "full__100": {
+        "validation_normalized_mse": 1.181057350255812,
+        "calibration": {
+          "4": 0.36350667861028335,
+          "12": 0.19800249728653518,
+          "80": 0.09739840027841516
+        }
+      },
+      "full__10000": {
+        "validation_normalized_mse": 0.8530276417053428,
+        "calibration": {
+          "4": 0.0784397056925853,
+          "12": 0.07144543326435626,
+          "80": 0.06771927179393072
+        }
+      },
+      "centered_full__1": {
+        "validation_normalized_mse": 1.4734138389125504,
+        "calibration": {
+          "4": 0.6804706019542239,
+          "12": 0.3203270033703457,
+          "80": 0.12940938651487757
+        }
+      },
+      "centered_full__100": {
+        "validation_normalized_mse": 1.178218025047037,
+        "calibration": {
+          "4": 0.3631266009031371,
+          "12": 0.19551888345013174,
+          "80": 0.09702836463495144
+        }
+      },
+      "centered_full__10000": {
+        "validation_normalized_mse": 0.848981870674349,
+        "calibration": {
+          "4": 0.07200848724180232,
+          "12": 0.06825232699718133,
+          "80": 0.06599708729475116
+        }
+      }
+    }
+  },
+  "prediction_files": {
+    "predictions/reference_05_to_06_template.npz": "48cf032755b102d647dfd760a02e10726209889f2648b1890f4f55e9c3b752ab",
+    "predictions/reference_05_to_06_unconditional_source.npz": "42c07a1264ea1840e9747eb79b21961581697f455d8286e141b18c00fe54dbbe",
+    "predictions/reference_05_to_06_source_condition.npz": "8c19c272a7cec1b092f407fbb7c3bdcfe247383701ca8f7a3a21a9aad3a83da6",
+    "predictions/reference_05_to_06_raw_validation.npz": "48cf032755b102d647dfd760a02e10726209889f2648b1890f4f55e9c3b752ab",
+    "predictions/reference_05_to_06_matched_calibration.npz": "8c19c272a7cec1b092f407fbb7c3bdcfe247383701ca8f7a3a21a9aad3a83da6",
+    "predictions/reference_06_to_05_template.npz": "f1a0b90aff839db229b4902f2b02f401ddeb3be654f89b7b7b18481a79d4d6b0",
+    "predictions/reference_06_to_05_unconditional_source.npz": "d28c1b5efdb89281c2944c3990c557a9cc395824d7c974ffe0c36cc37e338bb0",
+    "predictions/reference_06_to_05_source_condition.npz": "4d75575e44ab0773dc1095d923bb20b1bf4e13a9214a386f2edf210df10ef8a9",
+    "predictions/reference_06_to_05_raw_validation.npz": "f1a0b90aff839db229b4902f2b02f401ddeb3be654f89b7b7b18481a79d4d6b0",
+    "predictions/reference_06_to_05_matched_calibration.npz": "4d75575e44ab0773dc1095d923bb20b1bf4e13a9214a386f2edf210df10ef8a9"
+  },
+  "fits": 18,
+  "final_scores_not_used": true
+}

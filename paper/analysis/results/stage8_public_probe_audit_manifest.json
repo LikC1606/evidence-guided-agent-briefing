@@ -1,0 +1,11 @@
+{
+  "recorded_cells": 48,
+  "stage8_manifest_sha256": "681b8a2fa7714fc64aff93f4175ded2eaabc354be87dfc747d783dc4cea62dab",
+  "sha256": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/audit_stage8_public_probes.py": "170040062ef8e59599e4cb3448bda05a97f90a3fc80082e640fa657b5160e175",
+    "paper/analysis/results/stage8_raw/manifest.json": "681b8a2fa7714fc64aff93f4175ded2eaabc354be87dfc747d783dc4cea62dab",
+    "paper/analysis/results/stage8_raw/runs.jsonl": "819608738232f15d2f5ebfad58902732c95ad615f8307aa329fe68434c18cb27",
+    "paper/analysis/results/stage8_public_probe_matrix.csv": "9d3cc99b5e6ebbd06e34739c293eff98f81f4b899ed1e4dc44ce02c03ebbd555",
+    "paper/analysis/results/stage8_public_probe_audit.md": "28e8570e6582ae02030b332240bf3b83dfcf64e19ccfc05d37bb9ffb1136ec8b"
+  }
+}

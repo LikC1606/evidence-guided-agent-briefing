@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0442",
+  "row_index": 442,
+  "dataset": "factcheckbench",
+  "claim": "The race for the 1932 Australian Grand Prix totaled 160 miles (257.5 km).",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "1932 Australian Grand Prix race distance miles km",
+        "result": "Circuit length 5.278 km (3.280 miles) Race length 306.124 km (190.216 miles) Laps 58 Lap record 1:15:096 ( United Kingdom Lando Norris, McLaren Racing, 2025) ... Total Distance 6.463 miles Other. Length 6.463 (Miles) 4m49.4, 80.397 mph, Formule Libre, 1932 3,496 Championships It was staged over 42 laps of a 3.85 kilometre circuit. The total race distance was 162 kilometres. The race was the thirteenth Australian ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 7.474925152957439,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 628,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

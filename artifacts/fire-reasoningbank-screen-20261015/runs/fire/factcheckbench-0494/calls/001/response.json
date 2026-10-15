@@ -1,0 +1,44 @@
+{
+  "id": "chatcmpl-9870a2d0b0560790",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "{\n  \"search_query\": \"SM U-30 German submarine torpedo tubes specifications\"\n}",
+        "refusal": null,
+        "role": "assistant",
+        "annotations": null,
+        "audio": null,
+        "function_call": null,
+        "tool_calls": null,
+        "reasoning": null
+      },
+      "stop_reason": null,
+      "token_ids": null,
+      "routed_experts": null
+    }
+  ],
+  "created": 1792053549,
+  "model": "deepseek",
+  "object": "chat.completion",
+  "service_tier": null,
+  "system_fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+  "usage": {
+    "completion_tokens": 20,
+    "prompt_tokens": 249,
+    "total_tokens": 269,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "multimodal_tokens": null
+    }
+  },
+  "prompt_logprobs": null,
+  "prompt_token_ids": null,
+  "prompt_text": null,
+  "kv_transfer_params": null,
+  "metrics": null
+}

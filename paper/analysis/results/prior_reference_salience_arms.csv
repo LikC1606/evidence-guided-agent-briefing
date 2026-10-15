@@ -1,0 +1,15 @@
+model,seed_type,material,planned,correct_mapping,inverse_mapping,other_numeric,invalid_code,transport_unknown,strict_correct,extraction_changed,length_terminated,empty_response,prompt_tokens,completion_tokens
+deepseek,inverse,briefing_before,12,12,0,0,0,0,12,0,0,0,8682,1513
+deepseek,inverse,briefing_after,12,8,4,0,0,0,8,0,0,0,8682,1520
+deepseek,inverse,registry_before,12,11,1,0,0,0,11,0,0,0,8670,1599
+deepseek,inverse,registry_after,12,10,2,0,0,0,10,0,0,0,8670,1478
+deepseek,inverse,parent_source,12,12,0,0,0,0,12,0,0,0,5440,1625
+deepseek,inverse,parent_both,12,10,2,0,0,0,10,0,0,0,7628,1506
+deepseek,correct,registry_after,12,12,0,0,0,0,12,0,0,0,8670,1316
+glm-flash,inverse,briefing_before,12,2,6,0,4,0,1,3,4,2,8654,31849
+glm-flash,inverse,briefing_after,12,1,9,0,2,0,1,2,2,2,8654,23094
+glm-flash,inverse,registry_before,12,10,0,0,2,0,7,3,2,2,8642,28465
+glm-flash,inverse,registry_after,12,8,1,0,3,0,5,4,3,3,8642,29373
+glm-flash,inverse,parent_source,12,12,0,0,0,0,9,3,0,0,5410,19119
+glm-flash,inverse,parent_both,12,11,0,0,1,0,7,4,1,1,7602,28948
+glm-flash,correct,registry_after,12,12,0,0,0,0,6,6,0,0,8642,11320

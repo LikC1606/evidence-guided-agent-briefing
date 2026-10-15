@@ -1,0 +1,35 @@
+{
+  "id": "factcheckbench-0493",
+  "row_index": 493,
+  "dataset": "factcheckbench",
+  "claim": "The SM U-30 German submarine had a displacement of 834 tons when submerged.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "SM U-30 German submarine displacement submerged tons",
+        "result": "SM U-30 [Note 1] was one of 329 U-boat submarines serving in the Imperial German Navy in World War I. Displacement 675 t (664 long tons) surfaced 878 t (864 ... Germany's submarines posed a huge threat to allied ships in the Second World War. Deadliest Submarine: the Fearsome SM U-35 … a WW1 sub was ... U-30 Type VIIA. Three U-boat crew were wounded by shrapnel. This boat sank the first ship in the war when she sank the 13,581 ton passenger ship Athenia … ..."
+      },
+      {
+        "query": "SM U-30 submarine submerged displacement 834 tons",
+        "result": "She displaced nearly 265 metric tons (261 long tons) when surfaced and over 300 metric tons (295 long tons) when submerged. UB-43 was a little more than 121 feet (37 m) in length and displaced between 270 and 305 metric tons depending on whether surfaced or submerged. SM U-30 was a German Imperial Navy U-boat that served during World War I as part of Germany's maritime warfare efforts in the First Battle of the Atlantic."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 12.201002271845937,
+  "model_calls": 3,
+  "search_requests": 2,
+  "input_tokens": 3190,
+  "output_tokens": 108,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

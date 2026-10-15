@@ -1,0 +1,26 @@
+{
+  "id": "factcheckbench-0016",
+  "dataset": "factcheckbench",
+  "row_index": 16,
+  "claim": "There has already been a female President of the United States: Hillary Clinton.",
+  "label": "false",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 1.9862211719155312,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 562,
+  "output_tokens": 11,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

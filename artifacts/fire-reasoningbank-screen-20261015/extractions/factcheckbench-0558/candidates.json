@@ -1,0 +1,64 @@
+{
+  "schema": "egab.experience_candidates.v1",
+  "status": "needs_review",
+  "origin": "model_extracted_development_experience",
+  "upstream": {
+    "repository": "https://github.com/google-research/reasoning-bank",
+    "commit": "ed80611788292ea739f1effd31f16c53823b8a0d",
+    "components": [
+      "WebArena/prompts/memory_instruction.py",
+      "WebArena/induce_memory.py:format_trajectory"
+    ],
+    "license": "Apache-2.0"
+  },
+  "source_task_id": "factcheckbench-0558",
+  "source_outcome": "success",
+  "sources": [
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/manifest.json",
+      "sha256": "bee96c991ca5b2f33cbb73f45a28b8a9fedc40a3557381b8d98278c4a12c406e"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-reasoningbank-screen-20261015/manifest.json",
+      "sha256": "8542696ea4a9b738962ec805b0c7ab13519c4655e29005eb75555af54f9061a1"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0558/result.json",
+      "sha256": "cf92a11de2c6b69a5bf183cbf1b8a6852c7a5edd6754c61004f7393903e20512"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0558/calls/001/request.json",
+      "sha256": "a61f4a58fe9b82f6174a17107a3e95a4c54c1ecb34cf27876128771229ee28fb"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0558/calls/001/response.json",
+      "sha256": "8fc335b3f4a024e51ec944dc5c06e461196c03847b8a567e1c8ae223790168a9"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0558/calls/002/request.json",
+      "sha256": "13b404315e4cb2b194c9f46bae00346205d0b16df652585e3ff574e4082584af"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0558/calls/002/response.json",
+      "sha256": "449cd13947753c8d20dcfbd5c5a71a3ef4775e83565f4081f38a3689c61335d3"
+    }
+  ],
+  "feedback": {
+    "kind": "development_gold_correctness",
+    "causal_attribution_verified": false
+  },
+  "extraction_request_sha256": "370ce41d48cff5f6aafd77de6c672a24ed73eb882b69b68a463417188d7f0fcc",
+  "extraction_response_sha256": "8c19152fe3d387271d3799f6c916f12cf561e739bdb8ca85367e7fc6e778c20e",
+  "memory_items": [
+    "# Memory Item 1\n## Title When knowledge is absent, craft a general informational search query\n## Description Use this when the KNOWLEDGE field contains \"N/A\" or provides no relevant content for the claim.\n## Content When no supporting knowledge is provided, issue a search query that asks directly for the general relationship or mechanism stated in the claim (e.g., asking why entities take a given action). Broaden the phrasing so the query retrieves explanatory or definitional sources rather than specific case examples.",
+    "# Memory Item 2\n## Title Verify claims against general explanatory knowledge rather than exact wording\n## Description Use this when knowledge provides rationale or reasoning about a concept, even if it does not state the claim verbatim.\n## Content If the retrieved knowledge explains the purpose, motivation, or function behind an action described in the claim (e.g., linking information use to selling or marketing benefits), treat that as sufficient corroboration. A claim can be confirmed as true when the knowledge supports the underlying mechanism even if it does not contain the exact phrasing of the statement.",
+    "# Memory Item 3\n## Title Do not over-search when sufficient supporting knowledge exists\n## Description Use this when the knowledge returned after one search already provides adequate basis for a judgment.\n## Content After retrieving relevant knowledge that addresses the claim's core assertion, proceed directly to a final verdict without additional searches. Confidence can be derived from general statements in the knowledge that align with the claim's meaning, even if the connections require slight inference."
+  ],
+  "prose": "# Memory Item 1\n## Title When knowledge is absent, craft a general informational search query\n## Description Use this when the KNOWLEDGE field contains \"N/A\" or provides no relevant content for the claim.\n## Content When no supporting knowledge is provided, issue a search query that asks directly for the general relationship or mechanism stated in the claim (e.g., asking why entities take a given action). Broaden the phrasing so the query retrieves explanatory or definitional sources rather than specific case examples.\n\n# Memory Item 2\n## Title Verify claims against general explanatory knowledge rather than exact wording\n## Description Use this when knowledge provides rationale or reasoning about a concept, even if it does not state the claim verbatim.\n## Content If the retrieved knowledge explains the purpose, motivation, or function behind an action described in the claim (e.g., linking information use to selling or marketing benefits), treat that as sufficient corroboration. A claim can be confirmed as true when the knowledge supports the underlying mechanism even if it does not contain the exact phrasing of the statement.\n\n# Memory Item 3\n## Title Do not over-search when sufficient supporting knowledge exists\n## Description Use this when the knowledge returned after one search already provides adequate basis for a judgment.\n## Content After retrieving relevant knowledge that addresses the claim's core assertion, proceed directly to a final verdict without additional searches. Confidence can be derived from general statements in the knowledge that align with the claim's meaning, even if the connections require slight inference.",
+  "review_required": [
+    "observation support",
+    "applicability and falsification",
+    "rival and legal discriminating test",
+    "transfer beyond the source task"
+  ]
+}

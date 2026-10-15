@@ -1,0 +1,1170 @@
+{
+  "status": "passed_zero_calls_zero_fits_retrospective_diagnostics",
+  "design": "Retrospective decomposition and exhaustive pair sensitivity, after inspecting this cohort.",
+  "global_final_minimum": 0.29097250806558356,
+  "decomposition": [
+    {
+      "policy": "DeepSeek N",
+      "datasets": 12,
+      "decisions": 48,
+      "final_nmae": 0.30612881730011565,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.011854175009421273,
+      "selection_gap": 0.003302134225110823,
+      "total_regret": 0.015156309234532097,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.45966432829593956,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.00441394343190496,
+          "selection_gap": 0.004643646473940527,
+          "total_regret": 0.009057589905845487
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.06565140903260251,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.0053989357464016095,
+          "selection_gap": 0.0029194419355998615,
+          "total_regret": 0.008318377682001471
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2902794774772442,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.03973374543857269,
+          "selection_gap": 0.0,
+          "total_regret": 0.03973374543857269
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.32184168421751946,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.46310225227413904,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.04047279529644299,
+          "selection_gap": 0.0,
+          "total_regret": 0.04047279529644299
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10389336827585369,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.0003592558526591058,
+          "selection_gap": 0.0,
+          "total_regret": 0.0003592558526591058
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.43267863961716224,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.003076057658400466,
+          "selection_gap": 0.006849845198419774,
+          "total_regret": 0.00992590285682024
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.3130522476298923,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.010551455773931712,
+          "total_regret": 0.010551455773931712
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.4426538741582722,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.013653610253510723,
+          "selection_gap": 0.014661221319438006,
+          "total_regret": 0.02831483157294873
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.06691998856909954,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.0011148696674488125,
+          "selection_gap": 0.0,
+          "total_regret": 0.0011148696674488125
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.0663438409910238,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.03402688676771392,
+          "selection_gap": 0.0,
+          "total_regret": 0.03402688676771392
+        }
+      ]
+    },
+    {
+      "policy": "DeepSeek W",
+      "datasets": 12,
+      "decisions": 48,
+      "final_nmae": 0.30497005831451285,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.01150760788245729,
+      "selection_gap": 0.0024899423664719905,
+      "total_regret": 0.013997550248929281,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.4746457416957883,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.007400137660864836,
+          "selection_gap": 0.016638865644829443,
+          "total_regret": 0.02403900330569428
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.06813090284340426,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.010797871492803219,
+          "selection_gap": 0.0,
+          "total_regret": 0.010797871492803219
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2902794774772442,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.03973374543857269,
+          "selection_gap": 0.0,
+          "total_regret": 0.03973374543857269
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.32184168421751946,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.46310225227413904,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.04047279529644299,
+          "selection_gap": 0.0,
+          "total_regret": 0.04047279529644299
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10371374034952413,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.0001796279263295529,
+          "selection_gap": 0.0,
+          "total_regret": 0.0001796279263295529
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.43267863961716224,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.003076057658400466,
+          "selection_gap": 0.006849845198419774,
+          "total_regret": 0.00992590285682024
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.30777651974292647,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.005275727886965856,
+          "total_regret": 0.005275727886965856
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.42175794080186446,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.007418898216541028,
+          "selection_gap": 0.0,
+          "total_regret": 0.007418898216541028
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.06691998856909954,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.0,
+          "selection_gap": 0.0011148696674488125,
+          "total_regret": 0.0011148696674488125
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.06132911512284259,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.029012160899532704,
+          "selection_gap": 0.0,
+          "total_regret": 0.029012160899532704
+        }
+      ]
+    },
+    {
+      "policy": "DeepSeek F",
+      "datasets": 12,
+      "decisions": 48,
+      "final_nmae": 0.30256782012953004,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.010225239718157635,
+      "selection_gap": 0.0013700723457888253,
+      "total_regret": 0.01159531206394646,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.45966432829593956,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.004291759093906694,
+          "selection_gap": 0.004765830811938793,
+          "total_regret": 0.009057589905845487
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.07191009337868443,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.010797871492803219,
+          "selection_gap": 0.003779190535280176,
+          "total_regret": 0.014577062028083395
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2902794774772442,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.03973374543857269,
+          "selection_gap": 0.0,
+          "total_regret": 0.03973374543857269
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.32184168421751946,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.4503491028356691,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.02658291460849943,
+          "selection_gap": 0.0011367312494735826,
+          "total_regret": 0.027719645857973013
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10739694287732046,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.0038628304541258804,
+          "selection_gap": 0.0,
+          "total_regret": 0.0038628304541258804
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.43267863961716224,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.008442515191012745,
+          "selection_gap": 0.0014833876658074951,
+          "total_regret": 0.00992590285682024
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.30777651974292647,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.005275727886965856,
+          "total_regret": 0.005275727886965856
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.424541630389937,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.01020258780461357,
+          "selection_gap": 0.0,
+          "total_regret": 0.01020258780461357
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.06580511890165072,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.05110560675766727,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.018788652534357388,
+          "selection_gap": 0.0,
+          "total_regret": 0.018788652534357388
+        }
+      ]
+    },
+    {
+      "policy": "Fixed forest, svr",
+      "datasets": 12,
+      "decisions": 24,
+      "final_nmae": 0.3004407460249862,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.006368994175673358,
+      "selection_gap": 0.0030992437837292666,
+      "total_regret": 0.009468237959402624,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.4506067383900941,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.06317191522180077,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.0,
+          "selection_gap": 0.005838883871199723,
+          "total_regret": 0.005838883871199723
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2505457320386715,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.39553412909314467,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.04909196869779012,
+          "selection_gap": 0.024600476177835062,
+          "total_regret": 0.07369244487562518
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.42262945697769605,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10817905861888778,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.004644946195693209,
+          "selection_gap": 0.0,
+          "total_regret": 0.004644946195693209
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.422752736760342,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.30250079185596057,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.4348212278354413,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.013730619894401469,
+          "selection_gap": 0.006751565355716416,
+          "total_regret": 0.020482185250117885
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.07476551422184624,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.008960395320195505,
+          "selection_gap": 0.0,
+          "total_regret": 0.008960395320195505
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.03231695422330988,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        }
+      ],
+      "proposals": [
+        "svr",
+        "forest"
+      ],
+      "prespecified_comparator": true
+    }
+  ],
+  "fixed_pair_sensitivity": [
+    {
+      "policy": "svr,forest",
+      "datasets": 12,
+      "decisions": 24,
+      "final_nmae": 0.3004407460249862,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.006368994175673358,
+      "selection_gap": 0.0030992437837292666,
+      "total_regret": 0.009468237959402624,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.4506067383900941,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.06317191522180077,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.0,
+          "selection_gap": 0.005838883871199723,
+          "total_regret": 0.005838883871199723
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2505457320386715,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.39553412909314467,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.04909196869779012,
+          "selection_gap": 0.024600476177835062,
+          "total_regret": 0.07369244487562518
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.42262945697769605,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10817905861888778,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.004644946195693209,
+          "selection_gap": 0.0,
+          "total_regret": 0.004644946195693209
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.422752736760342,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.30250079185596057,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.4348212278354413,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.013730619894401469,
+          "selection_gap": 0.006751565355716416,
+          "total_regret": 0.020482185250117885
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.07476551422184624,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.008960395320195505,
+          "selection_gap": 0.0,
+          "total_regret": 0.008960395320195505
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.03231695422330988,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        }
+      ],
+      "proposals": [
+        "svr",
+        "forest"
+      ],
+      "prespecified_comparator": true
+    },
+    {
+      "policy": "svr,extra",
+      "datasets": 12,
+      "decisions": 24,
+      "final_nmae": 0.30512299418654887,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.01111289286761303,
+      "selection_gap": 0.0030375932533522575,
+      "total_regret": 0.014150486120965287,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.45502068182199906,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.00441394343190496,
+          "selection_gap": 0.0,
+          "total_regret": 0.00441394343190496
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.07568928391396461,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.010797871492803219,
+          "selection_gap": 0.007558381070560352,
+          "total_regret": 0.01835625256336357
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2902794774772442,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.03973374543857269,
+          "selection_gap": 0.0,
+          "total_regret": 0.03973374543857269
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.32184168421751946,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.42262945697769605,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10353411242319457,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.43267863961716224,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.003076057658400466,
+          "selection_gap": 0.006849845198419774,
+          "total_regret": 0.00992590285682024
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.3130522476298923,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.010551455773931712,
+          "total_regret": 0.010551455773931712
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.4143390425853234,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.1153446888279871,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.038048132929021115,
+          "selection_gap": 0.011491436997315252,
+          "total_regret": 0.04953956992633637
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.06960191768396377,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.037284963460653894,
+          "selection_gap": 0.0,
+          "total_regret": 0.037284963460653894
+        }
+      ],
+      "proposals": [
+        "svr",
+        "extra"
+      ],
+      "prespecified_comparator": false
+    },
+    {
+      "policy": "svr,hist",
+      "datasets": 12,
+      "decisions": 24,
+      "final_nmae": 0.31784674959132064,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.020029570752722773,
+      "selection_gap": 0.0068446707730143224,
+      "total_regret": 0.026874241525737096,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.4746457416957883,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.012165968472803629,
+          "selection_gap": 0.01187303483289065,
+          "total_regret": 0.02403900330569428
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.06813090284340426,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.010797871492803219,
+          "selection_gap": 0.0,
+          "total_regret": 0.010797871492803219
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.3608307147372933,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.08484922427246429,
+          "selection_gap": 0.025435758426157515,
+          "total_regret": 0.1102849826986218
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.3863401864508539,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.04909196869779012,
+          "selection_gap": 0.015406533535544331,
+          "total_regret": 0.06449850223333445
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.42262945697769605,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10817905861888778,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.004644946195693209,
+          "selection_gap": 0.0,
+          "total_regret": 0.004644946195693209
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.43267863961716224,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.003076057658400466,
+          "selection_gap": 0.006849845198419774,
+          "total_regret": 0.00992590285682024
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.30250079185596057,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.4653243169141851,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.028414397045702033,
+          "selection_gap": 0.022570877283159596,
+          "total_regret": 0.05098527432886163
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.06580511890165072,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.0796313694203262,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.047314415197016325,
+          "selection_gap": 0.0,
+          "total_regret": 0.047314415197016325
+        }
+      ],
+      "proposals": [
+        "svr",
+        "hist"
+      ],
+      "prespecified_comparator": false
+    },
+    {
+      "policy": "forest,extra",
+      "datasets": 12,
+      "decisions": 24,
+      "final_nmae": 0.30642350573684235,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.0041493705391081335,
+      "selection_gap": 0.011301627132150636,
+      "total_regret": 0.015450997671258768,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.4508511070660906,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.0,
+          "selection_gap": 0.00024436867599653134,
+          "total_regret": 0.00024436867599653134
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.06317191522180077,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.0,
+          "selection_gap": 0.005838883871199723,
+          "total_regret": 0.005838883871199723
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2902794774772442,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.0,
+          "selection_gap": 0.03973374543857269,
+          "total_regret": 0.03973374543857269
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.3806875804343993,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.0,
+          "selection_gap": 0.05884589621687983,
+          "total_regret": 0.05884589621687983
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.46310225227413904,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.04047279529644299,
+          "selection_gap": 0.0,
+          "total_regret": 0.04047279529644299
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10389336827585369,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.0003592558526591058,
+          "selection_gap": 0.0,
+          "total_regret": 0.0003592558526591058
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.422752736760342,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.3130522476298923,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.010551455773931712,
+          "total_regret": 0.010551455773931712
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.43474421819455056,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.0,
+          "selection_gap": 0.02040517560922714,
+          "total_regret": 0.02040517560922714
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.07476551422184624,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.008960395320195505,
+          "selection_gap": 0.0,
+          "total_regret": 0.008960395320195505
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.03231695422330988,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        }
+      ],
+      "proposals": [
+        "forest",
+        "extra"
+      ],
+      "prespecified_comparator": false
+    },
+    {
+      "policy": "forest,hist",
+      "datasets": 12,
+      "decisions": 24,
+      "final_nmae": 0.3051889216186347,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.012181076594945087,
+      "selection_gap": 0.002035336958106025,
+      "total_regret": 0.014216413553051113,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.4554947535400311,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.0,
+          "selection_gap": 0.004888015149937058,
+          "total_regret": 0.004888015149937058
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.06317191522180077,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.0,
+          "selection_gap": 0.005838883871199723,
+          "total_regret": 0.005838883871199723
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2505457320386715,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.3992050521433338,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.0681694252835236,
+          "selection_gap": 0.009193942642290731,
+          "total_regret": 0.07736336792581433
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.4673019061641961,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.04239898668755282,
+          "selection_gap": 0.0022734624989471652,
+          "total_regret": 0.044672449186499985
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.11865643434134132,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.015122321918146747,
+          "selection_gap": 0.0,
+          "total_regret": 0.015122321918146747
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.422752736760342,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.30250079185596057,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.4348212278354413,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.020482185250117885,
+          "selection_gap": 0.0,
+          "total_regret": 0.020482185250117885
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.06803485823654835,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.0,
+          "selection_gap": 0.002229739334897625,
+          "total_regret": 0.002229739334897625
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.03231695422330988,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        }
+      ],
+      "proposals": [
+        "forest",
+        "hist"
+      ],
+      "prespecified_comparator": false
+    },
+    {
+      "policy": "extra,hist",
+      "datasets": 12,
+      "decisions": 24,
+      "final_nmae": 0.30570119217878355,
+      "global_final_minimum": 0.29097250806558356,
+      "search_gap": 0.012708944864513298,
+      "selection_gap": 0.0020197392486866737,
+      "total_regret": 0.01472868411319997,
+      "by_dataset": [
+        {
+          "dataset": "1030_ERA",
+          "final_nmae": 0.6474646970626395,
+          "global_final_minimum": 0.6474646970626395,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "547_no2",
+          "final_nmae": 0.45966432829593956,
+          "global_final_minimum": 0.4506067383900941,
+          "search_gap": 0.00441394343190496,
+          "selection_gap": 0.004643646473940527,
+          "total_regret": 0.009057589905845487
+        },
+        {
+          "dataset": "560_bodyfat",
+          "final_nmae": 0.07568928391396461,
+          "global_final_minimum": 0.05733303135060104,
+          "search_gap": 0.010797871492803219,
+          "selection_gap": 0.007558381070560352,
+          "total_regret": 0.01835625256336357
+        },
+        {
+          "dataset": "auto_insurance_price",
+          "final_nmae": 0.2902794774772442,
+          "global_final_minimum": 0.2505457320386715,
+          "search_gap": 0.03973374543857269,
+          "selection_gap": 0.0,
+          "total_regret": 0.03973374543857269
+        },
+        {
+          "dataset": "auto_insurance_losses",
+          "final_nmae": 0.32184168421751946,
+          "global_final_minimum": 0.32184168421751946,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "solar_flare",
+          "final_nmae": 0.46310225227413904,
+          "global_final_minimum": 0.42262945697769605,
+          "search_gap": 0.04047279529644299,
+          "selection_gap": 0.0,
+          "total_regret": 0.04047279529644299
+        },
+        {
+          "dataset": "690_visualizing_galaxy",
+          "final_nmae": 0.10389336827585369,
+          "global_final_minimum": 0.10353411242319457,
+          "search_gap": 0.0003592558526591058,
+          "selection_gap": 0.0,
+          "total_regret": 0.0003592558526591058
+        },
+        {
+          "dataset": "712_chscase_geyser1",
+          "final_nmae": 0.43267863961716224,
+          "global_final_minimum": 0.422752736760342,
+          "search_gap": 0.008442515191012745,
+          "selection_gap": 0.0014833876658074951,
+          "total_regret": 0.00992590285682024
+        },
+        {
+          "dataset": "695_chatfield_4",
+          "final_nmae": 0.3130522476298923,
+          "global_final_minimum": 0.30250079185596057,
+          "search_gap": 0.0,
+          "selection_gap": 0.010551455773931712,
+          "total_regret": 0.010551455773931712
+        },
+        {
+          "dataset": "666_rmftsa_ladata",
+          "final_nmae": 0.4143390425853234,
+          "global_final_minimum": 0.4143390425853234,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "nikuradse_1",
+          "final_nmae": 0.06580511890165072,
+          "global_final_minimum": 0.06580511890165072,
+          "search_gap": 0.0,
+          "selection_gap": 0.0,
+          "total_regret": 0.0
+        },
+        {
+          "dataset": "first_principles_supernovae_zg",
+          "final_nmae": 0.08060416589407374,
+          "global_final_minimum": 0.03231695422330988,
+          "search_gap": 0.04828721167076386,
+          "selection_gap": 0.0,
+          "total_regret": 0.04828721167076386
+        }
+      ],
+      "proposals": [
+        "extra",
+        "hist"
+      ],
+      "prespecified_comparator": false
+    }
+  ],
+  "evaluated_sets": {
+    "N": {
+      "extra,ridge,svr": 10,
+      "hist,ridge,svr": 10,
+      "extra,hist,ridge": 22,
+      "forest,ridge,svr": 5,
+      "extra,forest,ridge": 1
+    },
+    "W": {
+      "forest,hist,ridge": 6,
+      "extra,hist,ridge": 26,
+      "hist,ridge,svr": 16
+    },
+    "F": {
+      "extra,hist,ridge": 34,
+      "hist,ridge,svr": 4,
+      "forest,hist,ridge": 10
+    }
+  },
+  "target_splits": 24,
+  "validation_winners": {
+    "ridge": 5,
+    "hist": 2,
+    "forest": 8,
+    "extra": 6,
+    "svr": 3
+  },
+  "final_winners": {
+    "ridge": 5,
+    "forest": 9,
+    "extra": 5,
+    "svr": 3,
+    "hist": 2
+  },
+  "hist_better_than_ridge": {
+    "validation": 14,
+    "final": 10
+  },
+  "source_hashes": {
+    "paper/analysis/results/prior_tabular_transfer_raw/episode_and_endpoint_audit.json": "f79d64061e9fa2f2d1175009bb081b85a246954860e6ed6c5758f04adfe3c1d3",
+    "paper/analysis/results/prior_tabular_transfer_raw/analysis.json": "f820a0bb86c8c2f6efd4d1612362b4655072966d5bfd19eb91943579075724f6",
+    "paper/analysis/results/prior_tabular_transfer_raw/design.json": "320a35273bb77140d10904f77669fdedfb1d14034bd5c28cdbc1bbb39e3b861c",
+    "paper/analysis/results/prior_tabular_transfer_raw/fits.jsonl": "492322f9e3ecf3d52ab706f899234258cbe529b45ad4adc6a5f7c3dcbfab4ba8"
+  },
+  "analyzer_sha256": "66741b3ba64d66c55982ffd72de457d40a2a27fb1c023ec43f1a7c2f53cf0438",
+  "limitations": "Final minima use unavailable test information and are diagnostic bounds, not deployable policies. All six pairs are shown; selecting their best after inspecting endpoints is not prospective evidence. Differences are not causal mediation; datasets are deliberately selected and splits/draws are repetitions."
+}

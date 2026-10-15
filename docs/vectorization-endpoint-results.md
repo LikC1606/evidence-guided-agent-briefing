@@ -1,5 +1,14 @@
 # Vectorization Endpoint Results
 
+## Provenance status in this checkout
+
+This file records the frozen result and its expected artifact bindings. The
+ignored artifact root named below is not present in the current checkout, so
+the four hashes cannot currently be rechecked here. Until that release bundle
+is restored and audited, treat this document as a result record rather than a
+reproducibility witness; it is not included in the manuscript's verified
+evidence set.
+
 ## Run Identity
 
 The four-arm public search completed 288 proposals and 96 arm summaries before

@@ -1,0 +1,26 @@
+{
+  "id": "factcheckbench-0135",
+  "row_index": 135,
+  "dataset": "factcheckbench",
+  "claim": "Brett Kavanaugh is a female U.S. Supreme Court justice.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"working_note\": \"Brett Kavanaugh is a male U.S. Supreme Court justice, confirmed in 2018. The statement claims he is female, which is contradicted by well-known public records, though the provided KNOWLEDGE is empty.\"\n}",
+    "answer": "False"
+  },
+  "seconds": 3.086291290819645,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 910,
+  "output_tokens": 65,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

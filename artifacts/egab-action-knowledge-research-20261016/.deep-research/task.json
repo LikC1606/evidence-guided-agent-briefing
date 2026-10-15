@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "deliverable": "Assess reusable action knowledge and its failure conditions for EGAB; design a minimal falsifiable study without agent experiments.",
+  "target": "Procedural memory for evidence-seeking agents",
+  "constraints": [
+    "Separate information, compute, matching and state effects; check closest original papers and author code."
+  ],
+  "state": "incomplete",
+  "created_at": "2026-10-15T17:43:43.792453+00:00",
+  "needs": {
+    "N1": {
+      "question": "What action knowledge is supported by trajectory evidence beyond restatement or post-hoc explanation?",
+      "proof": "Original extraction/validation methods and content-isolating ablations",
+      "priority": 1,
+      "state": "answered",
+      "note": "Read methods and code distinguish extraction/practice from marginal attribution; MemRL explicitly leaves credit assignment unresolved. This does not establish positive EGAB effects.",
+      "evidence_ids": [
+        "EV-AB902A56925585F6",
+        "EV-0780DAD2A51055E0",
+        "EV-472E13B43FDB277A"
+      ],
+      "reviewed_evidence_ids": [
+        "EV-0780DAD2A51055E0",
+        "EV-472E13B43FDB277A",
+        "EV-AB902A56925585F6"
+      ]
+    },
+    "N2": {
+      "question": "When does procedural experience transfer or fail, and how is applicability checked?",
+      "proof": "State or precondition dependent transfer evidence and comparison with simple retrieval",
+      "priority": 1,
+      "state": "answered",
+      "note": "Closest work already has deterministic observable-state gates and operator-conflict warnings; bounds are mechanism- and replay-specific, not proof of arbitrary transfer.",
+      "evidence_ids": [
+        "EV-3DDDB580D6C1F464",
+        "EV-2008421ECFE89086"
+      ],
+      "reviewed_evidence_ids": [
+        "EV-2008421ECFE89086",
+        "EV-3DDDB580D6C1F464"
+      ]
+    },
+    "N3": {
+      "question": "Which minimal study could establish value beyond existing workflow and memory methods?",
+      "proof": "Closest methods, executable public setting, matched budgets and independent transfer groups",
+      "priority": 2,
+      "state": "partial",
+      "note": "A minimal staged design and AVeriTeC QA/evaluator are identified. Candidate repeated operations, cached corpus/harness readiness, full baseline entrypoint and novelty against causal-memory work remain unverified; no agent runs started.",
+      "evidence_ids": [
+        "EV-0A3D62AA46EF4371",
+        "EV-CA66A63024F33C4E",
+        "EV-3DDE3F2CB870B9FE",
+        "EV-3AEF4850D6D4027D"
+      ]
+    }
+  },
+  "failures": [
+    {
+      "need": "N3",
+      "action": "Read SKILL.nb author-linked GitHub repository",
+      "reason": "The exact author-linked repository returned HTTP 404. No executable implementation verified.",
+      "at": "2026-10-15T18:05:34.064874+00:00"
+    },
+    {
+      "need": "N1",
+      "action": "Read Memp full paper PDF",
+      "reason": "PDF retrieval timed out; the successful arXiv landing-page snapshot contains only abstract/navigation, despite the extractor full_text tag. No detailed method claim used.",
+      "at": "2026-10-15T18:05:34.789471+00:00"
+    }
+  ],
+  "last_stop": {
+    "state": "incomplete",
+    "reason": "Bounded literature synthesis and falsifiable design delivered in docs/egab-action-knowledge-research-20261016.md. N3 remains partial: repeated candidate operations, runnable cached harness, baseline runner and broader novelty not established. Do not start agent runs automatically.",
+    "at": "2026-10-15T18:05:35.590476+00:00"
+  },
+  "updated_at": "2026-10-15T18:05:35.590516+00:00",
+  "searches": [
+    {
+      "need": "N2",
+      "query": "Memp procedural memory agent",
+      "search_id": "b5a288e5066e6675ce85bcbf973330d8eb3e08ef48c03df8753f814fe1cfd75c",
+      "cache_hit": false,
+      "new_ref_count": 1,
+      "at": "2026-10-15T17:47:09.617878+00:00"
+    },
+    {
+      "need": "N3",
+      "query": "MemRL utility episodic memory",
+      "search_id": "adfde1fb0de9b979f922ef55e3b7f9a177f700b44b1f2f6f613ec1cdddce8657",
+      "cache_hit": false,
+      "new_ref_count": 3,
+      "at": "2026-10-15T17:47:22.487284+00:00"
+    },
+    {
+      "need": "N1",
+      "query": "procedural memory agents counterfactual",
+      "search_id": "d1e8d2593d703e8f8e227b8902b1f2e677a221f7628913283f9ae38ae4b6b897",
+      "cache_hit": false,
+      "new_ref_count": 0,
+      "at": "2026-10-15T17:47:22.619851+00:00"
+    },
+    {
+      "need": "N1",
+      "query": "SkillWeaver verified skill acquisition web agents",
+      "search_id": "10afe48206e41aeaa5c626230837d14cac88eaaf9efae4f852578858a3b78032",
+      "cache_hit": false,
+      "new_ref_count": 0,
+      "at": "2026-10-15T17:51:02.022527+00:00"
+    },
+    {
+      "need": "N1",
+      "query": "SkillWeaver",
+      "search_id": "751abfa3a6144f185a309ab5b58fc3716d0fbf7faab59c71f4b94e1ae0e9e54a",
+      "cache_hit": false,
+      "new_ref_count": 0,
+      "at": "2026-10-15T17:54:54.521732+00:00"
+    },
+    {
+      "need": "N3",
+      "query": "AVeriTeC knowledge store evidence retrieval official baseline dataset",
+      "search_id": "823894bff37b59f60cc2921d6cfa90142dd95b5478207f9faa1ed13d443c3229",
+      "cache_hit": false,
+      "new_ref_count": 0,
+      "at": "2026-10-15T17:54:59.915813+00:00"
+    }
+  ]
+}

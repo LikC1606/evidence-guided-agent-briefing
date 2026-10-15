@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0220",
+  "row_index": 220,
+  "dataset": "factcheckbench",
+  "claim": "New Jersey is a top peach-producing state in U.S.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "New Jersey top peach producing state USDA",
+        "result": "California is by far the largest peach-producing State in the United States. s harvest yielded 475,000 tons of fruit, USDA's National 2023 ... New Jersey peach producers harvested 46 million pounds of peaches in 2018 with a production value of just over $41 million, an increase of ... The top four states in peach production are California, South Carolina, Georgia and New Jersey. United States total peach production in 2021 was 661,890 tons ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The top four states in peach production are California, South Carolina, Georgia and New Jersey.\"\n        }\n      ],\n      \"reason\": \"The retrieved knowledge explicitly identifies New Jersey as one of the top four peach-producing states, confirming the entity and relation in the statement.\",\n      \"next_test\": \"No further testing needed for identity.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The top four states in peach production are California, South Carolina, Georgia and New Jersey.\"\n        }\n      ],\n      \"reason\": \"The material claim that New Jersey is a top peach-producing state is directly supported by the ranking of top four states, which includes New Jersey.\",\n      \"next_test\": \"No further testing needed for coverage.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No explicit contradictory evidence was observed; the statement is supported, so counterevidence remains unresolved.\",\n      \"next_test\": \"No further testing needed.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 14.945354683324695,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2504,
+  "output_tokens": 543,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The top four states in peach production are California, South Carolina, Georgia and New Jersey."
+        }
+      ],
+      "reason": "The retrieved knowledge explicitly identifies New Jersey as one of the top four peach-producing states, confirming the entity and relation in the statement.",
+      "next_test": "No further testing needed for identity."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The top four states in peach production are California, South Carolina, Georgia and New Jersey."
+        }
+      ],
+      "reason": "The material claim that New Jersey is a top peach-producing state is directly supported by the ranking of top four states, which includes New Jersey.",
+      "next_test": "No further testing needed for coverage."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No explicit contradictory evidence was observed; the statement is supported, so counterevidence remains unresolved.",
+      "next_test": "No further testing needed."
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "all_attempted": true,
+  "all_valid": true,
+  "completed_episodes": 320,
+  "conditions": {
+    "fire_evidence": {
+      "arms": {
+        "native_final": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.9,
+          "macro_f1": 0.8809523809523809,
+          "false_recall": 0.8695652173913043,
+          "confusion": {
+            "tp": 52,
+            "tn": 20,
+            "fp": 3,
+            "fn": 5
+          },
+          "search_requests": 0,
+          "input_tokens": 20305,
+          "output_tokens": 1421,
+          "zero_search_completed": 80,
+          "wrong_zero_search": 8,
+          "true_precision": 0.9454545454545454,
+          "true_recall": 0.9122807017543859,
+          "true_f1": 0.9285714285714286,
+          "false_precision": 0.8,
+          "false_f1": 0.8333333333333334
+        },
+        "compact_rule": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.8875,
+          "macro_f1": 0.8608695652173913,
+          "false_recall": 0.782608695652174,
+          "confusion": {
+            "tp": 53,
+            "tn": 18,
+            "fp": 5,
+            "fn": 4
+          },
+          "search_requests": 0,
+          "input_tokens": 25428,
+          "output_tokens": 880,
+          "zero_search_completed": 80,
+          "wrong_zero_search": 9,
+          "true_precision": 0.9137931034482759,
+          "true_recall": 0.9298245614035088,
+          "true_f1": 0.9217391304347826,
+          "false_precision": 0.8181818181818182,
+          "false_f1": 0.8
+        }
+      },
+      "all_80_accuracy": {
+        "native_final": 0.9,
+        "compact_rule": 0.8875
+      },
+      "paired": {
+        "attempted_pairs": 80,
+        "rule_only_correct": 1,
+        "native_only_correct": 2,
+        "mcnemar_exact_p": 1.0
+      },
+      "token_ratio": 1.2108993832274695
+    },
+    "egab_evidence": {
+      "arms": {
+        "native_final": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.85,
+          "macro_f1": 0.829059829059829,
+          "false_recall": 0.8695652173913043,
+          "confusion": {
+            "tp": 48,
+            "tn": 20,
+            "fp": 3,
+            "fn": 9
+          },
+          "search_requests": 0,
+          "input_tokens": 30265,
+          "output_tokens": 975,
+          "zero_search_completed": 80,
+          "wrong_zero_search": 12,
+          "true_precision": 0.9411764705882353,
+          "true_recall": 0.8421052631578947,
+          "true_f1": 0.8888888888888888,
+          "false_precision": 0.6896551724137931,
+          "false_f1": 0.7692307692307693
+        },
+        "compact_rule": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.9,
+          "macro_f1": 0.8809523809523809,
+          "false_recall": 0.8695652173913043,
+          "confusion": {
+            "tp": 52,
+            "tn": 20,
+            "fp": 3,
+            "fn": 5
+          },
+          "search_requests": 0,
+          "input_tokens": 35388,
+          "output_tokens": 880,
+          "zero_search_completed": 80,
+          "wrong_zero_search": 8,
+          "true_precision": 0.9454545454545454,
+          "true_recall": 0.9122807017543859,
+          "true_f1": 0.9285714285714286,
+          "false_precision": 0.8,
+          "false_f1": 0.8333333333333334
+        }
+      },
+      "all_80_accuracy": {
+        "native_final": 0.85,
+        "compact_rule": 0.9
+      },
+      "paired": {
+        "attempted_pairs": 80,
+        "rule_only_correct": 4,
+        "native_only_correct": 0,
+        "mcnemar_exact_p": 0.125
+      },
+      "token_ratio": 1.1609475032010244
+    }
+  },
+  "screen_passed": false,
+  "new_searches": 0,
+  "limitations": [
+    "Reused development claims, not a held-out test",
+    "Frozen evidence and a mandatory binary verdict, not end-to-end agent performance",
+    "One stochastic generation per prompt; paired conditions share the same claims",
+    "EGAB native responses were generated earlier; FIRE primary comparison uses fresh interleaved responses",
+    "A calibration rule supplies no new external task facts or verified evidence states"
+  ]
+}

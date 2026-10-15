@@ -1,0 +1,5 @@
+model,reference,observed_gain,gain_if_all_reference_length_failures_succeed,gain_if_all_reference_invalid_candidates_succeed,denominator
+deepseek,none,11,11,11,12
+deepseek,topical,12,12,11,12
+glm-flash,none,11,4,3,12
+glm-flash,topical,10,1,1,12

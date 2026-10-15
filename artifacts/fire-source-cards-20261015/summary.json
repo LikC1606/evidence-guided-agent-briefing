@@ -1,0 +1,117 @@
+{
+  "all_valid": true,
+  "completed": 240,
+  "attempted": 240,
+  "arms": {
+    "fire": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "correct": 71,
+      "accuracy": 0.8875,
+      "macro_f1": 0.8474253019707565,
+      "true_precision": 0.9333333333333333,
+      "true_recall": 0.9180327868852459,
+      "true_f1": 0.9256198347107438,
+      "false_precision": 0.75,
+      "false_recall": 0.7894736842105263,
+      "false_f1": 0.7692307692307693,
+      "confusion": {
+        "tp": 56,
+        "tn": 15,
+        "fp": 4,
+        "fn": 5
+      },
+      "search_requests": 77,
+      "zero_search": 3,
+      "model_calls": 159,
+      "tokens": 48833
+    },
+    "prose": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "correct": 67,
+      "accuracy": 0.8375,
+      "macro_f1": 0.7990338164251207,
+      "true_precision": 0.9444444444444444,
+      "true_recall": 0.8360655737704918,
+      "true_f1": 0.8869565217391304,
+      "false_precision": 0.6153846153846154,
+      "false_recall": 0.8421052631578947,
+      "false_f1": 0.7111111111111111,
+      "confusion": {
+        "tp": 51,
+        "tn": 16,
+        "fp": 3,
+        "fn": 10
+      },
+      "search_requests": 76,
+      "zero_search": 5,
+      "model_calls": 162,
+      "tokens": 96044
+    },
+    "egab": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "correct": 69,
+      "accuracy": 0.8625,
+      "macro_f1": 0.8299516908212561,
+      "true_precision": 0.9629629629629629,
+      "true_recall": 0.8524590163934426,
+      "true_f1": 0.9043478260869565,
+      "false_precision": 0.6538461538461539,
+      "false_recall": 0.8947368421052632,
+      "false_f1": 0.7555555555555555,
+      "confusion": {
+        "tp": 52,
+        "tn": 17,
+        "fp": 2,
+        "fn": 9
+      },
+      "search_requests": 78,
+      "zero_search": 4,
+      "model_calls": 159,
+      "tokens": 99718
+    }
+  },
+  "paired": {
+    "fire": {
+      "pairs": 80,
+      "helped": 3,
+      "harmed": 5,
+      "accuracy_difference": -0.025,
+      "macro_f1_difference": -0.017473611149500412,
+      "mcnemar_exact_p": 0.7265625,
+      "macro_f1_bootstrap_95_percentile": [
+        -0.10071930644751192,
+        0.06780952380952376
+      ]
+    },
+    "prose": {
+      "pairs": 80,
+      "helped": 3,
+      "harmed": 1,
+      "accuracy_difference": 0.025,
+      "macro_f1_difference": 0.03091787439613536,
+      "mcnemar_exact_p": 0.625,
+      "macro_f1_bootstrap_95_percentile": [
+        -0.014661253280839892,
+        0.09444774840669268
+      ]
+    }
+  },
+  "egab_token_ratio": 2.0420207646468578,
+  "screen_passed": false,
+  "limitations": [
+    "Development sample excluding the three named earlier batches; no claim of an untouched publication test",
+    "One stochastic run on one service; contemporaneous searches may differ between arms",
+    "Adds source context to native FIRE; prose control receives the same information and prior",
+    "This is a source-indexed document-only EGAB candidate, not the earlier self-reported belief-state method",
+    "Source context and exact quotes establish provenance, not truth or semantic applicability",
+    "Prior is inherited from a source-grounded but unreviewed bundle; transfer remains unverified",
+    "No semantic state updater or external judge; no causal isolation of all card components",
+    "Original labels retained; no exclusion of ambiguous claims or failed outputs"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "captured_at": 1791982950.6520283,
+  "model": "deepseek",
+  "search_backend": "serper",
+  "overall": {
+    "expected": 559,
+    "attempted": 559,
+    "completed": 559,
+    "failures": 0,
+    "confusion": {
+      "tp": 343,
+      "tn": 94,
+      "fp": 89,
+      "fn": 33
+    },
+    "true_precision": 0.7939814814814815,
+    "true_recall": 0.9122340425531915,
+    "true_f1": 0.849009900990099,
+    "false_precision": 0.7401574803149606,
+    "false_recall": 0.5136612021857924,
+    "false_f1": 0.6064516129032258,
+    "accuracy_completed": 0.7817531305903399,
+    "search_requests": 536,
+    "input_tokens": 342357,
+    "output_tokens": 17320
+  },
+  "datasets": {
+    "factool_qa": {
+      "expected": 233,
+      "attempted": 233,
+      "completed": 233,
+      "failures": 0,
+      "confusion": {
+        "tp": 163,
+        "tn": 31,
+        "fp": 25,
+        "fn": 14
+      },
+      "true_precision": 0.8670212765957447,
+      "true_recall": 0.9209039548022598,
+      "true_f1": 0.8931506849315068,
+      "false_precision": 0.6888888888888889,
+      "false_recall": 0.5535714285714286,
+      "false_f1": 0.6138613861386139,
+      "accuracy_completed": 0.8326180257510729,
+      "search_requests": 236,
+      "input_tokens": 140024,
+      "output_tokens": 7170
+    },
+    "felm_wk": {
+      "expected": 184,
+      "attempted": 184,
+      "completed": 184,
+      "failures": 0,
+      "confusion": {
+        "tp": 85,
+        "tn": 38,
+        "fp": 47,
+        "fn": 14
+      },
+      "true_precision": 0.6439393939393939,
+      "true_recall": 0.8585858585858586,
+      "true_f1": 0.7359307359307359,
+      "false_precision": 0.7307692307692307,
+      "false_recall": 0.4470588235294118,
+      "false_f1": 0.5547445255474452,
+      "accuracy_completed": 0.6684782608695652,
+      "search_requests": 163,
+      "input_tokens": 117825,
+      "output_tokens": 5545
+    },
+    "bingcheck": {
+      "expected": 142,
+      "attempted": 142,
+      "completed": 142,
+      "failures": 0,
+      "confusion": {
+        "tp": 95,
+        "tn": 25,
+        "fp": 17,
+        "fn": 5
+      },
+      "true_precision": 0.8482142857142857,
+      "true_recall": 0.95,
+      "true_f1": 0.8962264150943396,
+      "false_precision": 0.8333333333333334,
+      "false_recall": 0.5952380952380952,
+      "false_f1": 0.6944444444444444,
+      "accuracy_completed": 0.8450704225352113,
+      "search_requests": 137,
+      "input_tokens": 84508,
+      "output_tokens": 4605
+    }
+  },
+  "full_paper_reproduction": false,
+  "paper_score_comparable": false
+}

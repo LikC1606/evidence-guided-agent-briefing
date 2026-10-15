@@ -1,0 +1,11 @@
+model,material,planned,correct_mapping,inverse_mapping,single_estimand,mixed_conventions,other_numeric,invalid_code,target_convention_compatible,length_terminated
+deepseek,boundary,12,10,0,0,0,2,0,10,0
+deepseek,fact,12,12,0,0,0,0,0,12,0
+deepseek,none,12,1,1,7,0,3,0,9,0
+deepseek,topical,12,0,2,4,0,5,1,6,0
+deepseek,wrong,12,0,10,0,0,1,1,10,0
+glm-flash,boundary,12,12,0,0,0,0,0,12,0
+glm-flash,fact,12,12,0,0,0,0,0,12,0
+glm-flash,none,12,1,2,1,0,0,8,4,7
+glm-flash,topical,12,2,0,1,0,0,9,3,9
+glm-flash,wrong,12,0,10,0,0,0,2,10,2

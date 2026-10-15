@@ -5,6 +5,9 @@ description: Use when a scientific agent must choose experiments under a finite 
 
 # Evidence-Guided Experiment Planning
 
+> 研究状态（2026-10-11）：项目已暂停并重置。本技能保留用于历史复现，
+> 不代表当前研究主线或已验证的方法增益。当前状态见 [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md)。
+
 Use this skill to turn task-visible scientific evidence into a falsifiable,
 reversible planning prior for a downstream agent's budgeted search. Keep frozen
 source content separate from runtime state derived from the treatment agent's

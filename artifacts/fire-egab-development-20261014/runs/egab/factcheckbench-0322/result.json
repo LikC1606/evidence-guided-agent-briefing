@@ -1,0 +1,48 @@
+{
+  "id": "factcheckbench-0322",
+  "row_index": 322,
+  "dataset": "factcheckbench",
+  "claim": "The American Fantasy Press publishes collectible works.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No knowledge passages were provided, so the entity 'American Fantasy Press' and the relation 'publishes collectible works' could not be verified or distinguished from potential namesakes.\",\n      \"next_test\": \"Search for specific publications or official publisher information to confirm the entity and its publishing activities.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No evidence was available to support the material information unit 'publishes collectible works'.\",\n      \"next_test\": \"Search for the publisher's catalog or descriptions of their publications to verify the claim.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No evidence was available to either support or contradict the statement.\",\n      \"next_test\": \"Search for information that might explicitly state the publisher's focus or lack thereof on collectible works.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 4.651821691542864,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 1144,
+  "output_tokens": 258,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No knowledge passages were provided, so the entity 'American Fantasy Press' and the relation 'publishes collectible works' could not be verified or distinguished from potential namesakes.",
+      "next_test": "Search for specific publications or official publisher information to confirm the entity and its publishing activities."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No evidence was available to support the material information unit 'publishes collectible works'.",
+      "next_test": "Search for the publisher's catalog or descriptions of their publications to verify the claim."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No evidence was available to either support or contradict the statement.",
+      "next_test": "Search for information that might explicitly state the publisher's focus or lack thereof on collectible works."
+    }
+  }
+}

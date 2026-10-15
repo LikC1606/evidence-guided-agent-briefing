@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0447",
+  "dataset": "factcheckbench",
+  "row_index": 447,
+  "claim": "Bristly Bellflowers are found in meadows.",
+  "label": "true",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Bristly Bellflower habitat wild meadows",
+        "result": "Habitat: Bristly Bellflower is a plant of the north temperate zones of Eurasia. It grows in woodlands, dry grasslands and uplands where it is not too moist ... Bristly bellflower's original habitats are in central European park-like forests, hedgerows and damp meadows. The species could well be an ancient arrival ... Campanula cervicaria (Bristly Bellflower) ; Habitat: sun; moist to dry meadows, woodland edges ; Bloom season: July - August ; Plant height: 1 to 2 feet ; Wetland ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.119534529745579,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1103,
+  "output_tokens": 29,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

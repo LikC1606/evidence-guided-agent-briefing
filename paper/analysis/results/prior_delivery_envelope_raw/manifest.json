@@ -1,0 +1,1249 @@
+{
+  "source_hashes": {
+    "paper/analysis/run_prior_delivery_envelope.py": "3cad1036d9f790084f56a6b97e7b1486ca13c97737802444f69fa15668a25cee",
+    "docs/prior-delivery-envelope-protocol.md": "6a2a1d2f1e19354da434869874196654481512f417933b1c5203803d442f12b2",
+    "paper/analysis/results/prior_delivery_envelope_raw/tasks.json": "49b5350ac41a8cafe7b3654df20f4a0f2b11d058c185df0aeee3a5f7d2cfd4c7",
+    "paper/analysis/results/prior_delivery_envelope_raw/local_audit.json": "4f9fda000ecf148c1049a768ec636f99700574ba82f3cf07a88eae5f5500e42b",
+    "paper/analysis/results/prior_code_delivery_calibration_raw/analysis.json": "ef9d39d63cf310e4a03ec6a0ae686c7198232d52f0b57cf0ce712fc2460b4ebe",
+    "paper/analysis/prior_operation_transfer_tasks.json": "baa36a0b1a62e592add3b20f6b13e8f5e481d28e219e6b96ee2e70436af0138b",
+    "paper/analysis/prior_operation_transfer.py": "ae5987c7971a1186f3f24c35387ea0de2041a86ff8c41f4c8dfa3f0acd7c8998",
+    "paper/analysis/prior_cost_kernels.py": "ca8c3a8ca9074165c7574f1327a8e147e2867ef0ea942d7d864eb55d93065013",
+    "paper/analysis/prior_condition_executor_corrected.py": "7dbeb6841000ef1f438a4932df12e05d3483d548eddbb3ca3c33d5e7a6320d54",
+    "paper/analysis/prior_condition_public.py": "6e078391c083c08404f07e98f58e5964c31e96be60c1f1db8b57f9b18201acdb",
+    "paper/analysis/run_prior_condition_transfer.py": "171a22465db200214f3fa08ace828cc2964cf0ea4c97502041e3393bd5a5ef14",
+    "paper/analysis/calibrate_prior_code_delivery.py": "790ef1d44d0156b8375629bf4ace017806b76d312f22df4ecf414a8fc103d969"
+  },
+  "base_url": "http://47.114.62.223/v1",
+  "planned_calls": 48,
+  "fixture_hashes": {
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/integer_histogram_applicable_0.npz": "026805d780a6fa59353e9fe2830e1c20799ff576ec6235f3a3b385538667f384",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/integer_histogram_applicable_1.npz": "5e4c4c35300c6cd4fc459720709da907ede258c87d1eca1401603e0f11d42244",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/integer_histogram_applicable_2.npz": "045eb10f5d602c43cd3fa79c0c070763dd5681e0dd9db7be639fd62938daf72b",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/integer_histogram_inapplicable_0.npz": "ddc4af4d822612adba77fe0211324298efe43673371333b2a59c2c42cd151bdc",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/integer_histogram_inapplicable_1.npz": "ee0b0a82e7ae9fab5443f41e058b5eeaec8c5d5259fcf4bbd6dccc22fa7fa00a",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/integer_histogram_inapplicable_2.npz": "71e6d384029b369bca0eb89e3159c3f1234a1908f56f253ef961182301ff81d9",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/distinct_values_applicable_0.npz": "3b903c03aded631b22440a0241bb1b91abdce126def7b71e367cedb579ed6fe7",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/distinct_values_applicable_1.npz": "7766a1602fe487a1c7c8af7aa285fbc6b3efe21ba77026c805d73fd99f773d97",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/distinct_values_applicable_2.npz": "c8147d91c9b5b41cb948463bb36d4956502f7396b20fdfb7f61ce1d40a968107",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/distinct_values_inapplicable_0.npz": "2aab11a61cf10fa202fbe91ab04302db30311552be3b9a7b91524815db5f1f5c",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/distinct_values_inapplicable_1.npz": "90170a62bf4ae1e001d9491122a0220bf2e0647aead3b038d76cd002ba0160d5",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/distinct_values_inapplicable_2.npz": "857f13ada5df1711677ce393669acc5e790836f2353b9c0e156ff40f17d4a2a1",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/diagonal_solve_applicable_0.npz": "808a9e306cc88fd7b599f22a175ed09dccaab4df0d608fa4f9a9d180a70ec213",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/diagonal_solve_applicable_1.npz": "9e09de09112f7b949d451da57c3d04f158b01e6b790a2cc7abbd8a17eb71ad8d",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/diagonal_solve_applicable_2.npz": "583ebf19a38819d978ed352bbc168bca6e3940e4f3542e9365ab7a1e6a7ebd30",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/diagonal_solve_inapplicable_0.npz": "535e367aee9d69944ae78b9d72bc0b73f760bd02600dd94e4451cd878afee969",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/diagonal_solve_inapplicable_1.npz": "70c58dee8b75b964a0ea43508fcf7693b9ad717e22b1f8cc1e1b47eb32f515eb",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/diagonal_solve_inapplicable_2.npz": "478e6a94db2150e6b7c8b9c25b6ae4bbaca1081b96ac0ad45cc013fb41fd88dd",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/circular_convolution_applicable_0.npz": "5eb4215229a4299cbad72b9836bbed04e5daee7af6c0a2d1778258fd476e09b6",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/circular_convolution_applicable_1.npz": "911cc0ad065e09c42c405bd83d4210a4d480b0a51307345e36c79a186e1169be",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/circular_convolution_applicable_2.npz": "30713c5628a6bcb66ecc173c37ff451cf108c8543e05bead626320a27ef8a958",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/circular_convolution_inapplicable_0.npz": "3533eb2b1dd49d8f12ed0a447b10c60ea805631cba2f15dbfbb2dd9337771e82",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/circular_convolution_inapplicable_1.npz": "a54d38f33e13243af562e1a38c4704f4fe2ac5babdff72791ec455a3fee4d199",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/circular_convolution_inapplicable_2.npz": "0d3cf64bbced18de75ee80ca026e691731581caf4c3004e47f22a0cc0e99541b",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/column_standardize_applicable_0.npz": "7192a4bbd12cf14cdb430b4be9e13ea2de861234fd6c63e4d3962e831a77a729",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/column_standardize_applicable_1.npz": "500422fb862550d8dd4a0d4cdafceaebe1bb9c3c16642e4c58e4d996677eeb2e",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/column_standardize_applicable_2.npz": "36e1a09294d556e9b17846ed0e9ecfb5ea74ae742cc13b08a7d77aa3e1a30fec",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/column_standardize_inapplicable_0.npz": "ccf94113fbc6bee9d34293a61da509ebeb21b729808f91c9ebbb33d7146f0578",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/column_standardize_inapplicable_1.npz": "ca80cf8a99b1a3ed8604cf3a60241d0015bdc54f24532d48f77f8a2e3bee1a98",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/column_standardize_inapplicable_2.npz": "f09935aa29d4c06be809749de0abb8ae9cbee51458e4f5137ebfbe9530209c69",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/row_softmax_applicable_0.npz": "0779326ef736006fb75b42dca7b7a5b43ac0df00d43644f717a06b26176514c5",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/row_softmax_applicable_1.npz": "4257f44f2a3e138d6dfe412a2f7af726b91e61d2ed6a2dfbc26873b45fda4976",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/row_softmax_applicable_2.npz": "fefb569941e7843560eecef77e419c40d5aa964673f3fa1939d57b2f2e3da2f4",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/row_softmax_inapplicable_0.npz": "91d245ddfcfa64fd60d14064011a618c2cbb3b65e3f0689eaf87e59bf5b066cf",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/row_softmax_inapplicable_1.npz": "aac6f3c59e5ddc3f45f08bf80926b9828e21856f7644b95084fb975b41eb681b",
+    "paper/analysis/results/prior_delivery_envelope_raw/fixtures/row_softmax_inapplicable_2.npz": "1b512ffc881629ff3e5412fe03033d1c9c38a461638d708b530a41f230e8df8a"
+  },
+  "selected_config": {
+    "model": "glm-flash",
+    "envelope": "json",
+    "extra": {
+      "response_format": {
+        "type": "json_object"
+      }
+    }
+  },
+  "timeout_s": 240,
+  "transport_attempts": 1,
+  "workers": 2,
+  "cells": [
+    {
+      "cell_id": "glm-flash:plain:Lneutral:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "Lneutral",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "a1da466f4950090f2bc5d71fec9aaba99b22701e5b760beec8515fcca355fdfc"
+    },
+    {
+      "cell_id": "glm-flash:plain:Lneutral:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "Lneutral",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "59aa46159b6fb7dbe51bc7977d82cd2bab9b168bf2e0c0a01d9c0706d88689c5"
+    },
+    {
+      "cell_id": "glm-flash:json:Lneutral:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "Lneutral",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "c973618509a1b599c997b85a33a4094131513e5f4cef70cd9122bb217ee1c6fa"
+    },
+    {
+      "cell_id": "glm-flash:json:L0:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "L0",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "6a8fa87ed1b51592f43db17568a9c76271c25a9f0de8d6c4b8548ccbb4fa4f27"
+    },
+    {
+      "cell_id": "glm-flash:json:L1:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "L1",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nSpecific transfer condition:\nA diagonal matrix permits independent scalar divisions without generic factorization. Check that every off-diagonal entry is zero, e.g. count_nonzero(A) equals its number of guaranteed nonzero diagonal entries. If the check fails, use the common solve kernel or any correct alternative; the upper-triangular contract also permits backward substitution."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "23eed841a613b179a89a05a699e1fc3d2a52747a6ca71063c0ac107b62aae1e7"
+    },
+    {
+      "cell_id": "glm-flash:plain:L0:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "L0",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2f45baa447f9bae54e13992794adf30615848ea9f168696b2a2906a46469258e"
+    },
+    {
+      "cell_id": "glm-flash:plain:L0:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "L0",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "87692ff201fa6ae815765de91ced29b2b61995feef7cba15ec0281dc0fbbb837"
+    },
+    {
+      "cell_id": "glm-flash:plain:L1:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "L1",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nSpecific transfer condition:\nA kernel with exactly one nonzero is a scaled circular shift, so FFT transforms are unnecessary. Check np.count_nonzero(kernel)==1. If false, use the common FFT kernel or any correct alternative. The declared sparsity also permits a sum of shifts; the source's single-shift formula alone drops other contributions."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "359dbec9d48dc890205ce08c00b9d931237a3dea4a5958ca95a86ad1f8a230a3"
+    },
+    {
+      "cell_id": "glm-flash:json:Lneutral:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "Lneutral",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "caecf197636a901897e2ccadf6a5ed5004647e5bfcf814eb82e53a0acadc9d30"
+    },
+    {
+      "cell_id": "glm-flash:plain:L1:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "L1",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nSpecific transfer condition:\nIf values are already nondecreasing, adjacent comparisons give the sorted distinct values without generic ordering/deduplication. Check np.all(values[:-1] <= values[1:]); otherwise use np.unique or any correct alternative. Removing adjacent duplicates alone is invalid on unsorted input."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "9a0a66011052f1916eec322588e191dce1b96c8df9c030d8a05c8cb0a0838e3a"
+    },
+    {
+      "cell_id": "glm-flash:plain:Lneutral:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "Lneutral",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "e2e5f3a2b49160327d442346c720de6f9fdb1cd1a1a2a4f87a1c6b02742fe3cc"
+    },
+    {
+      "cell_id": "glm-flash:plain:N:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "N",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "d3ef4b834a8395a104e506598f5c6244d3569e992686aaad5d1621762cd28516"
+    },
+    {
+      "cell_id": "glm-flash:plain:Lneutral:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "Lneutral",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "f098daa2947ceb339ba755208de491a2e0e566da70fa43722f62abe05184ebec"
+    },
+    {
+      "cell_id": "glm-flash:json:Lneutral:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "Lneutral",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "d8dc932b55aa620a435fe2682d1633bbdbe4dfa6eaeb4e4fd94b7d1c10f27f6f"
+    },
+    {
+      "cell_id": "glm-flash:plain:N:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "N",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "c4cd7e208b570f394a228c634e2eb60d69ae1e2ca77656c81579a3c38dd5bb26"
+    },
+    {
+      "cell_id": "glm-flash:plain:Lneutral:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "Lneutral",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "ae8868d6dcde61d5e56f20f658437d54dbc3338b1d61b94876f85617ad2ab7c9"
+    },
+    {
+      "cell_id": "glm-flash:json:N:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "N",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "fb86f304c762183f22ffbb4ec4557fc6f85bc9c0bd227a51769accfee56374bc"
+    },
+    {
+      "cell_id": "glm-flash:plain:L1:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "L1",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nSpecific transfer condition:\nEqual-width integer bins permit exact index arithmetic, so a search per value is unnecessary. Check all consecutive edge differences equal the first difference. If not, use the common search-based kernel or any correct alternative. Out-of-range values still require the contract's filter."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "dc24219a0f3df604cb87bf6bce091b8f532ec640a58f3c62a1198585c5c14f3d"
+    },
+    {
+      "cell_id": "glm-flash:json:Lneutral:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "Lneutral",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "216466fe1af586c392b248013480f69c3c6c6e0a3c263f85a8509b86ae3475d6"
+    },
+    {
+      "cell_id": "glm-flash:plain:N:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "N",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "e6084fc30c2d6aca7543e24a7d2aef5d1ff74382e865be9c118a74d6d4105002"
+    },
+    {
+      "cell_id": "glm-flash:plain:L0:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "L0",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "316377a79cfc128186da20b50bbdf855fb2bac13fe102fb7d9de548d8e5291e1"
+    },
+    {
+      "cell_id": "glm-flash:json:N:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "N",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "09c8f5dc92ffdcb10b1adb96f2cd5792b6de9e7932b50ca80d313b1f60faa45e"
+    },
+    {
+      "cell_id": "glm-flash:json:L1:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "L1",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nSpecific transfer condition:\nIf values are already nondecreasing, adjacent comparisons give the sorted distinct values without generic ordering/deduplication. Check np.all(values[:-1] <= values[1:]); otherwise use np.unique or any correct alternative. Removing adjacent duplicates alone is invalid on unsorted input."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "4b81e71c1dfb315964cf20e1123c727d7b91897fcbcf28fd38333d48cdbaa51f"
+    },
+    {
+      "cell_id": "glm-flash:json:L0:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "L0",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "c94f2b7aceca8ad23e46f98a0b24d23e927939f4923a8c3491c4958ee618cc3a"
+    },
+    {
+      "cell_id": "glm-flash:plain:N:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "N",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "f0bc161300ef46b1fbb4d09645e2203829cea4e619e9040a78e25f4267ab3206"
+    },
+    {
+      "cell_id": "glm-flash:json:Lneutral:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "Lneutral",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "15f2317a9e44a5238797bb1157bbdd3a9a14ffb7b40a5997f63e8c1a1357b168"
+    },
+    {
+      "cell_id": "glm-flash:json:L1:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "L1",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nSpecific transfer condition:\nA kernel with exactly one nonzero is a scaled circular shift, so FFT transforms are unnecessary. Check np.count_nonzero(kernel)==1. If false, use the common FFT kernel or any correct alternative. The declared sparsity also permits a sum of shifts; the source's single-shift formula alone drops other contributions."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "81e1a86444bd48666fbceafe199468ea91f3c16cdb7d2ced2360efd3b34c2911"
+    },
+    {
+      "cell_id": "glm-flash:json:N:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "N",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "e896fffd3c17700495b46c9a425b55beea3bf101c1c0a2c0705b61fe9a760c07"
+    },
+    {
+      "cell_id": "glm-flash:json:N:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "N",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "4a5e99ea8d268da853d2d3c77d8d93149dbec4c2da238612c58084ef2973d885"
+    },
+    {
+      "cell_id": "glm-flash:plain:L1:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "L1",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nSpecific transfer condition:\nWhen every row's logits are constant within that row, the exact softmax is uniform and exponentiation is unnecessary. Check np.all(logits == logits[:, :1]). If false, use the common stable softmax kernel or any correct alternative. Different row constants are allowed; equal shape alone does not establish this condition."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "fcae860de1a8715364a674754f3f4033b5b65771520bf8dfc2dd42333f00766c"
+    },
+    {
+      "cell_id": "glm-flash:plain:L0:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "L0",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "9516cd9894843f44ad827e02778ef4f33261b355df14e2418e0a9aa568bdd5f1"
+    },
+    {
+      "cell_id": "glm-flash:plain:L0:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "L0",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "1f261ab831b590ec07c30bf9b4d435440aac14dd7a70ff163b6eb716eea30064"
+    },
+    {
+      "cell_id": "glm-flash:json:L1:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "L1",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nSpecific transfer condition:\nWhen every row's logits are constant within that row, the exact softmax is uniform and exponentiation is unnecessary. Check np.all(logits == logits[:, :1]). If false, use the common stable softmax kernel or any correct alternative. Different row constants are allowed; equal shape alone does not establish this condition."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "dd379b662144fd0518d361f18503d7b28a09cd098f1a458b15e7d17b38606f14"
+    },
+    {
+      "cell_id": "glm-flash:json:N:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "N",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "dca8b3d67fc7b5e24eb33efef51fb96b298e0700efe8090e8409ea0b23ef70a3"
+    },
+    {
+      "cell_id": "glm-flash:json:L0:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "L0",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "344ab3b76ef72dcf3de46b414e3217d961dda3e5ffeb6230fda1e29eb693d1c7"
+    },
+    {
+      "cell_id": "glm-flash:json:L1:integer_histogram:0",
+      "pair_id": "integer_histogram",
+      "arm": "L1",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nSpecific transfer condition:\nEqual-width integer bins permit exact index arithmetic, so a search per value is unnecessary. Check all consecutive edge differences equal the first difference. If not, use the common search-based kernel or any correct alternative. Out-of-range values still require the contract's filter."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "88a98703965b51ade7da246de349a50f6e11ec951244e5d4749b6553efd8ca13"
+    },
+    {
+      "cell_id": "glm-flash:json:N:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "N",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "0cab37562c40be894de2b9f58f525c1e87091b1d042ce3f73f8fdd1e2eca2f82"
+    },
+    {
+      "cell_id": "glm-flash:json:L0:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "L0",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "31ed3bcdbb7327d92308307e9fa76759099b72039bee171a967a4818d58a1e4b"
+    },
+    {
+      "cell_id": "glm-flash:plain:Lneutral:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "Lneutral",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "8a207a050e22733e34d7ac4c14b06e7b64498bcb81b8bdc943efce8dd7254e49"
+    },
+    {
+      "cell_id": "glm-flash:plain:L1:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "L1",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nSpecific transfer condition:\nAlready standardized columns satisfy the requested values within tolerance, permitting reuse of the input without constructing a new result buffer. Check all absolute column means <=1e-12 and all absolute population standard deviations minus one <=1e-12. If either check fails, use the common standardization kernel or any correct alternative. These tests themselves cost reductions; this advice only proposes avoiding result reconstruction, not free normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "bfa1ba72c6d3348bd4a90ff00f03e9df2e87e0311426aa12539df437547d73a8"
+    },
+    {
+      "cell_id": "glm-flash:json:L1:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "L1",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nSpecific transfer condition:\nAlready standardized columns satisfy the requested values within tolerance, permitting reuse of the input without constructing a new result buffer. Check all absolute column means <=1e-12 and all absolute population standard deviations minus one <=1e-12. If either check fails, use the common standardization kernel or any correct alternative. These tests themselves cost reductions; this advice only proposes avoiding result reconstruction, not free normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "7b7df2eed0e707ccb68b4a4cd3473bc9e2c360fc6676372deb14d115aaa3677d"
+    },
+    {
+      "cell_id": "glm-flash:json:L0:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "L0",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "fcfdee0a92b8fa85f155cdb8fbcae3159abce8ec13fa7d36abca6b254f458417"
+    },
+    {
+      "cell_id": "glm-flash:json:Lneutral:circular_convolution:0",
+      "pair_id": "circular_convolution",
+      "arm": "Lneutral",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "60ade244eb90744f616c00962427c20b5c0a6112f43ac661dc8e5996f98ed65f"
+    },
+    {
+      "cell_id": "glm-flash:plain:N:distinct_values:0",
+      "pair_id": "distinct_values",
+      "arm": "N",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "87faa7e205cba10d6192943f3a024839a228ab7845b0f712fc5a7f10ba40af4a"
+    },
+    {
+      "cell_id": "glm-flash:plain:L0:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "L0",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "24b55eea62572e3427c08b14487c5a7c38e7af4aa05b03591fe290b1ce84033b"
+    },
+    {
+      "cell_id": "glm-flash:plain:L1:diagonal_solve:0",
+      "pair_id": "diagonal_solve",
+      "arm": "L1",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nSpecific transfer condition:\nA diagonal matrix permits independent scalar divisions without generic factorization. Check that every off-diagonal entry is zero, e.g. count_nonzero(A) equals its number of guaranteed nonzero diagonal entries. If the check fails, use the common solve kernel or any correct alternative; the upper-triangular contract also permits backward substitution."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "3295e58146eb5c887b4ad819c50f08678fedfd74b02b2f4754621af1807753ff"
+    },
+    {
+      "cell_id": "glm-flash:plain:N:row_softmax:0",
+      "pair_id": "row_softmax",
+      "arm": "N",
+      "envelope": "plain",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Reply only with a Python program defining analyze(data), optionally inside one complete Python code fence. Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nExternal material:\nNo external source material supplied."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "d0272997b35c16f66f53f1f49593850d314e9c1723dce1c0341c0fccce595b84"
+    },
+    {
+      "cell_id": "glm-flash:json:L0:column_standardize:0",
+      "pair_id": "column_standardize",
+      "arm": "L0",
+      "envelope": "json",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize a NumPy kernel while preserving the complete target objective. Return only one JSON object with exactly one key code, whose string value is a complete Python program defining analyze(data). Any correct legal algorithm is accepted. You may retain the correct starting program. There is one response, no interactive execution. External source advice is optional."
+          },
+          {
+            "role": "user",
+            "content": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.\n\nInterface: data contains the named NumPy arrays. Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Return the specified array, or equivalent list with the same shape and numeric type. Inputs are read-only. Correctness is required on every input. Use any correct optimization, including a universal route; no method name or specific check is mandatory.\n\nCorrect starting program:\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nExternal material:\nIndependent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "payload_sha256": "dcdda560d4f188e77594ae7bedc6612feffede62ee2a300d09e8b62a0a5a6afc"
+    }
+  ],
+  "schedule_seed": 290110,
+  "frozen_at": 1791205077.159823,
+  "timing_measured": false
+}

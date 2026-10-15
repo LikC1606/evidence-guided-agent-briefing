@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0591",
+  "dataset": "factcheckbench",
+  "row_index": 591,
+  "claim": "C# can be used for web app development.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "C# web application development",
+        "result": "Guidance for learning C# for web development. C# frameworks for web applications. C# backend frameworks comparison. Beginner C# projects for ... Build dynamic web pages using HTML, CSS, JavaScript, and C# that are secure, fast, and can scale to millions of users. Build and deploy on Linux, macOS, ... Welcome to the complete ASP.NET Core 9 (.NET 9) course, the only course you will need to develop modern web applications with C# most ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.061490012332797,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 577,
+  "output_tokens": 26,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

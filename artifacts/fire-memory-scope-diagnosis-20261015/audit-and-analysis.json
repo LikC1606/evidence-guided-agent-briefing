@@ -1,0 +1,140 @@
+{
+  "status": "passed",
+  "errors": [],
+  "job_id": "127167",
+  "tasks": 32,
+  "repeats": 2,
+  "condition_records": 192,
+  "physical_final_responses": 158,
+  "physical_final_tokens": 71098,
+  "annotation_tokens": 22764,
+  "delivered_items_before_filter": 84,
+  "removed_items": 39,
+  "invalid_annotations_retained": 2,
+  "tasks_all_removed": 8,
+  "tasks_partial_removal": 15,
+  "tasks_unchanged": 9,
+  "annotation_sealed_before_judgments": true,
+  "metrics": {
+    "1": {
+      "none": {
+        "correct": 25,
+        "n": 32,
+        "accuracy": 0.78125,
+        "macro_f1": 0.7380116959064327,
+        "tokens": 9066,
+        "confusion": {
+          "tp": 19,
+          "tn": 6,
+          "fp": 5,
+          "fn": 2
+        }
+      },
+      "raw": {
+        "correct": 25,
+        "n": 32,
+        "accuracy": 0.78125,
+        "macro_f1": 0.751937984496124,
+        "tokens": 19268,
+        "confusion": {
+          "tp": 18,
+          "tn": 7,
+          "fp": 4,
+          "fn": 3
+        }
+      },
+      "filtered": {
+        "correct": 26,
+        "n": 32,
+        "accuracy": 0.8125,
+        "macro_f1": 0.7818181818181817,
+        "tokens": 14758,
+        "confusion": {
+          "tp": 19,
+          "tn": 7,
+          "fp": 4,
+          "fn": 2
+        }
+      }
+    },
+    "2": {
+      "none": {
+        "correct": 24,
+        "n": 32,
+        "accuracy": 0.75,
+        "macro_f1": 0.7090909090909091,
+        "tokens": 8852,
+        "confusion": {
+          "tp": 18,
+          "tn": 6,
+          "fp": 5,
+          "fn": 3
+        }
+      },
+      "raw": {
+        "correct": 25,
+        "n": 32,
+        "accuracy": 0.78125,
+        "macro_f1": 0.751937984496124,
+        "tokens": 19272,
+        "confusion": {
+          "tp": 18,
+          "tn": 7,
+          "fp": 4,
+          "fn": 3
+        }
+      },
+      "filtered": {
+        "correct": 25,
+        "n": 32,
+        "accuracy": 0.78125,
+        "macro_f1": 0.751937984496124,
+        "tokens": 14801,
+        "confusion": {
+          "tp": 18,
+          "tn": 7,
+          "fp": 4,
+          "fn": 3
+        }
+      }
+    }
+  },
+  "mean_final_tokens_per_32_task_repeat": {
+    "none": 8959.0,
+    "raw": 19270.0,
+    "filtered": 14779.5
+  },
+  "filter_final_token_reduction": 0.23303061754021792,
+  "filter_total_tokens_with_annotation": 37543.5,
+  "filter_total_vs_raw_token_ratio": 1.948287493513233,
+  "changed_filter_vs_raw_cases": [
+    {
+      "id": "factcheckbench-0604",
+      "repeat": 1,
+      "label": "true",
+      "claim": "In the Catechism Cataclysm, the canoe trip quickly leads to a series of bizarre and terrifying events.",
+      "predictions": {
+        "none": "true",
+        "raw": "false",
+        "filtered": "true"
+      },
+      "kept": [],
+      "dropped": [
+        "M1",
+        "M2"
+      ]
+    }
+  ],
+  "repeat_prediction_flips": {
+    "none": [
+      "factcheckbench-0604"
+    ],
+    "raw": [],
+    "filtered": [
+      "factcheckbench-0604"
+    ]
+  },
+  "new_search_requests": 0,
+  "screen": "no_consistent_signal",
+  "interpretation": "Only one filtered/raw difference in repeat 1; both memories removed and response shared with no-memory. That same no-memory prompt flips in repeat 2. No stable benefit established; annotation overhead outweighs final-token savings."
+}

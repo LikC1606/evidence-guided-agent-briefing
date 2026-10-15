@@ -1,0 +1,8 @@
+arm,base_failures,repaired,regressed_base_successes,repaired_ids,regressed_ids
+free_text,8,4,0,"404,772,944,993",
+free_text_feedback,8,6,0,"328,404,421,772,944,993",
+prior,8,5,0,"404,772,944,950,993",
+feedback,8,6,1,"328,404,421,772,944,993",764
+egab,8,6,0,"328,404,421,772,944,993",
+egab_v2,8,7,0,"328,404,772,944,950,977,993",
+free_text_v2,8,8,0,"328,404,421,772,944,950,977,993",

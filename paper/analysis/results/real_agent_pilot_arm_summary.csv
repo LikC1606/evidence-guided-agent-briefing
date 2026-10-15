@@ -1,0 +1,17 @@
+model,arm,n_selected,n_complete,n_api_error,pass_at_1,pass_at_budget,pass_at_1_rate,pass_at_budget_rate,recoveries,mean_rounds
+deepseek,base,8,8,0,3/8,5/8,0.375,0.625,2,2.125
+deepseek,prior,8,8,0,4/8,4/8,0.5,0.5,0,2.0
+deepseek,free_text,8,8,0,2/8,3/8,0.25,0.375,1,2.5
+deepseek,feedback,8,8,0,4/8,5/8,0.5,0.625,1,2.0
+deepseek,free_text_feedback,8,8,0,2/8,4/8,0.25,0.5,2,2.25
+deepseek,egab,8,8,0,2/8,4/8,0.25,0.5,2,2.25
+deepseek,egab_v2,8,8,0,3/8,4/8,0.375,0.5,1,2.25
+deepseek,free_text_v2,8,8,0,2/8,3/8,0.25,0.375,1,2.5
+glm-flash,base,8,8,0,4/8,6/8,0.5,0.75,2,1.75
+glm-flash,prior,8,8,0,5/8,6/8,0.625,0.75,1,1.625
+glm-flash,free_text,8,8,0,5/8,6/8,0.625,0.75,1,1.625
+glm-flash,feedback,8,5,3,4/5,5/5,0.8,1.0,1,1.2
+glm-flash,free_text_feedback,8,7,1,5/7,7/7,0.7143,1.0,2,1.4286
+glm-flash,egab,8,6,2,6/6,6/6,1.0,1.0,0,1.0
+glm-flash,egab_v2,8,5,3,5/5,5/5,1.0,1.0,0,1.0
+glm-flash,free_text_v2,8,4,4,3/4,4/4,0.75,1.0,1,1.25

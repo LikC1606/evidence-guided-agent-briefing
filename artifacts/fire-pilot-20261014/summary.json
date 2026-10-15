@@ -1,0 +1,63 @@
+{
+  "expected": 20,
+  "captured_at": 1791970779.3257885,
+  "search_backend": "wikipedia",
+  "model": "deepseek",
+  "full_paper_reproduction": false,
+  "overall": {
+    "attempted": 20,
+    "completed": 20,
+    "failures": 0,
+    "accuracy_completed": 0.7,
+    "macro_f1_completed": 0.6875,
+    "confusion": {
+      "tp": 9,
+      "tn": 5,
+      "fp": 5,
+      "fn": 1
+    },
+    "search_requests": 20,
+    "zero_search_completed": 3,
+    "wrong_zero_search": 0,
+    "input_tokens": 13816,
+    "output_tokens": 691
+  },
+  "datasets": {
+    "factool_qa": {
+      "attempted": 10,
+      "completed": 10,
+      "failures": 0,
+      "accuracy_completed": 0.6,
+      "macro_f1_completed": 0.5238095238095238,
+      "confusion": {
+        "tp": 5,
+        "tn": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      "search_requests": 12,
+      "zero_search_completed": 1,
+      "wrong_zero_search": 0,
+      "input_tokens": 7103,
+      "output_tokens": 364
+    },
+    "felm_wk": {
+      "attempted": 10,
+      "completed": 10,
+      "failures": 0,
+      "accuracy_completed": 0.8,
+      "macro_f1_completed": 0.8,
+      "confusion": {
+        "tp": 4,
+        "tn": 4,
+        "fp": 2,
+        "fn": 0
+      },
+      "search_requests": 8,
+      "zero_search_completed": 2,
+      "wrong_zero_search": 0,
+      "input_tokens": 6713,
+      "output_tokens": 327
+    }
+  }
+}

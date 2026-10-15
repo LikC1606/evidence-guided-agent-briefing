@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0531",
+  "row_index": 531,
+  "dataset": "factcheckbench",
+  "claim": "Combinatorial optimisation has applications in logistics.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "combinatorial optimisation applications logistics",
+        "result": "by LLN Bao · 2018 · Cited by 16 — In this paper, we will discuss briefly about some common heuristic and metaheuristic ones, as well as their principles and how they are applied to seek the ... Transportation and logistic networks have always been offering significant practical applications for optimization and operations research techniques. Applications · Logistics · Supply chain optimization · Developing the best airline network of spokes and destinations · Deciding which taxis in a fleet to route to ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Transportation and logistic networks have always been offering significant practical applications for optimization and operations research techniques.\"\n        }\n      ],\n      \"reason\": \"The passage explicitly mentions 'logistic networks' and 'practical applications for optimization', directly identifying the entity (combinatorial optimisation in logistics) and the relation (has applications).\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Transportation and logistic networks have always been offering significant practical applications for optimization and operations research techniques.\"\n        }\n      ],\n      \"reason\": \"The statement's single material claim—that combinatorial optimisation has applications in logistics—is fully covered by the passage, which asserts that logistic networks offer practical applications for optimization.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No passage contradicts the statement; the observed evidence is consistent with it.\",\n      \"next_test\": \"\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 11.02423571050167,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2399,
+  "output_tokens": 320,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Transportation and logistic networks have always been offering significant practical applications for optimization and operations research techniques."
+        }
+      ],
+      "reason": "The passage explicitly mentions 'logistic networks' and 'practical applications for optimization', directly identifying the entity (combinatorial optimisation in logistics) and the relation (has applications).",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Transportation and logistic networks have always been offering significant practical applications for optimization and operations research techniques."
+        }
+      ],
+      "reason": "The statement's single material claim—that combinatorial optimisation has applications in logistics—is fully covered by the passage, which asserts that logistic networks offer practical applications for optimization.",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No passage contradicts the statement; the observed evidence is consistent with it.",
+      "next_test": ""
+    }
+  }
+}

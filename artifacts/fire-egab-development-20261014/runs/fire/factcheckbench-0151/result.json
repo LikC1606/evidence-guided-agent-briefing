@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0151",
+  "row_index": 151,
+  "dataset": "factcheckbench",
+  "claim": "Gary Smith's research focuses on industrial organization.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Gary Smith economist research focus industrial organization",
+        "result": "His research on financial markets statistical reasoning, and artificial intelligence, often involves stock market anomalies, statistical fallacies, and the ... Professor Gary Smith has a long history of research projects debunking dubious uses of data in statistical analysis. expert analysis and economic consulting. His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 9.076892273500562,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 557,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

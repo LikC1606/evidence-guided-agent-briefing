@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0502",
+  "row_index": 502,
+  "dataset": "factcheckbench",
+  "claim": "Agriculture played a significant role in the domestication of cattle in Africa.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "role of agriculture in cattle domestication Africa",
+        "result": "by D Pitt · 2018 · Cited by 243 — Cattle provide humans with food, hides and draught power for farming, transport and construction. Animal husbandry and food production may have contributed ALL humans had the capacity and ability to practice agriculture and animal husbandry. cattle domestication started in Sudan. by M Osypińska · 2025 · Cited by 7 — Although cattle were domesticated slightly later than sheep and goats (e.g. Zeder, 2017), they seem to be extremely important species in the history of mankind ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.790271274745464,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 599,
+  "output_tokens": 29,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

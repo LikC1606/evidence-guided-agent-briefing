@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0283",
+  "row_index": 283,
+  "dataset": "factcheckbench",
+  "claim": "One of the resulting products of copper reacting with ferrous sulphate is iron.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "copper reacts with ferrous sulphate products iron",
+        "result": "To predict the products of the chemical reaction between Fe and CuSO4 (Iron and Copper(II) sulfate), we first need to recognize the type of ... Is the reaction between iron sulphate and copper possible? ... iron bar and precipitate. The reaction between copper sulfate and iron is oxidation-reduction: iron is oxidized and copper is reduced: Fe + CuSO₄ = FeSO₄ + Cu;."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"working_note\": \"Knowledge states Fe + CuSO4 -> FeSO4 + Cu, meaning iron displaces copper, not copper displacing iron. Statement claims copper reacting with ferrous sulphate yields iron, which is chemically impossible (copper less reactive than iron). Evidence explicitly contradicts the statement.\"\n}",
+    "answer": "False"
+  },
+  "seconds": 8.546617679297924,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1958,
+  "output_tokens": 137,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

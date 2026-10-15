@@ -1,0 +1,17 @@
+model,arm,scoring,observed,unknown,first_failures,recovered,conditional_recovery,unconditional_recovery,recovered_already_normalized_r1
+deepseek,matched_defeasible,original,8,0,4,1,0.25,0.125,0
+deepseek,matched_defeasible,normalized,8,0,4,1,0.25,0.125,
+deepseek,matched_authoritative,original,8,0,3,2,0.6666666666666666,0.25,1
+deepseek,matched_authoritative,normalized,8,0,2,1,0.5,0.125,
+deepseek,mismatched_defeasible,original,8,0,4,2,0.5,0.25,0
+deepseek,mismatched_defeasible,normalized,8,0,4,2,0.5,0.25,
+deepseek,mismatched_authoritative,original,8,0,3,1,0.3333333333333333,0.125,1
+deepseek,mismatched_authoritative,normalized,8,0,2,0,0.0,0.0,
+glm-flash,matched_defeasible,original,8,0,3,0,0.0,0.0,0
+glm-flash,matched_defeasible,normalized,8,0,3,0,0.0,0.0,
+glm-flash,matched_authoritative,original,8,0,2,0,0.0,0.0,0
+glm-flash,matched_authoritative,normalized,8,0,2,0,0.0,0.0,
+glm-flash,mismatched_defeasible,original,8,0,2,0,0.0,0.0,0
+glm-flash,mismatched_defeasible,normalized,8,0,2,0,0.0,0.0,
+glm-flash,mismatched_authoritative,original,8,0,3,1,0.3333333333333333,0.125,0
+glm-flash,mismatched_authoritative,normalized,8,0,3,1,0.3333333333333333,0.125,

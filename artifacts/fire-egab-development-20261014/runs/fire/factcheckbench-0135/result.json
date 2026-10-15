@@ -1,0 +1,26 @@
+{
+  "id": "factcheckbench-0135",
+  "row_index": 135,
+  "dataset": "factcheckbench",
+  "claim": "Brett Kavanaugh is a female U.S. Supreme Court justice.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 2.065269824117422,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 246,
+  "output_tokens": 11,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,4 @@
+2823762552001d89fc799728b3ffe81bf6c5869b6eca18d621edf2d83dc43ce1  evidence-guided-agent-briefing/paper/analysis/stage2_cpu_cohort.json
+dda93c071e56248ab0cc888c450618cb4da5818c4ed4ff0edcb0ef137f062929  evidence-guided-agent-briefing/docs/stage2-mismatched-prior-preregistration.md
+62fdf85c2b123f585434df019aa9a02f1dea5e704ee74a0761719a72c33dcd9b  evidence-guided-agent-briefing/paper/analysis/aggregate_stage2_mismatched.py
+d03d3f2394d12b4f23b1c1b8538b348cbd35a90a0b5c1507b0d1bdab2e1f4792  evidence-guided-agent-briefing/scripts/run_ds1000_egab.py

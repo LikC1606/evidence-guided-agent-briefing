@@ -1,0 +1,848 @@
+{
+  "cells": [
+    {
+      "cell_id": "patch:fallback:absent:C:0",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "daec3c715906d158ac1e979ff2f615f4e608161e33f9e88e536ecbea9457e9b7",
+      "state": "fallback",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:fallback:absent:A:0",
+      "arm": "A",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "bce857d8e70c31935eff316e9f9daae961600216d395eadc92382fada15addf0",
+      "state": "fallback",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:fallback:absent:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "36853dfc0f11da56ae98a124ce2441764544afcdcd4fc161afcb239a0d840b92",
+      "state": "fallback",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:fallback:observed:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "b650b6737582e0d753e8d783a04ffdbee761457a96f964e02d0b6f4e600d61e2",
+      "state": "fallback",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:working:absent:A:1",
+      "arm": "A",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "5656424d04a8f302e9899bdc9530968d0f049338fdb02a6666524af848fa8361",
+      "state": "working",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:fallback:observed:A:0",
+      "arm": "A",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "bf8aaca0306d846c8a5e482f1f28d5f0640f66ee65975cf0a90ca6091f018eb8",
+      "state": "fallback",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:working:observed:C:0",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "15924e2267548bd248cd525421046ef27c75f01f8b53845f418ab1cad8e2c13e",
+      "state": "working",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:working:observed:A:0",
+      "arm": "A",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "5e236625e48184e76dfbb919449edd5d5baaf3a4316ea6fe624d1fd58ed38c6f",
+      "state": "working",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:working:absent:A:0",
+      "arm": "A",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "5656424d04a8f302e9899bdc9530968d0f049338fdb02a6666524af848fa8361",
+      "state": "working",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:working:observed:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "afc56259f83bb993e7505bfeb0161907db28bef52bed402420eee5145b891db3",
+      "state": "working",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:fallback:absent:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "36853dfc0f11da56ae98a124ce2441764544afcdcd4fc161afcb239a0d840b92",
+      "state": "fallback",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:fallback:absent:A:1",
+      "arm": "A",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "bce857d8e70c31935eff316e9f9daae961600216d395eadc92382fada15addf0",
+      "state": "fallback",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:working:absent:C:0",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "91928dea800a78539b670dd0f67ce1aa36e06aee3c3b7aa28d8a4de29ab3772d",
+      "state": "working",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:fallback:observed:C:1",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "af253ce23d2b916cb4322f12f81faa2f99436829ecfbf652faf8601aed81f744",
+      "state": "fallback",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:fallback:observed:A:1",
+      "arm": "A",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "bf8aaca0306d846c8a5e482f1f28d5f0640f66ee65975cf0a90ca6091f018eb8",
+      "state": "fallback",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:fallback:observed:C:0",
+      "arm": "C",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "af253ce23d2b916cb4322f12f81faa2f99436829ecfbf652faf8601aed81f744",
+      "state": "fallback",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:working:absent:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "06dfe874481646893820a76a1b2ffeaa26e41d5c3613a278ed1bfc1d3b081c57",
+      "state": "working",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:working:observed:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "afc56259f83bb993e7505bfeb0161907db28bef52bed402420eee5145b891db3",
+      "state": "working",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:fallback:observed:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 48, \"training_all_zero_columns\": 16, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 16}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 2268, \"first_errors\": [\"KeyError: 'a'\"], \"n_jobs\": 1}}}\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "b650b6737582e0d753e8d783a04ffdbee761457a96f964e02d0b6f4e600d61e2",
+      "state": "fallback",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:working:absent:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "06dfe874481646893820a76a1b2ffeaa26e41d5c3613a278ed1bfc1d3b081c57",
+      "state": "working",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:fallback:absent:C:1",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty(data_source='magpie', features='all', stats=['mean', 'std', 'min', 'max', 'range'])\n    n_feat = len(ep.feature_labels())\n\n    def safe_featurize(comps):\n        feats_list = []\n        for comp in comps:\n            try:\n                feats = ep.featurize(comp)\n            except Exception:\n                feats = [0.0] * n_feat\n            if len(feats) != n_feat:\n                feats = [0.0] * n_feat\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comps = [s.composition for s in structures]\n    comp_feats = safe_featurize(comps)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(len(structure))]\n        n = len(structure)\n        if n > 1:\n            dm = structure.distance_matrix\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0, 10, 21))\n            hist = hist.astype(float) / n\n            feats.extend(hist.tolist())\n        else:\n            feats.extend([0.0] * (4 + 20))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    matrix = np.nan_to_num(matrix, nan=0.0, posinf=0.0, neginf=0.0)\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "daec3c715906d158ac1e979ff2f615f4e608161e33f9e88e536ecbea9457e9b7",
+      "state": "fallback",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:working:absent:C:1",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\nNo execution report is supplied.\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "91928dea800a78539b670dd0f67ce1aa36e06aee3c3b7aa28d8a4de29ab3772d",
+      "state": "working",
+      "feedback": "absent"
+    },
+    {
+      "cell_id": "patch:working:observed:A:1",
+      "arm": "A",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+          }
+        ]
+      },
+      "payload_sha256": "5e236625e48184e76dfbb919449edd5d5baaf3a4316ea6fe624d1fd58ed38c6f",
+      "state": "working",
+      "feedback": "observed"
+    },
+    {
+      "cell_id": "patch:working:observed:C:1",
+      "arm": "C",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "thinking": {
+          "type": "disabled"
+        },
+        "enable_thinking": false,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "response_format": {
+          "type": "json_object"
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return exactly one JSON object with key \"replacement\", whose value is a Python expression. No prose, markdown, explanation or other keys. Review only the assigned scientific feature constructor; the current task takes precedence over optional material. Do not import files, access the network or use labels. Preserve working behavior. Return the current expression unchanged when it already meets the task."
+          },
+          {
+            "role": "user",
+            "content": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.\n\nCurrent feature program:\nimport numpy as np\nfrom matminer.featurizers.composition import ElementProperty\n\ndef featurize(structures):\n    ep = ElementProperty.from_preset('magpie')\n    try:\n        ep.set_n_jobs(1)\n    except Exception:\n        pass\n    n_comp_feats = len(ep.feature_labels())\n\n    def safe_featurize(structures):\n        feats_list = []\n        for s in structures:\n            try:\n                feats = ep.featurize(s.composition)\n                if len(feats) != n_comp_feats:\n                    feats = [0.0] * n_comp_feats\n            except Exception:\n                feats = [0.0] * n_comp_feats\n            feats_list.append(feats)\n        return np.array(feats_list, dtype=float)\n    comp_feats = safe_featurize(structures)\n\n    def struct_feats(structure):\n        lat = structure.lattice\n        n = len(structure)\n        feats = [lat.a, lat.b, lat.c, lat.alpha, lat.beta, lat.gamma, lat.volume, structure.density, float(n), lat.volume / max(n, 1)]\n        dm = structure.distance_matrix\n        if n > 1:\n            iu = np.triu_indices(n, k=1)\n            dists = dm[iu]\n            feats.extend([float(np.mean(dists)), float(np.std(dists)), float(np.min(dists)), float(np.max(dists)), float(np.median(dists))])\n            hist, _ = np.histogram(dists, bins=np.linspace(0.0, 8.0, 17))\n            hist = hist.astype(float) / float(n)\n            feats.extend(hist.tolist())\n            within = float((dists < 3.5).sum()) / float(n)\n            feats.append(within)\n        else:\n            feats.extend([0.0] * (5 + 16 + 1))\n        return feats\n    structure_features = np.array([struct_feats(s) for s in structures], dtype=float)\n    matrix = np.hstack([comp_feats, structure_features])\n    return matrix\n\n\nObserved execution report:\n{\"feature_diagnostics\": {\"rows\": 2268, \"columns\": 164, \"training_all_zero_columns\": 1, \"training_nonfinite_entries\": 0, \"training_constant_finite_columns\": 1}, \"feature_call_trace\": {\"ElementProperty\": {\"calls\": 2268, \"errors\": 0, \"first_errors\": [], \"n_jobs\": 1}}}\n\nOptional material:\n*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc."
+          }
+        ]
+      },
+      "payload_sha256": "15924e2267548bd248cd525421046ef27c75f01f8b53845f418ab1cad8e2c13e",
+      "state": "working",
+      "feedback": "observed"
+    }
+  ],
+  "gate_ids": [
+    "patch:fallback:absent:C:0",
+    "patch:fallback:absent:A:0",
+    "patch:fallback:absent:N:0"
+  ],
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_constructor_patch.py": "2508075896c4b5bb5778a67c220b7b9f1c1d1269375948a7ca63e76db862692e",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_feature_realization.py": "fe3aee03f6b42e6706fc48cc6b80911b9924a20d3abade5c886147dae0bf457b",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-constructor-patch-protocol.md": "5fafde09c0109e0e2156a791f43c0f167f6fcbcc3a78a9f0b0f496ef33dd9e24",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_realization_raw/initial_manifest.json": "d02d89271d11fba79dfddf0445cba041046eb7d52db9bdf856cde707ff9eeec1",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/manifest.json": "ad5d0fa787ef47ef7040bf58e8e5952dbb237f8f742064dc520e79bc529d8f3b",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_constructor_patch_raw/assets/agent_data.json": "5c5c896b94f6b59d37f56896bc35e4fe325ad9f13591cdd4538cf1b26c249487",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_constructor_patch_raw/assets/evaluator_labels.json": "279d0889aa511d51089667e407ea6378920fa4d86a7afa17a6f91af0be561c33",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_constructor_patch_raw/preflight.json": "1175e7ae5177833ead872e1b60764dfbb9d7783e8dc9a88e25cb5906e2aafe32",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/seeds/fallback.py": "6af7b02338803f6e3e730c25608c29c2fcf42095d163289783994466ca10baf4",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_repair_raw/seeds/working.py": "db8364a1f97307c69495d4bb027a7f978acd841b4d4bf796f45f460b07a3c7fa"
+  },
+  "frozen_at": 1791262270.7040353,
+  "materials": {
+    "N": "No optional material is supplied.",
+    "C": "*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.",
+    "A": "*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided."
+  },
+  "context": "The feature function below is used to predict log10 bulk modulus from crystal structures. Review the ElementProperty constructor assigned to ep. It should produce finite, informative composition features through ep.featurize(composition); exceptions swallowed into zero rows do not realize the intended descriptors. Preserve an already supported constructor. Only the right-hand-side constructor expression may change. Structural features and the fixed RF200 regressor remain unchanged. The expression may use ElementProperty constructors/factories and MagpieData with literal arguments. Required packages are already installed; no files/network or target labels are available. Return JSON {\"replacement\":\"<Python expression>\"}.",
+  "planned_calls_max": 24,
+  "request_parameters": {
+    "model": "glm-flash",
+    "temperature": 0.6,
+    "max_tokens": 8192,
+    "thinking": {
+      "type": "disabled"
+    },
+    "enable_thinking": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "base_url": "http://47.114.62.223/v1",
+  "package_versions": {
+    "numpy": "2.5.3",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pymatgen": "2026.9.24",
+    "matminer": "0.10.1"
+  },
+  "python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python"
+}

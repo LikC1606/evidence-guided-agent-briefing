@@ -1,0 +1,5699 @@
+{
+  "audit": {
+    "status": "post_hoc_no_calls_repairs_or_rescoring",
+    "shared_inverse_prompt_templates": 36,
+    "matched_cells_per_cohort": 144,
+    "outputs_across_cohorts": 288,
+    "candidate_code_checks_reports_messages": "identical",
+    "common_request_settings": {
+      "models": [
+        "deepseek",
+        "glm-flash"
+      ],
+      "max_tokens": 4096,
+      "temperature": 0.6,
+      "timeout_s": 180,
+      "request_attempts": 2,
+      "workers": 2
+    },
+    "schedule_seeds": [
+      20261012,
+      20261013
+    ],
+    "frozen_at": [
+      "2026-10-04T13:27:05.821316+00:00",
+      "2026-10-04T15:06:39.062504+00:00"
+    ],
+    "limitations": "Reused authored identities, different execution times and shuffled mixtures, mutable aliases, no API model seed. Draw indices are arbitrary matching labels, not shared randomness."
+  },
+  "source_hashes": {
+    "paper/analysis/results/prior_reference_components_analysis.json": "bfac5b4e1b928fe870161af346a93a244989e389db79d0f9506a013aa1f38862",
+    "paper/analysis/results/prior_reference_components_raw/manifest.json": "3f99e40c081d2d3460385dcd5f3412bddeaa426b797eebd4f1b17a5cf7178b2d",
+    "paper/analysis/results/prior_reference_components_raw/runs.jsonl": "0bf2df3b9c43523f4eb29fffe1989116cb9186750c6e72e03bcbc49647e8ab20",
+    "paper/analysis/results/prior_target_identifiability_analysis.json": "ff4da8bb7d1e524b111c33643e7e32bb541d17706e3474b63410e3d468076d57",
+    "paper/analysis/results/prior_target_identifiability_raw/manifest.json": "68b38247471f7e6e989f47b009bd997734c9878926585caab1c4a51f1d671122",
+    "paper/analysis/results/prior_target_identifiability_raw/runs.jsonl": "3e149ecfaea725e04953c87366eaaba71bea337d9b1b1eb60060828c2d2e42d9",
+    "paper/analysis/analyze_prior_reference_repeatability.py": "d2cb7cef2479a6bd8aa868022607338822833bcc93d6320f1295a7fa2216fb81",
+    "paper/analysis/analyze_prior_delivery_decomposition.py": "948a0f68d33c5d8620325e31dc5eb758d9f4f2d4672c2692c3019ae2b121c930"
+  },
+  "arms": [
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "material": "source_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 9,
+      "four_briefing": 0,
+      "four_invalid": 0,
+      "mixed_categories": 3,
+      "cohort_current_counts": [
+        22,
+        22
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 22,
+        "wins": 2,
+        "losses": 2,
+        "ties": 20,
+        "net": 0,
+        "numerical_wins": 2,
+        "numerical_losses": 2,
+        "numerical_net": 0,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 0,
+        "invalid_length_upper": 0,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 20, \"correct_mapping -> inverse_mapping\": 2, \"inverse_mapping -> correct_mapping\": 2}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "material": "dual_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 7,
+      "four_briefing": 2,
+      "four_invalid": 0,
+      "mixed_categories": 3,
+      "cohort_current_counts": [
+        17,
+        18
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 17,
+        "intervention_current": 18,
+        "wins": 2,
+        "losses": 1,
+        "ties": 21,
+        "net": 1,
+        "numerical_wins": 2,
+        "numerical_losses": 1,
+        "numerical_net": 1,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 1,
+        "invalid_length_upper": 1,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 16, \"correct_mapping -> inverse_mapping\": 1, \"inverse_mapping -> correct_mapping\": 2, \"inverse_mapping -> inverse_mapping\": 5}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "material": "dual_s0p1",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 9,
+      "four_briefing": 0,
+      "four_invalid": 0,
+      "mixed_categories": 3,
+      "cohort_current_counts": [
+        21,
+        20
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 21,
+        "intervention_current": 20,
+        "wins": 1,
+        "losses": 2,
+        "ties": 21,
+        "net": -1,
+        "numerical_wins": 1,
+        "numerical_losses": 2,
+        "numerical_net": -1,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -1,
+        "invalid_length_upper": -1,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 19, \"correct_mapping -> inverse_mapping\": 2, \"inverse_mapping -> correct_mapping\": 1, \"inverse_mapping -> inverse_mapping\": 2}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "correct_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "material": "source_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 9,
+      "four_briefing": 0,
+      "four_invalid": 0,
+      "mixed_categories": 3,
+      "cohort_current_counts": [
+        22,
+        22
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 22,
+        "wins": 2,
+        "losses": 2,
+        "ties": 20,
+        "net": 0,
+        "numerical_wins": 2,
+        "numerical_losses": 2,
+        "numerical_net": 0,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 0,
+        "invalid_length_upper": 0,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 20, \"correct_mapping -> inverse_mapping\": 2, \"inverse_mapping -> correct_mapping\": 2}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "material": "dual_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 7,
+      "four_briefing": 2,
+      "four_invalid": 0,
+      "mixed_categories": 3,
+      "cohort_current_counts": [
+        17,
+        18
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 17,
+        "intervention_current": 18,
+        "wins": 2,
+        "losses": 1,
+        "ties": 21,
+        "net": 1,
+        "numerical_wins": 2,
+        "numerical_losses": 1,
+        "numerical_net": 1,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 1,
+        "invalid_length_upper": 1,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 16, \"correct_mapping -> inverse_mapping\": 1, \"inverse_mapping -> correct_mapping\": 2, \"inverse_mapping -> inverse_mapping\": 5}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "material": "dual_s0p1",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 9,
+      "four_briefing": 0,
+      "four_invalid": 0,
+      "mixed_categories": 3,
+      "cohort_current_counts": [
+        21,
+        20
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 21,
+        "intervention_current": 20,
+        "wins": 1,
+        "losses": 2,
+        "ties": 21,
+        "net": -1,
+        "numerical_wins": 1,
+        "numerical_losses": 2,
+        "numerical_net": -1,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -1,
+        "invalid_length_upper": -1,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 19, \"correct_mapping -> inverse_mapping\": 2, \"inverse_mapping -> correct_mapping\": 1, \"inverse_mapping -> inverse_mapping\": 2}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "correct_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "material": "source_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 10,
+      "four_briefing": 0,
+      "four_invalid": 0,
+      "mixed_categories": 2,
+      "cohort_current_counts": [
+        21,
+        24
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 21,
+        "intervention_current": 24,
+        "wins": 3,
+        "losses": 0,
+        "ties": 21,
+        "net": 3,
+        "numerical_wins": 1,
+        "numerical_losses": 0,
+        "numerical_net": 1,
+        "invalid_wins": 2,
+        "invalid_losses": 0,
+        "invalid_net": 2,
+        "unknown_net": 0,
+        "invalid_length_lower": 2,
+        "invalid_length_upper": 3,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 21, \"invalid_code -> correct_mapping\": 2, \"inverse_mapping -> correct_mapping\": 1}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "inverse_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "material": "dual_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 0,
+      "four_briefing": 8,
+      "four_invalid": 0,
+      "mixed_categories": 4,
+      "cohort_current_counts": [
+        0,
+        0
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 0,
+        "intervention_current": 0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 24,
+        "net": 0,
+        "numerical_wins": 0,
+        "numerical_losses": 0,
+        "numerical_net": 0,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -3,
+        "invalid_length_upper": 3,
+        "category_pairs": "{\"invalid_code -> invalid_code\": 1, \"invalid_code -> inverse_mapping\": 2, \"inverse_mapping -> invalid_code\": 2, \"inverse_mapping -> inverse_mapping\": 19}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "invalid_code",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "material": "dual_s0p1",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 2,
+      "four_briefing": 0,
+      "four_invalid": 0,
+      "mixed_categories": 10,
+      "cohort_current_counts": [
+        12,
+        18
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 12,
+        "intervention_current": 18,
+        "wins": 9,
+        "losses": 3,
+        "ties": 12,
+        "net": 6,
+        "numerical_wins": 2,
+        "numerical_losses": 0,
+        "numerical_net": 2,
+        "invalid_wins": 7,
+        "invalid_losses": 3,
+        "invalid_net": 4,
+        "unknown_net": 0,
+        "invalid_length_lower": -2,
+        "invalid_length_upper": 9,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 9, \"correct_mapping -> invalid_code\": 3, \"invalid_code -> correct_mapping\": 7, \"invalid_code -> inverse_mapping\": 1, \"inverse_mapping -> correct_mapping\": 2, \"inverse_mapping -> inverse_mapping\": 2}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "correct_mapping",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "inverse_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "invalid_code",
+            "correct_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "material": "source_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 1,
+      "four_briefing": 0,
+      "four_invalid": 3,
+      "mixed_categories": 8,
+      "cohort_current_counts": [
+        13,
+        11
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 13,
+        "intervention_current": 11,
+        "wins": 2,
+        "losses": 4,
+        "ties": 18,
+        "net": -2,
+        "numerical_wins": 0,
+        "numerical_losses": 0,
+        "numerical_net": 0,
+        "invalid_wins": 2,
+        "invalid_losses": 4,
+        "invalid_net": -2,
+        "unknown_net": 0,
+        "invalid_length_lower": -3,
+        "invalid_length_upper": -2,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 9, \"correct_mapping -> invalid_code\": 4, \"invalid_code -> correct_mapping\": 2, \"invalid_code -> invalid_code\": 9}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "material": "dual_s0p0",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 0,
+      "four_briefing": 0,
+      "four_invalid": 5,
+      "mixed_categories": 7,
+      "cohort_current_counts": [
+        0,
+        0
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 0,
+        "intervention_current": 0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 24,
+        "net": 0,
+        "numerical_wins": 0,
+        "numerical_losses": 0,
+        "numerical_net": 0,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -3,
+        "invalid_length_upper": 3,
+        "category_pairs": "{\"invalid_code -> invalid_code\": 16, \"invalid_code -> inverse_mapping\": 4, \"inverse_mapping -> invalid_code\": 3, \"inverse_mapping -> inverse_mapping\": 1}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "invalid_code",
+            "inverse_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "inverse_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "inverse_mapping",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "inverse_mapping",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "inverse_mapping",
+            "invalid_code",
+            "invalid_code"
+          ]
+        }
+      ]
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "material": "dual_s0p1",
+      "identities": 12,
+      "draws_per_identity": 4,
+      "four_current": 1,
+      "four_briefing": 0,
+      "four_invalid": 3,
+      "mixed_categories": 8,
+      "cohort_current_counts": [
+        5,
+        8
+      ],
+      "paired_cohort_changes": {
+        "denominator": 24,
+        "baseline_current": 5,
+        "intervention_current": 8,
+        "wins": 4,
+        "losses": 1,
+        "ties": 19,
+        "net": 3,
+        "numerical_wins": 0,
+        "numerical_losses": 0,
+        "numerical_net": 0,
+        "invalid_wins": 4,
+        "invalid_losses": 1,
+        "invalid_net": 3,
+        "unknown_net": 0,
+        "invalid_length_lower": -5,
+        "invalid_length_upper": 6,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 4, \"correct_mapping -> invalid_code\": 1, \"invalid_code -> correct_mapping\": 4, \"invalid_code -> invalid_code\": 12, \"invalid_code -> inverse_mapping\": 2, \"inverse_mapping -> invalid_code\": 1}"
+      },
+      "identity_outputs": [
+        {
+          "family": "group_average",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "group_average",
+          "codebook": 1,
+          "classes": [
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "correct_mapping",
+            "correct_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "group_se",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "correct_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "inverse_mapping",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "importance_expectation",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "inverse_mapping",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "inverse_mapping"
+          ]
+        },
+        {
+          "family": "missing_mean",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "correct_mapping",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "correct_mapping",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "risk_summary",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "correct_mapping",
+            "invalid_code",
+            "correct_mapping"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 0,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        },
+        {
+          "family": "weighted_spread",
+          "codebook": 1,
+          "classes": [
+            "invalid_code",
+            "invalid_code",
+            "invalid_code",
+            "invalid_code"
+          ]
+        }
+      ]
+    }
+  ],
+  "contrasts": [
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "identities": 12,
+      "components_net": -5,
+      "destinations_net": -4,
+      "gain_both": 1,
+      "loss_both": 3,
+      "flat_both": 5,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/flat\": 5, \"flat/loss\": 1, \"gain/flat\": 1, \"gain/gain\": 1, \"loss/flat\": 1, \"loss/loss\": 3}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 17,
+        "wins": 2,
+        "losses": 7,
+        "ties": 15,
+        "net": -5,
+        "numerical_wins": 2,
+        "numerical_losses": 7,
+        "numerical_net": -5,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -5,
+        "invalid_length_upper": -5,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 15, \"correct_mapping -> inverse_mapping\": 7, \"inverse_mapping -> correct_mapping\": 2}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 18,
+        "wins": 1,
+        "losses": 5,
+        "ties": 18,
+        "net": -4,
+        "numerical_wins": 1,
+        "numerical_losses": 5,
+        "numerical_net": -4,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -4,
+        "invalid_length_upper": -4,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 17, \"correct_mapping -> inverse_mapping\": 5, \"inverse_mapping -> correct_mapping\": 1, \"inverse_mapping -> inverse_mapping\": 1}"
+      }
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "identities": 12,
+      "components_net": 4,
+      "destinations_net": 2,
+      "gain_both": 1,
+      "loss_both": 0,
+      "flat_both": 6,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/flat\": 6, \"flat/gain\": 2, \"flat/loss\": 1, \"gain/flat\": 2, \"gain/gain\": 1}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 17,
+        "intervention_current": 21,
+        "wins": 4,
+        "losses": 0,
+        "ties": 20,
+        "net": 4,
+        "numerical_wins": 4,
+        "numerical_losses": 0,
+        "numerical_net": 4,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 4,
+        "invalid_length_upper": 4,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 17, \"inverse_mapping -> correct_mapping\": 4, \"inverse_mapping -> inverse_mapping\": 3}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 18,
+        "intervention_current": 20,
+        "wins": 3,
+        "losses": 1,
+        "ties": 20,
+        "net": 2,
+        "numerical_wins": 3,
+        "numerical_losses": 1,
+        "numerical_net": 2,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 2,
+        "invalid_length_upper": 2,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 17, \"correct_mapping -> inverse_mapping\": 1, \"inverse_mapping -> correct_mapping\": 3, \"inverse_mapping -> inverse_mapping\": 3}"
+      }
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "identities": 12,
+      "components_net": -1,
+      "destinations_net": -2,
+      "gain_both": 1,
+      "loss_both": 2,
+      "flat_both": 8,
+      "opposite_nonzero": 1,
+      "signs": "{\"flat/flat\": 8, \"gain/gain\": 1, \"gain/loss\": 1, \"loss/loss\": 2}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 21,
+        "wins": 2,
+        "losses": 3,
+        "ties": 19,
+        "net": -1,
+        "numerical_wins": 2,
+        "numerical_losses": 3,
+        "numerical_net": -1,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -1,
+        "invalid_length_upper": -1,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 19, \"correct_mapping -> inverse_mapping\": 3, \"inverse_mapping -> correct_mapping\": 2}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 20,
+        "wins": 1,
+        "losses": 3,
+        "ties": 20,
+        "net": -2,
+        "numerical_wins": 1,
+        "numerical_losses": 3,
+        "numerical_net": -2,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -2,
+        "invalid_length_upper": -2,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 19, \"correct_mapping -> inverse_mapping\": 3, \"inverse_mapping -> correct_mapping\": 1, \"inverse_mapping -> inverse_mapping\": 1}"
+      }
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "identities": 12,
+      "components_net": -5,
+      "destinations_net": -4,
+      "gain_both": 1,
+      "loss_both": 3,
+      "flat_both": 5,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/flat\": 5, \"flat/loss\": 1, \"gain/flat\": 1, \"gain/gain\": 1, \"loss/flat\": 1, \"loss/loss\": 3}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 17,
+        "wins": 2,
+        "losses": 7,
+        "ties": 15,
+        "net": -5,
+        "numerical_wins": 2,
+        "numerical_losses": 7,
+        "numerical_net": -5,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -5,
+        "invalid_length_upper": -5,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 15, \"correct_mapping -> inverse_mapping\": 7, \"inverse_mapping -> correct_mapping\": 2}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 18,
+        "wins": 1,
+        "losses": 5,
+        "ties": 18,
+        "net": -4,
+        "numerical_wins": 1,
+        "numerical_losses": 5,
+        "numerical_net": -4,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -4,
+        "invalid_length_upper": -4,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 17, \"correct_mapping -> inverse_mapping\": 5, \"inverse_mapping -> correct_mapping\": 1, \"inverse_mapping -> inverse_mapping\": 1}"
+      }
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "identities": 12,
+      "components_net": 4,
+      "destinations_net": 2,
+      "gain_both": 1,
+      "loss_both": 0,
+      "flat_both": 6,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/flat\": 6, \"flat/gain\": 2, \"flat/loss\": 1, \"gain/flat\": 2, \"gain/gain\": 1}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 17,
+        "intervention_current": 21,
+        "wins": 4,
+        "losses": 0,
+        "ties": 20,
+        "net": 4,
+        "numerical_wins": 4,
+        "numerical_losses": 0,
+        "numerical_net": 4,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 4,
+        "invalid_length_upper": 4,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 17, \"inverse_mapping -> correct_mapping\": 4, \"inverse_mapping -> inverse_mapping\": 3}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 18,
+        "intervention_current": 20,
+        "wins": 3,
+        "losses": 1,
+        "ties": 20,
+        "net": 2,
+        "numerical_wins": 3,
+        "numerical_losses": 1,
+        "numerical_net": 2,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": 2,
+        "invalid_length_upper": 2,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 17, \"correct_mapping -> inverse_mapping\": 1, \"inverse_mapping -> correct_mapping\": 3, \"inverse_mapping -> inverse_mapping\": 3}"
+      }
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "identities": 12,
+      "components_net": -1,
+      "destinations_net": -2,
+      "gain_both": 1,
+      "loss_both": 2,
+      "flat_both": 8,
+      "opposite_nonzero": 1,
+      "signs": "{\"flat/flat\": 8, \"gain/gain\": 1, \"gain/loss\": 1, \"loss/loss\": 2}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 21,
+        "wins": 2,
+        "losses": 3,
+        "ties": 19,
+        "net": -1,
+        "numerical_wins": 2,
+        "numerical_losses": 3,
+        "numerical_net": -1,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -1,
+        "invalid_length_upper": -1,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 19, \"correct_mapping -> inverse_mapping\": 3, \"inverse_mapping -> correct_mapping\": 2}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 22,
+        "intervention_current": 20,
+        "wins": 1,
+        "losses": 3,
+        "ties": 20,
+        "net": -2,
+        "numerical_wins": 1,
+        "numerical_losses": 3,
+        "numerical_net": -2,
+        "invalid_wins": 0,
+        "invalid_losses": 0,
+        "invalid_net": 0,
+        "unknown_net": 0,
+        "invalid_length_lower": -2,
+        "invalid_length_upper": -2,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 19, \"correct_mapping -> inverse_mapping\": 3, \"inverse_mapping -> correct_mapping\": 1, \"inverse_mapping -> inverse_mapping\": 1}"
+      }
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "identities": 12,
+      "components_net": -21,
+      "destinations_net": -24,
+      "gain_both": 0,
+      "loss_both": 11,
+      "flat_both": 0,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/loss\": 1, \"loss/loss\": 11}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 21,
+        "intervention_current": 0,
+        "wins": 0,
+        "losses": 21,
+        "ties": 3,
+        "net": -21,
+        "numerical_wins": 0,
+        "numerical_losses": 19,
+        "numerical_net": -19,
+        "invalid_wins": 0,
+        "invalid_losses": 2,
+        "invalid_net": -2,
+        "unknown_net": 0,
+        "invalid_length_lower": -22,
+        "invalid_length_upper": -18,
+        "category_pairs": "{\"correct_mapping -> invalid_code\": 2, \"correct_mapping -> inverse_mapping\": 19, \"invalid_code -> invalid_code\": 1, \"invalid_code -> inverse_mapping\": 1, \"inverse_mapping -> inverse_mapping\": 1}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 24,
+        "intervention_current": 0,
+        "wins": 0,
+        "losses": 24,
+        "ties": 0,
+        "net": -24,
+        "numerical_wins": 0,
+        "numerical_losses": 21,
+        "numerical_net": -21,
+        "invalid_wins": 0,
+        "invalid_losses": 3,
+        "invalid_net": -3,
+        "unknown_net": 0,
+        "invalid_length_lower": -24,
+        "invalid_length_upper": -21,
+        "category_pairs": "{\"correct_mapping -> invalid_code\": 3, \"correct_mapping -> inverse_mapping\": 21}"
+      }
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "identities": 12,
+      "components_net": 12,
+      "destinations_net": 18,
+      "gain_both": 7,
+      "loss_both": 0,
+      "flat_both": 0,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/gain\": 4, \"gain/flat\": 1, \"gain/gain\": 7}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 0,
+        "intervention_current": 12,
+        "wins": 12,
+        "losses": 0,
+        "ties": 12,
+        "net": 12,
+        "numerical_wins": 10,
+        "numerical_losses": 0,
+        "numerical_net": 10,
+        "invalid_wins": 2,
+        "invalid_losses": 0,
+        "invalid_net": 2,
+        "unknown_net": 0,
+        "invalid_length_lower": 9,
+        "invalid_length_upper": 20,
+        "category_pairs": "{\"invalid_code -> correct_mapping\": 2, \"invalid_code -> invalid_code\": 1, \"inverse_mapping -> correct_mapping\": 10, \"inverse_mapping -> invalid_code\": 7, \"inverse_mapping -> inverse_mapping\": 4}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 0,
+        "intervention_current": 18,
+        "wins": 18,
+        "losses": 0,
+        "ties": 6,
+        "net": 18,
+        "numerical_wins": 15,
+        "numerical_losses": 0,
+        "numerical_net": 15,
+        "invalid_wins": 3,
+        "invalid_losses": 0,
+        "invalid_net": 3,
+        "unknown_net": 0,
+        "invalid_length_lower": 15,
+        "invalid_length_upper": 21,
+        "category_pairs": "{\"invalid_code -> correct_mapping\": 3, \"inverse_mapping -> correct_mapping\": 15, \"inverse_mapping -> invalid_code\": 3, \"inverse_mapping -> inverse_mapping\": 3}"
+      }
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "identities": 12,
+      "components_net": -9,
+      "destinations_net": -6,
+      "gain_both": 0,
+      "loss_both": 2,
+      "flat_both": 3,
+      "opposite_nonzero": 1,
+      "signs": "{\"flat/flat\": 3, \"flat/loss\": 2, \"gain/loss\": 1, \"loss/flat\": 4, \"loss/loss\": 2}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 21,
+        "intervention_current": 12,
+        "wins": 1,
+        "losses": 10,
+        "ties": 13,
+        "net": -9,
+        "numerical_wins": 1,
+        "numerical_losses": 3,
+        "numerical_net": -2,
+        "invalid_wins": 0,
+        "invalid_losses": 7,
+        "invalid_net": -7,
+        "unknown_net": 0,
+        "invalid_length_lower": -10,
+        "invalid_length_upper": -1,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 11, \"correct_mapping -> invalid_code\": 7, \"correct_mapping -> inverse_mapping\": 3, \"invalid_code -> invalid_code\": 1, \"invalid_code -> inverse_mapping\": 1, \"inverse_mapping -> correct_mapping\": 1}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 24,
+        "intervention_current": 18,
+        "wins": 0,
+        "losses": 6,
+        "ties": 18,
+        "net": -6,
+        "numerical_wins": 0,
+        "numerical_losses": 3,
+        "numerical_net": -3,
+        "invalid_wins": 0,
+        "invalid_losses": 3,
+        "invalid_net": -3,
+        "unknown_net": 0,
+        "invalid_length_lower": -6,
+        "invalid_length_upper": -3,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 18, \"correct_mapping -> invalid_code\": 3, \"correct_mapping -> inverse_mapping\": 3}"
+      }
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "identities": 12,
+      "components_net": -13,
+      "destinations_net": -11,
+      "gain_both": 0,
+      "loss_both": 8,
+      "flat_both": 3,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/flat\": 3, \"loss/flat\": 1, \"loss/loss\": 8}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 13,
+        "intervention_current": 0,
+        "wins": 0,
+        "losses": 13,
+        "ties": 11,
+        "net": -13,
+        "numerical_wins": 0,
+        "numerical_losses": 3,
+        "numerical_net": -3,
+        "invalid_wins": 0,
+        "invalid_losses": 10,
+        "invalid_net": -10,
+        "unknown_net": 0,
+        "invalid_length_lower": -14,
+        "invalid_length_upper": -10,
+        "category_pairs": "{\"correct_mapping -> invalid_code\": 10, \"correct_mapping -> inverse_mapping\": 3, \"invalid_code -> invalid_code\": 10, \"invalid_code -> inverse_mapping\": 1}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 11,
+        "intervention_current": 0,
+        "wins": 0,
+        "losses": 11,
+        "ties": 13,
+        "net": -11,
+        "numerical_wins": 0,
+        "numerical_losses": 3,
+        "numerical_net": -3,
+        "invalid_wins": 0,
+        "invalid_losses": 8,
+        "invalid_net": -8,
+        "unknown_net": 0,
+        "invalid_length_lower": -11,
+        "invalid_length_upper": -8,
+        "category_pairs": "{\"correct_mapping -> invalid_code\": 8, \"correct_mapping -> inverse_mapping\": 3, \"invalid_code -> invalid_code\": 11, \"invalid_code -> inverse_mapping\": 2}"
+      }
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "identities": 12,
+      "components_net": 5,
+      "destinations_net": 8,
+      "gain_both": 3,
+      "loss_both": 0,
+      "flat_both": 5,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/flat\": 5, \"flat/gain\": 3, \"gain/flat\": 1, \"gain/gain\": 3}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 0,
+        "intervention_current": 5,
+        "wins": 5,
+        "losses": 0,
+        "ties": 19,
+        "net": 5,
+        "numerical_wins": 0,
+        "numerical_losses": 0,
+        "numerical_net": 0,
+        "invalid_wins": 5,
+        "invalid_losses": 0,
+        "invalid_net": 5,
+        "unknown_net": 0,
+        "invalid_length_lower": 2,
+        "invalid_length_upper": 13,
+        "category_pairs": "{\"invalid_code -> correct_mapping\": 5, \"invalid_code -> invalid_code\": 14, \"invalid_code -> inverse_mapping\": 1, \"inverse_mapping -> invalid_code\": 4}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 0,
+        "intervention_current": 8,
+        "wins": 8,
+        "losses": 0,
+        "ties": 16,
+        "net": 8,
+        "numerical_wins": 2,
+        "numerical_losses": 0,
+        "numerical_net": 2,
+        "invalid_wins": 6,
+        "invalid_losses": 0,
+        "invalid_net": 6,
+        "unknown_net": 0,
+        "invalid_length_lower": 5,
+        "invalid_length_upper": 11,
+        "category_pairs": "{\"invalid_code -> correct_mapping\": 6, \"invalid_code -> invalid_code\": 11, \"invalid_code -> inverse_mapping\": 2, \"inverse_mapping -> correct_mapping\": 2, \"inverse_mapping -> invalid_code\": 3}"
+      }
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "identities": 12,
+      "components_net": -8,
+      "destinations_net": -3,
+      "gain_both": 0,
+      "loss_both": 4,
+      "flat_both": 1,
+      "opposite_nonzero": 0,
+      "signs": "{\"flat/flat\": 1, \"flat/gain\": 2, \"flat/loss\": 1, \"gain/flat\": 2, \"loss/flat\": 2, \"loss/loss\": 4}",
+      "components_contrast": {
+        "denominator": 24,
+        "baseline_current": 13,
+        "intervention_current": 5,
+        "wins": 3,
+        "losses": 11,
+        "ties": 10,
+        "net": -8,
+        "numerical_wins": 0,
+        "numerical_losses": 0,
+        "numerical_net": 0,
+        "invalid_wins": 3,
+        "invalid_losses": 11,
+        "invalid_net": -8,
+        "unknown_net": 0,
+        "invalid_length_lower": -9,
+        "invalid_length_upper": 0,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 2, \"correct_mapping -> invalid_code\": 11, \"invalid_code -> correct_mapping\": 3, \"invalid_code -> invalid_code\": 7, \"invalid_code -> inverse_mapping\": 1}"
+      },
+      "destinations_contrast": {
+        "denominator": 24,
+        "baseline_current": 11,
+        "intervention_current": 8,
+        "wins": 2,
+        "losses": 5,
+        "ties": 17,
+        "net": -3,
+        "numerical_wins": 0,
+        "numerical_losses": 1,
+        "numerical_net": -1,
+        "invalid_wins": 2,
+        "invalid_losses": 4,
+        "invalid_net": -2,
+        "unknown_net": 0,
+        "invalid_length_lower": -3,
+        "invalid_length_upper": 0,
+        "category_pairs": "{\"correct_mapping -> correct_mapping\": 6, \"correct_mapping -> invalid_code\": 4, \"correct_mapping -> inverse_mapping\": 1, \"invalid_code -> correct_mapping\": 2, \"invalid_code -> invalid_code\": 10, \"invalid_code -> inverse_mapping\": 1}"
+      }
+    }
+  ],
+  "identity_contrasts": [
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": -1,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": -1,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": 2,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 2,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": -1,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": -1,
+      "components_sign": "gain",
+      "destinations_sign": "loss",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": -1,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": -1,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": -1,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": 2,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 2,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": -1,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": -1,
+      "components_sign": "gain",
+      "destinations_sign": "loss",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": -1,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": -2
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": -2,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -2,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 2,
+      "destinations_net": 2,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 1,
+      "destinations_invalid_net": 2
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 2,
+      "destinations_net": 2,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 2,
+      "components_invalid_net": 1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 2,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 1
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 2,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": 2,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": 2,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 2,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": 2,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": 2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 2,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 2,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 2,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 2,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": -1,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -2,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": -1,
+      "components_sign": "gain",
+      "destinations_sign": "loss",
+      "components_numerical_net": 1,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": -2,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": -2
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": -1,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -2,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": -2
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": -1,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -2,
+      "destinations_invalid_net": -2
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": -2,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -2,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": -1,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 2,
+      "destinations_net": 2,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 2,
+      "destinations_invalid_net": 2
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 2,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 1,
+      "destinations_invalid_net": 2
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": 1,
+      "components_sign": "gain",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 1,
+      "components_invalid_net": 1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -2,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "codebook": 1,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": 0,
+      "components_sign": "loss",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "components_net": 0,
+      "destinations_net": 1,
+      "components_sign": "flat",
+      "destinations_sign": "gain",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "components_net": -1,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -1,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": -1,
+      "components_invalid_net": -2,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "codebook": 1,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -2,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 0,
+      "components_net": 1,
+      "destinations_net": 0,
+      "components_sign": "gain",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 1,
+      "destinations_invalid_net": 0
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": -1,
+      "components_sign": "flat",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "components_net": -2,
+      "destinations_net": -1,
+      "components_sign": "loss",
+      "destinations_sign": "loss",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": -2,
+      "destinations_invalid_net": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "components_net": 0,
+      "destinations_net": 0,
+      "components_sign": "flat",
+      "destinations_sign": "flat",
+      "components_numerical_net": 0,
+      "destinations_numerical_net": 0,
+      "components_invalid_net": 0,
+      "destinations_invalid_net": 0
+    }
+  ],
+  "family_contrasts": [
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": -1,
+      "components_without_family_net": -3,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -3,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 0,
+      "components_without_family_net": -6,
+      "destinations_without_family_net": -4,
+      "components_without_family_length_lower": -6,
+      "destinations_without_family_length_lower": -4
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": 0,
+      "components_without_family_net": -4,
+      "destinations_without_family_net": -4,
+      "components_without_family_length_lower": -4,
+      "destinations_without_family_length_lower": -4
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": -1,
+      "components_without_family_net": -5,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -5,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -3,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -1,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -1
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 1,
+      "components_without_family_net": -6,
+      "destinations_without_family_net": -5,
+      "components_without_family_length_lower": -6,
+      "destinations_without_family_length_lower": -5
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 2,
+      "destinations_family_net": 1,
+      "components_without_family_net": 2,
+      "destinations_without_family_net": 1,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 1
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": -1,
+      "components_without_family_net": 4,
+      "destinations_without_family_net": 3,
+      "components_without_family_length_lower": 4,
+      "destinations_without_family_length_lower": 3
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 0,
+      "components_without_family_net": 3,
+      "destinations_without_family_net": 2,
+      "components_without_family_length_lower": 3,
+      "destinations_without_family_length_lower": 2
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 1,
+      "components_without_family_net": 4,
+      "destinations_without_family_net": 1,
+      "components_without_family_length_lower": 4,
+      "destinations_without_family_length_lower": 1
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 1,
+      "components_without_family_net": 3,
+      "destinations_without_family_net": 1,
+      "components_without_family_length_lower": 3,
+      "destinations_without_family_length_lower": 1
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": 4,
+      "destinations_without_family_net": 2,
+      "components_without_family_length_lower": 4,
+      "destinations_without_family_length_lower": 2
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -2
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": -1,
+      "components_without_family_net": -2,
+      "destinations_without_family_net": -1,
+      "components_without_family_length_lower": -2,
+      "destinations_without_family_length_lower": -1
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -2
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -2
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -3,
+      "destinations_family_net": -2,
+      "components_without_family_net": 2,
+      "destinations_without_family_net": 0,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 1,
+      "components_without_family_net": -2,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -2,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": -1,
+      "components_without_family_net": -3,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -3,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 0,
+      "components_without_family_net": -6,
+      "destinations_without_family_net": -4,
+      "components_without_family_length_lower": -6,
+      "destinations_without_family_length_lower": -4
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": 0,
+      "components_without_family_net": -4,
+      "destinations_without_family_net": -4,
+      "components_without_family_length_lower": -4,
+      "destinations_without_family_length_lower": -4
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": -1,
+      "components_without_family_net": -5,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -5,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -3,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -1,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -1
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 1,
+      "components_without_family_net": -6,
+      "destinations_without_family_net": -5,
+      "components_without_family_length_lower": -6,
+      "destinations_without_family_length_lower": -5
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 2,
+      "destinations_family_net": 1,
+      "components_without_family_net": 2,
+      "destinations_without_family_net": 1,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 1
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": -1,
+      "components_without_family_net": 4,
+      "destinations_without_family_net": 3,
+      "components_without_family_length_lower": 4,
+      "destinations_without_family_length_lower": 3
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 0,
+      "components_without_family_net": 3,
+      "destinations_without_family_net": 2,
+      "components_without_family_length_lower": 3,
+      "destinations_without_family_length_lower": 2
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 1,
+      "components_without_family_net": 4,
+      "destinations_without_family_net": 1,
+      "components_without_family_length_lower": 4,
+      "destinations_without_family_length_lower": 1
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 1,
+      "components_without_family_net": 3,
+      "destinations_without_family_net": 1,
+      "components_without_family_length_lower": 3,
+      "destinations_without_family_length_lower": 1
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": 4,
+      "destinations_without_family_net": 2,
+      "components_without_family_length_lower": 4,
+      "destinations_without_family_length_lower": 2
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -2
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": -1,
+      "components_without_family_net": -2,
+      "destinations_without_family_net": -1,
+      "components_without_family_length_lower": -2,
+      "destinations_without_family_length_lower": -1
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -2
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": -1,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -1,
+      "destinations_without_family_length_lower": -2
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -3,
+      "destinations_family_net": -2,
+      "components_without_family_net": 2,
+      "destinations_without_family_net": 0,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 0
+    },
+    {
+      "model": "deepseek",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 1,
+      "components_without_family_net": -2,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -2,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -4,
+      "components_without_family_net": -17,
+      "destinations_without_family_net": -20,
+      "components_without_family_length_lower": -18,
+      "destinations_without_family_length_lower": -20
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -4,
+      "components_without_family_net": -17,
+      "destinations_without_family_net": -20,
+      "components_without_family_length_lower": -18,
+      "destinations_without_family_length_lower": -20
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": -4,
+      "components_without_family_net": -19,
+      "destinations_without_family_net": -20,
+      "components_without_family_length_lower": -20,
+      "destinations_without_family_length_lower": -20
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -4,
+      "components_without_family_net": -17,
+      "destinations_without_family_net": -20,
+      "components_without_family_length_lower": -18,
+      "destinations_without_family_length_lower": -20
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -3,
+      "destinations_family_net": -4,
+      "components_without_family_net": -18,
+      "destinations_without_family_net": -20,
+      "components_without_family_length_lower": -18,
+      "destinations_without_family_length_lower": -20
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -4,
+      "components_without_family_net": -17,
+      "destinations_without_family_net": -20,
+      "components_without_family_length_lower": -18,
+      "destinations_without_family_length_lower": -20
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 3,
+      "destinations_family_net": 3,
+      "components_without_family_net": 9,
+      "destinations_without_family_net": 15,
+      "components_without_family_length_lower": 7,
+      "destinations_without_family_length_lower": 14
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 2,
+      "destinations_family_net": 4,
+      "components_without_family_net": 10,
+      "destinations_without_family_net": 14,
+      "components_without_family_length_lower": 8,
+      "destinations_without_family_length_lower": 12
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 3,
+      "components_without_family_net": 11,
+      "destinations_without_family_net": 15,
+      "components_without_family_length_lower": 8,
+      "destinations_without_family_length_lower": 12
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 3,
+      "components_without_family_net": 11,
+      "destinations_without_family_net": 15,
+      "components_without_family_length_lower": 8,
+      "destinations_without_family_length_lower": 12
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 3,
+      "destinations_family_net": 2,
+      "components_without_family_net": 9,
+      "destinations_without_family_net": 16,
+      "components_without_family_length_lower": 7,
+      "destinations_without_family_length_lower": 13
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 2,
+      "destinations_family_net": 3,
+      "components_without_family_net": 10,
+      "destinations_without_family_net": 15,
+      "components_without_family_length_lower": 7,
+      "destinations_without_family_length_lower": 12
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": -1,
+      "components_without_family_net": -8,
+      "destinations_without_family_net": -5,
+      "components_without_family_length_lower": -9,
+      "destinations_without_family_length_lower": -5
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": 0,
+      "components_without_family_net": -7,
+      "destinations_without_family_net": -6,
+      "components_without_family_length_lower": -8,
+      "destinations_without_family_length_lower": -6
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": -1,
+      "components_without_family_net": -8,
+      "destinations_without_family_net": -5,
+      "components_without_family_length_lower": -9,
+      "destinations_without_family_length_lower": -5
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -3,
+      "destinations_family_net": -1,
+      "components_without_family_net": -6,
+      "destinations_without_family_net": -5,
+      "components_without_family_length_lower": -7,
+      "destinations_without_family_length_lower": -5
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": -2,
+      "components_without_family_net": -9,
+      "destinations_without_family_net": -4,
+      "components_without_family_length_lower": -9,
+      "destinations_without_family_length_lower": -4
+    },
+    {
+      "model": "glm-flash",
+      "score": "primary",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": -1,
+      "components_without_family_net": -7,
+      "destinations_without_family_net": -5,
+      "components_without_family_length_lower": -8,
+      "destinations_without_family_length_lower": -5
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -3,
+      "destinations_family_net": -2,
+      "components_without_family_net": -10,
+      "destinations_without_family_net": -9,
+      "components_without_family_length_lower": -11,
+      "destinations_without_family_length_lower": -9
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": -2,
+      "components_without_family_net": -11,
+      "destinations_without_family_net": -9,
+      "components_without_family_length_lower": -12,
+      "destinations_without_family_length_lower": -9
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": -1,
+      "components_without_family_net": -12,
+      "destinations_without_family_net": -10,
+      "components_without_family_length_lower": -13,
+      "destinations_without_family_length_lower": -10
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -3,
+      "components_without_family_net": -9,
+      "destinations_without_family_net": -8,
+      "components_without_family_length_lower": -10,
+      "destinations_without_family_length_lower": -8
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": -2,
+      "components_without_family_net": -12,
+      "destinations_without_family_net": -9,
+      "components_without_family_length_lower": -12,
+      "destinations_without_family_length_lower": -9
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "added_report",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": -1,
+      "components_without_family_net": -11,
+      "destinations_without_family_net": -10,
+      "components_without_family_length_lower": -12,
+      "destinations_without_family_length_lower": -10
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 2,
+      "destinations_family_net": 2,
+      "components_without_family_net": 3,
+      "destinations_without_family_net": 6,
+      "components_without_family_length_lower": 1,
+      "destinations_without_family_length_lower": 5
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": 3,
+      "components_without_family_net": 4,
+      "destinations_without_family_net": 5,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 3
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 1,
+      "components_without_family_net": 5,
+      "destinations_without_family_net": 7,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 4
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 1,
+      "components_without_family_net": 5,
+      "destinations_without_family_net": 7,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 4
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 2,
+      "destinations_family_net": 1,
+      "components_without_family_net": 3,
+      "destinations_without_family_net": 7,
+      "components_without_family_length_lower": 1,
+      "destinations_without_family_length_lower": 4
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 0,
+      "destinations_family_net": 0,
+      "components_without_family_net": 5,
+      "destinations_without_family_net": 8,
+      "components_without_family_length_lower": 2,
+      "destinations_without_family_length_lower": 5
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_average",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": 0,
+      "components_without_family_net": -7,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -8,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "group_se",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": 1,
+      "components_without_family_net": -7,
+      "destinations_without_family_net": -4,
+      "components_without_family_length_lower": -8,
+      "destinations_without_family_length_lower": -4
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "importance_expectation",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -1,
+      "destinations_family_net": 0,
+      "components_without_family_net": -7,
+      "destinations_without_family_net": -3,
+      "components_without_family_length_lower": -8,
+      "destinations_without_family_length_lower": -3
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "missing_mean",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -4,
+      "destinations_family_net": -2,
+      "components_without_family_net": -4,
+      "destinations_without_family_net": -1,
+      "components_without_family_length_lower": -5,
+      "destinations_without_family_length_lower": -1
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "risk_summary",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": 1,
+      "destinations_family_net": -1,
+      "components_without_family_net": -9,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -9,
+      "destinations_without_family_length_lower": -2
+    },
+    {
+      "model": "glm-flash",
+      "score": "strict",
+      "comparison": "acceptance_vs_source",
+      "family": "weighted_spread",
+      "family_denominator": 4,
+      "retained_denominator": 20,
+      "components_family_net": -2,
+      "destinations_family_net": -1,
+      "components_without_family_net": -6,
+      "destinations_without_family_net": -2,
+      "components_without_family_length_lower": -7,
+      "destinations_without_family_length_lower": -2
+    }
+  ]
+}

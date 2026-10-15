@@ -1,0 +1,38 @@
+{
+  "tasks_screened": 80,
+  "initial_sources_screened": 240,
+  "question_title_leads": 29,
+  "tasks_with_title_leads": 25,
+  "lead_status_counts": {
+    "relation_or_object_mismatch": 9,
+    "snippet_resolves": 6,
+    "candidate": 10,
+    "claim_scope_unresolved": 4
+  },
+  "candidate_leads": 10,
+  "candidate_tasks": 10,
+  "candidate_task_fraction": 0.125,
+  "candidate_domains": {
+    "www.astronomy.com": 1,
+    "www.quora.com": 1,
+    "www.reddit.com": 1,
+    "lanesouthernorchards.com": 1,
+    "edition.cnn.com": 1,
+    "www.youtube.com": 1,
+    "www.facebook.com": 1,
+    "www.parliament.uk": 1,
+    "www.pin.com": 1,
+    "fresh-energy.org": 1
+  },
+  "coverage_floor": {
+    "minimum_candidate_tasks": 12,
+    "minimum_domains": 6,
+    "interpretation": "Pragmatic lower bound for a small mixed-case diagnostic, not a power calculation or publication requirement."
+  },
+  "coverage_passes": false,
+  "decision": "Stop before page reads and generation: coverage below the fixed exploratory floor.",
+  "new_model_calls": 0,
+  "new_web_reads": 0,
+  "new_searches": 0,
+  "limitation": "Public-field author review of exposed development tasks; this does not measure accuracy, answer sufficiency or generalization."
+}

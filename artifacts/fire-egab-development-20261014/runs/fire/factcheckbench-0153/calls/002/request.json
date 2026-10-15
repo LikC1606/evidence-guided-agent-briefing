@@ -1,0 +1,15 @@
+{
+  "model": "deepseek",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a fact-checking agent responsible for verifying the accuracy of claims."
+    },
+    {
+      "role": "user",
+      "content": "Instructions:\n1. You are provided with a STATEMENT and relevant KNOWLEDGE points.\n2. Based on the KNOWLEDGE, assess the factual accuracy of the STATEMENT.\n3. Before presenting your conclusion, think through the process step-by-step. \n   Include a summary of the key points from the KNOWLEDGE as part of your reasoning.\n4. If the KNOWLEDGE allows you to confidently make a decision, output the final \n   answer as a JSON object in the following format:\n   {\n     \"final_answer\": \"True\" or \"False\"\n   }\n5. If the KNOWLEDGE is insufficient to make a judgment, issue ONE Google Search \n   query that could provide additional evidence. Output the search query in JSON \n   format, as follows:\n   {\n     \"search_query\": \"Your Google search query here\"\n   }\n6. The query should aim to obtain new information not already present in the \n   KNOWLEDGE, specifically helpful for verifying the STATEMENT's accuracy.\n\nKNOWLEDGE:\nGary Nance Smith (born 1945) is the Fletcher Jones Professor of Economics at Pomona College. His research on financial markets statistical reasoning, ... Artificial intelligence (AI) algorithms are now involved in approximately 70% of all U.S. stock market trades, with about half of that amount high-frequency ... Gary N. Smith is the Fletcher Jones Professor of Economics at Pomona College. His research on financial markets, statistical reasoning, and data mining ...\n\nSTATEMENT:\nGary Smith's research focuses on international trade and development."
+    }
+  ],
+  "temperature": 0.5,
+  "max_tokens": 2048
+}

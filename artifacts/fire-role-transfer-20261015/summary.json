@@ -1,0 +1,76 @@
+{
+  "all_valid": false,
+  "completed": 122,
+  "attempted": 122,
+  "arms": {
+    "rule_only": {
+      "attempted": 61,
+      "completed": 61,
+      "failures": 0,
+      "correct": 51,
+      "accuracy_all_80": 0.6375,
+      "macro_f1": 0.8140243902439024,
+      "confusion": {
+        "tp": 36,
+        "tn": 15,
+        "fp": 6,
+        "fn": 4
+      },
+      "stop_count": 58,
+      "extra_searches": 3,
+      "model_calls": 64,
+      "tokens": 39830
+    },
+    "role_brief": {
+      "attempted": 61,
+      "completed": 61,
+      "failures": 0,
+      "correct": 49,
+      "accuracy_all_80": 0.6125,
+      "macro_f1": 0.7821428571428571,
+      "confusion": {
+        "tp": 34,
+        "tn": 15,
+        "fp": 6,
+        "fn": 6
+      },
+      "stop_count": 50,
+      "extra_searches": 11,
+      "model_calls": 72,
+      "tokens": 56599
+    }
+  },
+  "paired": {
+    "valid_pairs": 61,
+    "helped": 1,
+    "harmed": 3,
+    "mcnemar_exact_p": 0.625,
+    "search_increased": 8,
+    "search_decreased": 0
+  },
+  "extraction": {
+    "attempted": 61,
+    "available": 60,
+    "invalid_quote_roles": 130,
+    "roles": {
+      "unobserved": 177
+    },
+    "with_missing_roles": 60,
+    "model_calls": 61,
+    "tokens": 47295
+  },
+  "agent_token_ratio": 1.4210143108209892,
+  "full_role_brief_tokens": 103894,
+  "full_token_ratio": 2.6084358523725837,
+  "screen_passed": null,
+  "new_model_calls": 197,
+  "unique_new_queries": 13,
+  "limitations": [
+    "Repeated development claims, not independent publication validation",
+    "Role applicability remains a model judgment; exact quotes only verify provenance",
+    "No equal-length sham, extraction-model control, or equal-actual-search-budget control",
+    "One stochastic run, one model service, live search snippets and potentially ambiguous original labels",
+    "One optional continuation with author action prompts, not a full FIRE reproduction",
+    "Initial cached search cost is shared and excluded from both arms; all new extraction cost is charged to role_brief"
+  ]
+}

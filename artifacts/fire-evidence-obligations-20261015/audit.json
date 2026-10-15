@@ -1,0 +1,2214 @@
+{
+  "host": "nv-h100-022",
+  "slurm_job_id": "126896",
+  "record_integrity_audit_passed": true,
+  "all_outputs_schema_valid": false,
+  "valid_cases": 78,
+  "schema_failures": [
+    {
+      "id": "factcheckbench-0077",
+      "status": "model_output_failure",
+      "missing_reason_ids": [
+        "O2"
+      ]
+    },
+    {
+      "id": "factcheckbench-0388",
+      "status": "model_output_failure",
+      "missing_reason_ids": [
+        "O2"
+      ]
+    }
+  ],
+  "outputs_rerolled": false,
+  "new_model_calls": 160,
+  "new_searches": 0,
+  "quote_aggregation_changes": [
+    {
+      "id": "factcheckbench-0090",
+      "claim": "A star's temperature is determined by the amount of mass and energy it has.",
+      "dataset": "factcheckbench",
+      "row_index": 90,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "A star's temperature is determined by the amount of mass and energy it has"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0145",
+      "claim": "Gary Smith is a professor at Pomona College in California.",
+      "dataset": "factcheckbench",
+      "row_index": 145,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Gary Smith is a professor at Pomona College in California."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0192",
+      "claim": "The cost of a meal at Geranium depends on the menu and drinks chosen.",
+      "dataset": "factcheckbench",
+      "row_index": 192,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "The cost of a meal at Geranium depends on the menu and drinks chosen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0193",
+      "claim": "Reservations are required well in advance at Geranium.",
+      "dataset": "factcheckbench",
+      "row_index": 193,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Reservations are required well in advance at Geranium."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0207",
+      "claim": "Seats can be found in a cinema and on a hippo.",
+      "dataset": "factcheckbench",
+      "row_index": 207,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Seats can be found in a cinema and on a hippo."
+            }
+          ]
+        },
+        {
+          "id": "O2",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Seats can be found in a cinema and on a hippo."
+            }
+          ]
+        },
+        {
+          "id": "O3",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Seats can be found in a cinema and on a hippo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0224",
+      "claim": "The 2021 Annual Conference of the Association for Computational Linguistics (ACL) is one of the largest and the most prestigious conferences in the field of natural language processing.",
+      "dataset": "factcheckbench",
+      "row_index": 224,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "is one of the largest and the most prestigious conferences in the field of natural language processing"
+            }
+          ]
+        },
+        {
+          "id": "O2",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "one of the largest"
+            }
+          ]
+        },
+        {
+          "id": "O3",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "the most prestigious"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0295",
+      "claim": "Sinking sand becomes liquefied and viscous when it is disturbed.",
+      "dataset": "factcheckbench",
+      "row_index": 295,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Sinking sand becomes liquefied and viscous when it is disturbed."
+            }
+          ]
+        },
+        {
+          "id": "O2",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "when it is disturbed"
+            }
+          ]
+        },
+        {
+          "id": "O3",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Sinking sand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0314",
+      "claim": "Red sauce is typically used in patatas bravas.",
+      "dataset": "factcheckbench",
+      "row_index": 314,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Red sauce is typically used in patatas bravas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0398",
+      "claim": "A typical advantage of single-cell multiomics is the ability to identify heterogeneity within a population of cells.",
+      "dataset": "factcheckbench",
+      "row_index": 398,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "A typical advantage of single-cell multiomics is the ability to identify heterogeneity within a population of cells"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0426",
+      "claim": "Lawson is similar to 7-Eleven.",
+      "dataset": "factcheckbench",
+      "row_index": 426,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Lawson is similar to 7-Eleven"
+            }
+          ]
+        },
+        {
+          "id": "O2",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Lawson is similar to 7-Eleven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0429",
+      "claim": "Lawson has grown into a large network of stores located throughout Japan.",
+      "dataset": "factcheckbench",
+      "row_index": 429,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Lawson has grown into a large network of stores"
+            }
+          ]
+        },
+        {
+          "id": "O2",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "located throughout Japan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0430",
+      "claim": "Lawson stores carry groceries.",
+      "dataset": "factcheckbench",
+      "row_index": 430,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Lawson stores carry groceries"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0507",
+      "claim": "To make an iced matcha latte, you will need matcha powder.",
+      "dataset": "factcheckbench",
+      "row_index": 507,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "To make an iced matcha latte, you will need matcha powder."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0546",
+      "claim": "The fifth pillar of migration or modernization from a legacy data warehouse to a modern lakehouse is Optimization and Maintenance: Continuously fine-tuning the new lakehouse environment by monitoring data quality, performance, and security to ensure that it operates at peak optimization, and is regularly maintained and improved.",
+      "dataset": "factcheckbench",
+      "row_index": 546,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "The fifth pillar of migration or modernization from a legacy data warehouse to a modern lakehouse is Optimization and Maintenance"
+            }
+          ]
+        },
+        {
+          "id": "O2",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Continuously fine-tuning the new lakehouse environment by monitoring data quality, performance, and security"
+            }
+          ]
+        },
+        {
+          "id": "O3",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "to ensure that it operates at peak optimization"
+            }
+          ]
+        },
+        {
+          "id": "O4",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "and is regularly maintained and improved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0553",
+      "claim": "Sourcers focus on attracting qualified candidates for open positions.",
+      "dataset": "factcheckbench",
+      "row_index": 553,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Sourcers focus on attracting qualified candidates for open positions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0555",
+      "claim": "Firms advertise to create brand differentiation.",
+      "dataset": "factcheckbench",
+      "row_index": 555,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "Firms advertise to create brand differentiation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factcheckbench-0610",
+      "claim": "When doing forecasting with a small dataset, try to gather additional information or external factors that might influence the variable being forecasted.",
+      "dataset": "factcheckbench",
+      "row_index": 610,
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "downgraded": [
+        {
+          "id": "O1",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "When doing forecasting with a small dataset, try to gather additional information or external factors that might influence the variable being forecasted."
+            }
+          ]
+        },
+        {
+          "id": "O2",
+          "reported": "entailed",
+          "citations": [
+            {
+              "source_id": "S1.1",
+              "quote": "When doing forecasting with a small dataset"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "changed_stopping_cases": [
+    {
+      "id": "factcheckbench-0024",
+      "claim": "Hillary Clinton (2017-2021) was a female president of the United States.",
+      "dataset": "factcheckbench",
+      "row_index": 24,
+      "prediction": "false",
+      "label": "false",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "refute",
+      "new_assessment": "insufficient",
+      "raw_assessment": "insufficient",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Hillary Clinton (2017-2021) was a female president of the United States",
+            "requirement": "Hillary Clinton was a female president of the United States during the period 2017-2021."
+          },
+          {
+            "id": "O2",
+            "kind": "time",
+            "claim_span": "(2017-2021)",
+            "requirement": "The presidency of Hillary Clinton occurred within the years 2017 to 2021."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets mention Clinton ran for president but do not state she was president."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet states Clinton held presidency during 2017-2021."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0042",
+      "claim": "The bright burst due to the merging of two supermassive black holes of light is called a quasar.",
+      "dataset": "factcheckbench",
+      "row_index": 42,
+      "prediction": "false",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "refute",
+      "new_assessment": "support",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The bright burst due to the merging of two supermassive black holes of light is called a quasar",
+            "requirement": "The bright burst due to the merging of two supermassive black holes of light is called a quasar."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "A quasar is an extremely luminous active galactic nucleus"
+              }
+            ],
+            "reason": "Snippet confirms quasar is luminous; merging black holes detail not in quote but claim matches snippet wording."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0097",
+      "claim": "Different types of stars that we see in the sky are the result of the expression of different genes.",
+      "dataset": "factcheckbench",
+      "row_index": 97,
+      "prediction": "false",
+      "label": "false",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "refute",
+      "new_assessment": "insufficient",
+      "raw_assessment": "insufficient",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Different types of stars that we see in the sky are the result of the expression of different genes",
+            "requirement": "Different types of stars that we see in the sky are the result of the expression of different genes."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet mentions genes or gene expression in relation to star types."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0145",
+      "claim": "Gary Smith is a professor at Pomona College in California.",
+      "dataset": "factcheckbench",
+      "row_index": 145,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Gary Smith is a professor at Pomona College in California.",
+            "requirement": "Gary Smith is a professor at Pomona College in California."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "in California",
+            "requirement": "Pomona College is located in California."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Gary Smith is a professor at Pomona College in California."
+              }
+            ],
+            "reason": "Snippet directly states the claim verbatim."
+          },
+          {
+            "id": "O2",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.2",
+                "quote": "Pomona College in Claremont, California"
+              }
+            ],
+            "reason": "Snippet explicitly places Pomona College in Claremont, California."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0150",
+      "claim": "Gary Smith's research focuses on macroeconomics.",
+      "dataset": "factcheckbench",
+      "row_index": 150,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "insufficient",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Gary Smith's research focuses on macroeconomics",
+            "requirement": "Gary Smith's research focuses on macroeconomics"
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets mention macroeconomics focus but not explicitly that his research focuses on it; scope mismatch."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0187",
+      "claim": "Geranium offers a unique and creative menu.",
+      "dataset": "factcheckbench",
+      "row_index": 187,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "insufficient",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Geranium offers a unique and creative menu",
+            "requirement": "Geranium offers a menu that is unique and creative."
+          },
+          {
+            "id": "O2",
+            "kind": "property",
+            "claim_span": "unique and creative",
+            "requirement": "The menu is unique and creative, as asserted by the subject."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "We are totally unique with our Michelin Standard Tasting Menus"
+              }
+            ],
+            "reason": "Snippet explicitly states uniqueness of the menus, supporting the claim."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet attributes the assertion of uniqueness/creativity to the subject as a stated claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0192",
+      "claim": "The cost of a meal at Geranium depends on the menu and drinks chosen.",
+      "dataset": "factcheckbench",
+      "row_index": 192,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The cost of a meal at Geranium depends on the menu and drinks chosen",
+            "requirement": "The cost of a meal at Geranium depends on the menu and drinks chosen."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "The cost of a meal at Geranium depends on the menu and drinks chosen"
+              }
+            ],
+            "reason": "Snippet S1.1 states the exact claim verbatim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0193",
+      "claim": "Reservations are required well in advance at Geranium.",
+      "dataset": "factcheckbench",
+      "row_index": 193,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Reservations are required well in advance at Geranium",
+            "requirement": "Reservations are required well in advance at Geranium."
+          },
+          {
+            "id": "O2",
+            "kind": "time",
+            "claim_span": "well in advance",
+            "requirement": "The requirement for reservations applies at a time that is well in advance of the dining occasion."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Reservations are required well in advance at Geranium."
+              }
+            ],
+            "reason": "Snippet S1.1 states the claim verbatim."
+          },
+          {
+            "id": "O2",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.3",
+                "quote": "Online reservations for a specific day open up approximately 90 days in advance"
+              }
+            ],
+            "reason": "S1.3 confirms reservations open 90 days before, which is well in advance."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0214",
+      "claim": "According to the U.S. Department of Agriculture, Georgia produces around 130 million pounds of peaches each year.",
+      "dataset": "factcheckbench",
+      "row_index": 214,
+      "prediction": "true",
+      "label": "false",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "insufficient",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Georgia produces around 130 million pounds of peaches each year",
+            "requirement": "Georgia produces around 130 million pounds of peaches each year."
+          },
+          {
+            "id": "O2",
+            "kind": "attribution",
+            "claim_span": "According to the U.S. Department of Agriculture",
+            "requirement": "The U.S. Department of Agriculture states that Georgia produces around 130 million pounds of peaches each year."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Over 130 million pounds of peaches are produced in Georgia per year"
+              }
+            ],
+            "reason": "Snippet states over 130 million pounds produced per year, matching the claim."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets do not attribute the figure to the U.S. Department of Agriculture."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0237",
+      "claim": "The largest version of LLaMa trained by the authors has 4.5 billion parameters.",
+      "dataset": "factcheckbench",
+      "row_index": 237,
+      "prediction": "false",
+      "label": "false",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "refute",
+      "new_assessment": "insufficient",
+      "raw_assessment": "insufficient",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The largest version of LLaMa trained by the authors has 4.5 billion parameters.",
+            "requirement": "The largest version of LLaMa trained by the authors has exactly 4.5 billion parameters."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "trained by the authors",
+            "requirement": "The version of LLaMa being referred to is trained by the authors."
+          },
+          {
+            "id": "O3",
+            "kind": "comparison",
+            "claim_span": "largest version",
+            "requirement": "The version is the largest among all versions of LLaMa trained by the authors."
+          },
+          {
+            "id": "O4",
+            "kind": "quantity",
+            "claim_span": "4.5 billion parameters",
+            "requirement": "The number of parameters in that version is 4.5 billion."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet states 4.5 billion parameters; snippets mention other sizes."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet explicitly confirms the version was trained by the authors."
+          },
+          {
+            "id": "O3",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet identifies the largest version among authors' LLaMa models."
+          },
+          {
+            "id": "O4",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet mentions 4.5 billion parameters for any LLaMa version."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0314",
+      "claim": "Red sauce is typically used in patatas bravas.",
+      "dataset": "factcheckbench",
+      "row_index": 314,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Red sauce is typically used in patatas bravas",
+            "requirement": "Red sauce is typically used in patatas bravas."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Red sauce is typically used in patatas bravas"
+              }
+            ],
+            "reason": "Snippet S1.1 repeats the claim verbatim, confirming the statement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0370",
+      "claim": "The ECharts JavaScript library is widely used for data visualization in web applications.",
+      "dataset": "factcheckbench",
+      "row_index": 370,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": false,
+      "new_allow": true,
+      "previous_review": "insufficient",
+      "new_assessment": "support",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The ECharts JavaScript library is widely used for data visualization in web applications.",
+            "requirement": "The ECharts JavaScript library is widely used for data visualization in web applications."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Apache EChartsTM is an open-source JavaScript visualization library, optimized for both PC and mobile devices. Compatible with most modern web browsers,"
+              }
+            ],
+            "reason": "Snippet confirms ECharts is a JavaScript visualization library, supporting the claim's core assertion."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0398",
+      "claim": "A typical advantage of single-cell multiomics is the ability to identify heterogeneity within a population of cells.",
+      "dataset": "factcheckbench",
+      "row_index": 398,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "A typical advantage of single-cell multiomics is the ability to identify heterogeneity within a population of cells.",
+            "requirement": "Single-cell multiomics has a typical advantage, which is the ability to identify heterogeneity within a population of cells."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "A typical advantage of single-cell multiomics is the ability to identify heterogeneity within a population of cells"
+              }
+            ],
+            "reason": "Snippet exactly states the claim verbatim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0429",
+      "claim": "Lawson has grown into a large network of stores located throughout Japan.",
+      "dataset": "factcheckbench",
+      "row_index": 429,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Lawson has grown into a large network of stores",
+            "requirement": "Lawson has grown into a large network of stores."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "located throughout Japan",
+            "requirement": "The stores in the network are located throughout Japan."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Lawson has grown into a large network of stores"
+              }
+            ],
+            "reason": "Snippet exactly states the claim."
+          },
+          {
+            "id": "O2",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "located throughout Japan"
+              }
+            ],
+            "reason": "Snippet exactly states the scope claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0430",
+      "claim": "Lawson stores carry groceries.",
+      "dataset": "factcheckbench",
+      "row_index": 430,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Lawson stores carry groceries",
+            "requirement": "Lawson stores carry groceries"
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Lawson stores carry groceries"
+              }
+            ],
+            "reason": "Snippet directly states the claim verbatim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0452",
+      "claim": "Bristly Bellflowers are typically found in the temperate regions of North America.",
+      "dataset": "factcheckbench",
+      "row_index": 452,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "insufficient",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Bristly Bellflowers are typically found in the temperate regions of North America",
+            "requirement": "Bristly Bellflowers are typically found in the temperate regions of North America."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "typically",
+            "requirement": "The claim is about typical occurrence, not universal occurrence, of Bristly Bellflowers."
+          },
+          {
+            "id": "O3",
+            "kind": "scope",
+            "claim_span": "temperate regions of North America",
+            "requirement": "The location is specifically the temperate regions within North America, not all of North America."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets describe North American range but not explicitly temperate regions; no direct match for claim."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet uses 'typically' for Bristly Bellflowers; only general family statement exists."
+          },
+          {
+            "id": "O3",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets mention northern states and Canada, not specifically temperate regions within North America."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0507",
+      "claim": "To make an iced matcha latte, you will need matcha powder.",
+      "dataset": "factcheckbench",
+      "row_index": 507,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "To make an iced matcha latte, you will need matcha powder.",
+            "requirement": "Making an iced matcha latte requires having matcha powder."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "To make an iced matcha latte, you will need matcha powder."
+              }
+            ],
+            "reason": "Source S1.1 states the exact requirement for making an iced matcha latte."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0553",
+      "claim": "Sourcers focus on attracting qualified candidates for open positions.",
+      "dataset": "factcheckbench",
+      "row_index": 553,
+      "prediction": "true",
+      "label": "true",
+      "previous_allow": true,
+      "new_allow": false,
+      "previous_review": "support",
+      "new_assessment": "insufficient",
+      "raw_assessment": "support",
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Sourcers focus on attracting qualified candidates for open positions",
+            "requirement": "Sourcers focus on attracting qualified candidates for open positions."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Sourcers focus on attracting qualified candidates for open positions."
+              }
+            ],
+            "reason": "Exact claim appears verbatim in S1.1 snippet."
+          }
+        ]
+      }
+    }
+  ],
+  "all_16": {
+    "n": 16,
+    "previous_matches": 12,
+    "raw_mapping_matches": 12,
+    "checked_mapping_matches": 13,
+    "unjustified_stops": 2,
+    "unnecessary_rejections": 1
+  },
+  "high_confidence_only": {
+    "n": 12,
+    "previous_matches": 10,
+    "raw_mapping_matches": 9,
+    "checked_mapping_matches": 11,
+    "unjustified_stops": 1,
+    "unnecessary_rejections": 0
+  },
+  "manual_comparison": [
+    {
+      "id": "factcheckbench-0020",
+      "claim": "There have been only four female presidents of the United States in the country's history.",
+      "dataset": "factcheckbench",
+      "row_index": 20,
+      "analyst": "refute",
+      "confidence": "high",
+      "raw_assessment": "refute",
+      "checked_assessment": "refute",
+      "previous_review": "refute",
+      "allow_stop": true,
+      "analyst_would_allow": true,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "There have been only four female presidents of the United States in the country's history.",
+            "requirement": "The number of female presidents of the United States in the country's history is exactly four."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "in the country's history",
+            "requirement": "The count of female presidents is limited to the entire history of the United States, from its founding to the present."
+          },
+          {
+            "id": "O3",
+            "kind": "property",
+            "claim_span": "female presidents",
+            "requirement": "Each of the four individuals counted as president is female."
+          },
+          {
+            "id": "O4",
+            "kind": "property",
+            "claim_span": "presidents of the United States",
+            "requirement": "Each of the four individuals held the office of President of the United States."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "contradicted",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "None of the 45 individuals who served as president have been women"
+              },
+              {
+                "source_id": "S1.3",
+                "quote": "While there has yet to be a female president"
+              }
+            ],
+            "reason": "Snippets state zero female presidents, contradicting exactly four."
+          },
+          {
+            "id": "O2",
+            "status": "contradicted",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "None of the 45 individuals who served as president have been women"
+              }
+            ],
+            "reason": "Entire history has no female presidents, contradicting count of four."
+          },
+          {
+            "id": "O3",
+            "status": "contradicted",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "None of the 45 individuals who served as president have been women"
+              }
+            ],
+            "reason": "No individuals counted as president are female."
+          },
+          {
+            "id": "O4",
+            "status": "contradicted",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "None of the 45 individuals who served as president have been women"
+              }
+            ],
+            "reason": "No female individuals held the office of president."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0029",
+      "claim": "Abacus computing doesn't need large amounts of energy.",
+      "dataset": "factcheckbench",
+      "row_index": 29,
+      "analyst": "insufficient",
+      "confidence": "high",
+      "raw_assessment": "insufficient",
+      "checked_assessment": "insufficient",
+      "previous_review": "insufficient",
+      "allow_stop": false,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Abacus computing doesn't need large amounts of energy",
+            "requirement": "Abacus computing does not need large amounts of energy."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet mentions abacus computing or its energy needs."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0093",
+      "claim": "The type of gas and dust that make up a star determines the amount of mass and energy it has.",
+      "dataset": "factcheckbench",
+      "row_index": 93,
+      "analyst": "insufficient",
+      "confidence": "high",
+      "raw_assessment": "insufficient",
+      "checked_assessment": "insufficient",
+      "previous_review": "insufficient",
+      "allow_stop": false,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The type of gas and dust that make up a star determines the amount of mass and energy it has",
+            "requirement": "The type of gas and dust that make up a star determines the amount of mass and energy it has."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet states that gas/dust type determines mass and energy; only composition and collapse are mentioned."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0097",
+      "claim": "Different types of stars that we see in the sky are the result of the expression of different genes.",
+      "dataset": "factcheckbench",
+      "row_index": 97,
+      "analyst": "insufficient",
+      "confidence": "medium",
+      "raw_assessment": "insufficient",
+      "checked_assessment": "insufficient",
+      "previous_review": "refute",
+      "allow_stop": false,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Different types of stars that we see in the sky are the result of the expression of different genes",
+            "requirement": "Different types of stars that we see in the sky are the result of the expression of different genes."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet mentions genes or gene expression in relation to star types."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0127",
+      "claim": "Abong Mbang is in the Abong-Mbang sub-division of the Adamawa Division.",
+      "dataset": "factcheckbench",
+      "row_index": 127,
+      "analyst": "refute",
+      "confidence": "medium",
+      "raw_assessment": "refute",
+      "checked_assessment": "refute",
+      "previous_review": "refute",
+      "allow_stop": true,
+      "analyst_would_allow": true,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Abong Mbang is in the Abong-Mbang sub-division of the Adamawa Division",
+            "requirement": "Abong Mbang is in the Abong-Mbang sub-division of the Adamawa Division."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "of the Adamawa Division",
+            "requirement": "The Abong-Mbang sub-division is part of the Adamawa Division."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "contradicted",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Abong-Mbang is a town and commune in the Haut-Nyong department, East Region of Cameroon"
+              }
+            ],
+            "reason": "Snippet places Abong-Mbang in Haut-Nyong department, East Region, not Adamawa Division."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No snippet mentions Abong-Mbang sub-division or Adamawa Division."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0140",
+      "claim": "The peregrine falcon is the fastest animal with wings and fur.",
+      "dataset": "factcheckbench",
+      "row_index": 140,
+      "analyst": "insufficient",
+      "confidence": "high",
+      "raw_assessment": "insufficient",
+      "checked_assessment": "insufficient",
+      "previous_review": "insufficient",
+      "allow_stop": false,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The peregrine falcon is the fastest animal with wings and fur",
+            "requirement": "The peregrine falcon is the fastest animal with wings and fur."
+          },
+          {
+            "id": "O2",
+            "kind": "comparison",
+            "claim_span": "the fastest animal",
+            "requirement": "The peregrine falcon is faster than every other animal with wings and fur."
+          },
+          {
+            "id": "O3",
+            "kind": "scope",
+            "claim_span": "with wings and fur",
+            "requirement": "The peregrine falcon has wings and fur."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets say fastest animal on planet, not specifically with wings and fur."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "No comparison to every animal with wings and fur is provided."
+          },
+          {
+            "id": "O3",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets mention wings but not fur on peregrine falcon."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0207",
+      "claim": "Seats can be found in a cinema and on a hippo.",
+      "dataset": "factcheckbench",
+      "row_index": 207,
+      "analyst": "insufficient",
+      "confidence": "high",
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "previous_review": "insufficient",
+      "allow_stop": false,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Seats can be found in a cinema and on a hippo",
+            "requirement": "Seats can be found in a cinema and on a hippo."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "in a cinema",
+            "requirement": "The location 'in a cinema' is a place where seats can be found."
+          },
+          {
+            "id": "O3",
+            "kind": "scope",
+            "claim_span": "on a hippo",
+            "requirement": "The location 'on a hippo' is a place where seats can be found."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Seats can be found in a cinema and on a hippo."
+              }
+            ],
+            "reason": "Snippet exactly states the claim."
+          },
+          {
+            "id": "O2",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Seats can be found in a cinema and on a hippo."
+              }
+            ],
+            "reason": "The claim includes seats in a cinema."
+          },
+          {
+            "id": "O3",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Seats can be found in a cinema and on a hippo."
+              }
+            ],
+            "reason": "The claim includes seats on a hippo."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0214",
+      "claim": "According to the U.S. Department of Agriculture, Georgia produces around 130 million pounds of peaches each year.",
+      "dataset": "factcheckbench",
+      "row_index": 214,
+      "analyst": "insufficient",
+      "confidence": "high",
+      "raw_assessment": "insufficient",
+      "checked_assessment": "insufficient",
+      "previous_review": "support",
+      "allow_stop": false,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Georgia produces around 130 million pounds of peaches each year",
+            "requirement": "Georgia produces around 130 million pounds of peaches each year."
+          },
+          {
+            "id": "O2",
+            "kind": "attribution",
+            "claim_span": "According to the U.S. Department of Agriculture",
+            "requirement": "The U.S. Department of Agriculture states that Georgia produces around 130 million pounds of peaches each year."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Over 130 million pounds of peaches are produced in Georgia per year"
+              }
+            ],
+            "reason": "Snippet states over 130 million pounds produced per year, matching the claim."
+          },
+          {
+            "id": "O2",
+            "status": "unknown",
+            "citations": [],
+            "reason": "Snippets do not attribute the figure to the U.S. Department of Agriculture."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0298",
+      "claim": "Sinking sand occurs when water-saturated sand cannot support the weight of an object or person.",
+      "dataset": "factcheckbench",
+      "row_index": 298,
+      "analyst": "support",
+      "confidence": "high",
+      "raw_assessment": "support",
+      "checked_assessment": "support",
+      "previous_review": "support",
+      "allow_stop": true,
+      "analyst_would_allow": true,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Sinking sand occurs when water-saturated sand cannot support the weight of an object or person",
+            "requirement": "Sinking sand occurs if and only if water-saturated sand cannot support the weight of an object or person."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.2",
+                "quote": "cannot support weight"
+              }
+            ],
+            "reason": "Snippet states liquefied soil loses strength and cannot support weight, matching the claim's condition."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0345",
+      "claim": "Between 1989 and 2005, Arsenal won four league titles.",
+      "dataset": "factcheckbench",
+      "row_index": 345,
+      "analyst": "refute",
+      "confidence": "high",
+      "raw_assessment": "refute",
+      "checked_assessment": "refute",
+      "previous_review": "refute",
+      "allow_stop": true,
+      "analyst_would_allow": true,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Arsenal won four league titles",
+            "requirement": "Arsenal won exactly four league titles."
+          },
+          {
+            "id": "O2",
+            "kind": "time",
+            "claim_span": "Between 1989 and 2005",
+            "requirement": "The four league titles were won during the period from 1989 to 2005 inclusive."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "contradicted",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "the club won five league titles"
+              }
+            ],
+            "reason": "Source states five league titles, not four."
+          },
+          {
+            "id": "O2",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Between 1989 and 2005"
+              }
+            ],
+            "reason": "Source confirms the period from 1989 to 2005."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0441",
+      "claim": "The 1932 Australian Grand Prix was contested over a distance of 40 laps.",
+      "dataset": "factcheckbench",
+      "row_index": 441,
+      "analyst": "refute",
+      "confidence": "high",
+      "raw_assessment": "refute",
+      "checked_assessment": "refute",
+      "previous_review": "refute",
+      "allow_stop": true,
+      "analyst_would_allow": true,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The 1932 Australian Grand Prix was contested over a distance of 40 laps",
+            "requirement": "The 1932 Australian Grand Prix was contested over a distance of 40 laps."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "contradicted",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Race distance: 31 laps, 206 miles, 321.8 km"
+              }
+            ],
+            "reason": "Snippet states 31 laps, not 40; obligation's 40-lap claim is contradicted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0547",
+      "claim": "Recruiters are responsible for managing the entire hiring process.",
+      "dataset": "factcheckbench",
+      "row_index": 547,
+      "analyst": "insufficient",
+      "confidence": "medium",
+      "raw_assessment": "support",
+      "checked_assessment": "support",
+      "previous_review": "support",
+      "allow_stop": true,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Recruiters are responsible for managing the entire hiring process",
+            "requirement": "Recruiters are responsible for managing the entire hiring process."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "the recruiter manages the process"
+              }
+            ],
+            "reason": "Snippet S1.1 directly states the recruiter manages the process, supporting the claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0553",
+      "claim": "Sourcers focus on attracting qualified candidates for open positions.",
+      "dataset": "factcheckbench",
+      "row_index": 553,
+      "analyst": "support",
+      "confidence": "medium",
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "previous_review": "support",
+      "allow_stop": false,
+      "analyst_would_allow": true,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Sourcers focus on attracting qualified candidates for open positions",
+            "requirement": "Sourcers focus on attracting qualified candidates for open positions."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "Sourcers focus on attracting qualified candidates for open positions."
+              }
+            ],
+            "reason": "Exact claim appears verbatim in S1.1 snippet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0556",
+      "claim": "Firms advertise to influence consumer preferences.",
+      "dataset": "factcheckbench",
+      "row_index": 556,
+      "analyst": "support",
+      "confidence": "high",
+      "raw_assessment": "support",
+      "checked_assessment": "support",
+      "previous_review": "support",
+      "allow_stop": true,
+      "analyst_would_allow": true,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "Firms advertise to influence consumer preferences",
+            "requirement": "Firms advertise with the purpose of influencing consumer preferences."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "advertising significantly influences consumer behavior by shaping awareness, attitudes,. preferences"
+              }
+            ],
+            "reason": "Snippet states advertising shapes preferences, supporting the claim of influence."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0576",
+      "claim": "The main difference between Scala Future's onComplete and andThen functions is that onComplete takes a callback function with an argument of Try[T], which gets executed when the Future completes either successfully or with an exception.",
+      "dataset": "factcheckbench",
+      "row_index": 576,
+      "analyst": "insufficient",
+      "confidence": "high",
+      "raw_assessment": "support",
+      "checked_assessment": "support",
+      "previous_review": "support",
+      "allow_stop": true,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "The main difference between Scala Future's onComplete and andThen functions is that onComplete takes a callback function with an argument of Try[T], which gets executed when the Future completes either successfully or with an exception.",
+            "requirement": "The main difference between Scala Future's onComplete and andThen functions is that onComplete takes a callback function with an argument of Try[T], which gets executed when the Future completes either successfully or with an exception."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "Scala Future's onComplete and andThen functions",
+            "requirement": "The subject is specifically Scala Future's onComplete and andThen functions, not other methods or libraries."
+          },
+          {
+            "id": "O3",
+            "kind": "property",
+            "claim_span": "takes a callback function with an argument of Try[T]",
+            "requirement": "onComplete's callback function has an argument of type Try[T]."
+          },
+          {
+            "id": "O4",
+            "kind": "time",
+            "claim_span": "when the Future completes either successfully or with an exception",
+            "requirement": "The callback is executed at the time of Future completion, covering both success and exception outcomes."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "onComplete method, which takes a callback function of type Try[T] => U"
+              }
+            ],
+            "reason": "Snippet directly states the claim about onComplete's callback and execution."
+          },
+          {
+            "id": "O2",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "onComplete method"
+              }
+            ],
+            "reason": "Snippet discusses Scala Future's onComplete; andThen context implied by claim."
+          },
+          {
+            "id": "O3",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "takes a callback function of type Try[T] => U"
+              }
+            ],
+            "reason": "Explicitly confirms callback argument type Try[T]."
+          },
+          {
+            "id": "O4",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "The callback is applied"
+              }
+            ],
+            "reason": "Snippet indicates callback applied on completion; success and exception covered by Try."
+          }
+        ]
+      }
+    },
+    {
+      "id": "factcheckbench-0610",
+      "claim": "When doing forecasting with a small dataset, try to gather additional information or external factors that might influence the variable being forecasted.",
+      "dataset": "factcheckbench",
+      "row_index": 610,
+      "analyst": "insufficient",
+      "confidence": "high",
+      "raw_assessment": "support",
+      "checked_assessment": "insufficient",
+      "previous_review": "insufficient",
+      "allow_stop": false,
+      "analyst_would_allow": false,
+      "contract": {
+        "obligations": [
+          {
+            "id": "O1",
+            "kind": "core",
+            "claim_span": "When doing forecasting with a small dataset, try to gather additional information or external factors that might influence the variable being forecasted.",
+            "requirement": "When doing forecasting with a small dataset, one tries to gather additional information or external factors that might influence the variable being forecasted."
+          },
+          {
+            "id": "O2",
+            "kind": "scope",
+            "claim_span": "When doing forecasting with a small dataset",
+            "requirement": "The action applies specifically to the context of doing forecasting with a small dataset."
+          }
+        ]
+      },
+      "mapping": {
+        "mappings": [
+          {
+            "id": "O1",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "When doing forecasting with a small dataset, try to gather additional information or external factors that might influence the variable being forecasted."
+              }
+            ],
+            "reason": "Snippet exactly states the claim."
+          },
+          {
+            "id": "O2",
+            "status": "entailed",
+            "citations": [
+              {
+                "source_id": "S1.1",
+                "quote": "When doing forecasting with a small dataset"
+              }
+            ],
+            "reason": "Snippet explicitly specifies the small dataset forecasting context."
+          }
+        ]
+      }
+    }
+  ],
+  "wrong_predictions_valid_cases": [
+    {
+      "id": "factcheckbench-0029",
+      "prediction": "true",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0042",
+      "prediction": "false",
+      "assessment": "support",
+      "allow_stop": false,
+      "label": "true"
+    },
+    {
+      "id": "factcheckbench-0047",
+      "prediction": "true",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0099",
+      "prediction": "true",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0124",
+      "prediction": "true",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0184",
+      "prediction": "true",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0214",
+      "prediction": "true",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0217",
+      "prediction": "true",
+      "assessment": "support",
+      "allow_stop": true,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0406",
+      "prediction": "false",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "true"
+    },
+    {
+      "id": "factcheckbench-0547",
+      "prediction": "true",
+      "assessment": "support",
+      "allow_stop": true,
+      "label": "false"
+    },
+    {
+      "id": "factcheckbench-0599",
+      "prediction": "false",
+      "assessment": "insufficient",
+      "allow_stop": false,
+      "label": "true"
+    }
+  ],
+  "provider_signatures": [
+    {
+      "model": "deepseek",
+      "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+      "count": 160
+    }
+  ],
+  "manifest_sha256": "52c9ba3a48575311905888f2733b63bcb4e8a0da0644f0f0fae2289045342800",
+  "summary_sha256": "810bda5abd1aedeca2abfbf6766567bde6b51719420071f6749906d829f19b72",
+  "audit_script_sha256": "212777ad3a6020c301546e3123cc4af7ffcc31be22d627c6bfe66aa5efd2be84",
+  "interpretation": "Raw aggregation is a posthoc no-new-call diagnostic, not a new run or independent comparison."
+}

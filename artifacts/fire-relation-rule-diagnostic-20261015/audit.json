@@ -1,0 +1,12 @@
+{
+  "host": "nv-h100-022",
+  "slurm_job_id": "126495",
+  "frozen_hashes_match": true,
+  "input_labels_and_evidence_match": true,
+  "recorded_requests_and_responses_match": true,
+  "new_model_calls": 320,
+  "new_searches": 0,
+  "reused_episodes": 0,
+  "manifest_sha256": "80cb48ef124480db4034766ef7a71b35f6829d2cd1fd7a9cdaa6ad9520048c8a",
+  "summary_sha256": "86f3c019a073d68f815c7a07b783f0ff3cc38091b2776d4b127f53918eb94470"
+}

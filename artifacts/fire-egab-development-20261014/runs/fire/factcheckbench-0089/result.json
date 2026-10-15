@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0089",
+  "row_index": 89,
+  "dataset": "factcheckbench",
+  "claim": "The laws of physics and chemistry are governed by specific sets of genes.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Are the laws of physics and chemistry governed by genes?",
+        "result": "Apart from physics, there are also laws in biology and chemistry? it is a new and fundamental physical law to be added to those already revealed by chemistry and physics. by V Rull · 2022 · Cited by 9 — Various scientists, including Mayr (2004), have contended that there are no laws in biology, owing to the contingent and unpredictable nature of ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 8.042036391794682,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 563,
+  "output_tokens": 31,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

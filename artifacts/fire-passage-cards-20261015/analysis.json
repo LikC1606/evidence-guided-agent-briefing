@@ -1,0 +1,1134 @@
+{
+  "kind": "post-run descriptive analysis; no new model or search requests",
+  "label_counts": {
+    "true": 64,
+    "false": 16
+  },
+  "effects": {
+    "fire": {
+      "unchanged": 70,
+      "with_pages_unchanged": 59,
+      "same_knowledge": 12,
+      "same_knowledge_unchanged": 11,
+      "without_pages_unchanged": 11,
+      "harmed": 4,
+      "without_pages_harmed": 1,
+      "same_knowledge_harmed": 0,
+      "helped": 6,
+      "without_pages_helped": 2,
+      "same_knowledge_helped": 1,
+      "with_pages_helped": 4,
+      "with_pages_harmed": 3
+    },
+    "prose": {
+      "unchanged": 74,
+      "with_pages_unchanged": 62,
+      "same_knowledge": 15,
+      "same_knowledge_unchanged": 13,
+      "without_pages_unchanged": 12,
+      "helped": 4,
+      "without_pages_helped": 1,
+      "same_knowledge_helped": 2,
+      "with_pages_helped": 3,
+      "harmed": 2,
+      "with_pages_harmed": 1,
+      "same_knowledge_harmed": 0,
+      "without_pages_harmed": 1
+    }
+  },
+  "changed_cases": [
+    {
+      "control": "fire",
+      "id": "factcheckbench-0031",
+      "claim": "Abacus computing is highly portable.",
+      "original_label": "true",
+      "effect_against_label": "harmed",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Abacus computing portability advantages disadvantages",
+            "result": "Disadvantages: Abacus won't keep consist results sometimes for large calculations of numbers. Abacus is heavy so it is difficult to carry. The abacus has an advantage of not requiring a writing implement and paper (needed for algorism) or an electric power source. Others may use an ... It's tactile and visual, aiding in faster calculation, and it's portable and doesn't require electricity, making it accessible in various ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "Abacus computing portability advantages disadvantages",
+            "result": "The abacus has an advantage of not requiring a writing implement and paper (needed for algorism) or an electric power source. Merchants ... What are the disadvantages of using an abacus? 1. Not Suitable for Advanced Mathematical Calculation · 2. Not Portable · 3. Time-Taking and Lengthy Counting Process · 4. The Calculating Methods are Confusing."
+          }
+        ],
+        "egab": [
+          {
+            "query": "Abacus computing portability advantages disadvantages",
+            "result": "Disadvantages: Abacus won't keep consist results sometimes for large calculations of numbers. Abacus is heavy so it is difficult to carry. Abacus Disadvantages: Limited to basic arithmetic. Requires physical presence. Slower than calculators. The abacus has an advantage of not requiring a writing implement and paper (needed for algorism) or an electric power source. Others may use an ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [],
+        "egab": []
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0062",
+      "claim": "The gravitational pull of other objects can cause giant planets to rotate faster over time.",
+      "original_label": "false",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "can gravitational interactions cause giant planets to spin faster over time",
+            "result": "To clarify, if a planet has enough spin on it, could the centrifugal force cancel or greatly reduce the planet’s gravity?\n\nSo basically the person ... During formation, interactions with the disk can influence how much angular momentum—or amount of spin—the planet retains. Why do outer planets have a higher rotational speed than that of inner planets?"
+          }
+        ],
+        "prose": [
+          {
+            "query": "gravitational pull of other objects cause giant planets to rotate faster",
+            "result": "The closer the planet is to the Sun, the greater the pull of the Sun's gravity, and the faster the planet orbits. This model fails in that objects in stable ... They are being pulled towards the Sun, that's what gravity does. Except the planets are moving sideways fast enough that their centrifugal ... For an object in orbit about a planet, the parts of the object closer to the planet feel a slightly stronger gravitational attraction than do ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "can gravitational interactions cause giant planets to spin faster over time",
+            "result": "To clarify, if a planet has enough spin on it, could the centrifugal force cancel or greatly reduce the planet’s gravity?\n\nSo basically the person ... In a new study, astrophysicists found the clearest evidence yet that giant planets spin significantly faster than their brown dwarf counterparts ... Why don't smaller planets spin faster than larger planets?"
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "gravitational pull of other objects cause giant planets to rotate faster",
+            "title": "The Pull of the Planets",
+            "url": "https://www.lpi.usra.edu/education/explore/solar_system/activities/bigKid/planetPull/",
+            "cache_key": "5cbaa23063dcfd6991c972a34f57acdcf4783a6aa2991e1757b5747854f6eb56",
+            "text_sha256": "931edcff4abccbcd87462dcb1197a8388ff2e8fd3c3a63efdda0495a712a004a",
+            "start": 6373,
+            "end": 6644,
+            "quote": "In the model, the balls are too small to exert a significant gravitational pull on each other. However, they are gravitationally pulled toward Earth! They move toward each other because the weights of heavier objects distort the sheet and lighter objects roll \"downhill.\""
+          }
+        ],
+        "egab": []
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0158",
+      "claim": "Mey Eden offers still water products.",
+      "original_label": "true",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "false",
+        "prose": "true",
+        "egab": "true"
+      },
+      "same_native_knowledge": true,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Mey Eden still water products",
+            "result": "Mey Eden has also started to product water coolers, water container holders as well as eco-friendly disposable cups made with compostable plant-based materials. We offer a wide range of specialty food products, sourced from Israel\\u2019s best farmers and food artisans. the products you prefer, ... The water bar was created to be a platform for Mey Eden's future dispensing products, where the next generation products could reuse the majority of parts ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "Mey Eden still water products",
+            "result": "Mey Eden has also started to product water coolers, water container holders as well as eco-friendly disposable cups made with compostable plant-based materials. We offer a wide range of specialty food products, sourced from Israel\\u2019s best farmers and food artisans. the products you prefer, ... The water bar was created to be a platform for Mey Eden's future dispensing products, where the next generation products could reuse the majority of parts ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "Mey Eden still water products",
+            "result": "Mey Eden has also started to product water coolers, water container holders as well as eco-friendly disposable cups made with compostable plant-based materials. We offer a wide range of specialty food products, sourced from Israel\\u2019s best farmers and food artisans. the products you prefer, ... The water bar was created to be a platform for Mey Eden's future dispensing products, where the next generation products could reuse the majority of parts ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Mey Eden still water products",
+            "title": "Mey Eden",
+            "url": "https://en.wikipedia.org/wiki/Mey_Eden",
+            "cache_key": "09497aceb4007eb08ab19612fb7f0fd249ec3b19a310c361921022984b467e15",
+            "text_sha256": "09df8e2cd2b9bda13efd527a81f96fb6edbb666cf94b85e4d8cb9ecb1a90da1d",
+            "start": 431,
+            "end": 1009,
+            "quote": "Mey Eden is a leading mineral water company in Israel. The brand and company were created in 1980 after development of the Salukia wellspring in Katzrin, Golan Heights. After additional tests with the wellspring water, Mey Eden received permission to market its water in 1983. Mey Eden has also started to product water coolers, water container holders as well as eco-friendly disposable cups made with compostable plant-based materials.[2] Organisations boycotting purchases of produce from Israeli-occupied territories have from time to time boycotted Mey Eden water.[1][3][4]"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Mey Eden still water products",
+            "title": "Mey Eden",
+            "url": "https://www.123fresh.co.il/brand/mey-eden",
+            "cache_key": "d05f8778f2b8d6a0bc51600c4a9cb1e1e2e94c8a57af8e403b27164d25595d62",
+            "text_sha256": "6421e80ad3313c7a62d412c37097be5e19fe081109b991c4bc1dd8d2ae81065f",
+            "start": 391,
+            "end": 461,
+            "quote": "The price may change after the collection and weighing of the products"
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Mey Eden still water products",
+            "title": "Mey Eden",
+            "url": "https://en.wikipedia.org/wiki/Mey_Eden",
+            "cache_key": "09497aceb4007eb08ab19612fb7f0fd249ec3b19a310c361921022984b467e15",
+            "text_sha256": "09df8e2cd2b9bda13efd527a81f96fb6edbb666cf94b85e4d8cb9ecb1a90da1d",
+            "start": 431,
+            "end": 1009,
+            "quote": "Mey Eden is a leading mineral water company in Israel. The brand and company were created in 1980 after development of the Salukia wellspring in Katzrin, Golan Heights. After additional tests with the wellspring water, Mey Eden received permission to market its water in 1983. Mey Eden has also started to product water coolers, water container holders as well as eco-friendly disposable cups made with compostable plant-based materials.[2] Organisations boycotting purchases of produce from Israeli-occupied territories have from time to time boycotted Mey Eden water.[1][3][4]"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Mey Eden still water products",
+            "title": "Mey Eden",
+            "url": "https://www.123fresh.co.il/brand/mey-eden",
+            "cache_key": "d05f8778f2b8d6a0bc51600c4a9cb1e1e2e94c8a57af8e403b27164d25595d62",
+            "text_sha256": "6421e80ad3313c7a62d412c37097be5e19fe081109b991c4bc1dd8d2ae81065f",
+            "start": 391,
+            "end": 461,
+            "quote": "The price may change after the collection and weighing of the products"
+          }
+        ]
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0226",
+      "claim": "Ming Zhou is a research manager at Microsoft Research Asia.",
+      "original_label": "false",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Ming Zhou Microsoft Research Asia research manager",
+            "result": "Zhou Ming is the Founder of Langboat Technology and former Deputy Managing Director of Microsoft Research Asia. He is a world-renowned NLP expert, Microsoft Research Asia is a world-class research lab in Beijing, China, dong Zhou Microsoft Corporate Vice President Managing Director of Microsoft Research ... In 1999, Zhou Ming joined Microsoft Asia Research Institute and soon began to take charge of natural language research group. ... In recent years, Ming Zhou led a ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "Ming Zhou Microsoft Research Asia research manager",
+            "result": "Zhou Ming is the Founder of Langboat Technology and former Deputy Managing Director of Microsoft Research Asia. He is a world-renowned NLP expert, Microsoft Research Asia is a world-class research lab in Beijing, China, dong Zhou Microsoft Corporate Vice President Managing Director of Microsoft Research ... In 1999, Zhou Ming joined Microsoft Asia Research Institute and soon began to take charge of natural language research group. ... In recent years, Ming Zhou led a ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "Ming Zhou Microsoft Research Asia research manager",
+            "result": "Zhou Ming is the Founder of Langboat Technology and former Deputy Managing Director of Microsoft Research Asia. He is a world-renowned NLP expert, ... Microsoft Research Asia is a world-class research lab in Beijing, China, engaging with the academic community to innovate and turn ideas into reality. In 1999, Zhou Ming joined Microsoft Asia Research Institute and soon began to take charge of natural language research group. ... In recent years, Ming Zhou led a ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Ming Zhou Microsoft Research Asia research manager",
+            "title": "Ming Zhou | 2024 Machine Learning Summit",
+            "url": "https://ml-summit.org/speaker/843?uid=c1041&lang=en",
+            "cache_key": "e7f28afe8a4ff301cec60578100a851e2215a3d11523fa6f4c1aaa2fe1c1079b",
+            "text_sha256": "6a02c6969abee03bd0c62018b647bce1fe7ba7bde64f75512f3a38fa43077330",
+            "start": 244,
+            "end": 695,
+            "quote": "Zhou Ming is the Founder of Langboat Technology and former Deputy Managing Director of Microsoft Research Asia. He is a world-renowned NLP expert, with around 100 publications in ACL conferences and an H-index of 110. He serves as Vice Chair of the China Computer Federation (CCF) and has previously held positions as President of the International Committee on Computational Linguistics (ICCL) and Deputy Managing Director at Microsoft Research Asia."
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Ming Zhou Microsoft Research Asia research manager",
+            "title": "Microsoft Research Asia - Microsoft Research: People",
+            "url": "https://www.microsoft.com/en-us/research/lab/microsoft-research-asia/people/",
+            "cache_key": "0072aea344bc87e67d8194149b7dd9a72279e620b56a93c15487713d697d14c6",
+            "text_sha256": "17d0c75d3e5d178068b6b2ba754ad1dbb5aafe2f85b11e89b7b27ad5e542b624",
+            "start": 0,
+            "end": 52,
+            "quote": "Microsoft Research Asia - Microsoft Research: People"
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Ming Zhou Microsoft Research Asia research manager",
+            "title": "Ming Zhou | 2024 Machine Learning Summit",
+            "url": "https://ml-summit.org/speaker/843?uid=c1041&lang=en",
+            "cache_key": "e7f28afe8a4ff301cec60578100a851e2215a3d11523fa6f4c1aaa2fe1c1079b",
+            "text_sha256": "6a02c6969abee03bd0c62018b647bce1fe7ba7bde64f75512f3a38fa43077330",
+            "start": 244,
+            "end": 695,
+            "quote": "Zhou Ming is the Founder of Langboat Technology and former Deputy Managing Director of Microsoft Research Asia. He is a world-renowned NLP expert, with around 100 publications in ACL conferences and an H-index of 110. He serves as Vice Chair of the China Computer Federation (CCF) and has previously held positions as President of the International Committee on Computational Linguistics (ICCL) and Deputy Managing Director at Microsoft Research Asia."
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Ming Zhou Microsoft Research Asia research manager",
+            "title": "Microsoft Research Asia - Microsoft Research: People",
+            "url": "https://www.microsoft.com/en-us/research/lab/microsoft-research-asia/people/",
+            "cache_key": "0072aea344bc87e67d8194149b7dd9a72279e620b56a93c15487713d697d14c6",
+            "text_sha256": "17d0c75d3e5d178068b6b2ba754ad1dbb5aafe2f85b11e89b7b27ad5e542b624",
+            "start": 0,
+            "end": 52,
+            "quote": "Microsoft Research Asia - Microsoft Research: People"
+          }
+        ]
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0297",
+      "claim": "Sinking sand can cause a person or object to sink rapidly.",
+      "original_label": "true",
+      "effect_against_label": "harmed",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "sinking sand quicksand cause rapid sinking physics",
+            "result": "Thisissand is a unique playground for creating and sharing amazing sandscapes on your computer or mobile device. Asked Questions and get in touch. From quantum physics to meditation, inter-generational trauma, SAND courses are designed to deepen our understanding of the nature of reality, consciousness, The most common rock to form sand is granite, where the feldspar minerals dissolve faster than the quartz, causing the rock to break apart into small pieces."
+          }
+        ],
+        "prose": [
+          {
+            "query": "sinking sand quicksand cause rapid sinking person object",
+            "result": "... quicksand until motion causes the sand to liquefy. Continued or panicked movement, however, may cause a person to sink further in the quicksand. Why do people sink slowly in quick sand? This video from the Australian Academy of Science debunks the common myth that one can drown in quicksand. It provides a demonstration of ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "sinking sand quicksand rapid sinking mechanism",
+            "result": "In accordance with Archimedes' principle, objects in liquefied sand sink to the level at which the weight of the object is equal to the weight of the displaced ... We debunk the biggest quicksand myths, talk to the world's leading quicksand researcher, and built a scientifically accurate quicksand mixture ... Why do people sink slowly in quick sand?"
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "sinking sand quicksand cause rapid sinking person object",
+            "title": "Quicksand",
+            "url": "https://en.wikipedia.org/wiki/Quicksand",
+            "cache_key": "f7e5291e475ed28d8a89b7af704cd258688086851e738e1ee07f05a97b13847c",
+            "text_sha256": "4acfae0489d061e8a213e06a4446768991108031b536724f6c5fe36cc954f74c",
+            "start": 1883,
+            "end": 2483,
+            "quote": "Quicksand is a shear thinning non-Newtonian fluid: when undisturbed, it often appears to be solid (\"gel\" form), but a less than 1% change in the stress on the quicksand will cause a sudden decrease in its viscosity (\"sol\" form). After an initial disturbance—such as a person attempting to walk on it—the water and sand in the quicksand separate and dense regions of sand sediment form; it is because of the formation of these high volume fraction regions that the viscosity of the quicksand seems to decrease suddenly. Someone stepping on it will start to sink. To move within the quicksand, a person"
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "sinking sand quicksand rapid sinking mechanism",
+            "title": "Quicksand",
+            "url": "https://en.wikipedia.org/wiki/Quicksand",
+            "cache_key": "f7e5291e475ed28d8a89b7af704cd258688086851e738e1ee07f05a97b13847c",
+            "text_sha256": "4acfae0489d061e8a213e06a4446768991108031b536724f6c5fe36cc954f74c",
+            "start": 1883,
+            "end": 2483,
+            "quote": "Quicksand is a shear thinning non-Newtonian fluid: when undisturbed, it often appears to be solid (\"gel\" form), but a less than 1% change in the stress on the quicksand will cause a sudden decrease in its viscosity (\"sol\" form). After an initial disturbance—such as a person attempting to walk on it—the water and sand in the quicksand separate and dense regions of sand sediment form; it is because of the formation of these high volume fraction regions that the viscosity of the quicksand seems to decrease suddenly. Someone stepping on it will start to sink. To move within the quicksand, a person"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "sinking sand quicksand rapid sinking mechanism",
+            "title": "I Tested Quicksand Myths...The Truth Is Worse Than You ...",
+            "url": "https://www.youtube.com/watch?v=jNcFHoFChYs",
+            "cache_key": "d8daa8bf2386ed35c68cec56ecb201e31805fe7dc95b059b4776b267e9276450",
+            "text_sha256": "7ee5f0523249d97a2af551652005c67d79f7dd903d981de22e14971eda57ea24",
+            "start": 0,
+            "end": 71,
+            "quote": "I Tested Quicksand Myths...The Truth Is Worse Than You Think! - YouTube"
+          }
+        ]
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0428",
+      "claim": "Lawson was first established in 1975.",
+      "original_label": "true",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "false",
+        "prose": "false",
+        "egab": "true"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Lawson convenience store founded year history",
+            "result": "Origins of Lawson. The company name of Lawson and its trademark white milk can against a blue background date back to 1939 in Ohio, the United States, ... 51 years ago (1975) in Tokyo, Japan Founder James \"J.J.\" Lawson Defunct 1985. In 1939, dairy owner James \"J.J.\" Lawson started a store. In 1974, Consolidated ... Lawson's convenience stores went extinct in Ohio decades ago. But the chain is thriving today ... in Japan. Open."
+          }
+        ],
+        "prose": [
+          {
+            "query": "Lawson convenience store founded year history",
+            "result": "Origins of Lawson. The company name of Lawson and its trademark white milk can against a blue background date back to 1939 in Ohio, the United States, ... 51 years ago (1975) in Tokyo, Japan Founder James \"J.J.\" Lawson Defunct 1985. In 1939, dairy owner James \"J.J.\" Lawson started a store. In 1974, Consolidated ... Lawsons is a long extinct grocery chain and WHAM! one of the top convenience stores in Japan was founded in Ohio,"
+          }
+        ],
+        "egab": [
+          {
+            "query": "Lawson convenience store founded year history",
+            "result": "Origins of Lawson. The company name of Lawson and its trademark white milk can against a blue background date back to 1939 in Ohio, the United States, ... 51 years ago (1975) in Tokyo, Japan Founder James \"J.J.\" Lawson Defunct 1985. In 1939, dairy owner James \"J.J.\" Lawson started a store. In 1974, Consolidated ... Lawsons is a long extinct grocery chain and WHAM! one of the top convenience stores in Japan was founded in Ohio,"
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Lawson convenience store founded year history",
+            "title": "ABOUT US Our History",
+            "url": "https://www.lawson.jp/en/about/history/",
+            "cache_key": "b816fccf5a8edaa6925818f251b6796b616ec9b9eec9a37a853d251f22a6dc84",
+            "text_sha256": "c0a9f941c742e8a2c96f9512a2426fb17b0b49ba89a0b365ef64fa769230f14b",
+            "start": 1250,
+            "end": 1850,
+            "quote": "Lawson's operations in Japan began with the opening of the first Lawson store in Sakurazuka (Minami Sakurazuka in Toyonaka City, Osaka Prefecture) on June 14, 1975. At that time, Daiei, which was the parent company of Lawson, had entered into a consulting agreement with Consolidated Foods Inc. The first Lawson store in Japan was established as part of a unique franchise system based on the know-how of Lawson Milk Co. The first store sold party foods on an American theme and was very different from the Lawson stores of today. In September 1975, the first franchise store, the \"Momoyama Store,\" w"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Lawson convenience store founded year history",
+            "title": "Lawson (store)",
+            "url": "https://en.wikipedia.org/wiki/Lawson_(store)",
+            "cache_key": "048ba2b0e4cb683e2df87ed30ce348c8fcf8deafb478eb1ed0db112775822ca4",
+            "text_sha256": "3e19aacea558bafd1227bde7e9eb4016779b670dddd63bb1667995fb859367fa",
+            "start": 5588,
+            "end": 6080,
+            "quote": "In 1974, Consolidated signed a formal agreement with The Daiei, Inc., a retail company which also ran a supermarket chain, to open the first Lawson stores in Japan. On April 15, 1975, Daiei Lawson Co., Ltd. was established as a wholly owned subsidiary of Daiei. The first store opened in Sakurazuka, Toyonaka, Osaka Prefecture, in June 1975. In September 1979 the official name was changed to Lawson Japan, Inc. The Mitsubishi Corporation became the main shareholder in 2001.[citation needed]"
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Lawson convenience store founded year history",
+            "title": "ABOUT US Our History",
+            "url": "https://www.lawson.jp/en/about/history/",
+            "cache_key": "b816fccf5a8edaa6925818f251b6796b616ec9b9eec9a37a853d251f22a6dc84",
+            "text_sha256": "c0a9f941c742e8a2c96f9512a2426fb17b0b49ba89a0b365ef64fa769230f14b",
+            "start": 1250,
+            "end": 1850,
+            "quote": "Lawson's operations in Japan began with the opening of the first Lawson store in Sakurazuka (Minami Sakurazuka in Toyonaka City, Osaka Prefecture) on June 14, 1975. At that time, Daiei, which was the parent company of Lawson, had entered into a consulting agreement with Consolidated Foods Inc. The first Lawson store in Japan was established as part of a unique franchise system based on the know-how of Lawson Milk Co. The first store sold party foods on an American theme and was very different from the Lawson stores of today. In September 1975, the first franchise store, the \"Momoyama Store,\" w"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Lawson convenience store founded year history",
+            "title": "Lawson (store)",
+            "url": "https://en.wikipedia.org/wiki/Lawson_(store)",
+            "cache_key": "048ba2b0e4cb683e2df87ed30ce348c8fcf8deafb478eb1ed0db112775822ca4",
+            "text_sha256": "3e19aacea558bafd1227bde7e9eb4016779b670dddd63bb1667995fb859367fa",
+            "start": 5588,
+            "end": 6080,
+            "quote": "In 1974, Consolidated signed a formal agreement with The Daiei, Inc., a retail company which also ran a supermarket chain, to open the first Lawson stores in Japan. On April 15, 1975, Daiei Lawson Co., Ltd. was established as a wholly owned subsidiary of Daiei. The first store opened in Sakurazuka, Toyonaka, Osaka Prefecture, in June 1975. In September 1979 the official name was changed to Lawson Japan, Inc. The Mitsubishi Corporation became the main shareholder in 2001.[citation needed]"
+          }
+        ]
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0445",
+      "claim": "Bill Thompson drove a Bugatti Type 37A when he won the 1932 Australian Grand Prix.",
+      "original_label": "true",
+      "effect_against_label": "harmed",
+      "predictions": {
+        "fire": "true",
+        "prose": "true",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "1932 Australian Grand Prix winner Bill Thompson Bugatti Type 37A",
+            "result": "DescriptionBugatti Type 37A of Bill Thompson (1932 AGP).jpg. English: Bill Thompson drives his Bugatti Type 37A to victory in the 1932 Australian Grand Prix. Career results ; 1932 · Australian Grand Prix, 1st, Bugatti Type 37A ; 1933 · Australian Grand Prix, 1st, Riley Brooklands. Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified. It was one of seven GP Bugattis ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "1932 Australian Grand Prix winner car Bugatti Type 37A Bill Thompson",
+            "result": "Career results ; 1932 · Australian Grand Prix, 1st, Bugatti Type 37A ; 1933 · Australian Grand Prix, 1st, Riley Brooklands. The Bugatti Type 37A of Bill Thompson contesting the 1930 Australian Grand Prix at Phillip Island. Thompson won the race, the first of his three AGP ... Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified. It was one of seven GP Bugattis ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "1932 Australian Grand Prix winner car Bill Thompson Bugatti Type 37A",
+            "result": "Career results ; 1932 · Australian Grand Prix, 1st, Bugatti Type 37A ; 1933 · Australian Grand Prix, 1st, Riley Brooklands. Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified. It was one of seven GP Bugattis ... The Bugatti Type 37A of Bill Thompson contesting the 1930 Australian Grand Prix at Phillip Island. Thompson won the race, the first of his three AGP ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "1932 Australian Grand Prix winner car Bugatti Type 37A Bill Thompson",
+            "title": "Bill Thompson (racing driver)",
+            "url": "https://en.wikipedia.org/wiki/Bill_Thompson_(racing_driver)",
+            "cache_key": "a2aac131da3aa1c5068f96d57e92bff4e339fe08479f3045899f94b5fd410023",
+            "text_sha256": "c334ecda6001246a83a6ab22e1d7080dd7537d9cd7d98f2de51ea147b167aeaf",
+            "start": 133,
+            "end": 207,
+            "quote": "Bill Thompson (Bugatti Type 37A) contesting the 1932 Australian Grand Prix"
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "1932 Australian Grand Prix winner car Bill Thompson Bugatti Type 37A",
+            "title": "Bill Thompson (racing driver)",
+            "url": "https://en.wikipedia.org/wiki/Bill_Thompson_(racing_driver)",
+            "cache_key": "a2aac131da3aa1c5068f96d57e92bff4e339fe08479f3045899f94b5fd410023",
+            "text_sha256": "c334ecda6001246a83a6ab22e1d7080dd7537d9cd7d98f2de51ea147b167aeaf",
+            "start": 133,
+            "end": 207,
+            "quote": "Bill Thompson (Bugatti Type 37A) contesting the 1932 Australian Grand Prix"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "1932 Australian Grand Prix winner car Bill Thompson Bugatti Type 37A",
+            "title": "Norman Putt's 1933 Australian Grand Prix Bugatti identified ...",
+            "url": "https://www.facebook.com/groups/240342134460666/posts/1117670430061161/",
+            "cache_key": "d13e6bf146124016125055a0a3e54a7aff2b0bc75e6b954ade6afc6e67d6d0f1",
+            "text_sha256": "d844deed09df2617ae7a7dae11086486f19ce1606d9aa0cc9c65255ff17dcd2c",
+            "start": 0,
+            "end": 155,
+            "quote": "Pre 1960 Historic Racing in Australasia | Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified"
+          }
+        ]
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0505",
+      "claim": "Early human communities used agricultural practices to keep and breed animals for meat in Africa.",
+      "original_label": "true",
+      "effect_against_label": "harmed",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Early human communities Africa animal domestication agriculture meat",
+            "result": "Agricultural Communities. Agricultural communities developed approximately 10,000 years ago when humans began to domesticate plants and animals. by T Cucchi · 2021 · Cited by 42 — In the Old World, a later series of animal domestications focused on the use of animal labor, with the domestic forms of donkey, horse, and ... In plants, domestication affects sheep were among the first animals to be domesticated, Other animals, including goats, sheep, and cows, were domesticated ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "early human communities Africa animal domestication agriculture meat",
+            "result": "Agricultural Communities. Agricultural communities developed approximately 10,000 years ago when humans began to domesticate plants and animals. by T Cucchi · 2021 · Cited by 42 — In the Old World, a later series of animal domestications focused on the use of animal labor, with the domestic forms of donkey, horse, and ... Other animals, including goats, sheep, and cows, were domesticated around 11,000 years ago. Among birds, the chicken was first domesticated in East Asia at ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "early human communities Africa animal domestication agriculture history",
+            "result": "The domestication of dogs likely happened two different times: some time 30,000 to 15,000 years ago and again about 15,000 years ago. by T Cucchi · 2021 · Cited by 42 — In the Old World, a later series of animal domestications focused on the use of animal labor, with the domestic forms of donkey, horse, and ... The first animals known to have been domesticated as a source of food are sheep in the Middle East. Cattle and pigs, associated more with settled communities, ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "early human communities Africa animal domestication agriculture meat",
+            "title": "Domestication",
+            "url": "https://education.nationalgeographic.org/resource/domestication/",
+            "cache_key": "c644df261ea7d04b724cb725df03ce3b084b013adc98ca0f31ae4880cb1b9424",
+            "text_sha256": "662971971e2e0f2b54fad2f01098d14e69e39f3de04f12e733089ac868b7d5ec",
+            "start": 358,
+            "end": 790,
+            "quote": "Domestication refers to the process of making some species of wild animals and plants more suitable for human use. By domesticating plants and animals, some human societies began to change from hunter-gatherer groups, which relied on a changing environment for daily food, to farming. This is sometimes called the Agricultural Revolution. Domestication began one of the most dramatic revolutions in how people ate, moved, and lived."
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "early human communities Africa animal domestication agriculture history",
+            "title": "Domestication",
+            "url": "https://education.nationalgeographic.org/resource/domestication/",
+            "cache_key": "c644df261ea7d04b724cb725df03ce3b084b013adc98ca0f31ae4880cb1b9424",
+            "text_sha256": "662971971e2e0f2b54fad2f01098d14e69e39f3de04f12e733089ac868b7d5ec",
+            "start": 358,
+            "end": 790,
+            "quote": "Domestication refers to the process of making some species of wild animals and plants more suitable for human use. By domesticating plants and animals, some human societies began to change from hunter-gatherer groups, which relied on a changing environment for daily food, to farming. This is sometimes called the Agricultural Revolution. Domestication began one of the most dramatic revolutions in how people ate, moved, and lived."
+          }
+        ]
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0563",
+      "claim": "In multipass distillation, the vapor from the first distillation is condensed.",
+      "original_label": "true",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "false",
+        "prose": "true",
+        "egab": "true"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "multipass distillation vapor first distillation condensed definition",
+            "result": "By carefully heating a mixture, the more volatile component vaporizes first and can be condensed back into liquid form, leaving less volatile ... Distillation, also classical distillation, is the process of separating the component substances of a liquid mixture of two or more chemically discrete ... by PW Becker · 1974 · Cited by 1 — Vapor crossover will make the total tray pressure drop across each pass equal, and will provide a means of any vapor maldistribution (e.g. due."
+          }
+        ],
+        "prose": [
+          {
+            "query": "multipass distillation vapor from first distillation condensed",
+            "result": "By carefully heating a mixture, the more volatile component vaporizes first and can be condensed back into liquid form, leaving less volatile ... This multistage arrangement is representative of a distillation column, where the vapour from the reboiler rises to the top and the liquid from the ... Distillation is a process whereby a mixture of liquids having different vapor pressures is separated into its components. Since distillation depends on the ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "multipass distillation vapor from first distillation condensed",
+            "result": "It involves heating a liquid to form vapor and then cooling that vapor to collect it as a liquid (condensate). Basic Principle Components with ... Condensation: As the vapor rises in the column, it encounters cooler conditions towards the top. This causes the vapor to condense back into ... In a distillation process, when the vapor is already condensed to liquid from the condenser, how does the distillation system determine which liquid will ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [],
+        "egab": [
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "multipass distillation vapor from first distillation condensed",
+            "title": "Inside every distillation column, thousands of vapor",
+            "url": "https://www.facebook.com/Chem.Eng.2017/posts/inside-every-distillation-column-thousands-of-vapor-liquid-interactions-take-pla/1537366921741157/",
+            "cache_key": "5fb0412c19384a2a6a82f0b2fa291b1ba3532db7f7773ea1421e269f788615e9",
+            "text_sha256": "3e8834c058938a389fc07270e145ce4a142d3e799d7c9982fb040f05f78008c2",
+            "start": 0,
+            "end": 127,
+            "quote": "Inside every distillation column, thousands of vapor-liquid interactions take place, separating complex mixtures into valuable."
+          }
+        ]
+      }
+    },
+    {
+      "control": "fire",
+      "id": "factcheckbench-0583",
+      "claim": "Compared to California, New York experiences warmer summers with higher humidity.",
+      "original_label": "false",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "California vs New York summer climate comparison temperature humidity",
+            "result": "This page lets you compare and contrast the weather and climate in Los Angeles and New York City year round. muggy muggy Humidity Comfort Levels in New York ... LA and SoCal in general are famous for microclimates. Climate data shows an average high of 73, 77, 79, 78, and 75 for June to October for this ... Temperatures in coastal CA average cooler than those in NYC in summer because of the sea breeze. However many inland areas in CA are hotter in ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "California vs New York summer climate temperature humidity comparison",
+            "result": "Compare the Climate and Weather in Los Angeles and New York City ; High · 68°F · 68°F · 70°F · 72°F ; Low · 49°F · 50°F · 52°F · 55°F ; Clearer Skies · 61%, 58%, 64%, 73% ... LA and SoCal in general are famous for microclimates. These are probably temperatures measured in DTLA, which has very comfortable weather. CA is a Mediterranean climate. Here in Norcal we sometimes have relative humidity in single digits while on the East Coast it is usually steamy."
+          }
+        ],
+        "egab": [
+          {
+            "query": "New York vs California summer climate temperature humidity comparison",
+            "result": "This page lets you compare and contrast the weather and climate in Los Angeles and New York City year round. muggy muggy Humidity Comfort Levels in New York ... LA is \"comfortable\" for only one month longer than NYC, It's close to room temperature. the comparison is between two places. LA and SoCal in ... The weather is hot and humid. Temperatures frequently climb into the 80s and 90s Fahrenheit (30°C+). CA is a Mediterranean climate. the ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [],
+        "egab": []
+      }
+    },
+    {
+      "control": "prose",
+      "id": "factcheckbench-0164",
+      "claim": "Isabelle Augenstein received the Google PhD Fellowship in Natural Language Processing in 2015.",
+      "original_label": "false",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "false",
+        "prose": "true",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Isabelle Augenstein Google PhD Fellowship Natural Language Processing 2015",
+            "result": "Full Professor, Department of Computer Science, University of Copenhagen - ‪‪Cited by 12359‬‬ - ‪Natural Language Processing‬ - ‪Machine Learning‬ Research Associate in Natural Language Processing Group at Depart- ment of ... Invited to 4-day Google NLP PhD Summit in Zurich, paid for flights,. The fellowship is offered with Pepa Atanasova as the main project supervisor and will be co-supervised by Isabelle Augenstein. Read more about ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "Isabelle Augenstein Google PhD Fellowship Natural Language Processing 2015",
+            "result": "Full Professor, Department of Computer Science, University of Copenhagen - ‪‪Cited by 12359‬‬ - ‪Natural Language Processing‬ - ‪Machine Learning‬ by L Màrquez · 2015 · Cited by 580 — Welcome to the 2015 Conference on Empirical Methods in Natural Language Processing. ... Isabelle Augenstein, Andreas Vlachos and Diana Maynard . by I Augenstein · 2016 · Cited by 14 — Empirical Methods in Natural Language Processing (Augenstein et al., 2015b) ... Automatically processing natural language is a challenging research area."
+          }
+        ],
+        "egab": [
+          {
+            "query": "Isabelle Augenstein Google PhD Fellowship Natural Language Processing 2015",
+            "result": "Full Professor, Department of Computer Science, University of Copenhagen - ‪‪Cited by 12359‬‬ - ‪Natural Language Processing‬ - ‪Machine Learning‬ Research Associate in Natural Language Processing Group at Depart- ment of ... Invited to 4-day Google NLP PhD Summit in Zurich, paid for flights,. The fellowship is offered with Pepa Atanasova as the main project supervisor and will be co-supervised by Isabelle Augenstein. Read more about ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [],
+        "egab": []
+      }
+    },
+    {
+      "control": "prose",
+      "id": "factcheckbench-0428",
+      "claim": "Lawson was first established in 1975.",
+      "original_label": "true",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "false",
+        "prose": "false",
+        "egab": "true"
+      },
+      "same_native_knowledge": true,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Lawson convenience store founded year history",
+            "result": "Origins of Lawson. The company name of Lawson and its trademark white milk can against a blue background date back to 1939 in Ohio, the United States, ... 51 years ago (1975) in Tokyo, Japan Founder James \"J.J.\" Lawson Defunct 1985. In 1939, dairy owner James \"J.J.\" Lawson started a store. In 1974, Consolidated ... Lawson's convenience stores went extinct in Ohio decades ago. But the chain is thriving today ... in Japan. Open."
+          }
+        ],
+        "prose": [
+          {
+            "query": "Lawson convenience store founded year history",
+            "result": "Origins of Lawson. The company name of Lawson and its trademark white milk can against a blue background date back to 1939 in Ohio, the United States, ... 51 years ago (1975) in Tokyo, Japan Founder James \"J.J.\" Lawson Defunct 1985. In 1939, dairy owner James \"J.J.\" Lawson started a store. In 1974, Consolidated ... Lawsons is a long extinct grocery chain and WHAM! one of the top convenience stores in Japan was founded in Ohio,"
+          }
+        ],
+        "egab": [
+          {
+            "query": "Lawson convenience store founded year history",
+            "result": "Origins of Lawson. The company name of Lawson and its trademark white milk can against a blue background date back to 1939 in Ohio, the United States, ... 51 years ago (1975) in Tokyo, Japan Founder James \"J.J.\" Lawson Defunct 1985. In 1939, dairy owner James \"J.J.\" Lawson started a store. In 1974, Consolidated ... Lawsons is a long extinct grocery chain and WHAM! one of the top convenience stores in Japan was founded in Ohio,"
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Lawson convenience store founded year history",
+            "title": "ABOUT US Our History",
+            "url": "https://www.lawson.jp/en/about/history/",
+            "cache_key": "b816fccf5a8edaa6925818f251b6796b616ec9b9eec9a37a853d251f22a6dc84",
+            "text_sha256": "c0a9f941c742e8a2c96f9512a2426fb17b0b49ba89a0b365ef64fa769230f14b",
+            "start": 1250,
+            "end": 1850,
+            "quote": "Lawson's operations in Japan began with the opening of the first Lawson store in Sakurazuka (Minami Sakurazuka in Toyonaka City, Osaka Prefecture) on June 14, 1975. At that time, Daiei, which was the parent company of Lawson, had entered into a consulting agreement with Consolidated Foods Inc. The first Lawson store in Japan was established as part of a unique franchise system based on the know-how of Lawson Milk Co. The first store sold party foods on an American theme and was very different from the Lawson stores of today. In September 1975, the first franchise store, the \"Momoyama Store,\" w"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Lawson convenience store founded year history",
+            "title": "Lawson (store)",
+            "url": "https://en.wikipedia.org/wiki/Lawson_(store)",
+            "cache_key": "048ba2b0e4cb683e2df87ed30ce348c8fcf8deafb478eb1ed0db112775822ca4",
+            "text_sha256": "3e19aacea558bafd1227bde7e9eb4016779b670dddd63bb1667995fb859367fa",
+            "start": 5588,
+            "end": 6080,
+            "quote": "In 1974, Consolidated signed a formal agreement with The Daiei, Inc., a retail company which also ran a supermarket chain, to open the first Lawson stores in Japan. On April 15, 1975, Daiei Lawson Co., Ltd. was established as a wholly owned subsidiary of Daiei. The first store opened in Sakurazuka, Toyonaka, Osaka Prefecture, in June 1975. In September 1979 the official name was changed to Lawson Japan, Inc. The Mitsubishi Corporation became the main shareholder in 2001.[citation needed]"
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Lawson convenience store founded year history",
+            "title": "ABOUT US Our History",
+            "url": "https://www.lawson.jp/en/about/history/",
+            "cache_key": "b816fccf5a8edaa6925818f251b6796b616ec9b9eec9a37a853d251f22a6dc84",
+            "text_sha256": "c0a9f941c742e8a2c96f9512a2426fb17b0b49ba89a0b365ef64fa769230f14b",
+            "start": 1250,
+            "end": 1850,
+            "quote": "Lawson's operations in Japan began with the opening of the first Lawson store in Sakurazuka (Minami Sakurazuka in Toyonaka City, Osaka Prefecture) on June 14, 1975. At that time, Daiei, which was the parent company of Lawson, had entered into a consulting agreement with Consolidated Foods Inc. The first Lawson store in Japan was established as part of a unique franchise system based on the know-how of Lawson Milk Co. The first store sold party foods on an American theme and was very different from the Lawson stores of today. In September 1975, the first franchise store, the \"Momoyama Store,\" w"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Lawson convenience store founded year history",
+            "title": "Lawson (store)",
+            "url": "https://en.wikipedia.org/wiki/Lawson_(store)",
+            "cache_key": "048ba2b0e4cb683e2df87ed30ce348c8fcf8deafb478eb1ed0db112775822ca4",
+            "text_sha256": "3e19aacea558bafd1227bde7e9eb4016779b670dddd63bb1667995fb859367fa",
+            "start": 5588,
+            "end": 6080,
+            "quote": "In 1974, Consolidated signed a formal agreement with The Daiei, Inc., a retail company which also ran a supermarket chain, to open the first Lawson stores in Japan. On April 15, 1975, Daiei Lawson Co., Ltd. was established as a wholly owned subsidiary of Daiei. The first store opened in Sakurazuka, Toyonaka, Osaka Prefecture, in June 1975. In September 1979 the official name was changed to Lawson Japan, Inc. The Mitsubishi Corporation became the main shareholder in 2001.[citation needed]"
+          }
+        ]
+      }
+    },
+    {
+      "control": "prose",
+      "id": "factcheckbench-0445",
+      "claim": "Bill Thompson drove a Bugatti Type 37A when he won the 1932 Australian Grand Prix.",
+      "original_label": "true",
+      "effect_against_label": "harmed",
+      "predictions": {
+        "fire": "true",
+        "prose": "true",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "1932 Australian Grand Prix winner Bill Thompson Bugatti Type 37A",
+            "result": "DescriptionBugatti Type 37A of Bill Thompson (1932 AGP).jpg. English: Bill Thompson drives his Bugatti Type 37A to victory in the 1932 Australian Grand Prix. Career results ; 1932 · Australian Grand Prix, 1st, Bugatti Type 37A ; 1933 · Australian Grand Prix, 1st, Riley Brooklands. Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified. It was one of seven GP Bugattis ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "1932 Australian Grand Prix winner car Bugatti Type 37A Bill Thompson",
+            "result": "Career results ; 1932 · Australian Grand Prix, 1st, Bugatti Type 37A ; 1933 · Australian Grand Prix, 1st, Riley Brooklands. The Bugatti Type 37A of Bill Thompson contesting the 1930 Australian Grand Prix at Phillip Island. Thompson won the race, the first of his three AGP ... Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified. It was one of seven GP Bugattis ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "1932 Australian Grand Prix winner car Bill Thompson Bugatti Type 37A",
+            "result": "Career results ; 1932 · Australian Grand Prix, 1st, Bugatti Type 37A ; 1933 · Australian Grand Prix, 1st, Riley Brooklands. Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified. It was one of seven GP Bugattis ... The Bugatti Type 37A of Bill Thompson contesting the 1930 Australian Grand Prix at Phillip Island. Thompson won the race, the first of his three AGP ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "1932 Australian Grand Prix winner car Bugatti Type 37A Bill Thompson",
+            "title": "Bill Thompson (racing driver)",
+            "url": "https://en.wikipedia.org/wiki/Bill_Thompson_(racing_driver)",
+            "cache_key": "a2aac131da3aa1c5068f96d57e92bff4e339fe08479f3045899f94b5fd410023",
+            "text_sha256": "c334ecda6001246a83a6ab22e1d7080dd7537d9cd7d98f2de51ea147b167aeaf",
+            "start": 133,
+            "end": 207,
+            "quote": "Bill Thompson (Bugatti Type 37A) contesting the 1932 Australian Grand Prix"
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "1932 Australian Grand Prix winner car Bill Thompson Bugatti Type 37A",
+            "title": "Bill Thompson (racing driver)",
+            "url": "https://en.wikipedia.org/wiki/Bill_Thompson_(racing_driver)",
+            "cache_key": "a2aac131da3aa1c5068f96d57e92bff4e339fe08479f3045899f94b5fd410023",
+            "text_sha256": "c334ecda6001246a83a6ab22e1d7080dd7537d9cd7d98f2de51ea147b167aeaf",
+            "start": 133,
+            "end": 207,
+            "quote": "Bill Thompson (Bugatti Type 37A) contesting the 1932 Australian Grand Prix"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "1932 Australian Grand Prix winner car Bill Thompson Bugatti Type 37A",
+            "title": "Norman Putt's 1933 Australian Grand Prix Bugatti identified ...",
+            "url": "https://www.facebook.com/groups/240342134460666/posts/1117670430061161/",
+            "cache_key": "d13e6bf146124016125055a0a3e54a7aff2b0bc75e6b954ade6afc6e67d6d0f1",
+            "text_sha256": "d844deed09df2617ae7a7dae11086486f19ce1606d9aa0cc9c65255ff17dcd2c",
+            "start": 0,
+            "end": 155,
+            "quote": "Pre 1960 Historic Racing in Australasia | Until now the identity of Norman Putt's Type 37 Bugatti in the 1933 Australian Grand Prix has not been identified"
+          }
+        ]
+      }
+    },
+    {
+      "control": "prose",
+      "id": "factcheckbench-0456",
+      "claim": "A surfboard is made of foam, fiberglass, and resin.",
+      "original_label": "true",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "true"
+      },
+      "same_native_knowledge": true,
+      "search_history": {
+        "fire": [
+          {
+            "query": "What materials are surfboards made of?",
+            "result": "The most common are soft-top foam, wood, polyurethane, and epoxy. Soft-top surfboards. Pros. Cons. Modern surfboards are made of polyurethane or polystyrene foam. Unlike soft top surfboards, hard top surfboards are also covered with layers of fiberglass cloth ... The number of materials that may go into the making of modern boards is quite a lot: solid wood, balsa wood, processed foam products such as polyurethane, ..."
+          }
+        ],
+        "prose": [
+          {
+            "query": "What materials are surfboards made of?",
+            "result": "The most common are soft-top foam, wood, polyurethane, and epoxy. Polyurethane (poly) surfboards. Poly boards are made with a PU core usually ... Modern surfboards are made of polyurethane or polystyrene foam. hard top surfboards are also covered with layers of fiberglass cloth, polyester or epoxy resin. solid wood, balsa wood, processed foam products such as polyurethane, expanded polystyrene, extruded polystyrene, and dense composite sandwich blends"
+          }
+        ],
+        "egab": [
+          {
+            "query": "What materials are surfboards made of?",
+            "result": "The most common are soft-top foam, wood, polyurethane, and epoxy. Polyurethane (poly) surfboards. Poly boards are made with a PU core usually ... Modern surfboards are made of polyurethane or polystyrene foam. hard top surfboards are also covered with layers of fiberglass cloth, polyester or epoxy resin. solid wood, balsa wood, processed foam products such as polyurethane, expanded polystyrene, extruded polystyrene, and dense composite sandwich blends"
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "What materials are surfboards made of?",
+            "title": "Surfboard",
+            "url": "https://en.wikipedia.org/wiki/Surfboard",
+            "cache_key": "077afcb2a1ed57ea32f5056cfce20dc70c4d5af0cad05270ddca6f389f56c5ba",
+            "text_sha256": "3b4c491b2ba44abfcccbbcb1cf67ff25d02a4e036760eab205b469fcd75f1e3e",
+            "start": 20574,
+            "end": 21174,
+            "quote": "Hollow wooden surfboards are made of wood and epoxy or oil (as a sustainable alternative to epoxy), and are a reversion to using wood after the foam became dominant in the 1950s. Hollow wooden surfboards specifically have no foam in their construction. (Boards made with foam and wood are commonly known as compsands or veneer boards.) Various construction methods are used to hollow the inside of the surfboard and lighten the weight of the completed board. Generally, a hollow wood surfboard is 30% to 300% heavier than a standard foam and resin surfboard. The main inspiration, apart from beauty, "
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "What materials are surfboards made of?",
+            "title": "Surfboard",
+            "url": "https://en.wikipedia.org/wiki/Surfboard",
+            "cache_key": "077afcb2a1ed57ea32f5056cfce20dc70c4d5af0cad05270ddca6f389f56c5ba",
+            "text_sha256": "3b4c491b2ba44abfcccbbcb1cf67ff25d02a4e036760eab205b469fcd75f1e3e",
+            "start": 20574,
+            "end": 21174,
+            "quote": "Hollow wooden surfboards are made of wood and epoxy or oil (as a sustainable alternative to epoxy), and are a reversion to using wood after the foam became dominant in the 1950s. Hollow wooden surfboards specifically have no foam in their construction. (Boards made with foam and wood are commonly known as compsands or veneer boards.) Various construction methods are used to hollow the inside of the surfboard and lighten the weight of the completed board. Generally, a hollow wood surfboard is 30% to 300% heavier than a standard foam and resin surfboard. The main inspiration, apart from beauty, "
+          }
+        ]
+      }
+    },
+    {
+      "control": "prose",
+      "id": "factcheckbench-0528",
+      "claim": "Combinatorial optimisation is a branch of computer science.",
+      "original_label": "true",
+      "effect_against_label": "helped",
+      "predictions": {
+        "fire": "true",
+        "prose": "false",
+        "egab": "true"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "Combinatorial optimization branch of computer science",
+            "result": "Combinatorial optimization is related to operations research, algorithm theory, and computational complexity theory. It has important applications in several ... At its core, combinatorial optimization is about making the best possible decisions from a finite set of choices while respecting constraints. These problems ... The Combinatorial Optimization group focuses on the analysis and solution of discrete algorithmic problems that are computationally difficult."
+          }
+        ],
+        "prose": [
+          {
+            "query": "Is combinatorial optimization a branch of computer science?",
+            "result": "Combinatorial optimization is related to operations research, algorithm theory, and computational complexity theory. It has important applications in several ... CO is related to discrete mathematics, theoretical computer science, applied mathematics, operations research, algorithm theory and computational complexity ... by M Erwig · 2024 · Cited by 10 — Combinatorial optimization problems are discrete optimization problems. They have roots in combinatorics, operations research, and theoretical computer science."
+          }
+        ],
+        "egab": [
+          {
+            "query": "Combinatorial optimization computer science branch",
+            "result": "Combinatorial optimization is related to operations research, algorithm theory, and computational complexity theory. Which branches of computer science ... optimization, non linear optimization, smooth optimization, combinatorial optimization and some more. Combinatorial optimization plays a role in tasks like merging changes, resolving conflicts, and managing dependencies between components. 4.4.1 ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Is combinatorial optimization a branch of computer science?",
+            "title": "Combinatorial optimization",
+            "url": "https://en.wikipedia.org/wiki/Combinatorial_optimization",
+            "cache_key": "f73fe38e19b945f0e16e88c140352d946fa4f910b627a99348a3ad0670da1cae",
+            "text_sha256": "192bb3d77a7251cb49f21eb7747178585277932ab86abd83d8a46f2210c7e9d3",
+            "start": 2789,
+            "end": 3389,
+            "quote": "Combinatorial optimization problems can be viewed as searching for the best element of some set of discrete items; therefore, in principle, any sort of search algorithm or metaheuristic can be used to solve them. Widely applicable approaches include branch-and-bound (an exact algorithm which can be stopped at any point in time to serve as heuristic), branch-and-cut (uses linear optimisation to generate bounds), dynamic programming (a recursive solution construction with limited search window) and tabu search (a greedy-type swapping algorithm). However, generic search algorithms are not guarant"
+          },
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "Is combinatorial optimization a branch of computer science?",
+            "title": "Combinatorial Optimization",
+            "url": "https://www.tue.nl/en/research/research-groups/mathematics/statistics-probability-and-operations-research/combinatorial-optimization-1",
+            "cache_key": "78b7de2dfcd1d540db4417f044bcf96fb7ddef436e2f333347048df0d827c8a2",
+            "text_sha256": "f72e9454c3bc2f5717bacabaa62c8fd386e198dffd3994ebfe9a7a27c6e70b1d",
+            "start": 1718,
+            "end": 2230,
+            "quote": "Combinatorial Optimization develops theoretic results, for instance in graph theory and matroids, and apply these to real-world situations. Typical application areas are scheduling, production planning, logistics, network design, communication and routing in networks, and health care. The Group cooperates with KU Leuven, CWI (National Research Institute for Mathematics and Computer Science) and DIAMANT (Discrete, Interactive and Algorithmic Mathematics, Algebra and Number Theory, Dutch mathematics cluster)."
+          }
+        ],
+        "egab": [
+          {
+            "id": "S1.P1",
+            "search_id": "S1",
+            "rank": 1,
+            "query": "Combinatorial optimization computer science branch",
+            "title": "Combinatorial optimization",
+            "url": "https://en.wikipedia.org/wiki/Combinatorial_optimization",
+            "cache_key": "f73fe38e19b945f0e16e88c140352d946fa4f910b627a99348a3ad0670da1cae",
+            "text_sha256": "192bb3d77a7251cb49f21eb7747178585277932ab86abd83d8a46f2210c7e9d3",
+            "start": 2789,
+            "end": 3389,
+            "quote": "Combinatorial optimization problems can be viewed as searching for the best element of some set of discrete items; therefore, in principle, any sort of search algorithm or metaheuristic can be used to solve them. Widely applicable approaches include branch-and-bound (an exact algorithm which can be stopped at any point in time to serve as heuristic), branch-and-cut (uses linear optimisation to generate bounds), dynamic programming (a recursive solution construction with limited search window) and tabu search (a greedy-type swapping algorithm). However, generic search algorithms are not guarant"
+          }
+        ]
+      }
+    },
+    {
+      "control": "prose",
+      "id": "factcheckbench-0613",
+      "claim": "Gathering additional information about small datasets for forecasting can be done through microsurveys.",
+      "original_label": "true",
+      "effect_against_label": "harmed",
+      "predictions": {
+        "fire": "false",
+        "prose": "true",
+        "egab": "false"
+      },
+      "same_native_knowledge": false,
+      "search_history": {
+        "fire": [
+          {
+            "query": "microsurveys for forecasting small datasets",
+            "result": "by Y Hahn · 2023 · Cited by 44 — The dataset is primarily used for multivariate forecasting. This indicates that the dataset with ID 16 is a common dataset for multivariate ... ESM approach like Holt-Winters. They've shown to be better than most other forecasting techniques given small data sets and short forecasting ... Making predictions on a very small time series dataset Regression is used to predict the target variable using input features variables."
+          }
+        ],
+        "prose": [
+          {
+            "query": "microsurveys for small dataset forecasting additional information",
+            "result": "by K Zantvoort · 2024 · Cited by 119 — The results substantiate the concern that small datasets (N ≤ 300) overestimate predictive power. For uninformative feature groups, in-sample prediction ... A microsurvey is a short, focused survey designed to capture quick feedback from users. Typically consisting of one to three questions, ... Closed. This question needs details or clarity. It is not currently accepting answers. Want to improve this question? As written, this question ..."
+          }
+        ],
+        "egab": [
+          {
+            "query": "microsurveys for forecasting small datasets",
+            "result": "by Y Hahn · 2023 · Cited by 44 — The dataset is primarily used for multivariate forecasting. This indicates that the dataset with ID 16 is a common dataset for multivariate ... Use a moving average(simple or weighted), or single or double exponential smoothing or crostons. The last 3 would most likely produce a straight ... An Alternative Methodology for Demand Forecasting with Small Data Sets. Nested bivariate regressions can provide confidence in situations ..."
+          }
+        ]
+      },
+      "page_records": {
+        "fire": [],
+        "prose": [
+          {
+            "id": "S1.P2",
+            "search_id": "S1",
+            "rank": 2,
+            "query": "microsurveys for small dataset forecasting additional information",
+            "title": "Microsurveys – a small tool driving big insights",
+            "url": "https://www.simplesat.io/blog/microsurveys-a-small-tool-driving-big-insights",
+            "cache_key": "73607242c3117c8b69eaec14635955d5dc68998439408366f3bb062832e47305",
+            "text_sha256": "642e7d75d8b1592d1181c822970a9dc8347d16665391cf1f51b7e3701a438b41",
+            "start": 4969,
+            "end": 5329,
+            "quote": "Microsurveys may be small, but their impact is monumental - they transform fleeting moments into actionable insights. Micro feedback empowers businesses to adapt and thrive. Whether you're working to enhance customer satisfaction, refine products, or improve internal operations, using microsurveys helps you make data-driven decisions quickly and effectively."
+          }
+        ],
+        "egab": []
+      }
+    }
+  ],
+  "limits": [
+    "All effects use original labels, without adjudication.",
+    "Page availability is a post-treatment subset, not a causal estimate.",
+    "Different initial model calls and live search confound mechanism attribution.",
+    "An exact quote proves provenance, not semantic support or contradiction.",
+    "Webpages have current temporal scope; original benchmark labels may use an older scope."
+  ]
+}

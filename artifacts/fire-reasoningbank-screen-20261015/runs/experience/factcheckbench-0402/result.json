@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0402",
+  "dataset": "factcheckbench",
+  "row_index": 402,
+  "claim": "Compressed air used in recreational scuba diving consists of approximately 21% oxygen.",
+  "label": "true",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "compressed air scuba diving composition 21% oxygen",
+        "result": "This air is mostly nitrogen (78%), with 21% oxygen and 1% other gases #scubadivingtrivia #scubatips #scubadiver #scubafacts #scubadivingtips # ... Most recreational scuba diving tanks contain compressed air … it is composed of 79% nitrogen, 21% oxygen, and small proportions of trace gases. When you do open water, you'll be taught with air (21% oxygen) to a max depth of 18m. At this tely 16%, the rest is metabolized by the body. ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"True\"\n}\n```",
+    "answer": "True"
+  },
+  "seconds": 4.965912472456694,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1452,
+  "output_tokens": 36,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

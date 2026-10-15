@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0115",
+  "row_index": 115,
+  "dataset": "factcheckbench",
+  "claim": "Intellicontext is a tool developed by Mondeca.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Intellicontext Mondeca",
+        "result": "With Intelligent Taxonomy Manager (ITM) you can manage enterprise data and sync with external systems to drive informed decisions. Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management. Fluree Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 7.586680542677641,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 551,
+  "output_tokens": 27,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

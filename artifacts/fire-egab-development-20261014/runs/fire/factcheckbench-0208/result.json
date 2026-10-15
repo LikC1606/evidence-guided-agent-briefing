@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0208",
+  "row_index": 208,
+  "dataset": "factcheckbench",
+  "claim": "Eise Eisinga was a Dutch amateur astronomer.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Eise Eisinga Dutch amateur astronomer",
+        "result": "On 8 May 1774, Dutch astronomer Eise Eisinga started to build an inch-perfect model of the solar system. Today, it is the world's oldest working ... Eise Eisinga, a Dutch amateur astronomical instrument maker, was born Feb. 21, 1744. Eisinga is the unlikeliest of homespun scientific heroes. The Dutch amateur astronomer Eise Eisinga built the model of the solar system more than 200 years ago, when there was no modern technology ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.349427437409759,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 588,
+  "output_tokens": 29,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

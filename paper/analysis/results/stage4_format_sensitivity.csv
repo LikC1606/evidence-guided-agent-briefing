@@ -1,0 +1,13 @@
+model,arm,recorded_tasks,wrapper_rounds,stripped_rounds_pass,observed_first_success,parser_salvaged_first,replay_first_success,observed_budget_success,parser_salvaged_budget,replay_budget_success
+deepseek,base,48,4,1,27,1,28,33,0,33
+deepseek,prior,48,30,15,23,7,30,31,4,35
+deepseek,mismatched_prior,48,32,23,21,11,32,28,7,35
+deepseek,feedback,48,3,0,31,0,31,34,0,34
+deepseek,egab,48,14,7,22,7,29,35,0,35
+deepseek,mismatched_feedback,48,18,14,21,12,33,34,2,36
+glm-flash,base,48,0,0,36,0,36,39,0,39
+glm-flash,prior,48,0,0,33,0,33,38,0,38
+glm-flash,mismatched_prior,48,0,0,32,0,32,37,0,37
+glm-flash,feedback,48,0,0,35,0,35,39,0,39
+glm-flash,egab,48,0,0,33,0,33,37,0,37
+glm-flash,mismatched_feedback,48,0,0,35,0,35,38,0,38

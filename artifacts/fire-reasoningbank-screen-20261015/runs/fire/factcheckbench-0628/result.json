@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0628",
+  "dataset": "factcheckbench",
+  "row_index": 628,
+  "claim": "Sounds of the Universe is an album from Depeche Mode",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Sounds of the Universe Depeche Mode album",
+        "result": "Sounds of the Universe is the twelfth studio album by the English electronic music band Depeche Mode, released on 17 April 2009 by Mute Records. I hear a vocal majority of DM fans hate on it, personally it’s my all time favorite album (others being PtA and SoFaD) and I’m just curious what makes ... Sounds of The Universe. Depeche Mode. 200914 songs, 1 hr 3 min. In Chains · Depeche Mode · Hole to Feed · Depeche Mode · Wrong · Depeche Mode · Fragile Tension."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.318807873874903,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 607,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

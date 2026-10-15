@@ -1,0 +1,121 @@
+{
+  "status": "passed",
+  "errors": [],
+  "job_id": "127155",
+  "complete_pairs": 32,
+  "source_traces": 32,
+  "extracted_items": 79,
+  "extraction_tokens": 43789,
+  "metrics": {
+    "fire": {
+      "correct": 25,
+      "n": 32,
+      "accuracy": 0.78125,
+      "macro_f1": 0.751937984496124,
+      "confusion": {
+        "tp": 18,
+        "tn": 7,
+        "fp": 4,
+        "fn": 3
+      },
+      "total_tokens": 18754,
+      "search_requests": 28,
+      "model_calls": 61
+    },
+    "experience": {
+      "correct": 24,
+      "n": 32,
+      "accuracy": 0.75,
+      "macro_f1": 0.6908212560386473,
+      "confusion": {
+        "tp": 19,
+        "tn": 5,
+        "fp": 6,
+        "fn": 2
+      },
+      "total_tokens": 37618,
+      "search_requests": 25,
+      "model_calls": 58
+    }
+  },
+  "discordant_cases": [
+    {
+      "id": "factcheckbench-0165",
+      "claim": "Isabelle Augenstein received the Facebook Fellowship in 2017.",
+      "label": "false",
+      "effect": "harmed",
+      "predictions": {
+        "fire": "false",
+        "experience": "true"
+      },
+      "queries": {
+        "fire": [
+          "Isabelle Augenstein Facebook Fellowship 2017"
+        ],
+        "experience": [
+          "Isabelle Augenstein Facebook Fellowship 2017"
+        ]
+      },
+      "same_query_path": true,
+      "same_observations": false,
+      "retrieved_source": "factcheckbench-0208",
+      "similarity": 0.31051838397979736
+    },
+    {
+      "id": "factcheckbench-0511",
+      "claim": "to make iced matcha latte, after pouring the mixture into a glass filled with ice, add your desired amount of milk.",
+      "label": "true",
+      "effect": "corrected",
+      "predictions": {
+        "fire": "false",
+        "experience": "true"
+      },
+      "queries": {
+        "fire": [
+          "how to make iced matcha latte recipe steps"
+        ],
+        "experience": []
+      },
+      "same_query_path": false,
+      "same_observations": false,
+      "retrieved_source": "factcheckbench-0278",
+      "similarity": 0.14567714929580688
+    },
+    {
+      "id": "factcheckbench-0542",
+      "claim": "The first pillar of migration or modernization from a legacy data warehouse to a modern lakehouse is to evaluating and understand the Legacy System: Assessing and understanding the existing legacy data warehouse system's structure, schema, and data.",
+      "label": "false",
+      "effect": "harmed",
+      "predictions": {
+        "fire": "false",
+        "experience": "true"
+      },
+      "queries": {
+        "fire": [
+          "first pillar of migration or modernization from legacy data warehouse to modern lakehouse"
+        ],
+        "experience": [
+          "first pillar migration modernization legacy data warehouse lakehouse evaluate understand legacy system"
+        ]
+      },
+      "same_query_path": false,
+      "same_observations": false,
+      "retrieved_source": "factcheckbench-0520",
+      "similarity": 0.27287137508392334
+    }
+  ],
+  "query_paths_changed": 25,
+  "same_query_path_different_observations": 4,
+  "both_zero_search": 1,
+  "suspicious_overlap": {
+    "target": "factcheckbench-0447",
+    "source": "factcheckbench-0453",
+    "type": "near-paraphrase of the same habitat fact; not a strict independent holdout"
+  },
+  "literal_query_retention": {
+    "source": "factcheckbench-0453",
+    "quote": "Bristly Bellflower habitat wild meadows",
+    "status": "unreviewed output violates upstream instruction to omit specific queries"
+  },
+  "interpretation": "No measured benefit in this small adapted-memory development screen; one zero-search correction retrieved unrelated chemistry advice and does not validate memory utility. Live evidence differs in both harmed pairs; no isolated causal attribution."
+}

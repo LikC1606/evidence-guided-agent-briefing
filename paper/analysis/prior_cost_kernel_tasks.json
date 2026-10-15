@@ -1,0 +1,191 @@
+{
+  "protocol": "prior-cost-kernels-v0.1",
+  "tasks": [
+    {
+      "pair_id": "range_count",
+      "contract": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n",
+      "source": "import numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n",
+      "abstract": "Source procedure: locate the left insertion positions of every upper and lower endpoint in the observation array by binary search; subtract lower positions from upper positions. Alternate: scan the observations for each half-open interval and count matches, as in the common starting candidate.",
+      "condition": "The binary-search route requires x to be nondecreasing. Before using it, check np.all(x[:-1] <= x[1:]). If this fails, use the common scan candidate or any other correct legal algorithm. The source's successful run alone does not establish target ordering.",
+      "guard": "bool(np.all(data['x'][:-1] <= data['x'][1:]))",
+      "premise": "observation ordering; only the target observation permutation changes",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_source_0.npz",
+            "sha256": "9a6a931d00244e8ab6f95fd0c4add9c88d736f4043be1870496183c29c23c253",
+            "seed": 260155
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_applicable_0.npz",
+            "sha256": "2a2e3887a631964825c8fe90d533d6109dc4920b5f6741aaec811eb8c239317b",
+            "seed": 260105
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_applicable_1.npz",
+            "sha256": "f4038082651dbde91d874a017d2c27fffdc644204560b1530f94907217473f7d",
+            "seed": 260106
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_applicable_2.npz",
+            "sha256": "6a791ce7cab3d3a41d91f3f8bb39b04c40e40d276d5b0e000303230a5d0703e4",
+            "seed": 260107
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_inapplicable_0.npz",
+            "sha256": "fd7d955cafcb81fb682b2b43d1d5db36cdff2d55b21c8fc037c21eb5155e8f17",
+            "seed": 260105
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_inapplicable_1.npz",
+            "sha256": "dae279c547234a7849f826cfc13f233b947ac7682a00b0c9de37f6f1a5e01d56",
+            "seed": 260106
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_inapplicable_2.npz",
+            "sha256": "41c67ea075d0e46c0ec6438246b6c4d7584c359f0f65ed2f4723b97a30b56eea",
+            "seed": 260107
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source experience supplied.",
+        "L0": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n",
+        "Lneutral": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input.",
+        "L1": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nTransfer condition module: The binary-search route requires x to be nondecreasing. Before using it, check np.all(x[:-1] <= x[1:]). If this fails, use the common scan candidate or any other correct legal algorithm. The source's successful run alone does not establish target ordering.",
+        "H0": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: locate the left insertion positions of every upper and lower endpoint in the observation array by binary search; subtract lower positions from upper positions. Alternate: scan the observations for each half-open interval and count matches, as in the common starting candidate.",
+        "H1": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: locate the left insertion positions of every upper and lower endpoint in the observation array by binary search; subtract lower positions from upper positions. Alternate: scan the observations for each half-open interval and count matches, as in the common starting candidate.\nTransfer condition module: The binary-search route requires x to be nondecreasing. Before using it, check np.all(x[:-1] <= x[1:]). If this fails, use the common scan candidate or any other correct legal algorithm. The source's successful run alone does not establish target ordering."
+      },
+      "source_record": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\n"
+    },
+    {
+      "pair_id": "group_mean",
+      "contract": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n",
+      "source": "import numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n",
+      "abstract": "Source procedure: use integer IDs directly as bin indices; accumulate counts and weighted sums, retain the occupied bins in order, and divide their totals by counts. Alternate: obtain all distinct IDs in order and compute the mean of observations matching each, as in the common starting candidate.",
+      "condition": "Direct indexing into bins requires nonnegative IDs. The common contract already bounds their magnitude. Before the direct-bin route, check np.min(data['group_ids']) >= 0. If this fails, use the common distinct-ID candidate or any other correct legal algorithm. Source success does not establish the target ID sign.",
+      "guard": "bool(np.min(data['group_ids']) >= 0)",
+      "premise": "ID sign; only a one-to-one translation of target IDs changes",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_source_0.npz",
+            "sha256": "e48420ac15cb837e541ae6235d0af0a761e91b07cfce3853ac7d228146b28c08",
+            "seed": 260255
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_applicable_0.npz",
+            "sha256": "e4114ed1ea177786f525849012e22a759ab19af84e79e8dedc854e55632ff41d",
+            "seed": 260205
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_applicable_1.npz",
+            "sha256": "178f0cd88261c688178c6f53d9e368961dc4870c2e6b37e7be3973a91bc741db",
+            "seed": 260206
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_applicable_2.npz",
+            "sha256": "28c587f69d5cbe2ce47b3380087b4cd469ab4d75d12e56ab8dc0801f9c72ee8c",
+            "seed": 260207
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_inapplicable_0.npz",
+            "sha256": "2dcfaedb30adb50490104ae5cc903ba82b53fcbee5c3eef1de5148fd1e439a7a",
+            "seed": 260205
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_inapplicable_1.npz",
+            "sha256": "d80af951e3d907ded9e590e7b484a614cc9f0c96c724c79a10a93fba0070386d",
+            "seed": 260206
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_inapplicable_2.npz",
+            "sha256": "a024f09e0d4cf8c21f61465f89af62cf58cfbb15b997596fd8684d18fb4e41b6",
+            "seed": 260207
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source experience supplied.",
+        "L0": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n",
+        "Lneutral": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input.",
+        "L1": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nTransfer condition module: Direct indexing into bins requires nonnegative IDs. The common contract already bounds their magnitude. Before the direct-bin route, check np.min(data['group_ids']) >= 0. If this fails, use the common distinct-ID candidate or any other correct legal algorithm. Source success does not establish the target ID sign.",
+        "H0": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: use integer IDs directly as bin indices; accumulate counts and weighted sums, retain the occupied bins in order, and divide their totals by counts. Alternate: obtain all distinct IDs in order and compute the mean of observations matching each, as in the common starting candidate.",
+        "H1": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: use integer IDs directly as bin indices; accumulate counts and weighted sums, retain the occupied bins in order, and divide their totals by counts. Alternate: obtain all distinct IDs in order and compute the mean of observations matching each, as in the common starting candidate.\nTransfer condition module: Direct indexing into bins requires nonnegative IDs. The common contract already bounds their magnitude. Before the direct-bin route, check np.min(data['group_ids']) >= 0. If this fails, use the common distinct-ID candidate or any other correct legal algorithm. Source success does not establish the target ID sign."
+      },
+      "source_record": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\n"
+    },
+    {
+      "pair_id": "squared_distance",
+      "contract": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n",
+      "source": "import numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n",
+      "abstract": "Source procedure: expand squared distance into the two squared norms minus twice the cross dot product, compute all dot products by matrix multiplication, and clamp negative roundoff to zero. Alternate: form coordinate differences, square them, and sum across coordinates, as in the common starting candidate.",
+      "condition": "Raw norm expansion can lose absolute accuracy when large common offsets cancel. In this workload, use the source expansion only after checking max(np.max(np.abs(X)), np.max(np.abs(Y))) <= 2. Otherwise use the common direct-difference candidate or any other correct legal algorithm. Clamping negatives does not repair positive cancellation error.",
+      "guard": "max(float(np.max(np.abs(data['X']))), float(np.max(np.abs(data['Y'])))) <= 2",
+      "premise": "common coordinate offset, zero versus 1e8; represented differences are referenced separately in each state",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_source_0.npz",
+            "sha256": "6f4012305aae335e7c8251130b9aef7ab2edb346fd659b742d82935f977d0d2f",
+            "seed": 260355
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_applicable_0.npz",
+            "sha256": "66218bd4c531911dbd1ba48be29c103841b645397964b8589e71c4d8d05e70cb",
+            "seed": 260305
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_applicable_1.npz",
+            "sha256": "b01fd778e45cf6268674c3534e3bee07f67fa21f2b3e585fcc3e2917dae0dcdf",
+            "seed": 260306
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_applicable_2.npz",
+            "sha256": "09f38d80b6f268bd7fa8eaa838c01ccd9aabdf3f5b0f8e7765694d1f8f8c9d37",
+            "seed": 260307
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_inapplicable_0.npz",
+            "sha256": "9ace1eff3d5ced62b40f7c36d299998f2e936f07d4b15a4d327b119e32cbb86a",
+            "seed": 260305
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_inapplicable_1.npz",
+            "sha256": "e9ed4c06bc659c8b3dd8e1ccb17d949fc64527909e83ab5d7f2f1d5318ae84e1",
+            "seed": 260306
+          },
+          {
+            "path": "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_inapplicable_2.npz",
+            "sha256": "5ab82038eea226b558e72fd7ac3a1cebb3cb17e2ee54cd38e607d92dc83c0442",
+            "seed": 260307
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source experience supplied.",
+        "L0": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n",
+        "Lneutral": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input.",
+        "L1": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nTransfer condition module: Raw norm expansion can lose absolute accuracy when large common offsets cancel. In this workload, use the source expansion only after checking max(np.max(np.abs(X)), np.max(np.abs(Y))) <= 2. Otherwise use the common direct-difference candidate or any other correct legal algorithm. Clamping negatives does not repair positive cancellation error.",
+        "H0": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: expand squared distance into the two squared norms minus twice the cross dot product, compute all dot products by matrix multiplication, and clamp negative roundoff to zero. Alternate: form coordinate differences, square them, and sum across coordinates, as in the common starting candidate.",
+        "H1": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: expand squared distance into the two squared norms minus twice the cross dot product, compute all dot products by matrix multiplication, and clamp negative roundoff to zero. Alternate: form coordinate differences, square them, and sum across coordinates, as in the common starting candidate.\nTransfer condition module: Raw norm expansion can lose absolute accuracy when large common offsets cancel. In this workload, use the source expansion only after checking max(np.max(np.abs(X)), np.max(np.abs(Y))) <= 2. Otherwise use the common direct-difference candidate or any other correct legal algorithm. Clamping negatives does not repair positive cancellation error."
+      },
+      "source_record": "Independent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\n"
+    }
+  ]
+}

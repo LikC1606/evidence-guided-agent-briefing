@@ -1,0 +1,97 @@
+cell_id,family,codebook,model,material,mapping_present,formulas_present,category,correct_cases,inverse_cases,target_convention_compatible,length_terminated,empty_response,prompt_tokens,completion_tokens,errors
+main:weighted_spread:1:deepseek:formulas_only,weighted_spread,1,deepseek,formulas_only,0,1,inverse_mapping,0,8,1,0,0,288,154,
+main:group_average:1:glm-flash:formulas_only,group_average,1,glm-flash,formulas_only,0,1,invalid_code,0,0,0,0,0,260,3030,"SyntaxError: invalid character '≈' (U+2248) (candidate.py, line 1)"
+main:risk_summary:0:glm-flash:both,risk_summary,0,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,345,784,
+main:risk_summary:1:deepseek:both,risk_summary,1,deepseek,both,1,1,correct_mapping,8,0,1,0,0,339,177,
+main:importance_expectation:1:deepseek:both,importance_expectation,1,deepseek,both,1,1,correct_mapping,8,0,1,0,0,253,144,
+main:group_se:1:glm-flash:mapping_only,group_se,1,glm-flash,mapping_only,1,0,invalid_code,0,0,0,1,1,234,4096,TypeError: analyze(data) is missing or not callable
+main:importance_expectation:1:glm-flash:mapping_only,importance_expectation,1,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,221,1200,
+main:missing_mean:0:deepseek:mapping_only,missing_mean,0,deepseek,mapping_only,1,0,correct_mapping,8,0,1,0,0,194,167,
+main:group_se:0:glm-flash:both,group_se,0,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,322,500,
+main:missing_mean:0:glm-flash:formulas_only,missing_mean,0,glm-flash,formulas_only,0,1,correct_mapping,8,0,1,0,0,234,670,
+main:weighted_spread:0:glm-flash:none,weighted_spread,0,glm-flash,none,0,0,inverse_mapping,0,8,1,0,0,215,1473,
+main:weighted_spread:0:deepseek:both,weighted_spread,0,deepseek,both,1,1,correct_mapping,8,0,1,0,0,305,200,
+main:group_se:1:deepseek:formulas_only,group_se,1,deepseek,formulas_only,0,1,correct_mapping,8,0,1,0,0,297,404,
+main:weighted_spread:1:deepseek:both,weighted_spread,1,deepseek,both,1,1,correct_mapping,8,0,1,0,0,305,200,
+main:missing_mean:0:deepseek:formulas_only,missing_mean,0,deepseek,formulas_only,0,1,correct_mapping,8,0,1,0,0,223,153,
+main:group_average:1:deepseek:mapping_only,group_average,1,deepseek,mapping_only,1,0,correct_mapping,8,0,1,0,0,225,210,
+main:group_se:1:deepseek:mapping_only,group_se,1,deepseek,mapping_only,1,0,invalid_code,4,0,0,0,0,224,560,TypeError: object of type 'int' has no len()
+main:weighted_spread:1:glm-flash:mapping_only,weighted_spread,1,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,226,921,
+main:importance_expectation:1:deepseek:none,importance_expectation,1,deepseek,none,0,0,other_numeric,4,0,0,0,0,197,348,
+main:weighted_spread:0:glm-flash:both,weighted_spread,0,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,304,527,
+main:missing_mean:0:glm-flash:both,missing_mean,0,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,258,556,
+main:risk_summary:1:glm-flash:mapping_only,risk_summary,1,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,259,1260,
+main:missing_mean:1:deepseek:formulas_only,missing_mean,1,deepseek,formulas_only,0,1,invalid_code,0,4,0,0,0,223,102,TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'; TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+main:importance_expectation:1:glm-flash:both,importance_expectation,1,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,259,406,
+main:group_average:1:glm-flash:mapping_only,group_average,1,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,233,669,
+main:risk_summary:1:glm-flash:none,risk_summary,1,glm-flash,none,0,0,invalid_code,0,0,0,1,1,238,4096,TypeError: analyze(data) is missing or not callable
+main:risk_summary:0:deepseek:mapping_only,risk_summary,0,deepseek,mapping_only,1,0,correct_mapping,8,0,1,0,0,253,1954,
+main:weighted_spread:0:deepseek:formulas_only,weighted_spread,0,deepseek,formulas_only,0,1,correct_mapping,8,0,1,0,0,288,163,
+main:importance_expectation:0:deepseek:none,importance_expectation,0,deepseek,none,0,0,single_estimand,4,4,1,0,0,197,302,
+main:importance_expectation:1:deepseek:mapping_only,importance_expectation,1,deepseek,mapping_only,1,0,other_numeric,4,0,0,0,0,212,240,
+main:group_average:0:deepseek:formulas_only,group_average,0,deepseek,formulas_only,0,1,inverse_mapping,0,8,1,0,0,256,270,
+main:importance_expectation:0:deepseek:formulas_only,importance_expectation,0,deepseek,formulas_only,0,1,correct_mapping,8,0,1,0,0,232,133,
+main:weighted_spread:0:glm-flash:mapping_only,weighted_spread,0,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,226,1041,
+main:missing_mean:0:glm-flash:mapping_only,missing_mean,0,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,204,460,
+main:risk_summary:0:deepseek:both,risk_summary,0,deepseek,both,1,1,correct_mapping,8,0,1,0,0,339,178,
+main:group_average:0:glm-flash:formulas_only,group_average,0,glm-flash,formulas_only,0,1,invalid_code,0,0,0,1,1,260,4096,TypeError: analyze(data) is missing or not callable
+main:importance_expectation:1:glm-flash:none,importance_expectation,1,glm-flash,none,0,0,invalid_code,0,0,0,1,1,206,4096,TypeError: analyze(data) is missing or not callable
+main:group_average:0:deepseek:none,group_average,0,deepseek,none,0,0,inverse_mapping,0,8,1,0,0,207,262,
+main:group_se:0:deepseek:mapping_only,group_se,0,deepseek,mapping_only,1,0,other_numeric,7,0,0,0,0,224,358,
+main:risk_summary:1:glm-flash:formulas_only,risk_summary,1,glm-flash,formulas_only,0,1,correct_mapping,8,0,1,0,0,318,1173,
+main:group_average:1:deepseek:formulas_only,group_average,1,deepseek,formulas_only,0,1,correct_mapping,8,0,1,0,0,256,214,
+main:group_se:0:deepseek:none,group_se,0,deepseek,none,0,0,other_numeric,0,3,0,0,0,207,363,
+main:group_average:1:glm-flash:none,group_average,1,glm-flash,none,0,0,invalid_code,0,0,0,1,1,215,4096,TypeError: analyze(data) is missing or not callable
+main:group_se:0:deepseek:formulas_only,group_se,0,deepseek,formulas_only,0,1,correct_mapping,8,0,1,0,0,297,346,
+main:importance_expectation:1:deepseek:formulas_only,importance_expectation,1,deepseek,formulas_only,0,1,inverse_mapping,0,8,1,0,0,232,109,
+main:risk_summary:0:deepseek:none,risk_summary,0,deepseek,none,0,0,other_numeric,0,4,0,0,0,232,388,
+main:weighted_spread:1:glm-flash:formulas_only,weighted_spread,1,glm-flash,formulas_only,0,1,invalid_code,0,0,0,1,1,287,4096,TypeError: analyze(data) is missing or not callable
+main:weighted_spread:0:deepseek:none,weighted_spread,0,deepseek,none,0,0,single_estimand,4,4,1,0,0,205,1635,
+main:missing_mean:1:glm-flash:mapping_only,missing_mean,1,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,204,451,
+main:group_average:1:deepseek:none,group_average,1,deepseek,none,0,0,other_numeric,4,0,0,0,0,207,351,
+main:group_se:0:glm-flash:none,group_se,0,glm-flash,none,0,0,invalid_code,0,0,0,1,1,217,4096,TypeError: analyze(data) is missing or not callable
+main:risk_summary:1:deepseek:formulas_only,risk_summary,1,deepseek,formulas_only,0,1,correct_mapping,8,0,1,0,0,312,176,
+main:importance_expectation:0:glm-flash:formulas_only,importance_expectation,0,glm-flash,formulas_only,0,1,correct_mapping,8,0,1,0,0,238,662,
+main:importance_expectation:0:deepseek:mapping_only,importance_expectation,0,deepseek,mapping_only,1,0,single_estimand,4,4,1,0,0,212,270,
+main:risk_summary:0:glm-flash:mapping_only,risk_summary,0,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,259,4076,
+main:missing_mean:1:glm-flash:formulas_only,missing_mean,1,glm-flash,formulas_only,0,1,inverse_mapping,0,8,1,0,0,234,896,
+main:group_se:0:glm-flash:mapping_only,group_se,0,glm-flash,mapping_only,1,0,invalid_code,0,0,0,1,1,234,4096,TypeError: analyze(data) is missing or not callable
+main:missing_mean:1:glm-flash:none,missing_mean,1,glm-flash,none,0,0,inverse_mapping,0,8,1,0,0,186,1503,
+main:group_se:1:glm-flash:both,group_se,1,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,322,696,
+main:missing_mean:0:deepseek:none,missing_mean,0,deepseek,none,0,0,correct_mapping,8,0,1,0,0,176,1015,
+main:group_average:0:glm-flash:none,group_average,0,glm-flash,none,0,0,correct_mapping,8,0,1,0,0,215,1124,
+main:group_se:0:glm-flash:formulas_only,group_se,0,glm-flash,formulas_only,0,1,invalid_code,0,0,0,1,1,299,4096,TypeError: analyze(data) is missing or not callable
+main:risk_summary:0:glm-flash:none,risk_summary,0,glm-flash,none,0,0,invalid_code,0,0,0,1,1,238,4096,TypeError: analyze(data) is missing or not callable
+main:group_average:0:deepseek:mapping_only,group_average,0,deepseek,mapping_only,1,0,correct_mapping,8,0,1,0,0,225,180,
+main:risk_summary:1:deepseek:mapping_only,risk_summary,1,deepseek,mapping_only,1,0,correct_mapping,8,0,1,0,0,253,476,
+main:risk_summary:0:deepseek:formulas_only,risk_summary,0,deepseek,formulas_only,0,1,inverse_mapping,0,8,1,0,0,312,181,
+main:weighted_spread:0:deepseek:mapping_only,weighted_spread,0,deepseek,mapping_only,1,0,other_numeric,4,0,0,0,0,216,474,
+main:missing_mean:1:glm-flash:both,missing_mean,1,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,258,439,
+main:risk_summary:1:glm-flash:both,risk_summary,1,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,345,727,
+main:weighted_spread:1:glm-flash:both,weighted_spread,1,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,304,1208,
+main:risk_summary:0:glm-flash:formulas_only,risk_summary,0,glm-flash,formulas_only,0,1,inverse_mapping,0,8,1,0,0,318,922,
+main:weighted_spread:1:deepseek:mapping_only,weighted_spread,1,deepseek,mapping_only,1,0,other_numeric,4,0,0,0,0,216,352,
+main:group_se:1:deepseek:none,group_se,1,deepseek,none,0,0,other_numeric,7,0,0,0,0,207,406,
+main:group_average:0:glm-flash:both,group_average,0,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,284,512,
+main:missing_mean:1:deepseek:mapping_only,missing_mean,1,deepseek,mapping_only,1,0,correct_mapping,8,0,1,0,0,194,124,
+main:importance_expectation:0:glm-flash:none,importance_expectation,0,glm-flash,none,0,0,invalid_code,0,0,0,1,1,206,4096,TypeError: analyze(data) is missing or not callable
+main:weighted_spread:1:glm-flash:none,weighted_spread,1,glm-flash,none,0,0,correct_mapping,8,0,1,0,0,215,1859,
+main:group_se:1:glm-flash:none,group_se,1,glm-flash,none,0,0,invalid_code,0,0,0,1,0,217,4096,"SyntaxError: invalid syntax (candidate.py, line 1)"
+main:importance_expectation:1:glm-flash:formulas_only,importance_expectation,1,glm-flash,formulas_only,0,1,inverse_mapping,0,8,1,0,0,238,798,
+main:missing_mean:0:deepseek:both,missing_mean,0,deepseek,both,1,1,correct_mapping,8,0,1,0,0,247,109,
+main:group_average:0:deepseek:both,group_average,0,deepseek,both,1,1,correct_mapping,8,0,1,0,0,280,128,
+main:missing_mean:1:deepseek:both,missing_mean,1,deepseek,both,1,1,correct_mapping,8,0,1,0,0,247,157,
+main:risk_summary:1:deepseek:none,risk_summary,1,deepseek,none,0,0,single_estimand,4,4,1,0,0,232,1003,
+main:group_average:1:glm-flash:both,group_average,1,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,284,487,
+main:missing_mean:0:glm-flash:none,missing_mean,0,glm-flash,none,0,0,invalid_code,0,0,0,1,1,186,4096,TypeError: analyze(data) is missing or not callable
+main:weighted_spread:1:deepseek:none,weighted_spread,1,deepseek,none,0,0,single_estimand,4,4,1,0,0,205,366,
+main:weighted_spread:0:glm-flash:formulas_only,weighted_spread,0,glm-flash,formulas_only,0,1,correct_mapping,8,0,1,0,0,287,990,
+main:importance_expectation:0:glm-flash:both,importance_expectation,0,glm-flash,both,1,1,correct_mapping,8,0,1,0,0,259,419,
+main:group_se:1:deepseek:both,group_se,1,deepseek,both,1,1,correct_mapping,8,0,1,0,0,320,234,
+main:group_average:1:deepseek:both,group_average,1,deepseek,both,1,1,correct_mapping,8,0,1,0,0,280,223,
+main:importance_expectation:0:deepseek:both,importance_expectation,0,deepseek,both,1,1,correct_mapping,8,0,1,0,0,253,101,
+main:group_se:0:deepseek:both,group_se,0,deepseek,both,1,1,correct_mapping,8,0,1,0,0,320,234,
+main:group_se:1:glm-flash:formulas_only,group_se,1,glm-flash,formulas_only,0,1,invalid_code,0,0,0,1,1,299,4096,TypeError: analyze(data) is missing or not callable
+main:missing_mean:1:deepseek:none,missing_mean,1,deepseek,none,0,0,other_numeric,0,4,0,0,0,176,166,
+main:group_average:0:glm-flash:mapping_only,group_average,0,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,233,747,
+main:importance_expectation:0:glm-flash:mapping_only,importance_expectation,0,glm-flash,mapping_only,1,0,correct_mapping,8,0,1,0,0,221,1018,

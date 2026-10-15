@@ -1,0 +1,259 @@
+{
+  "frozen_at": 1791284635.6061125,
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_operational_transfer.py": "bdd5c8c604715d0b0cb18216541f2393a3f1176ffebb6c637845d1c1d1e4f13f",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-eeg-operational-transfer-protocol.md": "9bbc404db053d219653881dd96d8cafc223729ba609f1aeb908f33c48686ccb1",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_agent_calibration.py": "9554dc9ef2fffa6e77dcfbb11bb21c9d4f4fced6ada91a0dbbe01ee21f5e5094",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/calibrate_prior_numerical_delivery.py": "d62bab64bb366a43703af73d33b6e19595f5a750c84eb39ce07131c4a886b910",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_admission.py": "6082d44eb9c753d3c15cf76f9fa7c7bd3e3ec8612be2432f60eb29ac1e8dfa15",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_numerical_delivery_contract_raw/analysis.json": "1e3c94728606d8d17b920cbec984f2cdabfaedc48b09a8b06731bed91c1a2b61",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_eeg_agent_calibration_raw/analysis.json": "d4695f4d989586878625f52fa7572c2539b1d6b9aa99bdabe0812571b6008913",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_eeg_agent_calibration_raw/independent_audit.json": "e094da70ba81853813cd30fb42ad3f6fc26df1baee1a6a44a21ad575ce73fccb"
+  },
+  "choices": {
+    "07_to_08": {
+      "hard_choices": {
+        "4": {
+          "template": "template",
+          "unconditional_source": "centered_full__10000",
+          "source_condition": "template",
+          "raw_validation": "template",
+          "matched_calibration": "template"
+        },
+        "12": {
+          "template": "template",
+          "unconditional_source": "centered_full__10000",
+          "source_condition": "centered_full__10000",
+          "raw_validation": "template",
+          "matched_calibration": "centered_full__10000"
+        },
+        "80": {
+          "template": "template",
+          "unconditional_source": "centered_full__10000",
+          "source_condition": "centered_full__10000",
+          "raw_validation": "template",
+          "matched_calibration": "centered_full__10000"
+        }
+      },
+      "shrinkage_weights": {
+        "4": 0.2581443738477054,
+        "12": 0.7469644043077092,
+        "80": 1.0
+      }
+    },
+    "08_to_07": {
+      "hard_choices": {
+        "4": {
+          "template": "template",
+          "unconditional_source": "centered_full__10000",
+          "source_condition": "template",
+          "raw_validation": "template",
+          "matched_calibration": "template"
+        },
+        "12": {
+          "template": "template",
+          "unconditional_source": "centered_full__10000",
+          "source_condition": "centered_full__10000",
+          "raw_validation": "template",
+          "matched_calibration": "centered_full__10000"
+        },
+        "80": {
+          "template": "template",
+          "unconditional_source": "centered_full__10000",
+          "source_condition": "centered_full__10000",
+          "raw_validation": "template",
+          "matched_calibration": "centered_full__10000"
+        }
+      },
+      "shrinkage_weights": {
+        "4": 0.46818679486334136,
+        "12": 1.0,
+        "80": 1.0
+      }
+    }
+  },
+  "candidate_scores": {
+    "07_to_08": {
+      "template": {
+        "validation_normalized_mse": 0.797958056244212,
+        "calibration": {
+          "4": 0.10082781406769603,
+          "12": 0.10082781406769603,
+          "80": 0.10082781406769603
+        }
+      },
+      "channel__1": {
+        "validation_normalized_mse": 0.9188362274071118,
+        "calibration": {
+          "4": 0.24647021784714865,
+          "12": 0.17969855229932405,
+          "80": 0.16165130933688787
+        }
+      },
+      "channel__100": {
+        "validation_normalized_mse": 0.9187920287395092,
+        "calibration": {
+          "4": 0.24633276483653388,
+          "12": 0.17972538127036755,
+          "80": 0.1617541509488094
+        }
+      },
+      "channel__10000": {
+        "validation_normalized_mse": 0.9206213206784285,
+        "calibration": {
+          "4": 0.23959050788638855,
+          "12": 0.18402461449454105,
+          "80": 0.17045239839316273
+        }
+      },
+      "full__1": {
+        "validation_normalized_mse": 1.5996070040786918,
+        "calibration": {
+          "4": 1.0616297895111317,
+          "12": 0.4284544825612049,
+          "80": 0.18980020881684434
+        }
+      },
+      "full__100": {
+        "validation_normalized_mse": 1.163021354332948,
+        "calibration": {
+          "4": 0.5503259593207285,
+          "12": 0.25171310609230607,
+          "80": 0.1364468276686008
+        }
+      },
+      "full__10000": {
+        "validation_normalized_mse": 0.8040893542878161,
+        "calibration": {
+          "4": 0.11100295169627034,
+          "12": 0.09875126670517528,
+          "80": 0.0945670387363468
+        }
+      },
+      "centered_full__1": {
+        "validation_normalized_mse": 1.600016876057129,
+        "calibration": {
+          "4": 1.052927428758085,
+          "12": 0.42512364008377934,
+          "80": 0.18840384607711405
+        }
+      },
+      "centered_full__100": {
+        "validation_normalized_mse": 1.16357012948323,
+        "calibration": {
+          "4": 0.5458403746782663,
+          "12": 0.2497743913636349,
+          "80": 0.13542679795840368
+        }
+      },
+      "centered_full__10000": {
+        "validation_normalized_mse": 0.7994059933720812,
+        "calibration": {
+          "4": 0.10874425293488957,
+          "12": 0.09755663393682011,
+          "80": 0.09436741077012836
+        }
+      }
+    },
+    "08_to_07": {
+      "template": {
+        "validation_normalized_mse": 0.7261524129050978,
+        "calibration": {
+          "4": 0.08530184590192653,
+          "12": 0.08530184590192653,
+          "80": 0.08530184590192653
+        }
+      },
+      "channel__1": {
+        "validation_normalized_mse": 0.880886396093437,
+        "calibration": {
+          "4": 0.27508656315950336,
+          "12": 0.24678292054897072,
+          "80": 0.2404971911171556
+        }
+      },
+      "channel__100": {
+        "validation_normalized_mse": 0.8807705019787833,
+        "calibration": {
+          "4": 0.2751040635058532,
+          "12": 0.2469419390378599,
+          "80": 0.24070949406552913
+        }
+      },
+      "channel__10000": {
+        "validation_normalized_mse": 0.8794290501129113,
+        "calibration": {
+          "4": 0.27955682332306653,
+          "12": 0.257624560850411,
+          "80": 0.25348084046556146
+        }
+      },
+      "full__1": {
+        "validation_normalized_mse": 1.4822534711620736,
+        "calibration": {
+          "4": 0.7269954559930102,
+          "12": 0.3277729326347544,
+          "80": 0.16843340819280528
+        }
+      },
+      "full__100": {
+        "validation_normalized_mse": 1.1196241436861971,
+        "calibration": {
+          "4": 0.40369180155983175,
+          "12": 0.20207627424021918,
+          "80": 0.12378148049879634
+        }
+      },
+      "full__10000": {
+        "validation_normalized_mse": 0.7325828096800052,
+        "calibration": {
+          "4": 0.09858910050206726,
+          "12": 0.08805606627460333,
+          "80": 0.08621389999742946
+        }
+      },
+      "centered_full__1": {
+        "validation_normalized_mse": 1.4809718175072875,
+        "calibration": {
+          "4": 0.7231954881589913,
+          "12": 0.32522831885177184,
+          "80": 0.16734774490191642
+        }
+      },
+      "centered_full__100": {
+        "validation_normalized_mse": 1.1174599874921123,
+        "calibration": {
+          "4": 0.39969793477688126,
+          "12": 0.19881506206407398,
+          "80": 0.12218216396136741
+        }
+      },
+      "centered_full__10000": {
+        "validation_normalized_mse": 0.7285064198329995,
+        "calibration": {
+          "4": 0.0859169405038084,
+          "12": 0.08014495042808555,
+          "80": 0.07882684545738339
+        }
+      }
+    }
+  },
+  "prediction_files": {
+    "predictions/reference_07_to_08_template.npz": "a9651a7d4c83f7b3f0d0edc9b58599396795069fcf948d07a4e54d7d2c717ef0",
+    "predictions/reference_07_to_08_unconditional_source.npz": "e64160d57084304ef2f65357aec5906f49522765a396c70782d8b57427012f88",
+    "predictions/reference_07_to_08_source_condition.npz": "83d23f0b769dd09f8e2d751a3fac9f5b2472b15dfb1517f649c1feecf0219ba9",
+    "predictions/reference_07_to_08_raw_validation.npz": "a9651a7d4c83f7b3f0d0edc9b58599396795069fcf948d07a4e54d7d2c717ef0",
+    "predictions/reference_07_to_08_matched_calibration.npz": "83d23f0b769dd09f8e2d751a3fac9f5b2472b15dfb1517f649c1feecf0219ba9",
+    "predictions/reference_07_to_08_matched_shrinkage.npz": "627c054c27988fe0bbdea5592af4b2f66e8bb69b4f999e57b7afe2abf8da0e3d",
+    "predictions/reference_08_to_07_template.npz": "42182ee0fd583d9921ee38f5d15627acd62a225d0178f6ea338016859239ce79",
+    "predictions/reference_08_to_07_unconditional_source.npz": "460cdf9b541a94deb476a6b9c35ee6f40f8a27fb7089e1b4cf5fca14c270c364",
+    "predictions/reference_08_to_07_source_condition.npz": "a388a676cce22c3cf80b1d3cea3492e0b84332d9a6941304e6d4b92cfb444846",
+    "predictions/reference_08_to_07_raw_validation.npz": "42182ee0fd583d9921ee38f5d15627acd62a225d0178f6ea338016859239ce79",
+    "predictions/reference_08_to_07_matched_calibration.npz": "a388a676cce22c3cf80b1d3cea3492e0b84332d9a6941304e6d4b92cfb444846",
+    "predictions/reference_08_to_07_matched_shrinkage.npz": "625e6e1d064d36afdeaef920087675d09754f135a94ac904a8652a27ff1ac9bc"
+  },
+  "fits": 18,
+  "final_scores_not_used": true
+}

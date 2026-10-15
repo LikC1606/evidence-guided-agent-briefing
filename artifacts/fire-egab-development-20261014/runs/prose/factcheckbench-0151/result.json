@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0151",
+  "row_index": 151,
+  "dataset": "factcheckbench",
+  "claim": "Gary Smith's research focuses on industrial organization.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Gary Smith economics research industrial organization",
+        "result": "Gary Nance Smith (born 1945) is the Fletcher Jones Professor of Economics at Pomona College. His research on financial markets statistical reasoning, ... Gary N. Smith is the emeritus Fletcher Jones Professor of Economics at Pomona College. His research on stock market anomalies, statistical fallacies… Gary N. Smith is the Fletcher Jones Professor of Economics at Pomona College. His research on financial markets, statistical reasoning, and data mining ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"False\",\n  \"working_note\": \"Knowledge consistently states Gary N. Smith's research covers financial markets, statistical reasoning, and data mining/stock market anomalies. No source mentions industrial organization, which is a distinct economics field. The statement's research focus claim is contradicted by the provided evidence.\"\n}\n```",
+    "answer": "False"
+  },
+  "seconds": 8.211359163746238,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1915,
+  "output_tokens": 89,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

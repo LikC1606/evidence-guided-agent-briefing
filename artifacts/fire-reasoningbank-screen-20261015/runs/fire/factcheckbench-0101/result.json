@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0101",
+  "dataset": "factcheckbench",
+  "row_index": 101,
+  "claim": "The New York State Rifle & Pistol Association, Inc. v. Bruen case dealt with the constitutionality of a New York state law regulating the possession of firearms.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "New York State Rifle & Pistol Association v. Bruen case summary",
+        "result": "A case in which the Court held that New York's law requiring applications for concealed-carry licenses to show a special need for ... “From Blackstone through the. 19th-century cases, commentators and courts routinely ex- plained that the right was not a right to keep and carry ... Bruen. In a 6-3 ruling, the Court struck down New York's century-old public carry licensing law and announced a radical new framework for ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.7204250395298,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 618,
+  "output_tokens": 35,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

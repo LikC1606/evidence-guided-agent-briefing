@@ -1,0 +1,13 @@
+model,arm,selected,complete,api_error_records,pass_at_1,pass_at_budget,pass_at_1_rate,pass_at_budget_rate,recoveries,mean_rounds,mean_completion_tokens,mean_prompt_tokens
+deepseek,base,16,16,0,11,13,0.6875,0.8125,2,1.5625,134.75,869.5
+deepseek,prior,16,16,0,13,13,0.8125,0.8125,0,1.375,185.8125,941.4375
+deepseek,mismatched_prior,16,16,0,6,9,0.375,0.5625,3,2.125,173.5625,1604.75
+deepseek,feedback,16,16,0,9,13,0.5625,0.8125,4,1.75,171.8125,1112.25
+deepseek,egab,16,16,0,10,14,0.625,0.875,4,1.625,159.5,1292.8125
+deepseek,mismatched_feedback,16,16,0,7,12,0.4375,0.75,5,1.875,200.6875,1602.3125
+glm-flash,base,16,13,3,12,13,0.9231,1.0,1,1.0769,723.5385,440.8462
+glm-flash,prior,16,14,2,13,13,0.9286,0.9286,0,1.1429,827.0,669.7143
+glm-flash,mismatched_prior,16,15,1,15,15,1.0,1.0,0,1.0,695.2,722.2
+glm-flash,feedback,16,13,3,12,13,0.9231,1.0,1,1.0769,618.4615,463.3846
+glm-flash,egab,16,12,4,12,12,1.0,1.0,0,1.0,599.1667,616.6667
+glm-flash,mismatched_feedback,16,13,3,11,13,0.8462,1.0,2,1.1538,707.7692,806.5385

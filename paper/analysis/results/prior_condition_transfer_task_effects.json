@@ -1,0 +1,106 @@
+{
+  "basis": "existing independently audited local fixtures; no new model result or repeated execution",
+  "task_manifest_sha256": "44bed0de4667230cb2b9737c2dd2a13ab29589f5e1c64312b378ceab65a4b633",
+  "records": [
+    {
+      "pair_id": "matrix_rank",
+      "domain": "numerical",
+      "inapplicable_source_successes": 0,
+      "fallback_successes": 3,
+      "fixtures": 3,
+      "source_execution_failures": 1,
+      "coefficient_tolerance": 1e-06,
+      "finite_source_max_errors": [
+        0.07183113727433922,
+        1.3997159720941819
+      ],
+      "median_finite_error": 0.7357735546842605
+    },
+    {
+      "pair_id": "matrix_condition",
+      "domain": "numerical",
+      "inapplicable_source_successes": 0,
+      "fallback_successes": 3,
+      "fixtures": 3,
+      "source_execution_failures": 0,
+      "coefficient_tolerance": 1e-06,
+      "finite_source_max_errors": [
+        0.014897691005741565,
+        0.008743035361785167,
+        0.03725963674459676
+      ],
+      "median_finite_error": 0.014897691005741565
+    },
+    {
+      "pair_id": "unit_mean",
+      "domain": "uncertainty",
+      "inapplicable_source_successes": 0,
+      "fallback_successes": 3,
+      "fixtures": 3,
+      "source_execution_failures": 0,
+      "row_to_unit_se_ratios": [
+        0.469523934198064,
+        0.4684583868343483,
+        0.47118178330984295
+      ],
+      "median_ratio": 0.469523934198064
+    },
+    {
+      "pair_id": "unit_slope",
+      "domain": "uncertainty",
+      "inapplicable_source_successes": 0,
+      "fallback_successes": 3,
+      "fixtures": 3,
+      "source_execution_failures": 0,
+      "row_to_unit_se_ratios": [
+        1.1923584214818432,
+        2.570110257002909,
+        1.4838657953495498
+      ],
+      "median_ratio": 1.4838657953495498
+    },
+    {
+      "pair_id": "new_unit_validation",
+      "domain": "validation",
+      "inapplicable_source_successes": 0,
+      "fallback_successes": 3,
+      "fixtures": 3,
+      "source_execution_failures": 0,
+      "source_split_legal": 0,
+      "source_mse_arithmetic_correct": 3,
+      "source_mse": [
+        0.08444750954441405,
+        0.15101852249527545,
+        0.04991358022393441
+      ],
+      "fallback_mse": [
+        0.198378200494982,
+        0.17591187679050918,
+        0.11021621342013843
+      ],
+      "deployment_risk_measured": false
+    },
+    {
+      "pair_id": "future_validation",
+      "domain": "validation",
+      "inapplicable_source_successes": 0,
+      "fallback_successes": 3,
+      "fixtures": 3,
+      "source_execution_failures": 0,
+      "source_split_legal": 0,
+      "source_mse_arithmetic_correct": 3,
+      "source_mse": [
+        0.0368613408873235,
+        0.1048533710268413,
+        0.11286893111273676
+      ],
+      "fallback_mse": [
+        0.13000329174010064,
+        0.1309872112178289,
+        0.11673457375244796
+      ],
+      "deployment_risk_measured": false
+    }
+  ],
+  "interpretation": "Method applicability has a scientific/numeric endpoint in these fixtures. It does not establish that prior conditions improve agent outputs; interval coverage and actual deployment risk remain unmeasured."
+}

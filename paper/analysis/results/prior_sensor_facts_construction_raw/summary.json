@@ -1,0 +1,1843 @@
+{
+  "analysis_sha256": "35b806ce778b8715136fdf23291abf59f37bfe46155c3affe25f13d50aca1685",
+  "audit_sha256": "9cd23a847d3be9234f9b44611770ccfb48475240c7085807ed157c3dbc466394",
+  "report_script_sha256": "495a096782bd97b5110497ed0fe077244ccadc7d50b382e7bd481c8a6ec31b91",
+  "endpoint_rows": [
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      0,
+      "transport_unknown",
+      "http_error",
+      "not_started",
+      "0.897626"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      1,
+      "not_started",
+      "not_started",
+      "http_error",
+      "not_started"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      0,
+      "length",
+      "0.805946",
+      "interrupted_unknown",
+      "not_started"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      1,
+      "not_started",
+      "interrupted_unknown",
+      "not_started",
+      "not_started"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      0,
+      "0.863614",
+      "not_started",
+      "0.892976",
+      "length"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      1,
+      "not_started",
+      "0.882919",
+      "not_started",
+      "not_started"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      0,
+      "length",
+      "length",
+      "length",
+      "length"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      1,
+      "not_started",
+      "not_started",
+      "length",
+      "not_started"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      0,
+      "not_started",
+      "not_started",
+      "not_started",
+      "not_started"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      1,
+      "0.935732",
+      "not_started",
+      "not_started",
+      "0.931759"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      2,
+      "0.934251",
+      "0.931873",
+      "0.928672",
+      "http_error"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      0,
+      "stream_parse_or_size_failure",
+      "0.917730",
+      "not_started",
+      "0.923165"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      1,
+      "0.885357",
+      "not_started",
+      "0.902280",
+      "0.887742"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      2,
+      "not_started",
+      "transport_unknown",
+      "not_started",
+      "not_started"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      0,
+      "not_started",
+      "code failure",
+      "code failure",
+      "code failure"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      1,
+      "not_started",
+      "not_started",
+      "0.925995",
+      "0.954996"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      2,
+      "not_started",
+      "not_started",
+      "length",
+      "not_started"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      0,
+      "not_started",
+      "length",
+      "not_started",
+      "not_started"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      1,
+      "length",
+      "not_started",
+      "not_started",
+      "not_started"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      2,
+      "0.931079",
+      "length",
+      "not_started",
+      "length"
+    ]
+  ],
+  "comparison_rows": [
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      "F-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      "O-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      "FO-F",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      "FO-O",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      "FO-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      "F-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      "O-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      "FO-F",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      "FO-O",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      "FO-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      "F-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      "O-G",
+      "1/2",
+      "+0.029362"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      "FO-F",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      "FO-O",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      "FO-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      "F-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      "O-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      "FO-F",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      "FO-O",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      "FO-G",
+      "0/2",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      "F-G",
+      "1/3",
+      "-0.002378"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      "O-G",
+      "1/3",
+      "-0.005580"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      "FO-F",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      "FO-O",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      "FO-G",
+      "1/3",
+      "-0.003973"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      "F-G",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      "O-G",
+      "1/3",
+      "+0.016923"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      "FO-F",
+      "1/3",
+      "+0.005435"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      "FO-O",
+      "1/3",
+      "-0.014538"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      "FO-G",
+      "1/3",
+      "+0.002385"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      "F-G",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      "O-G",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      "FO-F",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      "FO-O",
+      "1/3",
+      "+0.029000"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      "FO-G",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      "F-G",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      "O-G",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      "FO-F",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      "FO-O",
+      "0/3",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      "FO-G",
+      "0/3",
+      "unavailable"
+    ]
+  ],
+  "factorial_rows": [
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      "0/2",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      "0/2",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      "0/2",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      "0/2",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      "0/3",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      "0/3",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      "0/3",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      "0/3",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ]
+  ],
+  "factorial_draw_rows": [
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      2,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      2,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      2,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      2,
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ]
+  ],
+  "pair_draw_rows": [
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      0,
+      "unavailable",
+      "+0.029362",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "har",
+      "glm-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "-0.003973"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "native",
+      2,
+      "-0.002378",
+      "-0.005580",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "+0.005435",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "+0.016923",
+      "unavailable",
+      "-0.014538",
+      "+0.002385"
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "rotated",
+      2,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "+0.029000",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "native",
+      2,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      0,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      1,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "rotated",
+      2,
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable",
+      "unavailable"
+    ]
+  ],
+  "usage_rows": [
+    [
+      "har",
+      "deepseek-flash",
+      "G",
+      "0/4",
+      "1/4",
+      2126,
+      32768,
+      "1/4",
+      32768
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "F",
+      "1/4",
+      "1/4",
+      2140,
+      19017,
+      "1/4",
+      17259
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "O",
+      "0/4",
+      "0/4",
+      0,
+      0,
+      "0/4",
+      0
+    ],
+    [
+      "har",
+      "deepseek-flash",
+      "FO",
+      "1/4",
+      "1/4",
+      2488,
+      10985,
+      "1/4",
+      9072
+    ],
+    [
+      "har",
+      "glm-flash",
+      "G",
+      "1/4",
+      "2/4",
+      4375,
+      62754,
+      "2/4",
+      58278
+    ],
+    [
+      "har",
+      "glm-flash",
+      "F",
+      "1/4",
+      "2/4",
+      4047,
+      60204,
+      "2/4",
+      57925
+    ],
+    [
+      "har",
+      "glm-flash",
+      "O",
+      "1/4",
+      "3/4",
+      7072,
+      90805,
+      "3/4",
+      87931
+    ],
+    [
+      "har",
+      "glm-flash",
+      "FO",
+      "0/4",
+      "2/4",
+      4403,
+      65536,
+      "2/4",
+      65499
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "G",
+      "3/6",
+      "3/6",
+      6460,
+      22093,
+      "3/6",
+      16719
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "F",
+      "2/6",
+      "2/6",
+      4284,
+      16288,
+      "2/6",
+      12665
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "O",
+      "2/6",
+      "2/6",
+      4679,
+      18851,
+      "2/6",
+      15020
+    ],
+    [
+      "motion",
+      "deepseek-flash",
+      "FO",
+      "3/6",
+      "3/6",
+      6235,
+      43879,
+      "3/6",
+      39180
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "G",
+      "1/6",
+      "2/6",
+      4951,
+      64870,
+      "2/6",
+      61047
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "F",
+      "0/6",
+      "3/6",
+      6237,
+      94845,
+      "3/6",
+      90858
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "O",
+      "1/6",
+      "3/6",
+      5501,
+      75304,
+      "3/6",
+      70527
+    ],
+    [
+      "motion",
+      "glm-flash",
+      "FO",
+      "1/6",
+      "3/6",
+      6078,
+      77610,
+      "3/6",
+      74414
+    ]
+  ],
+  "delivery_usage": [
+    {
+      "dataset": "har",
+      "model": "deepseek-flash",
+      "arm": "G",
+      "planned": 4,
+      "valid": 0,
+      "statuses": {
+        "length": 1,
+        "transport_unknown": 1,
+        "not_started": 2
+      },
+      "known_usage": 1,
+      "prompt_tokens": 2126,
+      "completion_tokens": 32768,
+      "known_reasoning": 1,
+      "reasoning_tokens": 32768
+    },
+    {
+      "dataset": "har",
+      "model": "deepseek-flash",
+      "arm": "F",
+      "planned": 4,
+      "valid": 1,
+      "statuses": {
+        "executable": 1,
+        "http_error": 1,
+        "interrupted_unknown": 1,
+        "not_started": 1
+      },
+      "known_usage": 1,
+      "prompt_tokens": 2140,
+      "completion_tokens": 19017,
+      "known_reasoning": 1,
+      "reasoning_tokens": 17259
+    },
+    {
+      "dataset": "har",
+      "model": "deepseek-flash",
+      "arm": "O",
+      "planned": 4,
+      "valid": 0,
+      "statuses": {
+        "http_error": 1,
+        "interrupted_unknown": 1,
+        "not_started": 2
+      },
+      "known_usage": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "known_reasoning": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "dataset": "har",
+      "model": "deepseek-flash",
+      "arm": "FO",
+      "planned": 4,
+      "valid": 1,
+      "statuses": {
+        "executable": 1,
+        "not_started": 3
+      },
+      "known_usage": 1,
+      "prompt_tokens": 2488,
+      "completion_tokens": 10985,
+      "known_reasoning": 1,
+      "reasoning_tokens": 9072
+    },
+    {
+      "dataset": "har",
+      "model": "glm-flash",
+      "arm": "G",
+      "planned": 4,
+      "valid": 1,
+      "statuses": {
+        "executable": 1,
+        "length": 1,
+        "not_started": 2
+      },
+      "known_usage": 2,
+      "prompt_tokens": 4375,
+      "completion_tokens": 62754,
+      "known_reasoning": 2,
+      "reasoning_tokens": 58278
+    },
+    {
+      "dataset": "har",
+      "model": "glm-flash",
+      "arm": "F",
+      "planned": 4,
+      "valid": 1,
+      "statuses": {
+        "executable": 1,
+        "length": 1,
+        "not_started": 2
+      },
+      "known_usage": 2,
+      "prompt_tokens": 4047,
+      "completion_tokens": 60204,
+      "known_reasoning": 2,
+      "reasoning_tokens": 57925
+    },
+    {
+      "dataset": "har",
+      "model": "glm-flash",
+      "arm": "O",
+      "planned": 4,
+      "valid": 1,
+      "statuses": {
+        "executable": 1,
+        "length": 2,
+        "not_started": 1
+      },
+      "known_usage": 3,
+      "prompt_tokens": 7072,
+      "completion_tokens": 90805,
+      "known_reasoning": 3,
+      "reasoning_tokens": 87931
+    },
+    {
+      "dataset": "har",
+      "model": "glm-flash",
+      "arm": "FO",
+      "planned": 4,
+      "valid": 0,
+      "statuses": {
+        "length": 2,
+        "not_started": 2
+      },
+      "known_usage": 2,
+      "prompt_tokens": 4403,
+      "completion_tokens": 65536,
+      "known_reasoning": 2,
+      "reasoning_tokens": 65499
+    },
+    {
+      "dataset": "motion",
+      "model": "deepseek-flash",
+      "arm": "G",
+      "planned": 6,
+      "valid": 3,
+      "statuses": {
+        "executable": 3,
+        "stream_parse_or_size_failure": 1,
+        "not_started": 2
+      },
+      "known_usage": 3,
+      "prompt_tokens": 6460,
+      "completion_tokens": 22093,
+      "known_reasoning": 3,
+      "reasoning_tokens": 16719
+    },
+    {
+      "dataset": "motion",
+      "model": "deepseek-flash",
+      "arm": "F",
+      "planned": 6,
+      "valid": 2,
+      "statuses": {
+        "executable": 2,
+        "transport_unknown": 1,
+        "not_started": 3
+      },
+      "known_usage": 2,
+      "prompt_tokens": 4284,
+      "completion_tokens": 16288,
+      "known_reasoning": 2,
+      "reasoning_tokens": 12665
+    },
+    {
+      "dataset": "motion",
+      "model": "deepseek-flash",
+      "arm": "O",
+      "planned": 6,
+      "valid": 2,
+      "statuses": {
+        "executable": 2,
+        "not_started": 4
+      },
+      "known_usage": 2,
+      "prompt_tokens": 4679,
+      "completion_tokens": 18851,
+      "known_reasoning": 2,
+      "reasoning_tokens": 15020
+    },
+    {
+      "dataset": "motion",
+      "model": "deepseek-flash",
+      "arm": "FO",
+      "planned": 6,
+      "valid": 3,
+      "statuses": {
+        "executable": 3,
+        "http_error": 1,
+        "not_started": 2
+      },
+      "known_usage": 3,
+      "prompt_tokens": 6235,
+      "completion_tokens": 43879,
+      "known_reasoning": 3,
+      "reasoning_tokens": 39180
+    },
+    {
+      "dataset": "motion",
+      "model": "glm-flash",
+      "arm": "G",
+      "planned": 6,
+      "valid": 1,
+      "statuses": {
+        "executable": 1,
+        "length": 1,
+        "not_started": 4
+      },
+      "known_usage": 2,
+      "prompt_tokens": 4951,
+      "completion_tokens": 64870,
+      "known_reasoning": 2,
+      "reasoning_tokens": 61047
+    },
+    {
+      "dataset": "motion",
+      "model": "glm-flash",
+      "arm": "F",
+      "planned": 6,
+      "valid": 0,
+      "statuses": {
+        "length": 2,
+        "code failure": 1,
+        "not_started": 3
+      },
+      "known_usage": 3,
+      "prompt_tokens": 6237,
+      "completion_tokens": 94845,
+      "known_reasoning": 3,
+      "reasoning_tokens": 90858
+    },
+    {
+      "dataset": "motion",
+      "model": "glm-flash",
+      "arm": "O",
+      "planned": 6,
+      "valid": 1,
+      "statuses": {
+        "length": 1,
+        "executable": 1,
+        "code failure": 1,
+        "not_started": 3
+      },
+      "known_usage": 3,
+      "prompt_tokens": 5501,
+      "completion_tokens": 75304,
+      "known_reasoning": 3,
+      "reasoning_tokens": 70527
+    },
+    {
+      "dataset": "motion",
+      "model": "glm-flash",
+      "arm": "FO",
+      "planned": 6,
+      "valid": 1,
+      "statuses": {
+        "length": 1,
+        "code failure": 1,
+        "executable": 1,
+        "not_started": 3
+      },
+      "known_usage": 3,
+      "prompt_tokens": 6078,
+      "completion_tokens": 77610,
+      "known_reasoning": 3,
+      "reasoning_tokens": 74414
+    }
+  ],
+  "failures": [
+    [
+      "har:deepseek-flash:rotated:0:G",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:2:O",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "har:glm-flash:native:0:FO",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:2:F",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:0:G",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:2:FO",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:rotated:0:G",
+      "stream_parse_or_size_failure",
+      "No complete budget-valid code",
+      "{\"error_type\": \"JSONDecodeError\", \"detail\": \"Expecting ',' delimiter: line 1 column 64 (char 63)\"}"
+    ],
+    [
+      "motion:glm-flash:native:0:FO",
+      "code failure",
+      "ValueError: operands could not be broadcast together with shapes (1382,64) (1,65) ",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:0:FO",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:0:F",
+      "code failure",
+      "ValueError: operands could not be broadcast together with shapes (1382,64) (1,65) ",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:0:O",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:0:F",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:0:F",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:1:O",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:1:G",
+      "length",
+      "No complete budget-valid code",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:native:0:G",
+      "transport_unknown",
+      "No complete budget-valid code",
+      "{\"error_type\": \"RemoteDisconnected\", \"detail\": \"Remote end closed connection without response\"}"
+    ],
+    [
+      "motion:deepseek-flash:native:2:FO",
+      "http_error",
+      "No complete budget-valid code",
+      "{\"http_status\": 502, \"detail\": \"{\\\"error\\\":{\\\"message\\\":\\\"Upstream service temporarily unavailable\\\",\\\"type\\\":\\\"upstream_error\\\"}}\"}"
+    ],
+    [
+      "har:deepseek-flash:native:0:F",
+      "http_error",
+      "No complete budget-valid code",
+      "{\"http_status\": 503, \"detail\": \"{\\\"error\\\":{\\\"message\\\":\\\"Service temporarily unavailable\\\",\\\"type\\\":\\\"api_error\\\"}}\"}"
+    ],
+    [
+      "har:deepseek-flash:native:1:O",
+      "http_error",
+      "No complete budget-valid code",
+      "{\"http_status\": 503, \"detail\": \"{\\\"error\\\":{\\\"message\\\":\\\"Service temporarily unavailable\\\",\\\"type\\\":\\\"api_error\\\"}}\"}"
+    ],
+    [
+      "motion:glm-flash:native:0:O",
+      "code failure",
+      "ValueError: operands could not be broadcast together with shapes (1382,65) (1382,) ",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:rotated:2:F",
+      "transport_unknown",
+      "No complete budget-valid code",
+      "{\"error_type\": \"RemoteDisconnected\", \"detail\": \"Remote end closed connection without response\"}"
+    ],
+    [
+      "har:deepseek-flash:rotated:1:F",
+      "interrupted_unknown",
+      "Service stop; remote outcome unknown",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:rotated:0:O",
+      "interrupted_unknown",
+      "Service stop; remote outcome unknown",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:rotated:1:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:2:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:rotated:1:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:0:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:glm-flash:native:1:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:2:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:1:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:rotated:0:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:1:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:native:0:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:native:0:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:native:1:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:1:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:0:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:native:1:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:rotated:2:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:0:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:1:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:rotated:1:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:native:0:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:rotated:1:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:rotated:2:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:1:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:1:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:native:1:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:native:0:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:native:1:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:2:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:rotated:0:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:rotated:2:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:glm-flash:native:0:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:glm-flash:native:1:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:deepseek-flash:native:1:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:native:2:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:glm-flash:rotated:1:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:1:F",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:deepseek-flash:native:0:G",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "har:glm-flash:native:1:FO",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ],
+    [
+      "motion:glm-flash:rotated:0:O",
+      "not_started",
+      "Unrun after service stop",
+      "none"
+    ]
+  ],
+  "status_counts": {
+    "executable": 18,
+    "length": 12,
+    "stream_parse_or_size_failure": 1,
+    "code failure": 3,
+    "transport_unknown": 2,
+    "http_error": 3,
+    "interrupted_unknown": 2,
+    "not_started": 39
+  }
+}

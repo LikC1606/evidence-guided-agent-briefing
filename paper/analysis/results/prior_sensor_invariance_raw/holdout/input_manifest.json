@@ -1,0 +1,19 @@
+{
+  "prepared_at": 1791293383.353231,
+  "design_sha256": "151c4cee9b299dcad0a91b55c55331f1d170d31b4f31c9b983a76d9d972d6bb0",
+  "worker_inputs_sha256": "5cf8d3ab29faf42a1c1ecb24700d58892271e938f85fc7b6177576ea4330d597",
+  "truth_sha256": "15bac9ea55888803234069eef284e52ec10fd8287743acf845a5bcac5c76f3ff",
+  "test_rows": 2947,
+  "test_subjects": [
+    2,
+    4,
+    9,
+    10,
+    12,
+    13,
+    18,
+    20,
+    24
+  ],
+  "worker_truth_absent": true
+}

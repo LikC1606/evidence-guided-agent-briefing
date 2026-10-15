@@ -1,0 +1,68 @@
+{
+  "id": "factcheckbench-0151",
+  "row_index": 151,
+  "dataset": "factcheckbench",
+  "claim": "Gary Smith's research focuses on industrial organization.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Gary Smith economist research interests industrial organization",
+        "result": "His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data. His research on financial markets statistical reasoning, and artificial intelligence, often involves stock market anomalies, statistical fallacies, and the ... Professor Gary Smith has a long history of research projects debunking dubious uses of data in statistical analysis. His book Standard Deviation: Flawed ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data.\"\n        }\n      ],\n      \"reason\": \"The knowledge identifies the entity as Gary Smith, a professor whose research focuses on financial markets, statistical reasoning, and data mining, not industrial organization. The relation in the statement (research focus) is directly contradicted by the knowledge.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"contradicted\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data.\"\n        }\n      ],\n      \"reason\": \"The material information unit is the research focus. The knowledge explicitly states that his research involves financial markets, statistical reasoning, and data mining, which contradicts the statement's claim of industrial organization.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data.\"\n        }\n      ],\n      \"reason\": \"The knowledge provides explicit counterevidence: the research focus is on financial markets, statistical reasoning, and data mining, not industrial organization. This directly contradicts the statement.\",\n      \"next_test\": \"\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 12.44678983092308,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2389,
+  "output_tokens": 418,
+  "accepted_state_changes": 3,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data."
+        }
+      ],
+      "reason": "The knowledge identifies the entity as Gary Smith, a professor whose research focuses on financial markets, statistical reasoning, and data mining, not industrial organization. The relation in the statement (research focus) is directly contradicted by the knowledge.",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "contradicted",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data."
+        }
+      ],
+      "reason": "The material information unit is the research focus. The knowledge explicitly states that his research involves financial markets, statistical reasoning, and data mining, which contradicts the statement's claim of industrial organization.",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "His research on financial markets, statistical reasoning, and data mining often involves stock market anomalies, statistical fallacies, and the misuse of data."
+        }
+      ],
+      "reason": "The knowledge provides explicit counterevidence: the research focus is on financial markets, statistical reasoning, and data mining, not industrial organization. This directly contradicts the statement.",
+      "next_test": ""
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0276",
+  "row_index": 276,
+  "dataset": "factcheckbench",
+  "claim": "Copper (Cu) forms copper sulfate (CuSO4) when it reacts with ferrous sulphate.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Does copper react with ferrous sulfate to form copper sulfate?",
+        "result": "In this video, Mr. Krug performs a simple single replacement reaction, adding iron metal nails to a solution of copper(II) sulfate. Is the reaction between iron sulphate and copper possible? The reaction between copper sulfate and iron is oxidation-reduction: iron is oxidized and copper is reduced: Fe + CuSO4 = FeSO4 + Cu;"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 5.996714757755399,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 571,
+  "output_tokens": 32,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

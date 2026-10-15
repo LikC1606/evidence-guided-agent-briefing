@@ -30,7 +30,11 @@ SLOTS = max(1, int(os.environ.get("EGAB_LLM_SLOTS", "4")))
 
 
 def _api_key() -> str:
-    key = os.environ.get("EGAB_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    key = (
+        os.environ.get("EGAB_LLM_API_KEY")
+        or os.environ.get("WESTLAKEHPC_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
+    )
     if key:
         return key
     auth = Path(os.environ.get("CODEX_HOME", "/run/determined/workdir/home/.codex")) / "auth.json"
@@ -41,7 +45,9 @@ def _api_key() -> str:
 
 
 class LLMError(RuntimeError):
-    pass
+    def __init__(self, message: str, calls: list[dict] | None = None):
+        super().__init__(message)
+        self.calls = calls or []
 
 
 def _post(payload: dict, timeout: int) -> dict:
@@ -63,10 +69,13 @@ def chat(
     model: str = DEFAULT_MODEL,
     max_tokens: int = 4096,
     temperature: float = 0.6,
-    timeout: int = 240,
-    retries: int = 5,
+    timeout: int | None = None,
+    retries: int | None = None,
+    expand_on_length: bool = True,
 ) -> dict:
     """Return {"text", "reasoning", "prompt_tokens", "completion_tokens", "elapsed_s"}."""
+    timeout = int(os.environ.get("EGAB_LLM_TIMEOUT", "240")) if timeout is None else timeout
+    retries = int(os.environ.get("EGAB_LLM_RETRIES", "5")) if retries is None else retries
     payload = {
         "model": model,
         "messages": messages,
@@ -74,39 +83,59 @@ def chat(
         "temperature": temperature,
     }
     last = ""
+    calls: list[dict] = []
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
     with _slot():
         for attempt in range(retries):
+            call_started = time.time()
             try:
                 body = _post(payload, timeout)
                 choice = (body.get("choices") or [{}])[0]
                 message = choice.get("message") or {}
                 text = message.get("content") or ""
-                reasoning = message.get("reasoning") or ""
-                if not text and choice.get("finish_reason") == "length":
+                reasoning = message.get("reasoning") or message.get("reasoning_content") or ""
+                usage = body.get("usage") or {}
+                calls.append({
+                    "status": "response", "max_tokens": payload["max_tokens"],
+                    "finish_reason": choice.get("finish_reason"),
+                    "prompt_tokens": int(usage.get("prompt_tokens") or 0),
+                    "completion_tokens": int(usage.get("completion_tokens") or 0),
+                    "usage_available": bool(usage),
+                    "usage": usage,
+                    "elapsed_s": round(time.time() - call_started, 3),
+                    "response_id": body.get("id"), "response_model": body.get("model"),
+                })
+                if expand_on_length and not text and choice.get("finish_reason") == "length":
                     last = "completion hit the token ceiling before emitting content"
                     payload["max_tokens"] = min(int(payload["max_tokens"]) * 2, 32768)
                     continue
-                usage = body.get("usage") or {}
                 return {
                     "text": text,
                     "reasoning": reasoning,
-                    "prompt_tokens": int(usage.get("prompt_tokens") or 0),
-                    "completion_tokens": int(usage.get("completion_tokens") or 0),
+                    "prompt_tokens": sum(c.get("prompt_tokens", 0) for c in calls),
+                    "completion_tokens": sum(c.get("completion_tokens", 0) for c in calls),
                     "elapsed_s": round(time.time() - started, 1),
+                    "finish_reason": choice.get("finish_reason"),
+                    "calls": calls,
                 }
             except urllib.error.HTTPError as exc:
                 detail = exc.read().decode(errors="replace")[:300]
                 last = f"HTTP {exc.code}: {detail}"
+                calls.append({"status": "http_error", "http_status": exc.code,
+                              "max_tokens": payload["max_tokens"], "usage_available": False,
+                              "elapsed_s": round(time.time() - call_started, 3)})
                 if exc.code in (429, 500, 502, 503, 504):
                     time.sleep(min(10 * (attempt + 1), 60))
                     continue
-                raise LLMError(last) from exc
+                raise LLMError(last, calls) from exc
             except Exception as exc:  # timeout, connection reset, bad JSON
                 last = f"{type(exc).__name__}: {exc}"
+                calls.append({"status": "transport_error", "error_type": type(exc).__name__,
+                              "max_tokens": payload["max_tokens"], "usage_available": False,
+                              "elapsed_s": round(time.time() - call_started, 3)})
                 time.sleep(min(10 * (attempt + 1), 60))
-        raise LLMError(f"gave up after {retries} attempts: {last}")
+        raise LLMError(f"gave up after {retries} attempts: {last}", calls)
 
 
 @contextmanager

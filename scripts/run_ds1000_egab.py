@@ -56,8 +56,9 @@ DATASET = (
 VENV_PY = "/run/determined/workdir/data/EGABnew/artifacts/pmlbmini-venv/bin/python"
 OUTDIR = ROOT / "plan/egab-multiframework-r2-20260929/ds1000"
 ARMS = ("base", "prior", "free_text", "feedback", "egab", "free_text_feedback",
-        "egab_v2", "free_text_v2")
-FEEDBACK_ARMS = {"feedback", "egab", "free_text_feedback", "egab_v2", "free_text_v2"}
+        "egab_v2", "free_text_v2", "mismatched_prior", "mismatched_feedback")
+FEEDBACK_ARMS = {"feedback", "egab", "free_text_feedback", "egab_v2", "free_text_v2",
+                 "mismatched_feedback"}
 # `prior`/`egab` get the EGAB-structured brief; `free_text` gets the same
 # guidance rendered as ordinary prose, so the contrast isolates structure.
 PRIOR_ARMS = {"prior", "egab"}
@@ -66,6 +67,8 @@ PROSE_ARMS = {"free_text", "free_text_feedback"}
 # same sentences as prose. See scripts/ds1000_protocol_v2.py.
 STRUCTURED_V2_ARMS = {"egab_v2"}
 PROSE_V2_ARMS = {"free_text_v2"}
+MISMATCH_ARMS = {"mismatched_prior", "mismatched_feedback"}
+MISMATCH_LIBRARY = {"Numpy": "Pandas", "Pandas": "Scipy", "Scipy": "Sklearn", "Sklearn": "Numpy"}
 
 SYSTEM = (
     "You are an expert Python programmer solving a data-science coding problem. "
@@ -225,6 +228,14 @@ def select_problems(problems: list[dict], libraries: list[str], per_library: int
     return chosen
 
 
+def select_problem_ids(problems: list[dict], problem_ids: list[int]) -> list[dict]:
+    by_id = {int(problem["metadata"]["problem_id"]): problem for problem in problems}
+    missing = [problem_id for problem_id in problem_ids if problem_id not in by_id]
+    if missing:
+        raise ValueError(f"problem IDs not found in dataset: {missing}")
+    return [by_id[problem_id] for problem_id in problem_ids]
+
+
 def extract_code(text: str) -> str:
     blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, re.DOTALL)
     if blocks:
@@ -232,9 +243,28 @@ def extract_code(text: str) -> str:
     return text.strip()
 
 
-def build_prompt(problem: dict, arm: str) -> str:
+def build_prompt(problem: dict, arm: str, protocol: str = "legacy") -> str:
     prompt = problem["prompt"]
     library = problem["metadata"]["library"]
+    if protocol == "stage4":
+        if arm in PRIOR_ARMS | MISMATCH_ARMS:
+            source = MISMATCH_LIBRARY[library] if arm in MISMATCH_ARMS else library
+            units = PRIOR_UNITS[source]
+            units = units.replace(
+                "- The evaluator compares frames with `check_dtype=False`, so dtype-preserving choices\n"
+                "  are safer than implicit casts.",
+                "- Preserve the dtype required by the problem; avoid implicit casts.",
+            ).replace(
+                "- Return a new object when the example shows the original untouched; the prompt's\n"
+                "  scaffold calls your function on a deep copy, so mutating in place is acceptable\n"
+                "  only when the example does not require the input to survive.",
+                "- Return a new object when the problem requires the original to remain untouched.",
+            )
+            prompt += (
+                "\n\n## Advisory library practice units\n" + units + "\n"
+                "Use only guidance that applies to the task; ignore inapplicable guidance.\n"
+            )
+        return prompt
     if arm in STRUCTURED_V2_ARMS:
         brief = render_protocol(PROTOCOL_UNITS.get(library, "")).replace(
             "## EGAB-2 Protocol Brief -", f"## EGAB-2 Protocol Brief - {library}")
@@ -250,6 +280,16 @@ def build_prompt(problem: dict, arm: str) -> str:
             "Choose the notes that apply to this scaffold and ignore the others. "
             "Before the code, add a comment line naming the notes you used, then confirm "
             "each chosen note's check holds.\n"
+        )
+    elif arm in MISMATCH_ARMS:
+        source_library = MISMATCH_LIBRARY.get(library, "Numpy")
+        units = PRIOR_UNITS.get(source_library, "")
+        prompt += (
+            "\n\n## Advisory practice units (deliberately mismatched library)\n"
+            f"These units describe {source_library}, while the scaffold uses {library}.\n"
+            f"{units}\n"
+            "Treat the material as a fallible suggestion; do not assume its library, "
+            "API, or shape conventions apply to this task.\n"
         )
     elif arm in PRIOR_ARMS:
         units = PRIOR_UNITS.get(library, "")
@@ -285,16 +325,19 @@ def feedback_message(result: dict) -> str:
     return "\n".join(lines)
 
 
-def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: int, temperature: float) -> dict:
-    base = build_prompt(problem, arm)
+def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: int, temperature: float,
+                *, protocol: str = "legacy") -> dict:
+    base = build_prompt(problem, arm, protocol)
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": base}]
     attempts: list[dict] = []
     incumbent: dict | None = None
     for round_idx in range(rounds):
         try:
-            reply = chat(messages, model=model, max_tokens=max_tokens, temperature=temperature)
+            reply = chat(messages, model=model, max_tokens=max_tokens, temperature=temperature,
+                         expand_on_length=protocol != "stage4")
         except Exception as exc:
-            attempts.append({"round": round_idx + 1, "error": f"{type(exc).__name__}: {exc}"})
+            attempts.append({"round": round_idx + 1, "error": f"{type(exc).__name__}: {exc}",
+                             "calls": getattr(exc, "calls", [])})
             break
         code = extract_code(reply["text"])
         result = evaluate_solution(code, problem, python=VENV_PY, timeout=90)
@@ -308,6 +351,9 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
             "prompt_tokens": reply["prompt_tokens"],
             "completion_tokens": reply["completion_tokens"],
             "elapsed_s": reply["elapsed_s"],
+            "finish_reason": reply.get("finish_reason"),
+            "empty_content": not bool(reply["text"].strip()),
+            "calls": reply.get("calls", []),
         }
         attempts.append(attempt)
         # incumbent retention: a worse round never replaces the incumbent
@@ -329,6 +375,11 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
         "problem_id": problem["metadata"]["problem_id"],
         "library": problem["metadata"]["library"],
         "arm": arm,
+        "model": model,
+        "protocol": protocol,
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+        "max_rounds": rounds,
         "rounds_used": len(attempts),
         "incumbent_passed": best["passed"],
         "total_tests": problem["metadata"]["test_case_cnt"],
@@ -340,8 +391,11 @@ def run_problem(problem: dict, arm: str, rounds: int, model: str, max_tokens: in
 
 
 def main() -> None:
+    global DATASET, VENV_PY
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", required=True, choices=list(ARMS))
+    ap.add_argument("--dataset", default=DATASET)
+    ap.add_argument("--problem-ids", help="JSON list of task IDs for a frozen matched subset")
     ap.add_argument("--per-library", type=int, default=4)
     ap.add_argument("--libraries", default="Pandas,Numpy,Scipy,Sklearn,Matplotlib,Pytorch")
     ap.add_argument("--rounds", type=int, default=3)
@@ -349,14 +403,23 @@ def main() -> None:
     ap.add_argument("--model", default="glm-flash")
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument("--temperature", type=float, default=0.6)
+    ap.add_argument("--eval-python", default=VENV_PY)
     ap.add_argument("--outdir", default=str(OUTDIR))
     ap.add_argument("--jobs", type=int, default=6, help="concurrent problems")
     args = ap.parse_args()
 
+    DATASET = args.dataset
+    VENV_PY = args.eval_python
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     problems = load_problems()
-    chosen = select_problems(problems, args.libraries.split(","), args.per_library, args.seed)
+    if args.problem_ids:
+        problem_ids = json.loads(Path(args.problem_ids).read_text(encoding="utf-8"))
+        if isinstance(problem_ids, dict):
+            problem_ids = problem_ids["selected_ids"]
+        chosen = select_problem_ids(problems, [int(problem_id) for problem_id in problem_ids])
+    else:
+        chosen = select_problems(problems, args.libraries.split(","), args.per_library, args.seed)
 
     out_file = outdir / f"runs_{args.arm}.jsonl"
     done: set[int] = set()

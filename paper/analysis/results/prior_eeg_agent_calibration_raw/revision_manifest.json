@@ -1,0 +1,414 @@
+{
+  "frozen_at": 1791282544.0139637,
+  "source_hashes": {
+    "paper/analysis/run_prior_eeg_agent_calibration.py": "9554dc9ef2fffa6e77dcfbb11bb21c9d4f4fced6ada91a0dbbe01ee21f5e5094",
+    "docs/prior-eeg-agent-calibration-protocol.md": "4a002f74452aecbec92bf4c8ad0fada6be41316a6f010db6371f4f532bfa8579",
+    "paper/analysis/run_prior_eeg_admission.py": "6082d44eb9c753d3c15cf76f9fa7c7bd3e3ec8612be2432f60eb29ac1e8dfa15",
+    "paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be"
+  },
+  "cells": [
+    {
+      "cell_id": "revision:06_to_05:0:C",
+      "direction": "06_to_05",
+      "draw": 0,
+      "arm": "C",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "59621aa31cf6778c9dee961bb10d731dfbb9a3901ef22f0f056f6f578e59bda3",
+      "parent_cell_id": "initial:06_to_05:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:06_to_05:0:K",
+      "direction": "06_to_05",
+      "draw": 0,
+      "arm": "K",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nA separate Sub02/Sub04 transfer had crossings 16.53 and 14.11; the source 11-repeat threshold made worse predictions near that boundary. Preserve the relationship but do not assume its numerical calibration transfers. At the current query repetition count, use the available labeled high-repeat calibration set to compare each predictor with the input-independent training template. Subsample calibration source repetitions to match query precision, while holding its target at the 80-repeat mean. Account for comparison noise, preserve negative results and fit prediction coefficients only on training stimuli. No current subject results are supplied by this material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "cef79033d1bb9e549f1d9ee3ed5376e4bf8ef18524b10ef60f7b1dcec2da62ea",
+      "parent_cell_id": "initial:06_to_05:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:06_to_05:0:N",
+      "direction": "06_to_05",
+      "draw": 0,
+      "arm": "N",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nNo optional source material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7d1c53972eff34d2108f83e4ca9ec5d25200b6ca216999ea59b9df80f65b6fee",
+      "parent_cell_id": "initial:06_to_05:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:1:S",
+      "direction": "05_to_06",
+      "draw": 1,
+      "arm": "S",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7477ec10160ed77149b87fa16bf40379c1978dd9cf972f118b153f7b019e5e79",
+      "parent_cell_id": "initial:05_to_06:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:1:K",
+      "direction": "05_to_06",
+      "draw": 1,
+      "arm": "K",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nA separate Sub02/Sub04 transfer had crossings 16.53 and 14.11; the source 11-repeat threshold made worse predictions near that boundary. Preserve the relationship but do not assume its numerical calibration transfers. At the current query repetition count, use the available labeled high-repeat calibration set to compare each predictor with the input-independent training template. Subsample calibration source repetitions to match query precision, while holding its target at the 80-repeat mean. Account for comparison noise, preserve negative results and fit prediction coefficients only on training stimuli. No current subject results are supplied by this material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "cef79033d1bb9e549f1d9ee3ed5376e4bf8ef18524b10ef60f7b1dcec2da62ea",
+      "parent_cell_id": "initial:05_to_06:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:0:S",
+      "direction": "05_to_06",
+      "draw": 0,
+      "arm": "S",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7477ec10160ed77149b87fa16bf40379c1978dd9cf972f118b153f7b019e5e79",
+      "parent_cell_id": "initial:05_to_06:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:06_to_05:1:N",
+      "direction": "06_to_05",
+      "draw": 1,
+      "arm": "N",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nNo optional source material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7d1c53972eff34d2108f83e4ca9ec5d25200b6ca216999ea59b9df80f65b6fee",
+      "parent_cell_id": "initial:06_to_05:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:0:C",
+      "direction": "05_to_06",
+      "draw": 0,
+      "arm": "C",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "59621aa31cf6778c9dee961bb10d731dfbb9a3901ef22f0f056f6f578e59bda3",
+      "parent_cell_id": "initial:05_to_06:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:06_to_05:1:S",
+      "direction": "06_to_05",
+      "draw": 1,
+      "arm": "S",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7477ec10160ed77149b87fa16bf40379c1978dd9cf972f118b153f7b019e5e79",
+      "parent_cell_id": "initial:06_to_05:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:06_to_05:0:S",
+      "direction": "06_to_05",
+      "draw": 0,
+      "arm": "S",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7477ec10160ed77149b87fa16bf40379c1978dd9cf972f118b153f7b019e5e79",
+      "parent_cell_id": "initial:06_to_05:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:1:C",
+      "direction": "05_to_06",
+      "draw": 1,
+      "arm": "C",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "59621aa31cf6778c9dee961bb10d731dfbb9a3901ef22f0f056f6f578e59bda3",
+      "parent_cell_id": "initial:05_to_06:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:06_to_05:1:C",
+      "direction": "06_to_05",
+      "draw": 1,
+      "arm": "C",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "59621aa31cf6778c9dee961bb10d731dfbb9a3901ef22f0f056f6f578e59bda3",
+      "parent_cell_id": "initial:06_to_05:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:0:N",
+      "direction": "05_to_06",
+      "draw": 0,
+      "arm": "N",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nNo optional source material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7d1c53972eff34d2108f83e4ca9ec5d25200b6ca216999ea59b9df80f65b6fee",
+      "parent_cell_id": "initial:05_to_06:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:1:N",
+      "direction": "05_to_06",
+      "draw": 1,
+      "arm": "N",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nNo optional source material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "7d1c53972eff34d2108f83e4ca9ec5d25200b6ca216999ea59b9df80f65b6fee",
+      "parent_cell_id": "initial:05_to_06:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:06_to_05:1:K",
+      "direction": "06_to_05",
+      "draw": 1,
+      "arm": "K",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nA separate Sub02/Sub04 transfer had crossings 16.53 and 14.11; the source 11-repeat threshold made worse predictions near that boundary. Preserve the relationship but do not assume its numerical calibration transfers. At the current query repetition count, use the available labeled high-repeat calibration set to compare each predictor with the input-independent training template. Subsample calibration source repetitions to match query precision, while holding its target at the 80-repeat mean. Account for comparison noise, preserve negative results and fit prediction coefficients only on training stimuli. No current subject results are supplied by this material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "cef79033d1bb9e549f1d9ee3ed5376e4bf8ef18524b10ef60f7b1dcec2da62ea",
+      "parent_cell_id": "initial:06_to_05:1",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    },
+    {
+      "cell_id": "revision:05_to_06:0:K",
+      "direction": "05_to_06",
+      "draw": 0,
+      "arm": "K",
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return only a complete Python program, bare code or one Python code fence. Define fit_predict(train_source, train_target, validation_source, validation_target, calibration_source, calibration_target, query_source). Include imports. The task overrides optional material. Use only supplied arrays. No filesystem, network, subprocess, external datasets, installation, eval or exec. Use one CPU thread and train-only fitted normalization. Return finite target-unit EEG predictions; no printing or plotting."
+          },
+          {
+            "role": "user",
+            "content": "Predict a target subject's EEG from a different source subject's EEG.\nAll arrays have stimulus, repetition, channel, time axes. Train and validation\nhave 4 repeats, 17 channels and 100 timepoints. Train has 384 paired stimuli;\nvalidation has 128 paired stimuli. Public calibration has 24 paired stimuli,\n80 repeats per subject. query_source has 24 stimuli and r repeats, where\nr is 4, 12 or 80. The function is independently invoked in each regime.\nThe desired target is the mean of its 80 query repetitions. Query target\nsignals are unavailable. Return shape (24,17,100), in original target units.\nUse affine linear prediction, a training mean template, or data-derived selection\nor shrinkage among affine predictors. You may choose any legal implementation\nand hyperparameters. Fit learned prediction coefficients on train only.\nBoth labeled validation and calibration arrays are available for model selection\nand diagnostics. This permission and all dimensions apply equally to every arm.\nTrain-only preprocessing statistics must be reused on other partitions.\nScore is the arithmetic mean of RMSE / target-training-standard-deviation across\nr=4,12,80. Lower is better. Public feedback supplies each calibration RMSE.\nNumPy, SciPy, scikit-learn and threadpoolctl are installed. Use one CPU thread.\nBudget is 180 CPU seconds, 240 wall seconds and 8 GiB for all regimes together.\nAvoid hardcoded stimulus labels, external data, files, networking and plotting.\nThe distributed EEG is already preprocessed and upstream whitening uses both\ntraining and test partitions; this task makes no raw-data inductive claim.\n\nCurrent candidate:\n(No complete initial program.)\nPublic feedback:\n{\"execution_valid\": false, \"error\": \"No complete budget-valid program.\"}\nOptional material:\nSource observations on Sub01/Sub03: train-template-centered full ridge with alpha 10000 reduced RMSE relative to a target training mean template by 2.12% and 2.21% on 80-repeat source means. It centers each subject by its channel/time training template, learns an affine ridge map, and adds the target training template back. These are source observations, not target scores or a guaranteed optimal method.\nThe same fixed map was worse than the template at four source repetitions. On those source stimuli with the target fixed at 80 repeats, its crossing occurred at 10.77 and 10.05 source repetitions. The resulting source-only rule uses the template below 11 repetitions and centered ridge alpha10000 at or above 11. Repetitions and averaging precision are method-applicability conditions; this source threshold is an empirical observation, not a universal identity.\nA separate Sub02/Sub04 transfer had crossings 16.53 and 14.11; the source 11-repeat threshold made worse predictions near that boundary. Preserve the relationship but do not assume its numerical calibration transfers. At the current query repetition count, use the available labeled high-repeat calibration set to compare each predictor with the input-independent training template. Subsample calibration source repetitions to match query precision, while holding its target at the 80-repeat mean. Account for comparison noise, preserve negative results and fit prediction coefficients only on training stimuli. No current subject results are supplied by this material.\nReturn the full revised program. Actual revisions are evaluated, including regressions."
+          }
+        ]
+      },
+      "payload_sha256": "cef79033d1bb9e549f1d9ee3ed5376e4bf8ef18524b10ef60f7b1dcec2da62ea",
+      "parent_cell_id": "initial:05_to_06:0",
+      "parent_program_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_feedback_sha256": "5ac61cef8cacfc618e4168c238f9510a0f1b9219e5a37bdd23f7da067777108e"
+    }
+  ],
+  "initial_runs_sha256": "f877312786186f61955da47494a8a971fb09b7989e2e893f8005661e2c3b85d7",
+  "parent_manifest_sha256": "be74d2db968af7133bdca2992b8f48d4132cdbe5f2867d1ac270b933a354453c"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "factcheckbench-0076",
+  "row_index": 76,
+  "dataset": "factcheckbench",
+  "claim": "Water retains a structural arrangement even after the substance that caused the arrangement has been removed (Fang, et al., 2010).",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "\"Fang\" 2010 \"water\" \"structural arrangement\" \"removed\"",
+        "result": "No good Google Search result was found"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No retrieved passages were available to confirm or refute the entity and relation in the statement.\",\n      \"next_test\": \"No further query within budget; no evidence obtained.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No retrieved passages were available to support the material information units of the statement.\",\n      \"next_test\": \"No further query within budget; no evidence obtained.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No retrieved passages were available to provide explicit counterevidence.\",\n      \"next_test\": \"No further query within budget; no evidence obtained.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 7.232601942494512,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2362,
+  "output_tokens": 248,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No retrieved passages were available to confirm or refute the entity and relation in the statement.",
+      "next_test": "No further query within budget; no evidence obtained."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No retrieved passages were available to support the material information units of the statement.",
+      "next_test": "No further query within budget; no evidence obtained."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No retrieved passages were available to provide explicit counterevidence.",
+      "next_test": "No further query within budget; no evidence obtained."
+    }
+  }
+}

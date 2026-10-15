@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="370" viewBox="0 0 860 370">
+<style>text{font-family:Arial,sans-serif;fill:#1f2937}.title{font-size:20px;font-weight:600}.label{font-size:13px}.small{font-size:11px}.axis{stroke:#374151;stroke-width:1}.grid{stroke:#d1d5db;stroke-width:1}.arrow{stroke:#2563eb;stroke-width:2;fill:none;marker-end:url(#arrow)}.dash{stroke:#9ca3af;stroke-width:1.5;stroke-dasharray:6 5;fill:none}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker></defs>
+<text x="24" y="30" class="title">A prior is useful when it discriminates a live decision</text>
+<rect x="35" y="115" width="150" height="72" rx="8" fill="#eef5fb" stroke="#2563eb"/>
+<text x="110.0" y="144" text-anchor="middle" class="label">Prior gap</text>
+<text x="110.0" y="166" text-anchor="middle" class="small">what is unresolved</text>
+<rect x="225" y="115" width="150" height="72" rx="8" fill="#eef5fb" stroke="#2563eb"/>
+<text x="300.0" y="144" text-anchor="middle" class="label">Decision leverage</text>
+<text x="300.0" y="166" text-anchor="middle" class="small">which route changes</text>
+<rect x="415" y="115" width="150" height="72" rx="8" fill="#eef5fb" stroke="#2563eb"/>
+<text x="490.0" y="144" text-anchor="middle" class="label">Public check</text>
+<text x="490.0" y="166" text-anchor="middle" class="small">what can separate</text>
+<rect x="605" y="115" width="150" height="72" rx="8" fill="#eef5fb" stroke="#2563eb"/>
+<text x="680.0" y="144" text-anchor="middle" class="label">Reversible update</text>
+<text x="680.0" y="166" text-anchor="middle" class="small">what changes next</text>
+<line x1="185" y1="151" x2="217" y2="151" class="arrow"/>
+<line x1="375" y1="151" x2="407" y2="151" class="arrow"/>
+<line x1="565" y1="151" x2="597" y2="151" class="arrow"/>
+<path d="M 680 187 C 680 275, 110 275, 110 187" class="arrow"/>
+<text x="395" y="300" text-anchor="middle" class="small">disagreement should preserve a legal alternative and trigger a logged pivot</text>
+<path d="M 300 115 C 300 63, 110 63, 110 115" class="dash"/>
+<text x="205" y="54" text-anchor="middle" class="small">misfit: truthful material can select the wrong target</text>
+<path d="M 490 187 C 490 340, 800 340, 800 187" class="dash"/>
+<text x="645" y="354" text-anchor="middle" class="small">missing check execution leaves recovery unobserved</text>
+</svg>

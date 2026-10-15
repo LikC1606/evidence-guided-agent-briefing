@@ -1,0 +1,205 @@
+{
+  "complete": true,
+  "repeats": {
+    "1": {
+      "complete_triplets": 32,
+      "metrics": {
+        "none": {
+          "attempted": 32,
+          "completed": 32,
+          "failures": 0,
+          "accuracy": 0.78125,
+          "macro_f1": 0.7380116959064327,
+          "false_recall": 0.5454545454545454,
+          "confusion": {
+            "tp": 19,
+            "tn": 6,
+            "fp": 5,
+            "fn": 2
+          },
+          "search_requests": 0,
+          "input_tokens": 7912,
+          "output_tokens": 1154,
+          "zero_search_completed": 32,
+          "wrong_zero_search": 7,
+          "true_precision": 0.7916666666666666,
+          "true_recall": 0.9047619047619048,
+          "true_f1": 0.8444444444444444,
+          "false_precision": 0.75,
+          "false_f1": 0.631578947368421
+        },
+        "raw": {
+          "attempted": 32,
+          "completed": 32,
+          "failures": 0,
+          "accuracy": 0.78125,
+          "macro_f1": 0.751937984496124,
+          "false_recall": 0.6363636363636364,
+          "confusion": {
+            "tp": 18,
+            "tn": 7,
+            "fp": 4,
+            "fn": 3
+          },
+          "search_requests": 0,
+          "input_tokens": 18916,
+          "output_tokens": 352,
+          "zero_search_completed": 32,
+          "wrong_zero_search": 7,
+          "true_precision": 0.8181818181818182,
+          "true_recall": 0.8571428571428571,
+          "true_f1": 0.8372093023255814,
+          "false_precision": 0.7,
+          "false_f1": 0.6666666666666666
+        },
+        "filtered": {
+          "attempted": 32,
+          "completed": 32,
+          "failures": 0,
+          "accuracy": 0.8125,
+          "macro_f1": 0.7818181818181817,
+          "false_recall": 0.6363636363636364,
+          "confusion": {
+            "tp": 19,
+            "tn": 7,
+            "fp": 4,
+            "fn": 2
+          },
+          "search_requests": 0,
+          "input_tokens": 14159,
+          "output_tokens": 599,
+          "zero_search_completed": 32,
+          "wrong_zero_search": 6,
+          "true_precision": 0.8260869565217391,
+          "true_recall": 0.9047619047619048,
+          "true_f1": 0.8636363636363636,
+          "false_precision": 0.7777777777777778,
+          "false_f1": 0.7
+        }
+      },
+      "contrasts": {
+        "raw-none": {
+          "corrected": 1,
+          "harmed": 1,
+          "net": 0
+        },
+        "filtered-raw": {
+          "corrected": 1,
+          "harmed": 0,
+          "net": 1
+        },
+        "filtered-none": {
+          "corrected": 1,
+          "harmed": 0,
+          "net": 1
+        }
+      }
+    },
+    "2": {
+      "complete_triplets": 32,
+      "metrics": {
+        "none": {
+          "attempted": 32,
+          "completed": 32,
+          "failures": 0,
+          "accuracy": 0.75,
+          "macro_f1": 0.7090909090909091,
+          "false_recall": 0.5454545454545454,
+          "confusion": {
+            "tp": 18,
+            "tn": 6,
+            "fp": 5,
+            "fn": 3
+          },
+          "search_requests": 0,
+          "input_tokens": 7912,
+          "output_tokens": 940,
+          "zero_search_completed": 32,
+          "wrong_zero_search": 8,
+          "true_precision": 0.782608695652174,
+          "true_recall": 0.8571428571428571,
+          "true_f1": 0.8181818181818182,
+          "false_precision": 0.6666666666666666,
+          "false_f1": 0.6
+        },
+        "raw": {
+          "attempted": 32,
+          "completed": 32,
+          "failures": 0,
+          "accuracy": 0.78125,
+          "macro_f1": 0.751937984496124,
+          "false_recall": 0.6363636363636364,
+          "confusion": {
+            "tp": 18,
+            "tn": 7,
+            "fp": 4,
+            "fn": 3
+          },
+          "search_requests": 0,
+          "input_tokens": 18916,
+          "output_tokens": 356,
+          "zero_search_completed": 32,
+          "wrong_zero_search": 7,
+          "true_precision": 0.8181818181818182,
+          "true_recall": 0.8571428571428571,
+          "true_f1": 0.8372093023255814,
+          "false_precision": 0.7,
+          "false_f1": 0.6666666666666666
+        },
+        "filtered": {
+          "attempted": 32,
+          "completed": 32,
+          "failures": 0,
+          "accuracy": 0.78125,
+          "macro_f1": 0.751937984496124,
+          "false_recall": 0.6363636363636364,
+          "confusion": {
+            "tp": 18,
+            "tn": 7,
+            "fp": 4,
+            "fn": 3
+          },
+          "search_requests": 0,
+          "input_tokens": 14159,
+          "output_tokens": 642,
+          "zero_search_completed": 32,
+          "wrong_zero_search": 7,
+          "true_precision": 0.8181818181818182,
+          "true_recall": 0.8571428571428571,
+          "true_f1": 0.8372093023255814,
+          "false_precision": 0.7,
+          "false_f1": 0.6666666666666666
+        }
+      },
+      "contrasts": {
+        "raw-none": {
+          "corrected": 1,
+          "harmed": 0,
+          "net": 1
+        },
+        "filtered-raw": {
+          "corrected": 0,
+          "harmed": 0,
+          "net": 0
+        },
+        "filtered-none": {
+          "corrected": 1,
+          "harmed": 0,
+          "net": 1
+        }
+      }
+    }
+  },
+  "new_search_requests": 0,
+  "physical_final_responses": 158,
+  "physical_final_tokens": 71098,
+  "screen": "no_consistent_signal",
+  "limitations": [
+    "Post-hoc mechanism diagnosis on all 32 already exposed development tasks",
+    "Forced final judgments, not a full agent run or fresh generalization test",
+    "One same-model scope annotator; exact quotes do not prove semantic validity",
+    "Original source/evaluation fact overlap remains; labels unchanged",
+    "Two stochastic repeats are not 64 independent tasks; no significance claim",
+    "Filtering overhead must be counted separately from final-judgment tokens"
+  ]
+}

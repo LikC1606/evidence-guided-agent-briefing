@@ -1,0 +1,14 @@
+{
+  "version": "fire-egab-development-v2",
+  "seed": 20261015,
+  "sample_size": 80,
+  "previous_version": "artifacts/fire-egab-development-20261014",
+  "gate": {
+    "applies_to": ["prose", "egab"],
+    "early_final_allowed": "At least one observed search and evidence_sufficient exactly true",
+    "blocked_action": "Replace final_answer with next_query in the same original decision step",
+    "missing_query": "Use the original claim as a deterministic query; no extra model call",
+    "forced_final": "Unchanged original binary finalization; gate disabled",
+    "semantic_verification": false
+  }
+}

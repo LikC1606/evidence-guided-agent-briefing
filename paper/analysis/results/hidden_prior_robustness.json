@@ -1,0 +1,1474 @@
+{
+  "analysis": "post_hoc_no_model_requests",
+  "input_sha256": {
+    "manifest.json": "85bf0cf369187043a79c9601412f451bde9b4703c6834d9f8c4f95f4be759d94",
+    "runs.jsonl": "aca943a57f74af1f894f0fec48e2232c41bb352ee313a5361f8241e95d2e8270",
+    "hidden_prior_inference.json": "8ff67ee9c29dc1b3b53cd37b4c606ea38ce388c7c27879361ab1736af273ec63"
+  },
+  "arms": [
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "planned": 12,
+      "correct_mapping": 10,
+      "inverse_mapping": 0,
+      "single_estimand": 0,
+      "mixed_conventions": 0,
+      "other_numeric": 2,
+      "invalid_code": 0,
+      "target_convention_compatible": 10,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "planned": 12,
+      "correct_mapping": 12,
+      "inverse_mapping": 0,
+      "single_estimand": 0,
+      "mixed_conventions": 0,
+      "other_numeric": 0,
+      "invalid_code": 0,
+      "target_convention_compatible": 12,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "planned": 12,
+      "correct_mapping": 1,
+      "inverse_mapping": 1,
+      "single_estimand": 7,
+      "mixed_conventions": 0,
+      "other_numeric": 3,
+      "invalid_code": 0,
+      "target_convention_compatible": 9,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "planned": 12,
+      "correct_mapping": 0,
+      "inverse_mapping": 2,
+      "single_estimand": 4,
+      "mixed_conventions": 0,
+      "other_numeric": 5,
+      "invalid_code": 1,
+      "target_convention_compatible": 6,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "planned": 12,
+      "correct_mapping": 0,
+      "inverse_mapping": 10,
+      "single_estimand": 0,
+      "mixed_conventions": 0,
+      "other_numeric": 1,
+      "invalid_code": 1,
+      "target_convention_compatible": 10,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "planned": 12,
+      "correct_mapping": 12,
+      "inverse_mapping": 0,
+      "single_estimand": 0,
+      "mixed_conventions": 0,
+      "other_numeric": 0,
+      "invalid_code": 0,
+      "target_convention_compatible": 12,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "planned": 12,
+      "correct_mapping": 12,
+      "inverse_mapping": 0,
+      "single_estimand": 0,
+      "mixed_conventions": 0,
+      "other_numeric": 0,
+      "invalid_code": 0,
+      "target_convention_compatible": 12,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "planned": 12,
+      "correct_mapping": 1,
+      "inverse_mapping": 2,
+      "single_estimand": 1,
+      "mixed_conventions": 0,
+      "other_numeric": 0,
+      "invalid_code": 8,
+      "target_convention_compatible": 4,
+      "length_terminated": 7
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "planned": 12,
+      "correct_mapping": 2,
+      "inverse_mapping": 0,
+      "single_estimand": 1,
+      "mixed_conventions": 0,
+      "other_numeric": 0,
+      "invalid_code": 9,
+      "target_convention_compatible": 3,
+      "length_terminated": 9
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "planned": 12,
+      "correct_mapping": 0,
+      "inverse_mapping": 10,
+      "single_estimand": 0,
+      "mixed_conventions": 0,
+      "other_numeric": 0,
+      "invalid_code": 2,
+      "target_convention_compatible": 10,
+      "length_terminated": 2
+    }
+  ],
+  "candidates": [
+    {
+      "cell_id": "main:weighted_spread:1:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:risk_summary:1:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:1:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:missing_mean:0:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:missing_mean:1:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:1:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:weighted_spread:1:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:1:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:risk_summary:1:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:importance_expectation:1:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:group_average:1:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:missing_mean:0:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:1:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:1:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:group_average:1:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "group_average",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:group_average:0:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:weighted_spread:0:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:boundary",
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:0:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:glm-flash:wrong",
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:risk_summary:1:deepseek:wrong",
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "risk_summary",
+      "codebook": 1,
+      "category": "inverse_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:topical",
+      "model": "deepseek",
+      "material": "topical",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:deepseek:boundary",
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_average:0:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "group_average",
+      "codebook": 0,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "group_se",
+      "codebook": 1,
+      "category": "other_numeric",
+      "target_convention_compatible": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:0:deepseek:fact",
+      "model": "deepseek",
+      "material": "fact",
+      "family": "missing_mean",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:missing_mean:1:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "missing_mean",
+      "codebook": 1,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:importance_expectation:0:glm-flash:fact",
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "correct_mapping",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:none",
+      "model": "glm-flash",
+      "material": "none",
+      "family": "group_se",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:risk_summary:0:glm-flash:topical",
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "risk_summary",
+      "codebook": 0,
+      "category": "invalid_code",
+      "target_convention_compatible": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:none",
+      "model": "deepseek",
+      "material": "none",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "category": "single_estimand",
+      "target_convention_compatible": 1,
+      "length_terminated": 0
+    }
+  ],
+  "rescue_bounds": [
+    {
+      "model": "deepseek",
+      "reference": "none",
+      "observed_gain": 11,
+      "gain_if_all_reference_length_failures_succeed": 11,
+      "gain_if_all_reference_invalid_candidates_succeed": 11,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "reference": "topical",
+      "observed_gain": 12,
+      "gain_if_all_reference_length_failures_succeed": 12,
+      "gain_if_all_reference_invalid_candidates_succeed": 11,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "reference": "none",
+      "observed_gain": 11,
+      "gain_if_all_reference_length_failures_succeed": 4,
+      "gain_if_all_reference_invalid_candidates_succeed": 3,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "reference": "topical",
+      "observed_gain": 10,
+      "gain_if_all_reference_length_failures_succeed": 1,
+      "gain_if_all_reference_invalid_candidates_succeed": 1,
+      "denominator": 12
+    }
+  ],
+  "leave_one_family_out": [
+    {
+      "model": "deepseek",
+      "excluded_family": "group_average",
+      "fact_minus_none": 10,
+      "fact_minus_topical": 10,
+      "wrong_minus_none": 0,
+      "denominator": 10
+    },
+    {
+      "model": "deepseek",
+      "excluded_family": "group_se",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 10,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "deepseek",
+      "excluded_family": "importance_expectation",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 10,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "deepseek",
+      "excluded_family": "missing_mean",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 10,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "deepseek",
+      "excluded_family": "risk_summary",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 10,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "deepseek",
+      "excluded_family": "weighted_spread",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 10,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "glm-flash",
+      "excluded_family": "group_average",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 9,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "glm-flash",
+      "excluded_family": "group_se",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 8,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "glm-flash",
+      "excluded_family": "importance_expectation",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 9,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "glm-flash",
+      "excluded_family": "missing_mean",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 8,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    },
+    {
+      "model": "glm-flash",
+      "excluded_family": "risk_summary",
+      "fact_minus_none": 10,
+      "fact_minus_topical": 8,
+      "wrong_minus_none": 0,
+      "denominator": 10
+    },
+    {
+      "model": "glm-flash",
+      "excluded_family": "weighted_spread",
+      "fact_minus_none": 9,
+      "fact_minus_topical": 8,
+      "wrong_minus_none": -1,
+      "denominator": 10
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0432",
+  "row_index": 432,
+  "dataset": "factcheckbench",
+  "claim": "Lawson stores carry beverages.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Lawson convenience store beverage products",
+        "result": "At Lawson, we are always developing original products. In particular, a new food or beverage product goes on sale virtually every week. We provide products ... At LAWSON, you can enjoy freshly prepared drinks made using machines installed in the store. The extensive drink menu includes coffee made with ... Lawson is one of Japan's big three convenience stores, and today we're trying 25 of their best foods — from hot snacks to bentos, sweets, ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"At LAWSON, you can enjoy freshly prepared drinks made using machines installed in the store.\"\n        }\n      ],\n      \"reason\": \"The passage explicitly refers to Lawson stores and mentions that they offer drinks, which are beverages. This matches the entity (Lawson) and the relation (carrying beverages).\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The extensive drink menu includes coffee made with ...\"\n        }\n      ],\n      \"reason\": \"The statement 'Lawson stores carry beverages' is a general claim. The passage confirms that Lawson offers a drink menu, which covers the material fact of carrying beverages. No qualifiers in the statement require additional support.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No observed evidence contradicts the statement. The passage supports the claim, and there is no explicit incompatible fact.\",\n      \"next_test\": \"\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 7.571033596992493,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2389,
+  "output_tokens": 325,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "At LAWSON, you can enjoy freshly prepared drinks made using machines installed in the store."
+        }
+      ],
+      "reason": "The passage explicitly refers to Lawson stores and mentions that they offer drinks, which are beverages. This matches the entity (Lawson) and the relation (carrying beverages).",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The extensive drink menu includes coffee made with ..."
+        }
+      ],
+      "reason": "The statement 'Lawson stores carry beverages' is a general claim. The passage confirms that Lawson offers a drink menu, which covers the material fact of carrying beverages. No qualifiers in the statement require additional support.",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No observed evidence contradicts the statement. The passage supports the claim, and there is no explicit incompatible fact.",
+      "next_test": ""
+    }
+  }
+}

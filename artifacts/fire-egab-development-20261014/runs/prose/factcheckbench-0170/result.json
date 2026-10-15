@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0170",
+  "row_index": 170,
+  "dataset": "factcheckbench",
+  "claim": "Dr. Marloes Arts has conducted research on water governance.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Marleen Arts water governance research",
+        "result": "by L Dai · 2022 · Cited by 11 — ABSTRACT. Sound governance is needed to address water issues, but soundness is a contested concept that should be further specified in societal debates. by S Bilalova · 2025 · Cited by 5 — We conducted a review of 165 empirical studies and 223 cases from the water governance literature to investigate water-related contexts. Our analysis is based ... It is a co-produced research process within collaborative research projects that go beyond traditional models of participation. Based on ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"False\",\n  \"working_note\": \"No passage in KNOWLEDGE mentions Dr. Marloes Arts or any researcher by that name. The provided abstracts (Dai 2022, Bilalova 2025) discuss water governance generally but do not connect to this individual. Search S1 was not executed. Evidence is missing, not contradictory, but the statement's specific entity is unsupported.\"\n}\n```",
+    "answer": "False"
+  },
+  "seconds": 8.870810670778155,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1939,
+  "output_tokens": 111,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

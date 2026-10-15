@@ -1,0 +1,43 @@
+model,arm,problem_id,from_round,to_round,both_nonempty,nonempty_repeat,empty_repeat,both_length,previous_error,next_error,same_error,recovered,feedback_sha256
+deepseek,matched_defeasible,355,1,2,1,0,0,0,"IndexError: too many indices for array: array is 3-dimensional, but 4 were indexed","ValueError: not enough values to unpack (expected 3, got 2)",0,0,930a6cb3f8d9a927b059b34ae1328fbca81aedbd2a215db06e770600915cd55c
+deepseek,matched_defeasible,355,2,3,1,1,0,0,"ValueError: not enough values to unpack (expected 3, got 2)","ValueError: not enough values to unpack (expected 3, got 2)",1,0,777871254fcda83657146d7128650f3683bf6f2ccc59a3dc12f7dfeb0a378e56
+deepseek,matched_authoritative,263,1,2,1,0,0,0,assertion failed,assertion failed,1,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+deepseek,matched_authoritative,263,2,3,1,0,0,0,assertion failed,assertion failed,1,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+deepseek,matched_defeasible,263,1,2,1,0,0,0,assertion failed,IndexingError: Unalignable boolean Series provided as indexer (index of the boolean Series and of the indexed object do not match).,0,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+deepseek,matched_defeasible,263,2,3,1,0,0,0,IndexingError: Unalignable boolean Series provided as indexer (index of the boolean Series and of the indexed object do not match).,assertion failed,0,0,72dc5fdcebbbb552e34874c8a11e053b5e06103068dad9b25c130077f8ee1b3b
+deepseek,mismatched_authoritative,263,1,2,1,0,0,0,"SyntaxError: invalid syntax (<solution>, line 5)","SyntaxError: invalid syntax (<solution>, line 5)",1,0,240bb91253596307bdc089c259cdc32bdcc2c45260ac90f3a3e7d646741577ba
+deepseek,mismatched_authoritative,263,2,3,1,0,0,0,"SyntaxError: invalid syntax (<solution>, line 5)",assertion failed,0,0,240bb91253596307bdc089c259cdc32bdcc2c45260ac90f3a3e7d646741577ba
+deepseek,mismatched_defeasible,263,1,2,1,0,0,0,assertion failed,assertion failed,1,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+deepseek,mismatched_defeasible,263,2,3,1,0,0,0,assertion failed,assertion failed,1,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+glm-flash,matched_authoritative,263,1,2,0,0,1,1,KeyError: 'result',KeyError: 'result',1,0,06d4d10405b3995e4e65e62ca47602f1d40a852e1b56356b186e30ba7a5d7b34
+glm-flash,matched_authoritative,263,2,3,0,0,1,1,KeyError: 'result',KeyError: 'result',1,0,1aae58d1a06af864955cc5098ddbac8c2c132a2231eafb1aba7ec398491ac6d9
+glm-flash,matched_defeasible,263,1,2,0,0,0,0,assertion failed,KeyError: 'result',0,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+glm-flash,matched_defeasible,263,2,3,0,0,1,1,KeyError: 'result',KeyError: 'result',1,0,d20683f835424e7676e443596a2f7121aa2b2cff4d8ad529fd6ccdcf4da5aed3
+glm-flash,mismatched_authoritative,263,1,2,0,0,0,0,KeyError: 'result',assertion failed,0,0,8859edaaf1dd7ebff4198605905efbe12a893a4071db4da79e37760f1580da6b
+glm-flash,mismatched_authoritative,263,2,3,0,0,0,0,assertion failed,KeyError: 'result',0,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+glm-flash,mismatched_defeasible,263,1,2,0,0,0,0,assertion failed,KeyError: 'result',0,0,3da2779af2a0bc0f51f5d4fbb7a6ed109fc6d2defb49a41b21dd6cce12cdc108
+glm-flash,mismatched_defeasible,263,2,3,0,0,1,1,KeyError: 'result',KeyError: 'result',1,0,ba7b80553ac1099d35c3ea75b0a86662d15a99f9a270f1cbfbc4993516d703e2
+deepseek,mismatched_authoritative,761,1,2,1,0,0,0,"SyntaxError: invalid syntax (<solution>, line 4)",,0,1,ee15259dc8b6a5096f3236626d1ada804b3ab0175588c89257df79208de44fab
+glm-flash,matched_defeasible,761,1,2,0,0,0,0,AssertionError: ,NameError: name 'kurtosis_result' is not defined,0,0,2173dce6a2b2a051a47f32a1e80d9fc6e0adc39023bfbebe372c04f1211b24b3
+glm-flash,matched_defeasible,761,2,3,0,0,1,1,NameError: name 'kurtosis_result' is not defined,NameError: name 'kurtosis_result' is not defined,1,0,d2db46109492ae5ba38b95ce6f6b2e6d4c7c9ea4aff2371fbae93454558cc536
+deepseek,matched_defeasible,771,1,2,1,0,0,0,AssertionError: ,AssertionError: ,1,0,440504fd5ba0c795fa19cf114cc96102d35ab4d555367d9e3df7d885273c223b
+deepseek,matched_defeasible,771,2,3,1,1,0,0,AssertionError: ,AssertionError: ,1,0,9cbd0bd2c69712db42fb28da0bd5fcca7ebc239b65e69704204081a466ac313c
+deepseek,mismatched_defeasible,771,1,2,1,1,0,0,AssertionError: ,AssertionError: ,1,0,c114d9687f1d324596465648b95f653809c2538660a7ebb21e838ed1b8ad4a54
+deepseek,mismatched_defeasible,771,2,3,1,1,0,0,AssertionError: ,AssertionError: ,1,0,ac1070fb6d3ca35f68c9004213704d66568d1aa69449ca3c7b38e0f12d99a24a
+glm-flash,matched_authoritative,825,1,2,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,0aa4cb13f9bee84140737364d2e24a32464921ec8c1edf0645758e4918c058de
+glm-flash,matched_authoritative,825,2,3,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,0188a487baf56c8df1f41c404207461424f4f667fc968a2d5e207de97dcdf05f
+glm-flash,mismatched_authoritative,825,1,2,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,556962faa63a1a25a7fab162bed0287ac8328e6665bb55ea3e5dfb717f539c85
+glm-flash,mismatched_authoritative,825,2,3,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,f645615eb538760fc955bd590e74978ca46eb5d58eb3e4eb8c52b0c308c25026
+glm-flash,mismatched_defeasible,825,1,2,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,1867dbb6965331aad2f5b90252343bf96f0d0d0f952dc6e9a2225b87372b0a0c
+glm-flash,mismatched_defeasible,825,2,3,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,d5f6cfc52ada75b12cb17cafd4a430e68750adaad63d836d84a3a5619356cd32
+glm-flash,matched_defeasible,825,1,2,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,30b47ecbae6a49d9af1dede3964bb3e661f09734553922c5a2f181140a3482aa
+glm-flash,matched_defeasible,825,2,3,0,0,1,1,NameError: name 'df_out' is not defined,NameError: name 'df_out' is not defined,1,0,218eadd768e269f558d5eff264db19355f39b9a66ae95d1ec7d5e36f36d1705d
+deepseek,matched_authoritative,825,1,2,1,0,0,0,"SyntaxError: invalid syntax (<solution>, line 6)",,0,1,2a30cb64bccd6d475d87898d43b20c511bc1404a1ad1316526ff3d6605efe1b6
+deepseek,mismatched_defeasible,825,1,2,1,0,0,0,ValueError: invalid literal for int() with base 10: 'C',,0,1,483bd8640af8d9909215602fa401d40f24821dc4ac1cb19670b507d65e46655e
+glm-flash,mismatched_authoritative,907,1,2,0,0,0,0,NameError: name 'slopes' is not defined,,0,1,9924cd22768d95baa5a1189a07fe3a73721286a179df59c6a812ed28b7a3066b
+deepseek,matched_defeasible,907,1,2,1,0,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,,0,1,069005770bb2b47dc8431ee4046491347dab51c2eef4b45ce35c772b4d9f4818
+deepseek,mismatched_authoritative,907,1,2,1,0,0,0,"SyntaxError: invalid syntax (<solution>, line 6)",NameError: name 'slopes' is not defined,0,0,7e94f0d1f30c7ca164dd092cd840a35c5fc81435623c1364f25343ce610b3331
+deepseek,mismatched_authoritative,907,2,3,1,0,0,0,NameError: name 'slopes' is not defined,assertion failed,0,0,f54f2b0dd770ea743f8881b49997235b382a6d036cd9d08239b80901766b6f42
+deepseek,matched_authoritative,907,1,2,1,0,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,,0,1,069005770bb2b47dc8431ee4046491347dab51c2eef4b45ce35c772b4d9f4818
+deepseek,mismatched_defeasible,907,1,2,1,0,0,0,"SyntaxError: invalid syntax (<solution>, line 6)",TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,0,0,6a996b927c52f0627223de0ee18a121c03fe8d068c01b97e5d2be9a685add85b
+deepseek,mismatched_defeasible,907,2,3,1,0,0,0,TypeError: np.matrix is not supported. Please convert to a numpy array with np.asarray. For more information see: https://numpy.org/doc/stable/reference/generated/numpy.matrix.html,,0,1,069005770bb2b47dc8431ee4046491347dab51c2eef4b45ce35c772b4d9f4818

@@ -1,0 +1,9 @@
+model,material,mapping_present,formulas_present,planned,correct_mapping,inverse_mapping,single_estimand,mixed_conventions,other_numeric,invalid_code,transport_unknown,target_convention_compatible,length_terminated,empty_response,prompt_tokens,completion_tokens,families_both_correct
+deepseek,none,0,0,12,1,1,4,0,6,0,0,6,0,0,2448,6605,0
+deepseek,mapping_only,1,0,12,6,0,1,0,4,1,0,7,0,0,2648,5365,3
+deepseek,formulas_only,0,1,12,7,4,0,0,0,1,0,11,0,0,3216,2405,1
+deepseek,both,1,1,12,12,0,0,0,0,0,0,12,0,0,3488,2085,6
+glm-flash,none,0,0,12,2,2,0,0,0,8,0,4,8,7,2554,38727,0
+glm-flash,mapping_only,1,0,12,10,0,0,0,0,2,0,10,2,2,2754,20035,5
+glm-flash,formulas_only,0,1,12,4,3,0,0,0,5,0,7,4,4,3272,25525,0
+glm-flash,both,1,1,12,12,0,0,0,0,0,0,12,0,0,3544,7261,6

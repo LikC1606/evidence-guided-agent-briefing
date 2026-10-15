@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0322",
+  "row_index": 322,
+  "dataset": "factcheckbench",
+  "claim": "The American Fantasy Press publishes collectible works.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "American Fantasy Press publishes collectible works",
+        "result": "sell, buy or rent books by the American Fantasy Press publisher. the Zombie (A John Justin Mallory Mystery Collection) The Collector's Book of Virgil Finlay. ... Works from Fantasy are a favorite among collectors, not only because of the quality of the books, but because of their content. price of $3.00. Fantasy Press was an American publishing house specialising in fantasy and science fiction titles. Established in 1946 by Lloyd Arthur Eshbach in Reading, ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 11.71476112306118,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 575,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

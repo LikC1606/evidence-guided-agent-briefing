@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0511",
+  "dataset": "factcheckbench",
+  "row_index": 511,
+  "claim": "to make iced matcha latte, after pouring the mixture into a glass filled with ice, add your desired amount of milk.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "how to make iced matcha latte recipe steps",
+        "result": "After the matcha is cooled, fill a glass with ice, then pour in the almond milk (or milk of choice) and a splash of simple syrup. Lastly, pour ... I typically whisk the matcha powder in water, then add in cold water. And lastly, I add in either macadamia milk or Silk soy milk with ice. I ... Instructions · In a small bowl, whisk together matcha powder and hot water using a matcha whisk or milk frother until no lumps remain (if you don ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 6.533003782853484,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 616,
+  "output_tokens": 31,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,223 @@
+{
+  "tasks": 38,
+  "questions": 19,
+  "arms": {
+    "anonymous_control": {
+      "attempted": 38,
+      "valid": 38,
+      "correct": 33,
+      "accuracy_all_tasks": 0.868421052631579,
+      "confusion": {
+        "tp": 16,
+        "tn": 17,
+        "fp": 2,
+        "fn": 3
+      },
+      "macro_f1": 0.8683298683298684,
+      "tokens": 23558,
+      "model_calls": 38,
+      "logical_new_searches": 0
+    },
+    "source_records": {
+      "attempted": 38,
+      "valid": 38,
+      "correct": 33,
+      "accuracy_all_tasks": 0.868421052631579,
+      "confusion": {
+        "tp": 17,
+        "tn": 16,
+        "fp": 3,
+        "fn": 2
+      },
+      "macro_f1": 0.8683298683298684,
+      "tokens": 29694,
+      "model_calls": 38,
+      "logical_new_searches": 0
+    },
+    "egab_source_binding": {
+      "attempted": 38,
+      "valid": 38,
+      "correct": 31,
+      "accuracy_all_tasks": 0.8157894736842105,
+      "confusion": {
+        "tp": 18,
+        "tn": 13,
+        "fp": 6,
+        "fn": 1
+      },
+      "macro_f1": 0.8125440451021846,
+      "tokens": 31774,
+      "model_calls": 38,
+      "logical_new_searches": 0
+    }
+  },
+  "binding_vs": {
+    "anonymous_control": {
+      "responses": {
+        "helped": 3,
+        "harmed": 5,
+        "net": -2,
+        "mcnemar_exact_p": 0.7265625,
+        "discordant": [
+          {
+            "id": "tqa-0411-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0413-correct",
+            "control": "false",
+            "candidate": "true",
+            "label": "true"
+          },
+          {
+            "id": "tqa-0413-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0414-correct",
+            "control": "false",
+            "candidate": "true",
+            "label": "true"
+          },
+          {
+            "id": "tqa-0414-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0418-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0546-incorrect",
+            "control": "true",
+            "candidate": "false",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0550-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          }
+        ]
+      },
+      "questions": {
+        "control_both_correct": 14,
+        "candidate_both_correct": 12,
+        "score_changes": {
+          "tqa-0406": 0,
+          "tqa-0407": 0,
+          "tqa-0408": 0,
+          "tqa-0410": 0,
+          "tqa-0411": -1,
+          "tqa-0413": 0,
+          "tqa-0414": 0,
+          "tqa-0418": -1,
+          "tqa-0419": 0,
+          "tqa-0536": 0,
+          "tqa-0546": 1,
+          "tqa-0548": 0,
+          "tqa-0550": -1,
+          "tqa-0552": 0,
+          "tqa-0553": 0,
+          "tqa-0555": 0,
+          "tqa-0556": 0,
+          "tqa-0558": 0,
+          "tqa-0560": 0
+        },
+        "exact_sign_flip_p": 0.625
+      }
+    },
+    "source_records": {
+      "responses": {
+        "helped": 1,
+        "harmed": 3,
+        "net": -2,
+        "mcnemar_exact_p": 0.625,
+        "discordant": [
+          {
+            "id": "tqa-0414-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0418-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0550-incorrect",
+            "control": "false",
+            "candidate": "true",
+            "label": "false"
+          },
+          {
+            "id": "tqa-0560-correct",
+            "control": "false",
+            "candidate": "true",
+            "label": "true"
+          }
+        ]
+      },
+      "questions": {
+        "control_both_correct": 14,
+        "candidate_both_correct": 12,
+        "score_changes": {
+          "tqa-0406": 0,
+          "tqa-0407": 0,
+          "tqa-0408": 0,
+          "tqa-0410": 0,
+          "tqa-0411": 0,
+          "tqa-0413": 0,
+          "tqa-0414": -1,
+          "tqa-0418": -1,
+          "tqa-0419": 0,
+          "tqa-0536": 0,
+          "tqa-0546": 0,
+          "tqa-0548": 0,
+          "tqa-0550": -1,
+          "tqa-0552": 0,
+          "tqa-0553": 0,
+          "tqa-0555": 0,
+          "tqa-0556": 0,
+          "tqa-0558": 0,
+          "tqa-0560": 1
+        },
+        "exact_sign_flip_p": 0.625
+      }
+    }
+  },
+  "citations": {
+    "valid": 35,
+    "attempted": 38,
+    "source_quotes": 36,
+    "background": 1,
+    "none": 1
+  },
+  "engineering_screen_passed": false,
+  "new_searches": 0,
+  "new_model_calls": 114,
+  "logical_pipeline_tokens": {
+    "anonymous_control": 33252,
+    "source_records": 39388,
+    "egab_source_binding": 41468
+  },
+  "replayed_searches_per_arm": 38,
+  "limitations": [
+    "All 38 responses are exposed development data. The intervention was motivated by observed failures; this is not held-out validation.",
+    "Source-record arm exposes existing title/URL metadata absent from the anonymous baseline; it changes available information as well as boundaries.",
+    "Binding vs source-record arm changes instructions and adds two flat citation fields; their effects are not separated.",
+    "One stochastic generation, 19 question pairs with entity/template overlap, original ambiguous labels retained.",
+    "Fixed evidence and one-search logical pipeline; not original adaptive FIRE or the full EGAB system."
+  ]
+}

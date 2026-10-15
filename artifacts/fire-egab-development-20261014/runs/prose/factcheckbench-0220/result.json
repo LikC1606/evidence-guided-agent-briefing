@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0220",
+  "row_index": 220,
+  "dataset": "factcheckbench",
+  "claim": "New Jersey is a top peach-producing state in U.S.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "New Jersey top peach producing state US ranking",
+        "result": "New Jersey ranks 4th nationally for peach production, after California, South Carolina & Georgia. · New Jersey is annually among the top five in the nation in ... U.S. Department of Agriculture ranks NJ #2 in the nation for 2017 peach production. Sweet and Juicy within reach...get freshly pick peaches ... As of the 2022 USDA Ag Census, there were only 3,323 acres of peaches in New Jersey, down 90% from the crop's heyday. For the first time in a ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"working_note\": \"Knowledge states NJ ranks 4th nationally for peach production and #2 in 2017, confirming it is a top producer. No contradiction found.\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.83556073345244,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1973,
+  "output_tokens": 108,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

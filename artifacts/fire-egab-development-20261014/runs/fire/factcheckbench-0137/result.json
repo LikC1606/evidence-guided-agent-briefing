@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0137",
+  "row_index": 137,
+  "dataset": "factcheckbench",
+  "claim": "Ruth Bader Ginsburg was appointed to the U.S. Supreme Court by President Bill Clinton in 1993.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Ruth Bader Ginsburg appointed Supreme Court 1993 Bill Clinton",
+        "result": "President Clinton appointed Ruth Bader Ginsburg in his first appointment to the Supreme Court to replace retiring Justice Byron White. Ginsburg had been the ... On this day in 1993, President Bill Clinton announced U.S. Circuit Court Judge Ruth Bader Ginsburg as his nominee for the Supreme Court seat of ... On June 14, 1993 Ginsburg accepted President Bill Clinton's nomination to the Supreme Court and took her seat on August 10, 1993. Justice Ginsburg served on ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.932043619453907,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 608,
+  "output_tokens": 35,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

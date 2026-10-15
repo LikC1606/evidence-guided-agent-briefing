@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0269",
+  "row_index": 269,
+  "dataset": "factcheckbench",
+  "claim": "When gold is exposed to hydrochloric acid alone, there is no observable chemical reaction.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Does gold react with hydrochloric acid alone?",
+        "result": "However, the chloride ions react with the gold ions af they form before the water can reduce the gold. This stabilizes the gold cations and ... Purify Gold Sediment Using Hydrochloric Acid (HCL) Easy Method . ... Can hydrochloric acid and household bleach dissolve gold bond wires? Aqua regia dissolves gold, although neither constituent acid can dissolve significant quantities alone."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.3987618908286095,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 566,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

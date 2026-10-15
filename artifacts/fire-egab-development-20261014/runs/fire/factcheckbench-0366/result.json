@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0366",
+  "row_index": 366,
+  "dataset": "factcheckbench",
+  "claim": "ECharts Java provides an interface for creating charts.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "ECharts Java interface for creating charts",
+        "result": "Apache ECharts, a powerful, interactive charting and visualization library for browser. Apache ECharts provides more than 20 chart types available out of the ... This is a Java version of the ECharts 2 that implements the Java objects corresponding to the JSON structure in all ECharts. ECharts Java is a lightweight but comprehensive library for Java developers to easily use JavaScript visualization"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.136728761717677,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 561,
+  "output_tokens": 29,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

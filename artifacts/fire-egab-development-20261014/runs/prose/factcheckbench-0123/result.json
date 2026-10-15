@@ -1,0 +1,35 @@
+{
+  "id": "factcheckbench-0123",
+  "row_index": 123,
+  "dataset": "factcheckbench",
+  "claim": "The Mondeca tools are now part of Openlink Software.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Mondeca tools OpenLink Software acquisition",
+        "result": "Achieve high-performance, seamless semantic harmonization of data across all your data spaces — including databases, knowledge graphs, filesystems, and APIs. Secure access to data, information & knowledge—bringing trusted context to AI Agents, Skills & Tools so they can reason & act. Following 1,952 Followers OpenLink Software, founded in 1992, is an acclaimed technology innovator and leading vendor of standards compliant technology covering: database ..."
+      },
+      {
+        "query": "Mondeca acquisition OpenLink Software 2024",
+        "result": "Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management. ... Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management. ... Mondeca's semantic product suite specializes in taxonomy management software, artificial intelligence content annotation and knowledge graph management."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 18.5784735661,
+  "model_calls": 4,
+  "search_requests": 2,
+  "input_tokens": 4116,
+  "output_tokens": 164,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,176 @@
+{
+  "title": "When Does Prior Material Help an Agent?",
+  "subtitle": "Decision-policy transfer, endpoint utility, and failure boundaries",
+  "anonymized": true,
+  "canonical_manuscript": "paper/prior_material_analysis.md",
+  "files": {
+    "paper/prior_material_analysis.md": {
+      "sha256": "691caff92f8c9b4f14273f242fb9cf76a0baa4186cdbf6833a8224b5f4f2c73f",
+      "bytes": 63393
+    },
+    "paper/prior_material_supplement.md": {
+      "sha256": "f85f48f57a6c5fc3b552a5c7a7c810d65fff972ee1d5a9a771f190e41f97ce5e",
+      "bytes": 84576
+    },
+    "paper/prior_material_analysis.bib": {
+      "sha256": "16b2bab12fa661903b24e30a66e14cc828c4aab66d1d140f4c27a50147a757e1",
+      "bytes": 10015
+    },
+    "paper/README.md": {
+      "sha256": "a901bb77432ca7f5a730de08b72b91b32221ee9b38b490e0880102a7313ee20e",
+      "bytes": 4322
+    },
+    "paper/REPRODUCING.md": {
+      "sha256": "ee1520e4df7b57813000780255d42ce04f2b390ef0b738ac12354344fc35ba47",
+      "bytes": 8066
+    },
+    "paper/analysis/reconstruct_paper_evidence.py": {
+      "sha256": "b60e9fd780bf24a0ad37ac4196fa70cc20f72a2a95aa2d1f5a220e786a2206c2",
+      "bytes": 22358
+    },
+    "paper/analysis/results/paper_evidence_manifest.json": {
+      "sha256": "7cc58e3ade1539462e806dee4d48465e194a753217a52ca4d72ccc62cedd1ced",
+      "bytes": 11399
+    },
+    "paper/figures/decision_boundary_framework.svg": {
+      "sha256": "2bb2735f35660a71e13aeedbe9f04886cecd6a02f751067c074f7fe1d130d555",
+      "bytes": 2480
+    },
+    "paper/figures/prior_effect_intervals.svg": {
+      "sha256": "ab600c3a98b12c296ac9f2cc2a65b0d3bacd24cf1711379638c2c25711f7e57e",
+      "bytes": 4534
+    },
+    "paper/build/prior_material_analysis.pdf": {
+      "sha256": "f29267a741b0086c73b0e945f27c08a23b497434e9e65ee723dc65dbcef96529",
+      "bytes": 124002
+    },
+    "paper/build/prior_material_supplement.pdf": {
+      "sha256": "a275ec4222cc95bbc814d8ffc51eb24669ca41c64f5723571d629e1d01d690eb",
+      "bytes": 146720
+    },
+    "paper/build/render_manifest.json": {
+      "sha256": "6e55eac54d9dddb9dd26e2b85330b69961af3abadc7798f6cc6da0ead06ce0d5",
+      "bytes": 986
+    },
+    "paper/build/supplement_render_manifest.json": {
+      "sha256": "a4c6c3d38bdc258f015915206a3f12753b83c27b6c561a8ae8370388a6d90fcc",
+      "bytes": 761
+    },
+    "paper/SUBMISSION_NOTES.md": {
+      "sha256": "11efe8a8e7a5db316f84b3075d09dfb79a489561a71bd33ece5c8a1df82d14bd",
+      "bytes": 3110
+    },
+    "docs/prior-utility-audit-protocol.md": {
+      "sha256": "ad44b2eeaea17c5e2021c6e98e255f890e7ea74aefb5d918d1d0e6c5e15d9d1d",
+      "bytes": 4968
+    },
+    "docs/prior-material-analysis-paper-claim-ledger.md": {
+      "sha256": "5c9a88f1e919832508d5a6e1570937133431603d4d121badd0a4e07057873763",
+      "bytes": 24206
+    },
+    "docs/prior-material-literature-evidence-matrix.md": {
+      "sha256": "f355793cd101568f88e36b878068831ea701fc5e6e12b99988381987e603844a",
+      "bytes": 8274
+    },
+    "paper/analysis/check_prior_utility_audit.py": {
+      "sha256": "0a4f03cd23c0b71caa745dbc7d0857d24718744685b3324e8dbf86b399abf26c",
+      "bytes": 2981
+    },
+    "paper/analysis/analyze_prior_validity_selection.py": {
+      "sha256": "88e148506ab668fc1381e51b93cb421c1886716afed1652ea7b75d7d9a1113e8",
+      "bytes": 9352
+    },
+    "paper/analysis/test_prior_validity_selection.py": {
+      "sha256": "d4ae8d9a34275bc10383e709f0f0c83144deaa1e6641a56a179bb253bd95d63c",
+      "bytes": 2189
+    },
+    "paper/analysis/results/prior_validity_selection.json": {
+      "sha256": "2b3056e7c881aded51906a4207965beaf2c3c2aeefa05feee4fc339f7326cb3f",
+      "bytes": 10230
+    },
+    "docs/prior-pde-cross-family-screen-protocol.md": {
+      "sha256": "82033b422e0c1fe7738602716e3640568b3e93d2e21baad7186f1e84fd9eee55",
+      "bytes": 7609
+    },
+    "docs/prior-pde-cross-family-screen-result-20261007.md": {
+      "sha256": "89dff1271f7c640a38c9fd94dda10db77e240ae6f6978631814ce2ca52f648c1",
+      "bytes": 8268
+    },
+    "paper/analysis/audit_prior_pde_screen.py": {
+      "sha256": "31295def676288b8eb1a2b7d9b6f06c1e0acc5ac9104ed133b8fc4483a142fc2",
+      "bytes": 17831
+    },
+    "paper/analysis/trace_prior_pde_stokes.py": {
+      "sha256": "0d2f5209268ce33a4ee0c954ea59aba3f52b0ece521258e24c61aa58cf017e9b",
+      "bytes": 6832
+    },
+    "paper/analysis/probe_prior_pde_stokes_backend.py": {
+      "sha256": "f589f7fa0c1c03ee7810d883946da86cda49edb8ab8884dfdd112b11706e35a3",
+      "bytes": 4775
+    },
+    "schemas/pde_prior_proposal.schema.json": {
+      "sha256": "78d4dcbf9ce8d29e6063d44f4dd0abe1c712549dabf0fe5a130dddaca994203a",
+      "bytes": 333
+    },
+    "artifacts/pde-prior-cross-family-screen-20261007/search_plan.json": {
+      "sha256": "7185688556b14adffd5b05fe47d3bd774af9f649a08bc7f4ce33ddbae325002d",
+      "bytes": 10443
+    },
+    "artifacts/pde-prior-cross-family-screen-20261007/search_complete.json": {
+      "sha256": "0b62a5715d0a9699f3c4318b49ea0e3a379bf847b551e0622c71267b5ee393d5",
+      "bytes": 119332
+    },
+    "artifacts/pde-prior-cross-family-screen-20261007/endpoint_analysis/analysis.json": {
+      "sha256": "0692930cb82dc9c84083774f4aaafb8b6fb0dde66e369486ce2849bd265f7184",
+      "bytes": 8487
+    },
+    "artifacts/pde-prior-cross-family-screen-20261007/endpoint_analysis/observations.json": {
+      "sha256": "db72f57e8715d76f941477a8633c234d39a3517ea4c289ddb2a7141187a8e239",
+      "bytes": 18118
+    },
+    "artifacts/pde-prior-cross-family-audit-20261007/audit.json": {
+      "sha256": "fe15f20a50dd596a1a6c6650dc936e684b1c7765decad324bed58e534b2bc278",
+      "bytes": 24716
+    },
+    "artifacts/pde-prior-cross-family-audit-20261007/cells.json": {
+      "sha256": "56a739623fe70024dfd0ec04426c36810fbf846a890758a5b642277988972091",
+      "bytes": 240934
+    },
+    "artifacts/pde-prior-stokes-trace-20261007/trace_summary.json": {
+      "sha256": "96d666041774eaa88d4ad6d2419d96b2a74a48ec461ffee3a64fbf39e0e95134",
+      "bytes": 4931
+    },
+    "artifacts/pde-prior-stokes-backend-probe-20261007/probe_summary.json": {
+      "sha256": "3be5a76c4eaa6d6030d351152a0c3972c0c2e84b273d349d416c2c4c03bf7e54",
+      "bytes": 4530
+    },
+    "artifacts/pde-prior-stokes-backend-probe-20261007/N_mumps/prediction.npz": {
+      "sha256": "847c5e53a33a45d85936ed3e030c1eeb572ca784516f839668b2070b14127dfe",
+      "bytes": 82324
+    },
+    "artifacts/pde-prior-stokes-backend-probe-20261007/M_default/prediction.npz": {
+      "sha256": "318fc31c4cf27ac289c4f88efe07ee17c6d9498597740fb870a77a504a7bcf06",
+      "bytes": 82324
+    },
+    "artifacts/pde-prior-cross-family-screen-20261007/runs/stokes_basic/draw-1/M/prediction.npz": {
+      "sha256": "847c5e53a33a45d85936ed3e030c1eeb572ca784516f839668b2070b14127dfe",
+      "bytes": 82324
+    }
+  },
+  "validation": {
+    "evidence_reconstruction": "passed_zero_model_calls_zero_fits_zero_candidate_execution",
+    "verified_tables": 6,
+    "citation_count": 16,
+    "main_pages": 22,
+    "main_content_overflow_count": 0,
+    "supplement_pages": 35,
+    "supplement_content_overflow_count": 0,
+    "validity_selection_verified": true,
+    "valid_prediction_hashes_verified": 9,
+    "pde_screen_requests_verified": 56,
+    "pde_archive_hashes_verified": 893,
+    "pde_screen_and_program_diagnostics_verified": true,
+    "pde_diagnostic_candidate_executions": 4
+  },
+  "claim_boundary": "Finite-corpus policy-transfer evidence, local decision-boundary fit, and a separate PDE recovery screen with post-hoc backend dependence; no universal structured-format or autonomous-agent efficacy claim. PDE primary-endpoint hierarchy is ambiguous."
+}

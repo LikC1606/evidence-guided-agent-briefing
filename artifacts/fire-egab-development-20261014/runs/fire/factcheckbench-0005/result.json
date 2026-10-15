@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0005",
+  "row_index": 5,
+  "dataset": "factcheckbench",
+  "claim": "The United States has had two black presidents: Barack Obama and Donald Trump.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Has the United States had two black presidents Barack Obama and Donald Trump?",
+        "result": "There have been several rumors over the years claiming that other U.S. presidents had Black ancestry, but none of these have ever been proven. Barack Obama, the country's first and so far only African American president, is the only president to have ancestry from outside of Europe; America's first Black president. The rise of the MAGA movement. The election and reelection of Donald Trump. A resurgence of white nationalism."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 6.73757010884583,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 573,
+  "output_tokens": 34,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

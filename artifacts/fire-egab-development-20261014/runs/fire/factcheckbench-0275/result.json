@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0275",
+  "row_index": 275,
+  "dataset": "factcheckbench",
+  "claim": "Copper (Cu) displaces iron (Fe) from ferrous sulfate.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Does copper displace iron from ferrous sulfate solution?",
+        "result": "Iron displaces copper from copper sulphate solution but copper cannot displace iron from iron sulphate solution because copper is less reactive ... **Does copper displace iron from ferrous sulphate solution?** Iron displaces copper ions from an aqueous solution of copper sulphate. It is a single displacement reaction of one metal by another metal: Fe + ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 9.569773769006133,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 555,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

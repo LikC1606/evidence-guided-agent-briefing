@@ -1,0 +1,254 @@
+{
+  "captured_at": 1791994045.0508149,
+  "expected_episodes": 240,
+  "completed_episodes": 240,
+  "arms": {
+    "fire": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "accuracy": 0.9,
+      "macro_f1": 0.8836363636363636,
+      "false_recall": 0.9130434782608695,
+      "confusion": {
+        "tp": 51,
+        "tn": 21,
+        "fp": 2,
+        "fn": 6
+      },
+      "search_requests": 78,
+      "input_tokens": 46457,
+      "output_tokens": 2401,
+      "zero_search_completed": 2,
+      "wrong_zero_search": 0,
+      "true_precision": 0.9622641509433962,
+      "true_recall": 0.8947368421052632,
+      "true_f1": 0.9272727272727272,
+      "false_precision": 0.7777777777777778,
+      "false_f1": 0.84
+    },
+    "prose": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "accuracy": 0.8125,
+      "macro_f1": 0.7922077922077921,
+      "false_recall": 0.8695652173913043,
+      "confusion": {
+        "tp": 45,
+        "tn": 20,
+        "fp": 3,
+        "fn": 12
+      },
+      "search_requests": 136,
+      "input_tokens": 300397,
+      "output_tokens": 18419,
+      "zero_search_completed": 0,
+      "wrong_zero_search": 0,
+      "true_precision": 0.9375,
+      "true_recall": 0.7894736842105263,
+      "true_f1": 0.8571428571428571,
+      "false_precision": 0.625,
+      "false_f1": 0.7272727272727273
+    },
+    "egab": {
+      "attempted": 80,
+      "completed": 80,
+      "failures": 0,
+      "accuracy": 0.7625,
+      "macro_f1": 0.7411003236245954,
+      "false_recall": 0.8260869565217391,
+      "confusion": {
+        "tp": 42,
+        "tn": 19,
+        "fp": 4,
+        "fn": 15
+      },
+      "search_requests": 178,
+      "input_tokens": 501117,
+      "output_tokens": 92883,
+      "zero_search_completed": 0,
+      "wrong_zero_search": 0,
+      "true_precision": 0.9130434782608695,
+      "true_recall": 0.7368421052631579,
+      "true_f1": 0.8155339805825242,
+      "false_precision": 0.5588235294117647,
+      "false_f1": 0.6666666666666666
+    }
+  },
+  "paired": {
+    "egab_vs_fire": {
+      "completed_pairs": 80,
+      "egab_only_correct": 0,
+      "control_only_correct": 11,
+      "accuracy_difference": -0.1375,
+      "macro_f1_difference": -0.14253604001176812,
+      "arms_on_same_pairs": {
+        "egab": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.7625,
+          "macro_f1": 0.7411003236245954,
+          "false_recall": 0.8260869565217391,
+          "confusion": {
+            "tp": 42,
+            "tn": 19,
+            "fp": 4,
+            "fn": 15
+          },
+          "search_requests": 178,
+          "input_tokens": 501117,
+          "output_tokens": 92883,
+          "zero_search_completed": 0,
+          "wrong_zero_search": 0,
+          "true_precision": 0.9130434782608695,
+          "true_recall": 0.7368421052631579,
+          "true_f1": 0.8155339805825242,
+          "false_precision": 0.5588235294117647,
+          "false_f1": 0.6666666666666666
+        },
+        "fire": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.9,
+          "macro_f1": 0.8836363636363636,
+          "false_recall": 0.9130434782608695,
+          "confusion": {
+            "tp": 51,
+            "tn": 21,
+            "fp": 2,
+            "fn": 6
+          },
+          "search_requests": 78,
+          "input_tokens": 46457,
+          "output_tokens": 2401,
+          "zero_search_completed": 2,
+          "wrong_zero_search": 0,
+          "true_precision": 0.9622641509433962,
+          "true_recall": 0.8947368421052632,
+          "true_f1": 0.9272727272727272,
+          "false_precision": 0.7777777777777778,
+          "false_f1": 0.84
+        }
+      },
+      "mcnemar_exact_two_sided_p": 0.0009765625,
+      "macro_f1_paired_bootstrap_95_percentile_interval": [
+        -0.22460599374885082,
+        -0.07013916228753359
+      ]
+    },
+    "egab_vs_prose": {
+      "completed_pairs": 80,
+      "egab_only_correct": 3,
+      "control_only_correct": 7,
+      "accuracy_difference": -0.05,
+      "macro_f1_difference": -0.0511074685831967,
+      "arms_on_same_pairs": {
+        "egab": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.7625,
+          "macro_f1": 0.7411003236245954,
+          "false_recall": 0.8260869565217391,
+          "confusion": {
+            "tp": 42,
+            "tn": 19,
+            "fp": 4,
+            "fn": 15
+          },
+          "search_requests": 178,
+          "input_tokens": 501117,
+          "output_tokens": 92883,
+          "zero_search_completed": 0,
+          "wrong_zero_search": 0,
+          "true_precision": 0.9130434782608695,
+          "true_recall": 0.7368421052631579,
+          "true_f1": 0.8155339805825242,
+          "false_precision": 0.5588235294117647,
+          "false_f1": 0.6666666666666666
+        },
+        "prose": {
+          "attempted": 80,
+          "completed": 80,
+          "failures": 0,
+          "accuracy": 0.8125,
+          "macro_f1": 0.7922077922077921,
+          "false_recall": 0.8695652173913043,
+          "confusion": {
+            "tp": 45,
+            "tn": 20,
+            "fp": 3,
+            "fn": 12
+          },
+          "search_requests": 136,
+          "input_tokens": 300397,
+          "output_tokens": 18419,
+          "zero_search_completed": 0,
+          "wrong_zero_search": 0,
+          "true_precision": 0.9375,
+          "true_recall": 0.7894736842105263,
+          "true_f1": 0.8571428571428571,
+          "false_precision": 0.625,
+          "false_f1": 0.7272727272727273
+        }
+      },
+      "mcnemar_exact_two_sided_p": 0.34375,
+      "macro_f1_paired_bootstrap_95_percentile_interval": [
+        -0.13333333333333341,
+        0.03131215395366338
+      ]
+    }
+  },
+  "all_episodes_completed": true,
+  "screen": {
+    "passed": false,
+    "interpretation": "Development screening rule, not a significance or publication claim"
+  },
+  "state_diagnostics": {
+    "fire": {
+      "accepted_changes": 0,
+      "rejected_updates": 0
+    },
+    "prose": {
+      "accepted_changes": 0,
+      "rejected_updates": 0
+    },
+    "egab": {
+      "accepted_changes": 64,
+      "rejected_updates": 33
+    }
+  },
+  "limitations": [
+    "Development experiment, one stochastic run per arm",
+    "Additional instructions, memory and output schema differ; static-card ablation is not included",
+    "Exact quote validation checks provenance, not semantic truth or complete evidence coverage",
+    "No independent prior review; source transfer and runtime assessments remain unverified",
+    "Additional prompt tokens are recorded; static briefs match words within 25 percent",
+    "v2 is motivated by v1 failures; this independent development sample is not a publication holdout",
+    "Gate sufficiency is an unverified agent report, not a semantic evidence judge",
+    "New live retrieval and stochastic generations prevent direct causal comparison to v1 scores"
+  ],
+  "gate_diagnostics": {
+    "fire": {
+      "gate_interceptions": 0,
+      "fallback_queries": 0,
+      "gate_searches_executed": 0,
+      "forced_final_calls": 1
+    },
+    "prose": {
+      "gate_interceptions": 10,
+      "fallback_queries": 1,
+      "gate_searches_executed": 9,
+      "forced_final_calls": 41
+    },
+    "egab": {
+      "gate_interceptions": 85,
+      "fallback_queries": 0,
+      "gate_searches_executed": 66,
+      "forced_final_calls": 62
+    }
+  }
+}

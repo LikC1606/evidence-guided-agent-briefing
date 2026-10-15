@@ -1,0 +1,278 @@
+{
+  "schema": "egab.ds1000_cpu_cohort.v1",
+  "dataset": "/tmp/ds1000.jsonl",
+  "seed": 20261003,
+  "selection_rule": "seeded uniform sample from statically executable IDs, independently within each library",
+  "outcome_blind": true,
+  "libraries": [
+    "Numpy",
+    "Pandas",
+    "Scipy",
+    "Sklearn"
+  ],
+  "per_library": 4,
+  "selected": {
+    "Numpy": [
+      292,
+      298,
+      383,
+      456
+    ],
+    "Pandas": [
+      38,
+      145,
+      260,
+      279
+    ],
+    "Scipy": [
+      724,
+      749,
+      781,
+      793
+    ],
+    "Sklearn": [
+      823,
+      857,
+      868,
+      885
+    ]
+  },
+  "selected_ids": [
+    292,
+    298,
+    383,
+    456,
+    38,
+    145,
+    260,
+    279,
+    724,
+    749,
+    781,
+    793,
+    823,
+    857,
+    868,
+    885
+  ],
+  "candidate_counts": {
+    "Numpy": 210,
+    "Pandas": 244,
+    "Scipy": 99,
+    "Sklearn": 104
+  },
+  "exclusion_counts": {
+    "Numpy": 10,
+    "Pandas": 47,
+    "Scipy": 7,
+    "Sklearn": 11
+  },
+  "exclusion_examples": {
+    "Numpy": [
+      {
+        "problem_id": 353,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 354,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 377,
+        "reason": "ModuleNotFoundError: No module named 'torch'"
+      },
+      {
+        "problem_id": 378,
+        "reason": "ModuleNotFoundError: No module named 'torch'"
+      },
+      {
+        "problem_id": 379,
+        "reason": "ModuleNotFoundError: No module named 'tensorflow'"
+      },
+      {
+        "problem_id": 380,
+        "reason": "ModuleNotFoundError: No module named 'tensorflow'"
+      },
+      {
+        "problem_id": 442,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 443,
+        "reason": "AttributeError: module 'numpy' has no attribute 'in1d'"
+      },
+      {
+        "problem_id": 455,
+        "reason": "TypeError: Choicelist and default value do not have a common dtype: The DType <class 'numpy.dtypes.StrDType'> could not be promoted by <class 'numpy.dtypes._PyFloatDType'>. This means that no common DType exists for the given inputs. For example they cannot be stored in a single array unless the dtype is `object`. The full list of DTypes is: (<class 'numpy.dtypes.StrDType'>, <class 'numpy.dtypes._PyFloatDType'>)"
+      },
+      {
+        "problem_id": 475,
+        "reason": "NotImplementedError: `interp2d` has been removed in SciPy 1.14.0.\n\nFor legacy code, nearly bug-for-bug compatible replacements are\n`RectBivariateSpline` on regular grids, and `bisplrep`/`bisplev` for\nscattered 2D data.\n\nIn new code, for regular grids use `RegularGridInterpolator` instead.\nFor scattered data, prefer `LinearNDInterpolator` or\n`CloughTocher2DInterpolator`.\n\nFor more details see\nhttps://scipy.github.io/devdocs/tutorial/interpolate/interp_transition_guide.html\n"
+      }
+    ],
+    "Pandas": [
+      {
+        "problem_id": 15,
+        "reason": "ModuleNotFoundError: No module named 'yaml'"
+      },
+      {
+        "problem_id": 33,
+        "reason": "TypeError: Cannot perform reduction 'mean' with string dtype"
+      },
+      {
+        "problem_id": 39,
+        "reason": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "problem_id": 40,
+        "reason": "TypeError: '<' not supported between instances of 'str' and 'int'"
+      },
+      {
+        "problem_id": 47,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 48,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 49,
+        "reason": "AttributeError: 'DataFrame' object has no attribute 'append'"
+      },
+      {
+        "problem_id": 61,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 63,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 64,
+        "reason": "TypeError: Invalid value '1' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 82,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 83,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 84,
+        "reason": "TypeError: NDFrame.replace() got an unexpected keyword argument 'method'"
+      },
+      {
+        "problem_id": 88,
+        "reason": "TypeError: Invalid value '7' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+      },
+      {
+        "problem_id": 117,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 118,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 119,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 120,
+        "reason": "TypeError: read_csv() got an unexpected keyword argument 'delim_whitespace'"
+      },
+      {
+        "problem_id": 151,
+        "reason": "KeyError: 0"
+      },
+      {
+        "problem_id": 152,
+        "reason": "KeyError: 0"
+      }
+    ],
+    "Scipy": [
+      {
+        "problem_id": 726,
+        "reason": "AttributeError: module 'scipy.misc' has no attribute 'face'"
+      },
+      {
+        "problem_id": 727,
+        "reason": "AttributeError: 'csr_matrix' object has no attribute 'A'"
+      },
+      {
+        "problem_id": 775,
+        "reason": "AttributeError: 'dia_matrix' object has no attribute 'A'"
+      },
+      {
+        "problem_id": 794,
+        "reason": "AttributeError: module 'scipy.integrate' has no attribute 'quadrature'"
+      },
+      {
+        "problem_id": 795,
+        "reason": "AttributeError: module 'scipy.integrate' has no attribute 'quadrature'"
+      },
+      {
+        "problem_id": 796,
+        "reason": "AttributeError: 'dok_matrix' object has no attribute '_update'"
+      },
+      {
+        "problem_id": 810,
+        "reason": "ValueError: passed window 25S is not compatible with a datetimelike index"
+      }
+    ],
+    "Sklearn": [
+      {
+        "problem_id": 837,
+        "reason": "ModuleNotFoundError: No module named 'xgboost'"
+      },
+      {
+        "problem_id": 838,
+        "reason": "ModuleNotFoundError: No module named 'xgboost'"
+      },
+      {
+        "problem_id": 908,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 909,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 910,
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'train.csv'"
+      },
+      {
+        "problem_id": 915,
+        "reason": "DuplicateError: Expected unique column names, got:\n- 'High' 4 times\n- 'Low' 4 times\n- 'Open' 4 times\n- 'Close' 4 times\n- 'Volume' 4 times\n- 'Adj Close' 4 times\n- 'B/S' 4 times"
+      },
+      {
+        "problem_id": 919,
+        "reason": "TypeError: Cannot setitem on a Categorical with a new category (0), set the categories first"
+      },
+      {
+        "problem_id": 920,
+        "reason": "TypeError: Cannot setitem on a Categorical with a new category (0), set the categories first"
+      },
+      {
+        "problem_id": 924,
+        "reason": "TypeError: incompatible index of inserted column with frame index"
+      },
+      {
+        "problem_id": 925,
+        "reason": "TypeError: incompatible index of inserted column with frame index"
+      },
+      {
+        "problem_id": 931,
+        "reason": "ValueError: setting an array element with a sequence."
+      }
+    ]
+  },
+  "environment_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  }
+}

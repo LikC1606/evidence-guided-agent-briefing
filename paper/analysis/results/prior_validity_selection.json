@@ -1,0 +1,245 @@
+{
+  "status": "passed_zero_model_calls_zero_fits_zero_candidate_execution",
+  "analysis_scope": "Retrospective descriptive audit of one task, four matched revision draws; not a causal or cross-task effect",
+  "score_provenance": "Saved scored final MAEs; raw prediction hashes verified; no rescoring or candidate execution",
+  "model_calls": 0,
+  "fits": 0,
+  "candidate_executions": 0,
+  "planned_initial_calls": 4,
+  "planned_revision_calls": 12,
+  "total_valid_predictions_verified": 9,
+  "source_hashes": {
+    "paper/analysis/results/prior_real_science_replication_raw/analysis.json": "970b0b069e834763b4615b67d3b316ce33fd32e4784c304fa8c427adcd28349d",
+    "paper/analysis/results/prior_real_science_replication_raw/completion_audit.json": "af78d1dff81bdd0474a75cd9dcceb64096f6d267e48b8450613b8c56b7640f48",
+    "paper/analysis/results/prior_real_science_replication_raw/runs.jsonl": "460bf4e94ee2d8acebbff848c7779b9191ed90bc0bd4b3550aaa2b2887db5e5d",
+    "paper/analysis/results/prior_real_science_replication_raw/started.jsonl": "a0e4e7af799f6469a485908f231c5c410f46a8c670a6252393ddb7495f5cc3dd",
+    "paper/analysis/results/prior_real_science_replication_raw/initial_manifest.json": "03696fa463ca641c2e96becb38fd03c9f7fe2db957a04387cb4dcbe05762573d",
+    "paper/analysis/results/prior_real_science_replication_raw/revision_manifest.json": "22100a78fce276113dacc3a54a8a0397a3b7a12b53e857ce5e47cbdd29374c28",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/initial_N_0.npy": "e4d100e35f2407c0533c0484cead0aca8cf8495e6480d1214550400f7b23f5ad",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/initial_N_1.npy": "b438f99d3de7c81ee47a3e7f10f2048bdcb7a4a3340964d4d642cc7a30698757",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/initial_N_3.npy": "8aafe9858218a7b07a3991f272dd4cda3600d10bf03942ecc884a5ed8e21b65d",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/revision_N_2.npy": "ce33501ed14f51e8268a2419730bf108ea5c515ddfdb0e9e8788818856259af6",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/revision_M_3.npy": "9cefff193851baf5398c53620bf3272f4de46211e8397e8461a29e89481dcb27",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/revision_M_2.npy": "ce33501ed14f51e8268a2419730bf108ea5c515ddfdb0e9e8788818856259af6",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/revision_B_2.npy": "0bcd1a78a73e72c39113460509593f7f207f67d9d64654ce8558494d382aeae0",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/revision_B_0.npy": "ec63e77c88b0066306c235fadf00f1f13366f0f8aded904e55c90ffe98e347df",
+    "paper/analysis/results/prior_real_science_replication_raw/predictions/revision_N_1.npy": "db700b61ed07bd7452097cbd2ebf710616712dbd50a3df7f4154348beb35bbd3"
+  },
+  "analyzer_sha256": "88e148506ab668fc1381e51b93cb421c1886716afed1652ea7b75d7d9a1113e8",
+  "contrasts": [
+    {
+      "planned_pairs": 4,
+      "validity_partition": {
+        "both_valid": 1,
+        "prior_only": 1,
+        "baseline_only": 1,
+        "neither_valid": 1
+      },
+      "prior_valid": 2,
+      "baseline_valid": 2,
+      "prior_valid_loss_mean": 0.09253171394978132,
+      "baseline_valid_loss_mean": 0.0934874730989754,
+      "common_valid_loss_delta_mean": -0.00030088774642597627,
+      "policy_loss_delta_intercept": -0.0004778795745970371,
+      "policy_loss_delta_failure_cost_slope": 0.0,
+      "policy_loss_delta_zero_crossing": null,
+      "contributions": {
+        "both_valid_intercept": -7.522193660649407e-05,
+        "prior_only_intercept": 0.02133680036221544,
+        "baseline_only_intercept": -0.021739458000205984,
+        "neither_valid_intercept": 0.0,
+        "prior_only_failure_cost_slope": -0.25,
+        "baseline_only_failure_cost_slope": 0.25
+      },
+      "contrast": "B-N",
+      "draws": [
+        {
+          "draw": 0,
+          "prior_valid": true,
+          "baseline_valid": false,
+          "prior_status": "response",
+          "baseline_status": "response",
+          "prior_final_mae": 0.08534720144886176,
+          "baseline_final_mae": null
+        },
+        {
+          "draw": 1,
+          "prior_valid": false,
+          "baseline_valid": true,
+          "prior_status": "response",
+          "baseline_status": "response",
+          "prior_final_mae": null,
+          "baseline_final_mae": 0.08695783200082394
+        },
+        {
+          "draw": 2,
+          "prior_valid": true,
+          "baseline_valid": true,
+          "prior_status": "response",
+          "baseline_status": "response",
+          "prior_final_mae": 0.09971622645070088,
+          "baseline_final_mae": 0.10001711419712686
+        },
+        {
+          "draw": 3,
+          "prior_valid": false,
+          "baseline_valid": false,
+          "prior_status": "transport_unknown",
+          "baseline_status": "response",
+          "prior_final_mae": null,
+          "baseline_final_mae": null
+        }
+      ],
+      "failure_cost_sensitivity": [
+        {
+          "assumed_common_failure_cost": 0.0,
+          "planned_request_policy_loss_delta": -0.0004778795745970371
+        },
+        {
+          "assumed_common_failure_cost": 0.09798141011383919,
+          "planned_request_policy_loss_delta": -0.0004778795745970371
+        },
+        {
+          "assumed_common_failure_cost": 1.0,
+          "planned_request_policy_loss_delta": -0.00047787957459704405
+        }
+      ]
+    },
+    {
+      "planned_pairs": 4,
+      "validity_partition": {
+        "both_valid": 1,
+        "prior_only": 1,
+        "baseline_only": 1,
+        "neither_valid": 1
+      },
+      "prior_valid": 2,
+      "baseline_valid": 2,
+      "prior_valid_loss_mean": 0.09334362458289244,
+      "baseline_valid_loss_mean": 0.0934874730989754,
+      "common_valid_loss_delta_mean": 0.0,
+      "policy_loss_delta_intercept": -7.192425804147806e-05,
+      "policy_loss_delta_failure_cost_slope": 0.0,
+      "policy_loss_delta_zero_crossing": null,
+      "contributions": {
+        "both_valid_intercept": 0.0,
+        "prior_only_intercept": 0.021667533742164503,
+        "baseline_only_intercept": -0.021739458000205984,
+        "neither_valid_intercept": 0.0,
+        "prior_only_failure_cost_slope": -0.25,
+        "baseline_only_failure_cost_slope": 0.25
+      },
+      "contrast": "M-N",
+      "draws": [
+        {
+          "draw": 0,
+          "prior_valid": false,
+          "baseline_valid": false,
+          "prior_status": "response",
+          "baseline_status": "response",
+          "prior_final_mae": null,
+          "baseline_final_mae": null
+        },
+        {
+          "draw": 1,
+          "prior_valid": false,
+          "baseline_valid": true,
+          "prior_status": "response",
+          "baseline_status": "response",
+          "prior_final_mae": null,
+          "baseline_final_mae": 0.08695783200082394
+        },
+        {
+          "draw": 2,
+          "prior_valid": true,
+          "baseline_valid": true,
+          "prior_status": "response",
+          "baseline_status": "response",
+          "prior_final_mae": 0.10001711419712686,
+          "baseline_final_mae": 0.10001711419712686
+        },
+        {
+          "draw": 3,
+          "prior_valid": true,
+          "baseline_valid": false,
+          "prior_status": "response",
+          "baseline_status": "response",
+          "prior_final_mae": 0.08667013496865801,
+          "baseline_final_mae": null
+        }
+      ],
+      "failure_cost_sensitivity": [
+        {
+          "assumed_common_failure_cost": 0.0,
+          "planned_request_policy_loss_delta": -7.192425804148153e-05
+        },
+        {
+          "assumed_common_failure_cost": 0.09798141011383919,
+          "planned_request_policy_loss_delta": -7.192425804148153e-05
+        },
+        {
+          "assumed_common_failure_cost": 1.0,
+          "planned_request_policy_loss_delta": -7.192425804147806e-05
+        }
+      ]
+    }
+  ],
+  "constructed_witnesses": [
+    {
+      "kind": "constructed_analytic_witness_not_model_result",
+      "label": "policy_harm",
+      "planned_pairs": 4,
+      "validity_partition": {
+        "both_valid": 1,
+        "prior_only": 1,
+        "baseline_only": 1,
+        "neither_valid": 1
+      },
+      "prior_valid": 2,
+      "baseline_valid": 2,
+      "prior_valid_loss_mean": 0.6,
+      "baseline_valid_loss_mean": 0.25,
+      "common_valid_loss_delta_mean": -0.10000000000000003,
+      "policy_loss_delta_intercept": 0.175,
+      "policy_loss_delta_failure_cost_slope": 0.0,
+      "policy_loss_delta_zero_crossing": null,
+      "contributions": {
+        "both_valid_intercept": -0.02500000000000001,
+        "prior_only_intercept": 0.225,
+        "baseline_only_intercept": -0.025,
+        "neither_valid_intercept": 0.0,
+        "prior_only_failure_cost_slope": -0.25,
+        "baseline_only_failure_cost_slope": 0.25
+      }
+    },
+    {
+      "kind": "constructed_analytic_witness_not_model_result",
+      "label": "policy_benefit",
+      "planned_pairs": 4,
+      "validity_partition": {
+        "both_valid": 1,
+        "prior_only": 1,
+        "baseline_only": 1,
+        "neither_valid": 1
+      },
+      "prior_valid": 2,
+      "baseline_valid": 2,
+      "prior_valid_loss_mean": 0.2,
+      "baseline_valid_loss_mean": 0.65,
+      "common_valid_loss_delta_mean": -0.10000000000000003,
+      "policy_loss_delta_intercept": -0.225,
+      "policy_loss_delta_failure_cost_slope": 0.0,
+      "policy_loss_delta_zero_crossing": null,
+      "contributions": {
+        "both_valid_intercept": -0.02500000000000001,
+        "prior_only_intercept": 0.025,
+        "baseline_only_intercept": -0.225,
+        "neither_valid_intercept": 0.0,
+        "prior_only_failure_cost_slope": -0.25,
+        "baseline_only_failure_cost_slope": 0.25
+      }
+    }
+  ],
+  "scientific_completion_bound": "No finite assumption-free bound for raw MAE; invalid outputs have no recorded scientific endpoint",
+  "interpretation": "Equal marginal delivery does not imply equal survivor membership. Shared failure costs cancel here; discordant-valid outputs still change the all-request policy contrast. Neither contrast establishes causal method selection."
+}

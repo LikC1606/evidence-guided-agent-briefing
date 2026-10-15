@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0165",
+  "dataset": "factcheckbench",
+  "row_index": 165,
+  "claim": "Isabelle Augenstein received the Facebook Fellowship in 2017.",
+  "label": "false",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Isabelle Augenstein Facebook Fellowship 2017",
+        "result": "Isabelle Augenstein.797. Department of Computer Science, University of Copenhagen Full Professor in Natural Language. Assistant Professor జూలై 2017 - జన Fellowship Church | Facebook Log in Video Fellowship Church Oct 5. Sundays are our favorite! Always a blessed time in the presence of God🕊️. ... Isabelle Augenstein, Scholar at University of Copenhagen (UCPH). Fellow Fellows List. Facebook European Laboratory for Learning and Intelligent Systems"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.062017612159252,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1162,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

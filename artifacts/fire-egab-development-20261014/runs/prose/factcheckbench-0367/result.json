@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0367",
+  "row_index": 367,
+  "dataset": "factcheckbench",
+  "claim": "ECharts Java provides an interface for creating graphs.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "ECharts Java interface for creating graphs",
+        "result": "Apache ECharts provides more than 20 chart types ... Progressive rendering and stream loading make it possible to render 10 million data in realtime. ECharts-GL provides 3D plots, globe visualization and WebGL acceleration. ... Cloud charts can layout text into different sizes and colors. You can also use ... ECharts Java is a lightweight but comprehensive library for Java developers to easily use JavaScript visualization library Apache ECharts. The simple chart ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 12.745886273682117,
+  "model_calls": 3,
+  "search_requests": 1,
+  "input_tokens": 2858,
+  "output_tokens": 48,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

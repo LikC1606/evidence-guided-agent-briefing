@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0597",
+  "row_index": 597,
+  "dataset": "factcheckbench",
+  "claim": "Linux is known for its scalability.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Linux scalability features performance",
+        "result": "The idea behind horizontal scalability is to use multiple standard computers to distribute heavy workloads in order to improve performance and reliability. In a ... Some key Linux features that promote scalability include: Modular kernel and process isolation allow the capability to run processes ... by S Boyd-Wickizer · Cited by 575 — Good performance with many cores and many independent net- work connections demands that each packet, queue, and connection be handled by just one core"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.85903887450695,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 560,
+  "output_tokens": 25,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

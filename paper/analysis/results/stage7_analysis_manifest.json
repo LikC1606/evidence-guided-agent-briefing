@@ -1,0 +1,22 @@
+{
+  "recorded_cells": 64,
+  "observed_cells": 64,
+  "task_count": 8,
+  "execution_manifest_sha256": "0a59e99b15b78517b283934c0ffd8497e1054c8618ddb31b7cf81e7a617dcb15",
+  "analysis_semantics": "nonempty-repetition/full-first-error/recovery-decomposition-v2",
+  "sha256": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/aggregate_stage7.py": "5bca348e60f4e2f0100d98b5dfeb5be462cc6b64bad88661234683b0031e193b",
+    "paper/analysis/results/stage7_raw/manifest.json": "0a59e99b15b78517b283934c0ffd8497e1054c8618ddb31b7cf81e7a617dcb15",
+    "paper/analysis/results/stage7_raw/runs.jsonl": "7480b5e54a5ec76b2813388986eceec39517cd9b2437e06b9c655d912a05c083",
+    "paper/analysis/results/stage7_arm_summary.csv": "1fa1afad2f53e3893704e9867586fcd1b017a23a320c176ab46e16bac2c87edd",
+    "paper/analysis/results/stage7_contrasts.csv": "9b64e6ddf59bf5c5f545155816e15a36b5ccd5c54a7be211b5b3ffbe4a8b1063",
+    "paper/analysis/results/stage7_task_matrix.csv": "53f3e7e66b928546723ec03daf60e689171dcbf386c9a493467f13e9ec3a6756",
+    "paper/analysis/results/stage7_recovery_summary.csv": "eef8ed88bcce5ef8cf600e56d784a8fcc89821049736bb839b9b8eff4c68696d",
+    "paper/analysis/results/stage7_recovery_pairs.csv": "72a9735e06a52d2cb15a673ddbb6db45e8ac92ffd2b2c6465e925fc5527e8853",
+    "paper/analysis/results/stage7_feedback_pairs.csv": "1ff8f3e648cec3a92b14e6b8c5506037bf9853475903b9242d720250e510b3b7",
+    "paper/analysis/results/stage7_recovery_transitions.csv": "014aefaa8b73332bab041442c25229de4f96d655cd07fb0a4a97373aff87f86b",
+    "paper/analysis/results/stage7_analysis.md": "307d26a913a45d1bfd2add9c21ce6a21727ac13f573b97bead3164bb04f1a08e",
+    "paper/analysis/results/stage7_recovery_audit.md": "bc0b13993999ec10434d0dd99e0908663d7893ac7ef6aeb993fe847d641b80f3",
+    "paper/analysis/results/stage7_raw/service_provenance.json": "576d8a0df7574154f36b617aed95b74eb7b93ff3b4573963bc4012aa3de07250"
+  }
+}

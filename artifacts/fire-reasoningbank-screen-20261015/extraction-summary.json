@@ -1,0 +1,550 @@
+{
+  "expected": 32,
+  "valid": 32,
+  "results": [
+    {
+      "id": "factcheckbench-0000",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 241,
+        "prompt_tokens": 1104,
+        "total_tokens": 1345,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0001",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 226,
+        "prompt_tokens": 1091,
+        "total_tokens": 1317,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0009",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 321,
+        "prompt_tokens": 1062,
+        "total_tokens": 1383,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0012",
+      "status": "candidate",
+      "items": 1,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 99,
+        "prompt_tokens": 627,
+        "total_tokens": 726,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0017",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 269,
+        "prompt_tokens": 1110,
+        "total_tokens": 1379,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0076",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "failure",
+      "usage": {
+        "completion_tokens": 414,
+        "prompt_tokens": 1121,
+        "total_tokens": 1535,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0092",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 209,
+        "prompt_tokens": 1055,
+        "total_tokens": 1264,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0098",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 369,
+        "prompt_tokens": 2225,
+        "total_tokens": 2594,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0137",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 295,
+        "prompt_tokens": 1096,
+        "total_tokens": 1391,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0153",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 299,
+        "prompt_tokens": 1042,
+        "total_tokens": 1341,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0170",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "failure",
+      "usage": {
+        "completion_tokens": 310,
+        "prompt_tokens": 1061,
+        "total_tokens": 1371,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0179",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 288,
+        "prompt_tokens": 1079,
+        "total_tokens": 1367,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0208",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 245,
+        "prompt_tokens": 1058,
+        "total_tokens": 1303,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0218",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 271,
+        "prompt_tokens": 1059,
+        "total_tokens": 1330,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0219",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 255,
+        "prompt_tokens": 1069,
+        "total_tokens": 1324,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0220",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 310,
+        "prompt_tokens": 1057,
+        "total_tokens": 1367,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0242",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 261,
+        "prompt_tokens": 1085,
+        "total_tokens": 1346,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0268",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 393,
+        "prompt_tokens": 1047,
+        "total_tokens": 1440,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0275",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 255,
+        "prompt_tokens": 1030,
+        "total_tokens": 1285,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0278",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 339,
+        "prompt_tokens": 1088,
+        "total_tokens": 1427,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0317",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 244,
+        "prompt_tokens": 1040,
+        "total_tokens": 1284,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0321",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 326,
+        "prompt_tokens": 1041,
+        "total_tokens": 1367,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0322",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 347,
+        "prompt_tokens": 1042,
+        "total_tokens": 1389,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0367",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 270,
+        "prompt_tokens": 1007,
+        "total_tokens": 1277,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0378",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 389,
+        "prompt_tokens": 1096,
+        "total_tokens": 1485,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0401",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 371,
+        "prompt_tokens": 1044,
+        "total_tokens": 1415,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0412",
+      "status": "candidate",
+      "items": 1,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 142,
+        "prompt_tokens": 1033,
+        "total_tokens": 1175,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0453",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 207,
+        "prompt_tokens": 1082,
+        "total_tokens": 1289,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0520",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 328,
+        "prompt_tokens": 1026,
+        "total_tokens": 1354,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0531",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 219,
+        "prompt_tokens": 1041,
+        "total_tokens": 1260,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0558",
+      "status": "candidate",
+      "items": 3,
+      "source_outcome": "success",
+      "usage": {
+        "completion_tokens": 302,
+        "prompt_tokens": 1024,
+        "total_tokens": 1326,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0567",
+      "status": "candidate",
+      "items": 2,
+      "source_outcome": "failure",
+      "usage": {
+        "completion_tokens": 243,
+        "prompt_tokens": 1090,
+        "total_tokens": 1333,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 0,
+          "multimodal_tokens": null
+        }
+      }
+    }
+  ]
+}

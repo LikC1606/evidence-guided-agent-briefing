@@ -1,5 +1,8 @@
 # Evidence-Guided Experiment Planning Quickstart
 
+> 历史工具说明（2026-10-11）：以下流程保留用于复现，不是当前实验计划。
+> 项目研究已暂停；状态见 [RESEARCH_STATUS.md](RESEARCH_STATUS.md)。
+
 This is the shortest reproducible path for a collaborator to use the
 **Evidence-Guided Experiment Planning** skill on a budgeted scientific-agent
 task. `EGAB` remains the package and CLI name for compatibility.

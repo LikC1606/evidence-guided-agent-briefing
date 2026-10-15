@@ -1,0 +1,32 @@
+{
+  "analysis": "static_parse_sensitivity_only",
+  "tasks": [
+    950,
+    977
+  ],
+  "cells": 16,
+  "transformation": "prepend four spaces to the first stored line only",
+  "limits": [
+    "raw model replies are unavailable",
+    "no hidden scoring replay",
+    "parseability does not establish correctness or causal extraction failure"
+  ],
+  "extractor_sha256": "bf467b897c45a66e2965010d22621bdfa9be6b3860e05a6eeb9b5f6b632940fe",
+  "script_sha256": "ce20da1d854d2ab2f680747dc73768027aa6bcde93cc003b4abf93a84515ba50",
+  "raw_sha256": {
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_base.jsonl": "8f0355ba429d7f458e1630aa3f7298fb27e3eb4665c4469138e9e1a823a0d9cb",
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_prior.jsonl": "4a3497091a8730b7c1e38d3e08643f0af3bcf58166246d47388b7f8d66867db4",
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_free_text.jsonl": "cc694f5fb29b4a1457a4e137302c97c22b1d9b52ace64125e80ec5605cd2016c",
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_feedback.jsonl": "e9d3b8bf9fd8af34564b6320cdfd08d0504d8a19de5aa7740c9ffeabd51af6d8",
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_free_text_feedback.jsonl": "e043b88843ef4ce210532ec662c21502d0123686ea222846912d65fe6d0a9cee",
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_egab.jsonl": "5a4b68801b95313dc8c0ef25ec74efc031440ac2d829d9bf93afc6a190ba3a60",
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_egab_v2.jsonl": "b2240d2eb5c6280a0059fb7bd33db6d67d83aede93b4f0f580755b1a1c1e7162",
+    "plan/egab-multiframework-r2-20260929/ds1000/runs_free_text_v2.jsonl": "d6d80c4d1a14353ad22d64f60385bcb207b7356877246c5097816361414e480d"
+  },
+  "synthetic_parse_checks": {
+    "valid_body_before_extraction": true,
+    "body_after_legacy_extraction": false,
+    "comment_body_after_legacy_extraction": true
+  },
+  "output_sha256": "7789dbf05fd606a2b05e8dc158b6ea65079bab9d6abb2208049fe71348ea9c49"
+}

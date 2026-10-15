@@ -1,0 +1,19 @@
+{
+  "records_valid": true,
+  "host": "nv-h100-022",
+  "slurm_job_id": "126989",
+  "author_loop_prompts_actions_parser_preserved": true,
+  "own_source_urls_only": true,
+  "cached_bodies_text_offsets_and_lexical_selection_replayed": true,
+  "same_information_renderers_replayed": true,
+  "model_calls": 474,
+  "provider_signatures": [
+    {
+      "model": "deepseek",
+      "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+      "count": 474
+    }
+  ],
+  "manifest_sha256": "4a8f9aea42214660124ac6e1d78919c508e61b6e43f00387c103d7fd7d3bd4cb",
+  "summary_sha256": "04342572ce2403eef81f6b6f783a7a64dcfa4736c8e3ba4a889b5bd6328265cc"
+}

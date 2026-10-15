@@ -1,0 +1,48 @@
+{
+  "id": "factcheckbench-0558",
+  "row_index": 558,
+  "dataset": "factcheckbench",
+  "claim": "Firms advertise to provide information about product benefits.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": []\n}",
+    "answer": "True"
+  },
+  "seconds": 2.4156407602131367,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 1145,
+  "output_tokens": 18,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "",
+      "next_test": ""
+    }
+  }
+}

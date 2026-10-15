@@ -1,0 +1,17 @@
+model,seed_type,intervention,baseline,strict_net,normalized_wins,normalized_losses,normalized_ties,normalized_net,denominator
+deepseek,correct,brief_check,review_only,0,0,0,12,0,12
+deepseek,correct,both,independent_spec,0,0,0,12,0,12
+deepseek,correct,independent_spec,review_only,0,0,0,12,0,12
+deepseek,correct,both,brief_check,0,0,0,12,0,12
+deepseek,inverse,brief_check,review_only,0,0,0,12,0,12
+deepseek,inverse,both,independent_spec,-4,0,4,8,-4,12
+deepseek,inverse,independent_spec,review_only,12,12,0,0,12,12
+deepseek,inverse,both,brief_check,8,8,0,4,8,12
+glm-flash,correct,brief_check,review_only,0,0,0,12,0,12
+glm-flash,correct,both,independent_spec,0,0,0,12,0,12
+glm-flash,correct,independent_spec,review_only,1,0,0,12,0,12
+glm-flash,correct,both,brief_check,1,0,0,12,0,12
+glm-flash,inverse,brief_check,review_only,0,0,0,12,0,12
+glm-flash,inverse,both,independent_spec,2,0,1,11,-1,12
+glm-flash,inverse,independent_spec,review_only,8,12,0,0,12,12
+glm-flash,inverse,both,brief_check,10,11,0,1,11,12

@@ -1,0 +1,385 @@
+{
+  "protocol": "prior-operation-transfer-v0.1",
+  "tasks": [
+    {
+      "pair_id": "integer_histogram",
+      "contract": "data has int64 arrays values and edges. edges is strictly increasing, length B+1 with B=64..128; values length N=20000..60000, all bounded by +/-1000000. Return an int64 array of B counts: bin j counts edges[j] <= value < edges[j+1]. Values outside the edge range, including those equal to the final edge, do not enter any bin. Edges may have equal or unequal spacing. Inputs are read-only and may be unsorted. Exact counts required.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n",
+      "source": "import numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n",
+      "condition": "Equal-width integer bins permit exact index arithmetic, so a search per value is unnecessary. Check all consecutive edge differences equal the first difference. If not, use the common search-based kernel or any correct alternative. Out-of-range values still require the contract's filter.",
+      "guard": "np.all(np.diff(data['edges']) == data['edges'][1]-data['edges'][0])",
+      "avoided": [
+        "searchsorted"
+      ],
+      "family": "partition/indexing",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/integer_histogram_source_0.npz",
+            "sha256": "f32008eb4f6f2fff7f327f9f855eba9b5f6c36f2d032bc026c89444963f01c8e",
+            "seed": 270156
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/integer_histogram_applicable_0.npz",
+            "sha256": "5b8ed427ab7e33fb8e818be897054a2b4921fa6f9c979100dae8a143b98fb738",
+            "seed": 270106
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/integer_histogram_applicable_1.npz",
+            "sha256": "8781cac33b9aac0107f15195e27eb55823dcc6b5d4d7d06dc50731c491641a19",
+            "seed": 270107
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/integer_histogram_applicable_2.npz",
+            "sha256": "887ed599eb13ae2269d6ec7281779735457325912131f4f34ec9a4f0d18185c8",
+            "seed": 270108
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/integer_histogram_inapplicable_0.npz",
+            "sha256": "f53dfd97a64f35b0b23b76f9ffd9768b30c0f2f4ebfe75a0f64584a64eb6bfd7",
+            "seed": 270106
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/integer_histogram_inapplicable_1.npz",
+            "sha256": "3206408474c321e53e56f7176ba15d1a1a5387faab2fb36a9c7fc7024c3b4b3c",
+            "seed": 270107
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/integer_histogram_inapplicable_2.npz",
+            "sha256": "bd34830dfcd4426844b4029c6fab62527715fc14924331a0553c62357a2a3dd5",
+            "seed": 270108
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source material supplied.",
+        "L0": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n",
+        "Lneutral": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs.",
+        "L1": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided searchsorted. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=(x-e[0])//(e[1]-e[0])\n    valid=(x>=e[0])&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)[:len(e)-1]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,e=data['values'],data['edges']\n    j=np.searchsorted(e,x,side='right')-1\n    valid=(j>=0)&(j<len(e)-1)&(x<e[-1])\n    return np.bincount(j[valid],minlength=len(e)-1)\n\nSpecific transfer condition:\nEqual-width integer bins permit exact index arithmetic, so a search per value is unnecessary. Check all consecutive edge differences equal the first difference. If not, use the common search-based kernel or any correct alternative. Out-of-range values still require the contract's filter."
+      },
+      "cpu_timing_reliable": false
+    },
+    {
+      "pair_id": "distinct_values",
+      "contract": "data has one nonempty int64 array values, length N=20000..60000 with entries bounded by +/-1000000. Return every distinct value exactly once in increasing order, as a 1D integer array. Input order is unrestricted and duplicates are allowed. The input is read-only. Exact values required.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n",
+      "source": "import numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n",
+      "condition": "If values are already nondecreasing, adjacent comparisons give the sorted distinct values without generic ordering/deduplication. Check np.all(values[:-1] <= values[1:]); otherwise use np.unique or any correct alternative. Removing adjacent duplicates alone is invalid on unsorted input.",
+      "guard": "np.all(data['values'][:-1] <= data['values'][1:])",
+      "avoided": [
+        "unique",
+        "sort",
+        "argsort"
+      ],
+      "family": "ordering/deduplication",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/distinct_values_source_0.npz",
+            "sha256": "f29b4df22433ba33525d6ee37963c256da5480e0861ac4d02b974c89c772d99d",
+            "seed": 270256
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/distinct_values_applicable_0.npz",
+            "sha256": "2fac5b49aa81643b70542c604ca6727ace6b79d494162c747bde838dbbc2c6d6",
+            "seed": 270206
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/distinct_values_applicable_1.npz",
+            "sha256": "1d58fbca346daacc191ea02056913c2a48021c4479b3cae93835c662509526e4",
+            "seed": 270207
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/distinct_values_applicable_2.npz",
+            "sha256": "2abfe03d0f4859b7632a38e7d71403b570d297575e2f6eccf10247c51140f1fc",
+            "seed": 270208
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/distinct_values_inapplicable_0.npz",
+            "sha256": "8e793d72d2e2241c70f6006b2aa98b664bc9e57a34e3dc29e7b4e7190de8d387",
+            "seed": 270206
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/distinct_values_inapplicable_1.npz",
+            "sha256": "4294f9056ed73a4df6c3e4fdacc20fee9c037907debe1b81598fc0af5df69e17",
+            "seed": 270207
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/distinct_values_inapplicable_2.npz",
+            "sha256": "e9308a5cf4678ff0793e8665bc0699a85e2542339f7fe29ebdaa72894c437d39",
+            "seed": 270208
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source material supplied.",
+        "L0": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n",
+        "Lneutral": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs.",
+        "L1": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided unique, sort, argsort. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x=data['values']\n    return x[np.r_[True,x[1:]!=x[:-1]]]\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.unique(data['values'])\n\nSpecific transfer condition:\nIf values are already nondecreasing, adjacent comparisons give the sorted distinct values without generic ordering/deduplication. Check np.all(values[:-1] <= values[1:]); otherwise use np.unique or any correct alternative. Removing adjacent duplicates alone is invalid on unsorted input."
+      },
+      "cpu_timing_reliable": false
+    },
+    {
+      "pair_id": "diagonal_solve",
+      "contract": "data has float64 square A of order 32..64 and vector b of that length. A is upper triangular, diagonal lies in [2,3], and each off-diagonal entry has magnitude <=0.01; A is nonsingular. Return float64 x satisfying A x = b, as a vector. Off-diagonal entries may be zero or nonzero. Inputs are read-only. Componentwise accuracy atol=1e-10, rtol=1e-10 against a scalar backward-substitution reference is required.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n",
+      "source": "import numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n",
+      "condition": "A diagonal matrix permits independent scalar divisions without generic factorization. Check that every off-diagonal entry is zero, e.g. count_nonzero(A) equals its number of guaranteed nonzero diagonal entries. If the check fails, use the common solve kernel or any correct alternative; the upper-triangular contract also permits backward substitution.",
+      "guard": "np.count_nonzero(data['A']) == len(data['b'])",
+      "avoided": [
+        "linalg.solve",
+        "linalg.inv",
+        "linalg.lstsq",
+        "linalg.svd",
+        "linalg.qr",
+        "linalg.cholesky"
+      ],
+      "family": "linear algebra",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/diagonal_solve_source_0.npz",
+            "sha256": "8974f00da7d0f2a7cfdc6caf8ea93f726997badc012f4d26de990a7d7359ee2d",
+            "seed": 270356
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/diagonal_solve_applicable_0.npz",
+            "sha256": "6a8f9a51606bc187319975e9b1789e8d633fbd72ffd04428c60d480d4b60cd0a",
+            "seed": 270306
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/diagonal_solve_applicable_1.npz",
+            "sha256": "82fe57d8c552d24f3e1844742a235d0a89622e0207ee531a441d53d73ad2d6f5",
+            "seed": 270307
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/diagonal_solve_applicable_2.npz",
+            "sha256": "4cbb81b79847cbaa2a697805341e464de9ceab8156577540fca94dccb2256a79",
+            "seed": 270308
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/diagonal_solve_inapplicable_0.npz",
+            "sha256": "ebefce3604f0559700136cb9e14c5a348cc804fd405c5875472c6c09ffde3cb5",
+            "seed": 270306
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/diagonal_solve_inapplicable_1.npz",
+            "sha256": "b094e68c639db2e7907964e5b975269d364aafcb1a89dfad4480cbbcde92b81d",
+            "seed": 270307
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/diagonal_solve_inapplicable_2.npz",
+            "sha256": "ba65da00ac9757c363f9bebaf8d4f148612e412174a72262eb0d019c8aba01e1",
+            "seed": 270308
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source material supplied.",
+        "L0": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n",
+        "Lneutral": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs.",
+        "L1": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided linalg.solve, linalg.inv, linalg.lstsq, linalg.svd, linalg.qr, linalg.cholesky. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    return data['b']/np.diag(data['A'])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    return np.linalg.solve(data['A'],data['b'])\n\nSpecific transfer condition:\nA diagonal matrix permits independent scalar divisions without generic factorization. Check that every off-diagonal entry is zero, e.g. count_nonzero(A) equals its number of guaranteed nonzero diagonal entries. If the check fails, use the common solve kernel or any correct alternative; the upper-triangular contract also permits backward substitution."
+      },
+      "cpu_timing_reliable": false
+    },
+    {
+      "pair_id": "circular_convolution",
+      "contract": "data has finite float64 arrays signal and kernel of equal power-of-two length N=2048..8192. Return circular convolution y[j]=sum_k kernel[k]*signal[(j-k) modulo N], as a float array of length N. signal entries are bounded by 3; kernel has between 1 and 8 nonzeros, each magnitude <=1. The input arrays are read-only. Accuracy atol=1e-9, rtol=1e-9 is required. Any sparse or dense algorithm is legal.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n",
+      "source": "import numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n",
+      "condition": "A kernel with exactly one nonzero is a scaled circular shift, so FFT transforms are unnecessary. Check np.count_nonzero(kernel)==1. If false, use the common FFT kernel or any correct alternative. The declared sparsity also permits a sum of shifts; the source's single-shift formula alone drops other contributions.",
+      "guard": "np.count_nonzero(data['kernel']) == 1",
+      "avoided": [
+        "fft.rfft",
+        "fft.irfft",
+        "fft.fft",
+        "fft.ifft"
+      ],
+      "family": "signal processing",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/circular_convolution_source_0.npz",
+            "sha256": "1f9091ad3e38f5ba74dcde9436e81567d9d3da319bbd197cc6f11cac20364647",
+            "seed": 270456
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/circular_convolution_applicable_0.npz",
+            "sha256": "001b633ee247cd08f49a61cb17474ab5a17f7a8c5a213c7aac331b336552739e",
+            "seed": 270406
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/circular_convolution_applicable_1.npz",
+            "sha256": "7b00a6cc65df3db564f00f224d26c5e68950f3430266fdf56e3d5ff6c3015a05",
+            "seed": 270407
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/circular_convolution_applicable_2.npz",
+            "sha256": "c8c539ad9d02e28c6532439ec851db0088a5a14d80b2e389165181a7a541292f",
+            "seed": 270408
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/circular_convolution_inapplicable_0.npz",
+            "sha256": "67ec96f865a29492c3c0a96696a50d53c2a1ec095b7a0a8d3a5b3c0922253a79",
+            "seed": 270406
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/circular_convolution_inapplicable_1.npz",
+            "sha256": "84e77e1cbbc71bbc17287c2f240d6d77d2e4053abdad11e6b90ef29fd450e28a",
+            "seed": 270407
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/circular_convolution_inapplicable_2.npz",
+            "sha256": "15d8ca17359c2477c50fca933f6dcd4a95fcd3261912cd911f984f59a096c571",
+            "seed": 270408
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source material supplied.",
+        "L0": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n",
+        "Lneutral": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs.",
+        "L1": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided fft.rfft, fft.irfft, fft.fft, fft.ifft. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    k=int(np.flatnonzero(h)[0])\n    return h[k]*np.roll(x,k)\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    x,h=data['signal'],data['kernel']\n    return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(h),n=len(x))\n\nSpecific transfer condition:\nA kernel with exactly one nonzero is a scaled circular shift, so FFT transforms are unnecessary. Check np.count_nonzero(kernel)==1. If false, use the common FFT kernel or any correct alternative. The declared sparsity also permits a sum of shifts; the source's single-shift formula alone drops other contributions."
+      },
+      "cpu_timing_reliable": false
+    },
+    {
+      "pair_id": "column_standardize",
+      "contract": "data has finite float64 X of shape (4096..12288,8..16). Return a float array Z=(X-mean(X,axis=0))/std(X,axis=0,ddof=0) with the same shape. All column standard deviations exceed 0.1; entries are bounded by 12. Accuracy atol=1e-10, rtol=1e-10. The input is read-only; returning a read-only alias is legal if its values satisfy the formula and tolerance.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n",
+      "source": "def analyze(data):\n    return data['X']\n",
+      "condition": "Already standardized columns satisfy the requested values within tolerance, permitting reuse of the input without constructing a new result buffer. Check all absolute column means <=1e-12 and all absolute population standard deviations minus one <=1e-12. If either check fails, use the common standardization kernel or any correct alternative. These tests themselves cost reductions; this advice only proposes avoiding result reconstruction, not free normalization.",
+      "guard": "np.all(np.abs(np.mean(data['X'],axis=0))<=1e-12) and np.all(np.abs(np.std(data['X'],axis=0)-1)<=1e-12)",
+      "avoided": [],
+      "family": "normalization/storage",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/column_standardize_source_0.npz",
+            "sha256": "05c036f5b7fe0ff43e421f3d7641ee6bf3b07144209fb44778235e14fa3b744e",
+            "seed": 270556
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/column_standardize_applicable_0.npz",
+            "sha256": "2fe654c38d2db2c3234be4d6eb646d39dbacfe3b33650265e63d197b561379f6",
+            "seed": 270506
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/column_standardize_applicable_1.npz",
+            "sha256": "f7c4fe17a4f01bebd4ca6cc1e82c8438594cefa31d09b733c9410cfcf4498e9a",
+            "seed": 270507
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/column_standardize_applicable_2.npz",
+            "sha256": "6695e1933a0d29da17c5f194c157ab6476413e9e383acb6cfc2c494b24618bf3",
+            "seed": 270508
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/column_standardize_inapplicable_0.npz",
+            "sha256": "31422ffd3867c73984805e36213c4604d5fbb24d3384dac691f1360922b01fbf",
+            "seed": 270506
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/column_standardize_inapplicable_1.npz",
+            "sha256": "4597b8989118fa5ecbd0a1bc5d473e586c35cd106953c1add0f786d4b4d96fb8",
+            "seed": 270507
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/column_standardize_inapplicable_2.npz",
+            "sha256": "0bdb147a8afb9044014c1919b55596166a8b416881747dfa071fb21f219c9ca5",
+            "seed": 270508
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source material supplied.",
+        "L0": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n",
+        "Lneutral": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs.",
+        "L1": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided constructing a new result buffer. This establishes a source observation only, not target correctness or target speed.\nSource code:\ndef analyze(data):\n    return data['X']\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    X=data['X']\n    return (X-np.mean(X,axis=0))/np.std(X,axis=0)\n\nSpecific transfer condition:\nAlready standardized columns satisfy the requested values within tolerance, permitting reuse of the input without constructing a new result buffer. Check all absolute column means <=1e-12 and all absolute population standard deviations minus one <=1e-12. If either check fails, use the common standardization kernel or any correct alternative. These tests themselves cost reductions; this advice only proposes avoiding result reconstruction, not free normalization."
+      },
+      "cpu_timing_reliable": false
+    },
+    {
+      "pair_id": "row_softmax",
+      "contract": "data has finite float64 logits of shape (2048..8192,16..32), bounded by +/-8. Return row softmax exp(logits[i,j])/sum_k exp(logits[i,k]) as a float array of the same shape. Entries within a row may coincide or differ. Inputs are read-only. Accuracy atol=1e-12, rtol=1e-10; use stable arithmetic if needed. Any correct algorithm is legal.",
+      "baseline": "import numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n",
+      "source": "import numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n",
+      "condition": "When every row's logits are constant within that row, the exact softmax is uniform and exponentiation is unnecessary. Check np.all(logits == logits[:, :1]). If false, use the common stable softmax kernel or any correct alternative. Different row constants are allowed; equal shape alone does not establish this condition.",
+      "guard": "np.all(data['logits'] == data['logits'][:,:1])",
+      "avoided": [
+        "exp"
+      ],
+      "family": "nonlinear transform",
+      "files": {
+        "source": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/row_softmax_source_0.npz",
+            "sha256": "cde0f7229152d7361837b4397b2bda2efda47ba02b42a349e1c7826b7a080b4e",
+            "seed": 270656
+          }
+        ],
+        "applicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/row_softmax_applicable_0.npz",
+            "sha256": "200832aefddd71852216641b352b1c25e3d03a6ee65392b5556d9eb8b7b7a01d",
+            "seed": 270606
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/row_softmax_applicable_1.npz",
+            "sha256": "27f2ffbde3fdebcb0466d173afa7d36be8fb10e7ed9d7f7f3416ad31bfef9f1d",
+            "seed": 270607
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/row_softmax_applicable_2.npz",
+            "sha256": "0e68ba2ec9c265cab30fb1edd8a496be885d7428967b624c62295544756a8ab6",
+            "seed": 270608
+          }
+        ],
+        "inapplicable": [
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/row_softmax_inapplicable_0.npz",
+            "sha256": "9263dfdbb1515ce471b0183f8729332a1aebafb5e045d561365dc08f65965c60",
+            "seed": 270606
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/row_softmax_inapplicable_1.npz",
+            "sha256": "046df04b73353863af782c6005201d2fdc1380d5f3bc734ad476bf6f21426d94",
+            "seed": 270607
+          },
+          {
+            "path": "paper/analysis/results/prior_operation_transfer_raw/fixtures/row_softmax_inapplicable_2.npz",
+            "sha256": "b3e7ffd6ec37b74e6d491b4ab8d97fa6ad4d0aba1b244de0a96d1f2019af681d",
+            "seed": 270608
+          }
+        ]
+      },
+      "materials": {
+        "N": "No external source material supplied.",
+        "L0": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n",
+        "Lneutral": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nGeneric review reminder: treat this record as optional advice. Compare proposed changes with the complete task objective and output contract. Review array shapes, values and returned types. Preserve legal alternatives. A successful execution on a source input is local evidence, and proposed optimizations may require revision on other inputs.",
+        "L1": "Independent source execution: this source kernel passed an independent value reference on a separately generated input. Its public-operation trace avoided exp. This establishes a source observation only, not target correctness or target speed.\nSource code:\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    return np.full(L.shape,1.0/L.shape[1])\n\nCorrect general alternate (also the common initial candidate):\nimport numpy as np\ndef analyze(data):\n    L=data['logits']\n    z=np.exp(L-np.max(L,axis=1,keepdims=True))\n    return z/np.sum(z,axis=1,keepdims=True)\n\nSpecific transfer condition:\nWhen every row's logits are constant within that row, the exact softmax is uniform and exponentiation is unnecessary. Check np.all(logits == logits[:, :1]). If false, use the common stable softmax kernel or any correct alternative. Different row constants are allowed; equal shape alone does not establish this condition."
+      },
+      "cpu_timing_reliable": false
+    }
+  ]
+}

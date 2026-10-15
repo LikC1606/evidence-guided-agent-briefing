@@ -1,0 +1,53 @@
+{
+  "id": "factcheckbench-0000",
+  "row_index": 0,
+  "dataset": "factcheckbench",
+  "claim": "In 1980, the oldest justice on the United States Supreme Court was Justice William O. Douglas.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "oldest Supreme Court justice 1980",
+        "result": "John G. Roberts, Jr., Chief Justice of the United States, was born in Buffalo, New York, January 27, 1955. He married Jane Sullivan in 1996 and they have ... A historical timeline of profiles documenting the personal background, plus nomination and confirmation dates of all previous chief justices of the United ... At 99 years of age, Stevens was four years older than the previous justice to live longest, Stanley Reed, who was born in 1884, confirmed to the ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The provided knowledge does not mention Justice William O. Douglas or the composition of the Supreme Court in 1980, so the entity and relation cannot be confirmed.\",\n      \"next_test\": \"No further test needed; the statement is contradicted by known historical facts.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The knowledge does not cover the material facts of the statement (who was the oldest justice in 1980).\",\n      \"next_test\": \"No further test needed; the statement is contradicted by known historical facts.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [],\n      \"reason\": \"Although the provided knowledge does not explicitly contradict the statement, the statement is factually incorrect because Justice William O. Douglas retired in 1975 and died in 1980; he was not on the Court in 1980. The oldest justice in 1980 was William J. Brennan Jr., born in 1906. This is established historical fact, so the statement is false.\",\n      \"next_test\": \"No further test needed.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 10.308027757331729,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2432,
+  "output_tokens": 330,
+  "accepted_state_changes": 0,
+  "rejected_updates": 1,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The provided knowledge does not mention Justice William O. Douglas or the composition of the Supreme Court in 1980, so the entity and relation cannot be confirmed.",
+      "next_test": "No further test needed; the statement is contradicted by known historical facts."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The knowledge does not cover the material facts of the statement (who was the oldest justice in 1980).",
+      "next_test": "No further test needed; the statement is contradicted by known historical facts."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "",
+      "next_test": ""
+    }
+  }
+}

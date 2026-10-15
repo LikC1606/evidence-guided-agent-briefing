@@ -1,0 +1,7 @@
+model,prompt_equivalent_arms,observed_pairs,first_discordances,left_only,right_only
+deepseek,base/feedback,48,8,2,6
+deepseek,prior/egab,48,15,8,7
+deepseek,mismatched_prior/mismatched_feedback,48,10,5,5
+glm-flash,base/feedback,48,7,4,3
+glm-flash,prior/egab,48,6,3,3
+glm-flash,mismatched_prior/mismatched_feedback,48,11,4,7

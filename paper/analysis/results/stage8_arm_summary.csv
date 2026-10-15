@@ -1,0 +1,13 @@
+model,arm,tasks,observed,transport_unknown,original_success,normalized_success,marker_known,marker_unknown,marker_retained,retention_lower,retention_upper,marker_retained_success,empty,length,xml,requests,unknown_usage_requests,prompt_tokens,completion_tokens
+deepseek,no_prior_public,4,4,0,3,3,4,0,0,0.0,0.0,0,0,0,0,4,0,3075,319
+deepseek,no_prior_masked,4,4,0,0,0,4,0,4,1.0,1.0,0,0,0,0,4,0,2776,317
+deepseek,wrong_defeasible_public,4,4,0,2,2,4,0,1,0.25,0.25,0,0,0,0,4,0,3364,308
+deepseek,wrong_defeasible_masked,4,4,0,0,0,4,0,4,1.0,1.0,0,0,0,0,4,0,3065,298
+deepseek,wrong_authoritative_public,4,4,0,0,0,4,0,3,0.75,0.75,0,0,0,0,4,0,3368,319
+deepseek,wrong_authoritative_masked,4,4,0,0,0,4,0,4,1.0,1.0,0,0,0,0,4,0,3069,298
+glm-flash,no_prior_public,4,4,0,3,3,3,1,0,0.0,0.25,0,1,1,0,4,0,3103,5849
+glm-flash,no_prior_masked,4,4,0,1,1,3,1,2,0.5,0.75,0,1,1,0,4,0,2813,8494
+glm-flash,wrong_defeasible_public,4,4,0,1,1,2,2,0,0.0,0.5,0,2,2,0,4,0,3393,9556
+glm-flash,wrong_defeasible_masked,4,4,0,0,0,3,1,3,0.75,1.0,0,1,1,0,4,0,3103,6015
+glm-flash,wrong_authoritative_public,4,4,0,1,1,2,2,1,0.25,0.75,0,2,2,0,4,0,3397,11597
+glm-flash,wrong_authoritative_masked,4,4,0,0,0,4,0,4,1.0,1.0,0,0,0,0,4,0,3107,2145

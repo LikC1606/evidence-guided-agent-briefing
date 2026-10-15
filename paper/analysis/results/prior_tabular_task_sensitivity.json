@@ -1,0 +1,76 @@
+{
+  "status": "passed_zero_calls_zero_fits_zero_candidate_execution",
+  "unit": "target_dataset",
+  "task_count": 12,
+  "interpretation": "Descriptive task-level sensitivity; no population effect or significance test.",
+  "tasks": [
+    "1030_ERA",
+    "547_no2",
+    "560_bodyfat",
+    "666_rmftsa_ladata",
+    "690_visualizing_galaxy",
+    "695_chatfield_4",
+    "712_chscase_geyser1",
+    "auto_insurance_losses",
+    "auto_insurance_price",
+    "first_principles_supernovae_zg",
+    "nikuradse_1",
+    "solar_flare"
+  ],
+  "contrasts_positive_favors": "left policy under lower-is-better normalized MAE",
+  "contrasts": {
+    "F_minus_N": {
+      "1030_ERA": 0.0,
+      "547_no2": 0.0,
+      "560_bodyfat": -0.006258684346081914,
+      "666_rmftsa_ladata": 0.0181122437683352,
+      "690_visualizing_galaxy": -0.0035035746014667746,
+      "695_chatfield_4": 0.005275727886965842,
+      "712_chscase_geyser1": 0.0,
+      "auto_insurance_losses": 0.0,
+      "auto_insurance_price": 0.0,
+      "first_principles_supernovae_zg": 0.015238234233356539,
+      "nikuradse_1": 0.0011148696674488229,
+      "solar_flare": 0.012753149438469946
+    },
+    "fixed_minus_F": {
+      "1030_ERA": 0.0,
+      "547_no2": 0.009057589905845487,
+      "560_bodyfat": 0.008738178156883658,
+      "666_rmftsa_ladata": -0.01027959744550433,
+      "690_visualizing_galaxy": -0.0007821157415673213,
+      "695_chatfield_4": 0.0052757278869658975,
+      "712_chscase_geyser1": 0.009925902856820268,
+      "auto_insurance_losses": -0.07369244487562521,
+      "auto_insurance_price": 0.03973374543857272,
+      "first_principles_supernovae_zg": 0.018788652534357388,
+      "nikuradse_1": -0.008960395320195519,
+      "solar_flare": 0.02771964585797304
+    }
+  },
+  "summary": {
+    "F_minus_N": {
+      "n_tasks": 12,
+      "mean": 0.0035609971705856387,
+      "median": 0.0,
+      "bootstrap_seed": 20261007,
+      "bootstrap_draws": 10000,
+      "bootstrap_95_low": -0.0002723161545967213,
+      "bootstrap_95_high": 0.008069892713934016,
+      "leave_one_out_min": 0.002238156570790224,
+      "leave_one_out_max": 0.004453695490282689
+    },
+    "fixed_minus_F": {
+      "n_tasks": 12,
+      "mean": 0.0021270741045438402,
+      "median": 0.008738178156883658,
+      "bootstrap_seed": 20261008,
+      "bootstrap_draws": 10000,
+      "bootstrap_95_low": -0.014877903167740339,
+      "bootstrap_95_high": 0.015288297624817046,
+      "leave_one_out_min": -0.0012917141985496943,
+      "leave_one_out_max": 0.009019757648195572
+    }
+  },
+  "source": "paper/analysis/results/prior_tabular_search_diagnostics.json"
+}

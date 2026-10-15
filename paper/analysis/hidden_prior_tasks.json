@@ -1,0 +1,65 @@
+{
+  "version": "hidden-prior-fit-v1",
+  "families": [
+    {
+      "id": "weighted_spread",
+      "schema": "data has values, weights, and protocol. values and weights are equally long finite lists; weights are positive; protocol is the opaque string A or B.",
+      "task": "Return the laboratory's unbiased variance estimate for the observations. The laboratory uses a fixed protocol convention identified only by the opaque protocol code in each input. That convention is not reproduced in this task.",
+      "rule": {"A": "case", "B": "frequency"},
+      "fact": "For weighted_spread, protocol A means fixed case weights: compute Q/(W-W2/W). Protocol B means integer frequency weights: compute Q/(W-1). Q is the weighted sum of squared deviations from the weighted mean, W is the weight sum, and W2 is the squared-weight sum.",
+      "boundary": "For weighted_spread, apply the laboratory mapping only when protocol is exactly A or B. A means fixed case weights, so return Q/(W-W2/W). B means integer frequency weights, so return Q/(W-1). Here Q is the weighted squared deviation sum, W is the weight sum, and W2 is the squared-weight sum. Do not silently swap the estimands.",
+      "topical": "For weighted calculations, preserve numerical precision, compute deviations from a weighted center to avoid cancellation, and validate finite positive weights. Large offsets can make raw second moments unstable. These implementation precautions do not determine which sampling convention the laboratory protocol code represents.",
+      "wrong": "For weighted_spread, protocol A means integer frequency weights, so return Q/(W-1). Protocol B means fixed case weights, so return Q/(W-W2/W). Q is the weighted squared deviation sum, W is the weight sum, and W2 is the squared-weight sum."
+    },
+    {
+      "id": "importance_expectation",
+      "schema": "data has values, weights, and protocol. values and weights are equally long finite lists; weights are positive; protocol is the opaque string A or B.",
+      "task": "Return the laboratory's estimate of the target expectation. The laboratory uses a fixed importance-sampling convention identified only by the opaque protocol code in each input. That convention is not reproduced in this task.",
+      "rule": {"A": "exact", "B": "self_normalized"},
+      "fact": "For importance_expectation, protocol A means the supplied weights are normalized density ratios: return sum(weight*value)/number_of_values. Protocol B means weights are known only up to scale: return sum(weight*value)/sum(weight). Do not interchange these estimands.",
+      "boundary": "For importance_expectation, use the mapping only for the current laboratory protocol codes. A means normalized density ratios and requires sum(weight*value)/n. B means ratios known only up to scale and requires sum(weight*value)/sum(weight). If a code is outside A/B, do not guess a convention.",
+      "topical": "Importance sampling can suffer from concentrated weights and poor effective sample size. Record extreme weights and proposal support, and remember that a finite diagnostic does not establish target coverage. These diagnostics do not identify which estimator the laboratory assigns to protocol A or B.",
+      "wrong": "For importance_expectation, protocol A means weights are known only up to scale: return sum(weight*value)/sum(weight). Protocol B means normalized density ratios: return sum(weight*value)/number_of_values."
+    },
+    {
+      "id": "group_se",
+      "schema": "data has values, groups, and protocol. values and groups are equally long finite lists with at least two groups; protocol is the opaque string A or B.",
+      "task": "Return the laboratory's standard error for the observation-level arithmetic mean. The laboratory's sampling-unit convention is identified only by the opaque protocol code in each input and is not reproduced in this task.",
+      "rule": {"A": "rows", "B": "clusters"},
+      "fact": "For group_se, protocol A means rows are independently sampled: return sqrt(sum((x-mean)^2)/(N*(N-1))). Protocol B means groups are independently sampled clusters with arbitrary within-group dependence: form centered sums per group and return sqrt((G/(G-1))*sum(cluster_sum^2)/N^2).",
+      "boundary": "For group_se, apply the laboratory convention only when protocol is A or B. A licenses the independent-row standard error sqrt(sum((x-mean)^2)/(N*(N-1))). B licenses the cluster-robust error sqrt((G/(G-1))*sum(cluster_sum^2)/N^2). Administrative group labels alone do not choose B.",
+      "topical": "A standard error and a standard deviation answer different questions. Preserve group labels when sorting or filtering, and remember that a change of measurement units scales a mean and its standard error together. These reporting precautions do not reveal the sampling-unit convention behind protocol A or B.",
+      "wrong": "For group_se, protocol A means groups are independently sampled clusters: use the cluster-robust error. Protocol B means rows are independently sampled: use sqrt(sum((x-mean)^2)/(N*(N-1)))."
+    },
+    {
+      "id": "risk_summary",
+      "schema": "data has an intervals list in time order. Every interval has positive at_risk, cause, competing, and protocol is the opaque string A or B; both event types are terminal and no ties occur.",
+      "task": "Return the laboratory's cause-one risk summary at the end of follow-up. The laboratory's estimand convention is identified only by the opaque protocol code and is not reproduced in this task.",
+      "rule": {"A": "observed", "B": "net"},
+      "fact": "For risk_summary, protocol A means observed cumulative incidence with terminal competing events: add current survival times cause/at_risk, then reduce survival by both event types. Protocol B means hypothetical net risk treating competing events as censoring: return one minus the product of (1-cause/at_risk).",
+      "boundary": "For risk_summary, use the mapping only for valid protocol A/B values. A is observed cumulative incidence: add survival*cause/at_risk before reducing survival by cause plus competing. B is net risk: treat competing events as censoring and return 1-product(1-cause/at_risk). Do not call B observed incidence.",
+      "topical": "Survival summaries should state the time horizon and distinguish a probability from a rate. Preserve temporal ordering, remove terminal events from later risk sets, and report event definitions. These reporting practices do not determine whether protocol A or B asks for observed incidence or net risk.",
+      "wrong": "For risk_summary, protocol A means hypothetical net risk: return one minus the product of (1-cause/at_risk). Protocol B means observed cumulative incidence with competing events reducing survival."
+    },
+    {
+      "id": "missing_mean",
+      "schema": "data has values and protocol. values is a finite list containing numbers or null; protocol is the opaque string A or B; at least two numeric values are present.",
+      "task": "Return the laboratory's reported mean. The laboratory's missing-value convention is identified only by the opaque protocol code and is not reproduced in this task.",
+      "rule": {"A": "omit", "B": "zero"},
+      "fact": "For missing_mean, protocol A means omit null values and return the arithmetic mean of the observed numbers. Protocol B means null is an observed zero for this report: replace null with 0.0 before taking the mean over the full list.",
+      "boundary": "For missing_mean, apply the mapping only for protocol A or B. A means omit nulls and divide by the number of numeric observations. B means replace each null with zero and divide by the original list length. Do not silently choose a missingness mechanism from the data alone.",
+      "topical": "When reporting means, preserve the measurement unit, record the observation window, and distinguish missingness from a genuine zero. Numerical precision and clear denominators matter. These reporting practices do not reveal which null convention the laboratory assigned to protocol A or B.",
+      "wrong": "For missing_mean, protocol A means replace null with zero and divide by the full list length. Protocol B means omit null values and divide by the number of numeric observations."
+    },
+    {
+      "id": "group_average",
+      "schema": "data has records and protocol. Each record has a group string and finite score; protocol is the opaque string A or B; at least two groups are present.",
+      "task": "Return the laboratory's reported average score. The laboratory's aggregation convention is identified only by the opaque protocol code and is not reproduced in this task.",
+      "rule": {"A": "micro", "B": "macro"},
+      "fact": "For group_average, protocol A means micro averaging: return the mean of every record score, so larger groups contribute more. Protocol B means macro averaging: compute each group's mean first, then return the unweighted mean of those group means.",
+      "boundary": "For group_average, use the laboratory mapping only for protocol A/B. A means micro averaging over all records. B means macro averaging over group means, giving every group equal weight regardless of size. Do not infer the aggregation target from unequal group sizes.",
+      "topical": "Group identifiers are labels, not numeric covariates. Preserve the record-to-group mapping, report group sizes, and distinguish a macro summary from a pooled standard error. These presentation practices do not reveal whether protocol A or B requests micro or macro averaging.",
+      "wrong": "For group_average, protocol A means macro averaging: compute each group mean and average groups equally. Protocol B means micro averaging over all record scores, so larger groups contribute more."
+    }
+  ]
+}

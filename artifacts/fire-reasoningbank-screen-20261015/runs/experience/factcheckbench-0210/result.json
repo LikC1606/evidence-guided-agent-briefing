@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0210",
+  "dataset": "factcheckbench",
+  "row_index": 210,
+  "claim": "Eise Eisinga built the Eisinga Planetarium in Franeker, Netherlands.",
+  "label": "true",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Eise Eisinga Eisinga Planetarium Franeker Netherlands",
+        "result": "Eisinga Planetarium in Franeker. Built between 1774 and 1781, this property is a moving mechanical scale model of the solar system as it was known at the time. The Royal Eise Eisinga Planetarium is an 18th-century orrery in Franeker, Friesland, Netherlands. It is currently a museum and open to the public. Eise Eisingastraat 3 8801 KE Franeker Phone +31 (0) 517 – 393 070. Questions or comments? info@eisinga-planetarium.nl. Contact us. Name. E-mail. Subject. Your ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"True\"\n}\n```",
+    "answer": "True"
+  },
+  "seconds": 5.452612325549126,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1210,
+  "output_tokens": 38,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

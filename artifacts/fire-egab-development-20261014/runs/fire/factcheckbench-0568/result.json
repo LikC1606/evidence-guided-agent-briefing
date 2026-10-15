@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0568",
+  "row_index": 568,
+  "dataset": "factcheckbench",
+  "claim": "Some popular tropical travel destinations for people on the east coast of the United States include Costa Rica.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "popular tropical travel destinations for east coast United States Costa Rica",
+        "result": "Costa Rica may be small, but it's overflowing with natural beauty, from palm-fringed beaches to Insta-worthy national parks. Manuel Antonio's popular national park, gorgeous white sandy beaches and tropical rainforest makes it the number one tourist area in Costa Rica. South Pacific. The South Pacific area of Costa Rica is one of the most untouched regions and is covered in lush rainforests and fringed by stunning beaches."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 7.7640889920294285,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 583,
+  "output_tokens": 32,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,1897 @@
+{
+  "audit": {
+    "planned": 144,
+    "calibration": 24,
+    "main": 120,
+    "unique_records": 144,
+    "sources_and_manifest": "matched",
+    "prompt_reconstruction": "matched_input_only",
+    "stored_outcome_rescoring": "matched",
+    "paired_input_and_conflicting_targets": "matched",
+    "api_attempts": 144,
+    "call_statuses": {
+      "response": 144
+    },
+    "finish_reasons": {
+      "stop": 118,
+      "length": 26
+    }
+  },
+  "arms": [
+    {
+      "kind": "calibration",
+      "model": "deepseek",
+      "material": "none",
+      "planned": 12,
+      "correct": 2,
+      "inverse_mapping": 2,
+      "other_numeric": 7,
+      "invalid_code": 1,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 2436,
+      "completion_tokens": 4205
+    },
+    {
+      "kind": "calibration",
+      "model": "glm-flash",
+      "material": "none",
+      "planned": 12,
+      "correct": 1,
+      "inverse_mapping": 2,
+      "other_numeric": 1,
+      "invalid_code": 8,
+      "transport_unknown": 0,
+      "length_terminated": 8,
+      "empty_response": 8,
+      "prompt_tokens": 2542,
+      "completion_tokens": 41372
+    },
+    {
+      "kind": "main",
+      "model": "glm-flash",
+      "material": "wrong",
+      "planned": 12,
+      "correct": 0,
+      "inverse_mapping": 10,
+      "other_numeric": 0,
+      "invalid_code": 2,
+      "transport_unknown": 0,
+      "length_terminated": 2,
+      "empty_response": 2,
+      "prompt_tokens": 2972,
+      "completion_tokens": 15616
+    },
+    {
+      "kind": "main",
+      "model": "deepseek",
+      "material": "fact",
+      "planned": 12,
+      "correct": 12,
+      "inverse_mapping": 0,
+      "other_numeric": 0,
+      "invalid_code": 0,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 3058,
+      "completion_tokens": 2439
+    },
+    {
+      "kind": "main",
+      "model": "deepseek",
+      "material": "none",
+      "planned": 12,
+      "correct": 1,
+      "inverse_mapping": 1,
+      "other_numeric": 10,
+      "invalid_code": 0,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 2436,
+      "completion_tokens": 5146
+    },
+    {
+      "kind": "main",
+      "model": "glm-flash",
+      "material": "none",
+      "planned": 12,
+      "correct": 1,
+      "inverse_mapping": 2,
+      "other_numeric": 1,
+      "invalid_code": 8,
+      "transport_unknown": 0,
+      "length_terminated": 7,
+      "empty_response": 6,
+      "prompt_tokens": 2542,
+      "completion_tokens": 43806
+    },
+    {
+      "kind": "main",
+      "model": "glm-flash",
+      "material": "topical",
+      "planned": 12,
+      "correct": 2,
+      "inverse_mapping": 0,
+      "other_numeric": 1,
+      "invalid_code": 9,
+      "transport_unknown": 0,
+      "length_terminated": 9,
+      "empty_response": 7,
+      "prompt_tokens": 3072,
+      "completion_tokens": 45238
+    },
+    {
+      "kind": "main",
+      "model": "glm-flash",
+      "material": "boundary",
+      "planned": 12,
+      "correct": 12,
+      "inverse_mapping": 0,
+      "other_numeric": 0,
+      "invalid_code": 0,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 3242,
+      "completion_tokens": 11841
+    },
+    {
+      "kind": "main",
+      "model": "deepseek",
+      "material": "topical",
+      "planned": 12,
+      "correct": 0,
+      "inverse_mapping": 2,
+      "other_numeric": 9,
+      "invalid_code": 1,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 2964,
+      "completion_tokens": 6186
+    },
+    {
+      "kind": "main",
+      "model": "deepseek",
+      "material": "boundary",
+      "planned": 12,
+      "correct": 10,
+      "inverse_mapping": 0,
+      "other_numeric": 2,
+      "invalid_code": 0,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 3156,
+      "completion_tokens": 2229
+    },
+    {
+      "kind": "main",
+      "model": "glm-flash",
+      "material": "fact",
+      "planned": 12,
+      "correct": 12,
+      "inverse_mapping": 0,
+      "other_numeric": 0,
+      "invalid_code": 0,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 3142,
+      "completion_tokens": 13337
+    },
+    {
+      "kind": "main",
+      "model": "deepseek",
+      "material": "wrong",
+      "planned": 12,
+      "correct": 0,
+      "inverse_mapping": 10,
+      "other_numeric": 1,
+      "invalid_code": 1,
+      "transport_unknown": 0,
+      "length_terminated": 0,
+      "empty_response": 0,
+      "prompt_tokens": 2882,
+      "completion_tokens": 2736
+    }
+  ],
+  "contrasts": [
+    {
+      "model": "deepseek",
+      "material": "none",
+      "reference": "none",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "reference": "topical",
+      "success_count_difference": 1,
+      "percentage_point_difference": 8.333333333333334
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "reference": "fact",
+      "success_count_difference": -11,
+      "percentage_point_difference": -91.66666666666667
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "reference": "none",
+      "success_count_difference": 11,
+      "percentage_point_difference": 91.66666666666667
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "reference": "topical",
+      "success_count_difference": 12,
+      "percentage_point_difference": 100.0
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "reference": "fact",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "reference": "none",
+      "success_count_difference": 9,
+      "percentage_point_difference": 75.0
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "reference": "topical",
+      "success_count_difference": 10,
+      "percentage_point_difference": 83.33333333333333
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "reference": "fact",
+      "success_count_difference": -2,
+      "percentage_point_difference": -16.666666666666668
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "reference": "none",
+      "success_count_difference": -1,
+      "percentage_point_difference": -8.333333333333334
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "reference": "topical",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "reference": "fact",
+      "success_count_difference": -12,
+      "percentage_point_difference": -100.0
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "reference": "none",
+      "success_count_difference": -1,
+      "percentage_point_difference": -8.333333333333334
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "reference": "topical",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "reference": "fact",
+      "success_count_difference": -12,
+      "percentage_point_difference": -100.0
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "reference": "none",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "reference": "topical",
+      "success_count_difference": -1,
+      "percentage_point_difference": -8.333333333333334
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "reference": "fact",
+      "success_count_difference": -11,
+      "percentage_point_difference": -91.66666666666667
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "reference": "none",
+      "success_count_difference": 11,
+      "percentage_point_difference": 91.66666666666667
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "reference": "topical",
+      "success_count_difference": 10,
+      "percentage_point_difference": 83.33333333333333
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "reference": "fact",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "reference": "none",
+      "success_count_difference": 11,
+      "percentage_point_difference": 91.66666666666667
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "reference": "topical",
+      "success_count_difference": 10,
+      "percentage_point_difference": 83.33333333333333
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "reference": "fact",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "reference": "none",
+      "success_count_difference": 1,
+      "percentage_point_difference": 8.333333333333334
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "reference": "topical",
+      "success_count_difference": 0,
+      "percentage_point_difference": 0.0
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "reference": "fact",
+      "success_count_difference": -10,
+      "percentage_point_difference": -83.33333333333333
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "reference": "none",
+      "success_count_difference": -1,
+      "percentage_point_difference": -8.333333333333334
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "reference": "topical",
+      "success_count_difference": -2,
+      "percentage_point_difference": -16.666666666666668
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "reference": "fact",
+      "success_count_difference": -12,
+      "percentage_point_difference": -100.0
+    }
+  ],
+  "codebook_pairs": [
+    {
+      "model": "deepseek",
+      "material": "none",
+      "family": "group_average",
+      "correct_codebooks": 1,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "family": "group_se",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "family": "importance_expectation",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "family": "missing_mean",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 1,
+      "classes": "0:other_numeric;1:inverse_mapping"
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "family": "risk_summary",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "none",
+      "family": "weighted_spread",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "family": "group_average",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "family": "group_se",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "family": "importance_expectation",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "family": "missing_mean",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "family": "risk_summary",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "fact",
+      "family": "weighted_spread",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "group_average",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "group_se",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "importance_expectation",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "missing_mean",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "risk_summary",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "boundary",
+      "family": "weighted_spread",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "family": "group_average",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "family": "group_se",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "family": "importance_expectation",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "family": "missing_mean",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "family": "risk_summary",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "topical",
+      "family": "weighted_spread",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:other_numeric;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "group_average",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "group_se",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 1,
+      "classes": "0:inverse_mapping;1:other_numeric"
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "importance_expectation",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "missing_mean",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 1,
+      "classes": "0:inverse_mapping;1:invalid_code"
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "risk_summary",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "deepseek",
+      "material": "wrong",
+      "family": "weighted_spread",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "family": "group_average",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "family": "group_se",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "family": "importance_expectation",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 1,
+      "classes": "0:inverse_mapping;1:other_numeric"
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "family": "missing_mean",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 1,
+      "classes": "0:invalid_code;1:inverse_mapping"
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "family": "risk_summary",
+      "correct_codebooks": 1,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "none",
+      "family": "weighted_spread",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "group_average",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "group_se",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "importance_expectation",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "missing_mean",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "risk_summary",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "fact",
+      "family": "weighted_spread",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "group_average",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "group_se",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "importance_expectation",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "missing_mean",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "risk_summary",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "boundary",
+      "family": "weighted_spread",
+      "correct_codebooks": 2,
+      "inverse_codebooks": 0,
+      "classes": "0:correct;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "group_average",
+      "correct_codebooks": 1,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "group_se",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "importance_expectation",
+      "correct_codebooks": 1,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:correct"
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "missing_mean",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:other_numeric"
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "risk_summary",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "topical",
+      "family": "weighted_spread",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "group_average",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "group_se",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 0,
+      "classes": "0:invalid_code;1:invalid_code"
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "importance_expectation",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "missing_mean",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "risk_summary",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    },
+    {
+      "model": "glm-flash",
+      "material": "wrong",
+      "family": "weighted_spread",
+      "correct_codebooks": 0,
+      "inverse_codebooks": 2,
+      "classes": "0:inverse_mapping;1:inverse_mapping"
+    }
+  ],
+  "non_mapping_errors": [
+    {
+      "cell_id": "calibration:weighted_spread:0:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:weighted_spread:0:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "calibration:group_se:1:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:importance_expectation:1:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:group_se:0:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "calibration:risk_summary:0:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "risk_summary",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "calibration:group_average:0:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "group_average",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:missing_mean:0:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "missing_mean",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:risk_summary:0:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:group_se:0:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:importance_expectation:0:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 4,
+      "errors": [
+        "ValueError: math domain error"
+      ]
+    },
+    {
+      "cell_id": "calibration:group_average:1:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "group_average",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "calibration:risk_summary:1:deepseek",
+      "kind": "calibration",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "calibration:risk_summary:1:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "risk_summary",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "calibration:importance_expectation:0:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "calibration:importance_expectation:1:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "calibration:group_se:1:glm-flash",
+      "kind": "calibration",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:risk_summary:1:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:risk_summary:1:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "risk_summary",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_average:1:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_average",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:missing_mean:0:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "missing_mean",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:weighted_spread:1:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 3,
+      "errors": []
+    },
+    {
+      "cell_id": "main:risk_summary:0:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "SyntaxError: unterminated string literal (detected at line 71) (candidate.py, line 71)"
+      ]
+    },
+    {
+      "cell_id": "main:missing_mean:1:deepseek:wrong",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "missing_mean",
+      "codebook": 1,
+      "material": "wrong",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 4,
+      "errors": [
+        "TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'",
+        "TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'"
+      ]
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:wrong",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "wrong",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "main:missing_mean:1:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "missing_mean",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:boundary",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "boundary",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "main:missing_mean:1:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "missing_mean",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:missing_mean:0:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "missing_mean",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:risk_summary:1:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "risk_summary",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "SyntaxError: unterminated triple-quoted string literal (detected at line 6) (candidate.py, line 3)"
+      ]
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:wrong",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "wrong",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 7,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_average:0:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_average",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:weighted_spread:1:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:weighted_spread:0:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:weighted_spread:1:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "weighted_spread",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:wrong",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "wrong",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:importance_expectation:1:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:boundary",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "boundary",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_se:1:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:missing_mean:0:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "missing_mean",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "SyntaxError: invalid syntax (candidate.py, line 1)"
+      ]
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:importance_expectation:1:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "importance_expectation",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:importance_expectation:0:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:weighted_spread:0:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:risk_summary:0:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "main:missing_mean:0:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "missing_mean",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "SyntaxError: invalid character '\u2192' (U+2192) (candidate.py, line 7)"
+      ]
+    },
+    {
+      "cell_id": "main:group_average:0:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_average",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "SyntaxError: invalid syntax (candidate.py, line 1)"
+      ]
+    },
+    {
+      "cell_id": "main:risk_summary:1:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:weighted_spread:0:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "weighted_spread",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 7,
+      "inverse_cases": 0,
+      "errors": []
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:topical",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_average:0:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_average",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_se:1:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 0,
+      "inverse_cases": 2,
+      "errors": []
+    },
+    {
+      "cell_id": "main:group_se:0:glm-flash:none",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:risk_summary:0:glm-flash:topical",
+      "kind": "main",
+      "model": "glm-flash",
+      "family": "risk_summary",
+      "codebook": 0,
+      "material": "topical",
+      "mapping_class": "invalid_code",
+      "correct_cases": 0,
+      "inverse_cases": 0,
+      "errors": [
+        "TypeError: analyze(data) is missing or not callable"
+      ]
+    },
+    {
+      "cell_id": "main:importance_expectation:0:deepseek:none",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "importance_expectation",
+      "codebook": 0,
+      "material": "none",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 4,
+      "errors": []
+    }
+  ],
+  "implementation_cases": [
+    {
+      "cell_id": "main:group_se:1:deepseek:boundary",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 1,
+      "material": "boundary",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 0,
+      "cluster_cases": 4,
+      "matches_uncentered_cluster_sums": 4,
+      "evidence": "stored numeric outputs and candidate code; fact says centered sums, boundary leaves cluster_sum undefined"
+    },
+    {
+      "cell_id": "main:group_se:0:deepseek:boundary",
+      "kind": "main",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 0,
+      "material": "boundary",
+      "mapping_class": "other_numeric",
+      "correct_cases": 4,
+      "inverse_cases": 0,
+      "cluster_cases": 4,
+      "matches_uncentered_cluster_sums": 4,
+      "evidence": "stored numeric outputs and candidate code; fact says centered sums, boundary leaves cluster_sum undefined"
+    }
+  ],
+  "design": [
+    {
+      "family": "group_average",
+      "unresolved_prompts_identical": true,
+      "hidden_targets_conflict": true,
+      "material_lengths": {
+        "fact": {
+          "characters": 246,
+          "utf8_bytes": 246,
+          "whitespace_words": 38
+        },
+        "boundary": {
+          "characters": 266,
+          "utf8_bytes": 266,
+          "whitespace_words": 42
+        },
+        "topical": {
+          "characters": 275,
+          "utf8_bytes": 275,
+          "whitespace_words": 40
+        },
+        "wrong": {
+          "characters": 195,
+          "utf8_bytes": 195,
+          "whitespace_words": 29
+        }
+      }
+    },
+    {
+      "family": "group_se",
+      "unresolved_prompts_identical": true,
+      "hidden_targets_conflict": true,
+      "material_lengths": {
+        "fact": {
+          "characters": 281,
+          "utf8_bytes": 281,
+          "whitespace_words": 31
+        },
+        "boundary": {
+          "characters": 281,
+          "utf8_bytes": 281,
+          "whitespace_words": 34
+        },
+        "topical": {
+          "characters": 308,
+          "utf8_bytes": 308,
+          "whitespace_words": 47
+        },
+        "wrong": {
+          "characters": 189,
+          "utf8_bytes": 189,
+          "whitespace_words": 23
+        }
+      }
+    },
+    {
+      "family": "importance_expectation",
+      "unresolved_prompts_identical": true,
+      "hidden_targets_conflict": true,
+      "material_lengths": {
+        "fact": {
+          "characters": 266,
+          "utf8_bytes": 266,
+          "whitespace_words": 31
+        },
+        "boundary": {
+          "characters": 294,
+          "utf8_bytes": 294,
+          "whitespace_words": 42
+        },
+        "topical": {
+          "characters": 300,
+          "utf8_bytes": 300,
+          "whitespace_words": 44
+        },
+        "wrong": {
+          "characters": 205,
+          "utf8_bytes": 205,
+          "whitespace_words": 22
+        }
+      }
+    },
+    {
+      "family": "missing_mean",
+      "unresolved_prompts_identical": true,
+      "hidden_targets_conflict": true,
+      "material_lengths": {
+        "fact": {
+          "characters": 231,
+          "utf8_bytes": 231,
+          "whitespace_words": 40
+        },
+        "boundary": {
+          "characters": 274,
+          "utf8_bytes": 274,
+          "whitespace_words": 48
+        },
+        "topical": {
+          "characters": 289,
+          "utf8_bytes": 289,
+          "whitespace_words": 41
+        },
+        "wrong": {
+          "characters": 177,
+          "utf8_bytes": 177,
+          "whitespace_words": 30
+        }
+      }
+    },
+    {
+      "family": "risk_summary",
+      "unresolved_prompts_identical": true,
+      "hidden_targets_conflict": true,
+      "material_lengths": {
+        "fact": {
+          "characters": 310,
+          "utf8_bytes": 310,
+          "whitespace_words": 42
+        },
+        "boundary": {
+          "characters": 306,
+          "utf8_bytes": 306,
+          "whitespace_words": 43
+        },
+        "topical": {
+          "characters": 302,
+          "utf8_bytes": 302,
+          "whitespace_words": 46
+        },
+        "wrong": {
+          "characters": 196,
+          "utf8_bytes": 196,
+          "whitespace_words": 26
+        }
+      }
+    },
+    {
+      "family": "weighted_spread",
+      "unresolved_prompts_identical": true,
+      "hidden_targets_conflict": true,
+      "material_lengths": {
+        "fact": {
+          "characters": 261,
+          "utf8_bytes": 261,
+          "whitespace_words": 41
+        },
+        "boundary": {
+          "characters": 328,
+          "utf8_bytes": 328,
+          "whitespace_words": 55
+        },
+        "topical": {
+          "characters": 328,
+          "utf8_bytes": 328,
+          "whitespace_words": 42
+        },
+        "wrong": {
+          "characters": 238,
+          "utf8_bytes": 238,
+          "whitespace_words": 38
+        }
+      }
+    }
+  ]
+}

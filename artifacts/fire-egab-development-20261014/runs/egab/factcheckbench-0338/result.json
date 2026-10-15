@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0338",
+  "row_index": 338,
+  "dataset": "factcheckbench",
+  "claim": "In plot of the Night Buffalo, Gregorio is Manuel's best friend.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "\"Night Buffalo\" Gregorio Manuel best friend",
+        "result": "Gregorio and Manuel were best friends. They both had a tattoo of a night buffalo, which Gregorio insisted was done with the same needle, so their blood ... Having finished The Night Buffalo this afternoon, I'm still not sure how to feel. This is a story of friendship, love, passion, obsession, betrayal, ... Set in Mexico City, The Night Buffalo is the story of Gregorio, a charismatic and mentally unstable young man, who is betrayed by his best friend ... At the very ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Gregorio and Manuel were best friends.\"\n        }\n      ],\n      \"reason\": \"The passage explicitly identifies Gregorio and Manuel as best friends, matching the statement's entity and relation.\",\n      \"next_test\": \"None\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Gregorio and Manuel were best friends.\"\n        }\n      ],\n      \"reason\": \"The statement's single material fact—that Gregorio is Manuel's best friend—is directly supported by the passage.\",\n      \"next_test\": \"None\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No passage provides explicit counterevidence; the available evidence supports the statement.\",\n      \"next_test\": \"None\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 8.717441698536277,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2421,
+  "output_tokens": 280,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Gregorio and Manuel were best friends."
+        }
+      ],
+      "reason": "The passage explicitly identifies Gregorio and Manuel as best friends, matching the statement's entity and relation.",
+      "next_test": "None"
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Gregorio and Manuel were best friends."
+        }
+      ],
+      "reason": "The statement's single material fact—that Gregorio is Manuel's best friend—is directly supported by the passage.",
+      "next_test": "None"
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No passage provides explicit counterevidence; the available evidence supports the statement.",
+      "next_test": "None"
+    }
+  }
+}

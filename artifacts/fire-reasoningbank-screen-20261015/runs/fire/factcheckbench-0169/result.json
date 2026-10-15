@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0169",
+  "dataset": "factcheckbench",
+  "row_index": 169,
+  "claim": "Dr. Marloes Arts has conducted research on topics related to social and environmental sustainability.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Dr. Marloes Arts research social environmental sustainability",
+        "result": "by K Gbeve · 2025 · Cited by 2 — The aim of this study is to explore methodological approaches used to assess the effects of visual arts in promoting pro-environmental behaviors ... Adam Frederick has worked for years to educate and inspire people about the communities of organisms that live on the discs he deploys in ... by M Hurley · 2023 · Cited by 9 — The objective of this research is to offer a qualitative analysis of adult STEAM (science, technology, engineering, the arts and mathematics) learning in a ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 5.40618602745235,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 606,
+  "output_tokens": 31,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

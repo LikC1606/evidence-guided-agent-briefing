@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0363",
+  "row_index": 363,
+  "dataset": "factcheckbench",
+  "claim": "ECharts Java is a library.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "ECharts Java library Apache ECharts Java wrapper",
+        "result": "ECharts Java is a lightweight but comprehensive library for Java developers to easily use JavaScript visualization library Apache ECharts. Apache ECharts provides more than 20 chart types available out of the box, along with a dozen components, and each of them can be arbitrarily combined to use. ECharts Java is a simple but comprehensive Data Visualization Library based on Apache ECharts. Regarding simplicity, ECharts Java redesigns a series of APIs ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"True\",\n  \"working_note\": \"Knowledge directly states 'ECharts Java is a lightweight but comprehensive library' and 'ECharts Java is a simple but comprehensive Data Visualization Library'. Support is explicit; no contradiction or missing material facts.\"\n}\n```",
+    "answer": "True"
+  },
+  "seconds": 7.159175859764218,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1919,
+  "output_tokens": 84,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

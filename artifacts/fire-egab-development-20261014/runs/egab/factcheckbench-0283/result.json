@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0283",
+  "row_index": 283,
+  "dataset": "factcheckbench",
+  "claim": "One of the resulting products of copper reacting with ferrous sulphate is iron.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "copper reacts with ferrous sulphate products iron",
+        "result": "In this type of reaction, a more reactive metal (Iron, in this case) will displace a less reactive metal from its compound (Copper from Copper( ... Is the reaction between iron sulphate and copper possible? The reactants in this reaction are copper sulfate (CuSO4) and iron (Fe). - The products formed are ferrous sulfate (FeSO4) and copper (Cu). iron displaces ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"In this type of reaction, a more reactive metal (Iron, in this case) will displace a less reactive metal from its compound (Copper from Copper(...\"\n        }\n      ],\n      \"reason\": \"The passage identifies the reaction as iron displacing copper from copper sulfate, matching the statement's entities (copper, ferrous sulphate, iron) and the displacement relation.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The products formed are ferrous sulfate (FeSO4) and copper (Cu).\"\n        }\n      ],\n      \"reason\": \"The passage explicitly states the products are ferrous sulfate and copper, contradicting the statement's claim that iron is a product.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"The products formed are ferrous sulfate (FeSO4) and copper (Cu).\"\n        }\n      ],\n      \"reason\": \"The passage explicitly lists the products as ferrous sulfate and copper, which is incompatible with the statement's assertion that iron is a product.\",\n      \"next_test\": \"\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 10.044517794623971,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2403,
+  "output_tokens": 374,
+  "accepted_state_changes": 2,
+  "rejected_updates": 1,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The products formed are ferrous sulfate (FeSO4) and copper (Cu)."
+        }
+      ],
+      "reason": "The passage explicitly states the products are ferrous sulfate and copper, contradicting the statement's claim that iron is a product.",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "The products formed are ferrous sulfate (FeSO4) and copper (Cu)."
+        }
+      ],
+      "reason": "The passage explicitly lists the products as ferrous sulfate and copper, which is incompatible with the statement's assertion that iron is a product.",
+      "next_test": ""
+    }
+  }
+}

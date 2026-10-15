@@ -1,0 +1,13 @@
+model,arm,feedback_exposed,post_failure_pairs,nonempty_pairs,pairs_containing_empty,exact_repeats,exact_repeats_after_wrapper,exact_repeats_after_other_syntax,exact_repeats_after_non_syntax_failure
+deepseek,base,False,37,37,0,7,0,0,7
+deepseek,prior,False,44,44,0,6,1,0,5
+deepseek,mismatched_prior,False,50,50,0,9,3,0,6
+deepseek,feedback,True,32,32,0,8,4,0,4
+deepseek,egab,True,41,41,0,3,2,0,1
+deepseek,mismatched_feedback,True,43,43,0,11,3,0,8
+glm-flash,base,False,23,8,15,2,0,0,2
+glm-flash,prior,False,28,13,15,3,0,0,3
+glm-flash,mismatched_prior,False,28,14,14,3,0,0,3
+glm-flash,feedback,True,23,2,21,0,0,0,0
+glm-flash,egab,True,26,2,24,0,0,0,0
+glm-flash,mismatched_feedback,True,24,0,24,0,0,0,0

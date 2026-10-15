@@ -1,0 +1,53 @@
+{
+  "id": "factcheckbench-0170",
+  "row_index": 170,
+  "dataset": "factcheckbench",
+  "claim": "Dr. Marloes Arts has conducted research on water governance.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Dr. Marloes Arts water governance research",
+        "result": "ABSTRACT: Water governance research is confronted with a messy world that is difficult to make sense of. Mainstream policy approaches tend to simplify and ... Our work investigates the allocation and sharing of benefits and costs from water use, the recognition of use rights, and institutional arrangements that ... The project is based on a number of findings identified from a literature review focusing on approaches to water as a common resource and on co- ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The provided KNOWLEDGE abstract does not mention Dr. Marloes Arts or any specific researcher. The abstract discusses water governance research in general, but no passage identifies the entity 'Dr. Marloes Arts' or asserts that this person conducted water governance research.\",\n      \"next_test\": \"No further test needed; the statement is unsupported by the available evidence, and the abstract's content does not relate to the claim.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The statement contains a single material information unit: that Dr. Marloes Arts conducted water governance research. The KNOWLEDGE provides no information about Dr. Marloes Arts, so this unit is not covered.\",\n      \"next_test\": \"No further test needed; the claim is not supported.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No passage explicitly contradicts the statement. The KNOWLEDGE is simply silent on the claim, so there is no explicit counterevidence.\",\n      \"next_test\": \"No further test needed; absence of evidence is not counterevidence.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 11.665748234838247,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2398,
+  "output_tokens": 338,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The provided KNOWLEDGE abstract does not mention Dr. Marloes Arts or any specific researcher. The abstract discusses water governance research in general, but no passage identifies the entity 'Dr. Marloes Arts' or asserts that this person conducted water governance research.",
+      "next_test": "No further test needed; the statement is unsupported by the available evidence, and the abstract's content does not relate to the claim."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The statement contains a single material information unit: that Dr. Marloes Arts conducted water governance research. The KNOWLEDGE provides no information about Dr. Marloes Arts, so this unit is not covered.",
+      "next_test": "No further test needed; the claim is not supported."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No passage explicitly contradicts the statement. The KNOWLEDGE is simply silent on the claim, so there is no explicit counterevidence.",
+      "next_test": "No further test needed; absence of evidence is not counterevidence."
+    }
+  }
+}

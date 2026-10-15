@@ -1,0 +1,1264 @@
+{
+  "source_hashes": {
+    "paper/analysis/run_constraint_coverage_transfer.py": "7ddfe5b827fca29f10fc6fbe7e433803117141238abb3c81e91e8644f402b755",
+    "docs/constraint-coverage-transfer-protocol.md": "de7151108f975aaa233362c03938a2ba5dff687b697d83db77d9d8e4b1f4a2ba",
+    "paper/analysis/results/constraint_coverage_transfer_raw/tasks.json": "853a825b3da161f921ffbba63faf6bba4ae87f908528a33ebf3ac1bc374e9098",
+    "paper/analysis/results/constraint_coverage_transfer_raw/cohort.json": "ae85aabe274341b1f9289965de8d667eb1b70398984858b36ceeffcd4a63234c",
+    "paper/analysis/results/constraint_coverage_transfer_raw/doc_snapshot.json": "4054c0a134a0dbf8a5eb0113b8d035f0bfeb8ed5b8bca84fcf4ffd559f7beeca",
+    "paper/analysis/results/constraint_coverage_transfer_raw/local_audit.json": "2e362d9be61e6c468baf2bbe5cfbf994b03c3ce854cf481f44fb30d93fb6862b",
+    "scripts/ds1000_eval.py": "9404275e07a6e2dc4939ec0eab9901fc37a292d16dc6cc299fc019d428eafea5",
+    "paper/analysis/run_real_prior_transfer.py": "c0188d63bd64cafc32573ebbf36461a22097de74f464f37e27fbf72e0a46b954",
+    "paper/analysis/run_prior_delivery_envelope.py": "3cad1036d9f790084f56a6b97e7b1486ca13c97737802444f69fa15668a25cee"
+  },
+  "dataset_sha256": "26a492838b05f9d030b2f08a5715c6bafecafb601c157da912bf417fd8b0d363",
+  "dataset": "/tmp/ds1000.jsonl",
+  "base_url": "http://47.114.62.223/v1",
+  "tasks": 12,
+  "draws": [
+    0,
+    1
+  ],
+  "planned_calls": 120,
+  "initial_cells": [
+    {
+      "cell_id": "initial:735:0",
+      "problem_id": 735,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nGiven two sets of points in n-dimensional space, how can one map points from one set to the other, such that each point is only used once and the total Manhattan distance between the pairs of points is minimized?\nFor example,\nimport matplotlib.pyplot as plt\nimport numpy as np\n# create six points in 2d space; the first three belong to set \"A\" and the\n# second three belong to set \"B\"\nx = [1, 2, 3, 1.8, 1.9, 3.4]\ny = [2, 3, 1, 2.6, 3.4, 0.4]\ncolors = ['red'] * 3 + ['blue'] * 3\nplt.scatter(x, y, c=colors)\nplt.show()\nSo in the example above, the goal would be to map each red point to a blue point such that each blue point is only used once and the sum of the distances between points is minimized.\nThe application I have in mind involves a fairly small number of datapoints in 3-dimensional space, so the brute force approach might be fine, but I thought I would check to see if anyone knows of a more efficient or elegant solution first.\nThe result should be an assignment of points in second set to corresponding elements in the first set.\nFor example, a matching solution is\nPoints1 <-> Points2\n    0   ---     2\n    1   ---     0\n    2   ---     1\nand the result is [2, 0, 1]\n\nA:\n<code>\nimport numpy as np\nimport scipy.spatial\nimport scipy.optimize\npoints1 = np.array([(x, y) for x in np.linspace(-1,1,7) for y in np.linspace(-1,1,7)])\nN = points1.shape[0]\npoints2 = 2*np.random.rand(N,2)-1\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2bf97af84f9092d1273ce7881578cc344fe236c175650831e482af8ed577f138"
+    },
+    {
+      "cell_id": "initial:800:1",
+      "problem_id": 800,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nBasically, I am just trying to do a simple matrix multiplication, specifically, extract each column of it and normalize it by dividing it with its length.\n    #csr sparse matrix\n    self.__WeightMatrix__ = self.__WeightMatrix__.tocsr()\n    #iterate through columns\n    for Col in xrange(self.__WeightMatrix__.shape[1]):\n       Column = self.__WeightMatrix__[:,Col].data\n       List = [x**2 for x in Column]\n       #get the column length\n       Len = math.sqrt(sum(List))\n       #here I assumed dot(number,Column) would do a basic scalar product\n       dot((1/Len),Column)\n       #now what? how do I update the original column of the matrix, everything that have been returned are copies, which drove me nuts and missed pointers so much\nI've searched through the scipy sparse matrix documentations and got no useful information. I was hoping for a function to return a pointer/reference to the matrix so that I can directly modify its value. Thanks\nA:\n<code>\nfrom scipy import sparse\nimport numpy as np\nimport math\nsa = sparse.random(10, 10, density = 0.3, format = 'csr', random_state = 42)\n\n</code>\nsa = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2e559d538dc6e374b6e3738a64b1fd8eea83cab4d4de39f0c72bdeda98267661"
+    },
+    {
+      "cell_id": "initial:364:0",
+      "problem_id": 364,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nLists have a very simple method to insert elements:\na = [1,2,3,4]\na.insert(2,66)\nprint a\n[1, 2, 66, 3, 4]\nHowever, I’m confused about how to insert a row into an 2-dimensional array. e.g. changing\narray([[1,2],[3,4]])\ninto\narray([[1,2],[3,5],[3,4]])\nA:\n<code>\nimport numpy as np\na = np.array([[1,2],[3,4]])\n\npos = 1\nelement = [3,5]\n</code>\na = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2cf5cf723a7f4fbf702a0e1d01c7d55f5993122a5592e1f4fa6d240c15932eaf"
+    },
+    {
+      "cell_id": "initial:413:0",
+      "problem_id": 413,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nWhat is the most efficient way to remove real numbers in a complex array? I have tried numpy.delete and Remove all specific value from array and code of the form x[x != i].\nFor:\nimport numpy as np\nx = np.array([-2+1j, -1.4, -1.1, 0, 1.2, 2.2+2j, 3.1, 4.4, 8.3, 9.9, 10+0j, 14, 16.2])\nI want to end up with an array:\n[-2+1j, 2.2+2j]\nA:\n<code>\nimport numpy as np\nx = np.array([-2+1j, -1.4, -1.1, 0, 1.2, 2.2+2j, 3.1, 4.4, 8.3, 9.9, 10+0j, 14, 16.2])\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "032608b43df0c6a763dd81d708dc271760fa9ae276c7f615dcc56da9af43585a"
+    },
+    {
+      "cell_id": "initial:800:0",
+      "problem_id": 800,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nBasically, I am just trying to do a simple matrix multiplication, specifically, extract each column of it and normalize it by dividing it with its length.\n    #csr sparse matrix\n    self.__WeightMatrix__ = self.__WeightMatrix__.tocsr()\n    #iterate through columns\n    for Col in xrange(self.__WeightMatrix__.shape[1]):\n       Column = self.__WeightMatrix__[:,Col].data\n       List = [x**2 for x in Column]\n       #get the column length\n       Len = math.sqrt(sum(List))\n       #here I assumed dot(number,Column) would do a basic scalar product\n       dot((1/Len),Column)\n       #now what? how do I update the original column of the matrix, everything that have been returned are copies, which drove me nuts and missed pointers so much\nI've searched through the scipy sparse matrix documentations and got no useful information. I was hoping for a function to return a pointer/reference to the matrix so that I can directly modify its value. Thanks\nA:\n<code>\nfrom scipy import sparse\nimport numpy as np\nimport math\nsa = sparse.random(10, 10, density = 0.3, format = 'csr', random_state = 42)\n\n</code>\nsa = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2e559d538dc6e374b6e3738a64b1fd8eea83cab4d4de39f0c72bdeda98267661"
+    },
+    {
+      "cell_id": "initial:247:1",
+      "problem_id": 247,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\n\n\nI have a pandas series which values are numpy array. For simplicity, say\n\n\n\n\n    series = pd.Series([np.array([1,2,3,4]), np.array([5,6,7,8]), np.array([9,10,11,12])], index=['file1', 'file2', 'file3'])\n\n\nfile1       [1, 2, 3, 4]\nfile2       [5, 6, 7, 8]\nfile3    [9, 10, 11, 12]\n\n\nHow can I expand it to a dataframe of the form df_concatenated:\n    name  0   1   2   3\n0  file1  1   2   3   4\n1  file2  5   6   7   8\n2  file3  9  10  11  12\n\n\nA:\n<code>\nimport pandas as pd\nimport numpy as np\n\n\nseries = pd.Series([np.array([1,2,3,4]), np.array([5,6,7,8]), np.array([9,10,11,12])], index=['file1', 'file2', 'file3'])\n</code>\ndf = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "85a977128a1a9ca5472a0d7dac744a3371f2be80f50e6b8cd5332e2a9d70e4dc"
+    },
+    {
+      "cell_id": "initial:150:0",
+      "problem_id": 150,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nExample\nimport pandas as pd\nimport numpy as np\nd = {'l':  ['left', 'right', 'left', 'right', 'left', 'right'],\n     'r': ['right', 'left', 'right', 'left', 'right', 'left'],\n     'v': [-1, 1, -1, 1, -1, np.nan]}\ndf = pd.DataFrame(d)\n\n\nProblem\nWhen a grouped dataframe contains a value of np.NaN I want the grouped sum to be NaN as is given by the skipna=False flag for pd.Series.sum and also pd.DataFrame.sum however, this\nIn [235]: df.v.sum(skipna=False)\nOut[235]: nan\n\n\nHowever, this behavior is not reflected in the pandas.DataFrame.groupby object\nIn [237]: df.groupby('l')['v'].sum()['right']\nOut[237]: 2.0\n\n\nand cannot be forced by applying the np.sum method directly\nIn [238]: df.groupby('l')['v'].apply(np.sum)['right']\nOut[238]: 2.0\n\n\ndesired:\n       l    v\n0   left -3.0\n1  right  NaN\n\n\nA:\n<code>\nimport pandas as pd\nimport numpy as np\n\n\nd = {'l':  ['left', 'right', 'left', 'right', 'left', 'right'],\n     'r': ['right', 'left', 'right', 'left', 'right', 'left'],\n     'v': [-1, 1, -1, 1, -1, np.nan]}\ndf = pd.DataFrame(d)\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "9a9ad80c1bcaf09dff808395ae8ba88338e88fb744dd76ad3824496e36ee5030"
+    },
+    {
+      "cell_id": "initial:35:0",
+      "problem_id": 35,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have a script that generates a pandas data frame with a varying number of value columns. As an example, this df might be\nimport pandas as pd\ndf = pd.DataFrame({\n'group': ['A', 'A', 'A', 'B', 'B'],\n'group_color' : ['green', 'green', 'green', 'blue', 'blue'],\n'val1': [5, 2, 3, 4, 5], \n'val2' : [4, 2, 8, 5, 7]\n})\n  group group_color  val1  val2   val32\n0     A       green     5     4     4\n1     A       green     2     2     2\n2     A       green     3     8     8\n3     B        blue     4     5     5\n4     B        blue     5     7     7\n\n\nMy goal is to get the grouped mean for each of the value columns which end with '2' and get the grouped sum for others.\ndf.groupby('group').agg({\"group_color\": \"first\", \"val1\": \"sum\", \"val2\": \"mean\", \"val32\": \"mean\"})\n\n      group_color      val1      val2    val32\ngroup                                \nA           green  10.0  4.666667   4.666667\nB            blue  9.0  6.000000   6.000000\n\n\nbut that does not work when the data frame in question has more value columns (val3, val4 etc.).\nIs there a dynamical way?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({ 'group': ['A', 'A', 'A', 'B', 'B'], 'group_color' : ['green', 'green', 'green', 'blue', 'blue'], 'val1': [5, 2, 3, 4, 5], 'val2' : [4, 2, 8, 5, 7],'val42':[1,1,4,5,1] })\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "4ab9110e98ee8e8be88143b5c2612b51a40ed4401e4ef9a71e0dc31b0e9432b2"
+    },
+    {
+      "cell_id": "initial:735:1",
+      "problem_id": 735,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nGiven two sets of points in n-dimensional space, how can one map points from one set to the other, such that each point is only used once and the total Manhattan distance between the pairs of points is minimized?\nFor example,\nimport matplotlib.pyplot as plt\nimport numpy as np\n# create six points in 2d space; the first three belong to set \"A\" and the\n# second three belong to set \"B\"\nx = [1, 2, 3, 1.8, 1.9, 3.4]\ny = [2, 3, 1, 2.6, 3.4, 0.4]\ncolors = ['red'] * 3 + ['blue'] * 3\nplt.scatter(x, y, c=colors)\nplt.show()\nSo in the example above, the goal would be to map each red point to a blue point such that each blue point is only used once and the sum of the distances between points is minimized.\nThe application I have in mind involves a fairly small number of datapoints in 3-dimensional space, so the brute force approach might be fine, but I thought I would check to see if anyone knows of a more efficient or elegant solution first.\nThe result should be an assignment of points in second set to corresponding elements in the first set.\nFor example, a matching solution is\nPoints1 <-> Points2\n    0   ---     2\n    1   ---     0\n    2   ---     1\nand the result is [2, 0, 1]\n\nA:\n<code>\nimport numpy as np\nimport scipy.spatial\nimport scipy.optimize\npoints1 = np.array([(x, y) for x in np.linspace(-1,1,7) for y in np.linspace(-1,1,7)])\nN = points1.shape[0]\npoints2 = 2*np.random.rand(N,2)-1\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2bf97af84f9092d1273ce7881578cc344fe236c175650831e482af8ed577f138"
+    },
+    {
+      "cell_id": "initial:128:1",
+      "problem_id": 128,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have a pandas Dataframe like below:\nUserId    ProductId    Quantity\n1         1            6\n1         4            1\n1         7            3\n2         4            2\n3         2            7\n3         1            2\n\n\nNow, I want to randomly select the 20% of rows of this DataFrame, using df.sample(n), set random_state=0 and change the value of the ProductId column of these rows to zero. I would also like to keep the indexes of the altered rows. So the resulting DataFrame would be:\nUserId    ProductId    Quantity\n1         1            6\n1         4            1\n1         7            3\n2         0            2\n3         2            7\n3         0            2\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'UserId': [1, 1, 1, 2, 3, 3],\n                   'ProductId': [1, 4, 7, 4, 2, 1],\n                   'Quantity': [6, 1, 3, 2, 7, 2]})\n</code>\ndf = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "650088e4fd85ebe98202d5bbbd4506609a7fe8b722b7fe32bf29ec6570dc7a5e"
+    },
+    {
+      "cell_id": "initial:364:1",
+      "problem_id": 364,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nLists have a very simple method to insert elements:\na = [1,2,3,4]\na.insert(2,66)\nprint a\n[1, 2, 66, 3, 4]\nHowever, I’m confused about how to insert a row into an 2-dimensional array. e.g. changing\narray([[1,2],[3,4]])\ninto\narray([[1,2],[3,5],[3,4]])\nA:\n<code>\nimport numpy as np\na = np.array([[1,2],[3,4]])\n\npos = 1\nelement = [3,5]\n</code>\na = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "2cf5cf723a7f4fbf702a0e1d01c7d55f5993122a5592e1f4fa6d240c15932eaf"
+    },
+    {
+      "cell_id": "initial:413:1",
+      "problem_id": 413,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nWhat is the most efficient way to remove real numbers in a complex array? I have tried numpy.delete and Remove all specific value from array and code of the form x[x != i].\nFor:\nimport numpy as np\nx = np.array([-2+1j, -1.4, -1.1, 0, 1.2, 2.2+2j, 3.1, 4.4, 8.3, 9.9, 10+0j, 14, 16.2])\nI want to end up with an array:\n[-2+1j, 2.2+2j]\nA:\n<code>\nimport numpy as np\nx = np.array([-2+1j, -1.4, -1.1, 0, 1.2, 2.2+2j, 3.1, 4.4, 8.3, 9.9, 10+0j, 14, 16.2])\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "032608b43df0c6a763dd81d708dc271760fa9ae276c7f615dcc56da9af43585a"
+    },
+    {
+      "cell_id": "initial:303:0",
+      "problem_id": 303,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI want to convert a 1-dimensional array into a 2-dimensional array by specifying the number of columns in the 2D array. Something that would work like this:\n> import numpy as np\n> A = np.array([1,2,3,4,5,6,7])\n> B = vec2matrix(A,ncol=2)\n> B\narray([[1, 2],\n       [3, 4],\n       [5, 6]])\nNote that when A cannot be reshaped into a 2D array, we tend to discard elements which are at the end of A.\nDoes numpy have a function that works like my made-up function \"vec2matrix\"? (I understand that you can index a 1D array like a 2D array, but that isn't an option in the code I have - I need to make this conversion.)\nA:\n<code>\nimport numpy as np\nA = np.array([1,2,3,4,5,6,7])\nncol = 2\n</code>\nB = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "5d3a6a5133e00324606106c4cbf1e03b62b5e0633ea7683d9c6e63bba48bb228"
+    },
+    {
+      "cell_id": "initial:247:0",
+      "problem_id": 247,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\n\n\nI have a pandas series which values are numpy array. For simplicity, say\n\n\n\n\n    series = pd.Series([np.array([1,2,3,4]), np.array([5,6,7,8]), np.array([9,10,11,12])], index=['file1', 'file2', 'file3'])\n\n\nfile1       [1, 2, 3, 4]\nfile2       [5, 6, 7, 8]\nfile3    [9, 10, 11, 12]\n\n\nHow can I expand it to a dataframe of the form df_concatenated:\n    name  0   1   2   3\n0  file1  1   2   3   4\n1  file2  5   6   7   8\n2  file3  9  10  11  12\n\n\nA:\n<code>\nimport pandas as pd\nimport numpy as np\n\n\nseries = pd.Series([np.array([1,2,3,4]), np.array([5,6,7,8]), np.array([9,10,11,12])], index=['file1', 'file2', 'file3'])\n</code>\ndf = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "85a977128a1a9ca5472a0d7dac744a3371f2be80f50e6b8cd5332e2a9d70e4dc"
+    },
+    {
+      "cell_id": "initial:35:1",
+      "problem_id": 35,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have a script that generates a pandas data frame with a varying number of value columns. As an example, this df might be\nimport pandas as pd\ndf = pd.DataFrame({\n'group': ['A', 'A', 'A', 'B', 'B'],\n'group_color' : ['green', 'green', 'green', 'blue', 'blue'],\n'val1': [5, 2, 3, 4, 5], \n'val2' : [4, 2, 8, 5, 7]\n})\n  group group_color  val1  val2   val32\n0     A       green     5     4     4\n1     A       green     2     2     2\n2     A       green     3     8     8\n3     B        blue     4     5     5\n4     B        blue     5     7     7\n\n\nMy goal is to get the grouped mean for each of the value columns which end with '2' and get the grouped sum for others.\ndf.groupby('group').agg({\"group_color\": \"first\", \"val1\": \"sum\", \"val2\": \"mean\", \"val32\": \"mean\"})\n\n      group_color      val1      val2    val32\ngroup                                \nA           green  10.0  4.666667   4.666667\nB            blue  9.0  6.000000   6.000000\n\n\nbut that does not work when the data frame in question has more value columns (val3, val4 etc.).\nIs there a dynamical way?\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({ 'group': ['A', 'A', 'A', 'B', 'B'], 'group_color' : ['green', 'green', 'green', 'blue', 'blue'], 'val1': [5, 2, 3, 4, 5], 'val2' : [4, 2, 8, 5, 7],'val42':[1,1,4,5,1] })\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "4ab9110e98ee8e8be88143b5c2612b51a40ed4401e4ef9a71e0dc31b0e9432b2"
+    },
+    {
+      "cell_id": "initial:754:0",
+      "problem_id": 754,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nHow do we pass two datasets in scipy.stats.anderson_ksamp?\n\nThe anderson function asks only for one parameter and that should be 1-d array. So I am wondering how to pass two different arrays to be compared in it? \nFurther, I want to interpret the result, that is, telling whether the two different arrays are drawn from the same population at the 5% significance level, result should be `True` or `False` . \nA:\n<code>\nimport numpy as np\nimport scipy.stats as ss\nx1=[38.7,  41.5,  43.8,  44.5,  45.5,  46.0,  47.7,  58.0]\nx2=[39.2,  39.3,  39.7,  41.4,  41.8,  42.9,  43.3,  45.8]\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "550cea65f0c1475680da10458bb81278f1e0869b0c83b37a41cd7e2a04dcb6d3"
+    },
+    {
+      "cell_id": "initial:468:1",
+      "problem_id": 468,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI realize my question is fairly similar to Vectorized moving window on 2D array in numpy , but the answers there don't quite satisfy my needs.\nIs it possible to do a vectorized 2D moving window (rolling window) which includes so-called edge effects? What would be the most efficient way to do this?\nThat is, I would like to slide the center of a moving window across my grid, such that the center can move over each cell in the grid. When moving along the margins of the grid, this operation would return only the portion of the window that overlaps the grid. Where the window is entirely within the grid, the full window is returned. For example, if I have the grid:\na = array([[1,2,3,4],\n       [2,3,4,5],\n       [3,4,5,6],\n       [4,5,6,7]])\n…and I want to sample each point in this grid using a 3x3 window centered at that point, the operation should return a series of arrays, or, ideally, a series of views into the original array, as follows:\n[array([[1,2],[2,3]]), array([[1,2],[2,3],[3,4]]), array([[2,3],[3,4], [4,5]]), array([[3,4],[4,5]]), array([[1,2,3],[2,3,4]]), … , array([[5,6],[6,7]])]\nA:\n<code>\nimport numpy as np\na = np.array([[1,2,3,4],\n       [2,3,4,5],\n       [3,4,5,6],\n       [4,5,6,7]])\nsize = (3, 3)\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "8e8bfce05c40045c057ca865e405e596346e474f64dc87d18c7406782f4a2fa0"
+    },
+    {
+      "cell_id": "initial:754:1",
+      "problem_id": 754,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nHow do we pass two datasets in scipy.stats.anderson_ksamp?\n\nThe anderson function asks only for one parameter and that should be 1-d array. So I am wondering how to pass two different arrays to be compared in it? \nFurther, I want to interpret the result, that is, telling whether the two different arrays are drawn from the same population at the 5% significance level, result should be `True` or `False` . \nA:\n<code>\nimport numpy as np\nimport scipy.stats as ss\nx1=[38.7,  41.5,  43.8,  44.5,  45.5,  46.0,  47.7,  58.0]\nx2=[39.2,  39.3,  39.7,  41.4,  41.8,  42.9,  43.3,  45.8]\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "550cea65f0c1475680da10458bb81278f1e0869b0c83b37a41cd7e2a04dcb6d3"
+    },
+    {
+      "cell_id": "initial:468:0",
+      "problem_id": 468,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI realize my question is fairly similar to Vectorized moving window on 2D array in numpy , but the answers there don't quite satisfy my needs.\nIs it possible to do a vectorized 2D moving window (rolling window) which includes so-called edge effects? What would be the most efficient way to do this?\nThat is, I would like to slide the center of a moving window across my grid, such that the center can move over each cell in the grid. When moving along the margins of the grid, this operation would return only the portion of the window that overlaps the grid. Where the window is entirely within the grid, the full window is returned. For example, if I have the grid:\na = array([[1,2,3,4],\n       [2,3,4,5],\n       [3,4,5,6],\n       [4,5,6,7]])\n…and I want to sample each point in this grid using a 3x3 window centered at that point, the operation should return a series of arrays, or, ideally, a series of views into the original array, as follows:\n[array([[1,2],[2,3]]), array([[1,2],[2,3],[3,4]]), array([[2,3],[3,4], [4,5]]), array([[3,4],[4,5]]), array([[1,2,3],[2,3,4]]), … , array([[5,6],[6,7]])]\nA:\n<code>\nimport numpy as np\na = np.array([[1,2,3,4],\n       [2,3,4,5],\n       [3,4,5,6],\n       [4,5,6,7]])\nsize = (3, 3)\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "8e8bfce05c40045c057ca865e405e596346e474f64dc87d18c7406782f4a2fa0"
+    },
+    {
+      "cell_id": "initial:303:1",
+      "problem_id": 303,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI want to convert a 1-dimensional array into a 2-dimensional array by specifying the number of columns in the 2D array. Something that would work like this:\n> import numpy as np\n> A = np.array([1,2,3,4,5,6,7])\n> B = vec2matrix(A,ncol=2)\n> B\narray([[1, 2],\n       [3, 4],\n       [5, 6]])\nNote that when A cannot be reshaped into a 2D array, we tend to discard elements which are at the end of A.\nDoes numpy have a function that works like my made-up function \"vec2matrix\"? (I understand that you can index a 1D array like a 2D array, but that isn't an option in the code I have - I need to make this conversion.)\nA:\n<code>\nimport numpy as np\nA = np.array([1,2,3,4,5,6,7])\nncol = 2\n</code>\nB = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "5d3a6a5133e00324606106c4cbf1e03b62b5e0633ea7683d9c6e63bba48bb228"
+    },
+    {
+      "cell_id": "initial:809:1",
+      "problem_id": 809,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have an array of experimental values and a probability density function that supposedly describes their distribution:\ndef bekkers(x, a, m, d):\n    p = a*np.exp((-1*(x**(1/3) - m)**2)/(2*d**2))*x**(-2/3)\n    return(p)\nI estimated the parameters of my function using scipy.optimize.curve_fit and now I need to somehow test the goodness of fit. I found a scipy.stats.kstest function which suposedly does exactly what I need, but it requires a continuous distribution function. \nHow do I get the result of KStest? I have some sample_data from fitted function, and parameters of it.\nThen I want to see whether KStest result can reject the null hypothesis, based on p-value at 95% confidence level.\nHopefully, I want `result = True` for `reject`, `result = False` for `cannot reject`\nA:\n<code>\nimport numpy as np\nimport scipy as sp\nfrom scipy import integrate,stats\ndef bekkers(x, a, m, d):\n    p = a*np.exp((-1*(x**(1/3) - m)**2)/(2*d**2))*x**(-2/3)\n    return(p)\nrange_start = 1\nrange_end = 10\nestimated_a, estimated_m, estimated_d = 1,1,1\nsample_data = [1.5,1.6,1.8,2.1,2.2,3.3,4,6,8,9]\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "97d39a62089bce42f26f54b450ca13f3d1d180dfa5f8bf7d3f600e3bb080036c"
+    },
+    {
+      "cell_id": "initial:150:1",
+      "problem_id": 150,
+      "draw": 1,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nExample\nimport pandas as pd\nimport numpy as np\nd = {'l':  ['left', 'right', 'left', 'right', 'left', 'right'],\n     'r': ['right', 'left', 'right', 'left', 'right', 'left'],\n     'v': [-1, 1, -1, 1, -1, np.nan]}\ndf = pd.DataFrame(d)\n\n\nProblem\nWhen a grouped dataframe contains a value of np.NaN I want the grouped sum to be NaN as is given by the skipna=False flag for pd.Series.sum and also pd.DataFrame.sum however, this\nIn [235]: df.v.sum(skipna=False)\nOut[235]: nan\n\n\nHowever, this behavior is not reflected in the pandas.DataFrame.groupby object\nIn [237]: df.groupby('l')['v'].sum()['right']\nOut[237]: 2.0\n\n\nand cannot be forced by applying the np.sum method directly\nIn [238]: df.groupby('l')['v'].apply(np.sum)['right']\nOut[238]: 2.0\n\n\ndesired:\n       l    v\n0   left -3.0\n1  right  NaN\n\n\nA:\n<code>\nimport pandas as pd\nimport numpy as np\n\n\nd = {'l':  ['left', 'right', 'left', 'right', 'left', 'right'],\n     'r': ['right', 'left', 'right', 'left', 'right', 'left'],\n     'v': [-1, 1, -1, 1, -1, np.nan]}\ndf = pd.DataFrame(d)\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "9a9ad80c1bcaf09dff808395ae8ba88338e88fb744dd76ad3824496e36ee5030"
+    },
+    {
+      "cell_id": "initial:809:0",
+      "problem_id": 809,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have an array of experimental values and a probability density function that supposedly describes their distribution:\ndef bekkers(x, a, m, d):\n    p = a*np.exp((-1*(x**(1/3) - m)**2)/(2*d**2))*x**(-2/3)\n    return(p)\nI estimated the parameters of my function using scipy.optimize.curve_fit and now I need to somehow test the goodness of fit. I found a scipy.stats.kstest function which suposedly does exactly what I need, but it requires a continuous distribution function. \nHow do I get the result of KStest? I have some sample_data from fitted function, and parameters of it.\nThen I want to see whether KStest result can reject the null hypothesis, based on p-value at 95% confidence level.\nHopefully, I want `result = True` for `reject`, `result = False` for `cannot reject`\nA:\n<code>\nimport numpy as np\nimport scipy as sp\nfrom scipy import integrate,stats\ndef bekkers(x, a, m, d):\n    p = a*np.exp((-1*(x**(1/3) - m)**2)/(2*d**2))*x**(-2/3)\n    return(p)\nrange_start = 1\nrange_end = 10\nestimated_a, estimated_m, estimated_d = 1,1,1\nsample_data = [1.5,1.6,1.8,2.1,2.2,3.3,4,6,8,9]\n</code>\nresult = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "97d39a62089bce42f26f54b450ca13f3d1d180dfa5f8bf7d3f600e3bb080036c"
+    },
+    {
+      "cell_id": "initial:128:0",
+      "problem_id": 128,
+      "draw": 0,
+      "kind": "initial",
+      "arm": "N",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are solving a data-science code-completion task. The task ends at BEGIN SOLUTION followed by <code>. Return only the required Python continuation, optionally in one complete Python code fence. Preserve indentation. Do not emit prose, XML, hidden-test assumptions or the visible scaffold. The task and public execution define the contract; optional material is advisory."
+          },
+          {
+            "role": "user",
+            "content": "Problem:\nI have a pandas Dataframe like below:\nUserId    ProductId    Quantity\n1         1            6\n1         4            1\n1         7            3\n2         4            2\n3         2            7\n3         1            2\n\n\nNow, I want to randomly select the 20% of rows of this DataFrame, using df.sample(n), set random_state=0 and change the value of the ProductId column of these rows to zero. I would also like to keep the indexes of the altered rows. So the resulting DataFrame would be:\nUserId    ProductId    Quantity\n1         1            6\n1         4            1\n1         7            3\n2         0            2\n3         2            7\n3         0            2\n\n\nA:\n<code>\nimport pandas as pd\n\n\ndf = pd.DataFrame({'UserId': [1, 1, 1, 2, 3, 3],\n                   'ProductId': [1, 4, 7, 4, 2, 1],\n                   'Quantity': [6, 1, 3, 2, 7, 2]})\n</code>\ndf = ... # put solution in this variable\nBEGIN SOLUTION\n<code>\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "650088e4fd85ebe98202d5bbbd4506609a7fe8b722b7fe32bf29ec6570dc7a5e"
+    }
+  ],
+  "revision_cells": [
+    {
+      "cell_id": "revision:754:0:C",
+      "problem_id": 754,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:468:1:C",
+      "problem_id": 468,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:413:1:C",
+      "problem_id": 413,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:35:1:C",
+      "problem_id": 35,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:364:0:N",
+      "problem_id": 364,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:35:0:N",
+      "problem_id": 35,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:35:1:B",
+      "problem_id": 35,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:413:0:C",
+      "problem_id": 413,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:128:1:B",
+      "problem_id": 128,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:468:0:C",
+      "problem_id": 468,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:364:1:B",
+      "problem_id": 364,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:413:0:B",
+      "problem_id": 413,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:468:0:B",
+      "problem_id": 468,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:735:1:N",
+      "problem_id": 735,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:735:0:B",
+      "problem_id": 735,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:809:1:A",
+      "problem_id": 809,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:800:1:B",
+      "problem_id": 800,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:150:1:C",
+      "problem_id": 150,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:735:1:C",
+      "problem_id": 735,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:247:1:B",
+      "problem_id": 247,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:35:0:B",
+      "problem_id": 35,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:128:0:N",
+      "problem_id": 128,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:800:0:A",
+      "problem_id": 800,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:809:0:B",
+      "problem_id": 809,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:364:0:C",
+      "problem_id": 364,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:413:1:N",
+      "problem_id": 413,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:128:1:N",
+      "problem_id": 128,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:809:1:N",
+      "problem_id": 809,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:800:0:B",
+      "problem_id": 800,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:754:0:B",
+      "problem_id": 754,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:468:1:B",
+      "problem_id": 468,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:468:1:A",
+      "problem_id": 468,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:800:1:A",
+      "problem_id": 800,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:303:1:A",
+      "problem_id": 303,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:150:1:A",
+      "problem_id": 150,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:303:0:C",
+      "problem_id": 303,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:128:0:B",
+      "problem_id": 128,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:468:1:N",
+      "problem_id": 468,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:809:1:B",
+      "problem_id": 809,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:809:1:C",
+      "problem_id": 809,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:800:0:N",
+      "problem_id": 800,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:735:1:A",
+      "problem_id": 735,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:754:0:N",
+      "problem_id": 754,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:247:1:N",
+      "problem_id": 247,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:303:0:N",
+      "problem_id": 303,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:413:1:B",
+      "problem_id": 413,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:754:0:A",
+      "problem_id": 754,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:364:1:A",
+      "problem_id": 364,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:413:0:N",
+      "problem_id": 413,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:150:1:B",
+      "problem_id": 150,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:247:1:A",
+      "problem_id": 247,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:247:0:N",
+      "problem_id": 247,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:303:1:C",
+      "problem_id": 303,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:413:0:A",
+      "problem_id": 413,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:364:0:B",
+      "problem_id": 364,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:364:1:C",
+      "problem_id": 364,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:809:0:C",
+      "problem_id": 809,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:247:1:C",
+      "problem_id": 247,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:754:1:A",
+      "problem_id": 754,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:150:0:A",
+      "problem_id": 150,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:754:1:N",
+      "problem_id": 754,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:247:0:A",
+      "problem_id": 247,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:247:0:B",
+      "problem_id": 247,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:247:0:C",
+      "problem_id": 247,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:800:0:C",
+      "problem_id": 800,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:150:0:N",
+      "problem_id": 150,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:303:1:N",
+      "problem_id": 303,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:364:1:N",
+      "problem_id": 364,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:303:1:B",
+      "problem_id": 303,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:468:0:N",
+      "problem_id": 468,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:128:1:A",
+      "problem_id": 128,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:754:1:C",
+      "problem_id": 754,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:35:1:N",
+      "problem_id": 35,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:800:1:C",
+      "problem_id": 800,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:150:1:N",
+      "problem_id": 150,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:809:0:A",
+      "problem_id": 809,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:468:0:A",
+      "problem_id": 468,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:150:0:C",
+      "problem_id": 150,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:35:0:C",
+      "problem_id": 35,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:35:0:A",
+      "problem_id": 35,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:809:0:N",
+      "problem_id": 809,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:128:0:C",
+      "problem_id": 128,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:800:1:N",
+      "problem_id": 800,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:35:1:A",
+      "problem_id": 35,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:735:0:C",
+      "problem_id": 735,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:364:0:A",
+      "problem_id": 364,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:413:1:A",
+      "problem_id": 413,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:735:0:A",
+      "problem_id": 735,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:128:1:C",
+      "problem_id": 128,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "C"
+    },
+    {
+      "cell_id": "revision:754:1:B",
+      "problem_id": 754,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:303:0:A",
+      "problem_id": 303,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:735:0:N",
+      "problem_id": 735,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "N"
+    },
+    {
+      "cell_id": "revision:128:0:A",
+      "problem_id": 128,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "A"
+    },
+    {
+      "cell_id": "revision:735:1:B",
+      "problem_id": 735,
+      "draw": 1,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:303:0:B",
+      "problem_id": 303,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    },
+    {
+      "cell_id": "revision:150:0:B",
+      "problem_id": 150,
+      "draw": 0,
+      "kind": "revision",
+      "arm": "B"
+    }
+  ],
+  "workers": 4,
+  "timeout_s": 240,
+  "attempts": 1,
+  "schedule_seed": 440202,
+  "package_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python",
+  "revision_materials": "frozen visible prompt, matching initial candidate and public feedback",
+  "primary_endpoint": "final all hidden tests pass",
+  "frozen_at": 1791215609.5922732
+}

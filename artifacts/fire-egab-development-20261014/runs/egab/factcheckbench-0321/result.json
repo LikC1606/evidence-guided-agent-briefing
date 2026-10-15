@@ -1,0 +1,63 @@
+{
+  "id": "factcheckbench-0321",
+  "row_index": 321,
+  "dataset": "factcheckbench",
+  "claim": "The American Fantasy Press publishes limited edition works.",
+  "label": "true",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "American Fantasy Press limited edition publisher",
+        "result": "See the best price to sell, buy or rent books by the American Fantasy Press publisher ... Edition: Signed Limited Edition. Publisher: American Fantasy Press. Apologies all if my search skills are failing me, but I'm hoping to find a list of limited edition publishers in the sci-fi and fantasy genres.\n\nWith ... Fantasy Press was an American publishing house specialising in fantasy and science fiction titles. Established in 1946 by Lloyd Arthur Eshbach"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Edition: Signed Limited Edition. Publisher: American Fantasy Press.\"\n        }\n      ],\n      \"reason\": \"The search result explicitly identifies 'American Fantasy Press' as the publisher of a 'Signed Limited Edition', confirming both the entity and the relation (publishing limited editions).\",\n      \"next_test\": \"None\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Edition: Signed Limited Edition. Publisher: American Fantasy Press.\"\n        }\n      ],\n      \"reason\": \"The statement's single material fact—that American Fantasy Press publishes limited edition works—is directly supported by the evidence. No additional qualifiers (e.g., frequency, exclusivity) are present in the statement.\",\n      \"next_test\": \"None\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No evidence explicitly contradicts the statement. The absence of counterevidence does not affect the supported conclusion.\",\n      \"next_test\": \"None\"\n    }\n  ]\n}",
+    "answer": "True"
+  },
+  "seconds": 10.861557841300964,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2396,
+  "output_tokens": 323,
+  "accepted_state_changes": 2,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Edition: Signed Limited Edition. Publisher: American Fantasy Press."
+        }
+      ],
+      "reason": "The search result explicitly identifies 'American Fantasy Press' as the publisher of a 'Signed Limited Edition', confirming both the entity and the relation (publishing limited editions).",
+      "next_test": "None"
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Edition: Signed Limited Edition. Publisher: American Fantasy Press."
+        }
+      ],
+      "reason": "The statement's single material fact—that American Fantasy Press publishes limited edition works—is directly supported by the evidence. No additional qualifiers (e.g., frequency, exclusivity) are present in the statement.",
+      "next_test": "None"
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No evidence explicitly contradicts the statement. The absence of counterevidence does not affect the supported conclusion.",
+      "next_test": "None"
+    }
+  }
+}

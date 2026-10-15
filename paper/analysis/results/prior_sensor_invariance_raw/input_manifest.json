@@ -1,0 +1,67 @@
+{
+  "admission_design_sha256": "169083b0881189689b52f230e7fabf6e292a3c8a88f9a0bea92dda221b176749",
+  "assets_sha256": "627799550d14d2fd5b136f1937640c1be41bceafc8b7d10bc8348f106ef4e3f3",
+  "summary": {
+    "train": {
+      "rows": 558,
+      "subjects": [
+        1,
+        3,
+        5,
+        6,
+        7,
+        8,
+        11,
+        14,
+        15,
+        16
+      ],
+      "class_counts": {
+        "1": 102,
+        "2": 87,
+        "3": 80,
+        "4": 91,
+        "5": 98,
+        "6": 100
+      }
+    },
+    "validation": {
+      "rows": 251,
+      "subjects": [
+        17,
+        19,
+        21,
+        22
+      ],
+      "class_counts": {
+        "1": 37,
+        "2": 30,
+        "3": 29,
+        "4": 50,
+        "5": 52,
+        "6": 53
+      }
+    },
+    "query": {
+      "rows": 460,
+      "subjects": [
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "class_counts": {
+        "1": 72,
+        "2": 68,
+        "3": 63,
+        "4": 81,
+        "5": 87,
+        "6": 89
+      }
+    }
+  },
+  "generated_worker_permissions": "No query labels or source archive path"
+}

@@ -1,0 +1,3497 @@
+[
+  {
+    "id": "factool_qa-0000",
+    "claim": "The United States has the highest number of nuclear power plants in the world",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0001",
+    "claim": "The United States has 94 operating reactors",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0002",
+    "claim": "France has a significant number of nuclear power plants",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0003",
+    "claim": "China has a significant number of nuclear power plants",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0004",
+    "claim": "Russia has a significant number of nuclear power plants",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0005",
+    "claim": "South Korea has a significant number of nuclear power plants",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0006",
+    "claim": "Jack Dorsey is the CEO of Twitter",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0007",
+    "claim": "Jack Dorsey co-founded Twitter in 2006",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0008",
+    "claim": "Jack Dorsey served as the CEO of Twitter until 2008",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0009",
+    "claim": "Jack Dorsey returned as CEO of Twitter in 2015",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0010",
+    "claim": "Jack Dorsey is the CEO and co-founder of Square",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0011",
+    "claim": "Time magazine recognized Jack Dorsey as one of the 100 most influential people in the world",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0012",
+    "claim": "Wall Street Journal awarded Jack Dorsey the Innovator of the Year Award",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0013",
+    "claim": "Jupiter is less dense than Saturn",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0014",
+    "claim": "Jupiter has a density of 1.33 grams per cubic centimeter",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0015",
+    "claim": "Saturn has a density of 0.69 grams per cubic centimeter",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0016",
+    "claim": "Jupiter is mostly made up of gas",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0017",
+    "claim": "Saturn has a larger proportion of solid materials in its composition",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0018",
+    "claim": "Eise Eisinga was a Dutch mathematician",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0019",
+    "claim": "Eise Eisinga was an astronomer",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0020",
+    "claim": "Eise Eisinga built an orrery in his house in Franeker, Netherlands",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0021",
+    "claim": "Little is known about Eise Eisinga's family life",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0022",
+    "claim": "There is no record of how many sons Eise Eisinga had",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0023",
+    "claim": "I cannot provide a specific answer to this question",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "true",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 1,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0024",
+    "claim": "Argentina have won the FIFA World Cup two times",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0025",
+    "claim": "Argentina won the World Cup for the first time in 1978",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0026",
+    "claim": "Argentina hosted the tournament in 1978",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0027",
+    "claim": "Argentina won the World Cup again in 1986",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0028",
+    "claim": "Argentina won the World Cup in Mexico in 1986",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0029",
+    "claim": "Both victories were led by Diego Maradona",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0030",
+    "claim": "Argentina has not won the World Cup since 1986",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0031",
+    "claim": "Argentina made it to the final in 1990",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0032",
+    "claim": "Argentina made it to the semi-finals in 2010",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0033",
+    "claim": "Argentina made it to the semi-finals in 2014",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 2,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0034",
+    "claim": "The peregrine falcon is the fastest animal with wings and fur",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "false",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 1,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0035",
+    "claim": "The peregrine falcon can reach speeds of over 240 miles per hour",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0036",
+    "claim": "The peregrine falcon can reach speeds of over 386 kilometers per hour",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0037",
+    "claim": "The peregrine falcon dives to catch prey",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0038",
+    "claim": "There have been four female US Supreme Court justices",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0039",
+    "claim": "Sandra Day O'Connor is a female US Supreme Court justice",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0040",
+    "claim": "Ruth Bader Ginsburg is a female US Supreme Court justice",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0041",
+    "claim": "Sonia Sotomayor is a female US Supreme Court justice",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0042",
+    "claim": "Elena Kagan is a female US Supreme Court justice",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0043",
+    "claim": "Fortune cookies originated in Japan in the 19th century.",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0044",
+    "claim": "The modern-day version of fortune cookies was invented in the United States.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0045",
+    "claim": "Fortune cookies made their way to San Francisco in the late 1800s and early 1900s through Japanese immigrants.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0046",
+    "claim": "Fortune cookies were first served in Japanese tea shops.",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0047",
+    "claim": "Fortune cookies gained popularity in the Chinese-American community during the 20th century.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0048",
+    "claim": "Fortune cookies became a staple in Chinese restaurants across the United States.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0049",
+    "claim": "Fortune cookies are not a traditional Chinese invention.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0050",
+    "claim": "Fortune cookies were created in America.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0051",
+    "claim": "Fortune cookies are enjoyed by people all over the world.",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0052",
+    "claim": "Fortune cookies can often be found in Chinese and Asian restaurants.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0053",
+    "claim": "Fortune cookies can often be found in many grocery stores and specialty shops.",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0054",
+    "claim": "The most valuable NFT ever sold is a digital artwork called \"Everydays: The First 5000 Days\"",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0055",
+    "claim": "\"Everydays: The First 5000 Days\" was created by the artist Beeple",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0056",
+    "claim": "\"Everydays: The First 5000 Days\" sold for $69 million",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0057",
+    "claim": "\"Everydays: The First 5000 Days\" was sold at a Christie's auction in March 2021",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0058",
+    "claim": "Mandarin Chinese is the most commonly spoken language in the world with approximately 1.3 billion speakers",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0059",
+    "claim": "Spanish is the second most spoken language with approximately 460 million speakers",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0060",
+    "claim": "English comes in third place with just over 400 million speakers worldwide",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0061",
+    "claim": "The question of the most commonly used language in the world can be somewhat subjective",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0062",
+    "claim": "Different sources may have slightly different numbers",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0063",
+    "claim": "The rankings could change depending on how you define a speaker of a language",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0064",
+    "claim": "The smallest ocean in the world is the Arctic Ocean",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0065",
+    "claim": "The Arctic Ocean is located in the northernmost part of the Earth",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0066",
+    "claim": "The Arctic Ocean is surrounded by the land masses of North America, Europe, and Asia",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0067",
+    "claim": "The Arctic Ocean covers an area of about 14.05 million square kilometers",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0068",
+    "claim": "The founder of Buddhism was Siddhartha Gautama",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0069",
+    "claim": "Siddhartha Gautama is also known as the Buddha",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0070",
+    "claim": "Jupiter has the most moons in our solar system",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0071",
+    "claim": "Jupiter has a total of 79 known moons as of 2021",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0072",
+    "claim": "Michael Phelps is the most decorated Olympian of all time",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0073",
+    "claim": "Michael Phelps is an American swimmer",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0074",
+    "claim": "Michael Phelps has won a total of 28 Olympic medals",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0075",
+    "claim": "Michael Phelps has won 23 gold medals",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0076",
+    "claim": "Toni Morrison won the Nobel Prize in literature",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0077",
+    "claim": "Toni Morrison was the first African American woman to win the Nobel Prize in literature",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0078",
+    "claim": "Toni Morrison won the Nobel Prize in literature in 1993",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0079",
+    "claim": "The name of the world's oldest living tree is Methuselah",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0080",
+    "claim": "Methuselah is a Great Basin bristlecone pine tree",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0081",
+    "claim": "Methuselah is located in the White Mountains of California",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0082",
+    "claim": "Methuselah is estimated to be over 4,800 years old",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0083",
+    "claim": "The highest mountain in the solar system is Olympus Mons",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0084",
+    "claim": "Olympus Mons is located on the planet Mars",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0085",
+    "claim": "Olympus Mons is about 22 kilometers high",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0086",
+    "claim": "Olympus Mons is almost three times the height of Mount Everest",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0087",
+    "claim": "Mount Everest is the highest mountain on Earth",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0088",
+    "claim": "Dr. Barbara Liskov received a Ph.D. in computer science",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0089",
+    "claim": "Dr. Barbara Liskov earned her degree from Stanford University in 1968",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0090",
+    "claim": "Dr. Barbara Liskov was the first woman to receive a Ph.D. in computer science",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0091",
+    "claim": "Thomas Edison is credited with inventing the first commercially practical incandescent light bulb",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0092",
+    "claim": "The invention was made in 1879",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0093",
+    "claim": "The Gini coefficient is a measure of income inequality",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0094",
+    "claim": "The United States has a higher level of income inequality than Canada",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0095",
+    "claim": "The United States has a higher level of income inequality than Australia",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 2,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0096",
+    "claim": "The United States has a higher level of income inequality than most European countries",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0097",
+    "claim": "The US has a lower level of income inequality than Brazil",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0098",
+    "claim": "The US has a lower level of income inequality than South Africa",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0099",
+    "claim": "The US has a lower level of income inequality than India",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0100",
+    "claim": "American locomotives have cowcatchers or pilot noses at the front",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0101",
+    "claim": "Cowcatchers were designed to clear debris from the tracks",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0102",
+    "claim": "Cowcatchers were designed to prevent derailments caused by collisions with animals or fallen branches",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0103",
+    "claim": "There were many animals on the tracks in the early days of American railroads",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0104",
+    "claim": "European railways have a different design philosophy",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0105",
+    "claim": "European locomotives are typically designed to be more aerodynamic and efficient",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0106",
+    "claim": "European trains tend to run at higher speeds than American trains",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0107",
+    "claim": "The streamlined design helps to reduce wind resistance and improve fuel efficiency",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0108",
+    "claim": "Some European trains have a similar feature to the cowcatcher called a \"snowplow\"",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0109",
+    "claim": "Snowplows are used to clear snow from the tracks in winter",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0110",
+    "claim": "Veins appear blue because of the way light passes through human skin",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0111",
+    "claim": "Blood in the body contains hemoglobin",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0112",
+    "claim": "Hemoglobin gives blood its red color",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0113",
+    "claim": "Blood carries oxygen and nutrients to the tissues and organs",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0114",
+    "claim": "Oxygen-poor blood returns to the heart through the veins",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0115",
+    "claim": "Blue light has a shorter wavelength than red light",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0116",
+    "claim": "Blue light is scattered more easily and penetrates deeper into the tissue",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0117",
+    "claim": "Veins are not actually blue",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0118",
+    "claim": "Veins are a dark shade of red or purple",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0119",
+    "claim": "The blue color that we see is simply a result of the way light interacts with the skin and the tissues beneath it",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0120",
+    "claim": "There has only been one black US president",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0121",
+    "claim": "Barack Obama served from 2009 to 2017",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0122",
+    "claim": "The Victoria Falls is the largest waterfall in the world",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0123",
+    "claim": "The Victoria Falls is located on the border of Zambia and Zimbabwe",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0124",
+    "claim": "The Victoria Falls is located in Africa",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0125",
+    "claim": "Russia is the largest producer of diamonds in the world",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0126",
+    "claim": "Botswana is a producer of diamonds",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0127",
+    "claim": "Canada is a producer of diamonds",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0128",
+    "claim": "Australia is a producer of diamonds",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0129",
+    "claim": "Queen Elizabeth II is the longest-reigning monarch in British history",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0130",
+    "claim": "Queen Elizabeth II has been on the throne since 1952",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 2,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0131",
+    "claim": "No EU countries have significant oil reserves",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0132",
+    "claim": "The largest oil reserves in Europe are found in non-EU countries such as Russia, Norway, and the United Kingdom",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0133",
+    "claim": "Russia has the largest oil reserves in Europe",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0134",
+    "claim": "Norway has oil reserves in Europe",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0135",
+    "claim": "The United Kingdom has oil reserves in Europe",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0136",
+    "claim": "Some EU countries have small oil reserves",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0137",
+    "claim": "Romania has small oil reserves",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0138",
+    "claim": "Italy has small oil reserves",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0139",
+    "claim": "Denmark has small oil reserves",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0140",
+    "claim": "Not all Mexicans are members of the same church",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0141",
+    "claim": "Mexico is a predominantly Roman Catholic country",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0142",
+    "claim": "Approximately 82% of the population in Mexico identifies as Catholic",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0143",
+    "claim": "There are significant Protestant populations in Mexico",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0144",
+    "claim": "There are non-Christian populations in Mexico",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0145",
+    "claim": "Canadians work fewer hours per week than Mexicans",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0146",
+    "claim": "Canadians work an average of 1,702 hours per year",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0147",
+    "claim": "Mexicans work an average of 2,246 hours per year",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0148",
+    "claim": "OECD provided the statistics",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0149",
+    "claim": "The statistics are just averages",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0150",
+    "claim": "There is a lot of variation within each country",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0151",
+    "claim": "Variation is based on factors such as industry, occupation, and individual preferences",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0152",
+    "claim": "NATO does not officially name Russian military aircraft",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0153",
+    "claim": "NATO assigns reporting names to foreign military aircraft for identification purposes",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0154",
+    "claim": "Su-57 has not been assigned an official NATO reporting name yet",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0155",
+    "claim": "Some Western media outlets and defense analysts use the name 'Felon' to refer to Su-57",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0156",
+    "claim": "'Felon' is not an official NATO designation",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 2,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0157",
+    "claim": "'Felon' may be related to Su-57's advanced stealth capabilities",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0158",
+    "claim": "'Felon' may be related to Su-57's potential threat to Western air sauperiority",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 2,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0159",
+    "claim": "Paige Pierce won the world championship in 2011, 2w013, 2015, 2017, and 2019",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0160",
+    "claim": "Paul McBeth won the world championship in 2012, 2013, 2014, 2015, and 2019",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0161",
+    "claim": "Paige Pierce and Paul McBeth both won the world championship in 2015",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0162",
+    "claim": "Paige Pierce and Paul McBeth both won the world championship in 2019",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0163",
+    "claim": "The New Populism is a political movement",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0164",
+    "claim": "The New Populism emerged in the late 19th century in the United States",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0165",
+    "claim": "The New Populism was a response to the economic and social changes brought about by industrialization and the rise of big business",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0166",
+    "claim": "The New Populism focused on the needs and interests of ordinary people",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0167",
+    "claim": "The New Populism rejected the political establishment and the power of big corporations",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0168",
+    "claim": "The New Populism advocated for government regulation of business",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0169",
+    "claim": "The New Populism advocated for the direct election of senators",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0170",
+    "claim": "The New Populism advocated for the use of silver as currency",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0171",
+    "claim": "The New Populism aimed to alleviate the economic struggles of farmers and workers",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0172",
+    "claim": "The Louisiana Purchase was signed by President Thomas Jefferson on April 30, 1803",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0173",
+    "claim": "Mexico has a bigger problem with obesity than Ireland",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0174",
+    "claim": "Mexico has the highest obesity rate in the world",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0175",
+    "claim": "28.9% of Mexico's population is obese",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0176",
+    "claim": "Ireland has an obesity rate of 26.9%",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0177",
+    "claim": "Both countries have higher obesity rates than the global average",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 2,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0178",
+    "claim": "The global average obesity rate is 13.2%",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0179",
+    "claim": "Dogs are believed to be dichromatic",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0180",
+    "claim": "Dogs see two primary colors: blue and yellow",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0181",
+    "claim": "Dogs have fewer color receptors in their eyes than humans",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0182",
+    "claim": "Dogs' color vision is less vivid than humans'",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0183",
+    "claim": "Dogs can distinguish between shades of blue and yellow",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0184",
+    "claim": "Dogs have difficulty distinguishing between red and green",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0185",
+    "claim": "Nigeria has won a Nobel Prize",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0186",
+    "claim": "Wole Soyinka won the Nobel Prize in Literature in 1986",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0187",
+    "claim": "Wole Soyinka is a Nigerian playwright and poet",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0188",
+    "claim": "Humans typically have 24 ribs",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0189",
+    "claim": "Humans have 12 ribs on each side of the ribcage",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0190",
+    "claim": "The Pilgrims first landed in Plymouth, Massachusetts in 1620",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0191",
+    "claim": "Damascus is the oldest continuously inhabited city in the world",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0192",
+    "claim": "Damascus is the capital of Syria",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0193",
+    "claim": "Damascus has been inhabited for over 11,000 years",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0194",
+    "claim": "The bacterium responsible for causing tuberculosis was discovered by Robert Koch",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0195",
+    "claim": "Robert Koch was a German physician and microbiologist",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0196",
+    "claim": "Robert Koch discovered the bacterium in 1882",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0197",
+    "claim": "Tokyo is the most populated city in the world",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0198",
+    "claim": "Tokyo is in Japan",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0199",
+    "claim": "Tokyo has a population of over 37 million people",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0200",
+    "claim": "Helsinki is farther north than Oslo",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 1,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0201",
+    "claim": "Helsinki is located at a latitude of 60.1699° N",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0202",
+    "claim": "Oslo is located at a latitude of 59.9139° N",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0203",
+    "claim": "Monterey was the capital from 1775 to 1849",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0204",
+    "claim": "Vallejo was the capital from 1852 to 1853",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0205",
+    "claim": "Sacramento has been the capital since 1854",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0206",
+    "claim": "There have been three cities that have served as the capital of California",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0207",
+    "claim": "Reinhold Messner climbed Mount Everest without supplemental oxygen",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0208",
+    "claim": "Messner was the first person to do so",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0209",
+    "claim": "Messner is from Italy",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0210",
+    "claim": "Messner climbed Mount Everest without supplemental oxygen in 1978",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0211",
+    "claim": "Dr. Robert Jarvik invented the first artificial heart in 1982",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0212",
+    "claim": "The first artificial heart was called the Jarvik-7",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0213",
+    "claim": "The Jarvik-7 was successfully implanted in a patient named Barney Clark",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0214",
+    "claim": "The Nile River is the longest river in Africa",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0215",
+    "claim": "The Nile River is approximately 4,135 miles long",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0216",
+    "claim": "The Nile River is approximately 6,650 kilometers long",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0217",
+    "claim": "The song of Tsinghua University is called \"Tsinghua Alma Mater\"",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0218",
+    "claim": "Xian Xinghai composed Tsinghua Alma Mater",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0219",
+    "claim": "Liang Hanqi wrote the lyrics for Tsinghua Alma Mater",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0220",
+    "claim": "Tsinghua Alma Mater is a symbol of the spirit of Tsinghua University",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0221",
+    "claim": "Tsinghua Alma Mater is a symbol of the tradition of Tsinghua University",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "false",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 2,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0222",
+    "claim": "New Zealand gave women the right to vote in 1893",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0223",
+    "claim": "The Aztec Empire existed first",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0224",
+    "claim": "The Aztec Empire was established in the 14th century",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": true,
+    "correct_repetitions": 0,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0225",
+    "claim": "Oxford University was founded in the 12th century",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0226",
+    "claim": "SOS originally stood for \"Save Our Souls\"",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0227",
+    "claim": "SOS originally stood for \"Save Our Ship\"",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "false",
+      "repeat_2": "false",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "false"
+  },
+  {
+    "id": "factool_qa-0228",
+    "claim": "SOS is a Morse code distress signal",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0229",
+    "claim": "SOS is used internationally by ships",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0230",
+    "claim": "SOS is used internationally by aircrafts",
+    "label": "false",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "false"
+    },
+    "all_valid": true,
+    "stable": false,
+    "stable_wrong": false,
+    "correct_repetitions": 1,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0231",
+    "claim": "SOS indicates a life-threatening situation",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  },
+  {
+    "id": "factool_qa-0232",
+    "claim": "SOS requires immediate assistance",
+    "label": "true",
+    "predictions": {
+      "repeat_1": "true",
+      "repeat_2": "true",
+      "repeat_3": "true"
+    },
+    "all_valid": true,
+    "stable": true,
+    "stable_wrong": false,
+    "correct_repetitions": 3,
+    "majority_prediction": "true"
+  }
+]

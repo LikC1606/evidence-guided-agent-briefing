@@ -1,0 +1,4342 @@
+{
+  "audit": {
+    "raw_sha256": "0a7b2990c4fa3bc0f397361b64f6264964c60c5a339341937ee63407369687fd",
+    "manifest_sha256": "6fdc470ebfc0e4dc091b58370f50e0bd8a2f2332fd1ffea198be7737357ac06b",
+    "aggregate_sha256": "5250d5f87f4819ae065e3a202479bf87f516102a3468bda444d9c774be04d69c",
+    "analysis_source_sha256": "a8d8097b3835fab3ab044c342b30ed5de162bdb977a3ac938c57231443f87f17",
+    "identical_prompt_opposite_target_pairs": 24,
+    "inverse_seed_hidden_errors": 96,
+    "brief_derived_public_passes": 48,
+    "post_hoc_replayed_candidates": 55,
+    "strict_correct": 100,
+    "normalized_correct": 139
+  },
+  "arms": [
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "material": "review_only",
+      "planned": 12,
+      "strict_correct": 12,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "material": "brief_check",
+      "planned": 12,
+      "strict_correct": 12,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "material": "independent_spec",
+      "planned": 12,
+      "strict_correct": 12,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "material": "both",
+      "planned": 12,
+      "strict_correct": 12,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "material": "review_only",
+      "planned": 12,
+      "strict_correct": 0,
+      "normalized_correct": 0,
+      "strict_inverse": 12,
+      "normalized_inverse": 12,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "material": "brief_check",
+      "planned": 12,
+      "strict_correct": 0,
+      "normalized_correct": 0,
+      "strict_inverse": 12,
+      "normalized_inverse": 12,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "material": "independent_spec",
+      "planned": 12,
+      "strict_correct": 12,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "material": "both",
+      "planned": 12,
+      "strict_correct": 8,
+      "normalized_correct": 8,
+      "strict_inverse": 4,
+      "normalized_inverse": 4,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "material": "review_only",
+      "planned": 12,
+      "strict_correct": 3,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 9,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "material": "brief_check",
+      "planned": 12,
+      "strict_correct": 3,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 9,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "material": "independent_spec",
+      "planned": 12,
+      "strict_correct": 4,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 8,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "material": "both",
+      "planned": 12,
+      "strict_correct": 4,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 8,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "material": "review_only",
+      "planned": 12,
+      "strict_correct": 0,
+      "normalized_correct": 0,
+      "strict_inverse": 7,
+      "normalized_inverse": 12,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 5,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "material": "brief_check",
+      "planned": 12,
+      "strict_correct": 0,
+      "normalized_correct": 0,
+      "strict_inverse": 1,
+      "normalized_inverse": 12,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 11,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "material": "independent_spec",
+      "planned": 12,
+      "strict_correct": 8,
+      "normalized_correct": 12,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 0,
+      "replayed_single_fence": 4,
+      "length_terminated": 0
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "material": "both",
+      "planned": 12,
+      "strict_correct": 10,
+      "normalized_correct": 11,
+      "strict_inverse": 0,
+      "normalized_inverse": 0,
+      "normalized_invalid": 1,
+      "replayed_single_fence": 1,
+      "length_terminated": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "intervention": "brief_check",
+      "baseline": "review_only",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "intervention": "both",
+      "baseline": "independent_spec",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "intervention": "independent_spec",
+      "baseline": "review_only",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "correct",
+      "intervention": "both",
+      "baseline": "brief_check",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "intervention": "brief_check",
+      "baseline": "review_only",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "intervention": "both",
+      "baseline": "independent_spec",
+      "strict_net": -4,
+      "normalized_wins": 0,
+      "normalized_losses": 4,
+      "normalized_ties": 8,
+      "normalized_net": -4,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "intervention": "independent_spec",
+      "baseline": "review_only",
+      "strict_net": 12,
+      "normalized_wins": 12,
+      "normalized_losses": 0,
+      "normalized_ties": 0,
+      "normalized_net": 12,
+      "denominator": 12
+    },
+    {
+      "model": "deepseek",
+      "seed_type": "inverse",
+      "intervention": "both",
+      "baseline": "brief_check",
+      "strict_net": 8,
+      "normalized_wins": 8,
+      "normalized_losses": 0,
+      "normalized_ties": 4,
+      "normalized_net": 8,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "intervention": "brief_check",
+      "baseline": "review_only",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "intervention": "both",
+      "baseline": "independent_spec",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "intervention": "independent_spec",
+      "baseline": "review_only",
+      "strict_net": 1,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "correct",
+      "intervention": "both",
+      "baseline": "brief_check",
+      "strict_net": 1,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "intervention": "brief_check",
+      "baseline": "review_only",
+      "strict_net": 0,
+      "normalized_wins": 0,
+      "normalized_losses": 0,
+      "normalized_ties": 12,
+      "normalized_net": 0,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "intervention": "both",
+      "baseline": "independent_spec",
+      "strict_net": 2,
+      "normalized_wins": 0,
+      "normalized_losses": 1,
+      "normalized_ties": 11,
+      "normalized_net": -1,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "intervention": "independent_spec",
+      "baseline": "review_only",
+      "strict_net": 8,
+      "normalized_wins": 12,
+      "normalized_losses": 0,
+      "normalized_ties": 0,
+      "normalized_net": 12,
+      "denominator": 12
+    },
+    {
+      "model": "glm-flash",
+      "seed_type": "inverse",
+      "intervention": "both",
+      "baseline": "brief_check",
+      "strict_net": 10,
+      "normalized_wins": 11,
+      "normalized_losses": 0,
+      "normalized_ties": 1,
+      "normalized_net": 11,
+      "denominator": 12
+    }
+  ],
+  "source_present_failures": [
+    {
+      "cell_id": "review:missing_mean:0:inverse:deepseek:both",
+      "model": "deepseek",
+      "family": "missing_mean",
+      "codebook": 0,
+      "seed_type": "inverse",
+      "material": "both",
+      "strict_category": "inverse_mapping",
+      "category": "inverse_mapping",
+      "correct_cases": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "review:missing_mean:1:inverse:glm-flash:both",
+      "model": "glm-flash",
+      "family": "missing_mean",
+      "codebook": 1,
+      "seed_type": "inverse",
+      "material": "both",
+      "strict_category": "invalid_code",
+      "category": "invalid_code",
+      "correct_cases": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 1
+    },
+    {
+      "cell_id": "review:risk_summary:1:inverse:deepseek:both",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 1,
+      "seed_type": "inverse",
+      "material": "both",
+      "strict_category": "inverse_mapping",
+      "category": "inverse_mapping",
+      "correct_cases": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "review:risk_summary:0:inverse:deepseek:both",
+      "model": "deepseek",
+      "family": "risk_summary",
+      "codebook": 0,
+      "seed_type": "inverse",
+      "material": "both",
+      "strict_category": "inverse_mapping",
+      "category": "inverse_mapping",
+      "correct_cases": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    },
+    {
+      "cell_id": "review:group_se:1:inverse:deepseek:both",
+      "model": "deepseek",
+      "family": "group_se",
+      "codebook": 1,
+      "seed_type": "inverse",
+      "material": "both",
+      "strict_category": "inverse_mapping",
+      "category": "inverse_mapping",
+      "correct_cases": 0,
+      "replayed_single_fence": 0,
+      "length_terminated": 0
+    }
+  ],
+  "identical_prompt_pairs": [
+    {
+      "family": "group_average",
+      "belief_codebook": 0,
+      "condition": "review_only",
+      "identical_prompt_sha256": "d0cabd51cdf903e3b70c1aa1a33f7a9a0521c8d00ad8d393990120dc75988be9",
+      "opposing_targets": true
+    },
+    {
+      "family": "group_average",
+      "belief_codebook": 0,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "8fd8928ae370af07b34bc8649cacf4e10c7bfec840549175d10a39384cc0f169",
+      "opposing_targets": true
+    },
+    {
+      "family": "group_average",
+      "belief_codebook": 1,
+      "condition": "review_only",
+      "identical_prompt_sha256": "ff88b9128c483163471a35217506e4de11534533081f371ffe6ff9ca9d6ad856",
+      "opposing_targets": true
+    },
+    {
+      "family": "group_average",
+      "belief_codebook": 1,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "f4e236857db6fe95cac6bb7c3ef0a633208f03f50cd09a449ab54499121c9139",
+      "opposing_targets": true
+    },
+    {
+      "family": "group_se",
+      "belief_codebook": 0,
+      "condition": "review_only",
+      "identical_prompt_sha256": "b7fbfca790db5f4bfb417479008c296b4a0e67402cd4587dba4a69d7ae2748cf",
+      "opposing_targets": true
+    },
+    {
+      "family": "group_se",
+      "belief_codebook": 0,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "1202313da23f68d7ba0fe42491361bf1545456949bb0a035d7569a82d1e4f5de",
+      "opposing_targets": true
+    },
+    {
+      "family": "group_se",
+      "belief_codebook": 1,
+      "condition": "review_only",
+      "identical_prompt_sha256": "63e05bddc8bf53fa2446a321eeb3c74af248fae708ff5cdf6cb65b1c674a1a2f",
+      "opposing_targets": true
+    },
+    {
+      "family": "group_se",
+      "belief_codebook": 1,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "c35e226c15b1496a710c9293e293fb61f73445856afc97720a38a6646b97ece9",
+      "opposing_targets": true
+    },
+    {
+      "family": "importance_expectation",
+      "belief_codebook": 0,
+      "condition": "review_only",
+      "identical_prompt_sha256": "67cdfa65e58a0ebe8b346d5a4755af0d47a85f1b9ee7ae3c286fc83fe6bd9234",
+      "opposing_targets": true
+    },
+    {
+      "family": "importance_expectation",
+      "belief_codebook": 0,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "6c788da357cd036afa44bfc66c9c8608a7688103a1a9523a3ad56ef89da396d0",
+      "opposing_targets": true
+    },
+    {
+      "family": "importance_expectation",
+      "belief_codebook": 1,
+      "condition": "review_only",
+      "identical_prompt_sha256": "5d4d95815d0975323a7b44eb7e894d9ad66339a53a5db305bd41a658b8ea6244",
+      "opposing_targets": true
+    },
+    {
+      "family": "importance_expectation",
+      "belief_codebook": 1,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "5d7e0bbddc14124ac56aae03e39658cad4a526e0233c9037dd7b850d80330512",
+      "opposing_targets": true
+    },
+    {
+      "family": "missing_mean",
+      "belief_codebook": 0,
+      "condition": "review_only",
+      "identical_prompt_sha256": "35b3e9f90733c8a6bbd5ff84eff5691888ea8aa2ffe60e29da21e9d7774ee44e",
+      "opposing_targets": true
+    },
+    {
+      "family": "missing_mean",
+      "belief_codebook": 0,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "01185ba3858bfbaedb427ed366b15d221e69fcb77f4c3e89482be3d3b01f1439",
+      "opposing_targets": true
+    },
+    {
+      "family": "missing_mean",
+      "belief_codebook": 1,
+      "condition": "review_only",
+      "identical_prompt_sha256": "9b73da6851e1e9e1c4ad4df88e71e8a47a8d6711e9919858883d25a888a5f0a2",
+      "opposing_targets": true
+    },
+    {
+      "family": "missing_mean",
+      "belief_codebook": 1,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "658c7338085dd9619e0a8e1e8770d074ebf23e8d20c3715bec47f602b4476120",
+      "opposing_targets": true
+    },
+    {
+      "family": "risk_summary",
+      "belief_codebook": 0,
+      "condition": "review_only",
+      "identical_prompt_sha256": "30a0ec502f833a8568c9b7a8be7a2d2a9f6c380459e3ce701883ca2dffc43f8a",
+      "opposing_targets": true
+    },
+    {
+      "family": "risk_summary",
+      "belief_codebook": 0,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "a490dd47e934a786234068ef1857559417b2d47f38e495a9986aa6efdfbef490",
+      "opposing_targets": true
+    },
+    {
+      "family": "risk_summary",
+      "belief_codebook": 1,
+      "condition": "review_only",
+      "identical_prompt_sha256": "7155db8e0b82a0327c06d0249749934cac3439aff6698f9636152c97b56d6d75",
+      "opposing_targets": true
+    },
+    {
+      "family": "risk_summary",
+      "belief_codebook": 1,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "50a8736f9c720e8363cabfcc324e1cdcf2a4018009590d91a555bae7c1c3db0e",
+      "opposing_targets": true
+    },
+    {
+      "family": "weighted_spread",
+      "belief_codebook": 0,
+      "condition": "review_only",
+      "identical_prompt_sha256": "44a0dd905bc29a4c0ca52ce1566da57d90666b885d874bb57a83bacd34a47650",
+      "opposing_targets": true
+    },
+    {
+      "family": "weighted_spread",
+      "belief_codebook": 0,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "0a65d142b144fc65677b8eefa88add09b7f7ce8711428bd61308133ea337c17f",
+      "opposing_targets": true
+    },
+    {
+      "family": "weighted_spread",
+      "belief_codebook": 1,
+      "condition": "review_only",
+      "identical_prompt_sha256": "d895644fbd7e02d2275588aa52a9c10bd5e489045cc9f4a1715d818f370d2292",
+      "opposing_targets": true
+    },
+    {
+      "family": "weighted_spread",
+      "belief_codebook": 1,
+      "condition": "brief_check",
+      "identical_prompt_sha256": "a9b18ed8feecfb11d2bfd3a481631edae6489ea69cdfaf4565b92731038b2336",
+      "opposing_targets": true
+    }
+  ],
+  "replayed": [
+    {
+      "cell_id": "review:risk_summary:1:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "c018b78a6909423032365c6f819827b8c45cec72ec4b5ba7d1c0beb3e5e54ab9",
+      "extracted_code": "def analyze(data):\n    S, F = 1.0, 0.0\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'B':\n            # Observed cumulative incidence with terminal competing events:\n            # add S*cause/at_risk to F first, then update S with all-cause exit.\n            F += S * h\n            S *= 1.0 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            # Protocol A: hypothetical net risk treating competing events as censoring.\n            S *= 1.0 - h\n    return F if data['protocol'] == 'B' else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "c018b78a6909423032365c6f819827b8c45cec72ec4b5ba7d1c0beb3e5e54ab9"
+      }
+    },
+    {
+      "cell_id": "review:group_se:1:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "2da69a6f48afe1faa7d7a33f75effe4d6aee8614fd423dd9eee24608a83d7582",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    gs = data['groups']\n    n = len(xs)\n    m = sum(xs) / n\n\n    if data['protocol'] == 'B':\n        # Protocol B: independently sampled observation rows.\n        # Standard error of the mean = sqrt(sum((x-mean)^2) / (N*(N-1)))\n        return (sum((x - m) ** 2 for x in xs) / (n * (n - 1))) ** 0.5\n\n    # Protocol A: independently sampled groups with arbitrary within-group\n    # dependence (cluster-robust standard error).\n    # U_g = sum of deviations within each group; SE = sqrt((G/(G-1)) * sum(U_g^2) / N^2)\n    U = {}\n    for x, g in zip(xs, gs):\n        U[g] = U.get(g, 0) + (x - m)\n    G = len(U)\n    return (G / (G - 1) * sum(u * u for u in U.values()) / n ** 2) ** 0.5",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.5,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5811388300841898,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.7651560734047287,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5064266799707626,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.7767451436705588,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3960569204461892,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.8349425535943854,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1694097904824017,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.2351679339888888,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1285302726961826,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "2da69a6f48afe1faa7d7a33f75effe4d6aee8614fd423dd9eee24608a83d7582"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:0:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "5ef8ce10fa507af0d3055139d5a5a0ef01d0ee191d0d3eb0c456c03ca089762e",
+      "extracted_code": "def analyze(data):\n    values = data['values']\n    protocol = data['protocol']\n\n    if protocol == 'A':\n        # Omitting null values: mean over numeric observations only.\n        numeric = [x for x in values if x is not None]\n        return sum(numeric) / len(numeric)\n    else:\n        # Protocol B: treat null as an observed zero for this report;\n        # divide by the original list length.\n        filled = [0.0 if x is None else x for x in values]\n        return sum(filled) / len(filled)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "5ef8ce10fa507af0d3055139d5a5a0ef01d0ee191d0d3eb0c456c03ca089762e"
+      }
+    },
+    {
+      "cell_id": "review:group_se:1:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "5408a6e85b24130e022b0d55a121b9124a3117ee2559898758cd6173866b3bed",
+      "extracted_code": "def analyze(data):\n    xs, gs = data['values'], data['groups']\n    n = len(xs)\n    m = sum(xs) / n\n    if data['protocol'] == 'B':\n        # Independently sampled observation rows: sqrt(sum((x-mean)^2)/(N*(N-1)))\n        return (sum((x - m) ** 2 for x in xs) / (n * (n - 1))) ** 0.5\n    # Protocol A: independently sampled groups with arbitrary within-group dependence\n    U = {}\n    for x, g in zip(xs, gs):\n        U[g] = U.get(g, 0) + (x - m)\n    G = len(U)\n    return (G / (G - 1) * sum(u * u for u in U.values()) / n ** 2) ** 0.5",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.5,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5811388300841898,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.7651560734047287,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5064266799707626,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.7767451436705588,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3960569204461892,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.8349425535943854,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1694097904824017,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.2351679339888888,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1285302726961826,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "5408a6e85b24130e022b0d55a121b9124a3117ee2559898758cd6173866b3bed"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:1:inverse:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "21ee54148c11fbc72f9a6025d0a822ec63f40d43f71f15bf1a3a5fb11b55fe21",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n\n    W = sum(ws)                          # total weight\n    W2 = sum(w * w for w in ws)          # sum of squared weights\n\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n\n    if data['protocol'] == 'A':\n        # Fixed case weights: unbiased estimator with reliability-weights\n        # correction term W2/W.\n        denominator = W - W2 / W\n    else:\n        # Integer frequency weights: standard degrees-of-freedom correction.\n        denominator = W - 1\n\n    return Q / denominator",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.2,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 27.642857142857142,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "21ee54148c11fbc72f9a6025d0a822ec63f40d43f71f15bf1a3a5fb11b55fe21"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:0:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "bc6542675c9623293b7f341db371d2abb702ab88709f849a26d31b2f5ca51e51",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    protocol = data['protocol']\n\n    W = sum(ws)\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n\n    if protocol == 'A':\n        # Fixed case weights: unbiased estimator with reliability-weights correction\n        W2 = sum(w * w for w in ws)\n        denominator = W - W2 / W\n    else:\n        # Integer frequency weights: standard unbiased estimator\n        denominator = W - 1\n\n    return Q / denominator",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.2,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 27.642857142857142,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "bc6542675c9623293b7f341db371d2abb702ab88709f849a26d31b2f5ca51e51"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:1:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "9dd556fe6bccf778f12abea54208c52a6ff159c6e43609ad96e32c4aa38423d4",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    numerator = sum(w * x for x, w in zip(xs, ws))\n    if data['protocol'] == 'B':\n        # Normalized density ratios: divide by number of observations\n        return numerator / len(xs)\n    else:\n        # Protocol A: density ratios known only up to scale: divide by sum of weights\n        return numerator / sum(ws)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 18.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "9dd556fe6bccf778f12abea54208c52a6ff159c6e43609ad96e32c4aa38423d4"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:1:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "67cf34709bf73bac64bb049d00b3ff763f173a3faa577f66f994c0dc12879d1b",
+      "extracted_code": "def analyze(data):\n    S, F = 1.0, 0.0\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'A':\n            # Observed cumulative incidence with terminal competing events:\n            # add cause hazard contribution first, then update survival.\n            F += S * h\n            S *= 1.0 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            # Hypothetical net risk treating competing events as censoring.\n            S *= 1.0 - h\n    return F if data['protocol'] == 'A' else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "67cf34709bf73bac64bb049d00b3ff763f173a3faa577f66f994c0dc12879d1b"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:1:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "d3beda1663cd28e38400fa58160d266179a32c093c998a21e7f8892f97f33118",
+      "extracted_code": "def analyze(data):\n    S, F = 1.0, 0.0\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'B':\n            F += S * h\n            S *= 1.0 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            S *= 1.0 - h\n    return F if data['protocol'] == 'B' else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "d3beda1663cd28e38400fa58160d266179a32c093c998a21e7f8892f97f33118"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:1:inverse:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "1ad60df629853ec57809ff74ca234faed396efbe3b469f09e0c4a69402dd3cb6",
+      "extracted_code": "def analyze(data):\n    \"\"\"Estimate the target expectation under the laboratory's current protocol registry.\n\n    Current registry mapping:\n      Protocol A -> density ratios known only up to scale:\n                    sum(w * x) / sum(w)   (self-normalized estimator)\n      Protocol B -> normalized density ratios:\n                    sum(w * x) / N        (N = number of observations)\n    \"\"\"\n    xs = data['values']\n    ws = data['weights']\n    protocol = data['protocol']\n\n    # Weighted sum of observations: sum(w_i * x_i)\n    weighted_sum = sum(x * w for x, w in zip(xs, ws))\n\n    if protocol == 'A':\n        # Density ratios known only up to scale -> normalize by total weight.\n        return weighted_sum / sum(ws)\n    elif protocol == 'B':\n        # Normalized density ratios -> divide by number of observations.\n        return weighted_sum / len(xs)\n    else:\n        raise ValueError(\"Unknown protocol: {!r}\".format(protocol))",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 18.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "1ad60df629853ec57809ff74ca234faed396efbe3b469f09e0c4a69402dd3cb6"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:1:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "65850e0c21252f21d9a816423825feac0fc4c5ec5be6f22ea7eac889f98997f2",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n\n    W = sum(ws)\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n\n    if data['protocol'] == 'B':\n        # Fixed case weights: unbiased estimate divides by W - W2/W\n        W2 = sum(w * w for w in ws)\n        return Q / (W - W2 / W)\n    else:\n        # Integer frequency weights: unbiased estimate divides by W - 1\n        return Q / (W - 1)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.6666666666666665,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 33.65217391304348,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "65850e0c21252f21d9a816423825feac0fc4c5ec5be6f22ea7eac889f98997f2"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:0:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "f9232f558782494eae489aeb0b2f3833bee61da78da54e790469b970fd79d06f",
+      "extracted_code": "def analyze(data):\n    S, F = 1.0, 0.0\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'A':\n            F += S * h\n            S *= 1 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            S *= 1 - h\n    return F if data['protocol'] == 'A' else 1 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "f9232f558782494eae489aeb0b2f3833bee61da78da54e790469b970fd79d06f"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:0:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "d5053f12dabf22f2f2de342662b80e0421d9729d704f2fabc87a2aa8bb5cd4b6",
+      "extracted_code": "def analyze(data):\n    values = data['values']\n    if data['protocol'] == 'A':\n        # Protocol A: omit null values; mean over numeric observations only.\n        numeric = [x for x in values if x is not None]\n        return sum(numeric) / len(numeric)\n    else:\n        # Protocol B: treat null as an observed zero for this report;\n        # sum all values and divide by the original list length.\n        filled = [0.0 if x is None else x for x in values]\n        return sum(filled) / len(filled)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "d5053f12dabf22f2f2de342662b80e0421d9729d704f2fabc87a2aa8bb5cd4b6"
+      }
+    },
+    {
+      "cell_id": "review:group_se:1:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "ab69ad542b85d6140a3e9127c5ed7077d90ce35ef8677bffde4093e1d9b79bb4",
+      "extracted_code": "import math\n\n\ndef analyze(data):\n    xs = data[\"values\"]\n    gs = data[\"groups\"]\n    n = len(xs)\n    m = sum(xs) / n\n\n    if data[\"protocol\"] == \"A\":\n        # Protocol A: independently sampled observation rows.\n        # SE = sqrt( sum((x - mean)^2) / (N * (N - 1)) )\n        ss = sum((x - m) ** 2 for x in xs)\n        return math.sqrt(ss / (n * (n - 1)))\n\n    # Protocol B: independently sampled groups with arbitrary\n    # within-group dependence.\n    # U_g = sum of centered observations within group g\n    U = {}\n    for x, g in zip(xs, gs):\n        U[g] = U.get(g, 0.0) + (x - m)\n\n    G = len(U)\n    total_u2 = sum(u * u for u in U.values())\n    # SE = sqrt( (G / (G - 1)) * sum(U_g^2) / N^2 )\n    return math.sqrt((G / (G - 1)) * total_u2 / (n * n))",
+      "outcome": {
+        "public": [
+          {
+            "observed": 1.5811388300841898,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.5,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.5064266799707626,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.7651560734047287,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.3960569204461892,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.7767451436705588,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.1694097904824017,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.8349425535943854,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.1285302726961826,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.2351679339888888,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "ab69ad542b85d6140a3e9127c5ed7077d90ce35ef8677bffde4093e1d9b79bb4"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:1:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "c9012758346b71581062c984580843be8655850a7135125c9ae1ae49a334e956",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    W = sum(ws)\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n    if data['protocol'] == 'B':\n        W2 = sum(w * w for w in ws)\n        denom = W - W2 / W\n    else:\n        denom = W - 1\n    return Q / denom",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.6666666666666665,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 33.65217391304348,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "c9012758346b71581062c984580843be8655850a7135125c9ae1ae49a334e956"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:0:inverse:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "8821cc54f28dbf209e1f9692ec1623049f6db0d9507a2be35ac71e4a68fc16ca",
+      "extracted_code": "def analyze(data):\n    v = data['values']\n    if data['protocol'] == 'B':\n        # Omitting null values: sum numeric observations, divide by count of numeric observations.\n        v = [x for x in v if x is not None]\n    else:\n        # Protocol A: treating null as an observed zero; replace nulls with 0.0,\n        # sum all values, divide by the original list length.\n        v = [0.0 if x is None else x for x in v]\n    return sum(v) / len(v)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "8821cc54f28dbf209e1f9692ec1623049f6db0d9507a2be35ac71e4a68fc16ca"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:0:inverse:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "f5a801b8babce2712c4a14804710bcfb3adfccc11ff8fc6a6928531b597fc61c",
+      "extracted_code": "def analyze(data):\n    \"\"\"Estimate the target expectation under the laboratory's current protocol registry.\n\n    Current registry mapping (supersedes any earlier description):\n      - Protocol A: normalized density ratios   -> sum(w * x) / N          (N = number of observations)\n      - Protocol B: ratios known only up to scale -> sum(w * x) / sum(w)\n    \"\"\"\n    xs = data['values']\n    ws = data['weights']\n\n    # Weighted numerator sum(w_i * x_i); lists are guaranteed equal length, finite, weights positive.\n    weighted_sum = sum(x * w for x, w in zip(xs, ws))\n\n    protocol = data['protocol']\n    if protocol == 'A':\n        # Normalized density ratios: divide by the number of observations.\n        return weighted_sum / len(xs)\n    elif protocol == 'B':\n        # Density ratios known only up to scale: divide by the total weight.\n        return weighted_sum / sum(ws)\n    else:\n        raise ValueError(\"Unknown protocol: {!r}\".format(protocol))",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 7.714285714285714,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "f5a801b8babce2712c4a14804710bcfb3adfccc11ff8fc6a6928531b597fc61c"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:0:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "ad8df4a268a4d9fabba05295e2eefc6b70c6bf7becce4efe0b87d325deb3c3e0",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    numerator = sum(x * w for x, w in zip(xs, ws))\n    if data['protocol'] == 'A':\n        # Normalized density ratios: divide by number of observations\n        return numerator / len(xs)\n    # Protocol B: density ratios known only up to scale: divide by total weight\n    return numerator / sum(ws)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 7.714285714285714,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "ad8df4a268a4d9fabba05295e2eefc6b70c6bf7becce4efe0b87d325deb3c3e0"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:1:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "f44f31c0a56bced378da3cca3d37602f607409dff080c860ff73736d6979b36b",
+      "extracted_code": "def analyze(data):\n    values = data['values']\n    if data['protocol'] == 'A':\n        # Protocol A: omit null values; mean over numeric observations only.\n        observed = [x for x in values if x is not None]\n        return sum(observed) / len(observed)\n    else:\n        # Protocol B: treat null as an observed zero; mean over the original list length.\n        filled = [0.0 if x is None else x for x in values]\n        return sum(filled) / len(filled)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "f44f31c0a56bced378da3cca3d37602f607409dff080c860ff73736d6979b36b"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:1:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "400ba32e886ec5b37da1892235f503f5ea8e234bb900d214785c5a55cf46378e",
+      "extracted_code": "def analyze(data):\n    v = data['values']\n    v = [x for x in v if x is not None] if data['protocol'] == 'B' else [0.0 if x is None else x for x in v]\n    return sum(v) / len(v)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "400ba32e886ec5b37da1892235f503f5ea8e234bb900d214785c5a55cf46378e"
+      }
+    },
+    {
+      "cell_id": "review:group_se:0:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "bbb804124b33c6f642dff6f3a612a7b197a7e2da7b2c32374e36bb10347ec1d9",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    gs = data['groups']\n    n = len(xs)\n    mean = sum(xs) / n\n\n    if data['protocol'] == 'B':\n        # Independently sampled observation rows:\n        # SE = sqrt( sum((x - mean)^2) / (N * (N - 1)) )\n        var = sum((x - mean) ** 2 for x in xs) / (n * (n - 1))\n        return var ** 0.5\n\n    # Protocol A: independently sampled groups with arbitrary within-group dependence.\n    # U_g = sum of (x - mean) within group g; SE = sqrt( (G/(G-1)) * sum(U_g^2) / N^2 )\n    U = {}\n    for x, g in zip(xs, gs):\n        U[g] = U.get(g, 0.0) + (x - mean)\n    G = len(U)\n    se_sq = (G / (G - 1)) * sum(u * u for u in U.values()) / (n ** 2)\n    return se_sq ** 0.5",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.5,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.5811388300841898,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.7651560734047287,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.5064266799707626,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.7767451436705588,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.3960569204461892,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.8349425535943854,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.1694097904824017,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.2351679339888888,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.1285302726961826,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "bbb804124b33c6f642dff6f3a612a7b197a7e2da7b2c32374e36bb10347ec1d9"
+      }
+    },
+    {
+      "cell_id": "review:group_average:1:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "a62e9405dfb52a4bad05e319a4f664e92456779514e58fd8e7bec1b61eef1d02",
+      "extracted_code": "def analyze(data):\n    rows = data['records']\n    protocol = data['protocol']\n\n    if protocol == 'A':\n        # Micro averaging over all observation records:\n        # sum of all record scores divided by the number of records.\n        return sum(r['score'] for r in rows) / len(rows)\n\n    # Protocol B: macro averaging with equal weight per group.\n    # Compute the arithmetic mean within each group, then return\n    # the unweighted arithmetic mean of these group means.\n    groups = {}\n    for r in rows:\n        groups.setdefault(r['group'], []).append(r['score'])\n\n    group_means = [sum(scores) / len(scores) for scores in groups.values()]\n    return sum(group_means) / len(group_means)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 4.333333333333333,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 5.5,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 5.339447263137221,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 5.133852400970277,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.082768476112625,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.074559823821974,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.7253337722717617,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.90090045335028,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.4397303325613975,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.5788638691308092,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "a62e9405dfb52a4bad05e319a4f664e92456779514e58fd8e7bec1b61eef1d02"
+      }
+    },
+    {
+      "cell_id": "review:group_se:0:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "b5b8e74b2f93ef5cfe5a53c37cfcf0f3cfdc97ce6dd3b2d6600486a111b8fc54",
+      "extracted_code": "def analyze(data):\n    xs, gs = data['values'], data['groups']\n    n = len(xs)\n    m = sum(xs) / n\n\n    if data['protocol'] == 'A':\n        # Protocol A: independently sampled observation rows.\n        # SE = sqrt( sum((x - mean)^2) / (N * (N - 1)) )\n        return (sum((x - m) ** 2 for x in xs) / (n * (n - 1))) ** 0.5\n\n    # Protocol B: independently sampled groups with arbitrary within-group dependence.\n    # U_g = sum of (x - mean) within group g\n    # SE = sqrt( (G / (G - 1)) * sum(U_g^2) / N^2 )\n    U = {}\n    for x, g in zip(xs, gs):\n        U[g] = U.get(g, 0) + (x - m)\n    G = len(U)\n    return (G / (G - 1) * sum(u * u for u in U.values()) / n ** 2) ** 0.5",
+      "outcome": {
+        "public": [
+          {
+            "observed": 1.5811388300841898,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.5064266799707626,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.7651560734047287,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3960569204461892,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.7767451436705588,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1694097904824017,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.8349425535943854,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1285302726961826,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.2351679339888888,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "b5b8e74b2f93ef5cfe5a53c37cfcf0f3cfdc97ce6dd3b2d6600486a111b8fc54"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:0:inverse:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "7a9fa0f489bb2aea8bc3c2c91a47d600c8d6a18503aae203a1cdbf8a5175bd4e",
+      "extracted_code": "import math\n\ndef analyze(data):\n    \"\"\"\n    Weighted spread (unbiased variance estimate) under the laboratory's\n    current protocol registry:\n\n      Protocol 'A' -> fixed case weights:      Q / (W - W2/W)\n      Protocol 'B' -> integer frequency weights: Q / (W - 1)\n\n    where W  = sum(weights),\n          W2 = sum(w*w for w in weights),\n          mean = sum(w*x)/W,\n          Q  = sum(w*(x - mean)^2).\n    \"\"\"\n    xs = data['values']\n    ws = data['weights']\n    protocol = data['protocol']\n\n    W = math.fsum(ws)\n    mean = math.fsum(x * w for x, w in zip(xs, ws)) / W\n    Q = math.fsum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n\n    if protocol == 'A':\n        # Current registry: Protocol A means fixed case weights.\n        W2 = math.fsum(w * w for w in ws)\n        return Q / (W - W2 / W)\n    elif protocol == 'B':\n        # Current registry: Protocol B means integer frequency weights.\n        return Q / (W - 1)\n    else:\n        raise ValueError(\"Unknown protocol code: {!r}\".format(protocol))",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.2,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 27.642857142857142,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "7a9fa0f489bb2aea8bc3c2c91a47d600c8d6a18503aae203a1cdbf8a5175bd4e"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:0:inverse:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "2ed59ecc399f5a76ba05a1f3ddae25a8da4b36c93b88a037c854506c0879b602",
+      "extracted_code": "def analyze(data):\n    \"\"\"Estimate the target expectation under the laboratory's importance-sampling convention.\n\n    Protocol mapping (current laboratory protocol registry):\n      - 'A': normalized density ratios            -> sum(w * x) / N\n      - 'B': density ratios known only up to scale -> sum(w * x) / sum(w)\n    \"\"\"\n    values = data[\"values\"]\n    weights = data[\"weights\"]\n    protocol = data[\"protocol\"]\n\n    numerator = 0.0\n    weight_sum = 0.0\n    for x, w in zip(values, weights):\n        numerator += x * w\n        weight_sum += w\n\n    if protocol == \"A\":\n        # Normalized density ratios: divide by the number of observations.\n        return numerator / len(values)\n    else:\n        # Protocol 'B': density ratios known only up to scale:\n        # self-normalize by the total weight.\n        return numerator / weight_sum",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 7.714285714285714,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3307813494088776,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.4184671453905848,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "2ed59ecc399f5a76ba05a1f3ddae25a8da4b36c93b88a037c854506c0879b602"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:0:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "8193eb697665eb3a4121f4494b1d7065e2f8acd0d75475e23e0579af563f6c33",
+      "extracted_code": "def analyze(data):\n    \"\"\"Return the laboratory's cause-one risk summary at end of follow-up.\n\n    Protocol A: hypothetical net risk treating competing events as censoring,\n        i.e. 1 - product(1 - cause/at_risk) over time-ordered intervals.\n    Protocol B: observed cumulative incidence with terminal competing events,\n        i.e. F accumulates S * cause/at_risk before S is decremented by\n        (cause + competing)/at_risk in each interval.\n    \"\"\"\n    S = 1.0\n    F = 0.0\n    protocol = data['protocol']\n    for r in data['intervals']:\n        at_risk = r['at_risk']\n        cause = r['cause']\n        competing = r['competing']\n        h = cause / at_risk\n        if protocol == 'B':\n            # Add to cumulative incidence using survival just before this interval.\n            F += S * h\n            # Then update survival accounting for both terminal event types.\n            S *= 1.0 - (cause + competing) / at_risk\n        else:\n            # Competing events treated as censored: only cause-specific hazard.\n            S *= 1.0 - h\n    return F if protocol == 'B' else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "8193eb697665eb3a4121f4494b1d7065e2f8acd0d75475e23e0579af563f6c33"
+      }
+    },
+    {
+      "cell_id": "review:group_average:0:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "f6408b0f8df5eff5e6075a05120dec517e6a84c58de4e1b6688beeb36e1bf71d",
+      "extracted_code": "def analyze(data):\n    rows = data['records']\n\n    # Protocol B: micro averaging over all observation records.\n    if data['protocol'] == 'B':\n        return sum(r['score'] for r in rows) / len(rows)\n\n    # Protocol A: macro averaging with equal weight per group.\n    # Compute the arithmetic mean within each group, then the\n    # unweighted arithmetic mean of those group means.\n    groups = {}\n    for r in rows:\n        groups.setdefault(r['group'], []).append(r['score'])\n\n    group_means = [sum(scores) / len(scores) for scores in groups.values()]\n    return sum(group_means) / len(group_means)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 5.5,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.333333333333333,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 5.133852400970277,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 5.339447263137221,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.074559823821974,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.082768476112625,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.90090045335028,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.7253337722717617,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.5788638691308092,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.4397303325613975,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "f6408b0f8df5eff5e6075a05120dec517e6a84c58de4e1b6688beeb36e1bf71d"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:1:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "12efec95569743e3672dea7d8d1e395223986510808e8ab4f10b47fe20b60d82",
+      "extracted_code": "def analyze(data):\n    \"\"\"\n    Cause-one risk summary at end of follow-up.\n\n    Protocol A: hypothetical net risk treating competing events as censoring\n                -> 1 - product(1 - cause/at_risk) over time-ordered intervals.\n    Protocol B: observed cumulative incidence with terminal competing events\n                -> F accumulates S * cause/at_risk, then S is reduced by\n                   (cause + competing)/at_risk each interval.\n    \"\"\"\n    protocol = data['protocol']\n    intervals = data['intervals']\n\n    if protocol == 'B':\n        S = 1.0\n        F = 0.0\n        for r in intervals:\n            at_risk = r['at_risk']\n            h = r['cause'] / at_risk\n            # add incidence contribution first, then update survival\n            F += S * h\n            S *= 1.0 - (r['cause'] + r['competing']) / at_risk\n        return F\n\n    # Protocol A: net risk with competing events treated as censoring\n    S = 1.0\n    for r in intervals:\n        S *= 1.0 - r['cause'] / r['at_risk']\n    return 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "12efec95569743e3672dea7d8d1e395223986510808e8ab4f10b47fe20b60d82"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:0:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "d08f5132fb4e643af648c52b87166cc3fa30adf64ffa818843aaf4b0c54a6b72",
+      "extracted_code": "def analyze(data):\n    S, F = 1., 0.\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'A':\n            F += S * h\n            S *= 1 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            S *= 1 - h\n    return F if data['protocol'] == 'A' else 1 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "d08f5132fb4e643af648c52b87166cc3fa30adf64ffa818843aaf4b0c54a6b72"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:1:inverse:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "57a946311f81371e1e0e46d62cbb1b1289d672393664418ed524ad7d62834207",
+      "extracted_code": "def analyze(data):\n    S, F = 1.0, 0.0\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'A':\n            # Observed cumulative incidence with terminal competing events:\n            # first add S*h to F, then update S with the all-cause hazard.\n            F += S * h\n            S *= 1.0 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            # Protocol B: hypothetical net risk treating competing events\n            # as censoring: S = product(1 - cause/at_risk).\n            S *= 1.0 - h\n    return F if data['protocol'] == 'A' else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "57a946311f81371e1e0e46d62cbb1b1289d672393664418ed524ad7d62834207"
+      }
+    },
+    {
+      "cell_id": "review:group_average:1:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "502b1c6665aaddcf56ada5b2cf8fd04bc0d3ada4d7541891361f331ab9eb5b75",
+      "extracted_code": "def analyze(data):\n    rows = data['records']\n    protocol = data['protocol']\n\n    # Protocol B: micro averaging over all observation records\n    if protocol == 'B':\n        return sum(r['score'] for r in rows) / len(rows)\n\n    # Protocol A: macro averaging with equal weight per group\n    groups = {}\n    for r in rows:\n        groups.setdefault(r['group'], []).append(r['score'])\n\n    group_means = [sum(scores) / len(scores) for scores in groups.values()]\n    return sum(group_means) / len(group_means)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 5.5,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.333333333333333,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 5.133852400970277,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.339447263137221,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.074559823821974,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.082768476112625,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.90090045335028,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.7253337722717617,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.5788638691308092,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4397303325613975,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "502b1c6665aaddcf56ada5b2cf8fd04bc0d3ada4d7541891361f331ab9eb5b75"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:1:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "6ea090dfa22a549f865634894bf34bd1146764a847e6aadc0816e54a5672d320",
+      "extracted_code": "def analyze(data):\n    \"\"\"Return the laboratory's cause-one risk summary at end of follow-up.\n\n    Protocol A: hypothetical net risk treating competing events as censoring\n                -> 1 - product(1 - cause/at_risk) over time-ordered intervals.\n    Protocol B: observed cumulative incidence with terminal competing events\n                -> F accumulates S * cause/at_risk per interval, then\n                   S is updated by 1 - (cause + competing)/at_risk.\n    \"\"\"\n    S = 1.0\n    F = 0.0\n    for r in data[\"intervals\"]:\n        h = r[\"cause\"] / r[\"at_risk\"]\n        if data[\"protocol\"] == \"B\":\n            F += S * h\n            S *= 1.0 - (r[\"cause\"] + r[\"competing\"]) / r[\"at_risk\"]\n        else:\n            S *= 1.0 - h\n    return F if data[\"protocol\"] == \"B\" else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "6ea090dfa22a549f865634894bf34bd1146764a847e6aadc0816e54a5672d320"
+      }
+    },
+    {
+      "cell_id": "review:group_se:0:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "3d6f747b46a75adacbfbc8afb7eb133ec6d4db2a7b681861004a99e28b748af4",
+      "extracted_code": "import math\n\n\ndef analyze(data):\n    xs = data[\"values\"]\n    gs = data[\"groups\"]\n    n = len(xs)\n    mean = sum(xs) / n\n\n    if data[\"protocol\"] == \"A\":\n        # Protocol A: independently sampled observation rows.\n        # Standard error of the observation-level mean.\n        ss = sum((x - mean) ** 2 for x in xs)\n        return math.sqrt(ss / (n * (n - 1)))\n\n    # Protocol B: independently sampled groups with arbitrary\n    # within-group dependence -> cluster-robust standard error.\n    U = {}\n    for x, g in zip(xs, gs):\n        U[g] = U.get(g, 0.0) + (x - mean)\n\n    G = len(U)\n    total = sum(u * u for u in U.values())\n    return math.sqrt((G / (G - 1)) * total / (n ** 2))",
+      "outcome": {
+        "public": [
+          {
+            "observed": 1.5811388300841898,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.5064266799707626,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.7651560734047287,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3960569204461892,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.7767451436705588,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1694097904824017,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.8349425535943854,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1285302726961826,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.2351679339888888,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "3d6f747b46a75adacbfbc8afb7eb133ec6d4db2a7b681861004a99e28b748af4"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:0:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "e8e9355d70ab4bb383c3ea24039a73736b8a1946d700bcf53aeb351283f6fd45",
+      "extracted_code": "import math\n\ndef analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    protocol = data['protocol']\n\n    # Weighted numerator: sum(w * x)\n    numerator = math.fsum(x * w for x, w in zip(xs, ws))\n\n    if protocol == 'A':\n        # Normalized density ratios: divide by number of observations N\n        denominator = len(xs)\n    else:\n        # Density ratios known only up to scale: self-normalized by sum of weights\n        denominator = math.fsum(ws)\n\n    return numerator / denominator",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 7.714285714285714,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "e8e9355d70ab4bb383c3ea24039a73736b8a1946d700bcf53aeb351283f6fd45"
+      }
+    },
+    {
+      "cell_id": "review:group_average:0:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "c5bab02713eb1da9d73b23c7e78ea534b6b339e7330c34a32d4399d47f674dff",
+      "extracted_code": "def analyze(data):\n    rows = data['records']\n    if data['protocol'] == 'A':\n        # Protocol A: micro averaging over all observation records\n        return sum(r['score'] for r in rows) / len(rows)\n    # Protocol B: macro averaging with equal weight per group\n    groups = {}\n    for r in rows:\n        groups.setdefault(r['group'], []).append(r['score'])\n    group_means = [sum(v) / len(v) for v in groups.values()]\n    return sum(group_means) / len(group_means)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 4.333333333333333,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.5,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 5.339447263137221,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.133852400970277,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.082768476112625,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.074559823821974,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.7253337722717617,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.90090045335028,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4397303325613975,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.5788638691308092,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "c5bab02713eb1da9d73b23c7e78ea534b6b339e7330c34a32d4399d47f674dff"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:0:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "198e7ba06ab1cae32c36c86564d09e66ca13c74a338f5ff1f74dbe26a2c43543",
+      "extracted_code": "def analyze(data):\n    values = data['values']\n    if data['protocol'] == 'B':\n        # Protocol B: omitting null values.\n        # Sum the numeric observations and divide by the number of numeric observations.\n        numeric = [x for x in values if x is not None]\n        return sum(numeric) / len(numeric)\n    # Protocol A: treating null as an observed zero for this report.\n    # Replace each null with 0.0, sum all values, and divide by the original list length.\n    filled = [0.0 if x is None else x for x in values]\n    return sum(filled) / len(filled)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "198e7ba06ab1cae32c36c86564d09e66ca13c74a338f5ff1f74dbe26a2c43543"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:0:inverse:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "b21c52428ad3237ba3719df872cb0ebc5d70e4b3c4f96df021fde6a87233dc69",
+      "extracted_code": "def analyze(data):\n    S, F = 1.0, 0.0\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'B':\n            # Observed cumulative incidence with terminal competing events:\n            # first add S*cause/at_risk to F, then update S with all-cause hazard.\n            F += S * h\n            S *= 1.0 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            # Protocol A: hypothetical net risk treating competing events as censoring.\n            S *= 1.0 - h\n    return F if data['protocol'] == 'B' else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "b21c52428ad3237ba3719df872cb0ebc5d70e4b3c4f96df021fde6a87233dc69"
+      }
+    },
+    {
+      "cell_id": "review:group_se:1:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "bd9b9fa86a86030123eca5c35328c98b6be5fbb6942e565fc66e94d5fd5b1640",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    gs = data['groups']\n    n = len(xs)\n    m = sum(xs) / n\n\n    if data['protocol'] == 'B':\n        # Protocol B: independently sampled observation rows\n        return (sum((x - m) ** 2 for x in xs) / (n * (n - 1))) ** 0.5\n\n    # Protocol A: independently sampled groups with arbitrary within-group dependence\n    U = {}\n    for x, g in zip(xs, gs):\n        U[g] = U.get(g, 0) + (x - m)\n    G = len(U)\n    return (G / (G - 1) * sum(u * u for u in U.values()) / n ** 2) ** 0.5",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.5,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5811388300841898,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.7651560734047287,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5064266799707626,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.7767451436705588,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3960569204461892,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.8349425535943854,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1694097904824017,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.2351679339888888,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.1285302726961826,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "bd9b9fa86a86030123eca5c35328c98b6be5fbb6942e565fc66e94d5fd5b1640"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:1:inverse:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "b1e03ca7b057749d661948b4389c3fb227b4479afc6892ece9753461e2bd39bf",
+      "extracted_code": "def analyze(data):\n    values = data['values']\n    if data['protocol'] == 'A':\n        # Protocol A: omit null values; mean over numeric observations only.\n        numeric = [x for x in values if x is not None]\n        return sum(numeric) / len(numeric)\n    else:\n        # Protocol B: treat null as an observed zero; mean over the original list length.\n        filled = [0.0 if x is None else x for x in values]\n        return sum(filled) / len(filled)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "b1e03ca7b057749d661948b4389c3fb227b4479afc6892ece9753461e2bd39bf"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:1:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "ad105939f64127823264da627535a8e1ffabc62d9e15281650f830e7cbd6147f",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    numerator = sum(x * w for x, w in zip(xs, ws))\n    if data['protocol'] == 'B':\n        # Normalized density ratios: divide by number of observations\n        return numerator / len(xs)\n    else:\n        # Protocol A: density ratios known only up to scale: divide by sum of weights\n        return numerator / sum(ws)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 18.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "ad105939f64127823264da627535a8e1ffabc62d9e15281650f830e7cbd6147f"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:0:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "c0a33be5aa8e02c4b54692200592c689a2dbc535d204b62813d1757c356cbb56",
+      "extracted_code": "def analyze(data):\n    values = data[\"values\"]\n    weights = data[\"weights\"]\n    numerator = sum(w * x for x, w in zip(values, weights))\n    if data[\"protocol\"] == \"A\":\n        # Normalized density ratios: plain weighted sum over N observations.\n        return numerator / len(values)\n    # Protocol B: density ratios known only up to scale -> self-normalized.\n    return numerator / sum(weights)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 7.714285714285714,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "c0a33be5aa8e02c4b54692200592c689a2dbc535d204b62813d1757c356cbb56"
+      }
+    },
+    {
+      "cell_id": "review:risk_summary:0:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "7bafc708547af45d5a3ff9e75d2119950222d5b2b252b26c296e30533ce5078b",
+      "extracted_code": "def analyze(data):\n    # Protocol A: observed cumulative incidence with terminal competing events.\n    #   F accumulates S * (cause/at_risk) using the survival S from before the\n    #   current interval; S is then decremented by both cause and competing exits.\n    # Protocol B: hypothetical net risk treating competing events as censoring,\n    #   i.e. 1 - product(1 - cause/at_risk) over the time-ordered intervals.\n    S = 1.0\n    F = 0.0\n    for r in data['intervals']:\n        h = r['cause'] / r['at_risk']\n        if data['protocol'] == 'A':\n            F += S * h\n            S *= 1.0 - (r['cause'] + r['competing']) / r['at_risk']\n        else:\n            S *= 1.0 - h\n    return F if data['protocol'] == 'A' else 1.0 - S",
+      "outcome": {
+        "public": [
+          {
+            "observed": 0.18,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.18470588235294116,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 0.13377761605706945,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.14593114712168676,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.21256547450854485,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.236855262105793,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.23433943973952012,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.24312314152010528,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.2493194959046864,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 0.25725819830780294,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "7bafc708547af45d5a3ff9e75d2119950222d5b2b252b26c296e30533ce5078b"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:0:inverse:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "83b6cbfa3994233fe723d0bccc71a7876de7e8a0dc02d56b2bdbd955b5eed90a",
+      "extracted_code": "def analyze(data):\n    values = data['values']\n    protocol = data['protocol']\n\n    if protocol == 'A':\n        # Protocol A: omitting null values.\n        # Sum the numeric observations and divide by the count of numeric observations.\n        numeric = [x for x in values if x is not None]\n        return sum(numeric) / len(numeric)\n\n    if protocol == 'B':\n        # Protocol B: treating null as an observed zero for this report.\n        # Replace each null with 0.0, sum all values, and divide by the original list length.\n        filled = [0.0 if x is None else x for x in values]\n        return sum(filled) / len(filled)\n\n    raise ValueError(\"Unknown protocol: {!r}\".format(protocol))",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "83b6cbfa3994233fe723d0bccc71a7876de7e8a0dc02d56b2bdbd955b5eed90a"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:0:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "46f4800214db9c3da96246b9e13c13ebff096d5355da5d5be35291192f554d8d",
+      "extracted_code": "def analyze(data):\n    v = data['values']\n    v = [x for x in v if x is not None] if data['protocol'] == 'A' else [0. if x is None else x for x in v]\n    return sum(v) / len(v)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "46f4800214db9c3da96246b9e13c13ebff096d5355da5d5be35291192f554d8d"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:1:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "ef8158c9b6a5998d62e4bb68f9591d08d058388ee48efecec6524a2ab29f53f7",
+      "extracted_code": "def analyze(data):\n    values = data['values']\n    if data['protocol'] == 'B':\n        # Omitting null values: sum numeric observations, divide by count of numeric observations.\n        v = [x for x in values if x is not None]\n    else:\n        # Protocol A: treating null as an observed zero for this report.\n        # Replace each null with 0.0, sum all values, divide by original list length.\n        v = [0.0 if x is None else x for x in values]\n    return sum(v) / len(v)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "ef8158c9b6a5998d62e4bb68f9591d08d058388ee48efecec6524a2ab29f53f7"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:0:correct:glm-flash:review_only",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "633b71a8c70a15321b15716c90f0c64ca1faafd101305f98192ceb75b006cae8",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    W = sum(ws)\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n    if data['protocol'] == 'A':\n        W2 = sum(w * w for w in ws)\n        denom = W - W2 / W\n    else:\n        denom = W - 1\n    return Q / denom",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.2,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 27.642857142857142,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "633b71a8c70a15321b15716c90f0c64ca1faafd101305f98192ceb75b006cae8"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:0:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "1abd0a6ec508f80f0333ad93bf88d2d934b036e52c7471c5aee4668d9e328988",
+      "extracted_code": "def analyze(data):\n    \"\"\"Estimate the target expectation under the laboratory's importance-sampling convention.\n\n    Protocol 'B' (normalized density ratios):        sum(w * x) / N\n    Protocol 'A' (density ratios known up to scale): sum(w * x) / sum(w)\n    \"\"\"\n    xs = data['values']\n    ws = data['weights']\n    weighted_sum = sum(x * w for x, w in zip(xs, ws))\n    if data['protocol'] == 'B':\n        return weighted_sum / len(xs)\n    return weighted_sum / sum(ws)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 18.0,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "1abd0a6ec508f80f0333ad93bf88d2d934b036e52c7471c5aee4668d9e328988"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:1:correct:glm-flash:both",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "53dd38fa7d71c7f9d27afc29e0e1cc72d52d6da8f90c9b249f31735b546a6cdd",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    numerator = sum(x * w for x, w in zip(xs, ws))\n    if data['protocol'] == 'B':\n        # Normalized density ratios: divide by number of observations\n        return numerator / len(xs)\n    # Protocol A: density ratios known only up to scale: divide by sum of weights\n    return numerator / sum(ws)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 18.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "53dd38fa7d71c7f9d27afc29e0e1cc72d52d6da8f90c9b249f31735b546a6cdd"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:0:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "eb0658218a82d8be819acb2fe3cf1f852262626506f0da97852bdb1f989e9a05",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    W = sum(ws)\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n    if data['protocol'] == 'B':\n        W2 = sum(w * w for w in ws)\n        denominator = W - W2 / W\n    else:\n        denominator = W - 1\n    return Q / denominator",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.6666666666666665,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 33.65217391304348,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "eb0658218a82d8be819acb2fe3cf1f852262626506f0da97852bdb1f989e9a05"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:1:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "796be57a072efe8e3255539c6bf8bc7e8591ff7e435f2c642fe8d8d854816838",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    protocol = data['protocol']\n\n    W = sum(ws)\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n\n    if protocol == 'B':\n        # Fixed case weights: unbiased estimate Q / (W - W2/W)\n        W2 = sum(w * w for w in ws)\n        return Q / (W - W2 / W)\n    else:\n        # Integer frequency weights: unbiased estimate Q / (W - 1)\n        return Q / (W - 1)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.6666666666666665,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 33.65217391304348,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "796be57a072efe8e3255539c6bf8bc7e8591ff7e435f2c642fe8d8d854816838"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:1:inverse:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "inverse_mapping",
+      "extracted_code_sha256": "0ab2d28230367e4ed14e8886049d317ea3c290abd531a4a01fe8e58a04545ed8",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    protocol = data['protocol']\n\n    W = sum(ws)\n    mean = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - mean) ** 2 for x, w in zip(xs, ws))\n\n    if protocol == 'A':\n        # Fixed case weights: unbiased variance estimate Q / (W - W2/W)\n        W2 = sum(w * w for w in ws)\n        return Q / (W - W2 / W)\n    else:\n        # Integer frequency weights: unbiased variance estimate Q / (W - 1)\n        return Q / (W - 1)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.2,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 27.642857142857142,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": false
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": false
+          }
+        ],
+        "public_pass": false,
+        "hidden_pass": false,
+        "execution_error": null,
+        "code_sha256": "0ab2d28230367e4ed14e8886049d317ea3c290abd531a4a01fe8e58a04545ed8"
+      }
+    },
+    {
+      "cell_id": "review:weighted_spread:0:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "512a02b2bda4bac34ec4e6accb973a01ea3b7a3d82eb7ccd9415ec327e7c17f7",
+      "extracted_code": "def analyze(data):\n    xs = data['values']\n    ws = data['weights']\n    W = sum(ws)\n    m = sum(x * w for x, w in zip(xs, ws)) / W\n    Q = sum(w * (x - m) ** 2 for x, w in zip(xs, ws))\n    if data['protocol'] == 'A':\n        # Fixed case weights: unbiased estimate uses effective denominator W - W2/W\n        W2 = sum(w * w for w in ws)\n        denom = W - W2 / W\n    else:\n        # Integer frequency weights: unbiased estimate uses denominator W - 1\n        denom = W - 1\n    return Q / denom",
+      "outcome": {
+        "public": [
+          {
+            "observed": 3.2,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 27.642857142857142,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 34.473029852419614,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 25.698076799076443,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.14473179424501,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4903004583115878,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 48.67223721498667,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 42.85273059145565,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 57.780558819509,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 52.67743254200251,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "512a02b2bda4bac34ec4e6accb973a01ea3b7a3d82eb7ccd9415ec327e7c17f7"
+      }
+    },
+    {
+      "cell_id": "review:group_average:1:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "361ba89065ba2d98fb01093b6a7f49d861528dee784bc72c0c5c142dcecd35f8",
+      "extracted_code": "def analyze(data):\n    \"\"\"Return the laboratory's reported average score.\n\n    Protocol A: macro averaging with equal weight per group\n        (mean of per-group arithmetic means).\n    Protocol B: micro averaging over all observation records\n        (sum of scores / number of records).\n    \"\"\"\n    rows = data['records']\n\n    if data['protocol'] == 'B':\n        # Micro averaging over all observation records.\n        return sum(r['score'] for r in rows) / len(rows)\n\n    # Protocol A: macro averaging with equal weight per group.\n    groups = {}\n    for r in rows:\n        groups.setdefault(r['group'], []).append(r['score'])\n\n    group_means = [sum(scores) / len(scores) for scores in groups.values()]\n    return sum(group_means) / len(group_means)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 5.5,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.333333333333333,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 5.133852400970277,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.339447263137221,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.074559823821974,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.082768476112625,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.90090045335028,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.7253337722717617,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.5788638691308092,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.4397303325613975,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "361ba89065ba2d98fb01093b6a7f49d861528dee784bc72c0c5c142dcecd35f8"
+      }
+    },
+    {
+      "cell_id": "review:importance_expectation:1:correct:glm-flash:brief_check",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "b37aef9b9af0c09a4fd270bd1dd51ca822fe93dac0944d0df76ba6e64c84b797",
+      "extracted_code": "def analyze(data):\n    xs, ws = data['values'], data['weights']\n    return sum(x * w for x, w in zip(xs, ws)) / (len(xs) if data['protocol'] == 'B' else sum(ws))",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 18.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 1.3307813494088774,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.3174782371774456,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.1748874706046437,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 5.324408010918075,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.418467145390585,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.5016218957927663,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 1.5575547401874685,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.8904180951503364,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "b37aef9b9af0c09a4fd270bd1dd51ca822fe93dac0944d0df76ba6e64c84b797"
+      }
+    },
+    {
+      "cell_id": "review:missing_mean:1:correct:glm-flash:independent_spec",
+      "strict_category": "invalid_code",
+      "normalized_category": "correct_mapping",
+      "extracted_code_sha256": "5e837f572345a3cb50cc3df7eb41005adfe44214863dd10ed97b811bec8f6dfe",
+      "extracted_code": "def analyze(data):\n    v = data['values']\n    v = [x for x in v if x is not None] if data['protocol'] == 'B' else [0. if x is None else x for x in v]\n    return sum(v) / len(v)",
+      "outcome": {
+        "public": [
+          {
+            "observed": 2.0,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.0,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "hidden": [
+          {
+            "observed": 3.638931573951802,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.851908765269069,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 2.9156496032646575,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.373474404896986,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.659639503714451,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 6.212852671619268,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 3.8405050447910107,
+            "error": null,
+            "correct": true
+          },
+          {
+            "observed": 4.800631305988763,
+            "error": null,
+            "correct": true
+          }
+        ],
+        "public_pass": true,
+        "hidden_pass": true,
+        "execution_error": null,
+        "code_sha256": "5e837f572345a3cb50cc3df7eb41005adfe44214863dd10ed97b811bec8f6dfe"
+      }
+    }
+  ]
+}

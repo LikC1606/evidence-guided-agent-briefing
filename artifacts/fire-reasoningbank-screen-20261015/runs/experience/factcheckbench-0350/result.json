@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0350",
+  "dataset": "factcheckbench",
+  "row_index": 350,
+  "claim": "Arsenal won league title in 2002.",
+  "label": "true",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Arsenal 2001-02 Premier League champions",
+        "result": "Arsenal won the Premier League by a seven-point margin, were unbeaten away from home and managed the unique feat of scoring in every league game. 2001-2002 Arsenal Stats (Premier League) ; Record: 26-9-3, 87 points (2.29 per game), 1st in Premier League (1st Tier) ; Home Record: 12-4-3, 40 points Away ... Arsenal emerged victorious as their record signing Sylvain Wiltord scored the only goal of the game as Arsenal was confirmed Premiership champions with a game ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 4.977780507877469,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1183,
+  "output_tokens": 31,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

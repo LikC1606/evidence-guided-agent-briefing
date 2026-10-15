@@ -1,0 +1,26 @@
+{
+  "id": "factcheckbench-0027",
+  "dataset": "factcheckbench",
+  "row_index": 27,
+  "claim": "Abacus computing can make complex calculations quickly and efficiently.,",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 1.3010953646153212,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 242,
+  "output_tokens": 11,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0017",
+  "row_index": 17,
+  "dataset": "factcheckbench",
+  "claim": "Hillary Clinton served as the 45th President of the United States from 2017 to 2021.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Who served as the 45th President of the United States from 2017 to 2021?",
+        "result": "he served as the 45th president from 2017 to 2021. Incumbent Assumed office. President JD Vance Preceded by Joe Biden In office January 20, 2017 – January 20, ... He was inaugurated as the 45th President of the United States on January 20, 2017. President Trump nominated three Supreme Court justices; Neil Gorsuch, Brett ... Donald J. Trump is the 45th President of the United States. He remarkably won the Presidency in his first ever run for any political office."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 6.652298832312226,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 618,
+  "output_tokens": 41,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

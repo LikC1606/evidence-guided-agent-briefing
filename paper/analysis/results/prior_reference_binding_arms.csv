@@ -1,0 +1,13 @@
+model,seed_type,material,planned,correct_mapping,inverse_mapping,other_numeric,invalid_code,transport_unknown,strict_correct,extraction_changed,length_terminated,invalid_length,empty_response,prompt_utf8_bytes,prompt_tokens,completion_tokens
+deepseek,inverse,source_generic,24,23,1,0,0,0,23,0,0,0,0,56492,12128,3469
+deepseek,inverse,dual_generic,24,22,2,0,0,0,20,2,0,0,0,75708,18612,3717
+deepseek,inverse,dual_bound,24,19,5,0,0,0,19,0,0,0,0,75516,18756,3056
+deepseek,correct,source_generic,24,24,0,0,0,0,23,1,0,0,0,56492,12128,3226
+deepseek,correct,dual_generic,24,24,0,0,0,0,24,0,0,0,0,75636,18612,2789
+deepseek,correct,dual_bound,24,24,0,0,0,0,24,0,0,0,0,75444,18756,2774
+glm-flash,inverse,source_generic,24,24,0,0,0,0,14,10,0,0,0,56492,12092,49285
+glm-flash,inverse,dual_generic,24,2,16,0,6,0,1,11,6,6,6,75708,18580,61777
+glm-flash,inverse,dual_bound,24,24,0,0,0,0,14,10,0,0,0,75516,18676,37158
+glm-flash,correct,source_generic,24,24,0,0,0,0,8,16,0,0,0,56492,12092,35186
+glm-flash,correct,dual_generic,24,23,0,0,1,0,2,21,1,1,1,75636,18580,40897
+glm-flash,correct,dual_bound,24,23,0,0,1,0,11,12,1,1,0,75444,18676,32203

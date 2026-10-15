@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0366",
+  "row_index": 366,
+  "dataset": "factcheckbench",
+  "claim": "ECharts Java provides an interface for creating charts.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "ECharts Java interface create charts",
+        "result": "Apache ECharts provides more than 20 chart types available out of the box, along with a dozen components, and each of them can be arbitrarily combined to use. Compatible with most modern web browsers, ECharts uses ZRender, a graphic rendering engine, to create intuitive, interactive, and highly-customizable charts. ECharts is a free, powerful charting and visualization library offering an easy way of adding intuitive, interactive, and highly customizable charts"
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 12.367277460172772,
+  "model_calls": 3,
+  "search_requests": 1,
+  "input_tokens": 2860,
+  "output_tokens": 46,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

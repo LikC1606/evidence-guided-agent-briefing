@@ -1,0 +1,68 @@
+{
+  "id": "factcheckbench-0502",
+  "row_index": 502,
+  "dataset": "factcheckbench",
+  "claim": "Agriculture played a significant role in the domestication of cattle in Africa.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "role of agriculture in cattle domestication Africa archaeological evidence",
+        "result": "by M Osypińska · 2025 · Cited by 7 — Zooarchaeological data suggest the presence of proto-pastoral adaptation. Africa's central role in shaping global cattle diversity. in Africa, wild cattle were domesticated several thousand years before plants, and that farming and herding spread patchily and slowly across ... by M Brass · 2018 · Cited by 103 — He concluded that there is little archaeological data to support an early independent African centre of cattle domestication and a spread of ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"He concluded that there is little archaeological data to support an early independent African centre of cattle domestication and a spread of ...\"\n        }\n      ],\n      \"reason\": \"The passage directly addresses the entity (cattle domestication in Africa) and the relation (the role of agriculture/independent domestication), matching the statement's subject and relation.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"contradicted\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"He concluded that there is little archaeological data to support an early independent African centre of cattle domestication and a spread of ...\"\n        }\n      ],\n      \"reason\": \"The statement claims agriculture played a significant role in cattle domestication in Africa. The evidence explicitly states there is little archaeological data to support an early independent African centre of cattle domestication, directly contradicting the claim of a significant role for agriculture in that domestication.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"He concluded that there is little archaeological data to support an early independent African centre of cattle domestication and a spread of ...\"\n        }\n      ],\n      \"reason\": \"This is explicit counterevidence: it states that there is little archaeological data to support an early independent African centre of cattle domestication, which contradicts the statement's implication that agriculture played a significant role in cattle domestication in Africa.\",\n      \"next_test\": \"\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 8.668041791766882,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2423,
+  "output_tokens": 429,
+  "accepted_state_changes": 3,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "He concluded that there is little archaeological data to support an early independent African centre of cattle domestication and a spread of ..."
+        }
+      ],
+      "reason": "The passage directly addresses the entity (cattle domestication in Africa) and the relation (the role of agriculture/independent domestication), matching the statement's subject and relation.",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "contradicted",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "He concluded that there is little archaeological data to support an early independent African centre of cattle domestication and a spread of ..."
+        }
+      ],
+      "reason": "The statement claims agriculture played a significant role in cattle domestication in Africa. The evidence explicitly states there is little archaeological data to support an early independent African centre of cattle domestication, directly contradicting the claim of a significant role for agricult",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "He concluded that there is little archaeological data to support an early independent African centre of cattle domestication and a spread of ..."
+        }
+      ],
+      "reason": "This is explicit counterevidence: it states that there is little archaeological data to support an early independent African centre of cattle domestication, which contradicts the statement's implication that agriculture played a significant role in cattle domestication in Africa.",
+      "next_test": ""
+    }
+  }
+}

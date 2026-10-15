@@ -1,0 +1,68 @@
+{
+  "id": "factcheckbench-0289",
+  "row_index": 289,
+  "dataset": "factcheckbench",
+  "claim": "Georg Friedrich Parrot was born on October 22, 1767.",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Georg Friedrich Parrot birth date October 22 1767",
+        "result": "Georg Friedrich Parrot (15 July 1767 – 8 July 1852) was a German scientist and the first rector of the Imperial University of Dorpat. Born (1767-07-15)15 Born on July 5, 1767 in Montbeliard, France , France (84 years) Deceased on 1852 in Helsinki, Finland physicist G. F. Parrot (1767 Montbeliard -1852 Helsinki, rector of the University of Tartu 1802–03, 1805–06, and 1812–13). later a famous ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Born on July 5, 1767 in Montbeliard, France\"\n        }\n      ],\n      \"reason\": \"The knowledge passage refers to Georg Friedrich Parrot and provides his birth date and place, matching the entity in the statement.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"contradicted\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Born on July 5, 1767 in Montbeliard, France\"\n        }\n      ],\n      \"reason\": \"The statement claims October 22, 1767, but the knowledge states July 5, 1767, directly contradicting the birth date.\",\n      \"next_test\": \"\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"supported\",\n      \"evidence_refs\": [\n        {\n          \"search_id\": \"S1\",\n          \"quote\": \"Born on July 5, 1767 in Montbeliard, France\"\n        }\n      ],\n      \"reason\": \"The knowledge explicitly provides a different birth date (July 5, 1767) than the statement's October 22, 1767, serving as explicit counterevidence.\",\n      \"next_test\": \"\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 8.723568044602871,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2448,
+  "output_tokens": 361,
+  "accepted_state_changes": 3,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Born on July 5, 1767 in Montbeliard, France"
+        }
+      ],
+      "reason": "The knowledge passage refers to Georg Friedrich Parrot and provides his birth date and place, matching the entity in the statement.",
+      "next_test": ""
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "contradicted",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Born on July 5, 1767 in Montbeliard, France"
+        }
+      ],
+      "reason": "The statement claims October 22, 1767, but the knowledge states July 5, 1767, directly contradicting the birth date.",
+      "next_test": ""
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "supported",
+      "evidence_refs": [
+        {
+          "search_id": "S1",
+          "quote": "Born on July 5, 1767 in Montbeliard, France"
+        }
+      ],
+      "reason": "The knowledge explicitly provides a different birth date (July 5, 1767) than the statement's October 22, 1767, serving as explicit counterevidence.",
+      "next_test": ""
+    }
+  }
+}

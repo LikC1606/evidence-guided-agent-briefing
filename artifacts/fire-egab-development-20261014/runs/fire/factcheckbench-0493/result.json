@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0493",
+  "row_index": 493,
+  "dataset": "factcheckbench",
+  "claim": "The SM U-30 German submarine had a displacement of 834 tons when submerged.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "SM U-30 German submarine displacement submerged",
+        "result": "Type U 27 submarine · 675 t (664 long tons) surfaced; 878 t (864 long tons) submerged · 64.70 m (212 ft 3 in) (o/a) · 6.32 m (20 ft 9 in). She had a displacement of around 626 tons surfaced and 745 tons submerged. Powered by two MAN 6-cylinder 4-stroke diesel engines producing between 2,100 and ... Being sunk on 16th August 1917 by Imperial German U-boat SM U-53 7 miles north off Inishtrahull, Ireland; with the loss of 15 lives and 440 ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 6.074346620589495,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 630,
+  "output_tokens": 29,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

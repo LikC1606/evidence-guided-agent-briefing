@@ -1,0 +1,13 @@
+kind,model,material,planned,responses,hidden_pass,public_pass,inverse_mapping,other_numeric,invalid_code,transport_unknown,prompt_tokens,completion_tokens
+calibration,deepseek,none,12,12,2,3,2,7,1,0,2436,4205
+calibration,glm-flash,none,12,12,1,1,2,1,8,0,2542,41372
+main,deepseek,boundary,12,12,10,10,0,2,0,0,3156,2229
+main,deepseek,fact,12,12,12,12,0,0,0,0,3058,2439
+main,deepseek,none,12,12,1,2,1,10,0,0,2436,5146
+main,deepseek,topical,12,12,0,2,2,9,1,0,2964,6186
+main,deepseek,wrong,12,12,0,0,10,1,1,0,2882,2736
+main,glm-flash,boundary,12,12,12,12,0,0,0,0,3242,11841
+main,glm-flash,fact,12,12,12,12,0,0,0,0,3142,13337
+main,glm-flash,none,12,12,1,1,2,1,8,0,2542,43806
+main,glm-flash,topical,12,12,2,2,0,1,9,0,3072,45238
+main,glm-flash,wrong,12,12,0,0,10,0,2,0,2972,15616

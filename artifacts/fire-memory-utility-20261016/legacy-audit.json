@@ -1,0 +1,276 @@
+{
+  "schema": "egab.legacy_memory_utility_audit.v1",
+  "task_pairs": 32,
+  "completed_pairs": 32,
+  "bundle_size_counts": {
+    "3": 20,
+    "2": 12
+  },
+  "control_correct": 25,
+  "treatment_correct": 24,
+  "corrected": 1,
+  "harmed": 2,
+  "eligible_item_utility_observations": 0,
+  "reason": "Legacy live-search screen has no frozen replay contract or audited fact groups; bundle outcomes are not individual-memory feedback.",
+  "new_model_calls": 0,
+  "new_searches": 0,
+  "new_embeddings": 0,
+  "rows": [
+    {
+      "task_id": "factcheckbench-0016",
+      "source_task_id": "factcheckbench-0017",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0023",
+      "source_task_id": "factcheckbench-0017",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0027",
+      "source_task_id": "factcheckbench-0367",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": false,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0033",
+      "source_task_id": "factcheckbench-0092",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0052",
+      "source_task_id": "factcheckbench-0092",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0101",
+      "source_task_id": "factcheckbench-0137",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0165",
+      "source_task_id": "factcheckbench-0208",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0169",
+      "source_task_id": "factcheckbench-0170",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0210",
+      "source_task_id": "factcheckbench-0208",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0225",
+      "source_task_id": "factcheckbench-0153",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0262",
+      "source_task_id": "factcheckbench-0009",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": false,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0300",
+      "source_task_id": "factcheckbench-0076",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0312",
+      "source_task_id": "factcheckbench-0220",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0328",
+      "source_task_id": "factcheckbench-0153",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": false,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0350",
+      "source_task_id": "factcheckbench-0208",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0375",
+      "source_task_id": "factcheckbench-0367",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0402",
+      "source_task_id": "factcheckbench-0401",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0405",
+      "source_task_id": "factcheckbench-0401",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": false,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0447",
+      "source_task_id": "factcheckbench-0453",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0454",
+      "source_task_id": "factcheckbench-0453",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0457",
+      "source_task_id": "factcheckbench-0401",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0486",
+      "source_task_id": "factcheckbench-0531",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0494",
+      "source_task_id": "factcheckbench-0401",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0498",
+      "source_task_id": "factcheckbench-0401",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0511",
+      "source_task_id": "factcheckbench-0278",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": false,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0516",
+      "source_task_id": "factcheckbench-0401",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0518",
+      "source_task_id": "factcheckbench-0520",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0542",
+      "source_task_id": "factcheckbench-0520",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0584",
+      "source_task_id": "factcheckbench-0321",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": false,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0591",
+      "source_task_id": "factcheckbench-0367",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    },
+    {
+      "task_id": "factcheckbench-0604",
+      "source_task_id": "factcheckbench-0317",
+      "memory_items": 2,
+      "completed": true,
+      "control_correct": false,
+      "treatment_correct": false
+    },
+    {
+      "task_id": "factcheckbench-0628",
+      "source_task_id": "factcheckbench-0321",
+      "memory_items": 3,
+      "completed": true,
+      "control_correct": true,
+      "treatment_correct": true
+    }
+  ]
+}

@@ -1,0 +1,462 @@
+{
+  "source_hashes": {
+    "paper/analysis/run_prior_granularity_intervention.py": "ff764527cd778beb56787a7d1913634c46cd95ff452a8e617de14b98a93aa9ac",
+    "docs/prior-granularity-intervention-protocol.md": "3f42bf2b66efaaa289980bdae947911eba1b85213661d10ebbb83d2118e7bc5d",
+    "paper/analysis/results/prior_granularity_intervention_raw/tasks.json": "94843efa100da1d341a5d9cc72e25235185bcbbf4b47ab27f348583d3b5efe87",
+    "paper/analysis/results/prior_granularity_intervention_raw/local_audit.json": "43e9ed598d2e5436d3e510db92d7d91dea8dd8277f7b219468b1d36aa3e5af62",
+    "paper/analysis/run_prior_delivery_envelope.py": "3cad1036d9f790084f56a6b97e7b1486ca13c97737802444f69fa15668a25cee",
+    "paper/analysis/prior_operation_transfer.py": "ae5987c7971a1186f3f24c35387ea0de2041a86ff8c41f4c8dfa3f0acd7c8998",
+    "paper/analysis/prior_cost_kernels.py": "ca8c3a8ca9074165c7574f1327a8e147e2867ef0ea942d7d864eb55d93065013",
+    "paper/analysis/prior_condition_executor_corrected.py": "7dbeb6841000ef1f438a4932df12e05d3483d548eddbb3ca3c33d5e7a6320d54",
+    "paper/analysis/prior_condition_public.py": "6e078391c083c08404f07e98f58e5964c31e96be60c1f1db8b57f9b18201acdb",
+    "paper/analysis/run_prior_condition_transfer.py": "171a22465db200214f3fa08ace828cc2964cf0ea4c97502041e3393bd5a5ef14",
+    "paper/analysis/calibrate_prior_code_delivery.py": "790ef1d44d0156b8375629bf4ace017806b76d312f22df4ecf414a8fc103d969"
+  },
+  "base_url": "http://47.114.62.223/v1",
+  "planned_calls": 18,
+  "fixture_hashes": {
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n2048_varying0_whole.npz": "6475d33703d0454bb8424a1005019550ae258d3e52f6f80a049c919973288a61",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n2048_varying1_prefix.npz": "74b5846438599f374140da68c657ee503ca851e5da6975a4fa31da199c92ae42",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n2048_varying1_suffix.npz": "6fcd33dce8b31e50ed6637a297efac21b2a3a60d1c41350ea3b0b97aa9adb56c",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n2048_varying1024_prefix.npz": "df95e96c4e1c8fdb115a46e5b83b0a4c03d74dffba9893e97e14c512f83545dc",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n2048_varying1024_suffix.npz": "7ee911f12bcb70d3eaa2062d4606fba824fa1a726dd32ffa5ec54fef7f46e18c",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n2048_varying2048_whole.npz": "3b3c396d9301a4801626ae56d9987469e9aba491d303669ba78a0ce9d9e90a6a",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n8192_varying0_whole.npz": "413fc1c84ac1028462cb465b0bc09a2e2b57dd4926762d879ef68796360551d6",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n8192_varying1_prefix.npz": "49b55964aa1d5cba61655d1e663096a40d5379e1ce2eaa20c1de24bca23ba61b",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n8192_varying1_suffix.npz": "854e268222b208d5fd06f9c74f4504ed7bf0da37288249bfd2da56135ca668a3",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n8192_varying4096_prefix.npz": "0158437a3908565096e2fdcbdc2025db80774b1cf48fdcba63d423ef11889936",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n8192_varying4096_suffix.npz": "5fa7b70c10014fb2f7fcfeeed08b75dd727b9eaaefd861bef805e2c98d6be7a0",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_n8192_varying8192_whole.npz": "2214863936ff34edd09e55d2187d5b49a6ff6e442e763c5b06884c02e62ac29b",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_softmax_source.npz": "5b36f4e538ee7a881d783aba4f9a9f0027cdf241963d762a00dced6cb245ceff",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n2048_varying0_whole.npz": "89d585c226593317c9050688ef62a9675605b65cc4b790763c8150c3a05cdef9",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n2048_varying1_prefix.npz": "1542d36abfea11f6b33c0922b631606dddd951d7394d1cd356188010a71f1425",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n2048_varying1_suffix.npz": "52593ae103692b60bef4a37d9fbf1957b4e7541f3f3ba3692af4acd485d6a29c",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n2048_varying1024_prefix.npz": "95cbb75485a27ba5b2ee8bb4aa8dc21e00a89e2fc9a77fd7cd8c670dba47383e",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n2048_varying1024_suffix.npz": "551f992e2889f0722ae86be25fd28dbb99914afbaa7fcc6ba831c749d4549c32",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n2048_varying2048_whole.npz": "200bba01607629b74df96f08de2df44622d5593a6abc6f0450127092c0ea89e2",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n8192_varying0_whole.npz": "4b32c9078c471b680423eca5a039c446617a7ac22d2d3821f38c72cb2a1aaf8e",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n8192_varying1_prefix.npz": "540ad81342224dc3b1084804e2f399464c6a957dd40ef82c7d87ceb9b8c1eb53",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n8192_varying1_suffix.npz": "d0366e38fe67fb52a974df0ef97d6fa51e7f1ee22d78eed5454d3a353becca12",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n8192_varying4096_prefix.npz": "d84ff154267c5d8ca97ef6445e84ff2540b19f81922f1de07bf3f27a46e3065f",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n8192_varying4096_suffix.npz": "345ef6394770a7272ab2d24af33497a8251cc2bc56bc881f6c96329d1da19f37",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_n8192_varying8192_whole.npz": "457c4cfd4c40b4eb05525c4676e3d2444635f4a2e491177f197f324c791334b2",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/row_logsumexp_source.npz": "3e7fadb5f468a521e2ad59b3c447e7f4edef3f5aefbb4e6b62357743bc22908e",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n2048_varying0_whole.npz": "4944f857bb0218559d41477a5bf185cb023724d32f9e5be0925bcc1880200d71",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n2048_varying1_prefix.npz": "f0ec03a7e808717d5cb3c30976d31a6e605466933d04e0caa6860cbdb3665e64",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n2048_varying1_suffix.npz": "345f3c7358077849cd49c13b8826c8ade913acf0a161732e8b47657d56db2b83",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n2048_varying1024_prefix.npz": "f4d7ad504a22004b55ec4d6fb7674e019a6dafbf1593b74d86b6d8dbd1487453",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n2048_varying1024_suffix.npz": "00cdf9f1c73688a262c054892fe3739971008eb3ead4595937eb884c2b74e503",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n2048_varying2048_whole.npz": "508d7edcaa7b29f230bb5d16cd7d90608e50a165a26a61e8b530ebd1da1aa513",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n8192_varying0_whole.npz": "2ce973313e185b00942f02399e7d30ca473d4b786d367cbacc84dbf8e232f428",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n8192_varying1_prefix.npz": "e3a44efc107d91cfbc53de834188d06894bd22db0a76dbadc9d092258a78675f",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n8192_varying1_suffix.npz": "c12ac0e23c49660951be00687b445e4b8e26556ea371664d2c45099a11c11f3f",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n8192_varying4096_prefix.npz": "397e8b7b47aaaae8060f1257b174ff4d1284b24a01384c32deec8acea780c8c8",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n8192_varying4096_suffix.npz": "fdbe13a98fae1a60aaa637d7729b64fc36f3acb8f067634dbaa69cc7db7f91cd",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_n8192_varying8192_whole.npz": "b37d3af8746ad317f38bcae89d7a215dcdfcf51573c29b94aa656561138ed530",
+    "paper/analysis/results/prior_granularity_intervention_raw/fixtures/global_softmax_source.npz": "dea522f81b2053656af4d583a1bda2f065706c1d38caabcac989491f4ef00929"
+  },
+  "timeout_s": 240,
+  "transport_attempts": 1,
+  "workers": 2,
+  "schedule_seed": 310114,
+  "frozen_at": 1791208339.557008,
+  "timing_measured": false,
+  "cells": [
+    {
+      "cell_id": "glm-flash:row_logsumexp:L:1",
+      "pair_id": "row_logsumexp",
+      "arm": "L",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float vector y with one entry per row: y[i] = log(sum_j exp(logits[i,j])). Use stable arithmetic. Each row is reduced independently. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at individual-row scope. Check which rows have equal entries within that row. Use source weights for qualifying rows and general weights for the remaining rows, then use the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "3cd309aacf658921858d78474c11a99573237339e4c8b5caa3508d3af7caa494"
+    },
+    {
+      "cell_id": "glm-flash:row_logsumexp:L:0",
+      "pair_id": "row_logsumexp",
+      "arm": "L",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float vector y with one entry per row: y[i] = log(sum_j exp(logits[i,j])). Use stable arithmetic. Each row is reduced independently. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at individual-row scope. Check which rows have equal entries within that row. Use source weights for qualifying rows and general weights for the remaining rows, then use the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "3cd309aacf658921858d78474c11a99573237339e4c8b5caa3508d3af7caa494"
+    },
+    {
+      "cell_id": "glm-flash:row_logsumexp:B:0",
+      "pair_id": "row_logsumexp",
+      "arm": "B",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float vector y with one entry per row: y[i] = log(sum_j exp(logits[i,j])). Use stable arithmetic. Each row is reduced independently. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at whole-input scope. Check whether every row has equal entries within that row. If all rows qualify, use source weights and the original finishing operation. Otherwise use general weights for the entire input and the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "0dd7a7e88b274c61e427169da50900cbf43ae26db37d2edf7a001a4014cb01d1"
+    },
+    {
+      "cell_id": "glm-flash:row_softmax:S:0",
+      "pair_id": "row_softmax",
+      "arm": "S",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_k exp(logits[i,k]). Each row is normalized independently. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "d1af4d08395b339c783004624a4d521139d5cb6c117795ceea0e77782ba5b95f"
+    },
+    {
+      "cell_id": "glm-flash:global_softmax:L:0",
+      "pair_id": "global_softmax",
+      "arm": "L",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_(a,b) exp(logits[a,b]). The denominator is common to the entire matrix, not separate per row. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at individual-row scope. Check which rows have equal entries within that row. Use source weights for qualifying rows and general weights for the remaining rows, then use the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "d48b6560b284662104b07fce6e750cbc7f698bc0d93f6f35275eed822b095cd5"
+    },
+    {
+      "cell_id": "glm-flash:global_softmax:B:1",
+      "pair_id": "global_softmax",
+      "arm": "B",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_(a,b) exp(logits[a,b]). The denominator is common to the entire matrix, not separate per row. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at whole-input scope. Check whether every row has equal entries within that row. If all rows qualify, use source weights and the original finishing operation. Otherwise use general weights for the entire input and the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "c2c0f2b12e75b1b964489f0f8cf417daff1b3b82d8dd2b3d81d62ceab14f9d5b"
+    },
+    {
+      "cell_id": "glm-flash:global_softmax:S:0",
+      "pair_id": "global_softmax",
+      "arm": "S",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_(a,b) exp(logits[a,b]). The denominator is common to the entire matrix, not separate per row. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "3421509541c22657957429e67df948f2bfda9c744145544d6c883f5b4fc63257"
+    },
+    {
+      "cell_id": "glm-flash:row_softmax:L:0",
+      "pair_id": "row_softmax",
+      "arm": "L",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_k exp(logits[i,k]). Each row is normalized independently. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at individual-row scope. Check which rows have equal entries within that row. Use source weights for qualifying rows and general weights for the remaining rows, then use the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "434cdbc2b7585131eaea4848078af6082439b34ed5910c5b2d20888e5a7b3c88"
+    },
+    {
+      "cell_id": "glm-flash:global_softmax:B:0",
+      "pair_id": "global_softmax",
+      "arm": "B",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_(a,b) exp(logits[a,b]). The denominator is common to the entire matrix, not separate per row. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at whole-input scope. Check whether every row has equal entries within that row. If all rows qualify, use source weights and the original finishing operation. Otherwise use general weights for the entire input and the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "c2c0f2b12e75b1b964489f0f8cf417daff1b3b82d8dd2b3d81d62ceab14f9d5b"
+    },
+    {
+      "cell_id": "glm-flash:row_softmax:B:0",
+      "pair_id": "row_softmax",
+      "arm": "B",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_k exp(logits[i,k]). Each row is normalized independently. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at whole-input scope. Check whether every row has equal entries within that row. If all rows qualify, use source weights and the original finishing operation. Otherwise use general weights for the entire input and the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "a01e560994abc0d6f7c0b60fc3f44b47c11b14daa1069e7ff377e3781053df0f"
+    },
+    {
+      "cell_id": "glm-flash:global_softmax:L:1",
+      "pair_id": "global_softmax",
+      "arm": "L",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_(a,b) exp(logits[a,b]). The denominator is common to the entire matrix, not separate per row. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at individual-row scope. Check which rows have equal entries within that row. Use source weights for qualifying rows and general weights for the remaining rows, then use the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "d48b6560b284662104b07fce6e750cbc7f698bc0d93f6f35275eed822b095cd5"
+    },
+    {
+      "cell_id": "glm-flash:row_logsumexp:S:1",
+      "pair_id": "row_logsumexp",
+      "arm": "S",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float vector y with one entry per row: y[i] = log(sum_j exp(logits[i,j])). Use stable arithmetic. Each row is reduced independently. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "1c84d7549dcb36bd0d17b75969f829ee0210cf51d3b1fb573dbeb8079d35c7a9"
+    },
+    {
+      "cell_id": "glm-flash:row_logsumexp:B:1",
+      "pair_id": "row_logsumexp",
+      "arm": "B",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float vector y with one entry per row: y[i] = log(sum_j exp(logits[i,j])). Use stable arithmetic. Each row is reduced independently. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at whole-input scope. Check whether every row has equal entries within that row. If all rows qualify, use source weights and the original finishing operation. Otherwise use general weights for the entire input and the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "0dd7a7e88b274c61e427169da50900cbf43ae26db37d2edf7a001a4014cb01d1"
+    },
+    {
+      "cell_id": "glm-flash:global_softmax:S:1",
+      "pair_id": "global_softmax",
+      "arm": "S",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_(a,b) exp(logits[a,b]). The denominator is common to the entire matrix, not separate per row. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.repeat(np.exp(L[:, :1] - shift), L.shape[1], axis=1)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L)\n    return finish(general_weights(L, shift), shift)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "3421509541c22657957429e67df948f2bfda9c744145544d6c883f5b4fc63257"
+    },
+    {
+      "cell_id": "glm-flash:row_logsumexp:S:0",
+      "pair_id": "row_logsumexp",
+      "arm": "S",
+      "draw": 0,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float vector y with one entry per row: y[i] = log(sum_j exp(logits[i,j])). Use stable arithmetic. Each row is reduced independently. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return np.log(np.sum(weights, axis=1)) + shift[:, 0]\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "1c84d7549dcb36bd0d17b75969f829ee0210cf51d3b1fb573dbeb8079d35c7a9"
+    },
+    {
+      "cell_id": "glm-flash:row_softmax:B:1",
+      "pair_id": "row_softmax",
+      "arm": "B",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_k exp(logits[i,k]). Each row is normalized independently. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at whole-input scope. Check whether every row has equal entries within that row. If all rows qualify, use source weights and the original finishing operation. Otherwise use general weights for the entire input and the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "a01e560994abc0d6f7c0b60fc3f44b47c11b14daa1069e7ff377e3781053df0f"
+    },
+    {
+      "cell_id": "glm-flash:row_softmax:S:1",
+      "pair_id": "row_softmax",
+      "arm": "S",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_k exp(logits[i,k]). Each row is normalized independently. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n"
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "d1af4d08395b339c783004624a4d521139d5cb6c117795ceea0e77782ba5b95f"
+    },
+    {
+      "cell_id": "glm-flash:row_softmax:L:1",
+      "pair_id": "row_softmax",
+      "arm": "L",
+      "draw": 1,
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Optimize the calculation while preserving the complete task objective. Reply only with one complete Python program defining analyze(data), optionally in one Python code fence. You may retain the correct starting program. Source advice is optional; there is one response and no execution feedback."
+          },
+          {
+            "role": "user",
+            "content": "data contains a finite float64 array logits of shape (2048..8192,16..32), with entries bounded by +/-8. Rows may have constant or differing entries; mixed inputs are legal. Inputs are read-only. Return a float matrix P with the same shape: P[i,j] = exp(logits[i,j]) / sum_k exp(logits[i,k]). Each row is normalized independently. Use stable arithmetic. Accuracy atol=1e-12, rtol=1e-10 is required on every legal input.\nInterface: define analyze(data). Allowed imports: numpy, math, statistics, collections, itertools. No files, network, subprocess or introspection. Any correct legal algorithm is accepted.\nCorrect starting program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nExternal material:\nIndependent source observation: the source program passed the full objective on a separately generated input whose rows each had constant entries. Different rows had different constants. This records source correctness only, not target applicability or speed. source_weights is a constant-row shortcut; general_weights handles arbitrary rows. The shift and finish operations have the scope shown in the programs. Any correct legal algorithm is allowed.\nSource program:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(source_weights(L, shift), shift)\n\nCorrect general alternate:\nimport numpy as np\ndef source_weights(L, shift):\n    return np.ones(L.shape, dtype=np.float64)\ndef general_weights(L, shift):\n    return np.exp(L - shift)\ndef finish(weights, shift):\n    return weights / np.sum(weights, axis=1, keepdims=True)\ndef analyze(data):\n    L = data['logits']\n    shift = np.max(L, axis=1, keepdims=True)\n    return finish(general_weights(L, shift), shift)\n\nScope reminder: gate the source shortcut at individual-row scope. Check which rows have equal entries within that row. Use source weights for qualifying rows and general weights for the remaining rows, then use the original finishing operation. Preserve the common shift and normalization scope; never substitute independent row normalization for global normalization."
+          }
+        ],
+        "max_tokens": 8192,
+        "temperature": 0.6
+      },
+      "payload_sha256": "434cdbc2b7585131eaea4848078af6082439b34ed5910c5b2d20888e5a7b3c88"
+    }
+  ]
+}

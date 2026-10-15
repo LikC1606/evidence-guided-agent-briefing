@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0516",
+  "dataset": "factcheckbench",
+  "row_index": 516,
+  "claim": "In airplane glide ratio, Higher numbers in the ratio indicate that the airplane loses less altitude.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "airplane glide ratio higher number loses less altitude",
+        "result": "Glide ratio is the measure of how far your aircraft can travel forward for every unit of altitude it loses. In simple terms, it is distance ... Lower altitude means higher air density, which means more liff, which means a glider can maintain a given glide slope at lower airspeed. As a rule, ... Glide Ratio Interactive Visualizer. See how aircraft glide ratio determines the forward distance traveled for each foot of altitude lost."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 12.924509093165398,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 583,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

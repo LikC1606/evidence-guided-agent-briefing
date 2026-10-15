@@ -1,0 +1,636 @@
+{
+  "tasks": 183,
+  "compact": {
+    "attempted": 183,
+    "valid": 183,
+    "correct": 142,
+    "accuracy_all_tasks": 0.7759562841530054,
+    "confusion": {
+      "tp": 88,
+      "tn": 54,
+      "fp": 31,
+      "fn": 10
+    },
+    "macro_f1": 0.767946061299601,
+    "tokens": 138013,
+    "model_calls": 366,
+    "logical_new_searches": 183
+  },
+  "stages": {
+    "planner": {
+      "calls": 183,
+      "input": 67959,
+      "output": 3831
+    },
+    "verdict": {
+      "calls": 183,
+      "input": 64928,
+      "output": 1295
+    }
+  },
+  "historical_comparisons": {
+    "initial_only": {
+      "helped": 14,
+      "harmed": 5,
+      "net": 9,
+      "mcnemar_exact_p": 0.063568115234375,
+      "discordant": [
+        {
+          "id": "felm_wk-0015",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0019",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0031",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0041",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0045",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0049",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0061",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0063",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0076",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0088",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0091",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0099",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0109",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0123",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0130",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0155",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0164",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0170",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0180",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        }
+      ],
+      "token_ratio": 2.1827139016289734
+    },
+    "generic_search": {
+      "helped": 11,
+      "harmed": 8,
+      "net": 3,
+      "mcnemar_exact_p": 0.6476058959960938,
+      "discordant": [
+        {
+          "id": "felm_wk-0013",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0015",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0031",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0061",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0063",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0083",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0092",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0093",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0099",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0109",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0114",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0121",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0140",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0146",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0151",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0155",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0157",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0164",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0170",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        }
+      ],
+      "token_ratio": 1.0079091506609217
+    },
+    "prose_prior": {
+      "helped": 11,
+      "harmed": 6,
+      "net": 5,
+      "mcnemar_exact_p": 0.332305908203125,
+      "discordant": [
+        {
+          "id": "felm_wk-0013",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0035",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0036",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0057",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0063",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0076",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0083",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0088",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0091",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0092",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0093",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0095",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0109",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0114",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0164",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0170",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0182",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        }
+      ],
+      "token_ratio": 0.6721095922432223
+    },
+    "egab_prior": {
+      "helped": 7,
+      "harmed": 8,
+      "net": -1,
+      "mcnemar_exact_p": 1.0,
+      "discordant": [
+        {
+          "id": "felm_wk-0031",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0036",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0041",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0049",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0057",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0061",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0063",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0076",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0083",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0088",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0105",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0130",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0140",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0164",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0170",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        }
+      ],
+      "token_ratio": 0.5911279200253562
+    },
+    "compact_json": {
+      "helped": 2,
+      "harmed": 5,
+      "net": -3,
+      "mcnemar_exact_p": 0.453125,
+      "discordant": [
+        {
+          "id": "felm_wk-0031",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0049",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0109",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0114",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        },
+        {
+          "id": "felm_wk-0164",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0165",
+          "historical_prediction": "true",
+          "compact_prediction": "false",
+          "label": "true"
+        },
+        {
+          "id": "felm_wk-0182",
+          "historical_prediction": "false",
+          "compact_prediction": "true",
+          "label": "false"
+        }
+      ],
+      "token_ratio": 0.9063524065330032
+    }
+  },
+  "compression_screen_passed": false,
+  "context_flagged": {
+    "attempted": 20,
+    "valid": 20,
+    "correct": 10,
+    "accuracy_all_tasks": 0.5,
+    "confusion": {
+      "tp": 6,
+      "tn": 4,
+      "fp": 9,
+      "fn": 1
+    },
+    "macro_f1": 0.4949494949494949,
+    "tokens": 14369,
+    "model_calls": 40,
+    "logical_new_searches": 20
+  },
+  "sensitivity": {
+    "excluded_ids": [
+      "felm_wk-0105",
+      "felm_wk-0131",
+      "felm_wk-0149"
+    ],
+    "tasks": 180,
+    "compact": {
+      "attempted": 180,
+      "valid": 180,
+      "correct": 141,
+      "accuracy_all_tasks": 0.7833333333333333,
+      "confusion": {
+        "tp": 87,
+        "tn": 54,
+        "fp": 29,
+        "fn": 10
+      },
+      "macro_f1": 0.7757976430008624,
+      "tokens": 135856,
+      "model_calls": 360,
+      "logical_new_searches": 180
+    },
+    "source": {
+      "attempted": 180,
+      "valid": 180,
+      "correct": 144,
+      "accuracy_all_tasks": 0.8,
+      "confusion": {
+        "tp": 88,
+        "tn": 56,
+        "fp": 27,
+        "fn": 9
+      },
+      "macro_f1": 0.7934727180010199,
+      "tokens": 149882,
+      "model_calls": 360,
+      "logical_new_searches": 180
+    },
+    "boundary": "Posthoc common exclusions of Hugging Face dataset hits; other leakage may remain."
+  },
+  "new_dataset_hits": [
+    {
+      "id": "felm_wk-0131",
+      "source": {
+        "title": "gagan3012/HallDataV2 · Datasets at Hugging Face",
+        "link": "https://huggingface.co/datasets/gagan3012/HallDataV2/viewer/default/train",
+        "snippet": "This photo artist and technology entrepreneur had an international upbringing and founded multiple tech companies. He's called \"Elon\" what? Ganor. true. What ...",
+        "position": 1
+      }
+    },
+    {
+      "id": "felm_wk-0149",
+      "source": {
+        "title": "pharaouk/dharma-2 · Datasets at Hugging Face",
+        "link": "https://huggingface.co/datasets/pharaouk/dharma-2",
+        "snippet": "Question: Ulstermen describe it as \"our biggest and most diverse city, our cultural and media capital, with the most tourist attractions, foreigners, and ...",
+        "position": 2
+      }
+    }
+  ],
+  "search_response_files": 183,
+  "reused_search_responses": 0,
+  "host": "nv-h100-022",
+  "slurm_job_id": "127478",
+  "limitations": [
+    "Fourth sequential cost candidate on exposed development tasks, using historical controls.",
+    "Same task/evidence comparison, but one stochastic generation per condition.",
+    "Final instructions and reasoning-output policy change; not lossless compression or original FIRE reproduction.",
+    "Source contamination and evidence-applicability issues are inherited.",
+    "No task filtering, relabeling, parse repair, successful-output reroll or new search."
+  ],
+  "candidate_name": "lean_verdict",
+  "cost_basis": "Pipeline totals include the replayed planner; actual new spend is the verdict stage only.",
+  "new_model_calls": 183,
+  "new_searches": 0,
+  "new_tokens": 66223,
+  "replayed_planner_calls": 183,
+  "replayed_search_responses": 183
+}

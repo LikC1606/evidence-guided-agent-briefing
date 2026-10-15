@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0010",
+  "row_index": 10,
+  "dataset": "factcheckbench",
+  "claim": "Barack Obama's mother was from Kansas.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Barack Obama's mother birthplace Kansas",
+        "result": "Born in Wichita, Kansas, she studied at the East–West Center and at the University of Hawaiʻi at Mānoa in Honolulu, where she earned a Bachelor of Arts (1967), ... The only child of Stanley and Madelyn Payne Dunham, Stanley Ann Dunham was born in Wichita, Kansas, in 1942. She got her name because her ... Barack Obama's mother, Stanley Ann Dunham, was born in Kansas in 1942 and lived in Ponca City for three years while she was a child attending first, second ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.427705720067024,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 594,
+  "output_tokens": 28,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

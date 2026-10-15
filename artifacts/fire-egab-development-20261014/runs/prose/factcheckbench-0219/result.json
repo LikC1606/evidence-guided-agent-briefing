@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0219",
+  "row_index": 219,
+  "dataset": "factcheckbench",
+  "claim": "South Carolina is a top peach-producing state in U.S.",
+  "label": "true",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "South Carolina top peach producing state United States",
+        "result": "South Carolina now produces the second most peaches in the United States and the most east of the Mississippi River. In fact, in 2018, South Carolina ... South Carolina boasts approximately 90,000 tons of peaches annually, compared to Georgia's 40,000 tons. This makes South Carolina the leading ... South Carolina produces the most peaches of any state in the South. Our state ships about 90,000 tons a year compared with Georgia's 40,000 tons, South ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "```json\n{\n  \"final_answer\": \"True\"\n}\n```",
+    "answer": "True"
+  },
+  "seconds": 7.7206849828362465,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1931,
+  "output_tokens": 33,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

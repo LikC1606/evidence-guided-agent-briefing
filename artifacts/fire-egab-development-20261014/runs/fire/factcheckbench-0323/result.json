@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0323",
+  "row_index": 323,
+  "dataset": "factcheckbench",
+  "claim": "The anti-slave treaties contributed to the development of new economies in Africa.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "anti-slave treaties impact on African economies development",
+        "result": "The evidence suggests that it has affected a wide range of important outcomes, including economic prosperity, ethnic diversity, institutional ... by L Gardner · 2023 · Cited by 26 — Slavery was not the only means of labor coercion, and in most African economies the labor force was composed of both slaves and coerced laborers ... Following the slave trade's abolition, European traders turned to other goods, which is mainly what caused such middle class development as ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.621475894004107,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 578,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

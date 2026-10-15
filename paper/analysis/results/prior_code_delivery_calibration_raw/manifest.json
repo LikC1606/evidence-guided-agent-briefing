@@ -1,0 +1,454 @@
+{
+  "source_hashes": {
+    "paper/analysis/calibrate_prior_code_delivery.py": "790ef1d44d0156b8375629bf4ace017806b76d312f22df4ecf414a8fc103d969",
+    "docs/prior-code-delivery-calibration-protocol.md": "99116beb22d80fb5e2a852ca210b984e7f0aee9b0d7fbab54575178dc9dd92dc",
+    "paper/analysis/prior_condition_evaluator.py": "f6971b151e6d9e9fc39cb7091f01f69fed9b8ab6aa28b105d34f6d451602708b",
+    "paper/analysis/prior_condition_executor_corrected.py": "7dbeb6841000ef1f438a4932df12e05d3483d548eddbb3ca3c33d5e7a6320d54",
+    "paper/analysis/prior_condition_public.py": "6e078391c083c08404f07e98f58e5964c31e96be60c1f1db8b57f9b18201acdb",
+    "paper/analysis/prior_cost_kernels.py": "ca8c3a8ca9074165c7574f1327a8e147e2867ef0ea942d7d864eb55d93065013",
+    "paper/analysis/run_prior_condition_transfer.py": "171a22465db200214f3fa08ace828cc2964cf0ea4c97502041e3393bd5a5ef14"
+  },
+  "base_url": "http://47.114.62.223/v1",
+  "configs": {
+    "glm_default": {
+      "model": "glm-flash",
+      "envelope": "plain",
+      "extra": {}
+    },
+    "glm_disabled": {
+      "model": "glm-flash",
+      "envelope": "plain",
+      "extra": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    "glm_json": {
+      "model": "glm-flash",
+      "envelope": "json",
+      "extra": {
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    "deepseek_default": {
+      "model": "deepseek",
+      "envelope": "plain",
+      "extra": {}
+    }
+  },
+  "tasks": {
+    "character_runs": {
+      "contract": "Define analyze(data). data is an ASCII string. Return a list of [character, positive integer count] lists for its maximal consecutive runs, in original order. Empty input returns []. Example: 'aaBaa!' returns [['a',2],['B',1],['a',2],['!',1]]. No external files or tools.",
+      "fixtures": [
+        [
+          "",
+          []
+        ],
+        [
+          "a",
+          [
+            [
+              "a",
+              1
+            ]
+          ]
+        ],
+        [
+          "zzZZzz",
+          [
+            [
+              "z",
+              2
+            ],
+            [
+              "Z",
+              2
+            ],
+            [
+              "z",
+              2
+            ]
+          ]
+        ],
+        [
+          "  A\n\nA",
+          [
+            [
+              " ",
+              2
+            ],
+            [
+              "A",
+              1
+            ],
+            [
+              "\n",
+              2
+            ],
+            [
+              "A",
+              1
+            ]
+          ]
+        ]
+      ]
+    },
+    "nested_integer_list": {
+      "contract": "Define analyze(data). data is an arbitrarily nested list containing only lists and integers (no bools). Nesting depth is <=20. Return all integer leaves in left-to-right order as one flat list. Empty lists contribute nothing. Example: [1,[2,[],[3]],4] returns [1,2,3,4]. The input must not be mutated. No external files or tools.",
+      "fixtures": [
+        [
+          [],
+          []
+        ],
+        [
+          [
+            1,
+            [
+              2,
+              [],
+              [
+                3
+              ]
+            ],
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              [
+                [
+                  0
+                ]
+              ]
+            ],
+            [
+              -1,
+              [
+                7
+              ]
+            ],
+            []
+          ],
+          [
+            0,
+            -1,
+            7
+          ]
+        ],
+        [
+          [
+            5,
+            5,
+            [
+              5
+            ]
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      ]
+    },
+    "ascii_word_counts": {
+      "contract": "Define analyze(data). data is an ASCII string. A word is a maximal consecutive run of letters A-Z or a-z. All other characters, including digits and underscore, separate words. Return a dictionary mapping each lowercased word to its integer frequency; no word ordering requirement. Example: 'Hi_hi2HI!' returns {'hi':3}. Empty input returns {}. No external files or tools.",
+      "fixtures": [
+        [
+          "",
+          {}
+        ],
+        [
+          "Hi_hi2HI!",
+          {
+            "hi": 3
+          }
+        ],
+        [
+          "123__\n",
+          {}
+        ],
+        [
+          "ABC xyz abc\tXyZ Q",
+          {
+            "abc": 2,
+            "xyz": 2,
+            "q": 1
+          }
+        ]
+      ]
+    }
+  },
+  "cells": [
+    {
+      "cell_id": "glm_disabled:nested_integer_list",
+      "config_id": "glm_disabled",
+      "task_id": "nested_integer_list",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an arbitrarily nested list containing only lists and integers (no bools). Nesting depth is <=20. Return all integer leaves in left-to-right order as one flat list. Empty lists contribute nothing. Example: [1,[2,[],[3]],4] returns [1,2,3,4]. The input must not be mutated. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6,
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    {
+      "cell_id": "deepseek_default:nested_integer_list",
+      "config_id": "deepseek_default",
+      "task_id": "nested_integer_list",
+      "payload": {
+        "model": "deepseek",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an arbitrarily nested list containing only lists and integers (no bools). Nesting depth is <=20. Return all integer leaves in left-to-right order as one flat list. Empty lists contribute nothing. Example: [1,[2,[],[3]],4] returns [1,2,3,4]. The input must not be mutated. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6
+      }
+    },
+    {
+      "cell_id": "glm_default:character_runs",
+      "config_id": "glm_default",
+      "task_id": "character_runs",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. Return a list of [character, positive integer count] lists for its maximal consecutive runs, in original order. Empty input returns []. Example: 'aaBaa!' returns [['a',2],['B',1],['a',2],['!',1]]. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6
+      }
+    },
+    {
+      "cell_id": "glm_json:nested_integer_list",
+      "config_id": "glm_json",
+      "task_id": "nested_integer_list",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only one JSON object with exactly the key code, whose string value is the complete Python program."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an arbitrarily nested list containing only lists and integers (no bools). Nesting depth is <=20. Return all integer leaves in left-to-right order as one flat list. Empty lists contribute nothing. Example: [1,[2,[],[3]],4] returns [1,2,3,4]. The input must not be mutated. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "cell_id": "deepseek_default:character_runs",
+      "config_id": "deepseek_default",
+      "task_id": "character_runs",
+      "payload": {
+        "model": "deepseek",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. Return a list of [character, positive integer count] lists for its maximal consecutive runs, in original order. Empty input returns []. Example: 'aaBaa!' returns [['a',2],['B',1],['a',2],['!',1]]. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6
+      }
+    },
+    {
+      "cell_id": "deepseek_default:ascii_word_counts",
+      "config_id": "deepseek_default",
+      "task_id": "ascii_word_counts",
+      "payload": {
+        "model": "deepseek",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. A word is a maximal consecutive run of letters A-Z or a-z. All other characters, including digits and underscore, separate words. Return a dictionary mapping each lowercased word to its integer frequency; no word ordering requirement. Example: 'Hi_hi2HI!' returns {'hi':3}. Empty input returns {}. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6
+      }
+    },
+    {
+      "cell_id": "glm_json:character_runs",
+      "config_id": "glm_json",
+      "task_id": "character_runs",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only one JSON object with exactly the key code, whose string value is the complete Python program."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. Return a list of [character, positive integer count] lists for its maximal consecutive runs, in original order. Empty input returns []. Example: 'aaBaa!' returns [['a',2],['B',1],['a',2],['!',1]]. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "cell_id": "glm_default:ascii_word_counts",
+      "config_id": "glm_default",
+      "task_id": "ascii_word_counts",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. A word is a maximal consecutive run of letters A-Z or a-z. All other characters, including digits and underscore, separate words. Return a dictionary mapping each lowercased word to its integer frequency; no word ordering requirement. Example: 'Hi_hi2HI!' returns {'hi':3}. Empty input returns {}. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6
+      }
+    },
+    {
+      "cell_id": "glm_disabled:character_runs",
+      "config_id": "glm_disabled",
+      "task_id": "character_runs",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. Return a list of [character, positive integer count] lists for its maximal consecutive runs, in original order. Empty input returns []. Example: 'aaBaa!' returns [['a',2],['B',1],['a',2],['!',1]]. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6,
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    {
+      "cell_id": "glm_json:ascii_word_counts",
+      "config_id": "glm_json",
+      "task_id": "ascii_word_counts",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only one JSON object with exactly the key code, whose string value is the complete Python program."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. A word is a maximal consecutive run of letters A-Z or a-z. All other characters, including digits and underscore, separate words. Return a dictionary mapping each lowercased word to its integer frequency; no word ordering requirement. Example: 'Hi_hi2HI!' returns {'hi':3}. Empty input returns {}. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "cell_id": "glm_default:nested_integer_list",
+      "config_id": "glm_default",
+      "task_id": "nested_integer_list",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an arbitrarily nested list containing only lists and integers (no bools). Nesting depth is <=20. Return all integer leaves in left-to-right order as one flat list. Empty lists contribute nothing. Example: [1,[2,[],[3]],4] returns [1,2,3,4]. The input must not be mutated. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6
+      }
+    },
+    {
+      "cell_id": "glm_disabled:ascii_word_counts",
+      "config_id": "glm_disabled",
+      "task_id": "ascii_word_counts",
+      "payload": {
+        "model": "glm-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Implement a small utility function exactly as specified. Return only a Python program, bare or inside one complete Python code fence."
+          },
+          {
+            "role": "user",
+            "content": "Define analyze(data). data is an ASCII string. A word is a maximal consecutive run of letters A-Z or a-z. All other characters, including digits and underscore, separate words. Return a dictionary mapping each lowercased word to its integer frequency; no word ordering requirement. Example: 'Hi_hi2HI!' returns {'hi':3}. Empty input returns {}. No external files or tools."
+          }
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.6,
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    }
+  ],
+  "planned_calls": 12,
+  "frozen_at": 1791204780.0041301
+}

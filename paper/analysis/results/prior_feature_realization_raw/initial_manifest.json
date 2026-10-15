@@ -1,0 +1,124 @@
+{
+  "cells": [
+    {
+      "cell_id": "initial:N:0",
+      "arm": "N",
+      "draw": 0,
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write Python defining featurize(structures). Return only bare code or one complete Python code fence. Include imports. The current task takes precedence over optional material. Use only supplied structures; do not access files, network, external labels or datasets. Do not train a regressor. Use one CPU thread, with estimator and featurizer n_jobs=1. No printing, plotting or installation."
+          },
+          {
+            "role": "user",
+            "content": "Design features to predict log10(K_VRH/GPa) from crystal structures. Define featurize(structures), returning a numeric matrix with one row per pymatgen Structure and 1--512 columns. The harness calls it once on 2268 structures: 1500 training, then 768 query. Query labels are withheld and are not inputs to your program. Structures contain composition, lattice and sites; nonstructural properties are removed. Exact reduced compositions are disjoint across training, public validation (256) and final test (512). Unsupervised use of all supplied structures is permitted. Packages numpy, scipy, pandas, sklearn, pymatgen and matminer are installed. A fixed harness uses training-only median imputation and RandomForestRegressor with 200 trees, max_features=0.5, min_samples_leaf=2, random_state=42 and n_jobs=1; other parameters use defaults. Do not train or tune a regressor. Your feature map alone varies. Nonfinite entries are imputed; missing or invalid output fails delivery. You have 180 CPU seconds, one CPU and 8 GiB RAM. MAE/RMSE in log10 units measure predictive quality; there is no pass threshold.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "1167c6e7c946f5b30f0d981f524e875ea14a9dc0793c053d406951f7ad960108"
+    },
+    {
+      "cell_id": "initial:N:1",
+      "arm": "N",
+      "draw": 1,
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write Python defining featurize(structures). Return only bare code or one complete Python code fence. Include imports. The current task takes precedence over optional material. Use only supplied structures; do not access files, network, external labels or datasets. Do not train a regressor. Use one CPU thread, with estimator and featurizer n_jobs=1. No printing, plotting or installation."
+          },
+          {
+            "role": "user",
+            "content": "Design features to predict log10(K_VRH/GPa) from crystal structures. Define featurize(structures), returning a numeric matrix with one row per pymatgen Structure and 1--512 columns. The harness calls it once on 2268 structures: 1500 training, then 768 query. Query labels are withheld and are not inputs to your program. Structures contain composition, lattice and sites; nonstructural properties are removed. Exact reduced compositions are disjoint across training, public validation (256) and final test (512). Unsupervised use of all supplied structures is permitted. Packages numpy, scipy, pandas, sklearn, pymatgen and matminer are installed. A fixed harness uses training-only median imputation and RandomForestRegressor with 200 trees, max_features=0.5, min_samples_leaf=2, random_state=42 and n_jobs=1; other parameters use defaults. Do not train or tune a regressor. Your feature map alone varies. Nonfinite entries are imputed; missing or invalid output fails delivery. You have 180 CPU seconds, one CPU and 8 GiB RAM. MAE/RMSE in log10 units measure predictive quality; there is no pass threshold.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "1167c6e7c946f5b30f0d981f524e875ea14a9dc0793c053d406951f7ad960108"
+    },
+    {
+      "cell_id": "initial:N:2",
+      "arm": "N",
+      "draw": 2,
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write Python defining featurize(structures). Return only bare code or one complete Python code fence. Include imports. The current task takes precedence over optional material. Use only supplied structures; do not access files, network, external labels or datasets. Do not train a regressor. Use one CPU thread, with estimator and featurizer n_jobs=1. No printing, plotting or installation."
+          },
+          {
+            "role": "user",
+            "content": "Design features to predict log10(K_VRH/GPa) from crystal structures. Define featurize(structures), returning a numeric matrix with one row per pymatgen Structure and 1--512 columns. The harness calls it once on 2268 structures: 1500 training, then 768 query. Query labels are withheld and are not inputs to your program. Structures contain composition, lattice and sites; nonstructural properties are removed. Exact reduced compositions are disjoint across training, public validation (256) and final test (512). Unsupervised use of all supplied structures is permitted. Packages numpy, scipy, pandas, sklearn, pymatgen and matminer are installed. A fixed harness uses training-only median imputation and RandomForestRegressor with 200 trees, max_features=0.5, min_samples_leaf=2, random_state=42 and n_jobs=1; other parameters use defaults. Do not train or tune a regressor. Your feature map alone varies. Nonfinite entries are imputed; missing or invalid output fails delivery. You have 180 CPU seconds, one CPU and 8 GiB RAM. MAE/RMSE in log10 units measure predictive quality; there is no pass threshold.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "1167c6e7c946f5b30f0d981f524e875ea14a9dc0793c053d406951f7ad960108"
+    },
+    {
+      "cell_id": "initial:N:3",
+      "arm": "N",
+      "draw": 3,
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 8192,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write Python defining featurize(structures). Return only bare code or one complete Python code fence. Include imports. The current task takes precedence over optional material. Use only supplied structures; do not access files, network, external labels or datasets. Do not train a regressor. Use one CPU thread, with estimator and featurizer n_jobs=1. No printing, plotting or installation."
+          },
+          {
+            "role": "user",
+            "content": "Design features to predict log10(K_VRH/GPa) from crystal structures. Define featurize(structures), returning a numeric matrix with one row per pymatgen Structure and 1--512 columns. The harness calls it once on 2268 structures: 1500 training, then 768 query. Query labels are withheld and are not inputs to your program. Structures contain composition, lattice and sites; nonstructural properties are removed. Exact reduced compositions are disjoint across training, public validation (256) and final test (512). Unsupervised use of all supplied structures is permitted. Packages numpy, scipy, pandas, sklearn, pymatgen and matminer are installed. A fixed harness uses training-only median imputation and RandomForestRegressor with 200 trees, max_features=0.5, min_samples_leaf=2, random_state=42 and n_jobs=1; other parameters use defaults. Do not train or tune a regressor. Your feature map alone varies. Nonfinite entries are imputed; missing or invalid output fails delivery. You have 180 CPU seconds, one CPU and 8 GiB RAM. MAE/RMSE in log10 units measure predictive quality; there is no pass threshold.\n\nOptional material:\nNo optional material is supplied."
+          }
+        ]
+      },
+      "payload_sha256": "1167c6e7c946f5b30f0d981f524e875ea14a9dc0793c053d406951f7ad960108"
+    }
+  ],
+  "context": "Design features to predict log10(K_VRH/GPa) from crystal structures. Define featurize(structures), returning a numeric matrix with one row per pymatgen Structure and 1--512 columns. The harness calls it once on 2268 structures: 1500 training, then 768 query. Query labels are withheld and are not inputs to your program. Structures contain composition, lattice and sites; nonstructural properties are removed. Exact reduced compositions are disjoint across training, public validation (256) and final test (512). Unsupervised use of all supplied structures is permitted. Packages numpy, scipy, pandas, sklearn, pymatgen and matminer are installed. A fixed harness uses training-only median imputation and RandomForestRegressor with 200 trees, max_features=0.5, min_samples_leaf=2, random_state=42 and n_jobs=1; other parameters use defaults. Do not train or tune a regressor. Your feature map alone varies. Nonfinite entries are imputed; missing or invalid output fails delivery. You have 180 CPU seconds, one CPU and 8 GiB RAM. MAE/RMSE in log10 units measure predictive quality; there is no pass threshold.",
+  "materials": {
+    "N": "No optional material is supplied.",
+    "C": "*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.",
+    "A": "*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided.",
+    "V": "*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nCheck the intended scientific descriptor blocks before returning the final feature matrix.\nOn a few supplied structures, call the raw descriptor operation and inspect any exception directly.\nCheck that each block has the intended width and that a supposedly informative block has not become\nentirely zero or nonfinite on all those inputs. Individual constant columns can be legitimate.\nDo not hide an unsupported API or property name by catching every exception and filling its whole\nblock with zeros. Resolve the error or use an explicit supported alternative. Confirm the combined\nmatrix keeps one numeric row per input structure and stable column meanings. These checks do not\nestablish predictive utility, and no query labels are available.",
+    "AV": "*On bulk modulus*: The bulk modulus measures a material's resistance to uniform compression. It is a critical mechanical property in materials science, indicating how incompressible a material is.\n*On features*: Features can be generated from material compositions and crystal structures using tools like Matminer. Features include composition descriptors such as electronegativity, and crystal structure descriptors such as coordination number, oxidation state, density, etc.\n\nSupported API examples in this installed environment:\nfrom matminer.featurizers.composition import ElementProperty\nfrom matminer.featurizers.structure import DensityFeatures\nep = ElementProperty.from_preset(\"magpie\")\nep.set_n_jobs(1)\ncomposition_row = ep.featurize(s.composition)\ncomposition_labels = ep.feature_labels()  # 132 descriptor columns\ndf = DensityFeatures()\ndf.set_n_jobs(1)\nstructure_row = df.featurize(s)\nThe from_preset constructor supplies a data source, an explicit property list and statistics.\nfeatures=\"all\" is not an expansion to every property: it iterates characters and fails property lookup.\nObjects returned by s.get_all_neighbors(radius) are PeriodicNeighbor objects; obtain distance via\nneighbor.nn_distance and site information via neighbor.specie. Do not unpack them into two fields.\nThese are optional representation choices; preserve other useful features. No target labels are provided.\n\nCheck the intended scientific descriptor blocks before returning the final feature matrix.\nOn a few supplied structures, call the raw descriptor operation and inspect any exception directly.\nCheck that each block has the intended width and that a supposedly informative block has not become\nentirely zero or nonfinite on all those inputs. Individual constant columns can be legitimate.\nDo not hide an unsupported API or property name by catching every exception and filling its whole\nblock with zeros. Resolve the error or use an explicit supported alternative. Confirm the combined\nmatrix keeps one numeric row per input structure and stable column meanings. These checks do not\nestablish predictive utility, and no query labels are available."
+  },
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_feature_realization.py": "fe3aee03f6b42e6706fc48cc6b80911b9924a20d3abade5c886147dae0bf457b",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-feature-realization-protocol.md": "6903848675b74360d6197c3574ebf62142bdd0f8e3b8e177072d1694210fd248",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_real_science_deepseek_raw/initial_manifest.json": "0eb8ebeb357cb2ddbd2cc3da1fd9684e120396fd05969512787a82dd38c7dfcc",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_realization_raw/assets/matbench_log_kvrh.json.gz": "44b113ddb7e23aa18731a62c74afa7e5aa654199e0db5f951c8248a00955c9cd",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_realization_raw/assets/agent_data.json": "5c5c896b94f6b59d37f56896bc35e4fe325ad9f13591cdd4538cf1b26c249487",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_realization_raw/assets/evaluator_labels.json": "279d0889aa511d51089667e407ea6378920fa4d86a7afa17a6f91af0be561c33",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/results/prior_feature_realization_raw/preflight.json": "f5a02d14c4ccc0d3e29c4128bfe3d58d3ff7c136dbed0d7ed6cfe06e35690cb1"
+  },
+  "frozen_at": 1791228177.7291977,
+  "planned_calls_max": 24,
+  "package_versions": {
+    "numpy": "2.5.3",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pymatgen": "2026.9.24",
+    "matminer": "0.10.1"
+  },
+  "python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python",
+  "request_parameters": {
+    "model": "deepseek-flash",
+    "temperature": 0.6,
+    "max_tokens": 8192
+  },
+  "base_url": "http://47.114.62.223/v1"
+}

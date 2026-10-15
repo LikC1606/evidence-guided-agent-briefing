@@ -1,0 +1,9 @@
+model,arm,tasks,observed,unknown,success_r1,success_r2,success_r3,normalized_r1,normalized_r2,normalized_r3,rounds,length,empty,comparable,repeated,ast_repeated,empty_repeated,nonempty_pairs,error_persisted,initial_error_persisted,requests,unknown_usage_requests,prompt_tokens,completion_tokens
+deepseek,matched_defeasible,8,8,0,4,5,5,4,5,5,15,0,0,7,2,2,0,7,3,3,15,0,12424,1157
+deepseek,matched_authoritative,8,8,0,5,7,7,6,7,7,12,0,0,4,0,0,0,4,2,2,12,0,8958,898
+deepseek,mismatched_defeasible,8,8,0,4,5,6,4,5,6,15,0,0,7,2,2,0,7,4,4,15,0,11842,1211
+deepseek,mismatched_authoritative,8,8,0,5,6,6,6,6,6,13,0,0,5,0,0,0,5,1,1,13,0,9694,1252
+glm-flash,matched_defeasible,8,8,0,5,5,5,5,5,5,14,7,7,6,0,0,4,0,4,2,14,0,9912,37765
+glm-flash,matched_authoritative,8,8,0,6,6,6,6,6,6,12,6,6,4,0,0,4,0,4,4,12,0,8607,30738
+glm-flash,mismatched_defeasible,8,8,0,6,6,6,6,6,6,12,5,5,4,0,0,3,0,3,2,12,0,8605,26073
+glm-flash,mismatched_authoritative,8,8,0,5,6,6,5,6,6,13,6,6,5,0,0,2,0,2,3,13,0,9429,31757

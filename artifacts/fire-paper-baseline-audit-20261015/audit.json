@@ -1,0 +1,117 @@
+{
+  "host": "nv-h100-022",
+  "slurm_job_id": "126969",
+  "records_valid": true,
+  "completed": 559,
+  "new_model_calls": 0,
+  "new_search_requests": 0,
+  "checks": [
+    "Author code and dataset hashes",
+    "Original decision and final prompts at each observed search prefix",
+    "Model settings and source-local query actions",
+    "Original Serper parser replay including answer boxes and knowledge graphs",
+    "Final responses, original labels, independent confusion matrices and all saved token totals"
+  ],
+  "metrics": {
+    "overall": {
+      "tp": 343,
+      "completed": 559,
+      "search_requests": 536,
+      "model_calls": 1100,
+      "input_tokens": 342357,
+      "output_tokens": 17320,
+      "fp": 89,
+      "tn": 94,
+      "fn": 33,
+      "accuracy_completed": 0.7817531305903399,
+      "true_precision": 0.7939814814814815,
+      "true_recall": 0.9122340425531915,
+      "true_f1": 0.849009900990099,
+      "false_precision": 0.7401574803149606,
+      "false_recall": 0.5136612021857924,
+      "false_f1": 0.6064516129032258,
+      "macro_f1": 0.7277307569466624
+    },
+    "factool_qa": {
+      "tp": 163,
+      "completed": 233,
+      "search_requests": 236,
+      "model_calls": 473,
+      "input_tokens": 140024,
+      "output_tokens": 7170,
+      "fp": 25,
+      "tn": 31,
+      "fn": 14,
+      "accuracy_completed": 0.8326180257510729,
+      "true_precision": 0.8670212765957447,
+      "true_recall": 0.9209039548022598,
+      "true_f1": 0.8931506849315068,
+      "false_precision": 0.6888888888888889,
+      "false_recall": 0.5535714285714286,
+      "false_f1": 0.6138613861386139,
+      "macro_f1": 0.7535060355350603
+    },
+    "felm_wk": {
+      "fp": 47,
+      "completed": 184,
+      "search_requests": 163,
+      "model_calls": 347,
+      "input_tokens": 117825,
+      "output_tokens": 5545,
+      "tp": 85,
+      "tn": 38,
+      "fn": 14,
+      "accuracy_completed": 0.6684782608695652,
+      "true_precision": 0.6439393939393939,
+      "true_recall": 0.8585858585858586,
+      "true_f1": 0.7359307359307359,
+      "false_precision": 0.7307692307692307,
+      "false_recall": 0.4470588235294118,
+      "false_f1": 0.5547445255474452,
+      "macro_f1": 0.6453376307390906
+    },
+    "bingcheck": {
+      "tn": 25,
+      "completed": 142,
+      "search_requests": 137,
+      "model_calls": 280,
+      "input_tokens": 84508,
+      "output_tokens": 4605,
+      "tp": 95,
+      "fp": 17,
+      "fn": 5,
+      "accuracy_completed": 0.8450704225352113,
+      "true_precision": 0.8482142857142857,
+      "true_recall": 0.95,
+      "true_f1": 0.8962264150943396,
+      "false_precision": 0.8333333333333334,
+      "false_recall": 0.5952380952380952,
+      "false_f1": 0.6944444444444444,
+      "macro_f1": 0.795335429769392
+    }
+  },
+  "provider_signatures": [
+    {
+      "model": "deepseek",
+      "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+      "count": 1099
+    }
+  ],
+  "recorded_transport_failures": [
+    {
+      "id": "factool_qa-0217",
+      "call": "003",
+      "error_type": "APIConnectionError"
+    }
+  ],
+  "manifest_sha256": "3621c47eef47f657b34b7c244ef7e5fb79a79554e66fa3d208dc261a6f6c431c",
+  "summary_sha256": "4ea74c35814e4477864d5f650a85a32fbcb42170f549e7bff04b8d7bdd8f1e9b",
+  "audit_code_sha256": "a36debcb8219706c937eebcebb908fc99c48bc0efce945c3d49dd44bdcf46227",
+  "paper_score_comparable": false,
+  "limitations": [
+    "Backbone replaced with user-authorized DeepSeek; live search index differs from publication",
+    "Offline trace audit does not rerun the author similarity encoder or certify historical infrastructure state",
+    "Original test results have already been observed; these are not untouched held-out results",
+    "This audits the FIRE method, not all comparison frameworks or all paper ablations"
+  ]
+}

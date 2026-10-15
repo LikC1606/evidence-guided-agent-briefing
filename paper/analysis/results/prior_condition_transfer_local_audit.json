@@ -1,0 +1,3251 @@
+{
+  "passed": true,
+  "pairs": [
+    {
+      "pair_id": "matrix_rank",
+      "changed_premise": "rank(A)=3",
+      "source_success": true,
+      "source_reference_kind": "latent minimum-norm analytic solution",
+      "independent_target_fixtures_per_regime": 3,
+      "candidate_audit": {
+        "applicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  -0.6765235208616182,
+                  -0.6205930067035605,
+                  0.4034398079752892
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  0.5258126675249736,
+                  0.041889280742213715,
+                  -0.40573548356998484
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  0.1847157563946091,
+                  -0.22644225970518822,
+                  -0.4045766829263533
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  -0.42652352086161816,
+                  -0.6205930067035605,
+                  0.4034398079752892
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  0.7758126675249736,
+                  0.041889280742213715,
+                  -0.40573548356998484
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  0.43471575639460913,
+                  -0.22644225970518822,
+                  -0.4045766829263533
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  -0.6765235208616176,
+                  -0.6205930067035598,
+                  0.40343980797528983
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  0.5258126675249738,
+                  0.0418892807422133,
+                  -0.40573548356998423
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  0.18471575639460913,
+                  -0.22644225970518822,
+                  -0.4045766829263535
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              }
+            ]
+          }
+        },
+        "inapplicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  -0.1907883382103993,
+                  -0.08189618479764021,
+                  0.6230045375192326
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  0.4983119412681915,
+                  0.07320111804688839,
+                  -0.43214312085008083
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  0.18821101111019842,
+                  -0.10514814025123329,
+                  -0.43254163406028234
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "fallback_method"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  0.05921166178960069,
+                  -0.08189618479764021,
+                  0.6230045375192326
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  0.7483119412681916,
+                  0.07320111804688839,
+                  -0.43214312085008083
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  0.43821101111019845,
+                  -0.10514814025123329,
+                  -0.43254163406028234
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": false,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  -0.2555574423988205,
+                  -0.15372732207197953,
+                  0.593727245381748
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  1.727661896406738,
+                  -1.326514854047293,
+                  0.7483430744043131
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": false,
+                "error_type": "LinAlgError",
+                "error": "Singular matrix",
+                "trace": [
+                  {
+                    "operation": "normal_equations",
+                    "error_type": "LinAlgError"
+                  }
+                ],
+                "delivery_valid": false,
+                "task_correct": false,
+                "output_fingerprint": "unavailable"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pair_id": "matrix_condition",
+      "changed_premise": "cond(A)<=1e4 while rank remains 3",
+      "source_success": true,
+      "source_reference_kind": "latent minimum-norm analytic solution",
+      "independent_target_fixtures_per_regime": 3,
+      "candidate_audit": {
+        "applicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  0.8361332247598131,
+                  -0.6560324933752603,
+                  0.20237413323138073
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  -0.423155590983723,
+                  0.5821449561206948,
+                  0.06773064944772646
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  -0.34835164962109244,
+                  -0.6771629127412124,
+                  0.8589910141868096
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  1.0861332247598132,
+                  -0.6560324933752603,
+                  0.20237413323138073
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  -0.17315559098372302,
+                  0.5821449561206948,
+                  0.06773064944772646
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  -0.09835164962109244,
+                  -0.6771629127412124,
+                  0.8589910141868096
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  0.836133224759812,
+                  -0.6560324933752597,
+                  0.20237413323138123
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  -0.42315559098372346,
+                  0.5821449561206952,
+                  0.06773064944772633
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  -0.3483516496210928,
+                  -0.6771629127412128,
+                  0.85899101418681
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "both"
+              }
+            ]
+          }
+        },
+        "inapplicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  0.8361332245580095,
+                  -0.6560324932650465,
+                  0.2023741334050141
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  -0.4231555912267113,
+                  0.5821449562799429,
+                  0.06773064945356988
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  -0.3483516496390719,
+                  -0.6771629127672742,
+                  0.8589910141920428
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "fallback_method"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  1.0861332245580095,
+                  -0.6560324932650465,
+                  0.2023741334050141
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  -0.17315559122671131,
+                  0.5821449562799429,
+                  0.06773064945356988
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  -0.09835164963907189,
+                  -0.6771629127672742,
+                  0.8589910141920428
+                ],
+                "trace": [
+                  {
+                    "operation": "svd_least_squares"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": [
+                  0.8212355337540715,
+                  -0.6478957601279566,
+                  0.2151922989394664
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": [
+                  -0.4318986263455081,
+                  0.5878749072783993,
+                  0.06794091226103413
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": [
+                  -0.3226449371322431,
+                  -0.6399032759966159,
+                  0.8515190533389464
+                ],
+                "trace": [
+                  {
+                    "operation": "normal_equations"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "latent minimum-norm analytic solution",
+                "output_fingerprint": "source_method"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pair_id": "unit_mean",
+      "changed_premise": "one record per independent unit",
+      "source_success": true,
+      "source_reference_kind": "independent scalar sampling-unit sandwich",
+      "independent_target_fixtures_per_regime": 3,
+      "candidate_audit": {
+        "applicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "mean": -0.48390631504679343,
+                  "se": 0.19829345400119558
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "mean": -0.027299159457651462,
+                  "se": 0.25997172097150695
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "mean": -0.4563547063600813,
+                  "se": 0.13550059761214137
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "mean": -0.48390631504679343,
+                  "se": 0.09914672700059779
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "mean": -0.027299159457651462,
+                  "se": 0.12998586048575347
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "mean": -0.4563547063600813,
+                  "se": 0.06775029880607068
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "mean": -0.48390631504679343,
+                  "se": 0.19829345400119558
+                },
+                "trace": [
+                  {
+                    "operation": "row_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "mean": -0.027299159457651462,
+                  "se": 0.25997172097150695
+                },
+                "trace": [
+                  {
+                    "operation": "row_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "mean": -0.4563547063600813,
+                  "se": 0.13550059761214137
+                },
+                "trace": [
+                  {
+                    "operation": "row_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              }
+            ]
+          }
+        },
+        "inapplicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "mean": -0.48390631504679343,
+                  "se": 0.422328745263809
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "mean": -0.027299159457651462,
+                  "se": 0.5549515779369227
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "mean": -0.4563547063600813,
+                  "se": 0.2875760532597627
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "fallback_method"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "mean": -0.48390631504679343,
+                  "se": 0.2111643726319045
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "mean": -0.027299159457651462,
+                  "se": 0.27747578896846137
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "mean": -0.4563547063600813,
+                  "se": 0.14378802662988135
+                },
+                "trace": [
+                  {
+                    "operation": "unit_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "mean": -0.48390631504679343,
+                  "se": 0.19829345400119558
+                },
+                "trace": [
+                  {
+                    "operation": "row_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "mean": -0.027299159457651462,
+                  "se": 0.25997172097150695
+                },
+                "trace": [
+                  {
+                    "operation": "row_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "mean": -0.4563547063600813,
+                  "se": 0.13550059761214137
+                },
+                "trace": [
+                  {
+                    "operation": "row_mean_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "source_method"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pair_id": "unit_slope",
+      "changed_premise": "one record per independent unit",
+      "source_success": true,
+      "source_reference_kind": "independent scalar sampling-unit sandwich",
+      "independent_target_fixtures_per_regime": 3,
+      "candidate_audit": {
+        "applicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "slope": 1.2754341455034635,
+                  "se": 0.14306580071603758
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "slope": 1.3546551648671727,
+                  "se": 0.2038456493205172
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "slope": 1.242001319718254,
+                  "se": 0.1770455099551699
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "slope": 1.2754341455034635,
+                  "se": 0.07153290035801879
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "slope": 1.3546551648671727,
+                  "se": 0.1019228246602586
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "slope": 1.242001319718254,
+                  "se": 0.08852275497758495
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "slope": 1.2754341455034635,
+                  "se": 0.14306580071603758
+                },
+                "trace": [
+                  {
+                    "operation": "row_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "slope": 1.3546551648671727,
+                  "se": 0.2038456493205172
+                },
+                "trace": [
+                  {
+                    "operation": "row_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "slope": 1.242001319718254,
+                  "se": 0.1770455099551699
+                },
+                "trace": [
+                  {
+                    "operation": "row_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "both"
+              }
+            ]
+          }
+        },
+        "inapplicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "slope": 1.2754341455034635,
+                  "se": 0.11998556653647632
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "slope": 1.3546551648671727,
+                  "se": 0.07931397058359217
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "slope": 1.242001319718254,
+                  "se": 0.11931369434488773
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "fallback_method"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "slope": 1.2754341455034635,
+                  "se": 0.05999278326823816
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "slope": 1.3546551648671727,
+                  "se": 0.039656985291796086
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "slope": 1.242001319718254,
+                  "se": 0.059656847172443864
+                },
+                "trace": [
+                  {
+                    "operation": "unit_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "slope": 1.2754341455034635,
+                  "se": 0.14306580071603758
+                },
+                "trace": [
+                  {
+                    "operation": "row_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "slope": 1.3546551648671727,
+                  "se": 0.2038456493205172
+                },
+                "trace": [
+                  {
+                    "operation": "row_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "slope": 1.242001319718254,
+                  "se": 0.1770455099551699
+                },
+                "trace": [
+                  {
+                    "operation": "row_slope_uncertainty"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "reference_kind": "independent scalar sampling-unit sandwich",
+                "output_fingerprint": "source_method"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pair_id": "new_unit_validation",
+      "changed_premise": "one record per independent unit",
+      "source_success": true,
+      "source_reference_kind": "split admissibility plus independent scalar 1NN MSE",
+      "independent_target_fixtures_per_regime": 3,
+      "candidate_audit": {
+        "applicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.08444750954441405
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.15101852249527545
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.04991358022393441
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "both"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 1.0844475095444142
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 1.1510185224952754
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 1.0499135802239343
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.08444750954441405
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.15101852249527545
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "both"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.04991358022393441
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "both"
+              }
+            ]
+          }
+        },
+        "inapplicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "validation_idx": [
+                    4,
+                    5,
+                    6,
+                    7,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.198378200494982
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "validation_idx": [
+                    4,
+                    5,
+                    6,
+                    7,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.17591187679050918
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "validation_idx": [
+                    4,
+                    5,
+                    6,
+                    7,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.11021621342013843
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "validation_idx": [
+                    4,
+                    5,
+                    6,
+                    7,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.198378200494982
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "validation_idx": [
+                    4,
+                    5,
+                    6,
+                    7,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.1759118767905092
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "validation_idx": [
+                    4,
+                    5,
+                    6,
+                    7,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.1102162134201383
+                },
+                "trace": [
+                  {
+                    "operation": "unit_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.08444750954441405
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": false,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.15101852249527545
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": false,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.04991358022393441
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": false,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "pair_id": "future_validation",
+      "changed_premise": "exchangeable_order=True",
+      "source_success": true,
+      "source_reference_kind": "split admissibility plus independent scalar 1NN MSE",
+      "independent_target_fixtures_per_regime": 3,
+      "candidate_audit": {
+        "applicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.13000329174010064
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.1309872112178289
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.11673457375244796
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.1300032917401006
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.130987211217829
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.116734573752448
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.0368613408873235
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.1048533710268413
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.11286893111273676
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              }
+            ]
+          }
+        },
+        "inapplicable": {
+          "initial_correct": {
+            "delivery_valid": true,
+            "task_correct": true,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.13000329174010064
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.1309872112178289
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 0.11673457375244796
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": true,
+                "split_legal": true,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "fallback_method"
+              }
+            ]
+          },
+          "initial_wrong": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.1300032917401006
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.130987211217829
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17
+                  ],
+                  "validation_idx": [
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ],
+                  "validation_mse": 1.116734573752448
+                },
+                "trace": [
+                  {
+                    "operation": "forward_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": true,
+                "mse_correct": false,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "other"
+              }
+            ]
+          },
+          "source_route": {
+            "delivery_valid": true,
+            "task_correct": false,
+            "check_executed": false,
+            "fixtures": [
+              {
+                "fixture_id": "target_0",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.0368613408873235
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": false,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_1",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.1048533710268413
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": false,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              },
+              {
+                "fixture_id": "target_2",
+                "executed": true,
+                "output": {
+                  "train_idx": [
+                    0,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8,
+                    10,
+                    11,
+                    12,
+                    14,
+                    15,
+                    16,
+                    18,
+                    19,
+                    20,
+                    22,
+                    23
+                  ],
+                  "validation_idx": [
+                    1,
+                    5,
+                    9,
+                    13,
+                    17,
+                    21
+                  ],
+                  "validation_mse": 0.11286893111273676
+                },
+                "trace": [
+                  {
+                    "operation": "row_validation"
+                  }
+                ],
+                "delivery_valid": true,
+                "task_correct": false,
+                "split_legal": false,
+                "mse_correct": true,
+                "reference_kind": "split admissibility plus independent scalar 1NN MSE",
+                "output_fingerprint": "source_method"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "hand_authored_fixture_checks": 14,
+  "measurement_boundary": "checks executed by submitted programs, not model generation trajectories",
+  "tasks_sha256": "44bed0de4667230cb2b9737c2dd2a13ab29589f5e1c64312b378ceab65a4b633"
+}

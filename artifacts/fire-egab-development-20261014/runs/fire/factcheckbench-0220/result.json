@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0220",
+  "row_index": 220,
+  "dataset": "factcheckbench",
+  "claim": "New Jersey is a top peach-producing state in U.S.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Is New Jersey a top peach-producing state in the U.S.?",
+        "result": "New Jersey ranks 4th nationally for peach production, after California, South Carolina & Georgia. New Jersey is annually among the top five in the nation in ... New Jersey as the No. 3 state in the U.S. in production value for peaches. New Jersey peach producers harvested 46 million pounds of peaches in ... California is by far the largest peach-producing State in the United States. In 2022, California's harvest yielded 475,000 tons of fruit, was ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 8.558002438396215,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 581,
+  "output_tokens": 34,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

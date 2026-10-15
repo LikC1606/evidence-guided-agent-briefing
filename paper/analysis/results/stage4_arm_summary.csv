@@ -1,0 +1,13 @@
+model,arm,records,expected,first_success,budget_success,first_unknown,budget_unknown,recoveries,observed_first_failures,conditional_recovery,transport_error_records,requests,length_responses,empty_responses,unknown_usage_requests,known_prompt_tokens,known_completion_tokens,evaluated_rounds,failed_rounds,syntax_failure_rounds,xml_wrapper_syntax_rounds,reasoning_usage_requests,known_reasoning_tokens,all_reasoning_length_requests,known_total_tokens_per_task,known_tokens_per_success,mean_task_elapsed_s,post_failure_pairs,nonempty_code_pairs,empty_output_pairs,exact_repeats,ast_valid_pairs,ast_repeats,same_error_pairs,exact_repeat_same_error
+deepseek,base,48,48,27,33,0,0,6,21,0.2857,0,85,0,0,0,37617,8571,85,52,4,4,0,0,0,962.25,1399.64,9.23,37,37,0,7,32,10,24,7
+deepseek,prior,48,48,23,31,0,0,8,25,0.32,0,92,0,0,0,56826,8752,92,61,30,30,0,0,0,1366.21,2115.42,9.54,44,44,0,6,19,6,23,6
+deepseek,mismatched_prior,48,48,21,28,0,0,7,27,0.2593,0,98,0,0,0,60734,8923,98,70,36,33,0,0,0,1451.19,2487.75,9.39,50,50,0,9,19,7,27,9
+deepseek,feedback,48,48,31,34,0,0,3,17,0.1765,0,80,0,0,0,47041,7196,80,46,7,6,0,0,0,1129.94,1595.21,8.08,32,32,0,8,27,7,20,8
+deepseek,egab,48,48,22,35,0,0,13,26,0.5,0,89,0,0,0,69534,9404,89,54,15,14,0,0,0,1644.54,2255.37,9.33,41,41,0,3,27,4,15,3
+deepseek,mismatched_feedback,48,48,21,34,0,0,13,27,0.4815,0,91,0,0,0,68507,8093,91,57,19,18,0,0,0,1595.83,2252.94,8.76,43,43,0,11,26,9,20,11
+glm-flash,base,48,48,36,39,0,0,3,12,0.25,0,71,16,16,0,32823,118114,71,32,0,0,71,114650,16,3144.52,3870.18,23.51,23,8,15,2,8,2,8,2
+glm-flash,prior,48,48,33,38,0,0,5,15,0.3333,0,77,19,19,1,46787,135300,76,38,0,0,76,131317,19,3793.48,4791.76,27.43,28,13,15,3,13,3,10,3
+glm-flash,mismatched_prior,48,48,32,37,0,0,5,16,0.3125,0,76,17,17,0,46777,129749,76,39,0,0,76,125911,17,3677.62,4770.97,28.16,28,14,14,3,14,3,12,3
+glm-flash,feedback,48,48,35,39,0,0,4,13,0.3077,0,71,20,20,0,38199,122624,71,32,0,0,71,119441,20,3350.48,4123.67,24.92,23,2,21,0,2,0,0,0
+glm-flash,egab,48,48,33,37,0,0,4,15,0.2667,0,74,27,27,0,52555,154393,74,37,0,0,74,151235,27,4311.42,5593.19,29.6,26,2,24,0,2,0,0,0
+glm-flash,mismatched_feedback,48,48,35,38,0,0,3,13,0.2308,0,72,27,27,0,50368,150444,72,34,0,0,72,147756,27,4183.58,5284.53,29.01,24,0,24,0,0,0,0,0

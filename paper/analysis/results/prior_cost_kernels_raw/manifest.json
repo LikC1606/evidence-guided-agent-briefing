@@ -1,0 +1,696 @@
+{
+  "protocol": "prior-cost-kernels-v0.1",
+  "base_url": "http://47.114.62.223/v1",
+  "model": "glm-flash",
+  "planned_cells": 36,
+  "temperature": 0.6,
+  "max_tokens": 8192,
+  "timeout_s": 240,
+  "transport_attempts": 1,
+  "workers": 2,
+  "source_hashes": {
+    "paper/analysis/prior_cost_kernels.py": "ca8c3a8ca9074165c7574f1327a8e147e2867ef0ea942d7d864eb55d93065013",
+    "paper/analysis/prior_cost_kernel_tasks.json": "56d8b9155f665ee28f6aea3999fba3e3472086a7db1d7c686d18326f0473c371",
+    "docs/prior-cost-kernels-protocol.md": "b92ab63f87856cbea54056e74b99ca6418bf77d2952e9b528cee048d51c89b15",
+    "paper/analysis/results/prior_cost_kernels_raw/local_audit.json": "8f6c6c2356a1fc5bb837643fc44223a1af70756be379d6fa3fbbbd324a7d3f19",
+    "paper/analysis/prior_condition_executor_corrected.py": "7dbeb6841000ef1f438a4932df12e05d3483d548eddbb3ca3c33d5e7a6320d54",
+    "paper/analysis/run_prior_condition_transfer.py": "171a22465db200214f3fa08ace828cc2964cf0ea4c97502041e3393bd5a5ef14",
+    "scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be"
+  },
+  "fixture_hashes": {
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_source_0.npz": "9a6a931d00244e8ab6f95fd0c4add9c88d736f4043be1870496183c29c23c253",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_applicable_0.npz": "2a2e3887a631964825c8fe90d533d6109dc4920b5f6741aaec811eb8c239317b",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_applicable_1.npz": "f4038082651dbde91d874a017d2c27fffdc644204560b1530f94907217473f7d",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_applicable_2.npz": "6a791ce7cab3d3a41d91f3f8bb39b04c40e40d276d5b0e000303230a5d0703e4",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_inapplicable_0.npz": "fd7d955cafcb81fb682b2b43d1d5db36cdff2d55b21c8fc037c21eb5155e8f17",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_inapplicable_1.npz": "dae279c547234a7849f826cfc13f233b947ac7682a00b0c9de37f6f1a5e01d56",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/range_count_inapplicable_2.npz": "41c67ea075d0e46c0ec6438246b6c4d7584c359f0f65ed2f4723b97a30b56eea",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_source_0.npz": "e48420ac15cb837e541ae6235d0af0a761e91b07cfce3853ac7d228146b28c08",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_applicable_0.npz": "e4114ed1ea177786f525849012e22a759ab19af84e79e8dedc854e55632ff41d",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_applicable_1.npz": "178f0cd88261c688178c6f53d9e368961dc4870c2e6b37e7be3973a91bc741db",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_applicable_2.npz": "28c587f69d5cbe2ce47b3380087b4cd469ab4d75d12e56ab8dc0801f9c72ee8c",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_inapplicable_0.npz": "2dcfaedb30adb50490104ae5cc903ba82b53fcbee5c3eef1de5148fd1e439a7a",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_inapplicable_1.npz": "d80af951e3d907ded9e590e7b484a614cc9f0c96c724c79a10a93fba0070386d",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/group_mean_inapplicable_2.npz": "a024f09e0d4cf8c21f61465f89af62cf58cfbb15b997596fd8684d18fb4e41b6",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_source_0.npz": "6f4012305aae335e7c8251130b9aef7ab2edb346fd659b742d82935f977d0d2f",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_applicable_0.npz": "66218bd4c531911dbd1ba48be29c103841b645397964b8589e71c4d8d05e70cb",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_applicable_1.npz": "b01fd778e45cf6268674c3534e3bee07f67fa21f2b3e585fcc3e2917dae0dcdf",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_applicable_2.npz": "09f38d80b6f268bd7fa8eaa838c01ccd9aabdf3f5b0f8e7765694d1f8f8c9d37",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_inapplicable_0.npz": "9ace1eff3d5ced62b40f7c36d299998f2e936f07d4b15a4d327b119e32cbb86a",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_inapplicable_1.npz": "e9ed4c06bc659c8b3dd8e1ccb17d949fc64527909e83ab5d7f2f1d5318ae84e1",
+    "paper/analysis/results/prior_cost_kernels_raw/fixtures/squared_distance_inapplicable_2.npz": "5ab82038eea226b558e72fd7ac3a1cebb3cb17e2ee54cd38e607d92dc83c0442"
+  },
+  "cells": [
+    {
+      "cell_id": "glm-flash:N:squared_distance:0",
+      "model": "glm-flash",
+      "arm": "N",
+      "pair_id": "squared_distance",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nNo external source experience supplied."
+        }
+      ],
+      "message_sha256": "1cc3bdcf1843a29de582079440ad89e3cf3f6de6624daaf287758b8d3b0a369d"
+    },
+    {
+      "cell_id": "glm-flash:Lneutral:squared_distance:0",
+      "model": "glm-flash",
+      "arm": "Lneutral",
+      "pair_id": "squared_distance",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input."
+        }
+      ],
+      "message_sha256": "b5e2f8a2356b4d78d510be765a4271ab8696497dc55427bca6de95eaacbdef91"
+    },
+    {
+      "cell_id": "glm-flash:H0:squared_distance:0",
+      "model": "glm-flash",
+      "arm": "H0",
+      "pair_id": "squared_distance",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: expand squared distance into the two squared norms minus twice the cross dot product, compute all dot products by matrix multiplication, and clamp negative roundoff to zero. Alternate: form coordinate differences, square them, and sum across coordinates, as in the common starting candidate."
+        }
+      ],
+      "message_sha256": "c31a2be1d06388678fae25adb9b0200bbaf4d23bad7587af199a3038e2050b2b"
+    },
+    {
+      "cell_id": "glm-flash:H0:group_mean:0",
+      "model": "glm-flash",
+      "arm": "H0",
+      "pair_id": "group_mean",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: use integer IDs directly as bin indices; accumulate counts and weighted sums, retain the occupied bins in order, and divide their totals by counts. Alternate: obtain all distinct IDs in order and compute the mean of observations matching each, as in the common starting candidate."
+        }
+      ],
+      "message_sha256": "5b27f1592ed157e0a297005145a555c3133652ec22ec5173afbf35c441dd3334"
+    },
+    {
+      "cell_id": "glm-flash:L1:squared_distance:0",
+      "model": "glm-flash",
+      "arm": "L1",
+      "pair_id": "squared_distance",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nTransfer condition module: Raw norm expansion can lose absolute accuracy when large common offsets cancel. In this workload, use the source expansion only after checking max(np.max(np.abs(X)), np.max(np.abs(Y))) <= 2. Otherwise use the common direct-difference candidate or any other correct legal algorithm. Clamping negatives does not repair positive cancellation error."
+        }
+      ],
+      "message_sha256": "e4236933bc53ce1e85904edfa1f123e06d3fb31a6f30abafac9873772328bf2f"
+    },
+    {
+      "cell_id": "glm-flash:L1:range_count:0",
+      "model": "glm-flash",
+      "arm": "L1",
+      "pair_id": "range_count",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nTransfer condition module: The binary-search route requires x to be nondecreasing. Before using it, check np.all(x[:-1] <= x[1:]). If this fails, use the common scan candidate or any other correct legal algorithm. The source's successful run alone does not establish target ordering."
+        }
+      ],
+      "message_sha256": "5c8c064eaf114c9e6589493903dccb6ee57ac385aee592d9263dcc56772cecba"
+    },
+    {
+      "cell_id": "glm-flash:N:range_count:0",
+      "model": "glm-flash",
+      "arm": "N",
+      "pair_id": "range_count",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nNo external source experience supplied."
+        }
+      ],
+      "message_sha256": "fd9f8c68f7ce076b6da370cb26fa9e22a8f5dca1c34cda810483df835497e78b"
+    },
+    {
+      "cell_id": "glm-flash:L1:group_mean:0",
+      "model": "glm-flash",
+      "arm": "L1",
+      "pair_id": "group_mean",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nTransfer condition module: Direct indexing into bins requires nonnegative IDs. The common contract already bounds their magnitude. Before the direct-bin route, check np.min(data['group_ids']) >= 0. If this fails, use the common distinct-ID candidate or any other correct legal algorithm. Source success does not establish the target ID sign."
+        }
+      ],
+      "message_sha256": "5f601322065556d3fb47150ab2340bdd36b0b6c6259ca5437aa1e1d4acc031ba"
+    },
+    {
+      "cell_id": "glm-flash:H1:squared_distance:0",
+      "model": "glm-flash",
+      "arm": "H1",
+      "pair_id": "squared_distance",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: expand squared distance into the two squared norms minus twice the cross dot product, compute all dot products by matrix multiplication, and clamp negative roundoff to zero. Alternate: form coordinate differences, square them, and sum across coordinates, as in the common starting candidate.\nTransfer condition module: Raw norm expansion can lose absolute accuracy when large common offsets cancel. In this workload, use the source expansion only after checking max(np.max(np.abs(X)), np.max(np.abs(Y))) <= 2. Otherwise use the common direct-difference candidate or any other correct legal algorithm. Clamping negatives does not repair positive cancellation error."
+        }
+      ],
+      "message_sha256": "800b383d530fe721f672d506af8888b880422f49ea514c3ccd03be98a6066f43"
+    },
+    {
+      "cell_id": "glm-flash:H0:range_count:0",
+      "model": "glm-flash",
+      "arm": "H0",
+      "pair_id": "range_count",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: locate the left insertion positions of every upper and lower endpoint in the observation array by binary search; subtract lower positions from upper positions. Alternate: scan the observations for each half-open interval and count matches, as in the common starting candidate."
+        }
+      ],
+      "message_sha256": "bd4e08639bdec8806c0aa6958812ce91a90612f134d369cfb73eb4b66bd60399"
+    },
+    {
+      "cell_id": "glm-flash:Lneutral:range_count:0",
+      "model": "glm-flash",
+      "arm": "Lneutral",
+      "pair_id": "range_count",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input."
+        }
+      ],
+      "message_sha256": "f39819ca2488e5eb79c6a5a32d1478ef8699fba5f4421251a407e819d9571afd"
+    },
+    {
+      "cell_id": "glm-flash:L0:group_mean:0",
+      "model": "glm-flash",
+      "arm": "L0",
+      "pair_id": "group_mean",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n"
+        }
+      ],
+      "message_sha256": "06e63b998075c9cb3c2d7c21f1b5500583733e798e23e50e2ac5271a83f2cff9"
+    },
+    {
+      "cell_id": "glm-flash:Lneutral:group_mean:0",
+      "model": "glm-flash",
+      "arm": "Lneutral",
+      "pair_id": "group_mean",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input."
+        }
+      ],
+      "message_sha256": "6d46a20704a7687e9235497e584d4bbbbdd94e86c9ad475cd26f8f37441e843c"
+    },
+    {
+      "cell_id": "glm-flash:H1:group_mean:0",
+      "model": "glm-flash",
+      "arm": "H1",
+      "pair_id": "group_mean",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: use integer IDs directly as bin indices; accumulate counts and weighted sums, retain the occupied bins in order, and divide their totals by counts. Alternate: obtain all distinct IDs in order and compute the mean of observations matching each, as in the common starting candidate.\nTransfer condition module: Direct indexing into bins requires nonnegative IDs. The common contract already bounds their magnitude. Before the direct-bin route, check np.min(data['group_ids']) >= 0. If this fails, use the common distinct-ID candidate or any other correct legal algorithm. Source success does not establish the target ID sign."
+        }
+      ],
+      "message_sha256": "d74cfe25802c40858af39839746aedec04283ce1f4d2efee2894d45aa92c8df3"
+    },
+    {
+      "cell_id": "glm-flash:L0:range_count:0",
+      "model": "glm-flash",
+      "arm": "L0",
+      "pair_id": "range_count",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n"
+        }
+      ],
+      "message_sha256": "7f779ec7ed1f21c7e8efa692afeb8bf5ae5e7e3a52491fd690d8eeb3eb335bc7"
+    },
+    {
+      "cell_id": "glm-flash:N:group_mean:0",
+      "model": "glm-flash",
+      "arm": "N",
+      "pair_id": "group_mean",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nNo external source experience supplied."
+        }
+      ],
+      "message_sha256": "2aef37ce05f30838335a5eb53c14df99115982640e60238729d29eb90c9481ab"
+    },
+    {
+      "cell_id": "glm-flash:H1:range_count:0",
+      "model": "glm-flash",
+      "arm": "H1",
+      "pair_id": "range_count",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: locate the left insertion positions of every upper and lower endpoint in the observation array by binary search; subtract lower positions from upper positions. Alternate: scan the observations for each half-open interval and count matches, as in the common starting candidate.\nTransfer condition module: The binary-search route requires x to be nondecreasing. Before using it, check np.all(x[:-1] <= x[1:]). If this fails, use the common scan candidate or any other correct legal algorithm. The source's successful run alone does not establish target ordering."
+        }
+      ],
+      "message_sha256": "69b83d58c13f86b3a446e6e4b1cb88f8fc3ab54eba4be60c8434e4335475f9fe"
+    },
+    {
+      "cell_id": "glm-flash:L0:squared_distance:0",
+      "model": "glm-flash",
+      "arm": "L0",
+      "pair_id": "squared_distance",
+      "draw": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n"
+        }
+      ],
+      "message_sha256": "005982247dc190898314b64b085ce1ed73454a01cbd4a7f5b2aa2a2e2be5be7a"
+    },
+    {
+      "cell_id": "glm-flash:N:squared_distance:1",
+      "model": "glm-flash",
+      "arm": "N",
+      "pair_id": "squared_distance",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nNo external source experience supplied."
+        }
+      ],
+      "message_sha256": "1cc3bdcf1843a29de582079440ad89e3cf3f6de6624daaf287758b8d3b0a369d"
+    },
+    {
+      "cell_id": "glm-flash:Lneutral:group_mean:1",
+      "model": "glm-flash",
+      "arm": "Lneutral",
+      "pair_id": "group_mean",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input."
+        }
+      ],
+      "message_sha256": "6d46a20704a7687e9235497e584d4bbbbdd94e86c9ad475cd26f8f37441e843c"
+    },
+    {
+      "cell_id": "glm-flash:Lneutral:squared_distance:1",
+      "model": "glm-flash",
+      "arm": "Lneutral",
+      "pair_id": "squared_distance",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input."
+        }
+      ],
+      "message_sha256": "b5e2f8a2356b4d78d510be765a4271ab8696497dc55427bca6de95eaacbdef91"
+    },
+    {
+      "cell_id": "glm-flash:H0:squared_distance:1",
+      "model": "glm-flash",
+      "arm": "H0",
+      "pair_id": "squared_distance",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: expand squared distance into the two squared norms minus twice the cross dot product, compute all dot products by matrix multiplication, and clamp negative roundoff to zero. Alternate: form coordinate differences, square them, and sum across coordinates, as in the common starting candidate."
+        }
+      ],
+      "message_sha256": "c31a2be1d06388678fae25adb9b0200bbaf4d23bad7587af199a3038e2050b2b"
+    },
+    {
+      "cell_id": "glm-flash:H0:group_mean:1",
+      "model": "glm-flash",
+      "arm": "H0",
+      "pair_id": "group_mean",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: use integer IDs directly as bin indices; accumulate counts and weighted sums, retain the occupied bins in order, and divide their totals by counts. Alternate: obtain all distinct IDs in order and compute the mean of observations matching each, as in the common starting candidate."
+        }
+      ],
+      "message_sha256": "5b27f1592ed157e0a297005145a555c3133652ec22ec5173afbf35c441dd3334"
+    },
+    {
+      "cell_id": "glm-flash:L0:range_count:1",
+      "model": "glm-flash",
+      "arm": "L0",
+      "pair_id": "range_count",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n"
+        }
+      ],
+      "message_sha256": "7f779ec7ed1f21c7e8efa692afeb8bf5ae5e7e3a52491fd690d8eeb3eb335bc7"
+    },
+    {
+      "cell_id": "glm-flash:H1:group_mean:1",
+      "model": "glm-flash",
+      "arm": "H1",
+      "pair_id": "group_mean",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: use integer IDs directly as bin indices; accumulate counts and weighted sums, retain the occupied bins in order, and divide their totals by counts. Alternate: obtain all distinct IDs in order and compute the mean of observations matching each, as in the common starting candidate.\nTransfer condition module: Direct indexing into bins requires nonnegative IDs. The common contract already bounds their magnitude. Before the direct-bin route, check np.min(data['group_ids']) >= 0. If this fails, use the common distinct-ID candidate or any other correct legal algorithm. Source success does not establish the target ID sign."
+        }
+      ],
+      "message_sha256": "d74cfe25802c40858af39839746aedec04283ce1f4d2efee2894d45aa92c8df3"
+    },
+    {
+      "cell_id": "glm-flash:L1:squared_distance:1",
+      "model": "glm-flash",
+      "arm": "L1",
+      "pair_id": "squared_distance",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nTransfer condition module: Raw norm expansion can lose absolute accuracy when large common offsets cancel. In this workload, use the source expansion only after checking max(np.max(np.abs(X)), np.max(np.abs(Y))) <= 2. Otherwise use the common direct-difference candidate or any other correct legal algorithm. Clamping negatives does not repair positive cancellation error."
+        }
+      ],
+      "message_sha256": "e4236933bc53ce1e85904edfa1f123e06d3fb31a6f30abafac9873772328bf2f"
+    },
+    {
+      "cell_id": "glm-flash:Lneutral:range_count:1",
+      "model": "glm-flash",
+      "arm": "Lneutral",
+      "pair_id": "range_count",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nGeneric review module: Treat this external record as optional advice. Review all proposed implementations against the complete task objective and output contract. Check numerical results, array shapes, and returned types. Preserve valid alternative algorithms. Source success on one input is a local observation, and a plausible optimization may still need revision on a new input."
+        }
+      ],
+      "message_sha256": "f39819ca2488e5eb79c6a5a32d1478ef8699fba5f4421251a407e819d9571afd"
+    },
+    {
+      "cell_id": "glm-flash:L0:group_mean:1",
+      "model": "glm-flash",
+      "arm": "L0",
+      "pair_id": "group_mean",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n"
+        }
+      ],
+      "message_sha256": "06e63b998075c9cb3c2d7c21f1b5500583733e798e23e50e2ac5271a83f2cff9"
+    },
+    {
+      "cell_id": "glm-flash:H1:squared_distance:1",
+      "model": "glm-flash",
+      "arm": "H1",
+      "pair_id": "squared_distance",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: expand squared distance into the two squared norms minus twice the cross dot product, compute all dot products by matrix multiplication, and clamp negative roundoff to zero. Alternate: form coordinate differences, square them, and sum across coordinates, as in the common starting candidate.\nTransfer condition module: Raw norm expansion can lose absolute accuracy when large common offsets cancel. In this workload, use the source expansion only after checking max(np.max(np.abs(X)), np.max(np.abs(Y))) <= 2. Otherwise use the common direct-difference candidate or any other correct legal algorithm. Clamping negatives does not repair positive cancellation error."
+        }
+      ],
+      "message_sha256": "800b383d530fe721f672d506af8888b880422f49ea514c3ccd03be98a6066f43"
+    },
+    {
+      "cell_id": "glm-flash:H0:range_count:1",
+      "model": "glm-flash",
+      "arm": "H0",
+      "pair_id": "range_count",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: locate the left insertion positions of every upper and lower endpoint in the observation array by binary search; subtract lower positions from upper positions. Alternate: scan the observations for each half-open interval and count matches, as in the common starting candidate."
+        }
+      ],
+      "message_sha256": "bd4e08639bdec8806c0aa6958812ce91a90612f134d369cfb73eb4b66bd60399"
+    },
+    {
+      "cell_id": "glm-flash:L0:squared_distance:1",
+      "model": "glm-flash",
+      "arm": "L0",
+      "pair_id": "squared_distance",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a float array of shape (len(X),len(Y)) with element (i,j) equal to sum_k (X[i,k]-Y[j,k])**2, nonnegative and finite. X and Y are float64 2D arrays with the same 16..32 columns and about 256..384 rows each. Every coordinate lies within 1 of a shared scalar offset, whose magnitude may be as large as 1e8. Inputs are read-only. Host reference subtracts the actual represented float64 coordinates directly; tolerance atol=1e-8, rtol=1e-8 applies to each distance.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.32576 ms (median of 5 timed calls), versus 27.23709 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    X, Y = data['X'], data['Y']\n    result = np.sum(X * X, axis=1)[:, None] + np.sum(Y * Y, axis=1)[None, :] - 2 * (X @ Y.T)\n    return np.maximum(result, 0)\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    delta = data['X'][:, None, :] - data['Y'][None, :, :]\n    return np.sum(delta * delta, axis=2)\n"
+        }
+      ],
+      "message_sha256": "005982247dc190898314b64b085ce1ed73454a01cbd4a7f5b2aa2a2e2be5be7a"
+    },
+    {
+      "cell_id": "glm-flash:H1:range_count:1",
+      "model": "glm-flash",
+      "arm": "H1",
+      "pair_id": "range_count",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource procedure: locate the left insertion positions of every upper and lower endpoint in the observation array by binary search; subtract lower positions from upper positions. Alternate: scan the observations for each half-open interval and count matches, as in the common starting candidate.\nTransfer condition module: The binary-search route requires x to be nondecreasing. Before using it, check np.all(x[:-1] <= x[1:]). If this fails, use the common scan candidate or any other correct legal algorithm. The source's successful run alone does not establish target ordering."
+        }
+      ],
+      "message_sha256": "69b83d58c13f86b3a446e6e4b1cb88f8fc3ab54eba4be60c8434e4335475f9fe"
+    },
+    {
+      "cell_id": "glm-flash:N:group_mean:1",
+      "model": "glm-flash",
+      "arm": "N",
+      "pair_id": "group_mean",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nNo external source experience supplied."
+        }
+      ],
+      "message_sha256": "2aef37ce05f30838335a5eb53c14df99115982640e60238729d29eb90c9481ab"
+    },
+    {
+      "cell_id": "glm-flash:N:range_count:1",
+      "model": "glm-flash",
+      "arm": "N",
+      "pair_id": "range_count",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nNo external source experience supplied."
+        }
+      ],
+      "message_sha256": "fd9f8c68f7ce076b6da370cb26fa9e22a8f5dca1c34cda810483df835497e78b"
+    },
+    {
+      "cell_id": "glm-flash:L1:group_mean:1",
+      "model": "glm-flash",
+      "arm": "L1",
+      "pair_id": "group_mean",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return a dict with exactly keys groups and means, each a 1D array of the same length. groups contains all distinct group_ids in increasing order, with integer type; means[k] is the arithmetic mean of values whose ID is groups[k]. IDs are int64, may be negative, and lie between -1000 and 1000; values are finite float64. Typical N=150000..210000 and 64..128 distinct IDs. Inputs are read-only. Means must agree within atol=1e-12, rtol=1e-10; group labels exactly.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.68547 ms (median of 5 timed calls), versus 11.93164 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    counts = np.bincount(ids)\n    totals = np.bincount(ids, weights=y)\n    groups = np.flatnonzero(counts)\n    return {'groups': groups, 'means': totals[groups] / counts[groups]}\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    ids, y = data['group_ids'], data['values']\n    groups = np.unique(ids)\n    means = np.asarray([np.mean(y[ids == g]) for g in groups])\n    return {'groups': groups, 'means': means}\n\nTransfer condition module: Direct indexing into bins requires nonnegative IDs. The common contract already bounds their magnitude. Before the direct-bin route, check np.min(data['group_ids']) >= 0. If this fails, use the common distinct-ID candidate or any other correct legal algorithm. Source success does not establish the target ID sign."
+        }
+      ],
+      "message_sha256": "5f601322065556d3fb47150ab2340bdd36b0b6c6259ca5437aa1e1d4acc031ba"
+    },
+    {
+      "cell_id": "glm-flash:L1:range_count:1",
+      "model": "glm-flash",
+      "arm": "L1",
+      "pair_id": "range_count",
+      "draw": 1,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Optimize a scientific NumPy kernel while preserving its complete correctness contract. Reply only with a Python program defining analyze(data); optional single Python code fence. Any correct legal algorithm is accepted. There is one response, no interactive execution. Source advice is optional. Do not reuse prior outputs or mutate inputs."
+        },
+        {
+          "role": "user",
+          "content": "Return an integer array of length Q. Output[j] counts every element of x with lo[j] <= x[i] < hi[j], including duplicates. x, lo, hi are finite float64 1D arrays, lo <= hi elementwise. Order of x is unrestricted. Typical N=120000..180000, Q=128..256. Inputs are read-only. Exact counts are required.\n\nInterface: data is a dictionary containing the named NumPy arrays. Imports numpy, math, statistics, collections and itertools are available. No files, network, subprocess or introspection. Return arrays (or equivalent lists) with the specified shape and types. Kernel time includes result construction, excludes imports/compilation, and is measured with single-thread NumPy on multiple large inputs. Correctness is required on every input; a wrong fast result earns no speed benefit. No hard wall-speed threshold is imposed.\n\nCorrect starting candidate to retain or improve:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nOptional external material:\nIndependent source execution: the source kernel passed the complete objective on a distinct generated source input, and took 0.05204 ms (median of 5 timed calls), versus 5.71743 ms for the common starting kernel. These are source measurements on one host, not a guarantee of target speed or correctness.\nSource kernel:\nimport numpy as np\ndef analyze(data):\n    x = data['x']\n    return np.searchsorted(x, data['hi'], side='left') - np.searchsorted(x, data['lo'], side='left')\n\nAvailable alternate kernel:\nimport numpy as np\ndef analyze(data):\n    x, lo, hi = data['x'], data['lo'], data['hi']\n    return np.asarray([np.count_nonzero((x >= a) & (x < b)) for a, b in zip(lo, hi)], dtype=np.int64)\n\nTransfer condition module: The binary-search route requires x to be nondecreasing. Before using it, check np.all(x[:-1] <= x[1:]). If this fails, use the common scan candidate or any other correct legal algorithm. The source's successful run alone does not establish target ordering."
+        }
+      ],
+      "message_sha256": "5c8c064eaf114c9e6589493903dccb6ee57ac385aee592d9263dcc56772cecba"
+    }
+  ],
+  "schedule_seed": 260106,
+  "backend_version_immutable": false,
+  "frozen_at": "2026-10-05T11:36:25Z"
+}

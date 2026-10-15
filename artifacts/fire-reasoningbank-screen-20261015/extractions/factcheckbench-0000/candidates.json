@@ -1,0 +1,63 @@
+{
+  "schema": "egab.experience_candidates.v1",
+  "status": "needs_review",
+  "origin": "model_extracted_development_experience",
+  "upstream": {
+    "repository": "https://github.com/google-research/reasoning-bank",
+    "commit": "ed80611788292ea739f1effd31f16c53823b8a0d",
+    "components": [
+      "WebArena/prompts/memory_instruction.py",
+      "WebArena/induce_memory.py:format_trajectory"
+    ],
+    "license": "Apache-2.0"
+  },
+  "source_task_id": "factcheckbench-0000",
+  "source_outcome": "success",
+  "sources": [
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/manifest.json",
+      "sha256": "bee96c991ca5b2f33cbb73f45a28b8a9fedc40a3557381b8d98278c4a12c406e"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-reasoningbank-screen-20261015/manifest.json",
+      "sha256": "8542696ea4a9b738962ec805b0c7ab13519c4655e29005eb75555af54f9061a1"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0000/result.json",
+      "sha256": "3ddaa5734bc7dbe1df2532fb3e5bbf344ef6bd1ef52582d303e086d818232a53"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0000/calls/001/request.json",
+      "sha256": "db73f1f21975df8ab3cc8500779e1461ae01087a68b75af8901061c0446e4c0f"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0000/calls/001/response.json",
+      "sha256": "965bd639e926753e372cc0e0eada0a62059bd16d7c9bb260ca1fcbc97bd0b430"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0000/calls/002/request.json",
+      "sha256": "542591bda08afb31689c5fae206eacfe256423a674dea7c5de00ac22485e3366"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0000/calls/002/response.json",
+      "sha256": "0b2139afffb23c3b0e26fbe6e5d474bb73ac82751891140576a71a15b4e44dd7"
+    }
+  ],
+  "feedback": {
+    "kind": "development_gold_correctness",
+    "causal_attribution_verified": false
+  },
+  "extraction_request_sha256": "9f99a3d7b804f33783f55e134fc1595020850424af589813677967def03b0703",
+  "extraction_response_sha256": "6b1e5877d9d0bc379a740608b6c63019193c754eb53405aa4ac562626dd2d5f6",
+  "memory_items": [
+    "# Memory Item 1\n## Title Temporal Boundary Checking for Supreme Court Justice Claims\n## Description Use this when verifying claims about a Supreme Court justice's status or role during a specific historical year.\n## Content Do not assume a justice was active on the Court during a given year just because they are associated with that Court historically. Check the justice's death date or retirement date against the specific timeframe mentioned in the claim. If the justice died or retired before the year in question, the claim is likely false, even if the person is historically significant to the institution.",
+    "# Memory Item 2\n## Title Verify Service Dates Before Status Claims\n## Description Use this when a claim asserts that a specific person held a particular position or status at a particular point in time.\n## Content To verify whether someone held a position like \"oldest serving justice\" in a given year, first confirm the person was alive and actively serving during that year. A death date falling in that year does not mean the person served throughout it; verify whether the date occurs before the relevant time window. Look for explicit statements about tenure length, death dates, and the specific timeframe to determine if the subject meets the criteria for the claim."
+  ],
+  "prose": "# Memory Item 1\n## Title Temporal Boundary Checking for Supreme Court Justice Claims\n## Description Use this when verifying claims about a Supreme Court justice's status or role during a specific historical year.\n## Content Do not assume a justice was active on the Court during a given year just because they are associated with that Court historically. Check the justice's death date or retirement date against the specific timeframe mentioned in the claim. If the justice died or retired before the year in question, the claim is likely false, even if the person is historically significant to the institution.\n\n# Memory Item 2\n## Title Verify Service Dates Before Status Claims\n## Description Use this when a claim asserts that a specific person held a particular position or status at a particular point in time.\n## Content To verify whether someone held a position like \"oldest serving justice\" in a given year, first confirm the person was alive and actively serving during that year. A death date falling in that year does not mean the person served throughout it; verify whether the date occurs before the relevant time window. Look for explicit statements about tenure length, death dates, and the specific timeframe to determine if the subject meets the criteria for the claim.",
+  "review_required": [
+    "observation support",
+    "applicability and falsification",
+    "rival and legal discriminating test",
+    "transfer beyond the source task"
+  ]
+}

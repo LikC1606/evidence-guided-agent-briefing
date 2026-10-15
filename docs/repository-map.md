@@ -1,9 +1,12 @@
 # Repository Map
 
+> 历史路径清单（2026-10-11）：以下“paper-facing”“next experiment”等描述属于旧计划，
+> 不代表当前主线。当前研究状态见 [RESEARCH_STATUS.md](RESEARCH_STATUS.md)。
+
 ## Core skill
 
 - `SKILL.md`: executable Codex skill instructions.
-- `README.md`: method overview and usage guide.
+- `README.md`: project status and historical tool entrypoints.
 - `docs/confirmatory-protocol-v1.md`: frozen three-arm estimand, metrics, power, and go/no-go boundary.
 - `docs/contribution-upgrade.md`: paper-facing contribution framing and next high-impact experiment.
 - `docs/venue-readiness-roadmap.md`: venue-facing claim, experiment, metric, and go/no-go roadmap.

@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0584",
+  "dataset": "factcheckbench",
+  "row_index": 584,
+  "claim": "To search for a document in Google Drive, you can click on the search bar at the top of the screen and type in \"Finance Forecast\" as the title of the document.",
+  "label": "false",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Google Drive search for document by title Finance Forecast",
+        "result": "There are many ways to search for your files in Drive. To quickly narrow your search by File type, People, Date Modified, and more, use filter chips. This guide explains how the Google Drive API supports several ways to search for files and folders. You can use the list method on the files resource to return To use the operators listed below, simply click on the bar that says Search Drive and enter the operator along with the search term, or name of the file/item/ ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.052823418751359,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1374,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

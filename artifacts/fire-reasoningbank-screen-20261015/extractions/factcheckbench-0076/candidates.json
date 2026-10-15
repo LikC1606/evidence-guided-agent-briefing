@@ -1,0 +1,64 @@
+{
+  "schema": "egab.experience_candidates.v1",
+  "status": "needs_review",
+  "origin": "model_extracted_development_experience",
+  "upstream": {
+    "repository": "https://github.com/google-research/reasoning-bank",
+    "commit": "ed80611788292ea739f1effd31f16c53823b8a0d",
+    "components": [
+      "WebArena/prompts/memory_instruction.py",
+      "WebArena/induce_memory.py:format_trajectory"
+    ],
+    "license": "Apache-2.0"
+  },
+  "source_task_id": "factcheckbench-0076",
+  "source_outcome": "failure",
+  "sources": [
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/manifest.json",
+      "sha256": "bee96c991ca5b2f33cbb73f45a28b8a9fedc40a3557381b8d98278c4a12c406e"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-reasoningbank-screen-20261015/manifest.json",
+      "sha256": "8542696ea4a9b738962ec805b0c7ab13519c4655e29005eb75555af54f9061a1"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0076/result.json",
+      "sha256": "aef6dbac6096f92e32d9bcbf5681ec53452f8f8150a11ab59d8fe3fc211ebf56"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0076/calls/001/request.json",
+      "sha256": "ae55c92a8da956cb5b4845a7c5e4256468e1c26a9be6dced179ec5106d447b2c"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0076/calls/001/response.json",
+      "sha256": "56e042007b79ac0b3ba307c7c9e386b9a47ace4cf211f8c8458e20180c52ab3e"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0076/calls/002/request.json",
+      "sha256": "e1309221d62c153c44255ca4824fc86d57e4985c7aa2ee03cfa7790f70578996"
+    },
+    {
+      "path": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/artifacts/fire-egab-development-20261014/runs/fire/factcheckbench-0076/calls/002/response.json",
+      "sha256": "b17de9a3b394a82194a55f9307f945e8bc429c06c2fb9af824b5ab44ede1b043"
+    }
+  ],
+  "feedback": {
+    "kind": "development_gold_correctness",
+    "causal_attribution_verified": false
+  },
+  "extraction_request_sha256": "4fed4c9de5ffef50202f46536a510e7b52f72a5eee57e8b55c96fc873193c7dd",
+  "extraction_response_sha256": "579141298e58b87d7993c9b99d3362ecd51c4600d448f9c4f7353ff2b5a458d3",
+  "memory_items": [
+    "# Memory Item 1\n## Title Insufficient Evidence Does Not Equal False\n## Description Use this memory item when KNOWLEDGE contains partial, contradictory, or non-verifying information about a claim and you must judge whether to answer confidently or seek more evidence.\n## Content Before marking a statement \"False,\" check whether the KNOWLEDGE directly contradicts the claim or merely fails to confirm it. Ambiguous or unrelated search results (e.g., about a different timescale or different hypothesis) do not constitute evidence of falsity. If the KNOWLEDGE addresses adjacent topics but does not definitively refute the specific claim, continue searching with a more targeted query rather than concluding prematurely.",
+    "# Memory Item 2\n## Title Verify Source Existence and Context Before Judgment\n## Description Use this memory item when the claim includes a citation (e.g., author and year) and you need to assess whether the cited work supports the statement.\n## Content When a claim references a specific source, first attempt to locate that actual cited work to understand its content and conclusions. If the search results return unrelated papers or discussions that merely share thematic keywords, do not assume the cited work reached the same or opposite conclusion. A claim should be verified against the actual cited source when possible; otherwise, the evidence may be insufficient for a confident verdict.",
+    "# Memory Item 3\n## Title Distinguish Between \"No Evidence\" and \"Evidence Against\"\n## Description Use this memory item when evaluating scientific claims where the KNOWLEDGE provides meta-commentary or reviews rather than primary experimental results.\n## Content Scientific claims, especially controversial ones, may have general skepticism or lack of consensus without being definitively false. If the retrieved KNOWLEDGE states there is \"no experimental evidence\" for a broad hypothesis, this does not automatically refute a specific, narrower claim made under a particular citation. Assess whether the KNOWLEDGE addresses the precise claim at the same specificity level; if not, treat the evidence as insufficient rather than disproving, and generate a new query targeting the exact statement and citation."
+  ],
+  "prose": "# Memory Item 1\n## Title Insufficient Evidence Does Not Equal False\n## Description Use this memory item when KNOWLEDGE contains partial, contradictory, or non-verifying information about a claim and you must judge whether to answer confidently or seek more evidence.\n## Content Before marking a statement \"False,\" check whether the KNOWLEDGE directly contradicts the claim or merely fails to confirm it. Ambiguous or unrelated search results (e.g., about a different timescale or different hypothesis) do not constitute evidence of falsity. If the KNOWLEDGE addresses adjacent topics but does not definitively refute the specific claim, continue searching with a more targeted query rather than concluding prematurely.\n\n# Memory Item 2\n## Title Verify Source Existence and Context Before Judgment\n## Description Use this memory item when the claim includes a citation (e.g., author and year) and you need to assess whether the cited work supports the statement.\n## Content When a claim references a specific source, first attempt to locate that actual cited work to understand its content and conclusions. If the search results return unrelated papers or discussions that merely share thematic keywords, do not assume the cited work reached the same or opposite conclusion. A claim should be verified against the actual cited source when possible; otherwise, the evidence may be insufficient for a confident verdict.\n\n# Memory Item 3\n## Title Distinguish Between \"No Evidence\" and \"Evidence Against\"\n## Description Use this memory item when evaluating scientific claims where the KNOWLEDGE provides meta-commentary or reviews rather than primary experimental results.\n## Content Scientific claims, especially controversial ones, may have general skepticism or lack of consensus without being definitively false. If the retrieved KNOWLEDGE states there is \"no experimental evidence\" for a broad hypothesis, this does not automatically refute a specific, narrower claim made under a particular citation. Assess whether the KNOWLEDGE addresses the precise claim at the same specificity level; if not, treat the evidence as insufficient rather than disproving, and generate a new query targeting the exact statement and citation.",
+  "review_required": [
+    "observation support",
+    "applicability and falsification",
+    "rival and legal discriminating test",
+    "transfer beyond the source task"
+  ]
+}

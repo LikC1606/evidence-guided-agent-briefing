@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0153",
+  "row_index": 153,
+  "dataset": "factcheckbench",
+  "claim": "Gary Smith's research focuses on international trade and development.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "\"Gary Smith\" economist \"international trade\" OR \"development\" research",
+        "result": "Gary Smith. Personal details · Affiliation · Research ... \"Flow of funds: implications for research on financial sector development ... economic development in the ... Gary Smith has run Chester County's development council for 50 years, from his Downingtown farm. As he retires, he shares lessons learned. Gary Smith, CFA. Managing Partner at Invariant Investment Management. Invariant Investment Management, LLC The University of Chicago Booth School of Business ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"working_note\": \"Knowledge shows Gary Smith as a development council manager and investment manager, with no evidence of research on international trade and development. The statement's claim is unsupported and contradicted by the available information.\"\n}",
+    "answer": "False"
+  },
+  "seconds": 10.819394245743752,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1924,
+  "output_tokens": 81,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

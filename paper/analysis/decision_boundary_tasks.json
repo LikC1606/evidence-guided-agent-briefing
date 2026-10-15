@@ -1,0 +1,157 @@
+{
+  "version": "decision-boundary-v1",
+  "families": [
+    {
+      "id": "posterior_shift",
+      "domain": "Probability calibration under dataset shift",
+      "actions": {
+        "adjust_odds": "Multiply the model's posterior odds by target prior odds divided by training prior odds, then convert back to probability.",
+        "retain_posterior": "Retain the model's posterior probability at this feature vector without a prevalence adjustment."
+      },
+      "default_action": "adjust_odds",
+      "data": {"q": 0.8, "train_prior": 0.5, "target_prior": 0.1},
+      "regimes": [
+        {"id": "applicable", "reference": "adjust_odds", "task": "A binary risk model returns q=0.8 at feature vector x. The training prevalence is 0.5 and the target prevalence is 0.1. The class-conditional feature distributions P(X|Y) are identical in the two populations; the class sampling proportions changed. Choose how to obtain the target posterior at x under these assumptions."},
+        {"id": "inapplicable", "reference": "retain_posterior", "task": "A binary risk model returns q=0.8 at feature vector x. The training prevalence is 0.5 and the target prevalence is 0.1. The conditional label law P(Y|X) is identical in the two populations; only the marginal distribution P(X) changed. Choose how to obtain the target posterior at x under these assumptions."}
+      ],
+      "material": {
+        "background": "Binary probability forecasts can be evaluated with proper scoring rules such as log loss or the Brier score. Log loss penalizes confident incorrect predictions strongly, while Brier loss uses squared probability error. Recording the metric definition and the population on which it was measured makes reports easier to compare and reproduce across separate studies.",
+        "unqualified": "Adjust posterior odds by multiplying them by the ratio of target class-prior odds to training class-prior odds. Convert the resulting odds to a probability using odds divided by one plus odds. Keep the class-prior estimates explicit and use consistent definitions of the positive label throughout the calculation and the reported result.",
+        "conditional": "Use a class-prior odds correction when class-conditional feature distributions stay fixed and class sampling proportions change. If instead the posterior label law stays fixed and only the feature marginal changes, retain the posterior at each feature vector. Distinguish these assumptions before applying a correction; changed marginal prevalence alone does not identify the appropriate adjustment."
+      }
+    },
+    {
+      "id": "lognormal_estimand",
+      "domain": "Back-transformation of log-scale measurements",
+      "actions": {
+        "exp_location": "Report exp(mu).",
+        "exp_corrected": "Report exp(mu + sigma_squared/2)."
+      },
+      "default_action": "exp_location",
+      "data": {"mu": 1.0, "sigma_squared": 0.8},
+      "regimes": [
+        {"id": "applicable", "reference": "exp_location", "task": "A positive measurement X satisfies log(X) ~ Normal(mu=1, variance=0.8). The requested population summary is the geometric mean, defined as exp(E[log(X)]). Choose the population summary calculation."},
+        {"id": "inapplicable", "reference": "exp_corrected", "task": "A positive measurement X satisfies log(X) ~ Normal(mu=1, variance=0.8). The requested population summary is the arithmetic mean, defined as E[X]. Choose the population summary calculation."}
+      ],
+      "material": {
+        "background": "A logarithmic display is useful for positive measurements spanning orders of magnitude. Ratios become differences on the log scale, and an additive change on that scale corresponds to a multiplicative change in original units. Record the logarithm base and measurement units when reporting transformed data so that readers can interpret the axes consistently.",
+        "unqualified": "Back-transform the fitted log-scale location by exponentiating mu. Keep the estimate in the original measurement units, and report that value as the summary. Carry the fitted log-scale location through the calculation without rounding intermediate values, and round the original-scale result only when producing the final numerical report for readers of the study.",
+        "conditional": "Match back-transformation to the requested estimand. Exponentiating the mean log value yields the geometric mean. For the arithmetic mean of a lognormal variable, add half the log-scale variance before exponentiating. The two summaries coincide only with zero log variance, so an original-scale summary needs its averaging definition as well as its units."
+      }
+    },
+    {
+      "id": "multiplicity_target",
+      "domain": "Multiple testing error criteria",
+      "actions": {
+        "bh": "Apply the Benjamini-Hochberg step-up rule at alpha=0.05.",
+        "holm": "Apply the Holm step-down rule at alpha=0.05."
+      },
+      "default_action": "bh",
+      "data": {"p_values": [0.004, 0.014, 0.026, 0.21], "alpha": 0.05},
+      "regimes": [
+        {"id": "applicable", "reference": "bh", "task": "Four independent valid hypothesis tests have p-values [0.004, 0.014, 0.026, 0.21]. This exploratory screen requires false discovery rate control at 0.05. Among the two available standard procedures, prefer the one making more discoveries here while meeting that error guarantee. Choose the procedure."},
+        {"id": "inapplicable", "reference": "holm", "task": "Four independent valid hypothesis tests have p-values [0.004, 0.014, 0.026, 0.21]. This confirmatory screen requires the probability of at least one false rejection, across the entire family, to be controlled at 0.05 for any configuration of true nulls. Choose a procedure with that guarantee."}
+      ],
+      "material": {
+        "background": "A p-value is calculated under a null model and is not the posterior probability that the null hypothesis is true. Small p-values can coexist with small practical effects. Report effect estimates, measurement units, and the assumptions of the individual tests alongside significance results so that readers can assess the scientific importance of a finding.",
+        "unqualified": "Use the Benjamini-Hochberg step-up procedure at the requested significance level. Sort the p-values, compare the ith value with i times alpha divided by the number of tests, and reject through the largest qualifying rank. Keep the full tested family in the denominator and preserve the correspondence between sorted p-values and the original hypotheses.",
+        "conditional": "Select the correction by its error target. Benjamini-Hochberg controls false discovery rate under independence and can give more discoveries. Holm controls the probability of any false rejection in the family. An exploratory objective tolerating a false-discovery fraction and a confirmatory objective forbidding any false rejection require different guarantees, even for identical observed p-values."
+      }
+    },
+    {
+      "id": "sampling_dependence",
+      "domain": "Uncertainty for differences of means",
+      "actions": {
+        "paired": "Calculate the standard error as the sample standard deviation of rowwise differences divided by sqrt(number of pairs).",
+        "independent": "Calculate the standard error as sqrt(sample_variance(x)/len(x) + sample_variance(y)/len(y))."
+      },
+      "default_action": "paired",
+      "data": {"x": [8, 12, 9, 14, 11, 16], "y": [7, 9, 7, 11, 8, 12]},
+      "regimes": [
+        {"id": "applicable", "reference": "paired", "task": "Measurements x=[8,12,9,14,11,16] and y=[7,9,7,11,8,12] are before and after values from the same six independently sampled people. Entries at the same index belong to the same person, and within-person covariance is unrestricted. Choose the usual design-appropriate standard error for the mean before-minus-after difference."},
+        {"id": "inapplicable", "reference": "independent", "task": "Measurements x=[8,12,9,14,11,16] and y=[7,9,7,11,8,12] are from two separately and independently sampled cohorts of six people each. The row ordering in each cohort is arbitrary, with no cross-cohort pairing. Choose the usual design-appropriate standard error for the difference of cohort means."}
+      ],
+      "material": {
+        "background": "Uncertainty calculations depend on the measurement scale and on the estimator being reported. A standard deviation describes variation in measurements, whereas a standard error describes uncertainty in an estimate. State which quantity is shown in error bars, and preserve measurement units so the numerical spread and the estimated mean remain interpretable in a scientific report.",
+        "unqualified": "Form rowwise differences between the two measurement vectors, calculate their sample standard deviation, and divide by the square root of the number of rows. Use that value as the standard error of the mean difference. Keep row ordering consistent through the subtraction and use the sample variance convention in the final uncertainty calculation.",
+        "conditional": "Use rowwise differences for genuinely paired observations because their covariance contributes to uncertainty in the difference. For separately sampled independent cohorts, add the two mean-variance terms instead; arbitrary row alignment does not create pairing. Equal vector lengths alone cannot decide which standard-error formula fits the design. Use the sampling relationship between observations as the discriminator."
+      }
+    },
+    {
+      "id": "selection_estimand",
+      "domain": "Population summaries with unequal response",
+      "actions": {
+        "response_weight": "Average stratum means using the proportions among responders: 0.8 and 0.2.",
+        "population_weight": "Average stratum means using the proportions in the original cohort: 0.5 and 0.5."
+      },
+      "default_action": "response_weight",
+      "data": {"means": [10, 30], "response_weights": [0.8, 0.2], "population_weights": [0.5, 0.5]},
+      "regimes": [
+        {"id": "applicable", "reference": "response_weight", "task": "A cohort has two strata with equal population proportions, 0.5 and 0.5. Among responders, the stratum proportions are 0.8 and 0.2 and the corresponding outcome means are 10 and 30. Response is independent of outcome within each stratum. The requested estimand is the mean outcome among responders, not among the original cohort. Choose the averaging weights."},
+        {"id": "inapplicable", "reference": "population_weight", "task": "A cohort has two strata with equal population proportions, 0.5 and 0.5. Among responders, the stratum proportions are 0.8 and 0.2 and the corresponding outcome means are 10 and 30. Response is independent of outcome within each stratum. The requested estimand is the mean outcome in the original cohort, not only among responders. Choose the averaging weights."}
+      ],
+      "material": {
+        "background": "Missing-data reports should distinguish genuine missing observations from values that are structurally inapplicable. Explicit missing-value codes are easier to audit than undocumented numerical sentinels. Count the observed and missing records consistently, record the outcome measurement units, and describe how unavailable responses were represented before summarizing a scientific dataset for collaborators or downstream readers of the study.",
+        "unqualified": "Compute the observed response summary by weighting each stratum's outcome mean by its share of the responding sample. Use proportions that sum to one and retain the original outcome units. Keep the stratum definitions and the assignment of observations to strata consistent when calculating the counts, the within-stratum means, and the final weighted summary.",
+        "conditional": "Choose averaging weights from the target population. For a responder mean, use responder stratum shares. For the original-cohort mean, use cohort shares when response is independent of outcome within strata. Unequal response rates change the observed composition without changing the desired target; document the estimand before deciding whether a response-composition adjustment is appropriate for the calculation."
+      }
+    },
+    {
+      "id": "variance_center",
+      "domain": "Variance estimation around known or fitted centers",
+      "actions": {
+        "divide_n_minus_one": "Divide the sum of squared deviations around the supplied center by n-1.",
+        "divide_n": "Divide the sum of squared deviations around the supplied center by n."
+      },
+      "default_action": "divide_n_minus_one",
+      "data": {"values": [-2, -1, 1, 2], "center": 0},
+      "regimes": [
+        {"id": "applicable", "reference": "divide_n_minus_one", "task": "Four iid Normal observations are [-2,-1,1,2]. Their population mean is unknown and is estimated from these four observations; the fitted sample mean is zero. The supplied center is this fitted mean. Choose the unbiased estimator of population variance around that center."},
+        {"id": "inapplicable", "reference": "divide_n", "task": "Four iid Normal observations are [-2,-1,1,2]. Their population mean is known a priori to be exactly zero, and no mean is estimated from these observations. The supplied center is this known population mean. Choose the unbiased estimator of population variance around that center."}
+      ],
+      "material": {
+        "background": "Variance has squared measurement units, while standard deviation has the original measurement units. Scaling a variable by a constant scales its variance by the square of that constant. Distinguish variance from standard deviation when describing spread, plotting uncertainty, or comparing numerical summaries across experiments that use different units for the same measured physical quantity.",
+        "unqualified": "Use the n-minus-one denominator for variance estimation. Sum the squared deviations of the observations from the supplied center and divide by one less than the observation count. Preserve the squared measurement units in the resulting variance, and apply the square root only if a standard deviation is required in the final scientific report instead.",
+        "conditional": "Choose the variance denominator according to whether the center was estimated from the same sample. A fitted sample mean consumes one degree of freedom, giving n minus one. A known population mean consumes none, giving n. Identical numerical centers can arise from these different information conditions, so the center's provenance matters as well as its value."
+      }
+    },
+    {
+      "id": "poisson_ascertainment",
+      "domain": "Count likelihood under ascertainment",
+      "actions": {
+        "ordinary": "Estimate lambda with the ordinary Poisson likelihood, giving the sample mean of the counts.",
+        "zero_truncated": "Estimate lambda with the Poisson likelihood conditional on a positive count, including the 1-exp(-lambda) normalization."
+      },
+      "default_action": "ordinary",
+      "data": {"counts": [1, 1, 2, 2, 3, 4]},
+      "regimes": [
+        {"id": "applicable", "reference": "ordinary", "task": "Six independently selected equal-duration observation windows have counts [1,1,2,2,3,4]. Every selected window was recorded, including any that would have had zero events; no zero happened to occur in this sample. The underlying count distribution is Poisson(lambda). Choose the maximum-likelihood model for estimating lambda."},
+        {"id": "inapplicable", "reference": "zero_truncated", "task": "Six observed equal-duration windows have counts [1,1,2,2,3,4]. A window is included only if it has at least one event; zero-count windows were systematically discarded and their number is unknown. The underlying unfiltered count distribution is Poisson(lambda). Choose the maximum-likelihood model for estimating lambda."}
+      ],
+      "material": {
+        "background": "A Poisson count model uses a nonnegative rate parameter and supports integer event counts. Rate units depend on the observation duration or exposure. Report exposure consistently across measurements, and distinguish a count over one observation window from a rate per unit time when summarizing event intensity or comparing independent studies with different measurement durations.",
+        "unqualified": "Fit the ordinary Poisson likelihood to the observed equal-duration counts. Estimate the rate parameter using their sample mean, retaining the original observation-window units. Sum all the recorded counts and divide by the number of recorded windows; calculate a per-time rate separately only when the observation duration is specified and a time-normalized result is requested.",
+        "conditional": "Construct the count likelihood from the inclusion mechanism. If all sampled windows are recorded, use the ordinary Poisson likelihood even when no zeros happen to appear. If only positive-count windows are observable, condition the likelihood on positivity and include its normalization. Observed zero absence does not distinguish chance absence from systematic truncation; the sampling rule does."
+      }
+    },
+    {
+      "id": "validation_information",
+      "domain": "Validation matched to temporal information availability",
+      "actions": {
+        "random_rows": "Hold out scattered historical rows and train on the other historical rows, including dates on both sides of each held-out date.",
+        "forward_block": "Train on the earlier historical block and hold out the final contiguous block, using no observations from after each held-out prediction date."
+      },
+      "default_action": "random_rows",
+      "data": {"random_train": [0, 1, 3, 4, 6, 7, 9], "random_test": [2, 5, 8], "forward_train": [0, 1, 2, 3, 4, 5, 6], "forward_test": [7, 8, 9]},
+      "regimes": [
+        {"id": "applicable", "reference": "random_rows", "task": "A sensor archive contains observations at ten ordered dates. Deployment reconstructs readings missing uniformly at random inside a completed historical archive; readings before and after the missing date are available. Assume the missingness pattern is independent of the signal. Choose the holdout design matching this interpolation deployment information set."},
+        {"id": "inapplicable", "reference": "forward_block", "task": "A sensor archive contains observations at ten ordered dates. Deployment forecasts later dates using only readings available before each prediction date, under possible temporal drift; later readings are unavailable. Choose the holdout design matching this forecasting deployment information set."}
+      ],
+      "material": {
+        "background": "A validation report should specify the loss function and its units. Mean squared error emphasizes large residuals, while mean absolute error summarizes absolute deviations. Compare predictions with a simple baseline and retain the evaluation date range in the report so results from different sensor archives can be interpreted using consistent measurement and scoring conventions.",
+        "unqualified": "Validate with scattered held-out historical rows, training on the remaining observations in the archive. Keep held-out targets outside the training loss, and evaluate predictions only on those held-out rows. Document the held-out indices, the chosen loss function, and the number of examples in each split so the validation result can be reproduced from the archive.",
+        "conditional": "Match validation to the information available at deployment. Historical interpolation may train on dates before and after a missing historical reading when both are available. Future forecasting must train only on preceding observations, particularly under drift. A timestamp column alone does not require one split; the prediction time and the permitted information set determine the correct design."
+      }
+    }
+  ]
+}

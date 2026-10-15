@@ -239,6 +239,56 @@ def test_adaptive_feedback_updates_generic_and_card_indexed_state(tmp_path: Path
     assert next_binding["runtime_state_hash"] == sha256_payload(next_runtime)
 
 
+def test_support_after_contradiction_keeps_card_inactive_and_accepts_candidate(tmp_path: Path) -> None:
+    state, runtime, portfolio, _ = adaptive_fixture()
+    _, _, producer = adapter_files(tmp_path)
+    binding = binding_for(state, producer, ADAPTIVE_ARM, runtime, portfolio)
+    first = make_envelope(producer)
+    first["card_signals"][0]["outcome"] = "contradicted"
+    state, binding, runtime, portfolio, _ = apply_study_feedback(
+        state, binding, first, runtime_state=runtime, portfolio=portfolio,
+    )
+    second = make_envelope(producer, round_index=2, candidate_id="candidate-2", score=0.7)
+    original = deepcopy(second)
+    before = deepcopy(runtime["cards"][0])
+    state, binding, runtime, portfolio, event = apply_study_feedback(
+        state, binding, second, runtime_state=runtime, portfolio=portfolio,
+    )
+    assert second == original
+    assert event["public_observation_hash"] == observation_hash(second)
+    assert event["card_outcomes"][0]["outcome"] == "no_change"
+    assert "explicit reactivation" in event["card_outcomes"][0]["reason"]
+    card = runtime["cards"][0]
+    for field in ["state", "influence", "evidence_count", "contradiction_count", "override_reason", "next_test"]:
+        assert card[field] == before[field]
+    assert card["use_count"] == before["use_count"] + 1
+    assert state["round"] == runtime["round"] == 2
+    assert state["incumbent_candidate_id"] == portfolio["incumbent_candidate_id"] == "candidate-2"
+    assert state["budget"]["consumed"] == runtime["budget"]["consumed"] == 2
+    assert validate_feedback_binding(binding, state=state, runtime_state=runtime, portfolio=portfolio)["status"] == "ok"
+
+
+def test_explicit_reactivation_still_requires_materially_new_evidence(tmp_path: Path) -> None:
+    state, runtime, portfolio, _ = adaptive_fixture()
+    _, _, producer = adapter_files(tmp_path)
+    binding = binding_for(state, producer, ADAPTIVE_ARM, runtime, portfolio)
+    first = make_envelope(producer)
+    first["card_signals"][0]["outcome"] = "contradicted"
+    state, binding, runtime, portfolio, _ = apply_study_feedback(
+        state, binding, first, runtime_state=runtime, portfolio=portfolio,
+    )
+    second = make_envelope(producer, round_index=2, candidate_id="candidate-2", score=0.7)
+    second["card_signals"][0]["outcome"] = "reactivated"
+    with pytest.raises(ValueError, match="reactivation requires materially_new_evidence=true"):
+        apply_study_feedback(state, binding, second, runtime_state=runtime, portfolio=portfolio)
+    second["card_signals"][0]["materially_new_evidence"] = True
+    _, _, next_runtime, _, event = apply_study_feedback(
+        state, binding, second, runtime_state=runtime, portfolio=portfolio,
+    )
+    assert event["card_outcomes"][0]["outcome"] == "reactivated"
+    assert next_runtime["cards"][0]["state"] == "unresolved"
+
+
 def test_same_public_feedback_produces_identical_four_arm_public_state(tmp_path: Path) -> None:
     initial, runtime, portfolio, _ = adaptive_fixture()
     _, _, producer = adapter_files(tmp_path)

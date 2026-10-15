@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0454",
+  "dataset": "factcheckbench",
+  "row_index": 454,
+  "claim": "Open fields are a possible location to find Bristly Bellflowers in the wild.",
+  "label": "true",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Bristly Bellflower habitat wild open fields",
+        "result": "It grows in woodlands, dry grasslands and uplands where it is not too moist. It needs at least partial sun, but plants may become top heavy without full sun. It ... Habitat Forest margins, hillside meadows, dry meadows and banks. The species thrives in light and open spaces. Bristly bellflower's original habitats are in ... Habitat: sun; moist to dry meadows, woodland edges. Found on a sunny, south-facing slope, clay-rich soils."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 6.177492005750537,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1096,
+  "output_tokens": 30,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

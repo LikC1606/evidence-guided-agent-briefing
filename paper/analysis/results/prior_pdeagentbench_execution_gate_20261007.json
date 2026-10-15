@@ -1,0 +1,51 @@
+{
+  "schema": "egab.prior_pdeagentbench_execution_gate.v1",
+  "audit_date": "2026-10-07",
+  "model_calls": 0,
+  "commit": "0ba9853f82a78196796fa4eeaf0951eb4c000a00",
+  "repository": "https://github.com/YusanX/pde-agent-bench",
+  "license": {
+    "license_file_at_commit": false,
+    "readme_license_claim": "CC BY 4.0",
+    "status": "unresolved"
+  },
+  "environment": {
+    "docker_compatible_command": true,
+    "python_required_stack": {
+      "numpy": "available",
+      "sympy": "missing",
+      "dolfinx": "missing",
+      "mpi4py": "missing",
+      "petsc4py": "missing",
+      "ufl": "missing",
+      "basix": "missing"
+    },
+    "oracle_case": "poisson_basic",
+    "oracle_command_exit_code": 1,
+    "oracle_first_error": "No module named 'sympy'",
+    "oracle_status": "blocked_before_solve"
+  },
+  "contract_smoke": {
+    "valid_solver": {
+      "success": true,
+      "solution_npz": true,
+      "meta_json": true,
+      "synthetic_metrics": {
+        "rmse": 0.0,
+        "mae": 0.0,
+        "r2": 1.0
+      }
+    },
+    "malformed_solver": {
+      "success": false,
+      "rejection": "solve() must return non-empty solver_info dict"
+    }
+  },
+  "decision": "blocked_before_benchmark_execution",
+  "next_gates": [
+    "resolve license and redistribution permission",
+    "provide a pinned DOLFINx-capable environment",
+    "run one oracle case through the actual evaluator",
+    "freeze family-level case selection before model calls"
+  ]
+}

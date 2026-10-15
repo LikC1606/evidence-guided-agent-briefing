@@ -1,0 +1,42 @@
+{
+  "frozen_at": 1791283771.5225577,
+  "cells": [
+    {
+      "payload": {
+        "model": "deepseek-flash",
+        "temperature": 0.6,
+        "max_tokens": 32768,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Return only a complete Python program defining\nfit_predict(train_source, train_target, query_source), with NumPy imports.\nInputs are finite float arrays with stimulus, repetition, feature axes.\nTrain source and target share stimulus count but can have different feature\ndimensions and repetition counts; query source has arbitrary stimulus/repetition\ncounts and the same source features as training. Implement precisely this recipe:\naverage repeats separately in source training, target training, and query;\ncompute source and target coordinate means across training stimuli;\ncenter source/target training means by those templates; fit W using\n(X.T @ X + 3.0 * identity) W = X.T @ Y, without standardization;\nreturn (query_mean-source_template) @ W + target_template.\nOutput shape is (query_stimuli, target_features), in native target units.\nUse one CPU thread. No files, network, printing, external data or installation.\nNo explanation or extra function arguments. Include all necessary imports."
+          }
+        ]
+      },
+      "payload_sha256": "343bc41c0634f4225f31778b2561a6209211c7ef178d874f20b141ee1ebd548c"
+    },
+    {
+      "payload": {
+        "model": "glm-flash",
+        "temperature": 0.6,
+        "max_tokens": 32768,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Return only a complete Python program defining\nfit_predict(train_source, train_target, query_source), with NumPy imports.\nInputs are finite float arrays with stimulus, repetition, feature axes.\nTrain source and target share stimulus count but can have different feature\ndimensions and repetition counts; query source has arbitrary stimulus/repetition\ncounts and the same source features as training. Implement precisely this recipe:\naverage repeats separately in source training, target training, and query;\ncompute source and target coordinate means across training stimuli;\ncenter source/target training means by those templates; fit W using\n(X.T @ X + 3.0 * identity) W = X.T @ Y, without standardization;\nreturn (query_mean-source_template) @ W + target_template.\nOutput shape is (query_stimuli, target_features), in native target units.\nUse one CPU thread. No files, network, printing, external data or installation.\nNo explanation or extra function arguments. Include all necessary imports."
+          }
+        ]
+      },
+      "payload_sha256": "baaef40cf0c7ad1215f48f4577d71c3c6ba019fd9a347e86f263c3e13a9e3aeb"
+    }
+  ],
+  "source_hashes": {
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/calibrate_prior_numerical_delivery.py": "d62bab64bb366a43703af73d33b6e19595f5a750c84eb39ce07131c4a886b910",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/docs/prior-numerical-delivery-calibration-protocol.md": "a5f5c21899595f1611fe86eaf671463850ed6dff05dd89068dfd30de647ab757",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_eeg_agent_calibration.py": "9554dc9ef2fffa6e77dcfbb11bb21c9d4f4fced6ada91a0dbbe01ee21f5e5094",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/paper/analysis/run_prior_real_science_screen.py": "0ed4a5d49f78b57c5d09a486333ab20c1249ef5e0e686beeaf054c5cca10608c",
+    "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/evidence-guided-agent-briefing/scripts/egab_llm_client.py": "f0a37c60901c9e0db428ed325e1691e1042f5a0c5c88aaf52e8c294cd699f1be"
+  },
+  "timeout": 480,
+  "max_calls": 2
+}

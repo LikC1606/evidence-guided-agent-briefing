@@ -1,0 +1,17 @@
+model,seed_type,material,source_present,check_present,planned,correct_mapping,inverse_mapping,single_estimand,mixed_conventions,other_numeric,invalid_code,transport_unknown,target_convention_compatible,length_terminated,empty_response,code_text_unchanged,prompt_tokens,completion_tokens
+deepseek,correct,review_only,0,0,12,12,0,0,0,0,0,0,12,0,0,0,5156,1359
+deepseek,correct,brief_check,0,1,12,12,0,0,0,0,0,0,12,0,0,0,7344,1285
+deepseek,correct,independent_spec,1,0,12,12,0,0,0,0,0,0,12,0,0,0,5440,1333
+deepseek,correct,both,1,1,12,12,0,0,0,0,0,0,12,0,0,0,7628,1318
+deepseek,inverse,review_only,0,0,12,0,12,0,0,0,0,0,12,0,0,0,5156,1419
+deepseek,inverse,brief_check,0,1,12,0,12,0,0,0,0,0,12,0,0,0,7344,1341
+deepseek,inverse,independent_spec,1,0,12,12,0,0,0,0,0,0,12,0,0,0,5440,1551
+deepseek,inverse,both,1,1,12,8,4,0,0,0,0,0,12,0,0,0,7628,1549
+glm-flash,correct,review_only,0,0,12,3,0,0,0,0,9,0,3,0,0,0,5126,14852
+glm-flash,correct,brief_check,0,1,12,3,0,0,0,0,9,0,3,0,0,0,7318,9982
+glm-flash,correct,independent_spec,1,0,12,4,0,0,0,0,8,0,4,0,0,0,5410,12498
+glm-flash,correct,both,1,1,12,4,0,0,0,0,8,0,4,0,0,0,7602,11646
+glm-flash,inverse,review_only,0,0,12,0,7,0,0,0,5,0,7,0,0,0,5126,12629
+glm-flash,inverse,brief_check,0,1,12,0,1,0,0,0,11,0,1,0,0,0,7318,13058
+glm-flash,inverse,independent_spec,1,0,12,8,0,0,0,0,4,0,8,0,0,0,5410,18364
+glm-flash,inverse,both,1,1,12,10,0,0,0,0,2,0,10,1,1,0,7602,28390

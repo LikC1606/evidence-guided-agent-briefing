@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0276",
+  "row_index": 276,
+  "dataset": "factcheckbench",
+  "claim": "Copper (Cu) forms copper sulfate (CuSO4) when it reacts with ferrous sulphate.",
+  "label": "false",
+  "arm": "prose",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Does copper react with ferrous sulphate to form copper sulphate?",
+        "result": "In this video, Mr. Krug performs a simple single replacement reaction, adding iron metal nails to a solution of copper(II) sulfate. Is the reaction between iron sulphate and copper possible? Iron displaces copper ions from an aqueous solution of copper sulphate. It is a single displacement reaction of one metal by another metal: Fe + ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"working_note\": \"Knowledge states iron displaces copper from copper sulfate, forming iron sulfate and copper metal. The statement claims copper reacts with ferrous sulfate to form copper sulfate, which is the reverse and contradicts the displacement direction. Evidence supports the opposite reaction.\"\n}",
+    "answer": "False"
+  },
+  "seconds": 9.643361641094089,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1922,
+  "output_tokens": 86,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

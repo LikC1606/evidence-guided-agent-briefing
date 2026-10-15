@@ -1,0 +1,360 @@
+{
+  "analysis_type": "saved_evidence_binding_synthesis",
+  "new_model_calls": 0,
+  "new_native_verifier_runs": 0,
+  "new_sql_executions": 0,
+  "source_hashes": {
+    "artifacts/bird-component-ablation-20261009/manifest.json": "12fef947de62184fda8a345e3cc4003faf61375d9408b951c174bef8191e926c",
+    "artifacts/bird-component-ablation-20261009/tasks.json": "cc3425b7743fd6ccd2fa42079eccf3b848d624f05f85f2eef1bfdec554cd3ce7",
+    "artifacts/bird-component-ablation-20261009/results.json": "56326604f787372b45d48ac6f5e9e37410d76ca8d0cb860c720a8947ce6350cb",
+    "artifacts/bird-component-ablation-20261009/robustness-analysis.json": "309a15031de0f7fdfb679261f198aabbd9c172f10fd426351cb229dab1444bfb",
+    "artifacts/semantic-verifier-audit-20261010/effective-summary.json": "972fc5dadc8355cb34f4a4828bf58b152980d29a90b7e0598de96be3e92eece3",
+    "artifacts/semantic-verifier-audit-20261010/semantic-evidence.json": "60aa7594599256e60129f27bfd77f711cbe79e6b5b551dd3751fb807eee38b9d",
+    "artifacts/semantic-verifier-audit-20261010/semantic-correction/evidence.json": "f3fe520de3b9b58e17deb1107e8b7021ec6830caf388254f3e6e959532d9a79b",
+    "artifacts/financial-process-audit-20261010/full-input-recovery.json": "28e3d052ae427b7d4561eefefb916da5a98373de1fc01a37c20ca8aff1165fc5",
+    "paper/analysis/synthesize_evaluation_binding_audit.py": "794bab6ba4ec0fde78f86b36621c8dbb22dabf068dd23b184fdd286803c894c4"
+  },
+  "bird": {
+    "original_cells": 24,
+    "probed_questions": [
+      92,
+      98
+    ],
+    "diagnostic_cells": [
+      {
+        "cell_id": "Q92-N",
+        "question_id": 92,
+        "arm": "N",
+        "original_pass": true,
+        "diagnostic_pass": false,
+        "supplemented_pass": false
+      },
+      {
+        "cell_id": "Q92-C",
+        "question_id": 92,
+        "arm": "C",
+        "original_pass": true,
+        "diagnostic_pass": false,
+        "supplemented_pass": false
+      },
+      {
+        "cell_id": "Q92-F",
+        "question_id": 92,
+        "arm": "F",
+        "original_pass": true,
+        "diagnostic_pass": true,
+        "supplemented_pass": true
+      },
+      {
+        "cell_id": "Q92-S",
+        "question_id": 92,
+        "arm": "S",
+        "original_pass": true,
+        "diagnostic_pass": true,
+        "supplemented_pass": true
+      },
+      {
+        "cell_id": "Q98-C",
+        "question_id": 98,
+        "arm": "C",
+        "original_pass": false,
+        "diagnostic_pass": false,
+        "supplemented_pass": false
+      },
+      {
+        "cell_id": "Q98-S",
+        "question_id": 98,
+        "arm": "S",
+        "original_pass": false,
+        "diagnostic_pass": false,
+        "supplemented_pass": false
+      },
+      {
+        "cell_id": "Q98-N",
+        "question_id": 98,
+        "arm": "N",
+        "original_pass": true,
+        "diagnostic_pass": false,
+        "supplemented_pass": false
+      },
+      {
+        "cell_id": "Q98-F",
+        "question_id": 98,
+        "arm": "F",
+        "original_pass": false,
+        "diagnostic_pass": false,
+        "supplemented_pass": false
+      }
+    ],
+    "strata": {
+      "unrun": {
+        "question_ids": [
+          92,
+          98,
+          99,
+          116
+        ],
+        "arms": {
+          "N": {
+            "denominator": 4,
+            "original_passes": 3,
+            "supplemented_passes": 1,
+            "diagnosed_cells": 2,
+            "original_only_cells": [
+              "Q99-N",
+              "Q116-N"
+            ]
+          },
+          "C": {
+            "denominator": 4,
+            "original_passes": 2,
+            "supplemented_passes": 1,
+            "diagnosed_cells": 2,
+            "original_only_cells": [
+              "Q99-C",
+              "Q116-C"
+            ]
+          },
+          "S": {
+            "denominator": 4,
+            "original_passes": 2,
+            "supplemented_passes": 2,
+            "diagnosed_cells": 2,
+            "original_only_cells": [
+              "Q99-S",
+              "Q116-S"
+            ]
+          },
+          "F": {
+            "denominator": 4,
+            "original_passes": 2,
+            "supplemented_passes": 2,
+            "diagnosed_cells": 2,
+            "original_only_cells": [
+              "Q99-F",
+              "Q116-F"
+            ]
+          }
+        },
+        "contrasts": {
+          "C-N": {
+            "original_difference": -0.25,
+            "supplemented_difference": 0.0,
+            "interpretation": "Post-hoc diagnostic sensitivity; not a treatment effect or prospective semantic accuracy"
+          },
+          "S-N": {
+            "original_difference": -0.25,
+            "supplemented_difference": 0.25,
+            "interpretation": "Post-hoc diagnostic sensitivity; not a treatment effect or prospective semantic accuracy"
+          },
+          "F-N": {
+            "original_difference": -0.25,
+            "supplemented_difference": 0.25,
+            "interpretation": "Post-hoc diagnostic sensitivity; not a treatment effect or prospective semantic accuracy"
+          }
+        }
+      },
+      "selected_diagnostic": {
+        "question_ids": [
+          89,
+          136
+        ],
+        "arms": {
+          "N": {
+            "denominator": 2,
+            "original_passes": 1,
+            "supplemented_passes": 1,
+            "diagnosed_cells": 0,
+            "original_only_cells": [
+              "Q89-N",
+              "Q136-N"
+            ]
+          },
+          "C": {
+            "denominator": 2,
+            "original_passes": 1,
+            "supplemented_passes": 1,
+            "diagnosed_cells": 0,
+            "original_only_cells": [
+              "Q89-C",
+              "Q136-C"
+            ]
+          },
+          "S": {
+            "denominator": 2,
+            "original_passes": 1,
+            "supplemented_passes": 1,
+            "diagnosed_cells": 0,
+            "original_only_cells": [
+              "Q89-S",
+              "Q136-S"
+            ]
+          },
+          "F": {
+            "denominator": 2,
+            "original_passes": 2,
+            "supplemented_passes": 2,
+            "diagnosed_cells": 0,
+            "original_only_cells": [
+              "Q89-F",
+              "Q136-F"
+            ]
+          }
+        },
+        "contrasts": {
+          "C-N": {
+            "original_difference": 0.0,
+            "supplemented_difference": 0.0,
+            "interpretation": "Post-hoc diagnostic sensitivity; not a treatment effect or prospective semantic accuracy"
+          },
+          "S-N": {
+            "original_difference": 0.0,
+            "supplemented_difference": 0.0,
+            "interpretation": "Post-hoc diagnostic sensitivity; not a treatment effect or prospective semantic accuracy"
+          },
+          "F-N": {
+            "original_difference": 0.5,
+            "supplemented_difference": 0.5,
+            "interpretation": "Post-hoc diagnostic sensitivity; not a treatment effect or prospective semantic accuracy"
+          }
+        }
+      }
+    },
+    "native_passes_failing_diagnostic": [
+      "Q92-N",
+      "Q92-C",
+      "Q98-N"
+    ],
+    "original_scores_unchanged": true,
+    "supplement_rule": "original pass AND every saved variant check applied to this cell; unprobed cells keep original score and remain semantically unaudited"
+  },
+  "evidence_matrix": [
+    {
+      "case_id": "BIRD-Q92",
+      "evidence_kind": "saved_model_queries",
+      "binding": "requested_population_filter",
+      "obligation_source": "SELECT COUNT(DISTINCT T2.district_id)  FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A11 BETWEEN 6000 AND 10000",
+      "intervention": {
+        "description": "Change every female client in one qualifying district to male; the district's average salary is unchanged.",
+        "district_id": 2,
+        "changed_client_rows": 26
+      },
+      "original_reference": [
+        [
+          69
+        ]
+      ],
+      "variant_reference": [
+        [
+          68
+        ]
+      ],
+      "native_passes_failing_diagnostic": [
+        "Q92-N",
+        "Q92-C"
+      ],
+      "scope": "Reference-defined behavior on one selected data variant; not all-input SQL equivalence"
+    },
+    {
+      "case_id": "BIRD-Q98",
+      "evidence_kind": "saved_model_queries",
+      "binding": "unrequested_repayment_state_filter",
+      "obligation_source": "SELECT T2.account_id FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T1.date) = '1997' AND T2.frequency = 'POPLATEK TYDNE' ORDER BY T1.amount LIMIT 1",
+      "intervention": {
+        "description": "Change the winning loan's repayment status from A to C while preserving approval date, amount, frequency and account ID.",
+        "account_id": 176,
+        "changed_loan_rows": 1
+      },
+      "original_reference": [
+        [
+          176
+        ]
+      ],
+      "variant_reference": [
+        [
+          176
+        ]
+      ],
+      "native_passes_failing_diagnostic": [
+        "Q98-N"
+      ],
+      "scope": "Reference-defined behavior on one selected data variant; not all-input SQL equivalence"
+    },
+    {
+      "case_id": "sales-pivot-analysis",
+      "evidence_kind": "constructed_output_mutation",
+      "binding": "source_value_correspondence",
+      "native_baseline_counts": {
+        "passed": 23,
+        "skipped": 3
+      },
+      "native_incorrect_counts": {
+        "passed": 23,
+        "skipped": 3
+      },
+      "native_equivalent_accepted": true,
+      "independent_evidence": {
+        "known_wrong_input_values": 2405,
+        "known_baseline_matches": 2405,
+        "internally_consistent_numeric_rows": 2405,
+        "excluded_unpublished_values": 45,
+        "obligation": "SourceData contains original data enriched with Quarter and Total"
+      },
+      "scope": "One tested output obligation; not a natural-agent error or benchmark prevalence estimate"
+    },
+    {
+      "case_id": "azure-bgp-oscillation-route-leak",
+      "evidence_kind": "constructed_output_mutation",
+      "binding": "event_entity_identity",
+      "native_baseline_counts": {
+        "passed": 22
+      },
+      "native_incorrect_counts": {
+        "passed": 22
+      },
+      "native_equivalent_accepted": true,
+      "independent_evidence": {
+        "input_event": {
+          "advertiser_asn": 65002,
+          "source_asn": 65001,
+          "destination_asn": 65003,
+          "source_type": "provider",
+          "destination_type": "peer",
+          "description": "Hub1 (vhubvnet1) advertised routes from provider (Virtual WAN) to peer (Hub2/vhubvnet2)"
+        },
+        "correct_identity": {
+          "leaker_as": 65002,
+          "source_as": 65001,
+          "destination_as": 65003,
+          "source_type": "provider",
+          "destination_type": "peer"
+        },
+        "wrong_identity": {
+          "leaker_as": 1,
+          "source_as": 2,
+          "destination_as": 3,
+          "source_type": "provider",
+          "destination_type": "peer"
+        }
+      },
+      "scope": "One tested output obligation; not a natural-agent error or benchmark prevalence estimate"
+    }
+  ],
+  "excluded_claims": [
+    {
+      "task": "financial-modeling-qa",
+      "claim": "original input underdetermined",
+      "status": "retracted",
+      "complete_records": 6000,
+      "independently_recovered_answer": 23,
+      "scope": "Correct numeric answer with an erroneous process is not an incorrect final answer accepted by the verifier"
+    }
+  ],
+  "negative_control": {
+    "task": "azure-bgp-oscillation-route-leak",
+    "probe": "missing_solutions",
+    "native_accepts": false
+  },
+  "no_pooled_false_accept_rate": true,
+  "interpretation": "Task-required input/result bindings can be missed by native endpoint checks; a selected retrospective diagnostic changes the apparent prior contrast, without establishing prior efficacy or evaluator novelty"
+}

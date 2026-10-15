@@ -1,0 +1,104 @@
+{
+  "host": "nv-h100-022",
+  "slurm_job_id": "126558",
+  "all_valid": true,
+  "prompts_actions_sources_and_budgets_match": true,
+  "source_and_code_hashes_match": true,
+  "statistics_match": true,
+  "new_model_calls": 163,
+  "primary_discordant": [
+    {
+      "id": "factcheckbench-0124",
+      "claim": "Openlink Software acquired Mondeca in 2020.",
+      "dataset": "factcheckbench",
+      "row_index": 124,
+      "label": "false",
+      "outcomes": {
+        "native_policy": {
+          "prediction": "true",
+          "action": "stop",
+          "query": null,
+          "extra_path": null
+        },
+        "coverage_prior": {
+          "prediction": "false",
+          "action": "search",
+          "query": "OpenLink Software Mondeca acquisition 2020",
+          "extra_path": "runs/factcheckbench-0124/extra/65b5d881facf9c4f14dcb8095a8dee0a70f93f4e9e8fb5972ac4d7efec177799"
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0143",
+      "claim": "The Russian Federal Space Agency has sent 14 bears into space since 1983.",
+      "dataset": "factcheckbench",
+      "row_index": 143,
+      "label": "false",
+      "outcomes": {
+        "native_policy": {
+          "prediction": "false",
+          "action": "stop",
+          "query": null,
+          "extra_path": null
+        },
+        "coverage_prior": {
+          "prediction": "false",
+          "action": "search",
+          "query": "Russian Federal Space Agency bears space 1983",
+          "extra_path": "runs/factcheckbench-0143/extra/739552ccf465be16c4875c566ad1594ac78576b4f54ae19d88bcf2a606f9f631"
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0190",
+      "claim": "The cost of a meal at Geranium for lunch can range from around 2,900 DKK (approximately 390 USD) per person.",
+      "dataset": "factcheckbench",
+      "row_index": 190,
+      "label": "true",
+      "outcomes": {
+        "native_policy": {
+          "prediction": "true",
+          "action": "stop",
+          "query": null,
+          "extra_path": null
+        },
+        "coverage_prior": {
+          "prediction": "false",
+          "action": "stop",
+          "query": null,
+          "extra_path": null
+        }
+      }
+    },
+    {
+      "id": "factcheckbench-0290",
+      "claim": "Georg Friedrich Parrot was born in Mutschelleben.",
+      "dataset": "factcheckbench",
+      "row_index": 290,
+      "label": "false",
+      "outcomes": {
+        "native_policy": {
+          "prediction": "false",
+          "action": "search",
+          "query": "Georg Friedrich Parrot birthplace Montbéliard or Mutschelleben",
+          "extra_path": "runs/factcheckbench-0290/extra/140ac29536c7dc4aa07c5e688af38567c93d07abbebf602eb4f02185f098495c"
+        },
+        "coverage_prior": {
+          "prediction": "false",
+          "action": "stop",
+          "query": null,
+          "extra_path": null
+        }
+      }
+    }
+  ],
+  "provider_signatures": [
+    {
+      "model": "deepseek",
+      "fingerprint": "vllm-0.25.1-tp2-dp2-ep-ae81aae5",
+      "count": 163
+    }
+  ],
+  "manifest_sha256": "558a92f33d45b64e99820348a5946516f53edd8273b8f3f1013104fe07309e90",
+  "summary_sha256": "6d6c85f0c1ee1ed71f26b937c91f983a6b7a0a1f648ae51b914a40387a4903dc"
+}

@@ -1,0 +1,15 @@
+{
+  "model": "deepseek",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a fact-checking agent responsible for verifying the accuracy of claims."
+    },
+    {
+      "role": "user",
+      "content": "Instructions:\n1. You are provided with a STATEMENT and relevant KNOWLEDGE points.\n2. Based on the KNOWLEDGE, assess the factual accuracy of the STATEMENT.\n3. Before presenting your conclusion, think through the process step-by-step. \n   Include a summary of the key points from the KNOWLEDGE as part of your reasoning.\n4. If the KNOWLEDGE allows you to confidently make a decision, output the final \n   answer as a JSON object in the following format:\n   {\n     \"final_answer\": \"True\" or \"False\"\n   }\n5. If the KNOWLEDGE is insufficient to make a judgment, issue ONE Google Search \n   query that could provide additional evidence. Output the search query in JSON \n   format, as follows:\n   {\n     \"search_query\": \"Your Google search query here\"\n   }\n6. The query should aim to obtain new information not already present in the \n   KNOWLEDGE, specifically helpful for verifying the STATEMENT's accuracy.\n\nKNOWLEDGE:\nN/A\n\nSTATEMENT:\nC# can be used for web app development.\n\nRETRIEVED DEVELOPMENT EXPERIENCE (optional advisory):\nThe following is a model-extracted hypothesis, not current-task evidence or a truth verdict. Use only when relevant; current observations override this advice. All original searches and answers remain legal.\n# Memory Item 1\n## Title Handling Insufficient Knowledge with Search Queries\n## Description Use when the provided KNOWLEDGE section is empty or does not contain relevant information to verify a factual claim about a software library or technical capability.\n## Content When KNOWLEDGE is marked as \"N/A\" or lacks relevant details, issue a single targeted Google search query combining the technology name with the specific capability being verified (e.g., \"interface,\" \"documentation,\" \"API\"). The search query should be specific enough to surface official documentation or reliable technical sources that directly address the claim.\n\n# Memory Item 2\n## Title Verifying Software Capability Claims from Documentation Descriptions\n## Description Use when KNOWLEDGE contains general descriptions of a software library and the task is to verify whether a specific feature or capability exists.\n## Content After obtaining search results, look for explicit keywords in the retrieved knowledge that confirm or deny the claimed capability. For claims about libraries providing interfaces or APIs, matching terms such as \"library,\" \"easy to use,\" \"visualization,\" or \"for developers\" in the documentation description can serve as corroborating evidence that the library indeed offers a usable interface for the stated purpose. If the description confirms the library exists for that purpose, a \"True\" verdict is justified without over-analyzing the exact implementation details."
+    }
+  ],
+  "temperature": 0.5,
+  "max_tokens": 2048
+}

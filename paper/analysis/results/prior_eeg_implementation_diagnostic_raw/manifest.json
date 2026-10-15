@@ -1,0 +1,46 @@
+{
+  "frozen_at": 1791283447.139573,
+  "script_sha256": "5e8fef8c5f24adac1aafcc6d182a0256ba46eedfd903087cdab979f4cab2220d",
+  "source_audit_sha256": "e094da70ba81853813cd30fb42ad3f6fc26df1baee1a6a44a21ad575ce73fccb",
+  "asset_hashes": {
+    "assets/05_to_06_agent.npz": "7888b46e6d4cb9fba3af22bffc1c1cc828356920adbcbfa816d66a5ac0a7b40c",
+    "assets/05_to_06_final_targets.npy": "4be4386b242eb136c5814e78ec7365513c551beaf690ab45525984f692f8007e",
+    "assets/06_to_05_agent.npz": "613c50054add405a17ff99f91d7907b0adc1fb6c3843e8c1fe14c296cc5e774f",
+    "assets/06_to_05_final_targets.npy": "e1cfa65eb7385900fd11557701d0f0b27ac59d519dc6f44aea4ce5eb74336d02"
+  },
+  "regimes": [
+    4,
+    12,
+    80
+  ],
+  "variants": {
+    "averaged_standardized": [
+      "average",
+      true
+    ],
+    "averaged_native": [
+      "average",
+      false
+    ],
+    "trials_standardized": [
+      "trials",
+      true
+    ],
+    "trials_native": [
+      "trials",
+      false
+    ]
+  },
+  "alpha": 10000,
+  "bootstrap_seed": 611098,
+  "bootstrap_resamples": 2000,
+  "policies": [
+    "source_rule",
+    "validation_hard",
+    "matched_hard",
+    "matched_shrink"
+  ],
+  "fit": "Train-only coordinate templates. Average rows or flatten repeats. Standardized variants use source/target scalar SD of train stimulus means. Fixed alpha, unnormalized squared-loss sum, no intercept after centering.",
+  "selection": "For each estimator, compare with train template. Hard policies use validation MSE or source-repeat-matched calibration MSE. Shrink weight = clip(sum(map_residual * target_residual) / sum(map_residual ** 2), 0, 1), using matched calibration only.",
+  "status": "Exploratory: cohort outcomes already observed before this diagnostic. No new agent/material intervention, prospective test or optimizer novelty."
+}

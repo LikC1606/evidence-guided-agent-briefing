@@ -1,0 +1,7 @@
+{
+  "searches": [
+    {"query": "procedural memory agents counterfactual", "reason": "Initial exact counterfactual query was empty; check the broader mechanism before claiming a validation gap.", "need": "N1"},
+    {"query": "Memp procedural memory agent", "reason": "Check whether procedural-memory validation and refinement are already implemented by a close named method.", "need": "N2"},
+    {"query": "MemRL utility episodic memory", "reason": "Check whether usefulness beyond task similarity is already learned and evaluated.", "need": "N3"}
+  ]
+}

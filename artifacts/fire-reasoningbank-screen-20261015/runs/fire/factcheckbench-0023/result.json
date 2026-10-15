@@ -1,0 +1,26 @@
+{
+  "id": "factcheckbench-0023",
+  "dataset": "factcheckbench",
+  "row_index": 23,
+  "claim": "Luci Baines Johnson (1973-1977) was a female president of the United States.",
+  "label": "false",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": []
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 1.352193308994174,
+  "model_calls": 1,
+  "search_requests": 0,
+  "input_tokens": 252,
+  "output_tokens": 11,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

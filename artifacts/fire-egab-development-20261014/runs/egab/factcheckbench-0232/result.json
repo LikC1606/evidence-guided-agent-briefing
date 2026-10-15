@@ -1,0 +1,53 @@
+{
+  "id": "factcheckbench-0232",
+  "row_index": 232,
+  "dataset": "factcheckbench",
+  "claim": "Jing Jiang served as the sponsorship chair for the 2019 Annual Meeting of the Association for Computational Linguistics (ACL).",
+  "label": "false",
+  "arm": "egab",
+  "status": "completed",
+  "prediction": "false",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "Jing Jiang ACL 2019 sponsorship chair",
+        "result": "Jing Jiang. Singapore Management University. Dimitra Gkatzia. Napier University. Publication Chairs. Miruna Clinciu. Jing Jiang is Professor, Acting Delegated Authority Research, Graduate Research, Executive at the ANU School of Computing, Australian National University. Jing Jiang, Jing Jiang. Association for Computational Linguistics: The ACL Anthology is managed and built by the ACL Anthology team of volunteers."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\",\n  \"evidence_updates\": [\n    {\n      \"card_id\": \"identity\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The provided knowledge does not contain any passage that identifies Jing Jiang as the sponsorship chair for ACL 2019. The knowledge mentions a Jing Jiang at Singapore Management University and another at Australian National University, but neither is linked to the sponsorship chair role.\",\n      \"next_test\": \"Search for 'ACL 2019 sponsorship chair' to identify the actual holder.\"\n    },\n    {\n      \"card_id\": \"coverage\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"No evidence in the knowledge supports the claim that Jing Jiang served as sponsorship chair for ACL 2019. The material facts (person, role, event, year) are all unsupported.\",\n      \"next_test\": \"Search for 'ACL 2019 sponsorship chair' to find the actual sponsorship chair.\"\n    },\n    {\n      \"card_id\": \"counterevidence\",\n      \"status\": \"unresolved\",\n      \"evidence_refs\": [],\n      \"reason\": \"The knowledge does not provide explicit counterevidence; it simply lacks any information about the ACL 2019 sponsorship chair.\",\n      \"next_test\": \"Search for 'ACL 2019 sponsorship chair' to find the actual holder.\"\n    }\n  ]\n}",
+    "answer": "False"
+  },
+  "seconds": 9.83646914549172,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 2422,
+  "output_tokens": 327,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": {
+    "identity": {
+      "hypothesis": "The retrieved passages identify the same entity and relation as the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The provided knowledge does not contain any passage that identifies Jing Jiang as the sponsorship chair for ACL 2019. The knowledge mentions a Jing Jiang at Singapore Management University and another at Australian National University, but neither is linked to the sponsorship chair role.",
+      "next_test": "Search for 'ACL 2019 sponsorship chair' to identify the actual holder."
+    },
+    "coverage": {
+      "hypothesis": "The passages support all material information units and qualifiers of the statement.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "No evidence in the knowledge supports the claim that Jing Jiang served as sponsorship chair for ACL 2019. The material facts (person, role, event, year) are all unsupported.",
+      "next_test": "Search for 'ACL 2019 sponsorship chair' to find the actual sponsorship chair."
+    },
+    "counterevidence": {
+      "hypothesis": "The retrieved passages explicitly contradict a material part of the statement under matching conditions.",
+      "status": "unresolved",
+      "evidence_refs": [],
+      "reason": "The knowledge does not provide explicit counterevidence; it simply lacks any information about the ACL 2019 sponsorship chair.",
+      "next_test": "Search for 'ACL 2019 sponsorship chair' to find the actual holder."
+    }
+  }
+}

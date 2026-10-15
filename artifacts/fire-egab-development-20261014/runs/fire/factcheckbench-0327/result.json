@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0327",
+  "row_index": 327,
+  "dataset": "factcheckbench",
+  "claim": "The abolitionist movement in Europe led to an increased demand for African raw materials.",
+  "label": "true",
+  "arm": "fire",
+  "status": "completed",
+  "prediction": "false",
+  "correct": false,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "European abolitionist movement impact on demand for African raw materials",
+        "result": "Abolitionism was a social movement, primarily in western Europe and the Americas from approximately 1783 to 1888, dedicated to ending the transatlantic slave ... The abolitionist movement was the effort to end slavery, led by famous abolitionists like Frederick Douglass, Harriet... The findings will contribute to African and global history and slavery studies by analysing and comparing African abolitionist ideas and anti-slavery movements."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"False\"\n}",
+    "answer": "False"
+  },
+  "seconds": 7.902147917076945,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 573,
+  "output_tokens": 32,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

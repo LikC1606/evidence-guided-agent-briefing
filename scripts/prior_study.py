@@ -615,7 +615,29 @@ def validate_public_feedback(
     return validation(errors, round=envelope.get("round"), public_observation_hash=public_hash)
 
 
-def runtime_event_from_envelope(envelope: dict[str, Any]) -> dict[str, Any]:
+def runtime_event_from_envelope(
+    envelope: dict[str, Any], *, runtime_state: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    outcomes = deepcopy(envelope["card_signals"])
+    if runtime_state is not None:
+        states = {card["card_id"]: card["state"] for card in runtime_state["cards"]}
+        allowed_from = {
+            "supported": {"unresolved", "supported"},
+            "contradicted": {"unresolved", "supported", "contradicted"},
+        }
+        for outcome in outcomes:
+            observed = outcome["outcome"]
+            before = states[outcome["card_id"]]
+            if observed in allowed_from and before not in allowed_from[observed]:
+                # A threshold classification is evidence, not permission to
+                # bypass the runtime's explicit reactivation requirement.
+                outcome["outcome"] = "no_change"
+                outcome["reason"] = (
+                    f"Public adapter classified this observation as {observed}; "
+                    f"the card remains {before} pending explicit reactivation "
+                    "with materially new evidence. " + outcome["reason"]
+                )
+                outcome["next_test"] = None
     candidate = envelope["candidate"]
     if candidate is None:
         runtime_candidate = None
@@ -655,7 +677,7 @@ def runtime_event_from_envelope(envelope: dict[str, Any]) -> dict[str, Any]:
         "observation_quality": envelope["observation_quality"],
         "expected_discrimination": envelope["expected_discrimination"],
         "target_card_ids": list(envelope["target_card_ids"]),
-        "card_outcomes": deepcopy(envelope["card_signals"]),
+        "card_outcomes": outcomes,
         "candidate": runtime_candidate,
         "final_uncertainties": list(envelope["final_uncertainties"]),
     }
@@ -771,7 +793,7 @@ def apply_study_feedback(
     if binding["arm"] == ADAPTIVE_ARM:
         if runtime_state is None or portfolio is None:
             raise ValueError("ADAPTIVE_PRIOR update requires runtime state and portfolio")
-        runtime_event = runtime_event_from_envelope(envelope)
+        runtime_event = runtime_event_from_envelope(envelope, runtime_state=runtime_state)
         next_runtime, next_portfolio = apply_runtime_event(runtime_state, portfolio, runtime_event)
         if next_runtime["round"] != next_state["round"] or next_runtime["status"] != next_state["status"]:
             raise ValueError("adaptive and generic public states diverged")

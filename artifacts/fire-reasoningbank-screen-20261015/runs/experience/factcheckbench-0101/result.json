@@ -1,0 +1,31 @@
+{
+  "id": "factcheckbench-0101",
+  "dataset": "factcheckbench",
+  "row_index": 101,
+  "claim": "The New York State Rifle & Pistol Association, Inc. v. Bruen case dealt with the constitutionality of a New York state law regulating the possession of firearms.",
+  "label": "true",
+  "arm": "experience",
+  "status": "completed",
+  "prediction": "true",
+  "correct": true,
+  "searches": {
+    "google_searches": [
+      {
+        "query": "New York State Rifle & Pistol Association v. Bruen case firearms possession New York law",
+        "result": "A case in which the Court held that New York's law requiring applications for concealed-carry licenses to show a special need for ... An individual who wants to carry a firearm outside his home may obtain an unrestricted license to “have and carry” a concealed “pistol or ... New York's proper-cause requirement for obtaining an unrestricted license to carry a concealed firearm violates the Fourteenth Amendment in that it prevents ..."
+      }
+    ]
+  },
+  "final_answer": {
+    "response": "{\n  \"final_answer\": \"True\"\n}",
+    "answer": "True"
+  },
+  "seconds": 5.674120372161269,
+  "model_calls": 2,
+  "search_requests": 1,
+  "input_tokens": 1293,
+  "output_tokens": 39,
+  "accepted_state_changes": 0,
+  "rejected_updates": 0,
+  "final_evidence_state": null
+}

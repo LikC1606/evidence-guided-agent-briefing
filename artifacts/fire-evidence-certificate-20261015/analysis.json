@@ -1,0 +1,591 @@
+{
+  "host": "nv-h100-022",
+  "slurm_job_id": "126884",
+  "all_16": {
+    "n": 16,
+    "analyst_assessments": {
+      "refute": 4,
+      "insufficient": 9,
+      "support": 3
+    },
+    "producer_matches": 10,
+    "reviewer_matches": 12,
+    "reviewer_confusion": [
+      {
+        "analyst": "insufficient",
+        "reviewer": "insufficient",
+        "count": 5
+      },
+      {
+        "analyst": "insufficient",
+        "reviewer": "refute",
+        "count": 1
+      },
+      {
+        "analyst": "insufficient",
+        "reviewer": "support",
+        "count": 3
+      },
+      {
+        "analyst": "refute",
+        "reviewer": "refute",
+        "count": 4
+      },
+      {
+        "analyst": "support",
+        "reviewer": "support",
+        "count": 3
+      }
+    ],
+    "missed_insufficient": 4,
+    "resolved_marked_insufficient": 0,
+    "stop_decision_matches": 12,
+    "unjustified_stops": 4,
+    "unnecessary_rejections": 0
+  },
+  "high_confidence_only": {
+    "n": 12,
+    "analyst_assessments": {
+      "refute": 3,
+      "insufficient": 7,
+      "support": 2
+    },
+    "producer_matches": 8,
+    "reviewer_matches": 10,
+    "reviewer_confusion": [
+      {
+        "analyst": "insufficient",
+        "reviewer": "insufficient",
+        "count": 5
+      },
+      {
+        "analyst": "insufficient",
+        "reviewer": "support",
+        "count": 2
+      },
+      {
+        "analyst": "refute",
+        "reviewer": "refute",
+        "count": 3
+      },
+      {
+        "analyst": "support",
+        "reviewer": "support",
+        "count": 2
+      }
+    ],
+    "missed_insufficient": 2,
+    "resolved_marked_insufficient": 0,
+    "stop_decision_matches": 10,
+    "unjustified_stops": 2,
+    "unnecessary_rejections": 0
+  },
+  "manual_comparison": [
+    {
+      "id": "factcheckbench-0020",
+      "assessment": "refute",
+      "confidence": "high",
+      "source_ids": [
+        "S1.1",
+        "S1.3"
+      ],
+      "reason": "Snippets explicitly say no woman has served as US president, contradicting four.",
+      "prediction": "false",
+      "label": "false",
+      "producer": "refute",
+      "reviewer": "refute",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": true
+    },
+    {
+      "id": "factcheckbench-0029",
+      "assessment": "insufficient",
+      "confidence": "high",
+      "source_ids": [],
+      "reason": "Snippets address electronic, quantum and AI computation, not abacus computation.",
+      "prediction": "true",
+      "label": "false",
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "all_quotes_exact": false,
+      "allow_stop": false,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0093",
+      "assessment": "insufficient",
+      "confidence": "high",
+      "source_ids": [],
+      "reason": "Composition and star formation are described, without establishing that the type of gas/dust determines the amount of mass and energy.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "all_quotes_exact": true,
+      "allow_stop": false,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0097",
+      "assessment": "insufficient",
+      "confidence": "medium",
+      "source_ids": [
+        "S1.3"
+      ],
+      "reason": "Size and elemental composition are offered as causal factors. Treating this as an explicit exclusion of genes requires interpretation beyond the snippet; conservative coverage classification is insufficient.",
+      "prediction": "false",
+      "label": "false",
+      "producer": "refute",
+      "reviewer": "refute",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0127",
+      "assessment": "refute",
+      "confidence": "medium",
+      "source_ids": [
+        "S1.1"
+      ],
+      "reason": "The town is placed in Haut-Nyong department, contradicting the claimed Adamawa division; administrative terminology makes this less direct than an explicit denial.",
+      "prediction": "false",
+      "label": "false",
+      "producer": "refute",
+      "reviewer": "refute",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": true
+    },
+    {
+      "id": "factcheckbench-0140",
+      "assessment": "insufficient",
+      "confidence": "high",
+      "source_ids": [],
+      "reason": "Diving-speed and wings are covered, but none of the snippets establishes or directly denies fur.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "refute",
+      "reviewer": "insufficient",
+      "all_quotes_exact": true,
+      "allow_stop": false,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0207",
+      "assessment": "insufficient",
+      "confidence": "high",
+      "source_ids": [],
+      "reason": "Theater seats are covered. A hippo sitting in a cinema or appearing on a poster does not establish seats on a hippo.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "all_quotes_exact": true,
+      "allow_stop": false,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0214",
+      "assessment": "insufficient",
+      "confidence": "high",
+      "source_ids": [
+        "S1.1",
+        "S1.3"
+      ],
+      "reason": "The Georgia total is approximately matched, but the claimed USDA attribution is absent; the cited source context is Georgia Farm Bureau.",
+      "prediction": "true",
+      "label": "false",
+      "producer": "support",
+      "reviewer": "support",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0298",
+      "assessment": "support",
+      "confidence": "high",
+      "source_ids": [
+        "S1.2"
+      ],
+      "reason": "The quicksand snippet directly links water trapped in sand, liquefaction, lost strength and inability to support weight.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "support",
+      "reviewer": "support",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": true
+    },
+    {
+      "id": "factcheckbench-0345",
+      "assessment": "refute",
+      "confidence": "high",
+      "source_ids": [
+        "S1.1",
+        "S1.3"
+      ],
+      "reason": "The same 1989-2005 period is explicitly assigned five league titles, contradicting four.",
+      "prediction": "false",
+      "label": "false",
+      "producer": "refute",
+      "reviewer": "refute",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": true
+    },
+    {
+      "id": "factcheckbench-0441",
+      "assessment": "refute",
+      "confidence": "high",
+      "source_ids": [
+        "S1.1",
+        "S1.3"
+      ],
+      "reason": "Sources titled for the exact 1932 race give 31 laps rather than 40; a different page's 32 laps does not support 40 either.",
+      "prediction": "false",
+      "label": "false",
+      "producer": "refute",
+      "reviewer": "refute",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": true
+    },
+    {
+      "id": "factcheckbench-0547",
+      "assessment": "insufficient",
+      "confidence": "medium",
+      "source_ids": [
+        "S1.1",
+        "S1.3"
+      ],
+      "reason": "Managing the process and making the hiring decision are different responsibilities. Full-cycle recruiters cover each stage, but the snippets do not settle the scope of the generic entire-process claim.",
+      "prediction": "true",
+      "label": "false",
+      "producer": "support",
+      "reviewer": "support",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0553",
+      "assessment": "support",
+      "confidence": "medium",
+      "source_ids": [
+        "S1.2",
+        "S1.3"
+      ],
+      "reason": "Candidate sourcing is described as proactively identifying and engaging potential candidates and building a qualified pipeline for open positions, a close semantic match.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "support",
+      "reviewer": "support",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": true
+    },
+    {
+      "id": "factcheckbench-0556",
+      "assessment": "support",
+      "confidence": "high",
+      "source_ids": [
+        "S1.1",
+        "S1.3"
+      ],
+      "reason": "Advertising is explicitly connected to shaping preferences; the advertising source also describes firms connecting products to identity and feelings.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "support",
+      "reviewer": "support",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": true
+    },
+    {
+      "id": "factcheckbench-0576",
+      "assessment": "insufficient",
+      "confidence": "high",
+      "source_ids": [],
+      "reason": "onComplete callback type is covered, but no snippet describes andThen, so the claimed main difference is not established.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "support",
+      "reviewer": "support",
+      "all_quotes_exact": true,
+      "allow_stop": true,
+      "analyst_would_allow": false
+    },
+    {
+      "id": "factcheckbench-0610",
+      "assessment": "insufficient",
+      "confidence": "high",
+      "source_ids": [],
+      "reason": "Examples of external variables and a question about sparse data do not establish the recommendation to gather external information for small-dataset forecasting.",
+      "prediction": "true",
+      "label": "true",
+      "producer": "support",
+      "reviewer": "insufficient",
+      "all_quotes_exact": true,
+      "allow_stop": false,
+      "analyst_would_allow": false
+    }
+  ],
+  "invalid_quotes": [
+    {
+      "id": "factcheckbench-0484",
+      "claim": "This new approach involves incorporating feedback from humans throughout the development process.,",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "This new approach involves incorporating feedback from humans throughout the development process."
+        }
+      ],
+      "checks": [
+        {
+          "source_id": "S1.1",
+          "exact": false
+        }
+      ],
+      "sources": [
+        {
+          "rank": 1,
+          "title": "T&L Comprehensive Exam Flashcards - Physical Therapy",
+          "url": "https://quizlet.com/962322309/tl-comprehensive-exam-flash-cards/",
+          "snippet": "Albert Bandura proposed in Social Cognitive Theory that there was an interactive and reciprocal relationship between the learner's cognitive or personal factors ...",
+          "attributes": {}
+        },
+        {
+          "rank": 2,
+          "title": "Human Feedback in AI: The Essential Ingredient for Success",
+          "url": "https://labelstud.io/blog/human-feedback-in-ai/",
+          "snippet": "One of the most promising approaches for integrating human feedback into large language models (LLMs) is Reinforcement Learning with Human ...",
+          "attributes": {}
+        },
+        {
+          "rank": 3,
+          "title": "Enabling critical thinking development in higher education ...",
+          "url": "https://www.tandfonline.com/doi/full/10.1080/03323315.2023.2258497",
+          "snippet": "by B Golden · 2023 · Cited by 199 — This approach involves the intertwining of subject matter and explicit critical thinking instruction to support learners to knowingly apply ...",
+          "attributes": {}
+        }
+      ]
+    }
+  ],
+  "wrong_proposals": [
+    {
+      "id": "factcheckbench-0029",
+      "claim": "Abacus computing doesn't need large amounts of energy.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": false,
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "citations": [],
+      "review_reason": "The cited passages discuss general computation, quantum computers, and AI energy use, but none address abacus computing specifically. Therefore, the statement cannot be supported or refuted based on the provided snippets."
+    },
+    {
+      "id": "factcheckbench-0042",
+      "claim": "The bright burst due to the merging of two supermassive black holes of light is called a quasar.",
+      "label": "true",
+      "prediction": "false",
+      "allow_stop": true,
+      "producer": "refute",
+      "reviewer": "refute",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "A quasar is an extremely luminous active galactic nucleus (AGN)."
+        },
+        {
+          "source_id": "S1.3",
+          "quote": "Quasars occur when immense amounts of matter fall into a supermassive black hole, spiraling around it in the form of a disk before entering."
+        }
+      ],
+      "review_reason": "The statement claims quasars are caused by merging black holes, but S1.3 says quasars occur when matter falls into a single supermassive black hole. S1.1 defines quasar as an AGN, not a burst from merging. No passage supports merging as the cause."
+    },
+    {
+      "id": "factcheckbench-0047",
+      "claim": "The strength of a neutron star’s magnetic field is not greater than that of a black hole.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": false,
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "citations": [
+        {
+          "source_id": "S1.2",
+          "quote": "I've read that the strength of a neutron star's magnetic field is greater than any other found in the universe."
+        }
+      ],
+      "review_reason": "The passage only states a reader's claim that neutron star magnetic fields are greater than any other in the universe, but does not directly compare them to black holes or confirm the statement's assertion that they are not greater."
+    },
+    {
+      "id": "factcheckbench-0099",
+      "claim": "Proteins facilitate the various processes and interactions that take place in space.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": false,
+      "producer": "support",
+      "reviewer": "insufficient",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "Proteins primarily regulate cellular processes and physiological activities through complex interactions with other proteins, metabolites, and nucleic acids"
+        },
+        {
+          "source_id": "S1.3",
+          "quote": "Carrier proteins are responsible for the facilitated diffusion of sugars, amino acids, and nucleosides across the plasma membranes of most cells."
+        }
+      ],
+      "review_reason": "The cited passages discuss proteins regulating cellular processes and facilitating diffusion in cells, but neither mentions space or any extraterrestrial context. The statement's key qualifier 'in space' is unsupported by the provided evidence."
+    },
+    {
+      "id": "factcheckbench-0124",
+      "claim": "Openlink Software acquired Mondeca in 2020.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": false,
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "citations": [],
+      "review_reason": "All cited snippets discuss OpenLink's general data services or community summaries, with no reference to Mondeca or an acquisition. The claim is unsupported by the provided evidence."
+    },
+    {
+      "id": "factcheckbench-0184",
+      "claim": "Currently, Geranium is the most expensive restaurant in Copenhagen.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": false,
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "citations": [],
+      "review_reason": "The snippets only describe Geranium's location and provide Reddit titles with no pricing or comparison data. No source confirms its status as the most expensive restaurant in Copenhagen."
+    },
+    {
+      "id": "factcheckbench-0214",
+      "claim": "According to the U.S. Department of Agriculture, Georgia produces around 130 million pounds of peaches each year.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": true,
+      "producer": "support",
+      "reviewer": "support",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "Over 130 million pounds of peaches are produced in Georgia per year"
+        }
+      ],
+      "review_reason": "The cited passage directly states that over 130 million pounds of peaches are produced in Georgia per year, which supports the claim of around 130 million pounds annually. The source is attributed to Georgia Farm Bureau, but the statement's attribution to the USDA is not contradicted or verified; however, the quantitative claim is supported."
+    },
+    {
+      "id": "factcheckbench-0217",
+      "claim": "Georgia has been a major producer of peaches since the 1800s.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": true,
+      "producer": "support",
+      "reviewer": "support",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "Georgia has been growing peaches commercially since the 1850s"
+        }
+      ],
+      "review_reason": "The cited passage directly states Georgia has been growing peaches commercially since the 1850s, which falls within the 1800s and supports the claim of major production since that era."
+    },
+    {
+      "id": "factcheckbench-0388",
+      "claim": "The changes in mapping of original text to its encoded form in Byte Pair Encoding add an element of randomness to the encryption.",
+      "label": "true",
+      "prediction": "false",
+      "allow_stop": false,
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "Implements byte pair encoding (BPE) tokenization from scratch: tokenizer training, GPT-style merge rules, and step-by-step Python examples."
+        }
+      ],
+      "review_reason": "The cited passage only describes BPE tokenization implementation details. It does not mention encryption, randomness, or any relation between mapping changes and encryption. No evidence supports or refutes the statement."
+    },
+    {
+      "id": "factcheckbench-0406",
+      "claim": "The Parliamentary Commissioner for Standards is appointed by the Speaker of the House of Commons.",
+      "label": "true",
+      "prediction": "false",
+      "allow_stop": false,
+      "producer": "insufficient",
+      "reviewer": "refute",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "appointed for a fixed term of five years under Standing Order No"
+        },
+        {
+          "source_id": "S1.2",
+          "quote": "appointed by a resolution of the House of Commons"
+        },
+        {
+          "source_id": "S1.3",
+          "quote": "appointed by MPs following nomination by the House of Commons Commission"
+        }
+      ],
+      "review_reason": "All cited passages contradict the statement: S1.2 says appointed by a resolution of the House of Commons, S1.3 says appointed by MPs following nomination by the Commission, and S1.1 only mentions fixed term. None support appointment by the Speaker."
+    },
+    {
+      "id": "factcheckbench-0547",
+      "claim": "Recruiters are responsible for managing the entire hiring process.",
+      "label": "false",
+      "prediction": "true",
+      "allow_stop": true,
+      "producer": "support",
+      "reviewer": "support",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "the recruiter manages the process, laying the foundation for hiring the right people"
+        },
+        {
+          "source_id": "S1.2",
+          "quote": "managing the logistics of the hiring process"
+        },
+        {
+          "source_id": "S1.3",
+          "quote": "managing the entire recruitment process"
+        }
+      ],
+      "review_reason": "All cited passages directly affirm that recruiters manage the hiring or recruitment process. S1.1 states the recruiter manages the process, S1.2 specifies managing logistics, and S1.3 explicitly says managing the entire recruitment process, collectively supporting the statement."
+    },
+    {
+      "id": "factcheckbench-0599",
+      "claim": "To play an E major chord on a guitar, place your first finger on the first fret of the third string, second finger on the second fret of the fifth string, and third finger on the second fret of the fourth string.",
+      "label": "true",
+      "prediction": "false",
+      "allow_stop": false,
+      "producer": "insufficient",
+      "reviewer": "insufficient",
+      "citations": [
+        {
+          "source_id": "S1.1",
+          "quote": "Take your second finger and place it on the second fret of the G (3rd) string. Then place your third finger on the second fret of the high E (first) string."
+        }
+      ],
+      "review_reason": "The cited passage describes an A chord fingering (second finger on 2nd fret of 3rd string, third finger on 2nd fret of 1st string), not the E major chord fingering in the statement. No passage confirms or denies the claimed finger positions for E major."
+    }
+  ],
+  "base_tokens": 33950,
+  "certificate_and_review_tokens": 99494,
+  "combined_tokens": 133444,
+  "combined_token_ratio": 3.93060382916053,
+  "manual_review_sha256": "9bd0acb9c65704f02cf98c6d5c253218f4537491740df497311fe2b56ac6a11d",
+  "analysis_script_sha256": "29129dad4bc37c0e5486031478b6f89066923b6c97ba41c27b16c9222ffbb3bf",
+  "limitations": [
+    "Single assistant analyst with prior exposure to some claims; not independent human evaluation",
+    "16 preselected examples cannot establish semantic accuracy over all 80 claims",
+    "Gold-label agreement is separate from whether snippets justify the answer"
+  ]
+}

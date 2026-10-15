@@ -1,0 +1,2909 @@
+{
+  "schema": "egab.stage4.v1",
+  "frozen_at_utc": "2026-10-03T04:30:11.502779+00:00",
+  "protocol": "stage4",
+  "max_rounds": 3,
+  "max_tokens": 4096,
+  "temperature": 0.6,
+  "request_retries": 2,
+  "request_timeout_s": 90,
+  "shared_slots": 1,
+  "schedule_seed": 20261004,
+  "api_model_seed": null,
+  "eval_python": "/storage/zhangyueLab/wengyixuan/ssh_gpu/workspaces/lzh/.venv-finance/bin/python",
+  "cohort": "paper/analysis/STAGE4_COHORT.json",
+  "dataset": "/tmp/ds1000.jsonl",
+  "outdir": "paper/analysis/results/stage4_raw",
+  "sha256": {
+    "/tmp/ds1000.jsonl": "26a492838b05f9d030b2f08a5715c6bafecafb601c157da912bf417fd8b0d363",
+    "paper/analysis/STAGE4_COHORT.json": "a48e6fe634918683f195877a0320959e0fac540152f381df47248a44bcded7fa",
+    "scripts/run_ds1000_egab.py": "ea5dbfe1f9f403f0a9c36e1d5fe1595d8e79f1e7d69a627391df9ea5c747f68d",
+    "scripts/egab_llm_client.py": "0c105d9bc1c2d1004fe80a8825795ebfc5c1db6311bb5e4e53f3128c4b206430",
+    "scripts/ds1000_eval.py": "9404275e07a6e2dc4939ec0eab9901fc37a292d16dc6cc299fc019d428eafea5",
+    "paper/analysis/run_stage4.py": "5030533506445053a5645349997efa430ec64b15b0e6f0107e1012cdb8731b6f",
+    "paper/analysis/build_ds1000_cpu_cohort.py": "ebce02e7783d245a47ac84f94030f840ed80e7bd5f35367159b058eb4172ed6c",
+    "docs/stage4-preregistered-expansion.md": "414ebee60319877c96272d4738e7e30c8d3e04c46fc6d83f7390ddeb82f9eaf7"
+  },
+  "cells": [
+    {
+      "problem_id": 507,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 507,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 507,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 507,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 507,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 507,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 507,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 507,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 507,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 507,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 507,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 507,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 101,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 101,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 761,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 761,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 825,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 825,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 399,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 399,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 399,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 399,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 399,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 399,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 399,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 399,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 399,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 399,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 399,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 399,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 24,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 24,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 24,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 24,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 24,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 24,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 24,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 24,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 24,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 24,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 24,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 24,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 763,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 763,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 763,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 763,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 763,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 763,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 763,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 763,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 763,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 763,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 763,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 763,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 819,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 819,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 819,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 819,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 819,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 819,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 819,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 819,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 819,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 819,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 819,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 819,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 491,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 491,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 491,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 491,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 491,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 491,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 491,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 491,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 491,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 491,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 491,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 491,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 263,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 263,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 714,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 714,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 714,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 714,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 714,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 714,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 714,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 714,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 714,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 714,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 714,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 714,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 921,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 921,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 921,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 921,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 921,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 921,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 921,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 921,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 921,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 921,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 921,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 921,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 362,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 362,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 362,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 362,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 362,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 362,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 362,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 362,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 362,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 362,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 362,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 362,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 147,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 147,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 147,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 147,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 147,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 147,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 147,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 147,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 147,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 147,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 147,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 147,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 769,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 769,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 769,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 769,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 769,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 769,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 769,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 769,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 769,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 769,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 769,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 769,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 922,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 922,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 922,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 922,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 922,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 922,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 922,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 922,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 922,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 922,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 922,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 922,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 369,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 369,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 369,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 369,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 369,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 369,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 369,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 369,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 369,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 369,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 369,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 369,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 52,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 52,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 52,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 52,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 52,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 52,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 52,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 52,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 52,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 52,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 52,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 52,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 771,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 771,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 817,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 817,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 817,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 817,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 817,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 817,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 817,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 817,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 817,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 817,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 817,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 817,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 355,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 355,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 136,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 136,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 136,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 136,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 136,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 136,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 136,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 136,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 136,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 136,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 136,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 136,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 765,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 765,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 765,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 765,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 765,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 765,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 765,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 765,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 765,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 765,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 765,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 765,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 821,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 821,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 821,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 821,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 821,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 821,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 821,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 821,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 821,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 821,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 821,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 821,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 395,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 395,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 142,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 142,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 142,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 142,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 142,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 142,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 142,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 142,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 142,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 142,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 142,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 142,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 779,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 779,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 779,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 779,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 779,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 779,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 779,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 779,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 779,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 779,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 779,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 779,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 898,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 898,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 898,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 898,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 898,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 898,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 898,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 898,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 898,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 898,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 898,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 898,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 458,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 458,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 458,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 458,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 458,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 458,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 458,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 458,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 458,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 458,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 458,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 458,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 28,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 28,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 28,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 28,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 28,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 28,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 28,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 28,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 28,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 28,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 28,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 28,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 807,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 807,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 807,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 807,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 807,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 807,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 807,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 807,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 807,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 807,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 807,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 807,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 907,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 907,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 391,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 391,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 391,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 391,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 391,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 391,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 391,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 391,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 391,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 391,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 391,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 391,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 276,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 276,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 276,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 276,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 276,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 276,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 276,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 276,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 276,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 276,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 276,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 276,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 736,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 736,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 736,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 736,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 736,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 736,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 736,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 736,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 736,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 736,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 736,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 736,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 929,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 929,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 929,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 929,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 929,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 929,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 929,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 929,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 929,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 929,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 929,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 929,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 367,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 367,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 367,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 367,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 367,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 367,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 367,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 367,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 367,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 367,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 367,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 367,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 74,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 74,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 74,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 74,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 74,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 74,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 74,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 74,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 74,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 74,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 74,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 74,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 744,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 744,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 744,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 744,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 744,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 744,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 744,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 744,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 744,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 744,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 744,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 744,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 844,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 844,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 844,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 844,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 844,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 844,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 844,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 844,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 844,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 844,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 844,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 844,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 345,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 345,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 345,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 345,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 345,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 345,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 345,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 345,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 345,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 345,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 345,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 345,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 109,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 109,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 109,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 109,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 109,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 109,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 109,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 109,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 109,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 109,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 109,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 109,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 798,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 798,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 798,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 798,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 798,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 798,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 798,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 798,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 798,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 798,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 798,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 798,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 854,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 854,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 854,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 854,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 854,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 854,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 854,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 854,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 854,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 854,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 854,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 854,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 357,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 357,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 357,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 357,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 357,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 357,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 357,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 357,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 357,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 357,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 357,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 357,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 175,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 175,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 175,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 175,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 175,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 175,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 175,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 175,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 175,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 175,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 175,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 175,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 737,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 737,
+      "arm": "prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 737,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 737,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 737,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 737,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 737,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 737,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 737,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 737,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 737,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 737,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 828,
+      "arm": "egab",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 828,
+      "arm": "egab",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 828,
+      "arm": "base",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 828,
+      "arm": "base",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 828,
+      "arm": "mismatched_prior",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 828,
+      "arm": "mismatched_prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 828,
+      "arm": "feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 828,
+      "arm": "feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 828,
+      "arm": "mismatched_feedback",
+      "model": "glm-flash"
+    },
+    {
+      "problem_id": 828,
+      "arm": "mismatched_feedback",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 828,
+      "arm": "prior",
+      "model": "deepseek"
+    },
+    {
+      "problem_id": 828,
+      "arm": "prior",
+      "model": "glm-flash"
+    }
+  ]
+}

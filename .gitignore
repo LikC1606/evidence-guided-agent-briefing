@@ -41,3 +41,16 @@ plan/egab-rb-agent-20261007/*/*/.cache/
 # Part XVII raw dataset (27 MB); re-download with
 #   datasets-server / HF mirror `hotpotqa/hotpot_qa` (distractor, validation)
 plan/egab-reflexion-20261013/data/hotpot_distractor_val.parquet
+
+# Local research scratch metadata
+/.deep-research-*.json
+/.deep-research-*.json.lock
+
+# Local historical raw outputs and downloaded literature
+# Selected lightweight evidence remains tracked.
+/paper/analysis/results/*_raw*/
+/paper/analysis/results/*_literature/
+/paper/analysis/results/evidence_obligation_related_work-*/
+/paper/analysis/results/top_tier_existing_pmlb_audit/
+/paper/analysis/results/stage*_figures/
+/paper/analysis/results/*.tex

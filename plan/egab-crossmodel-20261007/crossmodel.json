@@ -1,0 +1,699 @@
+{
+  "samples": {
+    "glm-flash/held-out": {
+      "base": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 35,
+        "step_rate": 0.4117647058823529,
+        "calls": 186,
+        "steps_per_1k_calls": 188.1720430107527,
+        "first_round_passed": 34,
+        "fail_good_prefix": 13,
+        "repaired_good_prefix": 1,
+        "repair_rate_good_prefix": 7.6923076923076925,
+        "fail_bad_prefix": 38,
+        "repaired_bad_prefix": 0,
+        "errors": 0
+      },
+      "feedback_diag": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 42,
+        "step_rate": 0.49411764705882355,
+        "calls": 190,
+        "steps_per_1k_calls": 221.05263157894737,
+        "first_round_passed": 27,
+        "fail_good_prefix": 21,
+        "repaired_good_prefix": 9,
+        "repair_rate_good_prefix": 42.857142857142854,
+        "fail_bad_prefix": 37,
+        "repaired_bad_prefix": 6,
+        "errors": 0
+      },
+      "feedback_pos": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 40,
+        "step_rate": 0.47058823529411764,
+        "calls": 188,
+        "steps_per_1k_calls": 212.7659574468085,
+        "first_round_passed": 29,
+        "fail_good_prefix": 20,
+        "repaired_good_prefix": 9,
+        "repair_rate_good_prefix": 45.0,
+        "fail_bad_prefix": 36,
+        "repaired_bad_prefix": 2,
+        "errors": 0
+      },
+      "feedback_loc": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 45,
+        "step_rate": 0.5294117647058824,
+        "calls": 183,
+        "steps_per_1k_calls": 245.9016393442623,
+        "first_round_passed": 31,
+        "fail_good_prefix": 21,
+        "repaired_good_prefix": 9,
+        "repair_rate_good_prefix": 42.857142857142854,
+        "fail_bad_prefix": 33,
+        "repaired_bad_prefix": 5,
+        "errors": 0
+      }
+    },
+    "glm-flash/held-out-2": {
+      "base": {
+        "problems": 20,
+        "steps": 69,
+        "steps_passed": 26,
+        "step_rate": 0.37681159420289856,
+        "calls": 161,
+        "steps_per_1k_calls": 161.49068322981367,
+        "first_round_passed": 22,
+        "fail_good_prefix": 19,
+        "repaired_good_prefix": 2,
+        "repair_rate_good_prefix": 10.526315789473685,
+        "fail_bad_prefix": 28,
+        "repaired_bad_prefix": 2,
+        "errors": 0
+      },
+      "feedback_posloc": {
+        "problems": 20,
+        "steps": 69,
+        "steps_passed": 28,
+        "step_rate": 0.4057971014492754,
+        "calls": 155,
+        "steps_per_1k_calls": 180.6451612903226,
+        "first_round_passed": 25,
+        "fail_good_prefix": 21,
+        "repaired_good_prefix": 3,
+        "repair_rate_good_prefix": 14.285714285714286,
+        "fail_bad_prefix": 23,
+        "repaired_bad_prefix": 0,
+        "errors": 0
+      }
+    },
+    "glm-flash/S1": {
+      "base": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 27,
+        "step_rate": 0.42857142857142855,
+        "calls": 138,
+        "steps_per_1k_calls": 195.65217391304347,
+        "first_round_passed": 24,
+        "fail_good_prefix": 12,
+        "repaired_good_prefix": 3,
+        "repair_rate_good_prefix": 25.0,
+        "fail_bad_prefix": 27,
+        "repaired_bad_prefix": 0,
+        "errors": 0
+      },
+      "feedback_diag": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 33,
+        "step_rate": 0.5238095238095238,
+        "calls": 129,
+        "steps_per_1k_calls": 255.8139534883721,
+        "first_round_passed": 28,
+        "fail_good_prefix": 13,
+        "repaired_good_prefix": 5,
+        "repair_rate_good_prefix": 38.46153846153846,
+        "fail_bad_prefix": 22,
+        "repaired_bad_prefix": 0,
+        "errors": 0
+      },
+      "feedback_pos": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 35,
+        "step_rate": 0.5555555555555556,
+        "calls": 125,
+        "steps_per_1k_calls": 280.0,
+        "first_round_passed": 30,
+        "fail_good_prefix": 14,
+        "repaired_good_prefix": 4,
+        "repair_rate_good_prefix": 28.571428571428573,
+        "fail_bad_prefix": 19,
+        "repaired_bad_prefix": 1,
+        "errors": 0
+      },
+      "feedback_loc": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 32,
+        "step_rate": 0.5079365079365079,
+        "calls": 129,
+        "steps_per_1k_calls": 248.06201550387595,
+        "first_round_passed": 28,
+        "fail_good_prefix": 14,
+        "repaired_good_prefix": 3,
+        "repair_rate_good_prefix": 21.428571428571427,
+        "fail_bad_prefix": 21,
+        "repaired_bad_prefix": 1,
+        "errors": 0
+      }
+    },
+    "deepseek/held-out": {
+      "base": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 34,
+        "step_rate": 0.4,
+        "calls": 190,
+        "steps_per_1k_calls": 178.94736842105263,
+        "first_round_passed": 31,
+        "fail_good_prefix": 12,
+        "repaired_good_prefix": 0,
+        "repair_rate_good_prefix": 0.0,
+        "fail_bad_prefix": 42,
+        "repaired_bad_prefix": 3,
+        "errors": 0
+      },
+      "feedback_diag": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 41,
+        "step_rate": 0.4823529411764706,
+        "calls": 188,
+        "steps_per_1k_calls": 218.08510638297872,
+        "first_round_passed": 31,
+        "fail_good_prefix": 16,
+        "repaired_good_prefix": 4,
+        "repair_rate_good_prefix": 25.0,
+        "fail_bad_prefix": 38,
+        "repaired_bad_prefix": 6,
+        "errors": 0
+      },
+      "feedback_pos": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 38,
+        "step_rate": 0.4470588235294118,
+        "calls": 187,
+        "steps_per_1k_calls": 203.20855614973263,
+        "first_round_passed": 33,
+        "fail_good_prefix": 15,
+        "repaired_good_prefix": 4,
+        "repair_rate_good_prefix": 26.666666666666668,
+        "fail_bad_prefix": 37,
+        "repaired_bad_prefix": 1,
+        "errors": 0
+      },
+      "feedback_posloc": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 34,
+        "step_rate": 0.4,
+        "calls": 191,
+        "steps_per_1k_calls": 178.0104712041885,
+        "first_round_passed": 30,
+        "fail_good_prefix": 13,
+        "repaired_good_prefix": 1,
+        "repair_rate_good_prefix": 7.6923076923076925,
+        "fail_bad_prefix": 42,
+        "repaired_bad_prefix": 3,
+        "errors": 0
+      }
+    },
+    "Qwen/held-out": {
+      "base": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 32,
+        "step_rate": 0.3764705882352941,
+        "calls": 193,
+        "steps_per_1k_calls": 165.80310880829015,
+        "first_round_passed": 31,
+        "fail_good_prefix": 12,
+        "repaired_good_prefix": 0,
+        "repair_rate_good_prefix": 0.0,
+        "fail_bad_prefix": 42,
+        "repaired_bad_prefix": 1,
+        "errors": 0
+      },
+      "feedback_diag": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 44,
+        "step_rate": 0.5176470588235295,
+        "calls": 181,
+        "steps_per_1k_calls": 243.0939226519337,
+        "first_round_passed": 31,
+        "fail_good_prefix": 18,
+        "repaired_good_prefix": 6,
+        "repair_rate_good_prefix": 33.333333333333336,
+        "fail_bad_prefix": 36,
+        "repaired_bad_prefix": 7,
+        "errors": 0
+      },
+      "feedback_pos": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 48,
+        "step_rate": 0.5647058823529412,
+        "calls": 173,
+        "steps_per_1k_calls": 277.4566473988439,
+        "first_round_passed": 35,
+        "fail_good_prefix": 20,
+        "repaired_good_prefix": 9,
+        "repair_rate_good_prefix": 45.0,
+        "fail_bad_prefix": 30,
+        "repaired_bad_prefix": 4,
+        "errors": 0
+      },
+      "feedback_loc": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 44,
+        "step_rate": 0.5176470588235295,
+        "calls": 183,
+        "steps_per_1k_calls": 240.43715846994536,
+        "first_round_passed": 32,
+        "fail_good_prefix": 18,
+        "repaired_good_prefix": 6,
+        "repair_rate_good_prefix": 33.333333333333336,
+        "fail_bad_prefix": 35,
+        "repaired_bad_prefix": 6,
+        "errors": 0
+      },
+      "feedback_posloc": {
+        "problems": 12,
+        "steps": 85,
+        "steps_passed": 54,
+        "step_rate": 0.6352941176470588,
+        "calls": 168,
+        "steps_per_1k_calls": 321.42857142857144,
+        "first_round_passed": 38,
+        "fail_good_prefix": 20,
+        "repaired_good_prefix": 9,
+        "repair_rate_good_prefix": 45.0,
+        "fail_bad_prefix": 27,
+        "repaired_bad_prefix": 7,
+        "errors": 0
+      }
+    },
+    "Qwen/held-out-2": {
+      "base": {
+        "problems": 20,
+        "steps": 69,
+        "steps_passed": 32,
+        "step_rate": 0.463768115942029,
+        "calls": 149,
+        "steps_per_1k_calls": 214.76510067114094,
+        "first_round_passed": 29,
+        "fail_good_prefix": 17,
+        "repaired_good_prefix": 1,
+        "repair_rate_good_prefix": 5.882352941176471,
+        "fail_bad_prefix": 23,
+        "repaired_bad_prefix": 2,
+        "errors": 0
+      },
+      "feedback_pos": {
+        "problems": 20,
+        "steps": 69,
+        "steps_passed": 34,
+        "step_rate": 0.4927536231884058,
+        "calls": 144,
+        "steps_per_1k_calls": 236.11111111111111,
+        "first_round_passed": 30,
+        "fail_good_prefix": 20,
+        "repaired_good_prefix": 4,
+        "repair_rate_good_prefix": 20.0,
+        "fail_bad_prefix": 19,
+        "repaired_bad_prefix": 0,
+        "errors": 0
+      },
+      "feedback_posloc": {
+        "problems": 20,
+        "steps": 69,
+        "steps_passed": 31,
+        "step_rate": 0.4492753623188406,
+        "calls": 148,
+        "steps_per_1k_calls": 209.45945945945945,
+        "first_round_passed": 28,
+        "fail_good_prefix": 19,
+        "repaired_good_prefix": 2,
+        "repair_rate_good_prefix": 10.526315789473685,
+        "fail_bad_prefix": 22,
+        "repaired_bad_prefix": 1,
+        "errors": 0
+      }
+    },
+    "Qwen/S1": {
+      "base": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 36,
+        "step_rate": 0.5714285714285714,
+        "calls": 118,
+        "steps_per_1k_calls": 305.08474576271186,
+        "first_round_passed": 35,
+        "fail_good_prefix": 11,
+        "repaired_good_prefix": 1,
+        "repair_rate_good_prefix": 9.090909090909092,
+        "fail_bad_prefix": 17,
+        "repaired_bad_prefix": 0,
+        "errors": 0
+      },
+      "feedback_diag": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 32,
+        "step_rate": 0.5079365079365079,
+        "calls": 129,
+        "steps_per_1k_calls": 248.06201550387595,
+        "first_round_passed": 29,
+        "fail_good_prefix": 12,
+        "repaired_good_prefix": 2,
+        "repair_rate_good_prefix": 16.666666666666668,
+        "fail_bad_prefix": 22,
+        "repaired_bad_prefix": 1,
+        "errors": 0
+      },
+      "feedback_pos": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 28,
+        "step_rate": 0.4444444444444444,
+        "calls": 137,
+        "steps_per_1k_calls": 204.37956204379563,
+        "first_round_passed": 26,
+        "fail_good_prefix": 11,
+        "repaired_good_prefix": 2,
+        "repair_rate_good_prefix": 18.181818181818183,
+        "fail_bad_prefix": 26,
+        "repaired_bad_prefix": 0,
+        "errors": 0
+      },
+      "feedback_posloc": {
+        "problems": 12,
+        "steps": 63,
+        "steps_passed": 26,
+        "step_rate": 0.4126984126984127,
+        "calls": 139,
+        "steps_per_1k_calls": 187.0503597122302,
+        "first_round_passed": 24,
+        "fail_good_prefix": 11,
+        "repaired_good_prefix": 1,
+        "repair_rate_good_prefix": 9.090909090909092,
+        "fail_bad_prefix": 28,
+        "repaired_bad_prefix": 1,
+        "errors": 0
+      }
+    }
+  },
+  "contrasts": {
+    "glm-flash/held-out": {
+      "feedback_diag_vs_base": {
+        "a_only": 12,
+        "b_only": 5,
+        "n": 17,
+        "p": 0.143463134765625,
+        "a_total": 42,
+        "b_total": 35
+      },
+      "feedback_diag_vs_feedback_pos": {
+        "a_only": 7,
+        "b_only": 5,
+        "n": 12,
+        "p": 0.7744140625,
+        "a_total": 42,
+        "b_total": 40
+      },
+      "feedback_pos_vs_base": {
+        "a_only": 10,
+        "b_only": 5,
+        "n": 15,
+        "p": 0.3017578125,
+        "a_total": 40,
+        "b_total": 35
+      },
+      "feedback_loc_vs_base": {
+        "a_only": 14,
+        "b_only": 4,
+        "n": 18,
+        "p": 0.0308837890625,
+        "a_total": 45,
+        "b_total": 35
+      },
+      "feedback_loc_vs_feedback_pos": {
+        "a_only": 8,
+        "b_only": 3,
+        "n": 11,
+        "p": 0.2265625,
+        "a_total": 45,
+        "b_total": 40
+      }
+    },
+    "glm-flash/held-out-2": {
+      "feedback_posloc_vs_base": {
+        "a_only": 4,
+        "b_only": 2,
+        "n": 6,
+        "p": 0.6875,
+        "a_total": 28,
+        "b_total": 26
+      }
+    },
+    "glm-flash/S1": {
+      "feedback_diag_vs_base": {
+        "a_only": 6,
+        "b_only": 0,
+        "n": 6,
+        "p": 0.03125,
+        "a_total": 33,
+        "b_total": 27
+      },
+      "feedback_diag_vs_feedback_pos": {
+        "a_only": 5,
+        "b_only": 7,
+        "n": 12,
+        "p": 0.7744140625,
+        "a_total": 33,
+        "b_total": 35
+      },
+      "feedback_pos_vs_base": {
+        "a_only": 13,
+        "b_only": 5,
+        "n": 18,
+        "p": 0.09625244140625,
+        "a_total": 35,
+        "b_total": 27
+      },
+      "feedback_loc_vs_base": {
+        "a_only": 11,
+        "b_only": 6,
+        "n": 17,
+        "p": 0.332305908203125,
+        "a_total": 32,
+        "b_total": 27
+      },
+      "feedback_loc_vs_feedback_pos": {
+        "a_only": 0,
+        "b_only": 3,
+        "n": 3,
+        "p": 0.25,
+        "a_total": 32,
+        "b_total": 35
+      }
+    },
+    "deepseek/held-out": {
+      "feedback_diag_vs_base": {
+        "a_only": 11,
+        "b_only": 4,
+        "n": 15,
+        "p": 0.11846923828125,
+        "a_total": 41,
+        "b_total": 34
+      },
+      "feedback_diag_vs_feedback_pos": {
+        "a_only": 8,
+        "b_only": 5,
+        "n": 13,
+        "p": 0.5810546875,
+        "a_total": 41,
+        "b_total": 38
+      },
+      "feedback_pos_vs_base": {
+        "a_only": 6,
+        "b_only": 2,
+        "n": 8,
+        "p": 0.2890625,
+        "a_total": 38,
+        "b_total": 34
+      },
+      "feedback_posloc_vs_base": {
+        "a_only": 5,
+        "b_only": 5,
+        "n": 10,
+        "p": 1.0,
+        "a_total": 34,
+        "b_total": 34
+      },
+      "feedback_posloc_vs_feedback_pos": {
+        "a_only": 5,
+        "b_only": 9,
+        "n": 14,
+        "p": 0.4239501953125,
+        "a_total": 34,
+        "b_total": 38
+      }
+    },
+    "Qwen/held-out": {
+      "feedback_diag_vs_base": {
+        "a_only": 14,
+        "b_only": 2,
+        "n": 16,
+        "p": 0.004180908203125,
+        "a_total": 44,
+        "b_total": 32
+      },
+      "feedback_diag_vs_feedback_pos": {
+        "a_only": 1,
+        "b_only": 5,
+        "n": 6,
+        "p": 0.21875,
+        "a_total": 44,
+        "b_total": 48
+      },
+      "feedback_pos_vs_base": {
+        "a_only": 18,
+        "b_only": 2,
+        "n": 20,
+        "p": 0.0004024505615234375,
+        "a_total": 48,
+        "b_total": 32
+      },
+      "feedback_loc_vs_base": {
+        "a_only": 14,
+        "b_only": 2,
+        "n": 16,
+        "p": 0.004180908203125,
+        "a_total": 44,
+        "b_total": 32
+      },
+      "feedback_loc_vs_feedback_pos": {
+        "a_only": 2,
+        "b_only": 6,
+        "n": 8,
+        "p": 0.2890625,
+        "a_total": 44,
+        "b_total": 48
+      },
+      "feedback_posloc_vs_base": {
+        "a_only": 23,
+        "b_only": 1,
+        "n": 24,
+        "p": 2.9802322387695312e-06,
+        "a_total": 54,
+        "b_total": 32
+      },
+      "feedback_posloc_vs_feedback_pos": {
+        "a_only": 6,
+        "b_only": 0,
+        "n": 6,
+        "p": 0.03125,
+        "a_total": 54,
+        "b_total": 48
+      }
+    },
+    "Qwen/held-out-2": {
+      "feedback_pos_vs_base": {
+        "a_only": 4,
+        "b_only": 2,
+        "n": 6,
+        "p": 0.6875,
+        "a_total": 34,
+        "b_total": 32
+      },
+      "feedback_posloc_vs_base": {
+        "a_only": 2,
+        "b_only": 3,
+        "n": 5,
+        "p": 1.0,
+        "a_total": 31,
+        "b_total": 32
+      },
+      "feedback_posloc_vs_feedback_pos": {
+        "a_only": 1,
+        "b_only": 4,
+        "n": 5,
+        "p": 0.375,
+        "a_total": 31,
+        "b_total": 34
+      }
+    },
+    "Qwen/S1": {
+      "feedback_diag_vs_base": {
+        "a_only": 1,
+        "b_only": 5,
+        "n": 6,
+        "p": 0.21875,
+        "a_total": 32,
+        "b_total": 36
+      },
+      "feedback_diag_vs_feedback_pos": {
+        "a_only": 6,
+        "b_only": 2,
+        "n": 8,
+        "p": 0.2890625,
+        "a_total": 32,
+        "b_total": 28
+      },
+      "feedback_pos_vs_base": {
+        "a_only": 2,
+        "b_only": 10,
+        "n": 12,
+        "p": 0.03857421875,
+        "a_total": 28,
+        "b_total": 36
+      },
+      "feedback_posloc_vs_base": {
+        "a_only": 0,
+        "b_only": 10,
+        "n": 10,
+        "p": 0.001953125,
+        "a_total": 26,
+        "b_total": 36
+      },
+      "feedback_posloc_vs_feedback_pos": {
+        "a_only": 1,
+        "b_only": 3,
+        "n": 4,
+        "p": 0.625,
+        "a_total": 26,
+        "b_total": 28
+      }
+    }
+  },
+  "pooled_conditional_repair": {
+    "base": {
+      "fail_good_prefix": 96,
+      "repaired": 8,
+      "rate": 0.08333333333333333
+    },
+    "feedback_diag": {
+      "fail_good_prefix": 80,
+      "repaired": 26,
+      "rate": 0.325
+    },
+    "feedback_pos": {
+      "fail_good_prefix": 100,
+      "repaired": 32,
+      "rate": 0.32
+    },
+    "feedback_loc": {
+      "fail_good_prefix": 53,
+      "repaired": 18,
+      "rate": 0.33962264150943394
+    },
+    "feedback_posloc": {
+      "fail_good_prefix": 84,
+      "repaired": 16,
+      "rate": 0.19047619047619047
+    }
+  }
+}

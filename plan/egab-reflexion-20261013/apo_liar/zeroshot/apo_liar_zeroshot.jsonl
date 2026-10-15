@@ -1,0 +1,1 @@
+{"arm": "zeroshot", "round": 0, "prompt": "Determine whether the Statement is a lie (Yes) or not (No) based on the Context and other information.", "test_accuracy": 0.805, "n_test": 200, "elapsed_s": 11385.9}

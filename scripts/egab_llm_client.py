@@ -72,6 +72,9 @@ def chat(
     timeout: int | None = None,
     retries: int | None = None,
     expand_on_length: bool = True,
+    allow_expand: bool = True,
+    max_tokens_cap: int = 32768,
+    extra_body: dict | None = None,
 ) -> dict:
     """Return {"text", "reasoning", "prompt_tokens", "completion_tokens", "elapsed_s"}."""
     timeout = int(os.environ.get("EGAB_LLM_TIMEOUT", "240")) if timeout is None else timeout
@@ -82,6 +85,8 @@ def chat(
         "max_tokens": max_tokens,
         "temperature": temperature,
     }
+    if extra_body:
+        payload.update(extra_body)
     last = ""
     calls: list[dict] = []
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -108,7 +113,9 @@ def chat(
                 })
                 if expand_on_length and not text and choice.get("finish_reason") == "length":
                     last = "completion hit the token ceiling before emitting content"
-                    payload["max_tokens"] = min(int(payload["max_tokens"]) * 2, 32768)
+                    if not allow_expand:
+                        break
+                    payload["max_tokens"] = min(int(payload["max_tokens"]) * 2, max_tokens_cap)
                     continue
                 return {
                     "text": text,

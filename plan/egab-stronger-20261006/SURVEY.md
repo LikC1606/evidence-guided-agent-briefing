@@ -2508,5 +2508,33 @@ Artifacts: `scripts/run_apo_liar.py`, `scripts/eval_apo_liar_prompts.py`,
 `plan/egab-reflexion-20261013/apo_liar/{zeroshot,protegi,protegi_egab,paired200}/`, and the full
 write-up in `plan/egab-reflexion-20261013/RESULTS.md` (Part XVIII).
 
+### Follow-up (2026-10-15): the EGAB-v2 channel, and the noise floor
+
+The channel was rebuilt around stronger evidence - the predictor's own *belief* plus the
+counterfactual that would have flipped its answer, instead of v1's lexical attribution ("which words
+drove the answer"); the evidence is now read by index rather than by reply line number (v1 shifted
+every reason onto the wrong example whenever the reply had a preamble); error sampling alternates
+between the two directions of the mistake; and one extra call names the systematic failure in two
+sentences. On the same budget it took 2.6 hours and **selected the initial prompt character for
+character** - none of its rewrites survived the beam.
+
+That accident is also this project's cleanest measurement of the endpoint's noise. Because the v2
+arm evaluated the initial prompt under a different arm label, we now have four independent
+evaluations of the *same prompt text* on the *same 200 examples*:
+
+| prompt text | evaluations on the same 200 examples | mean |
+|---|---|---:|
+| the initial prompt (ProTeGi's own baseline) | 80.5%, 74.5%, 76.5%, 77.5% | **77.3%** |
+| `protegi`'s rewrite | 74.5% | 74.5% |
+| `protegi_egab`'s rewrite (v1 channel) | 75.0%, 77.0%, 76.0% | **76.0%** |
+
+The same prompt moves across 6 points between draws, which is more than any effect measured in this
+part. Averaged, the initial prompt is *ahead* of the prompt EGAB's channel produced, and on a second
+paired draw EGAB's arm is behind the baseline outright. So the earlier +2.5-point edge for
+`protegi_egab` is retrospective noise, and the honest summary of EGAB on ProTeGi is **no measurable
+effect**. The next step here is a protocol with the resolution to see an effect - fixed prompts,
+several draws per arm, and a filter for the inputs this endpoint silently refuses - not a third
+channel design.
+
 Next in the sweep: CoVe (Findings of ACL 2024) on WikiData list-QA / MultiSpanQA / Longform, then
 Self-Discover (NeurIPS 2024) on BIG-Bench Hard.

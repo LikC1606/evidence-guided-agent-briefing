@@ -37,11 +37,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+# One thread per LLM slot; the client serialises anything above that anyway.
+WORKERS = max(1, int(os.environ.get("EGAB_LLM_SLOTS", "4")))
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -60,17 +65,59 @@ REASON_SYSTEM = (
     "which words of the statement drove the answer. Do not restate the label."
 )
 
+# EGAB-v2 evidence. The v1 question ("which words drove the answer") elicits a *lexical*
+# attribution, but a fact-checking error is almost never lexical - the classifier answered as it
+# did because of something it believed about the world. v2 therefore asks for the belief, and
+# pairs it with the counterfactual that would have flipped the answer, which is the part a prompt
+# rewrite can actually act on.
+EVIDENCE_SYSTEM = (
+    "You are explaining your OWN earlier answer. You are not re-answering and you are not told the "
+    "correct answer. For each numbered item, answer with exactly one line in this format:\n"
+    "<n>. ASSUMED: <the specific thing about the world you took for granted that made that answer "
+    "look right - name the claim, the actor, the quantity or the place>; CHECK: <the one fact "
+    "that, had it turned out the other way, would have flipped your answer>\n"
+    "Stay on one line per item. Do not restate the label. Do not hedge."
+)
+
+PATTERN_TEMPLATE = """A fact-checking classifier answered the examples below. For each one you can see
+the true label, the classifier's answer, and what the classifier itself says drove that answer.
+
+{errors}
+
+In at most two sentences, name the single systematic mistake the classifier is making: which KIND
+of statement it gets wrong, and what in its own assumptions leads it there. Describe the kind of
+claim, not individual examples. Wrap the answer in <START> and <END>."""
+
 
 def _chat(messages, **kwargs):
-    """Plain completion channel - no `enable_thinking` flag.
+    """Plain completion channel - no `enable_thinking` flag, with bounded stalls.
 
     On this endpoint `chat_template_kwargs.enable_thinking=False` does not suppress deliberation,
     it makes the model emit its deliberation as ordinary `content` (the separate reasoning channel
     goes empty). For a one-word classifier that destroys the answer, so this driver uses the
     default template and reads the label from `content`.
+
+    The endpoint occasionally accepts a request and never answers it, so every call is bounded and
+    a persistent failure is raised as `Transient`: the caller re-runs the round instead of the
+    whole run dying on one unlucky request.
     """
     from egab_llm_client import chat
-    return chat(messages, **kwargs)
+    # Generation calls (gradient, apply, diagnosis) emit hundreds of tokens, and the `apply` step
+    # in particular was measured at ~400s on this endpoint because the model deliberates first.
+    # The classifier calls in `evaluate` override this with a much tighter budget of their own,
+    # so this generous ceiling only covers the calls that genuinely need it.
+    # `retries` also gates the client's token-ceiling expansion, so it has to be left high enough
+    # for the ceiling path to run at all (each expansion doubles max_tokens).
+    kwargs.setdefault("timeout", 600)
+    kwargs.setdefault("retries", 4)
+    last: Exception | None = None
+    for attempt in range(1):
+        try:
+            return chat(messages, **kwargs)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(min(20 * (attempt + 1), 40))
+    raise Transient(f"{type(last).__name__}: {last}"[:200])
 
 
 # --------------------------------------------------------------------------------------
@@ -109,16 +156,46 @@ def predict(prompt: str, text: str, model: str, temperature: float, max_tokens: 
 
 def evaluate(prompt: str, examples: list[dict], model: str, temperature: float,
              trace: list | None = None) -> float:
-    correct = 0
-    for example in examples:
+    """Score a prompt on a batch of examples.
+
+    The scoring batches dominate the run (a round evaluates every candidate on the scoring set),
+    so they are issued concurrently through the client's own slots rather than one at a time.
+    Prediction order is preserved.
+    """
+
+    def one(example: dict) -> int:
+        if example["text"] in _DEAD:
+            return -1
         try:
-            pred = predict(prompt, example["text"], model, temperature)
-        except Exception as exc:  # noqa: BLE001
-            raise Transient(f"{type(exc).__name__}: {exc}"[:200]) from exc
-        correct += int(pred == example["label"])
-        if trace is not None:
-            trace.append({"text": example["text"], "label": example["label"], "pred": pred})
+            return predict(prompt, example["text"], model, temperature, timeout=90, retries=2,
+                           max_tokens=8192)
+        except Exception:  # noqa: BLE001
+            _DEAD.add(example["text"])
+            print(f"[evaluate] endpoint cannot answer this example, counted wrong from here on: "
+                  f"{example['text'][:70]!r}", flush=True)
+            return -1
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        preds = list(pool.map(one, examples))
+    correct = sum(int(pred == example["label"]) for pred, example in zip(preds, examples))
+    if trace is not None:
+        trace.extend({"text": example["text"], "label": example["label"], "pred": pred}
+                     for pred, example in zip(preds, examples))
     return correct / max(len(examples), 1)
+
+
+# This endpoint cannot answer a small fraction of inputs at all: the request is either accepted
+# and never answered, or the model spends every available token on deliberation and returns an
+# empty completion at every ceiling we are willing to pay for. When such an example sits in the
+# fixed scoring set, aborting the round just reproduces the failure forever, so it is counted as
+# an incorrect prediction - uniformly in every arm, with the batch size kept constant - and not
+# attempted again.
+_DEAD: set[str] = set()
+
+
+# arm -> strength of the EGAB channel spliced into the gradient step. 0 is ProTeGi verbatim;
+# 1 is the v1 lexical evidence; 2 is the v2 belief/counterfactual evidence plus diagnosis.
+EGAB_LEVEL = {"zeroshot": 0, "protegi": 0, "protegi_egab": 1, "protegi_egab_v2": 2}
 
 
 class Transient(Exception):
@@ -163,36 +240,69 @@ def tagged(text: str, start: str = "<START>", end: str = "<END>") -> list[str]:
     return [m.strip() for m in re.findall(re.escape(start) + r"(.*?)" + re.escape(end), text, re.S)]
 
 
-def error_block(errors: list[dict], model: str, temperature: float, egab: bool) -> str:
+def numbered_reasons(text: str) -> dict[int, str]:
+    """Map a numbered list in a model reply to {0-based index: content}.
+
+    The v1 reader keyed evidence by *line number*, so a one-line preamble in the reply shifted
+    every reason onto the wrong example and dropped the last one. Read the leading index instead.
+    """
+    out: dict[int, str] = {}
+    for line in (text or "").splitlines():
+        match = re.match(r"\s*(\d+)\s*[.):\-]\s*(\S.*)", line)
+        if match:
+            out[int(match.group(1)) - 1] = match.group(2).strip()
+    return out
+
+
+def error_block(errors: list[dict], model: str, temperature: float, egab: int | bool) -> str:
     """The natural-language gradient's view of the minibatch errors (ProTeGi's `_sample_error_str`).
 
-    With `egab` the block also carries each error's decision evidence: the predictor states, in
-    its own words, which words drove the wrong answer.
+    `egab` is 0 (plain ProTeGi), 1 (v1 lexical evidence) or 2 (v2 belief + counterfactual
+    evidence followed by an explicit systematic-failure diagnosis).
     """
+    level = int(egab)
     reasons: dict[int, str] = {}
-    if egab and errors:
-        listing = "\n".join(f"{i+1}. Text: {e['text']}\n   Your answer was: {GLYPH[e['pred']]}"
-                            for i, e in enumerate(errors))
+    listing = "\n".join(f"{i+1}. Text: {e['text']}\n   Your answer was: {GLYPH[e['pred']]}"
+                        for i, e in enumerate(errors))
+    if level == 1 and errors:
         try:
             reply = _chat([{"role": "system", "content": REASON_SYSTEM},
                            {"role": "user", "content": listing}],
                           model=model, max_tokens=1536, temperature=temperature)
-            for i, line in enumerate(reply["text"].splitlines()):
-                text = line.strip()
-                if text:
-                    reasons[i] = text
+            reasons = numbered_reasons(reply["text"])
         except Exception:  # noqa: BLE001 - the optimiser still works without the reasons
+            reasons = {}
+    elif level == 2 and errors:
+        try:
+            reply = _chat([{"role": "system", "content": EVIDENCE_SYSTEM},
+                           {"role": "user", "content": listing}],
+                          model=model, max_tokens=2048, temperature=temperature)
+            reasons = numbered_reasons(reply["text"])
+        except Exception:  # noqa: BLE001
             reasons = {}
     blocks = []
     for i, e in enumerate(errors):
         block = (f"## Example {i+1}\nText: \"{e['text'].strip()}\"\nLabel: {GLYPH[e['label']]}\n"
                  f"Prediction: {GLYPH[e['pred']]}\n")
-        if egab:
-            own = next((v for k, v in reasons.items() if k == i), None)
-            block += (f"Model's own stated reason for that prediction: {own}\n" if own else
-                      "Model's own stated reason for that prediction: (none given)\n")
+        if level:
+            own = reasons.get(i)
+            header = ("Model's own stated reason for that prediction" if level == 1 else
+                      "What the model says it assumed when it answered that way")
+            block += f"{header}: {own}\n" if own else f"{header}: (none given)\n"
         blocks.append(block)
-    return "\n".join(blocks)
+    out = "\n".join(blocks)
+    if level == 2 and errors:
+        try:
+            reply = _chat([{"role": "system", "content": "You are a diagnostics writer."},
+                           {"role": "user", "content": PATTERN_TEMPLATE.format(errors=out)}],
+                          model=model, max_tokens=1024, temperature=temperature)
+            pattern = " ".join(tagged(reply["text"]))
+            if pattern:
+                out += (f"\n## Diagnosis from the evidence above\nHowever, note that these are not "
+                        f"arbitrary errors: {pattern}\n")
+        except Exception:  # noqa: BLE001
+            pass
+    return out
 
 
 def task_section(prompt: str) -> str:
@@ -201,9 +311,39 @@ def task_section(prompt: str) -> str:
     return match.group(1).strip() if match else prompt.strip()
 
 
+def stage_errors(errors: list[dict], count: int, rng: random.Random,
+                 balanced: bool) -> list[dict]:
+    """Pick the errors the gradient will be taken over.
+
+    Plain ProTeGi takes a random slice. When the EGAB channel is diagnosing a *systematic* failure
+    it is more informative to show both directions of the mistake, so v2 alternates between the
+    examples the classifier wrongly called a lie and the ones it wrongly cleared.
+    """
+    if not balanced:
+        rng.shuffle(errors)
+        return errors[:count]
+    buckets = {label: [e for e in errors if e["pred"] == label] for label in (1, 0)}
+    for bucket in buckets.values():
+        rng.shuffle(bucket)
+    picked: list[dict] = []
+    while len(picked) < count:
+        progressed = False
+        for label in (1, 0):
+            if len(picked) >= count:
+                break
+            if buckets[label]:
+                picked.append(buckets[label].pop())
+                progressed = True
+        if not progressed:
+            break
+    rng.shuffle(picked)
+    return picked
+
+
 def expand(candidates: list[str], train: list[dict], opt: dict, model: str, temperature: float,
-           egab: bool, rng: random.Random) -> list[str]:
+           egab: int | bool, rng: random.Random) -> list[str]:
     out = list(candidates)
+    level = int(egab)
     for prompt in candidates:
         section = task_section(prompt)
         minibatch = rng.sample(train, min(opt["minibatch_size"], len(train)))
@@ -213,10 +353,10 @@ def expand(candidates: list[str], train: list[dict], opt: dict, model: str, temp
         rng.shuffle(errors)
         new_sections = []
         for g in range(opt["n_gradients"]):
-            picked = errors[:opt["errors_per_gradient"]]
+            picked = stage_errors(errors, opt["errors_per_gradient"], rng, balanced=level == 2)
             if not picked:
                 break
-            block = error_block(picked, model, temperature, egab)
+            block = error_block(picked, model, temperature, level)
             reply = _chat([{"role": "system", "content": "You are a prompt engineer."},
                            {"role": "user", "content": GRADIENT_TEMPLATE.format(
                                prompt=section, errors=block)}],
@@ -234,6 +374,8 @@ def expand(candidates: list[str], train: list[dict], opt: dict, model: str, temp
             if reply["text"].strip():
                 new_sections.append(reply["text"].strip())
         new_sections = [s for s in dict.fromkeys(new_sections) if s and s != section]
+        print(f"[expand] minibatch {len(minibatch)} -> {len(errors)} errors -> "
+              f"{len(new_sections)} rewritten candidates", flush=True)
         if len(new_sections) > opt["max_expansion_factor"]:
             new_sections = rng.sample(new_sections, opt["max_expansion_factor"])
         out += [prompt.replace(section, s) for s in new_sections]
@@ -242,7 +384,7 @@ def expand(candidates: list[str], train: list[dict], opt: dict, model: str, temp
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["zeroshot", "protegi", "protegi_egab"])
+    ap.add_argument("--arm", required=True, choices=list(EGAB_LEVEL))
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--data-dir", default=str(DEFAULT_DATA))
     ap.add_argument("--model", default="glm-flash")
@@ -282,8 +424,8 @@ def main() -> None:
                 accuracy = evaluate(INITIAL_PROMPT, test, args.model, args.temperature)
                 break
             except Transient as exc:
-                print(f"[apo_liar/{args.arm}] transient: {exc}; retrying in 60s", flush=True)
-                time.sleep(60)
+                print(f"[apo_liar/{args.arm}] transient: {exc}; retrying in 30s", flush=True)
+                time.sleep(30)
         row = {"arm": args.arm, "round": 0, "prompt": INITIAL_PROMPT, "test_accuracy": accuracy,
                "n_test": len(test), "elapsed_s": round(time.time() - started, 1)}
         log.write_text(json.dumps(row) + "\n")
@@ -306,14 +448,16 @@ def main() -> None:
             try:
                 if round_index > 0:
                     candidates = expand(candidates, train, opt, args.model, args.temperature,
-                                        args.arm == "protegi_egab", rng)
+                                        EGAB_LEVEL[args.arm], rng)
+                print(f"[apo_liar/{args.arm}] round {round_index}: scoring "
+                      f"{len(candidates)} candidates on {len(scoring)} examples", flush=True)
                 scored = [(evaluate(prompt, scoring, args.model, args.temperature), prompt)
                           for prompt in candidates]
                 break
             except Transient as exc:
                 print(f"[apo_liar/{args.arm}] round {round_index} transient: {exc}; retrying in "
-                      f"60s", flush=True)
-                time.sleep(60)
+                      f"30s", flush=True)
+                time.sleep(30)
         scored.sort(key=lambda pair: -pair[0])
         candidates = [p for _s, p in scored[:args.beam_size]]
         history.append({"round": round_index, "scores": [round(s, 3) for s, _p in scored],

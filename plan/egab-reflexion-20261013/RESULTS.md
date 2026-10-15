@@ -282,3 +282,89 @@ An endpoint note that matters for reproducing this: on this API,
 `content` (the `reasoning` field goes empty), and a small `max_tokens` makes the model spend the
 whole budget deliberating and return an empty `content`. The LeetCode driver therefore runs with
 the flag on; the classification driver (APO below) runs with it off.
+
+# Addendum B - the EGAB-v2 channel, and a direct measurement of the noise floor (2026-10-15)
+
+Addendum A left `protegi_egab` nominally ahead of `protegi` (+2.5 points, p=0.46) but inside the
+run-to-run wobble of this endpoint. This addendum closes both loose ends: it rebuilds the EGAB
+channel around a stronger kind of evidence, and it measures the wobble directly.
+
+## What changed in the channel
+
+Four changes, all inside the evidence step; ProTeGi's loop, the minibatch, the gradient, the apply
+step and the budget rule are untouched.
+
+1. **Knowledge evidence instead of lexical evidence.** v1 asked the predictor "which words drove
+   that answer", which for a fact-checker is close to useless - the answer was not driven by words,
+   it was driven by something the model believed. v2 asks for the belief and for the counterfactual:
+   `ASSUMED: <what you took for granted>; CHECK: <the fact that would have flipped your answer>`.
+2. **An explicit diagnosis.** One extra call reads the minibatch's own evidence back and names the
+   systematic mistake in at most two sentences. On a sample of three real errors it produced:
+   "its ASSUMED clause simply asserts the negation of the statement, so any claim that runs counter
+   to its background beliefs is rejected even when it is accurate". That sentence is exactly the
+   material a rewrite needs.
+3. **The evidence is read by index, not by line number.** v1 mapped the reply's *lines* onto the
+   examples, so a one-line preamble in the reply shifted every reason onto the wrong example and
+   dropped the last one. v2 parses the leading `<n>.`.
+4. **Balanced error sampling.** v2 alternates between the examples wrongly called a lie and the
+   examples wrongly cleared, instead of taking a random slice, on the grounds that a *systematic*
+   mistake is better seen from both directions.
+
+The channel costs two extra calls per gradient step, which against a round that evaluates every
+candidate on a 24-example scoring set is small but not zero.
+
+## What the run did
+
+`protegi_egab_v2` ran with the identical budget (rounds=3, beam=2, minibatch=16, 24-example scoring
+set) and took 2.6 hours.
+
+The run also exposed an endpoint pathology worth recording: a subset of LIAR inputs cannot be
+answered *at all* on this API, and membership is per-string rather than per-length or per-topic -
+neighbouring inputs return in seconds while the same handful of strings fails on every retry. The
+request either hangs until the read timeout or burns every available token on deliberation and
+returns an empty completion at every ceiling; the client's token-ceiling expansion (3072 to 6144 to
+12288 to 24576) does not save it. Eighteen such examples were identified during
+the v2 run, and since retrying a round cannot help when the offending example sits in the *fixed*
+scoring set, they are counted as wrong for every candidate, which keeps the ranking within a round
+intact while shrinking the effective scoring set from 24 to about 11 by the last round.
+
+With that degraded scoring signal the beam never kept a rewrite: **the prompt the optimizer
+finally selected is the initial prompt, character for character**. Round 1's best candidate (0.833)
+was "Based on the Context and any additional information provided, decide whether the Statement is
+false (Yes) or true (No)" - a paraphrase, not a diagnosis - and it did not survive the last round.
+
+## The noise floor, measured rather than assumed
+
+The v2 arm evaluated the initial prompt under a different arm label, which makes the run an
+accidental but clean experiment: four independent evaluations of *the same prompt text* on *the
+same 200 examples*.
+
+| prompt text | evaluations on the same 200 examples | mean |
+|---|---|---:|
+| the initial prompt (ProTeGi's own baseline) | 80.5%, 74.5%, 76.5%, 77.5% | **77.3%** |
+| `protegi`'s rewrite | 74.5% | 74.5% |
+| `protegi_egab`'s rewrite (v1 channel) | 75.0%, 77.0%, 76.0% | **76.0%** |
+| `protegi_egab_v2` (which *is* the initial prompt) | 77.5% | - |
+
+The identical prompt ranges over 6 points (74.5 to 80.5) in four draws. That is the resolution of
+this experiment, and it is larger than every difference in this report. Averaged, the initial
+prompt (77.3%) is *ahead* of the prompt EGAB's channel produced (76.0%); on the second paired draw
+EGAB's arm is behind the baseline outright (`zeroshot -> protegi_egab`: +15/-16, p=1.00).
+
+## Verdict
+
+The v2 channel is a strictly better *instrument* - it elicits the belief instead of the vocabulary,
+it reads its evidence by index, and it states the failure mode explicitly, where v1 merely listed
+lexical attributions. That instrument did not make EGAB win on LIAR, and the earlier +2.5-point
+"gain" for `protegi_egab` is now explained: the same prompt scores anywhere in a 6-point band on
+this endpoint, so a single-draw 2.5-point edge carries no information.
+
+The honest summary of EGAB on ProTeGi is therefore **no measurable effect**, and the correct next
+step is not a third channel design but an evaluation protocol with the resolution to see one: fixed
+prompts, several draws per arm, and a per-string filter for the inputs this endpoint silently
+refuses.
+
+Artifacts: `scripts/run_apo_liar.py` (arms `protegi_egab` and `protegi_egab_v2`),
+`scripts/eval_apo_liar_prompts.py` (paired evaluation, `--arms` and repeatable `--outdir`),
+`plan/egab-reflexion-20261013/run_apo_liar_v2.sh`,
+`plan/egab-reflexion-20261013/apo_liar/{protegi_egab_v2,paired200,paired200_rep2}/`.

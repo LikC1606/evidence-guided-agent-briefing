@@ -43,21 +43,26 @@ def main() -> None:
     ap.add_argument("--timeout", type=int, default=90, help="per-request timeout in seconds")
     ap.add_argument("--max-retries", type=int, default=6,
                     help="retry cycles per example before it is recorded as unresolved")
+    ap.add_argument("--arms", nargs="*", default=[],
+                    help="restrict the comparison to these optimiser arms")
     ap.add_argument("--workers", type=int,
                     default=max(1, int(__import__("os").environ.get("EGAB_LLM_SLOTS", "4"))),
                     help="number of concurrent prediction threads; each holds one LLM slot")
     args = ap.parse_args()
 
     base = ROOT / "plan/egab-reflexion-20261013/apo_liar"
-    prompts = {
-        "zeroshot": apo.INITIAL_PROMPT,
-        "protegi": optimiser_prompt(base / "protegi" / "apo_liar_protegi.state.json"),
-        "protegi_egab": optimiser_prompt(base / "protegi_egab" /
-                                         "apo_liar_protegi_egab.state.json")
-        if (base / "protegi_egab" / "apo_liar_protegi_egab.state.json").exists()
-        else json.loads((base / "protegi_egab" /
-                         "apo_liar_protegi_egab.jsonl").read_text().splitlines()[0])["prompt"],
-    }
+    prompts = {"zeroshot": apo.INITIAL_PROMPT}
+    for arm in ("protegi", "protegi_egab", "protegi_egab_v2"):
+        if args.arms and arm not in args.arms:
+            continue
+        state = base / arm / f"apo_liar_{arm}.state.json"
+        log = base / arm / f"apo_liar_{arm}.jsonl"
+        if state.exists():  # mid-run the checkpoint holds the best prompt so far
+            prompts[arm] = optimiser_prompt(state)
+        elif log.exists():
+            prompts[arm] = json.loads(log.read_text().splitlines()[0])["prompt"]
+        else:
+            print(f"[paired] no prompt yet for {arm}, skipping", flush=True)
     test = apo.load_split(Path(args.data_dir) / "liar_test.jsonl", args.test_examples, args.seed)
 
     outdir = Path(args.outdir)
@@ -110,13 +115,17 @@ def main() -> None:
     for arm, row in results.items():
         correct = sum(p == l for p, l in zip(row["predictions"], row["labels"]))
         print(f"| {arm} | {correct}/{len(row['labels'])} ({row['accuracy']*100:.1f}%) |", flush=True)
-    for a, b in [("zeroshot", "protegi"), ("zeroshot", "protegi_egab"),
-                 ("protegi", "protegi_egab")]:
-        fixed = sum(pa != l and pb == l for pa, pb, l in
-                    zip(results[a]["predictions"], results[b]["predictions"], results[a]["labels"]))
-        broke = sum(pa == l and pb != l for pa, pb, l in
-                    zip(results[a]["predictions"], results[b]["predictions"], results[a]["labels"]))
-        print(f"{a} -> {b}: fixed {fixed}, broke {broke}, p={mcnemar(fixed, broke):.4f}", flush=True)
+    names = list(prompts)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            fixed = sum(pa != l and pb == l for pa, pb, l in
+                        zip(results[a]["predictions"], results[b]["predictions"],
+                            results[a]["labels"]))
+            broke = sum(pa == l and pb != l for pa, pb, l in
+                        zip(results[a]["predictions"], results[b]["predictions"],
+                            results[a]["labels"]))
+            print(f"{a} -> {b}: fixed {fixed}, broke {broke}, "
+                  f"p={mcnemar(fixed, broke):.4f}", flush=True)
 
 
 if __name__ == "__main__":

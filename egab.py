@@ -110,6 +110,7 @@ COMMANDS = {
     "build-route-outcome-memory-bank-from-runs": "scripts/build_route_outcome_memory_bank_from_runs.py",
     "memory-utility": "scripts/fire_memory_utility.py",
     "operation-memory": "scripts/operation_memory.py",
+    "operation-study": "scripts/operation_study.py",
     "resource-prior-package": "scripts/build_resource_prior_package.py",
     "build-target-lock": "scripts/build_target_lock.py",
     "target-lock": "scripts/build_target_lock.py",

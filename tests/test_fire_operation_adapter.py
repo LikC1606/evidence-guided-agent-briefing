@@ -1,4 +1,5 @@
 import copy
+import inspect
 import json
 from pathlib import Path
 import types
@@ -95,6 +96,26 @@ def verify_atomic_claim(claim, model, max_steps=2):
     return core
 
 
+def make_keyword_core():
+    core = types.ModuleType('keyword_fire')
+    core.__dict__.update(json=json, types=types)
+    exec('''
+def call_search(search_query, *, search_postamble=''):
+    return search_query + search_postamble
+
+def final_answer_or_next_search(atomic_claim, past_searches, model):
+    return model.generate('decision: ' + atomic_claim)
+
+def must_get_final_answer(atomic_fact, searches, model):
+    return model.generate('forced: ' + atomic_fact)
+
+def verify_atomic_claim(atomic_claim, rater, max_steps=1):
+    response, usage = must_get_final_answer(atomic_fact=atomic_claim, searches=[], model=rater)
+    return types.SimpleNamespace(answer=json.loads(response)['final_answer']), {}, usage
+''', core.__dict__)
+    return core
+
+
 class FireOperationAdapterTests(unittest.TestCase):
     def test_handoff_precedes_delegate_and_response_usage_are_preserved(self):
         response = '{"search_query":"exact query"}'
@@ -109,6 +130,54 @@ class FireOperationAdapterTests(unittest.TestCase):
                          {'tool': 'search', 'arguments': {'query': 'exact query'}})
         self.assertEqual(runtime.actions, [])
         self.assertIs(model.client, delegate.client)
+
+    def test_native_keywords_are_forwarded_to_all_host_functions(self):
+        model, runtime, delegate = make_model([
+            '{"search_query":"query"}', '{"final_answer":"False"}', '{"final_answer":"True"}',
+        ])
+        core = make_keyword_core()
+        local = bind_core(core, model, core.call_search)
+        decision = local.final_answer_or_next_search(atomic_claim='claim', past_searches=[], model=model)
+        self.assertEqual(decision[0], '{"search_query":"query"}')
+        final = local.must_get_final_answer(atomic_fact='claim', searches=[], model=model)
+        self.assertEqual(final[0], '{"final_answer":"False"}')
+        self.assertEqual(runtime.actions, [])
+        result = local.verify_atomic_claim(atomic_claim='claim', rater=model, max_steps=0)
+        self.assertEqual(result[0].answer, 'True')
+        self.assertEqual([row['state']['phase'] for row in runtime.prepared],
+                         ['decision', 'forced', 'forced'])
+        self.assertEqual(len(delegate.prompts), 3)
+        self.assertEqual(runtime.actions[-1]['action']['tool'], 'final_answer')
+        for name in ('final_answer_or_next_search', 'must_get_final_answer', 'verify_atomic_claim'):
+            self.assertEqual(list(inspect.signature(getattr(local, name)).parameters),
+                             list(inspect.signature(getattr(core, name)).parameters))
+
+    def test_native_search_query_keyword_preserves_callback_and_matches_proposal(self):
+        model, runtime, _ = make_model(['{"search_query":"exact"}'])
+        calls = []
+
+        def search(search_query, *, search_postamble=''):
+            calls.append((search_query, search_postamble))
+            return search_query + search_postamble
+
+        local = bind_core(make_keyword_core(), model, search)
+        model.generate('prompt')
+        self.assertEqual(local.call_search(search_query='exact', search_postamble=' site:example.org'),
+                         'exact site:example.org')
+        self.assertEqual(calls, [('exact', ' site:example.org')])
+        self.assertEqual(runtime.actions[0]['call_id'], 'call-1')
+        self.assertEqual(runtime.actions[0]['action']['arguments'], {
+            'query': 'exact', 'search_query': 'exact', 'search_postamble': ' site:example.org'})
+        self.assertEqual(list(inspect.signature(local.call_search).parameters),
+                         list(inspect.signature(search).parameters))
+
+    def test_existing_query_keyword_still_reaches_callback_unchanged(self):
+        model, runtime, _ = make_model(['{"search_query":"exact"}'])
+        local = bind_core(make_core(), model, lambda query: query)
+        model.generate('prompt')
+        self.assertEqual(local.call_search(query='exact'), 'exact')
+        self.assertEqual(runtime.actions[0]['call_id'], 'call-1')
+        self.assertEqual(runtime.actions[0]['action']['arguments'], {'query': 'exact'})
 
     def test_real_search_result_and_arguments_are_preserved(self):
         model, runtime, _ = make_model(['{"search_query":"  exact query  "}'])

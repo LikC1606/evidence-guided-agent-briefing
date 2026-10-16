@@ -1,0 +1,15 @@
+This directory contains provenance metadata only. No upstream FIRE source code
+is distributed here, and this notice does not grant an upstream license.
+
+Upstream: https://github.com/mbzuai-nlp/fire
+Revision: cd7cb4af8dab00b1ab4bd78197a52e052203873d
+
+No upstream license was verified at this revision. The root LICENSE URL returned
+HTTP 404 during the source review; alternative license locations were not
+exhaustively searched. Source files downloaded for local inspection remain
+outside this repository.
+
+tests/test_fire_native_operation.py uses EGAB_FIRE_SOURCE_ROOT as an explicit
+external input, verifies source hashes, and runs the original function bodies
+with local dependency fixtures. It does not load language or embedding models,
+contact a search service, or reproduce semantic similarity or retrieval quality.

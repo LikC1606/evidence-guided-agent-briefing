@@ -93,5 +93,11 @@ proposal 与实际动作匹配仅证明动作对应，不自动证明遵循了�
 原始轨迹、简单工作流和强提醒应作为对照，目标答案及确认集反馈不用于选择或更新。
 
 既有负结果与保留数据的边界见[研究状态](RESEARCH_STATUS.md)；本组件不改变这些结论。
-当前完整上游 FIRE 源文件在此工程 checkout 中缺失；已验证的是本地协议模拟及既有 runner 的接口约定，
-尚未验证真实上游环境的完整运行。这里没有安装 AppWorld/ALFWorld 或启动新的模型实验。
+本轮增加固定官方 commit 的真实 FIRE 源码协议回归，版本和文件哈希见
+[provenance](../tests/fixtures/fire-cd7cb4a/provenance.json)。测试从 `EGAB_FIRE_SOURCE_ROOT` 指定的位置读取源码，
+未提供外部源码时明确跳过；encoder/search 使用依赖替身。
+它检查上游接口约定，不构成真实模型和搜索环境的完整复现，也没有建立任务收益。
+这里没有安装 AppWorld/ALFWorld 或启动新的模型实验。
+
+[操作经验比较工具](operation-study.md)在同一源库和预选经验上冻结五臂对照，
+记录每次 delegate 输入、usage 与评分结果。它补充比较接口，不把交付日志或合成 demo 当成性能证据。

@@ -7,6 +7,7 @@ Search results and accepted final answers are observed at their host boundaries.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from functools import wraps
 import types
 from typing import Any
 
@@ -140,14 +141,16 @@ def bind_core(core, model: ObservedOperationModel, search_callback):
     local = types.ModuleType('fire_operation_task_local')
     local.__dict__.update(core.__dict__)
 
-    def observed_search(query, *args, **kwargs):
+    @wraps(search_callback)
+    def observed_search(*args, **kwargs):
+        query = args[0] if args else kwargs.get('search_query', kwargs.get('query'))
         call_id = model._consume('search', query)
-        arguments = {'query': query, **kwargs}
-        if args:
-            arguments['positional_args'] = list(args)
+        arguments = {**kwargs, 'query': query}
+        if len(args) > 1:
+            arguments['positional_args'] = list(args[1:])
         action = {'tool': 'search', 'arguments': arguments}
         try:
-            observation = search_callback(query, *args, **kwargs)
+            observation = search_callback(*args, **kwargs)
         except BaseException as exc:
             model.runtime.action(call_id, action, None, error_type=type(exc).__name__)
             raise
@@ -167,18 +170,21 @@ def bind_core(core, model: ObservedOperationModel, search_callback):
     final = local.must_get_final_answer
     verify = local.verify_atomic_claim
 
-    def decision_phase(claim, *args, **kwargs):
-        model.set_phase('decision', claim)
-        return decision(claim, *args, **kwargs)
+    @wraps(decision)
+    def decision_phase(*args, **kwargs):
+        model.set_phase('decision')
+        return decision(*args, **kwargs)
 
-    def final_phase(claim, *args, **kwargs):
-        model.set_phase('forced', claim)
-        return final(claim, *args, **kwargs)
+    @wraps(final)
+    def final_phase(*args, **kwargs):
+        model.set_phase('forced')
+        return final(*args, **kwargs)
 
-    def verified(claim, *args, **kwargs):
-        model.set_phase('unknown', claim)
+    @wraps(verify)
+    def verified(*args, **kwargs):
+        model.set_phase('unknown')
         try:
-            result = verify(claim, *args, **kwargs)
+            result = verify(*args, **kwargs)
         except BaseException:
             model._pending = None
             raise

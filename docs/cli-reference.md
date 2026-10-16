@@ -25,6 +25,28 @@ Use a fresh output path. `--no-condition-gate` is an explicit ablation option fo
 requires a true condition and falls back on unknown or false. Details and evidence
 boundaries are in [Operation Memory](operation-memory.md).
 
+## Operation Study
+
+`operation-study` freezes a source-bound bank, manually preselected memories and
+five arms: `NO_MEMORY`, `STRONG_REMINDER`, `RAW_BOUND_EVENTS`, `WORKFLOW`, `RULE`.
+The three memory arms use the same item identity and content hash. A representation
+that exceeds the declared budget makes freezing fail rather than selecting another item.
+
+```bash
+egab operation-study freeze --bank /tmp/egab-operation-bank.json --sources examples/operation-memory --tasks examples/operation-memory/study-tasks.json --config examples/operation-memory/study-config.json --out /tmp/egab-operation-plan.json
+egab operation-study audit --plan /tmp/egab-operation-plan.json
+egab operation-study run --plan /tmp/egab-operation-plan.json --out /tmp/egab-operation-run
+egab operation-study analyze --run /tmp/egab-operation-run
+egab operation-study demo --out /tmp/egab-operation-study-demo
+```
+
+Use fresh output paths. The example factory is synthetic and makes no provider
+requests. External factories must supply a FIRE-compatible native loop, model,
+search and parser; missing dependencies fail explicitly. The runner currently
+scores accepted boolean answers against private labels. Other environments need
+their own execution and goal-checker integration. See [Operation Study](operation-study.md)
+for the protocol, failure handling and cost records.
+
 ## Main Entry Points
 
 Use either the console script or the repository dispatcher:

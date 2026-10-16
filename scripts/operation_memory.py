@@ -412,13 +412,16 @@ class OperationRuntime:
                                          'error_type': type(exc).__name__})
         return deepcopy(event)
 
+    def _select(self, state):
+        return select_operation(self.bank, state, self.query, max_chars=self.max_chars,
+                                format=self.format, condition_gate=self.condition_gate)
+
     def prepare(self, prompt, state):
         if not isinstance(prompt, str) or not isinstance(state, dict):
             raise ValueError('prepare needs a prompt and host state')
         state = {**deepcopy(state), **self.context}
         self._pending_call_id = None
-        selection = select_operation(self.bank, state, self.query, max_chars=self.max_chars,
-                                     format=self.format, condition_gate=self.condition_gate)
+        selection = self._select(state)
         rendered = render_advisory(prompt, selection)
         call_id = f'c{len(self._calls) + 1:06d}'
         self._active_call_id = call_id

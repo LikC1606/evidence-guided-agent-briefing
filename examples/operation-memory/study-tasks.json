@@ -1,0 +1,16 @@
+{
+  "schema": "egab.operation_study_tasks.v1",
+  "tasks": [
+    {
+      "public": {
+        "task_id": "synthetic-study-target",
+        "task_group_id": "synthetic-study-entity",
+        "environment_id": "fire-protocol-v1",
+        "split": "development",
+        "claim": "The synthetic current entity has a supporting primary record."
+      },
+      "private_label": true,
+      "item_id": "primary-record-lookup"
+    }
+  ]
+}

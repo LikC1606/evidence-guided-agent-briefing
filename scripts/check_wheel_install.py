@@ -101,6 +101,16 @@ def check_wheel_install() -> dict[str, object]:
                 env=isolated_env,
             ),
             run_cli_check(
+                "operation_study_help",
+                [str(egab), "operation-study", "--help"],
+                env=isolated_env,
+            ),
+            run_cli_check(
+                "operation_study_demo",
+                [str(egab), "operation-study", "demo", "--out", str(tmp_path / "operation-study-demo")],
+                env=isolated_env,
+            ),
+            run_cli_check(
                 "vectorization_assets",
                 [str(egab), "prior-task-vectorization", "--check-only"],
                 env=isolated_env,

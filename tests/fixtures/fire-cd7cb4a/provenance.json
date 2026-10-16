@@ -1,0 +1,36 @@
+{
+  "schema": "egab.fire_source_provenance.v1",
+  "repository": "https://github.com/mbzuai-nlp/fire",
+  "commit": "cd7cb4af8dab00b1ab4bd78197a52e052203873d",
+  "tree": "8c8d2841436f562a3efcb36ca4cb911bf5878165",
+  "commit_url": "https://github.com/mbzuai-nlp/fire/commit/cd7cb4af8dab00b1ab4bd78197a52e052203873d",
+  "source_root_environment_variable": "EGAB_FIRE_SOURCE_ROOT",
+  "upstream_source_distributed": false,
+  "license_status": "unverified",
+  "license_observation": "The root LICENSE raw URL returned HTTP 404; alternative locations were not exhaustively searched.",
+  "files": {
+    "eval/fire/verify_atomic_claim.py": {
+      "url": "https://raw.githubusercontent.com/mbzuai-nlp/fire/cd7cb4af8dab00b1ab4bd78197a52e052203873d/eval/fire/verify_atomic_claim.py",
+      "sha256": "05567e08e9a8b3d84cc549c26b682d5917857f58b6eb520b1d2fee1d209c8cec"
+    },
+    "eval/fire/config.py": {
+      "url": "https://raw.githubusercontent.com/mbzuai-nlp/fire/cd7cb4af8dab00b1ab4bd78197a52e052203873d/eval/fire/config.py",
+      "sha256": "27af7d9687ea0a17872e370b26f05bb25ce53affc3b4dc224093a059f82c1d2e"
+    },
+    "common/utils.py": {
+      "url": "https://raw.githubusercontent.com/mbzuai-nlp/fire/cd7cb4af8dab00b1ab4bd78197a52e052203873d/common/utils.py",
+      "sha256": "bcd7f40c20c7f8dfb7282fa2a0b6be7dbbae2ac6529b6f518adf8f5a61a6da43"
+    }
+  },
+  "load_transform": {
+    "core": "Keep original safe dataclasses/typing imports and all function/class bodies; replace dependency imports and remove device/sbert_model top-level initialization.",
+    "config": "Keep original constant assignments; replace the common.shared_config import.",
+    "utils": "Compile only the original strip_string and extract_json_from_output function definitions with standard json/re bindings."
+  },
+  "fixtures": {
+    "model": "Scripted response and per-call usage; no model transport.",
+    "encoder_similarity": "Exact equality fixture with tensor-shaped to/index/item methods; not semantic similarity.",
+    "search": "Local SerperAPI-shaped fixture returning supplied observations or raising supplied exceptions; no HTTP."
+  },
+  "cost_boundary": "Native verify usage omits usage from failed parse attempts. Full study costs must come from every delegate/search call, not only native aggregate usage."
+}

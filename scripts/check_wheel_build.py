@@ -57,9 +57,12 @@ REQUIRED_SUFFIXES = [
     "references/structure-vs-prose-protocol-template.md",
     "docs/quickstart.md",
     "docs/operation-memory.md",
+    "docs/operation-study.md",
     "examples/operation-memory/trace.json",
     "examples/operation-memory/drafts.json",
     "examples/operation-memory/state.json",
+    "examples/operation-memory/study-config.json",
+    "examples/operation-memory/study-tasks.json",
     "docs/confirmatory-protocol-v1.md",
     "docs/yelp-autoresearch-pilot-v2.md",
     "docs/yelp-autoresearch-v3-preregistration.md",
@@ -123,6 +126,8 @@ REQUIRED_SUFFIXES = [
     "scripts/check_wheel_install.py",
     "scripts/operation_memory.py",
     "scripts/fire_operation_adapter.py",
+    "scripts/operation_study.py",
+    "scripts/operation_study_demo.py",
 ]
 
 

@@ -1,0 +1,17 @@
+{
+  "schema": "egab.operation_study_config.v1",
+  "host_factory": "scripts.operation_study_demo:create_host",
+  "factory_config": {},
+  "identity": {
+    "host": "egab-synthetic-fire-v1",
+    "model": "scripted-v1",
+    "search": "fixture-v1",
+    "environment_id": "fire-protocol-v1",
+    "synthetic": true
+  },
+  "code_paths": [],
+  "native_kwargs": {"max_steps": 2, "max_retries": 1, "diverse_prompt": false, "tolerance": 2},
+  "seeds": [17, 29],
+  "max_memory_chars": 4096,
+  "limits": {"max_model_calls": 6, "max_search_calls": 2}
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "egab.operation_trace.v1",
+  "trace_id": "synthetic-source-v1",
+  "task_id": "synthetic-source-task",
+  "task_group_id": "synthetic-source-entity",
+  "environment_id": "fire-protocol-v1",
+  "split": "development",
+  "events": [
+    {
+      "event_id": "context-1",
+      "kind": "observation",
+      "visibility": "host_visible",
+      "observation": "The task names an entity and asks for its primary records. This is synthetic data."
+    },
+    {
+      "event_id": "search-1",
+      "kind": "tool_result",
+      "visibility": "host_visible",
+      "tool": "search",
+      "arguments": {"query": "Example Entity primary records"},
+      "observation": [{"title": "Example primary record", "snippet": "A synthetic record for Example Entity."}],
+      "status": "completed"
+    },
+    {
+      "event_id": "proposal-2",
+      "kind": "proposed_action",
+      "visibility": "host_visible",
+      "tool": "search",
+      "arguments": {"query": "Example Entity missing records"}
+    }
+  ]
+}

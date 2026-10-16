@@ -1,0 +1,9 @@
+{
+  "task_id": "synthetic-target-task",
+  "task_group_id": "synthetic-target-entity",
+  "environment_id": "fire-protocol-v1",
+  "phase": "decision",
+  "available_tools": ["search", "final_answer"],
+  "observations": {"needs_primary_lookup": true},
+  "remaining_actions": null
+}

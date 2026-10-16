@@ -9,6 +9,7 @@
 - [研究状态与历史索引](docs/RESEARCH_STATUS.md)：当前状态、历史方向和清理边界。
 - [FIRE 候选经验审计](docs/fire-action-knowledge-audit-20261016.md)：6 条既有轨迹、17 条经验的逐条判断。
 - [历史经验研究设计](docs/egab-action-knowledge-research-20261016.md)：文献依据、实现范围和验证门槛。
+- [操作经验组件](docs/operation-memory.md)：来源绑定、条件选择与交付记录；提供无模型的合成演示，尚无性能提升结论。
 - [论文历史目录](paper/README.md)：旧稿、分析与生成产物。
 - [历史工具与路径清单](docs/repository-map.md)：定位已有实现。
 

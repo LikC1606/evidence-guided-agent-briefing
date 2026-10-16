@@ -2,6 +2,29 @@
 
 This document collects the longer command examples that are intentionally kept out of the README.
 
+## Operation Memory
+
+The optional `operation-memory` component binds drafts to saved actions and observations,
+selects memories using host-provided runtime state, and records delivery separately from
+proposed or executed actions. It supports `rule`, `workflow`, and `raw` presentations;
+`raw` contains the bound source events, with the same prerequisites and completion guard.
+The demo is synthetic and makes no model calls; it validates engineering behavior and
+does not measure task improvement. Existing frozen FIRE runners remain unchanged.
+
+```bash
+egab operation-memory build --sources examples/operation-memory --drafts examples/operation-memory/drafts.json --out /tmp/egab-operation-bank.json
+egab operation-memory audit --sources examples/operation-memory --bank /tmp/egab-operation-bank.json
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format rule
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format workflow
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format raw --max-chars 4096
+egab operation-memory demo --out /tmp/egab-operation-demo
+```
+
+Use a fresh output path. `--no-condition-gate` is an explicit ablation option for
+`select`; it does not supply missing evidence of applicability. The default gate
+requires a true condition and falls back on unknown or false. Details and evidence
+boundaries are in [Operation Memory](operation-memory.md).
+
 ## Main Entry Points
 
 Use either the console script or the repository dispatcher:

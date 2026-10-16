@@ -91,6 +91,16 @@ def check_wheel_install() -> dict[str, object]:
             run_cli_check("egab_version", [str(egab), "--version"], env=isolated_env),
             run_cli_check("egab_doctor", [str(egab), "doctor"], env=isolated_env),
             run_cli_check(
+                "operation_memory_help",
+                [str(egab), "operation-memory", "--help"],
+                env=isolated_env,
+            ),
+            run_cli_check(
+                "operation_memory_demo",
+                [str(egab), "operation-memory", "demo", "--out", str(tmp_path / "operation-memory-demo")],
+                env=isolated_env,
+            ),
+            run_cli_check(
                 "vectorization_assets",
                 [str(egab), "prior-task-vectorization", "--check-only"],
                 env=isolated_env,

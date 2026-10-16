@@ -199,5 +199,6 @@ include-package-data = true
   "examples/activescibench-chem/source_snapshots/*.txt",
 ]
 "examples/discoveryworld" = ["examples/discoveryworld/*.json"]
+"examples/operation-memory" = ["examples/operation-memory/*.json"]
 "references" = ["references/*.md"]
 "docs" = ["docs/*.md"]

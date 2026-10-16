@@ -56,6 +56,10 @@ REQUIRED_SUFFIXES = [
     "examples/minimal/task/arm_artifacts/SEARCH_ONLY/search_only_brief.md",
     "references/structure-vs-prose-protocol-template.md",
     "docs/quickstart.md",
+    "docs/operation-memory.md",
+    "examples/operation-memory/trace.json",
+    "examples/operation-memory/drafts.json",
+    "examples/operation-memory/state.json",
     "docs/confirmatory-protocol-v1.md",
     "docs/yelp-autoresearch-pilot-v2.md",
     "docs/yelp-autoresearch-v3-preregistration.md",
@@ -117,6 +121,8 @@ REQUIRED_SUFFIXES = [
     "assets/confirmatory_tasks/whoandwhen-attribution/verifier_bundle/config.json",
     "assets/confirmatory_tasks/whoandwhen-attribution/verifier_bundle/evaluate.py",
     "scripts/check_wheel_install.py",
+    "scripts/operation_memory.py",
+    "scripts/fire_operation_adapter.py",
 ]
 
 

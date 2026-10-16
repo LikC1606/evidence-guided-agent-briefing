@@ -1,0 +1,47 @@
+{
+  "schema": "egab.operation_drafts.v1",
+  "items": [
+    {
+      "item_id": "primary-record-lookup",
+      "title": "Search primary records for all matching records",
+      "environment_id": "fire-protocol-v1",
+      "kind": "observed_workflow",
+      "review_status": "unreviewed",
+      "phases": ["decision"],
+      "required_tools": ["search"],
+      "condition": "needs_primary_lookup",
+      "min_remaining_actions": null,
+      "steps": [
+        {
+          "tool": "search",
+          "instruction": "Search for the current task's named entity and primary records; inspect the returned material before deciding what it establishes.",
+          "parameter_sources": {"query": "Bind the entity from the current task, rather than copying the historical Example Entity."},
+          "source_spans": [{"path": "trace.json", "event_id": "search-1"}]
+        }
+      ],
+      "expected_observation": "Check that the returned record names the current entity and addresses the requested scope. A successful search alone does not establish the claim.",
+      "abstain_if": "Skip if the task needs no primary lookup or the search tool is unavailable; use current observations when they contradict this advice."
+    },
+    {
+      "item_id": "missing-record-repair-hypothesis",
+      "title": "Search for missing primary records after an incomplete result",
+      "environment_id": "fire-protocol-v1",
+      "kind": "hypothesis",
+      "review_status": "unreviewed",
+      "phases": ["decision"],
+      "required_tools": ["search"],
+      "condition": "needs_primary_lookup",
+      "min_remaining_actions": null,
+      "steps": [
+        {
+          "tool": "search",
+          "instruction": "Try a narrower missing-record query. This source proposed the search but did not execute it.",
+          "parameter_sources": {"query": "Use the current entity and the observed gap, if any."},
+          "source_spans": [{"path": "trace.json", "event_id": "proposal-2"}]
+        }
+      ],
+      "expected_observation": "Unmeasured: no result exists for the proposed source action.",
+      "abstain_if": "Do not treat this unexecuted repair hypothesis as an observed successful workflow."
+    }
+  ]
+}

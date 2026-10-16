@@ -1,0 +1,97 @@
+# 操作经验组件
+
+`egab operation-memory` 将保存的执行记录整理为可检查、可选择的操作经验。
+当前只完成工程接通；合成演示不调用模型，不证明任务性能提升。原冻结 FIRE runner 保持不变。
+
+## 内容与来源
+
+经验草稿引用源轨迹中的实际动作和观察，构建时绑定源文件内容；`audit` 可重新检查这些绑定。
+“实际执行过什么”与“推测应该怎样修复”分别记录，成功标签和事后解释不能将假设升级为已执行操作。
+来源绑定验证记录对应关系，不证明解释正确或经验可以迁移。
+
+宿主在选择前提供当前阶段、工具、显式剩余动作数和可观察状态，不从 prompt 猜测预算。
+条件采用真、假、未知三种值；默认仅真值允许注入，
+缺失状态不解释为假。未知或不适用时不新增经验，空选择保持原 prompt。该回退不删除经验库中的条目。
+`--no-condition-gate` 用于显式对照，不提供新的适用性证据。
+同任务或同任务组的来源不能用于目标任务；任务组和环境版本的正确划分由宿主负责。
+
+同一份来源可按 `raw` 绑定的原始轨迹片段、`workflow` 工作流或 `rule` 规则呈现，便于比较原始材料与提炼内容。
+三种呈现都保留同一组前置条件和完成检查；`raw` 不代表完整源轨迹。
+字符预算不足时跳过，避免截去前置条件或完成检查。比较应记录实际输入、调用、工具动作与提炼成本，
+不能把格式更完整当成方法有效。
+
+## 离线用法
+
+以下输出路径须尚不存在；示例输入都是合成记录。
+
+```bash
+egab operation-memory build --sources examples/operation-memory --drafts examples/operation-memory/drafts.json --out /tmp/egab-operation-bank.json
+egab operation-memory audit --sources examples/operation-memory --bank /tmp/egab-operation-bank.json
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format rule
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format workflow
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format raw --max-chars 4096
+egab operation-memory demo --out /tmp/egab-operation-demo
+```
+
+`demo` 在新目录中生成本地演示产物，供检查来源审计、条件回退和呈现差异。
+示例文件为 [trace.json](../examples/operation-memory/trace.json)、[drafts.json](../examples/operation-memory/drafts.json)
+及 [state.json](../examples/operation-memory/state.json)。
+
+## 接入与记录
+
+[FIRE 适配器](../scripts/fire_operation_adapter.py)提供可选接入点，宿主负责提供真实状态与执行记录。
+选择结果与实际送入 agent 的内容分别记录，不能从检索日志推断经验已经出现在 prompt。
+
+宿主接入示例；`core`、`delegate`、`claim`、`bank` 和 `search_callback` 由现有宿主提供：
+
+```python
+from scripts.operation_memory import OperationRuntime
+from scripts.fire_operation_adapter import ObservedOperationModel, bind_core
+
+runtime = OperationRuntime(
+    bank,
+    task_id="unseen-task",
+    task_group_id="unseen-fact-group",
+    environment_id="fire-protocol-v1",
+    query=claim,
+    split="development",
+)
+model = ObservedOperationModel(
+    delegate,
+    runtime,
+    core.utils.extract_json_from_output,
+    host_state=host_state,
+)
+bound = bind_core(core, model, search_callback)
+# The host's original argument list must use this wrapped model.
+result = bound.verify_atomic_claim(*verify_args, **verify_kwargs)
+```
+
+`host_state` 由宿主提供真实可见的状态；`verify_args`、`verify_kwargs` 使用原调用参数，
+其中模型参数替换为上面构建的 `model`，其他工具权限和预算保持原值。解析函数使用宿主的原 parser，
+不重新猜测模型回复协议。示例沿用既有 FIRE runner 的解析函数；其他宿主传入自己的解析函数。
+`environment_id` 应包含实际工具/API 版本，三份合成样例中的标识仅供演示。
+
+`runtime.events` 保存内存中的使用记录；需要持久化时通过构造参数 `sink` 提供事件写入函数。
+写入失败保留在 `runtime.sink_errors` 和对应事件的 `sink_error_type`，不会替换模型或工具的异常；
+宿主应检查这些错误后再宣称日志完整。完整请求由 delegate/transport 记录，此处通过 prompt 哈希关联。
+`runtime.source_trace(trace_id)` 仅导出宿主实际执行的动作，并保留显式 `split`；默认 `unspecified`，
+确认集和未声明分区的导出均不能通过开发经验构建检查。不要用这个组件给已有整包结果分摊单条信用。
+
+使用记录区分四个阶段：
+
+- `selected`：选择器选中了经验。
+- `delivered`：内容已写入请求并交给 delegate，记录为 `delegate_input`；不保证 provider 实际收到。
+- `proposed`：记录回复和解析结果；只有 `proposed_action` 非空时才存在有效动作提议，尚未证明执行。
+- `executed`：宿主记录了实际动作及返回观察。
+
+没有选中经验时记录 `fallback`；没有有效动作和模型异常时 `proposed_action` 为 null，不能计作有效提议。
+
+proposal 与实际动作匹配仅证明动作对应，不自动证明遵循了经验；该判断保留为未知，需宿主检查。
+这些记录为区分未呈现、未遵循和执行后未奏效提供线索；任务成功仍不等于单条经验造成成功。
+后续先比较未见任务的正确完成与实际成本，再诊断参数、规划、检查和纠错，收益不必限定为新增搜索证据。
+原始轨迹、简单工作流和强提醒应作为对照，目标答案及确认集反馈不用于选择或更新。
+
+既有负结果与保留数据的边界见[研究状态](RESEARCH_STATUS.md)；本组件不改变这些结论。
+当前完整上游 FIRE 源文件在此工程 checkout 中缺失；已验证的是本地协议模拟及既有 runner 的接口约定，
+尚未验证真实上游环境的完整运行。这里没有安装 AppWorld/ALFWorld 或启动新的模型实验。

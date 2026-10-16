@@ -1,5 +1,6 @@
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -51,6 +52,26 @@ def test_build_audit_bind_actual_actions_and_preserve_hypotheses(source):
     assert any(d['reason'] == 'hypothesis_not_selectable' for d in result['decisions'])
     assert all(i['semantic_verification'] == 'not_established' for i in bank['items'])
     assert all(i['target_utility'] == 'unmeasured' for i in bank['items'])
+
+
+def test_selection_is_exactly_reproducible_across_process_hash_seeds(source):
+    root, _, _ = source
+    program = (
+        'import json,sys; from pathlib import Path; '
+        'from scripts.operation_memory import build_bank,render_item,select_operation; '
+        'root=Path(sys.argv[1]); '
+        'bank=build_bank(json.loads((root/"drafts.json").read_text()),root); '
+        'state=json.loads((root/"state.json").read_text()); '
+        'print(json.dumps(select_operation(bank,state,render_item(bank["items"][0],"rule")),'
+        'sort_keys=True))'
+    )
+    results = []
+    for seed in ('0', '1', '42', '123'):
+        result = subprocess.run([sys.executable, '-c', program, str(root)], cwd=ROOT,
+                                env={**os.environ, 'PYTHONHASHSEED': seed},
+                                capture_output=True, text=True, check=True)
+        results.append(result.stdout)
+    assert len(set(results)) == 1
 
 
 @pytest.mark.parametrize('event_id', ['proposal-2', 'context-1', 'nonexistent', 'success'])

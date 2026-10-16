@@ -297,7 +297,7 @@ def _tokens(text):
 def _bm25(items, query):
     """Deterministic lexical retrieval, with no embeddings or learning calls."""
     docs = [Counter(_tokens(render_item(item, 'rule'))) for item in items]
-    terms = set(_tokens(query))
+    terms = sorted(set(_tokens(query)))
     average = sum(sum(d.values()) for d in docs) / max(1, len(docs)) or 1
     scores = []
     for doc in docs:

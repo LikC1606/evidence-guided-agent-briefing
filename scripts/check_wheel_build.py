@@ -58,6 +58,11 @@ REQUIRED_SUFFIXES = [
     "docs/quickstart.md",
     "docs/operation-memory.md",
     "docs/operation-study.md",
+    "docs/appworld-episode.md",
+    "docs/appworld-study.md",
+    "docs/appworld-study-20261016.md",
+    "docs/appworld-readiness-20261016.md",
+    "docs/appworld-baseline-20261016.md",
     "examples/operation-memory/trace.json",
     "examples/operation-memory/drafts.json",
     "examples/operation-memory/state.json",
@@ -128,6 +133,9 @@ REQUIRED_SUFFIXES = [
     "scripts/fire_operation_adapter.py",
     "scripts/operation_study.py",
     "scripts/operation_study_demo.py",
+    "scripts/appworld_episode.py",
+    "scripts/appworld_memory.py",
+    "scripts/appworld_study.py",
 ]
 
 

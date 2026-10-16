@@ -111,6 +111,8 @@ COMMANDS = {
     "memory-utility": "scripts/fire_memory_utility.py",
     "operation-memory": "scripts/operation_memory.py",
     "operation-study": "scripts/operation_study.py",
+    "appworld-episode": "scripts/appworld_episode.py",
+    "appworld-study": "scripts/appworld_study.py",
     "resource-prior-package": "scripts/build_resource_prior_package.py",
     "build-target-lock": "scripts/build_target_lock.py",
     "target-lock": "scripts/build_target_lock.py",

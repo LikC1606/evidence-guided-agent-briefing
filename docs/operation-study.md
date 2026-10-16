@@ -142,7 +142,14 @@ FIRE 用于接口和机制诊断。固定官方 commit 的源码协议回归替�
 外部源码位置由 `EGAB_FIRE_SOURCE_ROOT` 提供，缺失时明确跳过；
 版本和哈希见 [provenance](../tests/fixtures/fire-cd7cb4a/provenance.json)。
 这不能称真实环境的端到端复现；既有负结果不因新增 runner 改写，119 条保留记录不触碰。
-AppWorld 的源码下载尚未提供实际 LFS bundle、数据与运行环境；本轮不将其描述为已集成。
-即使完成 AppWorld 原生 smoke，任务正确性仍须独立终态测试，不能用 `task_completed()` 状态替代。
+[AppWorld 运行准备](appworld-readiness-20261016.md)已完成隔离安装、两条手写训练操作轨迹与独立终态评分，
+并构建一条来源绑定的候选。本页 `operation-study` runner 执行 FIRE 协议；
+AppWorld 使用独立的 [appworld-study](appworld-study.md)入口，以原生终态测试评分。
+[原生 NO_MEMORY episode](appworld-episode.md)已验证真实模型与 provider usage，
+[两条开发基线](appworld-baseline-20261016.md)均通过独立终态测试。
+[首轮 AppWorld 五臂结果](appworld-study-20261016.md)另重新运行了两个场景的十条 episode，全部通过；
+经验已交付，尚未观察到相对强提醒的明确额外收益，美元价格未知。
+不能从来源或无记忆基线的通过推断经验收益。
+AppWorld 任务正确性须使用独立终态测试，不能用 `task_completed()` 状态替代。
 
 当前状态与历史比较见[研究索引](RESEARCH_STATUS.md)。

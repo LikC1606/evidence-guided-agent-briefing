@@ -47,6 +47,41 @@ scores accepted boolean answers against private labels. Other environments need
 their own execution and goal-checker integration. See [Operation Study](operation-study.md)
 for the protocol, failure handling and cost records.
 
+## AppWorld Episode
+
+`appworld-episode` runs one train task with the external AppWorld `base_react`
+prompt, parser and native loop, then grades its saved final state in a separate
+process. AppWorld, its data and Python environment are optional external dependencies.
+
+```bash
+egab appworld-episode run --config episode-config.json --out /path/to/new-episode-output
+```
+
+Use a new output directory and experiment name. Credentials are read from named
+environment variables; transport retries are zero. Without optional memory config,
+the adapter runs `NO_MEMORY`. See [AppWorld Episode](appworld-episode.md) for the complete
+config, budgets, provider usage and independent grading rules.
+
+## AppWorld Study
+
+`appworld-study` freezes and runs the same five arms using the external native
+AppWorld actor and independent final-state grading. Task intent is manually
+annotated from public train instructions. All arms share a gate based on three
+API documents actually returned during the current episode, with at most one
+eligible submitted request receiving the frozen presentation.
+
+```bash
+egab appworld-study freeze --bank /path/to/bank.json --sources /path/to/sources --tasks /path/to/tasks.json --config /path/to/config.json --out /path/to/new-plan.json
+egab appworld-study audit --plan /path/to/new-plan.json
+egab appworld-study run --plan /path/to/new-plan.json --out /path/to/new-run
+egab appworld-study analyze --run /path/to/new-run
+```
+
+Freeze and audit make no model requests. Run requires fresh output, experiment
+and cache paths; it stops after infrastructure or unknown-usage failures.
+Analysis checks archived identities and recomputes costs and paired development
+results. See [AppWorld Study](appworld-study.md) for schemas, exposure and scope.
+
 ## Main Entry Points
 
 Use either the console script or the repository dispatcher:

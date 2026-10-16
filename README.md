@@ -11,6 +11,8 @@
 - [历史经验研究设计](docs/egab-action-knowledge-research-20261016.md)：文献依据、实现范围和验证门槛。
 - [操作经验组件](docs/operation-memory.md)：来源绑定、条件选择与交付记录；提供无模型的合成演示，尚无性能提升结论。
 - [操作经验比较](docs/operation-study.md)：冻结同一经验的五臂比较、外部宿主接入及成本/正确性报告；目前仍无任务收益证据。
+- [AppWorld 五臂结果](docs/appworld-study-20261016.md)：两场景 10 次真实运行全部通过；已确认经验交付，尚未观察到相对强提醒的明确额外收益。
+- [AppWorld 原生基线](docs/appworld-baseline-20261016.md)：此前两条真实无记忆基线与独立评分、实际成本记录。
 - [论文历史目录](paper/README.md)：旧稿、分析与生成产物。
 - [历史工具与路径清单](docs/repository-map.md)：定位已有实现。
 

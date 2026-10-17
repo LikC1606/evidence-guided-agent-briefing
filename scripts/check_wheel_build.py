@@ -60,6 +60,15 @@ REQUIRED_SUFFIXES = [
     "docs/operation-study.md",
     "docs/appworld-episode.md",
     "docs/appworld-study.md",
+    "docs/appworld-prefix-study.md",
+    "docs/appworld-prefix-study-20261016.md",
+    "docs/appworld-candidate-screen-20261016.md",
+    "docs/appworld-candidate-baselines-20261016.md",
+    "docs/appworld-bulk-state-20261017.md",
+    "docs/appworld-bulk-target-baselines-20261017.md",
+    "docs/appworld-content-protocol-20261017.md",
+    "docs/appworld-content-study-20261017.md",
+    "docs/appworld-next-candidate-screen-20261017.md",
     "docs/appworld-study-20261016.md",
     "docs/appworld-readiness-20261016.md",
     "docs/appworld-baseline-20261016.md",
@@ -136,6 +145,12 @@ REQUIRED_SUFFIXES = [
     "scripts/appworld_episode.py",
     "scripts/appworld_memory.py",
     "scripts/appworld_study.py",
+    "scripts/appworld_prefix.py",
+    "scripts/appworld_content_protocol.py",
+    "scripts/appworld_content_probe.py",
+    "scripts/appworld_content_actor.py",
+    "scripts/appworld_content_study.py",
+    "scripts/appworld_content_analysis.py",
 ]
 
 

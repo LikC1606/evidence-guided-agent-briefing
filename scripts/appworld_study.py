@@ -39,6 +39,11 @@ SCOPE = ('Whole-episode development diagnostic with manually pinned content. '
          'This is not a causal experiment from an identical frozen intermediate prefix. '
          'Seeds and alternate instances are not independent task groups. '
          'No automatic selector or generalization claim is established.')
+PREFIX_SCOPE = ('Development diagnostic conditional on identical replayed documentation prefixes. '
+                'Messages, observed docs, database changes, namespace, RNG and remaining budgets '
+                'are checked before a single memory opportunity. Continuation wall allowances '
+                'are newly fixed, not reconstructed historical residuals. Provider sampling is '
+                'uncontrolled; these known development groups do not establish generalization.')
 
 
 def _read(path):
@@ -68,9 +73,12 @@ def _int(value, minimum=0):
 
 
 def _check_config(config):
-    if (not isinstance(config, dict) or set(config) != {
+    required = {
             'schema', 'environment', 'model', 'limits', 'seeds', 'max_memory_chars',
-            'provenance_paths'} or config['schema'] != CONFIG_SCHEMA):
+            'provenance_paths'}
+    if (not isinstance(config, dict) or not required.issubset(config)
+            or set(config) - required not in (set(), {'prefixes', 'replay_wall_seconds'})
+            or config['schema'] != CONFIG_SCHEMA):
         raise ValueError('invalid AppWorld study config fields')
     appworld_episode.validate({'schema': appworld_episode.SCHEMA, 'task_id': 'fixture_1',
         'experiment_name': 'study-validation', 'seed': 0,
@@ -83,6 +91,15 @@ def _check_config(config):
             or not config['provenance_paths']
             or any(not _text(path) for path in config['provenance_paths'])):
         raise ValueError('explicit unique seeds, memory budget and provenance files are required')
+    if 'prefixes' in config:
+        if (not isinstance(config['prefixes'], list) or not config['prefixes']
+                or not _int(config['replay_wall_seconds'], 1)
+                or any(not isinstance(row, dict) or set(row) != {
+                    'task_id', 'seed', 'path', 'boundary_path'}
+                    or not _text(row['task_id']) or type(row['seed']) is not int
+                    or any(not _text(row[key]) or not Path(row[key]).is_absolute()
+                           for key in ('path', 'boundary_path')) for row in config['prefixes'])):
+            raise ValueError('prefix mode needs explicit task/seed capsules and probed boundaries')
     fingerprint(config)
 
 
@@ -95,7 +112,63 @@ def _normalized_config(config):
                                         for path in config['provenance_paths'])
     if len(set(config['provenance_paths'])) != len(config['provenance_paths']):
         raise ValueError('duplicate provenance file')
+    if 'prefixes' in config:
+        for row in config['prefixes']:
+            for key in ('path', 'boundary_path'):
+                row[key] = str(Path(row[key]).resolve())
     return config
+
+
+def _scope(config):
+    return PREFIX_SCOPE if 'prefixes' in config else SCOPE
+
+
+def _check_prefixes(prefixes, tasks, config):
+    from scripts.appworld_prefix import validate_prefix
+    expected = {(task['task_id'], seed) for task in tasks['tasks'] for seed in config['seeds']}
+    seen = set()
+    for row in prefixes:
+        if not isinstance(row, dict) or set(row) != {'capsule', 'boundary'}:
+            raise ValueError('invalid frozen prefix binding')
+        capsule, boundary = row['capsule'], row['boundary']
+        validate_prefix(capsule)
+        key = capsule['task_id'], capsule['seed']
+        if key not in expected or key in seen:
+            raise ValueError('prefixes must cover each task and seed exactly once')
+        seen.add(key)
+        task = next(task for task in tasks['tasks'] if task['task_id'] == key[0])
+        consumed, limits = capsule['consumed'], config['limits']
+        remaining = {'max_steps': limits['max_steps'] - consumed['steps'],
+                     'max_model_calls': limits['max_model_calls'] - consumed['model_calls'],
+                     'max_api_calls': limits['max_api_calls'] - consumed['native_api_calls'],
+                     'max_total_tokens': limits['max_total_tokens'] - consumed['usage']['total_tokens'],
+                     'wall_seconds': limits['wall_seconds']}
+        if (capsule['public_task']['instruction'] != task['instruction']
+                or capsule['source_model'] != {k: v for k, v in config['model'].items() if k != 'responses'}
+                or min(remaining.values()) <= 0
+                or not isinstance(boundary, dict)
+                or boundary.get('schema') != 'egab.appworld_prefix_boundary.v1'
+                or boundary.get('prefix_sha256') != capsule['prefix_sha256']
+                or boundary.get('messages_sha256') != fingerprint(capsule['next_messages'])
+                or boundary.get('consumed') != consumed or boundary.get('probe_only') is not True
+                or boundary.get('remaining_budget') != remaining
+                or not isinstance(boundary.get('state'), dict)
+                or boundary.get('state_sha256') != fingerprint(boundary['state'])):
+            raise ValueError('prefix task, model, budget or offline boundary probe differs')
+    if seen != expected:
+        raise ValueError('missing task/seed prefix')
+
+
+def _prefixes(tasks, config):
+    rows = []
+    for identity in config.get('prefixes', []):
+        capsule = _read(identity['path'])
+        if (capsule['task_id'], capsule['seed']) != (identity['task_id'], identity['seed']):
+            raise ValueError('prefix reference task/seed differs from its capsule')
+        rows.append({'capsule': capsule, 'boundary': _read(identity['boundary_path'])})
+    rows.sort(key=lambda row: (row['capsule']['task_id'], row['capsule']['seed']))
+    _check_prefixes(rows, tasks, config)
+    return rows
 
 
 def _check_tasks(tasks, bank, config, *, public_root=None):
@@ -209,9 +282,12 @@ def _dependencies(python):
 
 def _identities(tasks, config):
     source, root = [Path(config['environment'][key]) for key in ('source', 'root')]
-    code = [_file_identity(Path(__file__).with_name(name), 'egab/scripts/' + name) for name in (
+    names = [
         'appworld_study.py', 'appworld_episode.py', 'appworld_memory.py',
-        'operation_memory.py', 'fire_memory_conditions.py')]
+        'operation_memory.py', 'fire_memory_conditions.py']
+    if 'prefixes' in config:
+        names.append('appworld_prefix.py')
+    code = [_file_identity(Path(__file__).with_name(name), 'egab/scripts/' + name) for name in names]
     package = sorted((source / 'src/appworld').rglob('*.py'))
     agent = sorted((source / 'experiments/code/ace').glob('*.py'))
     if not package or not agent:
@@ -228,11 +304,15 @@ def _identities(tasks, config):
     for task in tasks['tasks']:
         paths.append(data / 'tasks' / task['task_id'] / 'specs.json')
         paths.extend(_public_files(data, 'tasks/' + task['task_id'] + '/dbs'))
+    provenance = [_file_identity(path, f'{index:03d}-' + Path(path).name)
+                  for index, path in enumerate(config['provenance_paths'])]
+    for index, row in enumerate(config.get('prefixes', [])):
+        for key in ('path', 'boundary_path'):
+            provenance.append(_file_identity(row[key], f'prefixes/{index:03d}-{key}.json'))
     return {'code': sorted(code, key=lambda row: row['name']),
             'data': [_file_identity(path, path.relative_to(root).as_posix())
                      for path in sorted(set(paths))],
-            'provenance': [_file_identity(path, f'{index:03d}-' + Path(path).name)
-                           for index, path in enumerate(config['provenance_paths'])],
+            'provenance': provenance,
             'dependencies': _dependencies(config['environment']['python'])}
 
 
@@ -248,8 +328,10 @@ def freeze(bank, sources, tasks, config):
             'config': config, 'source_root': str(Path(sources).resolve()),
             'source_audit': source_audit, 'rendered': _rendered(tasks, bank),
             'schedule': _schedule(tasks, config['seeds']),
-            'selection_mode': 'manual_pinned_content', 'scope': SCOPE,
+            'selection_mode': 'manual_pinned_content', 'scope': _scope(config),
             **_identities(tasks, config)}
+    if 'prefixes' in config:
+        plan['prefixes'] = _prefixes(tasks, config)
     plan['plan_sha256'] = fingerprint(plan)
     return plan
 
@@ -258,6 +340,8 @@ def _check_plan(plan):
     fields = {'schema', 'arms', 'bank', 'tasks', 'config', 'source_root', 'source_audit',
               'rendered', 'schedule', 'selection_mode', 'scope', 'code', 'data', 'provenance',
               'dependencies', 'plan_sha256'}
+    if isinstance(plan, dict) and 'prefixes' in plan.get('config', {}):
+        fields.add('prefixes')
     if (not isinstance(plan, dict) or set(plan) != fields or plan.get('schema') != PLAN_SCHEMA
             or plan.get('plan_sha256') != fingerprint(
                 {key: value for key, value in plan.items() if key != 'plan_sha256'})):
@@ -268,8 +352,10 @@ def _check_plan(plan):
     if (plan['arms'] != list(ARMS)
             or plan['schedule'] != _schedule(plan['tasks'], plan['config']['seeds'])
             or plan['rendered'] != _rendered(plan['tasks'], plan['bank'])
-            or plan['selection_mode'] != 'manual_pinned_content' or plan['scope'] != SCOPE):
+            or plan['selection_mode'] != 'manual_pinned_content' or plan['scope'] != _scope(plan['config'])):
         raise ValueError('frozen arm order, rendered content or study scope changed')
+    if 'prefixes' in plan:
+        _check_prefixes(plan['prefixes'], plan['tasks'], plan['config'])
     for category in ('code', 'data', 'provenance'):
         rows = plan[category]
         if not isinstance(rows, list) or not rows:
@@ -284,6 +370,12 @@ def _check_plan(plan):
                     or re.fullmatch(r'[0-9a-f]{64}', row['sha256']) is None):
                 raise ValueError('invalid or ambiguous frozen file identity')
             names.add(row['name'])
+    native = {row['name'].removeprefix('native/'): row['sha256']
+              for row in plan['code'] if row['name'].startswith('native/')}
+    for row in plan.get('prefixes', []):
+        if row['capsule']['source_implementation']['native_files'] != {
+                name: native.get(name) for name in appworld_episode.NATIVE_FILES}:
+            raise ValueError('prefix native implementation differs from the frozen study')
 
 
 def audit(plan):
@@ -312,7 +404,35 @@ def _episode_config(plan, entry, run_id):
                         'item_id': task['item_id'], 'max_chars': plan['config']['max_memory_chars'],
                         'plan_sha256': plan['plan_sha256'],
                         'task': {key: deepcopy(value) for key, value in task.items() if key != 'item_id'}}
+    if 'prefixes' in plan:
+        row = next(row for row in plan['prefixes'] if (
+            row['capsule']['task_id'], row['capsule']['seed']) == (task['task_id'], entry['seed']))
+        config['prefix'] = {'capsule': deepcopy(row['capsule']), 'probe_only': False,
+                            'expected_state_sha256': row['boundary']['state_sha256'],
+                            'replay_wall_seconds': plan['config']['replay_wall_seconds']}
     return config
+
+
+def prepare_prefix(directory, before_call, out, replay_wall_seconds=120):
+    """Extract only past public interactions and probe them without a provider."""
+    from scripts.appworld_prefix import create_prefix
+    capsule = create_prefix(directory, before_call)
+    config = deepcopy(_read(Path(directory) / 'config.json'))
+    out = Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    _write(out / 'capsule.json', capsule)
+    config['experiment_name'] = 'egab-prefix-probe-' + uuid4().hex
+    config['environment']['cache'] = str(out / 'cache')
+    config['prefix'] = {'capsule': capsule, 'replay_wall_seconds': replay_wall_seconds,
+                        'probe_only': True, 'expected_state_sha256': None}
+    result = appworld_episode.run(config, out / 'probe')
+    if (result.get('status') != 'prefix_ready' or result['actor']['generate_attempts'] != 0
+            or result['actor']['benchmark_model_calls'] != 0):
+        raise ValueError('offline native prefix probe failed; retained artifacts at ' + str(out))
+    return {'status': 'ok', 'prefix_sha256': capsule['prefix_sha256'],
+            'capsule_path': str(out / 'capsule.json'),
+            'boundary_path': str(out / 'probe/prefix-boundary.json'),
+            'model_requests': 0, 'scorer_started': False}
 
 
 def _artifacts(directory):
@@ -398,6 +518,8 @@ def _json_lines(path):
 def _usage(directory, config):
     model, limits = config['model'], config['limits']
     mode = model['mode']
+    debit = config.get('prefix', {}).get('capsule', {}).get('consumed', {}).get(
+        'usage', {}).get('total_tokens', 0)
     root = directory / 'calls'
     folders = sorted(root.iterdir()) if root.is_dir() else []
     usages, timings, failures, overflow = [], [], 0, False
@@ -411,7 +533,7 @@ def _usage(directory, config):
                        for message in messages)):
             raise ValueError('actual model request has no native text message input')
         allowance = appworld_episode.input_bound(messages)
-        output_limit = min(model['max_output_tokens'], limits['max_total_tokens']
+        output_limit = min(model['max_output_tokens'], limits['max_total_tokens'] - debit
                            - sum(usage['total_tokens'] for usage in usages) - allowance)
         expected = {'model': model['name'], 'messages': messages,
                     'temperature': model['temperature'], 'max_tokens': output_limit}
@@ -426,7 +548,8 @@ def _usage(directory, config):
                 usage = appworld_episode.usage_from_response(_read(folder / 'response.json'))
                 usages.append(usage)
                 overflow |= (usage['input_tokens'] > allowance or usage['output_tokens'] > output_limit
-                             or sum(value['total_tokens'] for value in usages) > limits['max_total_tokens'])
+                             or sum(value['total_tokens'] for value in usages) + debit
+                                 > limits['max_total_tokens'])
             except appworld_episode.UsageUnavailable:
                 pass
         if (folder / 'timing.json').is_file():
@@ -611,9 +734,12 @@ def _implementation(directory, plan):
             or identity.get('adapter_sha256') != frozen['egab/scripts/appworld_episode.py']
             or _digest(directory / 'adapter.py') != identity['adapter_sha256']):
         raise ValueError('episode adapter snapshot differs from the frozen implementation')
+    modules = list(appworld_episode.MEMORY_MODULES)
+    if 'prefixes' in plan:
+        modules.append('appworld_prefix')
     expected = {'code/scripts/__init__.py': hashlib.sha256(b'').hexdigest(),
                 **{'code/scripts/' + name + '.py': frozen['egab/scripts/' + name + '.py']
-                   for name in ('appworld_memory', 'operation_memory', 'fire_memory_conditions')}}
+                   for name in modules}}
     if identity.get('adapter_dependencies') != expected:
         raise ValueError('episode memory dependency snapshots differ from the frozen implementation')
     if any(_digest(directory / name) != expected_sha for name, expected_sha in expected.items()):
@@ -638,6 +764,78 @@ def _score(grading, task_id):
     if grading.get('has_full_count') is not full or grading.get('success') is not expected:
         raise ValueError('native success does not match independent test counts')
     return expected
+
+
+def _prefix_record(directory, config, actions, actor):
+    if 'prefix' not in config:
+        return None
+    capsule = config['prefix']['capsule']
+    count = capsule['consumed']['steps']
+    replayed = actions[:count]
+    ignored = {'event_id', 'model_call_index', 'elapsed_seconds'}
+    for index, action in enumerate(replayed):
+        expected = capsule['steps'][index]
+        if {k: v for k, v in action.items() if k not in ignored} != expected['action']:
+            if actor and actor.get('prefix', {}).get('verified'):
+                raise ValueError('verified prefix action differs from the frozen public replay')
+    receipt_path = directory / 'prefix-boundary.json'
+    boundary = _read(receipt_path) if receipt_path.is_file() else None
+    summary = actor.get('prefix') if actor else None
+    verified = bool(summary and summary.get('verified'))
+    if summary and summary.get('boundary') != boundary:
+        raise ValueError('actor prefix summary differs from the archived boundary receipt')
+    if verified:
+        checkpoint = directory / 'replay/checkpoint'
+        files = {path.relative_to(checkpoint).as_posix(): _digest(path)
+                 for path in sorted(checkpoint.rglob('*')) if path.is_file()}
+        remaining = {'max_steps': config['limits']['max_steps'] - count,
+            'max_model_calls': config['limits']['max_model_calls'] - capsule['consumed']['model_calls'],
+            'max_api_calls': config['limits']['max_api_calls'] - capsule['consumed']['native_api_calls'],
+            'max_total_tokens': config['limits']['max_total_tokens'] - capsule['consumed']['usage']['total_tokens'],
+            'wall_seconds': config['limits']['wall_seconds']}
+        if (not isinstance(boundary, dict) or boundary.get('schema') != 'egab.appworld_prefix_boundary.v1'
+                or boundary.get('prefix_sha256') != capsule['prefix_sha256']
+                or boundary.get('messages_sha256') != fingerprint(capsule['next_messages'])
+                or boundary.get('state_sha256') != fingerprint(boundary.get('state'))
+                or boundary.get('state_sha256') != config['prefix']['expected_state_sha256']
+                or boundary.get('consumed') != capsule['consumed']
+                or boundary.get('remaining_budget') != remaining or boundary.get('probe_only') is not False
+                or boundary['state'].get('checkpoint_files') != files
+                or summary.get('replayed_calls') != capsule['consumed']['model_calls']
+                or len(replayed) != count
+                or not _number(boundary.get('reconstruction_seconds'))
+                or not _number(summary.get('continuation_seconds'))):
+            raise ValueError('verified replay boundary differs from the frozen offline probe')
+        for index, step in enumerate(capsule['steps'], 1):
+            folder = directory / 'replay/calls' / f'{index:03d}'
+            if (_read(folder / 'request.json') != step['request']
+                    or _read(folder / 'response.json') != step['raw_response']
+                    or _read(folder / 'provenance.json') != {
+                        'schema': 'egab.appworld_prefix_replay.v1', 'source': 'historical_replay',
+                        'prefix_sha256': capsule['prefix_sha256'], 'source_call_index': index,
+                        'provider_call': False, 'usage_is_historical': True}):
+                raise ValueError('historical replay archives differ from the frozen prefix')
+        request_path = directory / 'calls/001/request.json'
+        if request_path.is_file():
+            request = _read(request_path)
+            messages = request.get('messages', request.get('input'))
+            expected = deepcopy(capsule['next_messages'])
+            item = next(item for item in config['memory']['bank']['items']
+                        if item['item_id'] == config['memory']['item_id'])
+            arm = config['memory']['arm']
+            brief = (ADVISORY + render_item(item, FORMATS[arm]) if arm in FORMATS
+                     else REMINDER if arm == 'STRONG_REMINDER' else '')
+            last_user = max(i for i, message in enumerate(expected) if message['role'] == 'user')
+            expected[last_user]['content'] += brief
+            if messages != expected:
+                raise ValueError('first continuation request differs from the common prefix and frozen brief')
+    return {'verified': verified, 'prefix_sha256': capsule['prefix_sha256'],
+            'state_sha256': boundary.get('state_sha256') if boundary else None,
+            'historical_consumed': deepcopy(capsule['consumed']),
+            'reconstruction_native_api_calls': sum(len(action['native_api_calls']) for action in replayed),
+            'reconstruction_execute_attempts': len(replayed),
+            'reconstruction_seconds': boundary.get('reconstruction_seconds') if boundary else None,
+            'continuation_seconds': summary.get('continuation_seconds') if summary else None}
 
 
 def _record(directory, plan, entry, run_id):
@@ -681,6 +879,7 @@ def _record(directory, plan, entry, run_id):
     if costs['actor_seconds'] is not None and not _number(costs['actor_seconds']):
         raise ValueError('invalid actor elapsed seconds')
     native_success = _score(grading, config['task_id'])
+    prefix = _prefix_record(directory, config, actions, actor)
     status, success = 'infrastructure_failure', None
     task = plan['tasks']['tasks'][entry['task_index']]
     if actor is not None:
@@ -728,16 +927,21 @@ def _record(directory, plan, entry, run_id):
                            and type(processes.get('actor')) is int and type(processes.get('score')) is int
                            and processes.get('actor') == processes.get('score') == 0
                            and (directory / 'trace.json').is_file())
+        if prefix is not None and not prefix['verified']:
+            complete = native_complete = False
         expected_native_success = None
         if native_complete:
             limits = config['limits']
+            consumed = config.get('prefix', {}).get('capsule', {}).get('consumed', {})
+            budget_seconds = prefix['continuation_seconds'] if prefix else costs['actor_seconds']
             within = (not episode.get('actor_deadline_exceeded') and not actor.get('deadline_exceeded')
                       and not actor.get('token_allowance_exceeded')
-                      and costs['total_tokens'] <= limits['max_total_tokens']
-                      and costs['generate_attempts'] <= limits['max_model_calls']
+                      and costs['total_tokens'] + consumed.get('usage', {}).get('total_tokens', 0)
+                          <= limits['max_total_tokens']
+                      and costs['generate_attempts'] + consumed.get('model_calls', 0) <= limits['max_model_calls']
                       and native_api_calls <= limits['max_api_calls']
-                      and costs['actor_seconds'] is not None
-                      and costs['actor_seconds'] <= limits['wall_seconds']
+                      and budget_seconds is not None
+                      and budget_seconds <= limits['wall_seconds']
                       and len(actions) <= limits['max_steps']
                       and all(len(action['native_api_calls']) <= limits['max_api_calls_per_step']
                               for action in actions))
@@ -747,9 +951,22 @@ def _record(directory, plan, entry, run_id):
         if (episode.get('status') != ('scored' if native_complete else 'incomplete')
                 or episode.get('task_success') is not expected_native_success):
             raise ValueError('episode completion or task success differs from native evidence')
+    if prefix is not None:
+        costs['logical_native_api_calls'] = costs['native_api_calls']
+        costs['reconstruction_native_api_calls'] = prefix['reconstruction_native_api_calls']
+        costs['reconstruction_seconds'] = prefix['reconstruction_seconds']
+        if costs['native_api_calls'] is not None:
+            costs['native_api_calls'] -= prefix['reconstruction_native_api_calls']
+        costs['known_partial_native_api_calls'] -= prefix['reconstruction_native_api_calls']
+        costs['total_actor_seconds_including_reconstruction'] = costs['actor_seconds']
+        costs['actor_seconds'] = prefix['continuation_seconds']
+        costs['historical_prefix_usage'] = deepcopy(prefix['historical_consumed']['usage'])
+        costs['logical_total_tokens'] = (costs['total_tokens'] + costs['historical_prefix_usage']['total_tokens']
+                                        if costs['total_tokens'] is not None else None)
     return {**entry, 'task_id': task['task_id'], 'task_group_id': task['task_group_id'],
             'status': status, 'task_success': success, 'native_success': native_success,
             'costs': costs, 'memory': exposure, 'environment_identity_verified': environment_ok,
+            **({'prefix': prefix} if prefix is not None else {}),
             'infrastructure_error_type': (record.get('run_error_type') or
                                            (actor.get('error_type') if actor else None))}
 
@@ -848,6 +1065,12 @@ def analyze(out):
             summary[key] = sum(values) if selected and all(value is not None for value in values) else None
         for key in ('input_tokens', 'output_tokens', 'total_tokens'):
             summary['known_partial_' + key] = sum(row['costs']['known_partial_' + key] for row in selected)
+        if 'prefixes' in plan:
+            for key in ('reconstruction_native_api_calls', 'logical_native_api_calls',
+                        'logical_total_tokens', 'reconstruction_seconds'):
+                values = [row['costs'][key] for row in selected]
+                summary[key] = sum(values) if selected and all(value is not None for value in values) else None
+            summary['prefix_verified_episodes'] = sum(row['prefix']['verified'] for row in selected)
         arms[arm] = summary
     incomplete = bool(missing or any(row['task_success'] is None for row in records))
     exposed = sum(row['memory']['delivered_calls'] for row in records if row['arm'] in FORMATS)
@@ -866,7 +1089,10 @@ def analyze(out):
                               for arm in ('WORKFLOW', 'RULE')},
             'experience_effect': ('unmeasured_scripted' if plan['config']['model']['mode'] == 'scripted'
                                   else 'no_exposure' if not exposed else 'see_development_paired_diagnostics'),
-            'selection_mode': 'manual_pinned_content', 'scope': SCOPE}
+            'selection_mode': 'manual_pinned_content', 'scope': _scope(plan['config']),
+            **({'cost_scope': 'Continuation provider usage/API/time; historical prefix and reconstruction '
+                              'overhead are separate. Complete logical paths debit historical prefix usage.'}
+               if 'prefixes' in plan else {})}
 
 
 def main(argv=None):
@@ -875,6 +1101,11 @@ def main(argv=None):
     create = commands.add_parser('freeze')
     for name in ('bank', 'sources', 'tasks', 'config', 'out'):
         create.add_argument('--' + name, type=Path, required=True)
+    prefix = commands.add_parser('prepare-prefix')
+    prefix.add_argument('--episode', type=Path, required=True)
+    prefix.add_argument('--before-call', type=int, required=True)
+    prefix.add_argument('--out', type=Path, required=True)
+    prefix.add_argument('--replay-wall-seconds', type=int, default=120)
     check = commands.add_parser('audit')
     check.add_argument('--plan', type=Path, required=True)
     execute = commands.add_parser('run')
@@ -884,7 +1115,9 @@ def main(argv=None):
     report.add_argument('--run', type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        if args.command == 'freeze':
+        if args.command == 'prepare-prefix':
+            result = prepare_prefix(args.episode, args.before_call, args.out, args.replay_wall_seconds)
+        elif args.command == 'freeze':
             plan = freeze(_read(args.bank), args.sources, _read(args.tasks), _read(args.config))
             _write(args.out, plan)
             result = {'status': 'ok', 'plan_sha256': plan['plan_sha256'], 'episodes': len(plan['schedule'])}

@@ -14,6 +14,7 @@ import math
 import os
 from pathlib import Path
 import re
+import random
 import signal
 import shutil
 import subprocess
@@ -47,6 +48,18 @@ class ProviderFailure(Exception):
 
 class UsageUnavailable(Exception):
     pass
+
+
+class PrefixReady(Exception):
+    pass
+
+
+def helper_modules(config):
+    names = list(MEMORY_MODULES) if 'memory' in config else []
+    if 'prefix' in config:
+        names.extend(name for name in ('appworld_prefix', 'operation_memory',
+                                        'fire_memory_conditions') if name not in names)
+    return names
 
 
 def read(path):
@@ -83,14 +96,14 @@ def verify_implementation(config, out):
         path = (out / name).resolve()
         if not path.is_relative_to(out) or digest(path) != expected:
             raise ValueError('adapter dependency snapshot changed')
-    if 'memory' in config:
+    if helper_modules(config):
         import importlib
-        for name in MEMORY_MODULES:
+        for name in helper_modules(config):
             relative = 'code/scripts/' + name + '.py'
             module = importlib.import_module('scripts.' + name)
             if (relative not in implementation.get('adapter_dependencies', {})
                     or Path(module.__file__).resolve() != out / relative):
-                raise ValueError('memory helper was not loaded from the episode archive')
+                raise ValueError('helper was not loaded from the episode archive')
 
 
 def clock():
@@ -101,7 +114,7 @@ def clock():
 def validate(config):
     required = {'schema', 'task_id', 'experiment_name', 'environment', 'model', 'limits', 'seed'}
     if (not isinstance(config, dict) or not required.issubset(config)
-            or set(config) - required - {'memory'}
+            or set(config) - required - {'memory', 'prefix'}
             or config['schema'] != SCHEMA
             or not re.fullmatch(r'[a-z0-9]+_[123]', config['task_id'])
             or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,110}', config['experiment_name'])
@@ -151,6 +164,29 @@ def validate(config):
     if 'memory' in config:
         from scripts.appworld_memory import validate_memory
         validate_memory(config['memory'], config['task_id'], ENVIRONMENT_ID)
+    if 'prefix' in config:
+        from scripts.appworld_prefix import validate_prefix
+        prefix = config['prefix']
+        if (not isinstance(prefix, dict) or set(prefix) != {
+                'capsule', 'replay_wall_seconds', 'expected_state_sha256', 'probe_only'}
+                or type(prefix['replay_wall_seconds']) is not int
+                or prefix['replay_wall_seconds'] <= 0 or 'memory' not in config
+                or type(prefix['probe_only']) is not bool
+                or (prefix['expected_state_sha256'] is None and not prefix['probe_only'])
+                or (prefix['expected_state_sha256'] is not None and (not isinstance(
+                    prefix['expected_state_sha256'], str) or not re.fullmatch(
+                        r'[0-9a-f]{64}', prefix['expected_state_sha256'])))):
+            raise ValueError('prefix replay requires a capsule, replay deadline and memory gate')
+        capsule = prefix['capsule']
+        validate_prefix(capsule)
+        consumed = capsule['consumed']
+        if (capsule['task_id'] != config['task_id'] or capsule['seed'] != config['seed']
+                or capsule['source_model'] != {k: v for k, v in model.items() if k != 'responses'}
+                or any(consumed[key] >= limits[limit] for key, limit in (
+                    ('steps', 'max_steps'), ('model_calls', 'max_model_calls'),
+                    ('native_api_calls', 'max_api_calls')))
+                or consumed['usage']['total_tokens'] >= limits['max_total_tokens']):
+            raise ValueError('prefix identity, model or remaining budget differs from the episode')
 
 
 def usage_from_response(response):
@@ -185,9 +221,13 @@ class RecordedTransport:
         self.before_request = None
         self.memory = None
         self.remaining_actions = None
+        self.prefix = None
+        self.prefix_boundary = None
+        self.prefix_verified = False
         self.client = client
         self.responses_client = None
-        if config['model']['mode'] == 'live' and client is None:
+        if (config['model']['mode'] == 'live' and client is None
+                and not config.get('prefix', {}).get('probe_only')):
             import httpx
             model = config['model']
             credential = os.environ.get(model['api_key_env'])
@@ -208,14 +248,25 @@ class RecordedTransport:
         limits, model = self.config['limits'], self.config['model']
         if self.before_request is not None:
             self.before_request()
-        if self.calls >= limits['max_model_calls'] or clock() - self.started >= limits['wall_seconds']:
+        if self.prefix is not None:
+            if self.prefix.needs_replay:
+                return self.prefix.replay(messages)
+            if not self.prefix_verified:
+                self.prefix.check_boundary(messages)
+                self.prefix_boundary(messages)
+                self.prefix_verified = True
+                self.started = clock()
+        consumed = self.config.get('prefix', {}).get('capsule', {}).get('consumed', {})
+        if (self.calls + consumed.get('model_calls', 0) >= limits['max_model_calls']
+                or clock() - self.started >= limits['wall_seconds']):
             raise BudgetExhausted('model call or wall limit reached')
         prepared = None
         if self.memory is not None:
             prepared = self.memory.prepare(messages, remaining_actions=self.remaining_actions())
             messages = prepared['messages']
         allowance = input_bound(messages)
-        remaining = limits['max_total_tokens'] - self.tokens - allowance
+        token_debit = consumed.get('usage', {}).get('total_tokens', 0)
+        remaining = limits['max_total_tokens'] - token_debit - self.tokens - allowance
         output_limit = min(model['max_output_tokens'], remaining)
         if output_limit <= 0:
             raise BudgetExhausted('insufficient remaining token allowance')
@@ -265,7 +316,7 @@ class RecordedTransport:
             self.usages.append(usage)
             self.tokens += usage['total_tokens']
             if (usage['input_tokens'] > allowance or usage['output_tokens'] > output_limit
-                    or self.tokens > limits['max_total_tokens']):
+                    or self.tokens + token_debit > limits['max_total_tokens']):
                 self.token_allowance_exceeded = True
                 raise BudgetExhausted('provider usage exceeded the reserved allowance')
             if responses_wire:
@@ -350,6 +401,9 @@ def actor(config, out):
         raise FileExistsError('native task output exists; refusing destructive initialization')
     started = clock()
     transport = RecordedTransport(config, out, started)
+    if 'prefix' in config:
+        from scripts.appworld_prefix import PrefixReplay
+        transport.prefix = PrefixReplay(config['prefix']['capsule'], out)
     # Constructor uses only litellm signature inspection. The network boundary is
     # replaced before generate. This avoids upstream hard-coded SDK credentials.
     agent = BaseAgent.from_dict({
@@ -373,16 +427,27 @@ def actor(config, out):
     events, api_calls = [], []
     state = {'world_closed': False, 'supervisor_marked_complete': None,
              'native_interactions': 0, 'native_api_calls': 0, 'parent_deadline_exceeded': False}
+    prefix_boundary = None
+
+    def budget_clock():
+        if transport.prefix is not None and not transport.prefix_verified:
+            return started, config['prefix']['replay_wall_seconds']
+        return transport.started, limits['wall_seconds']
 
     def check_deadline():
-        if state['parent_deadline_exceeded'] or clock() - started >= limits['wall_seconds']:
+        began, seconds = budget_clock()
+        if state['parent_deadline_exceeded'] or clock() - began >= seconds:
             raise BudgetExhausted('actor wall deadline reached')
 
     def initialize(world):
+        nonlocal prefix_boundary
         assert world.task.ground_truth is None
-        write(out / 'public-task.json', {'task_id': world.task_id,
+        public_task = {'task_id': world.task_id,
               'task_group_id': world.task_id.rsplit('_', 1)[0], 'dataset': 'train',
-              'instruction': world.task.instruction, 'supervisor': dict(world.task.supervisor)})
+              'instruction': world.task.instruction, 'supervisor': dict(world.task.supervisor)}
+        write(out / 'public-task.json', public_task)
+        if transport.prefix is not None and public_task != config['prefix']['capsule']['public_task']:
+            raise ValueError('replay public task differs from the frozen prefix')
         original_execute, original_close = world.execute, world.close
         inside_execute = False
         step_api_start = 0
@@ -443,6 +508,57 @@ def actor(config, out):
 
         transport.before_request = check_api_budget
 
+        def verify_prefix_boundary(messages):
+            nonlocal prefix_boundary
+            from scripts.operation_memory import fingerprint
+            capsule = config['prefix']['capsule']
+            if (world.num_interactions != capsule['consumed']['steps']
+                    or len(api_calls) != capsule['consumed']['native_api_calls']
+                    or transport.memory.summary()['observations'] != {
+                        'task_requires_current_user_spotify_playlist_library': True,
+                        'observed_api_docs_match_spotify_library_contract': True}):
+                raise ValueError('prefix counters or actually observed memory gate differ')
+            # Native checkpoints identify database changes; replay also restores
+            # the namespace, history, counters and Python RNG checked below.
+            checkpoint_id = world.save_state('egab-prefix-boundary')
+            checkpoint = Path(world.output_checkpoints_directory) / str(checkpoint_id)
+            files = {path.relative_to(checkpoint).as_posix(): digest(path)
+                     for path in sorted(checkpoint.rglob('*')) if path.is_file()}
+            if not files:
+                raise ValueError('native prefix checkpoint is empty')
+            shutil.copytree(checkpoint, out / 'replay/checkpoint')
+            environment_state = {
+                'checkpoint_files': files, 'python_rng_sha256': fingerprint(random.getstate()),
+                'namespace': {key: deepcopy(world.shell.user_ns[key])
+                              for key in capsule['namespace_names']},
+                'native_interactions': world.num_interactions,
+                'api_calls_sha256': fingerprint(api_calls),
+                'api_docs': transport.memory.summary()['api_docs'],
+                'observations': transport.memory.summary()['observations']}
+            consumed = capsule['consumed']
+            prefix_boundary = {
+                'schema': 'egab.appworld_prefix_boundary.v1',
+                'prefix_sha256': capsule['prefix_sha256'],
+                'messages_sha256': fingerprint(messages), 'state': environment_state,
+                'state_sha256': fingerprint(environment_state), 'consumed': deepcopy(consumed),
+                'remaining_budget': {
+                    'max_steps': limits['max_steps'] - consumed['steps'],
+                    'max_model_calls': limits['max_model_calls'] - consumed['model_calls'],
+                    'max_api_calls': limits['max_api_calls'] - consumed['native_api_calls'],
+                    'max_total_tokens': limits['max_total_tokens'] - consumed['usage']['total_tokens'],
+                    'wall_seconds': limits['wall_seconds']},
+                'reconstruction_seconds': clock() - started,
+                'probe_only': config['prefix']['probe_only']}
+            write(out / 'prefix-boundary.json', prefix_boundary)
+            if (config['prefix']['expected_state_sha256'] is not None
+                    and prefix_boundary['state_sha256'] != config['prefix']['expected_state_sha256']):
+                raise ValueError('replayed prefix state differs from the probed frozen boundary')
+            check_deadline()
+            if config['prefix']['probe_only']:
+                raise PrefixReady()
+
+        transport.prefix_boundary = verify_prefix_boundary
+
         def execute(code):
             nonlocal inside_execute, step_api_start
             used = len(api_calls)
@@ -451,8 +567,9 @@ def actor(config, out):
             if remaining <= 0:
                 raise BudgetExhausted('API limit reached before execute')
             began = clock()
+            budget_started, seconds = budget_clock()
             world.timeout_seconds = min(limits['execute_timeout_seconds'],
-                                         limits['wall_seconds'] - (began - started))
+                                         seconds - (began - budget_started))
             inside_execute, step_api_start = True, used
             observation, error_type = None, None
             try:
@@ -477,6 +594,8 @@ def actor(config, out):
                     'model_call_index': transport.calls, 'elapsed_seconds': clock() - began}
                 events.append(event)
                 append(out / 'actions.jsonl', event)
+                if transport.prefix is not None and not transport.prefix_verified:
+                    transport.prefix.check_action(event)
 
         def close():
             try:
@@ -504,6 +623,8 @@ def actor(config, out):
         agent.solve_task(config['task_id'], experiment_name=config['experiment_name'])
         if state['supervisor_marked_complete']:
             status = 'supervisor_complete'
+    except PrefixReady:
+        status = 'prefix_ready'
     except BudgetExhausted as exc:
         status, budget_reason = 'budget_exhausted', str(exc)
     except (ProviderFailure, UsageUnavailable) as exc:
@@ -518,7 +639,8 @@ def actor(config, out):
     usage_complete = len(transport.usages) == transport.calls
     summary = {'schema': 'egab.appworld_actor.v1', 'status': status, 'error_type': error_type,
         'budget_reason': budget_reason,
-        'deadline_exceeded': state['parent_deadline_exceeded'] or clock() - started >= limits['wall_seconds'],
+        'deadline_exceeded': (state['parent_deadline_exceeded']
+                              or clock() - budget_clock()[0] >= budget_clock()[1]),
         'task_id': config['task_id'], 'task_group_id': config['task_id'].rsplit('_', 1)[0],
         'experiment_name': config['experiment_name'], 'environment_id': ENVIRONMENT_ID,
         'model_mode': config['model']['mode'], 'requested_model': config['model']['name'],
@@ -536,6 +658,11 @@ def actor(config, out):
         'ground_truth_loaded_in_actor': False, 'elapsed_seconds': clock() - started,
         'memory': transport.memory.summary() if transport.memory is not None else None,
         'clock': 'clock_gettime(CLOCK_MONOTONIC)'}
+    if transport.prefix is not None:
+        summary['prefix'] = {
+            'replayed_calls': transport.prefix.index, 'verified': transport.prefix_verified,
+            'boundary': prefix_boundary,
+            'continuation_seconds': clock() - transport.started if transport.prefix_verified else None}
     write(out / 'actor.json', summary)
     write(out / 'trace.json', {'schema': 'egab.operation_trace.v1',
         'trace_id': config['experiment_name'] + ':' + config['task_id'],
@@ -587,11 +714,14 @@ def run(config, out):
         raise FileExistsError('episode output already exists')
     if native_task_path(config).parent.parent.exists():
         raise FileExistsError('experiment name already exists; choose a fresh name')
-    if config['model']['mode'] == 'live':
+    if config['model']['mode'] == 'live' and not config.get('prefix', {}).get('probe_only'):
         if not os.environ.get(config['model']['api_key_env']):
             raise ValueError('configured credential environment variable is empty')
     environment = config['environment']
     provenance = {name: digest(Path(environment['source']) / name) for name in NATIVE_FILES}
+    if ('prefix' in config
+            and config['prefix']['capsule']['source_implementation']['native_files'] != provenance):
+        raise ValueError('native implementation differs from the source prefix')
     out.mkdir(parents=True)
     # Reserve a fresh experiment directory; the native constructor may only
     # initialize a still-nonexistent task output below this reservation.
@@ -599,13 +729,13 @@ def run(config, out):
     adapter_snapshot = out / 'adapter.py'
     shutil.copyfile(__file__, adapter_snapshot)
     dependencies = {}
-    if 'memory' in config:
+    if helper_modules(config):
         import importlib
         package = out / 'code/scripts'
         package.mkdir(parents=True)
         (package / '__init__.py').touch(exist_ok=False)
         dependencies['code/scripts/__init__.py'] = digest(package / '__init__.py')
-        for name in MEMORY_MODULES:
+        for name in helper_modules(config):
             module = importlib.import_module('scripts.' + name)
             relative = 'code/scripts/' + name + '.py'
             shutil.copyfile(module.__file__, out / relative)
@@ -619,7 +749,10 @@ def run(config, out):
     started = clock()
     states = {}
     actor_deadline_exceeded = False
-    for phase, timeout in [('actor', config['limits']['wall_seconds']), ('score', 120)]:
+    actor_timeout = config['limits']['wall_seconds'] + config.get('prefix', {}).get('replay_wall_seconds', 0)
+    phases = [('actor', actor_timeout)] + ([] if config.get('prefix', {}).get('probe_only')
+                                          else [('score', 120)])
+    for phase, timeout in phases:
         if phase == 'score' and (states.get('actor') != 0 or not (out / 'actor.json').exists()
                                 or not read(out / 'actor.json').get('world_closed')):
             states[phase] = 'not_run_actor_incomplete'
@@ -651,10 +784,15 @@ def run(config, out):
                     and grading and grading['has_full_count']
                     and states.get('actor') == states.get('score') == 0
                     and (out / 'trace.json').is_file())
+    if 'prefix' in config:
+        complete = complete and bool(actor_summary.get('prefix', {}).get('verified'))
+    token_debit = config.get('prefix', {}).get('capsule', {}).get('consumed', {}).get(
+        'usage', {}).get('total_tokens', 0)
     within_limits = bool(complete and not actor_deadline_exceeded
                          and not actor_summary.get('deadline_exceeded')
                          and not actor_summary.get('token_allowance_exceeded')
-                         and actor_summary['usage']['total_tokens'] <= config['limits']['max_total_tokens'])
+                         and actor_summary['usage']['total_tokens'] + token_debit
+                             <= config['limits']['max_total_tokens'])
     result = {'schema': 'egab.appworld_episode.v1', 'status': 'scored' if complete else 'incomplete',
         'task_id': config['task_id'], 'experiment_name': config['experiment_name'],
         'arm': config.get('memory', {}).get('arm', 'NO_MEMORY'),
@@ -665,6 +803,11 @@ def run(config, out):
         'scope': ('Single native episode with manually pinned optional memory; compare in study'
                   if 'memory' in config else
                   'Single native baseline episode; experience benefit unmeasured')}
+    if (config.get('prefix', {}).get('probe_only') and actor_summary
+            and actor_summary.get('status') == 'prefix_ready' and actor_summary['world_closed']
+            and states.get('actor') == 0 and not actor_deadline_exceeded):
+        result['status'] = 'prefix_ready'
+        result['scope'] = 'Offline native prefix reconstruction; no model request or scoring'
     write(out / 'episode.json', result)
     return result
 

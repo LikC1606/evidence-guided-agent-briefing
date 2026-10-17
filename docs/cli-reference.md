@@ -4,6 +4,19 @@ This document collects the longer command examples that are intentionally kept o
 
 ## Operation Memory
 
+AppWorld 的独立四臂开发协议提供 `python scripts/appworld_content_protocol.py`
+的 `freeze`、`audit`、`preflight`；仅冻结和离线构造原生续跑请求，没有 live runner。
+内容同一性、来源标签归因和命令见[四臂内容协议](appworld-content-protocol-20261017.md)。
+
+正式续跑使用独立入口 `python scripts/appworld_content_study.py`，依次执行
+`freeze --protocol OLD_PLAN --preflight OLD_PREFLIGHT --out FRESH_FREEZE`、
+`preflight --plan FRESH_FREEZE/plan.json --out FRESH_READINESS`、
+`run --plan FRESH_FREEZE/plan.json --readiness FRESH_READINESS/readiness.json --out FRESH_RUN`。
+`run` 从冻结的 key 环境变量读取凭证，也可用 `--provider-config` 指定匹配模型、
+wire API 和 endpoint 的本地配置；凭证不会写入计划或传给独立评分进程。
+`analyze --run FRESH_RUN` 从原始记录重新核算。
+固定八条、零重试、故障停止及成本口径见[四臂正式比较](appworld-content-study-20261017.md)。
+
 The optional `operation-memory` component binds drafts to saved actions and observations,
 selects memories using host-provided runtime state, and records delivery separately from
 proposed or executed actions. It supports `rule`, `workflow`, and `raw` presentations;
@@ -81,6 +94,9 @@ Freeze and audit make no model requests. Run requires fresh output, experiment
 and cache paths; it stops after infrastructure or unknown-usage failures.
 Analysis checks archived identities and recomputes costs and paired development
 results. See [AppWorld Study](appworld-study.md) for schemas, exposure and scope.
+The optional [identical-prefix mode](appworld-prefix-study.md) first runs
+`egab appworld-study prepare-prefix --episode /path/to/original --before-call 3 --out /path/to/new-prefix`
+without model requests, then freezes capsules and offline boundary identities into a new study.
 
 ## Main Entry Points
 

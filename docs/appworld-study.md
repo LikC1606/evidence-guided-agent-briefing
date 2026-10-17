@@ -6,6 +6,13 @@
 源码为 [appworld_study.py](../scripts/appworld_study.py) 和
 [appworld_memory.py](../scripts/appworld_memory.py)。外部环境准备见 [readiness](appworld-readiness-20261016.md)。
 首轮两个开发场景的真实运行与结论见 [五臂结果](appworld-study-20261016.md)。
+同一文档前缀的配对续跑与独立成本核算见 [相同前缀诊断](appworld-prefix-study.md)。
+另有独立的[四臂内容正式结果](appworld-content-study-20261017.md)：
+八条续跑全部通过，未观察到批量策略的新增采用或来源经验相对无记忆的调用/API 收益。
+该内容协议及其同场景开发例外不改变本页五臂接口的排除规则。
+随后完成[不同机制的四条自然基线](appworld-next-candidate-screen-20261017.md)：
+歌曲极值、转账聚合和最新请求退款均通过，未发现预选机制覆盖的实际缺口，
+按冻结门槛结束本批候选；一次自行恢复的沙箱模块错误另行保留。
 
 ## 比较对象与条件
 
@@ -70,6 +77,7 @@ actor memory 汇总区分 opportunity、submitted、delivered；NO_MEMORY 的 de
 unknown 与 missing 不进入有效配对；已知部分成本仍保留，美元价格未知为 `null`。
 
 这是完整任务层面的开发比较，不是从相同中间前缀出发的因果实验。
+可选的相同前缀模式须先离线重放、冻结边界身份，再从该状态继续五臂；其适用范围另见上述协议。
 重复 seed 和同场景变体不增加独立场景数。没有实际交付的运行不能作为经验收益证据；
 两条已知基线结果的开发任务也不能支持确认性、泛化或总体成功率结论。
 

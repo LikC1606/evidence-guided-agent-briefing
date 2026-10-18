@@ -6,7 +6,7 @@ This document collects the longer command examples that are intentionally kept o
 
 AppWorld 的独立四臂开发协议提供 `python scripts/appworld_content_protocol.py`
 的 `freeze`、`audit`、`preflight`；仅冻结和离线构造原生续跑请求，没有 live runner。
-内容同一性、来源标签归因和命令见[四臂内容协议](appworld-content-protocol-20261017.md)。
+内容同一性、来源标签归因和命令见[四臂内容协议](../history/docs/appworld-content-protocol-20261017.md)。
 
 正式续跑使用独立入口 `python scripts/appworld_content_study.py`，依次执行
 `freeze --protocol OLD_PLAN --preflight OLD_PREFLIGHT --out FRESH_FREEZE`、
@@ -15,7 +15,7 @@ AppWorld 的独立四臂开发协议提供 `python scripts/appworld_content_prot
 `run` 从冻结的 key 环境变量读取凭证，也可用 `--provider-config` 指定匹配模型、
 wire API 和 endpoint 的本地配置；凭证不会写入计划或传给独立评分进程。
 `analyze --run FRESH_RUN` 从原始记录重新核算。
-固定八条、零重试、故障停止及成本口径见[四臂正式比较](appworld-content-study-20261017.md)。
+固定八条、零重试、故障停止及成本口径见[四臂正式比较](../history/docs/appworld-content-study-20261017.md)。
 
 The optional `operation-memory` component binds drafts to saved actions and observations,
 selects memories using host-provided runtime state, and records delivery separately from

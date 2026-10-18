@@ -12,8 +12,11 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
     text = (ROOT / "docs" / "github-release-checklist.md").read_text(encoding="utf-8")
     required = [
         "docs/quickstart.md",
-        "docs/collaborator-handoff.md",
-        "docs/contribution-upgrade.md",
+        "docs/operation-memory.md",
+        "docs/operation-study.md",
+        "history/README.md",
+        "history/catalog.md",
+        "history/manifest.json",
         "python -m pip install -e .",
         "python -m pip wheel --no-build-isolation --no-deps",
         "egab self-test",
@@ -34,6 +37,7 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
         "make cleanup-plan",
         "scripts/check_doc_links.py",
         "scripts/check_repository_manifest.py",
+        "scripts/history_archive.py verify",
         "experiment protocol",
         "process metrics",
         "endpoint metrics",
@@ -53,8 +57,8 @@ def test_release_checklist_covers_current_engineering_surface() -> None:
         assert needle not in text
 
 
-def test_release_notes_record_current_acceptance_snapshot() -> None:
-    text = (ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+def test_archived_release_notes_preserve_acceptance_snapshot() -> None:
+    text = (ROOT / "history/project/RELEASE_NOTES.md").read_text(encoding="utf-8")
     required = [
         "python scripts/check_wheel_build.py",
         "python scripts/check_wheel_install.py",
@@ -70,8 +74,8 @@ def test_release_notes_record_current_acceptance_snapshot() -> None:
         assert needle not in text
 
 
-def test_staging_plan_uses_current_acceptance_snapshot() -> None:
-    text = (ROOT / "STAGING_PLAN.md").read_text(encoding="utf-8")
+def test_archived_staging_plan_preserves_acceptance_snapshot() -> None:
+    text = (ROOT / "history/project/STAGING_PLAN.md").read_text(encoding="utf-8")
     required = [
         "python scripts/check_wheel_build.py",
         "pytest: `214 passed`",
@@ -85,14 +89,14 @@ def test_staging_plan_uses_current_acceptance_snapshot() -> None:
         assert needle not in text
 
 
-def test_root_release_documents_do_not_report_stale_acceptance_counts() -> None:
+def test_archived_release_documents_preserve_recorded_acceptance_counts() -> None:
     release_docs = [
-        "CHANGE_SUMMARY.md",
-        "PR_DESCRIPTION.md",
-        "RELEASE_NOTES.md",
-        "STAGING_AUDIT.md",
-        "STAGING_PLAN.md",
-        "docs/change-scope-audit.md",
+        "history/project/CHANGE_SUMMARY.md",
+        "history/project/PR_DESCRIPTION.md",
+        "history/project/RELEASE_NOTES.md",
+        "history/project/STAGING_AUDIT.md",
+        "history/project/STAGING_PLAN.md",
+        "history/docs/change-scope-audit.md",
     ]
     stale_markers = [
         "`194 passed`",

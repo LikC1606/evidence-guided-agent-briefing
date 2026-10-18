@@ -4,10 +4,17 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path
+
+try:
+    from .history_archive import MANIFEST_PATH, load_history
+except ImportError:
+    from history_archive import MANIFEST_PATH, load_history
 
 SECRET_PATTERNS = [
     re.compile(r"\bsk-(?:proj-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{20,})\b"),
@@ -83,13 +90,45 @@ def iter_files(root: Path):
             yield path
 
 
-def historical_record(path: Path) -> bool:
-    return path.parts[0] in {"plan", "artifacts"} and path.suffix in {".md", ".json", ".jsonl"}
+def historical_record(path: Path, verified_history: set[str] | None = None) -> bool:
+    if path.suffix not in {".md", ".json", ".jsonl"}:
+        return False
+    return (path.parts[0] in {"plan", "artifacts"}
+            or path.as_posix() in (verified_history or set()))
+
+
+def verified_history_records(root: Path) -> tuple[set[str], list[str]]:
+    """Recognize exact moved plan observations, without exempting historical code."""
+    manifest = root / MANIFEST_PATH
+    if not manifest.exists() and not manifest.is_symlink():
+        return set(), []
+    try:
+        history = load_history(root)
+    except (OSError, ValueError):
+        return set(), [f"{MANIFEST_PATH}: invalid history manifest"]
+    verified = set()
+    for entry in history.entries:
+        original, archived = entry["original"], entry["archived"]
+        if (entry["kind"] != "relocated" or not original.startswith("plan/")
+                or archived != "history/" + original
+                or Path(original).suffix not in {".md", ".json", ".jsonl"}):
+            continue
+        path = root / archived
+        try:
+            if (not stat.S_ISREG(path.lstat().st_mode)
+                    or any(parent.is_symlink() for parent in path.parents if parent != root)):
+                continue
+            content = path.read_bytes()
+        except OSError:
+            continue
+        if len(content) == entry["bytes"] and hashlib.sha256(content).hexdigest() == entry["sha256"]:
+            verified.add(archived)
+    return verified, []
 
 
 def check_repository(root: Path) -> tuple[list[str], list[str]]:
     root = root.resolve()
-    findings: list[str] = []
+    verified_history, findings = verified_history_records(root)
     historical_paths: list[str] = []
     for path in iter_files(root):
         relative = path.relative_to(root)
@@ -106,7 +145,7 @@ def check_repository(root: Path) -> tuple[list[str], list[str]]:
             if any(pattern.search(URL_RE.sub("", line)) for pattern in PRIVATE_PATH_PATTERNS):
                 location = f"{rel_path}:{line_no}: machine-specific filesystem path"
                 # Frozen observations retain their provenance; executable defaults must be portable.
-                if historical_record(relative):
+                if historical_record(relative, verified_history):
                     historical_paths.append(location)
                 else:
                     findings.append(location)

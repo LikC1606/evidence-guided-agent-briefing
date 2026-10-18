@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
@@ -63,6 +64,101 @@ def write_policy(root: Path, targets: list[str], bases: dict[str, str] | None = 
         "optional_local_targets": targets,
         "archived_source_bases": bases or {},
     }), encoding="utf-8")
+
+
+def write_history(root: Path, files: list[tuple[str, str, str, str]]) -> None:
+    entries = []
+    for original, archived, content, kind in files:
+        path = root / archived
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = content.encode("utf-8")
+        path.write_bytes(data)
+        entries.append({"original": original, "archived": archived, "kind": kind,
+                        "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
+    (root / "history/manifest.json").write_text(json.dumps({
+        "schema": "egab.history.v1", "snapshot_commit": "a" * 40, "entries": entries,
+    }), encoding="utf-8")
+    policy_path = root / POLICY_PATH
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    policy["history_manifest"] = "history/manifest.json"
+    policy_path.write_text(json.dumps(policy), encoding="utf-8")
+
+
+def test_relocated_documents_use_original_bases_and_exact_target_mappings(tmp_path: Path) -> None:
+    write_policy(tmp_path, ["paper/analysis/results/example_raw/result.json"])
+    report = "history/docs/sub/report.md"
+    write_history(tmp_path, [
+        ("docs/sub/report.md", report,
+         "[guide](../guide.md)\n[typo](../gudie.md)\n"
+         "[data](../../paper/analysis/results/example_raw/result.json)\n", "relocated"),
+        ("docs/guide.md", "history/docs/guide.md", "# Guide\n", "relocated"),
+    ])
+    absent: set[str] = set()
+    policy = load_policy(tmp_path)
+    findings = check_file(tmp_path / report, root=tmp_path, policy=policy, optional_missing=absent)
+    assert len(findings) == 1
+    assert "gudie.md" in findings[0]
+    assert absent == {"paper/analysis/results/example_raw/result.json"}
+    (tmp_path / "history/docs/guide.md").unlink()
+    findings = check_file(tmp_path / report, root=tmp_path, policy=policy)
+    assert len(findings) == 2
+    assert any("../guide.md" in finding for finding in findings)
+
+
+def test_directory_links_do_not_redirect_unrecorded_children(tmp_path: Path) -> None:
+    write_policy(tmp_path, [])
+    write_history(tmp_path, [
+        ("paper/analysis/report.md", "history/paper/analysis/report.md", "# Report\n", "relocated"),
+    ])
+    (tmp_path / "history/paper/analysis/unlisted.json").write_text("{}", encoding="utf-8")
+    source = tmp_path / "README.md"
+    source.write_text("[paper](paper/)\n[analysis](paper/analysis/)\n"
+                      "[report](paper/analysis/report.md)\n"
+                      "[unknown](paper/analysis/unlisted.json)\n"
+                      "[typo](paper/analyses/)\n", encoding="utf-8")
+    findings = check_file(source, root=tmp_path, policy=load_policy(tmp_path))
+    assert len(findings) == 2
+    assert "unlisted.json" in findings[0]
+    assert "analyses/" in findings[1]
+
+
+def test_nested_archived_snapshot_retains_its_explicit_original_base(tmp_path: Path) -> None:
+    snapshot = "history/docs/archive/README.before-reset.md"
+    write_policy(tmp_path, [], {snapshot: "README.md"})
+    write_history(tmp_path, [
+        ("docs/archive/README.before-reset.md", snapshot, "[guide](docs/guide.md)\n", "relocated"),
+        ("README.md", "history/snapshots/README.md", "[guide](docs/guide.md)\n", "snapshot"),
+        ("docs/guide.md", "history/docs/guide.md", "# Guide\n", "relocated"),
+    ])
+    policy = load_policy(tmp_path)
+    assert check_file(tmp_path / snapshot, root=tmp_path, policy=policy) == []
+    assert check_file(tmp_path / "history/snapshots/README.md", root=tmp_path, policy=policy) == []
+
+
+def test_published_relocated_evidence_cannot_be_declared_optional(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    original = "paper/analysis/results/example_raw/result.md"
+    archived = "history/" + original
+    write_policy(tmp_path, [original])
+    write_history(tmp_path, [(original, archived, "# Result\n", "relocated")])
+    subprocess.run(["git", "add", archived], cwd=tmp_path, check=True)
+    (tmp_path / archived).unlink()
+    with pytest.raises(ValueError, match="published targets cannot be optional"):
+        load_policy(tmp_path)
+
+
+def test_archive_policy_rejects_missing_or_unrecognized_manifests(tmp_path: Path) -> None:
+    write_policy(tmp_path, [])
+    path = tmp_path / POLICY_PATH
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["history_manifest"] = "history/manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(OSError):
+        load_policy(tmp_path)
+    data["history_manifest"] = "other/manifest.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="history_manifest"):
+        load_policy(tmp_path)
 
 
 def test_local_evidence_exceptions_are_exact_and_do_not_hide_broken_docs_or_code(tmp_path: Path) -> None:

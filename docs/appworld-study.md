@@ -4,16 +4,16 @@
 它复用 [operation-memory](operation-memory.md) 的来源审计、内容身份和渲染，
 通过 [原生 episode](appworld-episode.md)运行 `base_react.solve_task` 与独立终态评分。
 源码为 [appworld_study.py](../scripts/appworld_study.py) 和
-[appworld_memory.py](../scripts/appworld_memory.py)。外部环境准备见 [readiness](appworld-readiness-20261016.md)。
-首轮两个开发场景的真实运行与结论见 [五臂结果](appworld-study-20261016.md)。
+[appworld_memory.py](../scripts/appworld_memory.py)。外部环境准备见 [readiness](../history/docs/appworld-readiness-20261016.md)。
+首轮两个开发场景的真实运行与结论见 [五臂结果](../history/docs/appworld-study-20261016.md)。
 同一文档前缀的配对续跑与独立成本核算见 [相同前缀诊断](appworld-prefix-study.md)。
-另有独立的[四臂内容正式结果](appworld-content-study-20261017.md)：
+另有独立的[四臂内容正式结果](../history/docs/appworld-content-study-20261017.md)：
 八条续跑全部通过，未观察到批量策略的新增采用或来源经验相对无记忆的调用/API 收益。
 该内容协议及其同场景开发例外不改变本页五臂接口的排除规则。
-随后完成[不同机制的四条自然基线](appworld-next-candidate-screen-20261017.md)：
+随后完成[不同机制的四条自然基线](../history/docs/appworld-next-candidate-screen-20261017.md)：
 歌曲极值、转账聚合和最新请求退款均通过，未发现预选机制覆盖的实际缺口，
 按冻结门槛结束本批候选；一次自行恢复的沙箱模块错误另行保留。
-最新[既有轨迹回查与裁决](appworld-existing-trajectory-audit-20261017.md)固定七组 41 条尝试，
+最新[既有轨迹回查与裁决](../history/docs/appworld-existing-trajectory-audit-20261017.md)固定七组 41 条尝试，
 仅建立一个场景上的显式错误与恢复线索，未达到重复自然缺口门槛。
 当前暂停人工内容筛选及收益比较；保留本页协议用于回查，重启条件见该报告。
 

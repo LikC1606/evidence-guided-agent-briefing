@@ -2,7 +2,7 @@
 
 `egab appworld-episode` 为一个 train 任务运行原生 `base_react` actor，再在独立进程评分。
 AppWorld、其 experiment package、固定数据与依赖环境均为外置可选依赖；EGAB 不自动安装它们。
-环境准备见 [AppWorld readiness](appworld-readiness-20261016.md)，实现见
+环境准备见 [AppWorld readiness](../history/docs/appworld-readiness-20261016.md)，实现见
 [appworld_episode.py](../scripts/appworld_episode.py)。
 
 未提供 `memory` 配置时运行 `NO_MEMORY`，沿用上游 ReAct prompt、parser、历史裁剪和 `solve_task` 循环。
@@ -113,7 +113,7 @@ provider usage 突破预留输入／输出限额时保留 `token_allowance_excee
 本轮 DeepSeek 请求实际返回 HTTP 401，保留为 provider 失败；随后使用当前配置的
 `gpt-6.1-sol` Responses 完成了两条原生无记忆任务，独立终态测试分别 7/7、2/2 通过；
 合计 13 次模型调用、165 次动作 API、140,606 tokens。完整口径与冻结产物见
-[本轮基线报告](appworld-baseline-20261016.md)。这只验证两条开发任务的接入与完成，
+[本轮基线报告](../history/docs/appworld-baseline-20261016.md)。这只验证两条开发任务的接入与完成，
 不构成总体成功率、泛化或经验收益结论。
 
 ## 可选原生回归

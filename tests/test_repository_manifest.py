@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
 from scripts import check_repository_manifest as manifest
+from scripts import check_wheel_build as wheel_build
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,7 +71,7 @@ def test_repository_manifest_checker_reports_missing_required_file(tmp_path: Pat
     "entry",
     [
         "docs/RESEARCH_STATUS.md",
-        "paper/README.md",
+        "history/README.md",
         "docs/cli-reference.md",
         "python -m pip install -e .",
         "egab doctor",
@@ -88,7 +92,14 @@ def test_repository_manifest_rejects_missing_readme_entry(manifest_repo: Path, e
 
 @pytest.mark.parametrize(
     "rel_path",
-    ["docs/RESEARCH_STATUS.md", "docs/cli-reference.md", "paper/README.md", "LICENSE"],
+    [
+        "docs/RESEARCH_STATUS.md",
+        "docs/cli-reference.md",
+        "history/paper/README.md",
+        "history/docs/swe-monai-recovery-20261018.md",
+        "history/manifest.json",
+        "LICENSE",
+    ],
 )
 def test_repository_manifest_rejects_missing_release_entry(
     manifest_repo: Path, rel_path: str
@@ -96,3 +107,62 @@ def test_repository_manifest_rejects_missing_release_entry(
     (manifest_repo / rel_path).unlink()
 
     assert manifest.check_repository(manifest_repo) == [f"missing required path: {rel_path}"]
+
+
+def test_repository_manifest_cli_rejects_changed_history_bytes(
+    manifest_repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    archived = manifest_repo / "history/docs/preserved-report.md"
+    content = b"original"
+    archived.write_bytes(content)
+    history_manifest = manifest_repo / "history/manifest.json"
+    history_manifest.unlink()
+    history_manifest.write_text(json.dumps({
+        "schema": "egab.history.v1",
+        "snapshot_commit": "a" * 40,
+        "entries": [{
+            "original": "docs/preserved-report.md",
+            "archived": "history/docs/preserved-report.md",
+            "kind": "relocated",
+            "bytes": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+        }],
+    }), encoding="utf-8")
+    assert manifest.main([str(manifest_repo)]) == 0
+    capsys.readouterr()
+
+    archived.write_bytes(b"changed!")
+
+    assert manifest.main([str(manifest_repo)]) == 1
+    assert "history/docs/preserved-report.md: SHA256 mismatch" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("missing_suffix", "include_history", "status"),
+    [(None, False, "ok"), ("docs/RESEARCH_STATUS.md", False, "failed"),
+     (None, True, "failed")],
+)
+def test_wheel_keeps_current_docs_and_excludes_history(
+    monkeypatch: pytest.MonkeyPatch,
+    missing_suffix: str | None,
+    include_history: bool,
+    status: str,
+) -> None:
+    archived_member = "egab.data/data/history/docs/preserved-report.md"
+
+    def build(dist_dir: Path) -> subprocess.CompletedProcess[str]:
+        with ZipFile(dist_dir / "egab.whl", "w") as wheel:
+            for suffix in wheel_build.REQUIRED_SUFFIXES:
+                if suffix != missing_suffix:
+                    wheel.writestr(f"egab.data/data/{suffix}", "fixture")
+            if include_history:
+                wheel.writestr(archived_member, "preserved bytes")
+        return subprocess.CompletedProcess([], 0, "", "")
+
+    monkeypatch.setattr(wheel_build, "build_wheel", build)
+
+    result = wheel_build.check_wheel_build()
+
+    assert result["status"] == status
+    assert result["missing_required_suffixes"] == ([missing_suffix] if missing_suffix else [])
+    assert result["unexpected_history_files"] == ([archived_member] if include_history else [])

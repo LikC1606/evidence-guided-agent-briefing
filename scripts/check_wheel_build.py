@@ -7,7 +7,7 @@ import json
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 
@@ -61,44 +61,12 @@ REQUIRED_SUFFIXES = [
     "docs/appworld-episode.md",
     "docs/appworld-study.md",
     "docs/appworld-prefix-study.md",
-    "docs/appworld-prefix-study-20261016.md",
-    "docs/appworld-candidate-screen-20261016.md",
-    "docs/appworld-candidate-baselines-20261016.md",
-    "docs/appworld-bulk-state-20261017.md",
-    "docs/appworld-bulk-target-baselines-20261017.md",
-    "docs/appworld-content-protocol-20261017.md",
-    "docs/appworld-content-study-20261017.md",
-    "docs/appworld-next-candidate-screen-20261017.md",
-    "docs/appworld-existing-trajectory-audit-20261017.md",
-    "docs/experience-next-direction-20261017.md",
     "docs/os-interaction-episode.md",
-    "docs/os-source-discovery-20261017.md",
-    "docs/os-source-discovery-v2-20261017.md",
-    "docs/os-public-diagnostics-20261017.md",
-    "docs/os-294-format-diagnostics-20261017.md",
-    "docs/os-source-recovery-20261017.md",
-    "docs/os-independent-source-audit-20261017.md",
-    "docs/os-provider-stream-diagnostics-20261017.md",
-    "docs/os48-technical-rebuild-20261017.md",
-    "docs/swe-source-preparation-20261017.md",
-    "docs/swe-public-resources-20261018.md",
-    "docs/swe-native-preflight-20261018.md",
-    "docs/swe-image-state-diagnostics-20261018.md",
-    "docs/swe-native-initialization-20261018.md",
-    "docs/appworld-study-20261016.md",
-    "docs/appworld-readiness-20261016.md",
-    "docs/appworld-baseline-20261016.md",
     "examples/operation-memory/trace.json",
     "examples/operation-memory/drafts.json",
     "examples/operation-memory/state.json",
     "examples/operation-memory/study-config.json",
     "examples/operation-memory/study-tasks.json",
-    "docs/confirmatory-protocol-v1.md",
-    "docs/yelp-autoresearch-pilot-v2.md",
-    "docs/yelp-autoresearch-v3-preregistration.md",
-    "docs/yelp-autoresearch-pilot-v3.md",
-    "docs/vectorization-autoresearch-preregistration.md",
-    "docs/vectorization-autoresearch-infrastructure-pilots.md",
     "scripts/prior_protocol.py",
     "scripts/render_free_text_prior.py",
     "scripts/run_prior_protocol_pilot.py",
@@ -169,6 +137,15 @@ REQUIRED_SUFFIXES = [
     "scripts/appworld_content_actor.py",
     "scripts/appworld_content_study.py",
     "scripts/appworld_content_analysis.py",
+    "docs/RESEARCH_STATUS.md",
+    "docs/artifact-isolation-contract.md",
+    "docs/cli-reference.md",
+    "docs/egab-action-knowledge-research-20261016.md",
+    "docs/frontend-integration.md",
+    "docs/github-release-checklist.md",
+    "docs/policy-ir-semantics.md",
+    "docs/repair-template-schema.md",
+    "docs/repository-map.md",
 ]
 
 
@@ -191,6 +168,9 @@ def inspect_wheel(wheel_path: Path) -> dict[str, object]:
         "file_count": len(names),
         "required_suffix_count": len(REQUIRED_SUFFIXES),
         "missing_required_suffixes": missing,
+        "unexpected_history_files": sorted(
+            name for name in names if "history" in PurePosixPath(name).parts
+        ),
     }
 
 
@@ -210,7 +190,10 @@ def check_wheel_build() -> dict[str, object]:
                 "missing_required_suffixes": REQUIRED_SUFFIXES,
             }
         payload = inspect_wheel(wheels[0])
-        payload["status"] = "ok" if not payload["missing_required_suffixes"] else "failed"
+        payload["status"] = (
+            "failed" if payload["missing_required_suffixes"]
+            or payload["unexpected_history_files"] else "ok"
+        )
         payload["build_returncode"] = build.returncode
         return payload
 

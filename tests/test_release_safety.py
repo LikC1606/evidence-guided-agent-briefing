@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -9,10 +11,26 @@ from pathlib import Path
 import pytest
 
 from scripts.check_release_safety import check_repository
+from scripts.history_archive import MANIFEST_PATH, SCHEMA
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "check_release_safety.py"
+
+
+def write_history_record(root: Path, original: str, content: str) -> Path:
+    archived = "history/" + original
+    path = root / archived
+    path.parent.mkdir(parents=True, exist_ok=True)
+    encoded = content.encode("utf-8")
+    path.write_bytes(encoded)
+    manifest = root / MANIFEST_PATH
+    manifest.write_text(json.dumps({
+        "schema": SCHEMA, "snapshot_commit": "a" * 40,
+        "entries": [{"original": original, "archived": archived, "bytes": len(encoded),
+                     "sha256": hashlib.sha256(encoded).hexdigest(), "kind": "relocated"}],
+    }), encoding="utf-8")
+    return path
 
 
 def test_release_safety_accepts_current_repo() -> None:
@@ -75,6 +93,59 @@ def test_release_safety_separates_frozen_paths_from_executable_defaults(tmp_path
     assert {item.split(":", 1)[0] for item in historical_paths} == {
         "plan/run.jsonl", "artifacts/response.json", "plan/RESULTS.md",
     }
+
+
+@pytest.mark.parametrize("filename", ["run.jsonl", "RESULTS.md", "run.json"])
+def test_exact_verified_moved_plan_records_retain_historical_path_classification(
+    tmp_path: Path, filename: str,
+) -> None:
+    machine_path = "/" + "home/researcher/data/input.json"
+    path = write_history_record(tmp_path, "plan/old/" + filename, machine_path + "\n")
+    errors, historical_paths = check_repository(tmp_path)
+    assert errors == []
+    assert historical_paths == [f"{path.relative_to(tmp_path).as_posix()}:1: machine-specific filesystem path"]
+
+
+@pytest.mark.parametrize("original", ["plan/run.sh", "plan/run.py", "docs/old.md", "paper/old.json"])
+def test_history_does_not_broadly_exempt_code_or_other_moved_documents(
+    tmp_path: Path, original: str,
+) -> None:
+    path = write_history_record(tmp_path, original, "/" + "home/researcher/data/input.json\n")
+    errors, historical_paths = check_repository(tmp_path)
+    assert historical_paths == []
+    assert errors == [f"{path.relative_to(tmp_path).as_posix()}:1: machine-specific filesystem path"]
+
+
+def test_unlisted_or_tampered_history_is_not_treated_as_frozen(tmp_path: Path) -> None:
+    machine_path = "/" + "home/researcher/data/input.json\n"
+    listed = write_history_record(tmp_path, "plan/listed.json", "original\n")
+    listed.write_text(machine_path, encoding="utf-8")
+    unlisted = tmp_path / "history/plan/unlisted.md"
+    unlisted.write_text(machine_path, encoding="utf-8")
+    errors, historical_paths = check_repository(tmp_path)
+    assert historical_paths == []
+    assert {error.split(":", 1)[0] for error in errors} == {
+        "history/plan/listed.json", "history/plan/unlisted.md"}
+
+
+@pytest.mark.parametrize("filename", ["run.jsonl", "auth.json"])
+def test_verified_history_still_rejects_secrets_and_sensitive_filenames(tmp_path: Path, filename: str) -> None:
+    token = "sk-" + "a" * 32
+    write_history_record(tmp_path, "plan/" + filename, f'key = "{token}"\n')
+    errors, _ = check_repository(tmp_path)
+    assert any("embedded credential" in error for error in errors)
+    assert all(token not in error for error in errors)
+    if filename == "auth.json":
+        assert any("credential file must not be published" in error for error in errors)
+
+
+def test_invalid_history_manifest_fails_safety_check(tmp_path: Path) -> None:
+    path = write_history_record(tmp_path, "plan/run.json", "{}\n")
+    (tmp_path / MANIFEST_PATH).write_text("{}", encoding="utf-8")
+    errors, historical_paths = check_repository(tmp_path)
+    assert errors == [f"{MANIFEST_PATH}: invalid history manifest"]
+    assert historical_paths == []
+    assert path.exists()
 
 
 def test_release_safety_does_not_treat_web_url_as_machine_path(tmp_path: Path) -> None:

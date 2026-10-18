@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -9,7 +11,47 @@ from pathlib import Path
 import pytest
 
 from scripts import check_release_cleanliness
-from scripts.check_release_cleanliness import ReleaseIndexError, scan_release_cleanliness, tracked_release_paths
+from scripts.check_release_cleanliness import (
+    ReleaseHistoryError, ReleaseIndexError, scan_release_cleanliness, tracked_release_paths,
+)
+from scripts.history_archive import MANIFEST_PATH, SCHEMA
+
+
+REVIEWED_PATH = "plan/egab-reflexion-20261013/data/HumanEval.jsonl.gz"
+
+
+def reviewed_bytes() -> bytes:
+    root = Path(__file__).resolve().parents[1]
+    source = root / REVIEWED_PATH
+    if not source.exists():
+        source = root / "history" / REVIEWED_PATH
+    return source.read_bytes()
+
+
+def write_history_manifest(root: Path, entry: dict) -> None:
+    manifest = root / MANIFEST_PATH
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps({"schema": SCHEMA, "snapshot_commit": "a" * 40,
+                                    "entries": [entry]}), encoding="utf-8")
+
+
+def move_reviewed_archive(root: Path, *, index_state: str = "original") -> tuple[Path, dict]:
+    content = reviewed_bytes()
+    original = root / REVIEWED_PATH
+    original.parent.mkdir(parents=True)
+    original.write_bytes(content)
+    if index_state != "untracked":
+        track_files(root, REVIEWED_PATH)
+    relative = "history/" + REVIEWED_PATH
+    archived = root / relative
+    archived.parent.mkdir(parents=True)
+    original.rename(archived)
+    entry = {"original": REVIEWED_PATH, "archived": relative, "bytes": len(content),
+             "sha256": hashlib.sha256(content).hexdigest(), "kind": "relocated"}
+    write_history_manifest(root, entry)
+    if index_state == "archived":
+        subprocess.run(["git", "add", "--all"], cwd=root, check=True)
+    return archived, entry
 
 
 def track_files(root: Path, *paths: str) -> None:
@@ -136,18 +178,18 @@ def test_tracked_artifacts_keep_sensitive_large_and_archive_checks(tmp_path: Pat
 
 
 def test_reviewed_archive_requires_exact_path_bytes_and_git_tracking(tmp_path: Path) -> None:
-    rel_path = "plan/egab-reflexion-20261013/data/HumanEval.jsonl.gz"
-    source = Path(__file__).resolve().parents[1] / rel_path
+    rel_path = REVIEWED_PATH
+    content = reviewed_bytes()
     archive = tmp_path / rel_path
     archive.parent.mkdir(parents=True)
-    archive.write_bytes(source.read_bytes())
+    archive.write_bytes(content)
 
     assert scan_release_cleanliness(tmp_path)["findings"][0]["reason"] == "archive_file"
     track_files(tmp_path, rel_path)
     assert scan_release_cleanliness(tmp_path)["status"] == "ok"
 
     renamed_archive = archive.with_name("other.jsonl.gz")
-    renamed_archive.write_bytes(source.read_bytes())
+    renamed_archive.write_bytes(content)
     subprocess.run(["git", "add", "--", str(renamed_archive)], cwd=tmp_path, check=True)
     archive.write_bytes(b"changed bytes")
 
@@ -157,6 +199,94 @@ def test_reviewed_archive_requires_exact_path_bytes_and_git_tracking(tmp_path: P
         (rel_path, "archive_file"),
         (renamed_archive.relative_to(tmp_path).as_posix(), "archive_file"),
     }
+
+
+@pytest.mark.parametrize("index_state", ["original", "archived", "untracked"])
+def test_reviewed_history_requires_manifest_bytes_and_original_or_new_tracking(
+    tmp_path: Path, index_state: str,
+) -> None:
+    archived, _ = move_reviewed_archive(tmp_path, index_state=index_state)
+    payload = scan_release_cleanliness(tmp_path)
+    if index_state == "untracked":
+        assert [(item["path"], item["reason"]) for item in payload["findings"]] == [
+            (archived.relative_to(tmp_path).as_posix(), "archive_file")]
+    else:
+        assert payload["status"] == "ok"
+
+
+@pytest.mark.parametrize("tamper", ["content", "digest", "size", "original", "archived", "kind"])
+def test_history_manifest_cannot_approve_unknown_or_changed_archives(tmp_path: Path, tamper: str) -> None:
+    archived, entry = move_reviewed_archive(tmp_path)
+    if tamper == "content":
+        archived.write_bytes(b"changed archive")
+    elif tamper == "digest":
+        entry["sha256"] = "b" * 64
+    elif tamper == "size":
+        entry["bytes"] += 1
+    elif tamper == "original":
+        entry["original"] = "plan/unknown/HumanEval.jsonl.gz"
+    elif tamper == "archived":
+        entry["archived"] = "history/other/HumanEval.jsonl.gz"
+    else:
+        entry["kind"] = "snapshot"
+    write_history_manifest(tmp_path, entry)
+    assert (archived.relative_to(tmp_path).as_posix(), "archive_file") in {
+        (item["path"], item["reason"]) for item in scan_release_cleanliness(tmp_path)["findings"]}
+
+
+def test_reviewed_history_rejects_symlink_archive(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    archived, _ = move_reviewed_archive(repo)
+    outside = tmp_path / "outside.gz"
+    archived.rename(outside)
+    archived.symlink_to(outside)
+    assert (archived.relative_to(repo).as_posix(), "archive_file") in {
+        (item["path"], item["reason"]) for item in scan_release_cleanliness(repo)["findings"]}
+
+
+def test_invalid_history_manifest_aborts_reviewed_archive_exception(tmp_path: Path) -> None:
+    move_reviewed_archive(tmp_path)
+    (tmp_path / MANIFEST_PATH).write_text("{}", encoding="utf-8")
+    with pytest.raises(ReleaseHistoryError, match="Cannot validate history manifest"):
+        scan_release_cleanliness(tmp_path)
+
+
+def test_history_ignore_rules_keep_all_published_evidence_and_hide_unknown_outputs(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    history = json.loads((root / MANIFEST_PATH).read_text(encoding="utf-8"))
+    evidence = set()
+    for entry in history["entries"]:
+        original = Path(entry["original"])
+        if original.parts[:3] != ("paper", "analysis", "results") or len(original.parts) < 5:
+            continue
+        group = original.parts[3]
+        if entry["kind"] == "relocated" and ("_raw" in group or group == "top_tier_existing_pmlb_audit"):
+            evidence.add(entry["archived"])
+    assert len(evidence) == 76
+    (tmp_path / ".gitignore").write_bytes((root / ".gitignore").read_bytes())
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    unknown = {
+        "history/paper/analysis/results/unreviewed_raw/output.json",
+        "history/paper/analysis/results/unreviewed_literature/paper.json",
+        "history/paper/analysis/results/unreviewed_literature/nested/paper.json",
+    }
+    for relative in evidence:
+        parent = Path(relative).parent
+        unknown.add((parent / "unreviewed-output.json").as_posix())
+        unknown.add((parent / "unreviewed-subdirectory/output.json").as_posix())
+    for relative in evidence | unknown:
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture\n", encoding="utf-8")
+    result = subprocess.run(
+        ["git", "check-ignore", "--no-index", "--stdin", "-z"], cwd=tmp_path,
+        input="\0".join(sorted(evidence | unknown)) + "\0", capture_output=True,
+        text=True, check=False,
+    )
+    assert result.returncode in {0, 1}, result.stderr
+    ignored = set(result.stdout.split("\0")) - {""}
+    assert ignored.isdisjoint(evidence), sorted(ignored & evidence)
+    assert unknown <= ignored, sorted(unknown - ignored)
 
 
 @pytest.mark.parametrize("failure", ["os_error", "timeout", "nonzero"])

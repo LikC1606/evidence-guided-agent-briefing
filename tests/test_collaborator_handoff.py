@@ -6,11 +6,11 @@ from pathlib import Path
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
-HANDOFF = SKILL_ROOT / "docs" / "collaborator-handoff.md"
+HANDOFF = SKILL_ROOT / "history/docs/collaborator-handoff.md"
 README = SKILL_ROOT / "README.md"
 
 
-def test_collaborator_handoff_exists_and_names_core_artifacts() -> None:
+def test_archived_collaborator_handoff_exists_and_names_core_artifacts() -> None:
     text = HANDOFF.read_text(encoding="utf-8")
 
     required_terms = [
@@ -30,7 +30,7 @@ def test_collaborator_handoff_exists_and_names_core_artifacts() -> None:
         assert term in text
 
 
-def test_collaborator_handoff_includes_run_and_audit_commands() -> None:
+def test_archived_collaborator_handoff_includes_run_and_audit_commands() -> None:
     text = HANDOFF.read_text(encoding="utf-8")
 
     required_commands = [
@@ -58,7 +58,7 @@ def test_collaborator_handoff_includes_run_and_audit_commands() -> None:
         assert term not in text
 
 
-def test_collaborator_handoff_states_claim_boundaries() -> None:
+def test_archived_collaborator_handoff_states_claim_boundaries() -> None:
     text = HANDOFF.read_text(encoding="utf-8")
 
     boundary_terms = [
@@ -73,7 +73,11 @@ def test_collaborator_handoff_states_claim_boundaries() -> None:
         assert term in text
 
 
-def test_readme_points_to_collaborator_handoff() -> None:
+def test_readme_history_entry_leads_to_archived_collaborator_handoff() -> None:
     text = README.read_text(encoding="utf-8")
 
-    assert "docs/collaborator-handoff.md" in text
+    assert "history/README.md" in text
+    history_index = (SKILL_ROOT / "history/README.md").read_text(encoding="utf-8")
+    assert "catalog.md" in history_index
+    catalog = (SKILL_ROOT / "history/catalog.md").read_text(encoding="utf-8")
+    assert "docs/collaborator-handoff.md" in catalog

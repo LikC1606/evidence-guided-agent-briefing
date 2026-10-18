@@ -132,7 +132,7 @@ DEFAULT_TASK_WORKSPACE = ASSET_ROOT / "agent_workspace"
 DEFAULT_PRIOR_ROOT = ASSET_ROOT / "prior_v1"
 DEFAULT_OUTPUT_ROOT = ROOT / "artifacts" / "vectorization-autoresearch-pilot-v1"
 DEFAULT_SCHEMA = ROOT / "schemas" / "vectorization_autoresearch_proposal.schema.json"
-DEFAULT_PREREGISTRATION = ROOT / "docs" / "vectorization-autoresearch-preregistration.md"
+DEFAULT_PREREGISTRATION = ROOT / "history" / "docs" / "vectorization-autoresearch-preregistration.md"
 ADAPTER_SCRIPT = ROOT / "scripts" / "build_public_feedback_envelope.py"
 
 PROPOSAL_FIELDS = {

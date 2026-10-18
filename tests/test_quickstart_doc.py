@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_quickstart_exists_and_covers_collaborator_flow() -> None:
-    path = ROOT / "docs" / "quickstart.md"
+def test_archived_quickstart_preserves_collaborator_flow() -> None:
+    path = ROOT / "history/snapshots/docs/quickstart.md"
     assert path.is_file()
     text = path.read_text(encoding="utf-8")
     required = [
@@ -66,21 +66,46 @@ def test_quickstart_exists_and_covers_collaborator_flow() -> None:
         assert needle not in text
 
 
+def test_current_quickstart_covers_offline_operation_flow_and_history() -> None:
+    text = (ROOT / "docs/quickstart.md").read_text(encoding="utf-8")
+    required = [
+        "RESEARCH_STATUS.md",
+        "python -m pip install -e .",
+        "egab doctor",
+        "egab self-test",
+        "egab operation-memory demo --out",
+        "egab operation-study demo --out",
+        "operation-memory.md",
+        "operation-study.md",
+        "appworld-episode.md",
+        "appworld-study.md",
+        "os-interaction-episode.md",
+        "make check",
+        "make release-check",
+        "cli-reference.md",
+        "../history/README.md",
+        "演示不调用模型",
+        "合成结果仅用于检查",
+    ]
+    for needle in required:
+        assert needle in text
+
+
 def test_readme_links_to_quickstart() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "docs/quickstart.md" in readme
 
 
-def test_readme_points_to_paper_experiment_docs() -> None:
+def test_readme_points_to_current_research_and_history() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     required = [
-        "NO_BRIEF",
-        "FREE_TEXT_BRIEF",
-        "VERIFIED_POLICY_BRIEF",
-        "docs/project-initiation-report.md",
-        "docs/evidence-to-policy-compiler.md",
+        "docs/RESEARCH_STATUS.md",
+        "docs/operation-memory.md",
+        "docs/operation-study.md",
+        "docs/egab-action-knowledge-research-20261016.md",
         "docs/cli-reference.md",
-        "docs/experiments/t3-gpt55-strict/README.md",
+        "history/README.md",
+        "当前尚未验证可推广的任务表现提升",
         "make release-check",
     ]
     for needle in required:
@@ -109,11 +134,31 @@ def test_cli_reference_covers_paper_experiment_command_chain() -> None:
 
 def test_repository_map_links_to_quickstart() -> None:
     repo_map = (ROOT / "docs" / "repository-map.md").read_text(encoding="utf-8")
-    assert "docs/quickstart.md" in repo_map
+    assert "(quickstart.md)" in repo_map
 
 
-def test_repository_map_covers_current_release_and_batch_tools() -> None:
+def test_repository_map_covers_operation_runtime_and_history() -> None:
     repo_map = (ROOT / "docs" / "repository-map.md").read_text(encoding="utf-8")
+
+    required = [
+        "RESEARCH_STATUS.md",
+        "scripts/operation_memory.py",
+        "scripts/operation_study.py",
+        "scripts/fire_operation_adapter.py",
+        "scripts/appworld_episode.py",
+        "scripts/appworld_study.py",
+        "scripts/os_interaction_episode.py",
+        "cli-reference.md",
+        "examples/operation-memory/",
+        "../history/README.md",
+        "../history/snapshots/docs/repository-map.md",
+    ]
+    for needle in required:
+        assert needle in repo_map
+
+
+def test_archived_repository_map_preserves_release_and_batch_tool_index() -> None:
+    repo_map = (ROOT / "history/snapshots/docs/repository-map.md").read_text(encoding="utf-8")
     required = [
         "scripts/run_self_test_with_summary.py",
         "scripts/check_release_safety.py",

@@ -6,9 +6,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import stat
 import subprocess
 from pathlib import Path
 from typing import Any
+
+try:
+    from .history_archive import MANIFEST_PATH, HistoryManifest, load_history
+except ImportError:
+    from history_archive import MANIFEST_PATH, HistoryManifest, load_history
 
 
 IGNORED_RELEASE_DIRS = {"artifacts", "handoffs", "tmp", "literature/task-bootstrap"}
@@ -30,6 +36,10 @@ RECOMMENDED_ACTIONS = {
 
 class ReleaseIndexError(RuntimeError):
     """Git tracking information could not be read safely."""
+
+
+class ReleaseHistoryError(RuntimeError):
+    """Historical release exceptions could not be checked safely."""
 
 
 def finding(path: str, reason: str) -> dict[str, str]:
@@ -108,13 +118,42 @@ def tracked_release_paths(root: Path) -> set[str]:
 
 def reviewed_archive(path: Path, rel_path: str) -> bool:
     expected_digest = REVIEWED_ARCHIVE_SHA256.get(rel_path)
-    if expected_digest is None:
+    if expected_digest is None or not stat.S_ISREG(path.lstat().st_mode):
         return False
     digest = hashlib.sha256()
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest() == expected_digest
+
+
+def reviewed_history_archives(root: Path, tracked_paths: set[str]) -> set[str]:
+    """Carry a specific reviewed archive across its verified, possibly unstaged move."""
+    manifest_path = root / MANIFEST_PATH
+    if not manifest_path.exists() and not manifest_path.is_symlink():
+        return set()
+    try:
+        history: HistoryManifest = load_history(root)
+    except (OSError, ValueError) as exc:
+        raise ReleaseHistoryError(f"Cannot validate history manifest: {exc}") from exc
+    approved = set()
+    for entry in history.entries:
+        original, archived = entry["original"], entry["archived"]
+        expected_digest = REVIEWED_ARCHIVE_SHA256.get(original)
+        if (entry["kind"] != "relocated" or expected_digest is None
+                or archived != "history/" + original or entry["sha256"] != expected_digest
+                or not ({original, archived} & tracked_paths)):
+            continue
+        path = root / archived
+        try:
+            if (any(parent.is_symlink() for parent in path.parents if parent != root)
+                    or path.lstat().st_size != entry["bytes"]
+                    or not reviewed_archive(path, original)):
+                continue
+        except OSError:
+            continue
+        approved.add(archived)
+    return approved
 
 
 def iter_release_files(root: Path):
@@ -128,6 +167,7 @@ def iter_release_files(root: Path):
 def scan_release_cleanliness(root: Path, max_file_bytes: int = DEFAULT_MAX_FILE_BYTES) -> dict[str, Any]:
     root = root.expanduser().resolve()
     tracked_paths = tracked_release_paths(root)
+    reviewed_history = reviewed_history_archives(root, tracked_paths)
     findings: list[dict[str, str]] = []
     for path in iter_release_files(root):
         rel_path = path.relative_to(root).as_posix()
@@ -136,7 +176,8 @@ def scan_release_cleanliness(root: Path, max_file_bytes: int = DEFAULT_MAX_FILE_
             findings.append(finding(rel_path, "ignored_release_path"))
         if path.name in SENSITIVE_FILENAMES or path.suffix in {".env", ".key", ".pem"}:
             findings.append(finding(rel_path, "sensitive_filename"))
-        if archive_file(path) and not (rel_path in tracked_paths and reviewed_archive(path, rel_path)):
+        if (archive_file(path) and rel_path not in reviewed_history
+                and not (rel_path in tracked_paths and reviewed_archive(path, rel_path))):
             findings.append(finding(rel_path, "archive_file"))
         if path.stat().st_size > max_file_bytes:
             findings.append(finding(rel_path, "large_file"))
@@ -160,7 +201,7 @@ def main() -> int:
     args = parse_args()
     try:
         payload = scan_release_cleanliness(args.root, args.max_file_bytes)
-    except ReleaseIndexError as exc:
+    except (ReleaseIndexError, ReleaseHistoryError) as exc:
         print(json.dumps({"status": "failed", "error": str(exc)}, ensure_ascii=False, sort_keys=True))
         return 1
     print(json.dumps(payload, ensure_ascii=False, sort_keys=True))

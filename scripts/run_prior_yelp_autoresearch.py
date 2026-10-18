@@ -86,7 +86,7 @@ DEFAULT_PRIOR_ROOT = (
 DEFAULT_OUTPUT_ROOT = ROOT / "artifacts" / "yelp-autoresearch-pilot-v3"
 DEFAULT_SCHEMA = ROOT / "schemas" / "autoresearch_train_proposal.schema.json"
 DEFAULT_TRACE_SCHEMA = ROOT / "schemas" / "yelp_autoresearch_process_trace.schema.json"
-DEFAULT_PREREGISTRATION = ROOT / "docs" / "yelp-autoresearch-v3-preregistration.md"
+DEFAULT_PREREGISTRATION = ROOT / "history" / "docs" / "yelp-autoresearch-v3-preregistration.md"
 PROVIDER_SCHEMA_OMITTED_KEYWORDS = frozenset({"allOf", "uniqueItems"})
 
 MUTABLE_ROOT_FILES = {

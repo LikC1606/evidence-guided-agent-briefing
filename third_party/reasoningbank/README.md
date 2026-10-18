@@ -63,6 +63,6 @@ the prose control. No automatic promotion to a validated EGAB card is provided,
 and no efficacy improvement has been measured by this implementation.
 
 The subsequent adapted-memory development screen is documented in
-[the results report](../../docs/fire-reasoningbank-screen-results-20261015.md):
+[the results report](../../history/docs/fire-reasoningbank-screen-results-20261015.md):
 32 paired full FIRE episodes, 25/32 correct for FIRE and 24/32 for memory,
 with 2.01 times the online tokens. This candidate did not pass its frozen screen.

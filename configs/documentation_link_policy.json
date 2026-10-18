@@ -1,9 +1,10 @@
 {
   "version": "egab.documentation_links.v1",
+  "history_manifest": "history/manifest.json",
   "description": "Exact historical evidence references allowed to be absent from the published checkout, per README.md and docs/RESEARCH_STATUS.md. This inventory neither verifies their existence nor certifies reproducibility. New or misspelled targets are errors until reviewed explicitly. The PDEAgent-Bench raw README retains its upstream LICENSE link; that license file was not included in the saved snapshot.",
   "archived_source_bases": {
-    "docs/archive/20261011-reset/README.before-reset.md": "README.md",
-    "docs/archive/20261011-reset/paper-README.before-reset.md": "paper/README.md"
+    "history/docs/archive/20261011-reset/README.before-reset.md": "README.md",
+    "history/docs/archive/20261011-reset/paper-README.before-reset.md": "paper/README.md"
   },
   "optional_local_targets": [
     "artifacts/abstract-sufficiency-feasibility-20261010/feasibility-summary.json",

@@ -1,9 +1,9 @@
 # 操作经验组件
 
 `egab operation-memory` 将保存的执行记录整理为可检查、可选择的操作经验。
-合成演示不调用模型，不证明任务性能提升。另已完成 [AppWorld 首批真实来源准备](appworld-readiness-20261016.md)，
-包含两条手写操作轨迹和一条绑定候选；另有[两条真实模型无记忆基线](appworld-baseline-20261016.md)和
-[AppWorld 五臂开发结果](appworld-study-20261016.md)，仍无明确的经验额外收益。原冻结 FIRE runner 保持不变。
+合成演示不调用模型，不证明任务性能提升。另已完成 [AppWorld 首批真实来源准备](../history/docs/appworld-readiness-20261016.md)，
+包含两条手写操作轨迹和一条绑定候选；另有[两条真实模型无记忆基线](../history/docs/appworld-baseline-20261016.md)和
+[AppWorld 五臂开发结果](../history/docs/appworld-study-20261016.md)，仍无明确的经验额外收益。原冻结 FIRE runner 保持不变。
 
 ## 内容与来源
 
@@ -99,7 +99,7 @@ proposal 与实际动作匹配仅证明动作对应，不自动证明遵循了�
 [provenance](../tests/fixtures/fire-cd7cb4a/provenance.json)。测试从 `EGAB_FIRE_SOURCE_ROOT` 指定的位置读取源码，
 未提供外部源码时明确跳过；encoder/search 使用依赖替身。
 它检查上游接口约定，不构成真实模型和搜索环境的完整复现，也没有建立任务收益。
-后续 [AppWorld 运行准备](appworld-readiness-20261016.md)已完成隔离安装、来源采集和独立终态评分；
+后续 [AppWorld 运行准备](../history/docs/appworld-readiness-20261016.md)已完成隔离安装、来源采集和独立终态评分；
 [原生 episode](appworld-episode.md)另完成真实模型无记忆基线，未注入本组件的历史经验。
 [AppWorld 五臂比较](appworld-study.md)在真实文档条件成立后提供一次经验交付机会。未安装 ALFWorld。
 

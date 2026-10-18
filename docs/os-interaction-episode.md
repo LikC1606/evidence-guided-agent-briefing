@@ -3,8 +3,8 @@
 `scripts/os_interaction_episode.py` 执行一次有界 `NO_MEMORY` episode。
 原生 OSInteraction、Docker 镜像、数据和两个运行环境均由调用方另行准备，发布包不包含它们。
 该入口不创建经验、不选择任务、不重试模型请求，也不实现经验收益比较。
-来源选择见[OS 来源准备](experience-next-direction-20261017.md)，
-首次真实尝试及 framing 故障见[来源发现记录](os-source-discovery-20261017.md)。
+来源选择见[OS 来源准备](../history/docs/experience-next-direction-20261017.md)，
+首次真实尝试及 framing 故障见[来源发现记录](../history/docs/os-source-discovery-20261017.md)。
 
 ## 执行边界
 
@@ -86,7 +86,7 @@ python scripts/os_interaction_episode.py --config /absolute/path/config.json --o
 错误码只保留允许的少量值，其余记为 `other`；不复制 message、headers、端点或响应 ID。
 诊断与原始 `events.jsonl` 分开，后者仅包含 SDK 实际交付的事件。
 部分错误封装会被 SDK 在交付事件前转为异常，此时不能声称保存了全部网络 SSE 字节。
-具体诊断与验证见[响应流诊断](os-provider-stream-diagnostics-20261017.md)。
+具体诊断与验证见[响应流诊断](../history/docs/os-provider-stream-diagnostics-20261017.md)。
 
 达到轮次、调用或可预留 token 上限时，显式调用 worker 的 `limit` 转为
 `task_limit_reached`，再进行一次终态评分；不会额外生成一轮或伪造 `Act: finish`。

@@ -11,6 +11,11 @@ import sys
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
+try:
+    from scripts.history_archive import MANIFEST_PATH, load_history
+except ModuleNotFoundError:
+    from history_archive import MANIFEST_PATH, load_history
+
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 SKIP_DIRS = {".git", ".pytest_cache", "__pycache__", ".venv", "node_modules"}
 SKIP_PATH_PREFIXES = {
@@ -27,6 +32,19 @@ POLICY_VERSION = "egab.documentation_links.v1"
 class LinkPolicy:
     optional_local_targets: frozenset[str] = frozenset()
     archived_source_bases: dict[str, str] = field(default_factory=dict)
+    relocated_targets: dict[str, str] = field(default_factory=dict)
+
+
+def _relocated_targets(paths: dict[str, str]) -> dict[str, str]:
+    """Map recorded files and unambiguous directory links, never unknown children."""
+    directories: dict[str, set[str]] = {}
+    for original, archived in paths.items():
+        for source, target in zip(PurePosixPath(original).parents, PurePosixPath(archived).parents):
+            if source == PurePosixPath("."):
+                break
+            directories.setdefault(source.as_posix(), set()).add(target.as_posix())
+    return {**{source: next(iter(targets)) for source, targets in directories.items()
+               if len(targets) == 1}, **paths}
 
 
 def _policy_path(value: str) -> str:
@@ -60,8 +78,16 @@ def load_policy(root: Path) -> LinkPolicy:
     targets = [_policy_path(value) for value in data["optional_local_targets"]]
     if len(targets) != len(set(targets)) or any(not _local_evidence_path(value) for value in targets):
         raise ValueError("optional targets must be unique, exact local-evidence paths")
-    bases = {_policy_path(source): _policy_path(original)
-             for source, original in data["archived_source_bases"].items()}
+    bases: dict[str, str] = {}
+    relocated: dict[str, str] = {}
+    if "history_manifest" in data:
+        if data["history_manifest"] != MANIFEST_PATH:
+            raise ValueError(f"history_manifest must be {MANIFEST_PATH}")
+        history = load_history(root)
+        bases.update(history.source_bases)
+        relocated = history.relocated_paths
+    bases.update({_policy_path(source): _policy_path(original)
+                  for source, original in data["archived_source_bases"].items()})
     # A stale exception must never hide a missing file that is now published.
     has_git_metadata = False
     for directory in (root, *root.parents):
@@ -82,11 +108,12 @@ def load_policy(root: Path) -> LinkPolicy:
         raise ValueError("cannot read Git index to validate documentation link policy")
     if result is not None and result.returncode == 0:
         published = set(result.stdout.split("\0"))
+        published.update(original for original, archived in relocated.items() if archived in published)
         conflicts = sorted(target for target in targets
                            if target in published or any(path.startswith(target + "/") for path in published))
         if conflicts:
             raise ValueError("published targets cannot be optional: " + ", ".join(conflicts))
-    return LinkPolicy(frozenset(targets), bases)
+    return LinkPolicy(frozenset(targets), bases, _relocated_targets(relocated))
 
 
 def iter_markdown_files(root: Path) -> list[Path]:
@@ -111,8 +138,8 @@ def is_relative_target(raw_target: str) -> bool:
     return True
 
 
-def resolve_target(source: Path, raw_target: str, *, root: Path | None = None,
-                   policy: LinkPolicy | None = None) -> Path:
+def _logical_target(source: Path, raw_target: str, *, root: Path | None = None,
+                    policy: LinkPolicy | None = None) -> Path:
     target = raw_target.split("#", 1)[0]
     target = unquote(target)
     base = source.parent
@@ -121,6 +148,19 @@ def resolve_target(source: Path, raw_target: str, *, root: Path | None = None,
         if original is not None:
             base = (root / original).parent
     return (base / target).resolve()
+
+
+def _redirect_target(target: Path, root: Path | None, policy: LinkPolicy | None) -> Path:
+    if root is not None and policy is not None and not target.exists() and target.is_relative_to(root):
+        archived = policy.relocated_targets.get(target.relative_to(root).as_posix())
+        if archived is not None:
+            return (root / archived).resolve()
+    return target
+
+
+def resolve_target(source: Path, raw_target: str, *, root: Path | None = None,
+                   policy: LinkPolicy | None = None) -> Path:
+    return _redirect_target(_logical_target(source, raw_target, root=root, policy=policy), root, policy)
 
 
 def check_file(path: Path, *, root: Path | None = None,
@@ -133,10 +173,11 @@ def check_file(path: Path, *, root: Path | None = None,
             raw_target = match.group(1)
             if not is_relative_target(raw_target):
                 continue
-            target = resolve_target(path, raw_target, root=root, policy=policy)
+            logical_target = _logical_target(path, raw_target, root=root, policy=policy)
+            target = _redirect_target(logical_target, root, policy)
             if not target.exists():
-                if root is not None and policy is not None and target.is_relative_to(root):
-                    relative = target.relative_to(root).as_posix()
+                if root is not None and policy is not None and logical_target.is_relative_to(root):
+                    relative = logical_target.relative_to(root).as_posix()
                     if relative in policy.optional_local_targets:
                         if optional_missing is not None:
                             optional_missing.add(relative)

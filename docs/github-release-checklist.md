@@ -4,10 +4,10 @@ Use this checklist before sharing the EGAB repository with collaborators or befo
 
 ## 1. Required Documents
 
-- `README.md` explains method scope, installation, and links to `docs/quickstart.md` and `docs/collaborator-handoff.md`.
-- `docs/quickstart.md` gives the one-page install-to-ablation workflow.
-- `docs/collaborator-handoff.md` states matched-seed, equal-budget, control/treatment, and proxy-review reporting rules.
-- `docs/contribution-upgrade.md` states the paper-facing contribution ladder and the structure-vs-prose experiment plan.
+- `README.md` explains the current research question and links to `docs/RESEARCH_STATUS.md`, `docs/quickstart.md`, and `history/README.md`.
+- `docs/quickstart.md` gives installation, offline demos, and engineering checks.
+- `docs/operation-memory.md` and `docs/operation-study.md` describe source-bound experience, comparison arms, and cost accounting.
+- `history/README.md`, `history/catalog.md`, and `history/manifest.json` index preserved research and document restoration of the original layout.
 - `docs/repository-map.md` reflects the current CLI, tests, examples, CI, and safety utilities.
 - `SKILL.md` contains the executable agent-facing instructions.
 - `LICENSE`, `CITATION.cff`, `SECURITY.md`, `CONTRIBUTING.md`, and `CHANGELOG.md` are present.
@@ -26,6 +26,7 @@ make cleanup-plan
 pytest -q tests
 python scripts/check_doc_links.py
 python scripts/check_repository_manifest.py
+python scripts/history_archive.py verify
 python scripts/check_wheel_build.py
 python scripts/check_wheel_install.py
 python scripts/check_release_safety.py
@@ -41,6 +42,7 @@ The expected result is:
 - `pytest -q tests` passes;
 - `scripts/check_doc_links.py` reports `Documentation link check passed`;
 - `scripts/check_repository_manifest.py` reports `Repository manifest check passed`;
+- `scripts/history_archive.py verify` verifies every preserved file against its recorded size and SHA-256;
 - `scripts/check_wheel_build.py` reports `status: ok` and an empty `missing_required_suffixes` list;
 - `scripts/check_wheel_install.py` reports `status: ok` after installing the wheel into a clean virtual environment and running `egab --version`, `egab doctor`, and `egab self-test`;
 - `scripts/check_release_safety.py` reports `Release safety check passed`.
@@ -55,8 +57,10 @@ Its summary reports how many declared targets are missing; this is not an eviden
 availability or reproducibility check. Unlisted paths, including new artifact
 references and misspelled filenames, still fail. Review each new exception against
 the publishing boundary in `README.md` and `docs/RESEARCH_STATUS.md`; do not add
-wildcards or published files. Archived README snapshots use their original source
-locations from the policy, so their retained relative links are still checked.
+wildcards or published files. Archived files use their original source locations
+and exact relocation mappings from `history/manifest.json`, including the original
+bases of older README snapshots. These checks validate retained references; restore
+the original layout before following historical links or running historical scripts.
 When Git metadata exists, an unreadable index also fails this check.
 
 Selected lightweight historical evidence under `artifacts/` is intentionally tracked in Git.
@@ -68,17 +72,17 @@ When Git metadata exists but its index cannot be read, both checks fail and the
 cleanup plan generates no deletion commands; fix Git access before retrying.
 
 The reviewed archive exception is limited to the tracked
-`plan/egab-reflexion-20261013/data/HumanEval.jsonl.gz`, the public MIT-licensed
+`history/plan/egab-reflexion-20261013/data/HumanEval.jsonl.gz`, the public MIT-licensed
 HumanEval dataset from <https://github.com/openai/human-eval> used by the historical
 Reflexion reproduction. Its provenance is recorded in
-`plan/egab-reflexion-20261013/RESULTS.md`; its approved SHA-256 is
+`history/plan/egab-reflexion-20261013/RESULTS.md`; its approved SHA-256 is
 `b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef`.
 Any changed bytes or other archive require review, including tracked archives.
 
 The safety checker accepts references to environment variable names such as
 `OPENAI_API_KEY` and filenames such as `auth.json`; actual tokens, hard-coded
 credentials, and sensitive files still fail. Historical machine paths in Markdown,
-JSON, and JSONL evidence under `plan/` and `artifacts/` are reported as counts for
+JSON, and JSONL evidence under `history/plan/` and `artifacts/` are reported as counts for
 review. Absolute local paths in executable Python or shell defaults still fail;
 URL path segments such as `/home/` are not local filesystem paths. The historical
 ALFWorld launcher requires explicit `ALFWORLD_DATA` and accepts `ALFWORLD_PYTHON`

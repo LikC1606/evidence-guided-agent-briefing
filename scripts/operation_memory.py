@@ -23,6 +23,7 @@ TRACE_SCHEMA = 'egab.operation_trace.v1'
 DRAFT_SCHEMA = 'egab.operation_drafts.v1'
 BANK_SCHEMA = 'egab.operation_bank.v1'
 EVENT_SCHEMA = 'egab.operation_use.v1'
+REPRESENTATIONS = ('rule', 'workflow', 'raw', 'compact')
 ADVISORY = ('\n\nHISTORICAL OPERATION EXPERIENCE (optional advice):\n'
             'Use current-task parameters and observations. Source examples are not '
             'current evidence. All original actions remain legal.\n')
@@ -266,26 +267,52 @@ def audit_bank(bank, source_root):
 
 def render_item(item, format='rule'):
     """Every representation keeps the same prerequisites and completion guard."""
-    if format not in ('rule', 'workflow', 'raw'):
+    if format not in REPRESENTATIONS:
         raise ValueError('unknown operation representation')
+    json_options = {'ensure_ascii': False, 'sort_keys': True}
+    if format == 'compact':
+        json_options['separators'] = (',', ':')
     header = (f"{item['item_id']}: {item['title']}\n"
               f"Evidence: {item['kind']}; review: {item['review_status']}; utility unmeasured.\n"
               f"Phases: {', '.join(item['phases'])}; tools: {', '.join(item['required_tools'])}.\n"
-              f"Prerequisite: {json.dumps(item['condition'], ensure_ascii=False, sort_keys=True)}\n"
-              f"Required remaining actions: {item['min_remaining_actions']}\n")
+              f"Prerequisite: {json.dumps(item['condition'], **json_options)}\n")
+    if item['min_remaining_actions'] is not None or format != 'compact':
+        header += f"Required remaining actions: {item['min_remaining_actions']}\n"
     if format == 'raw':
         events = [span['event'] for step in item['steps'] for span in step['source_spans']]
         body = 'Historical host-visible events:\n' + json.dumps(events, ensure_ascii=False, sort_keys=True)
     else:
-        lines = []
+        bindings_lines, lines, scoped_lines = [], [], []
+        shared = {}
+        shared_tool = None
+        if format == 'compact' and len(item['steps']) > 1:
+            shared = {key: value for key, value in item['steps'][0]['parameter_sources'].items()
+                      if all(step['parameter_sources'].get(key) == value for step in item['steps'])}
+            if shared:
+                bindings_lines.append('Shared parameter bindings (all steps): ' + json.dumps(
+                    shared, **json_options))
+            tool = item['steps'][0]['tool']
+            if all(step['tool'] == tool for step in item['steps']):
+                shared_tool = tool
         for i, step in enumerate(item['steps'], 1):
-            line = f"{i}. {step['tool']}: {step['instruction']}"
-            if format == 'rule':
-                line += '\n   Bind parameters: ' + json.dumps(step['parameter_sources'], ensure_ascii=False, sort_keys=True)
+            instruction = step['instruction']
+            if format == 'compact':
+                bindings = {key: value for key, value in step['parameter_sources'].items()
+                            if key not in shared}
+                if bindings:
+                    instruction += '\n   Bind parameters: ' + json.dumps(bindings, **json_options)
+            elif format == 'rule':
+                instruction += '\n   Bind parameters: ' + json.dumps(step['parameter_sources'], ensure_ascii=False, sort_keys=True)
             else:
-                line += '\n   Parameters: ' + '; '.join(f'{k}: {v}' for k, v in step['parameter_sources'].items())
-            lines.append(line)
-        body = '\n'.join(lines)
+                instruction += '\n   Parameters: ' + '; '.join(f'{k}: {v}' for k, v in step['parameter_sources'].items())
+            lines.append(f"{i}. {step['tool']}: {instruction}")
+            if shared_tool:
+                scoped_lines.append(f'{i}. {instruction}')
+        body = '\n'.join(bindings_lines + lines)
+        if shared_tool:
+            scoped_body = '\n'.join([f'Tool for all steps: {shared_tool}', *bindings_lines, *scoped_lines])
+            if len(scoped_body) < len(body):
+                body = scoped_body
     return header + body + (f"\nCheck: {item['expected_observation']}\n"
                             f"Abstain/exit: {item['abstain_if']}")
 
@@ -298,30 +325,63 @@ def _bm25(items, query):
     """Deterministic lexical retrieval, with no embeddings or learning calls."""
     docs = [Counter(_tokens(render_item(item, 'rule'))) for item in items]
     terms = sorted(set(_tokens(query)))
-    average = sum(sum(d.values()) for d in docs) / max(1, len(docs)) or 1
+    lengths = [sum(doc.values()) for doc in docs]
+    average = sum(lengths) / max(1, len(docs)) or 1
+    document_frequency = Counter(term for doc in docs for term in doc)
+    idfs = {term: math.log(1 + (len(docs) - document_frequency[term] + 0.5)
+                          / (document_frequency[term] + 0.5)) for term in terms}
     scores = []
-    for doc in docs:
+    for doc, length in zip(docs, lengths):
         score = 0.0
         for term in terms:
             frequency = doc[term]
-            count = sum(term in d for d in docs)
-            idf = math.log(1 + (len(docs) - count + 0.5) / (count + 0.5))
-            score += idf * frequency * 2.2 / (frequency + 1.2 * (0.25 + 0.75 * sum(doc.values()) / average))
+            score += idfs[term] * frequency * 2.2 / (frequency + 1.2 * (0.25 + 0.75 * length / average))
         scores.append(score)
     return scores
 
 
 def select_operation(bank, state, query, *, max_chars=4096, format='rule', condition_gate=True):
     """Select at most one full operation. Unknown prerequisites abstain this use."""
+    return _select_operation(bank, state, query, max_chars=max_chars, format=format,
+                             condition_gate=condition_gate)
+
+
+def _select_operation(bank, state, query, *, max_chars, format, condition_gate,
+                      score_cache=None, render_cache=None):
     validate_bank(bank)
     if (not isinstance(state, dict) or not isinstance(query, str)
             or type(max_chars) is not int or max_chars <= 0
-            or format not in ('rule', 'workflow', 'raw') or type(condition_gate) is not bool):
+            or format not in REPRESENTATIONS or type(condition_gate) is not bool):
         raise ValueError('invalid operation selection input')
-    scores = _bm25(bank['items'], query)
-    ranked = sorted(zip(bank['items'], scores), key=lambda row: (-row[1], row[0]['item_id']))
+    if score_cache is None:
+        scores = _bm25(bank['items'], query)
+    else:
+        key = (bank['bank_sha256'], query)
+        if score_cache.get('key') != key:
+            scores = tuple(_bm25(bank['items'], query))
+            # Cache only numbers, never mutable items or state-dependent choices.
+            score_cache.clear()
+            score_cache.update(key=key, scores=scores)
+        scores = score_cache['scores']
+    if render_cache is None:
+        rendered_items = (ADVISORY + render_item(item, format) for item in bank['items'])
+    else:
+        key = (bank['bank_sha256'], format)
+        if format == 'workflow':
+            # Unlike JSON rendering, workflow preserves binding insertion order.
+            # The sorted-key bank hash does not encode that presentation detail.
+            key += (tuple(tuple(tuple(step['parameter_sources']) for step in item['steps'])
+                          for item in bank['items']),)
+        if render_cache.get('key') != key:
+            rendered_items = tuple(ADVISORY + render_item(item, format) for item in bank['items'])
+            # Only the latest format's immutable text; eligibility is never cached.
+            render_cache.clear()
+            render_cache.update(key=key, briefs=rendered_items)
+        rendered_items = render_cache['briefs']
+    ranked = sorted(zip(bank['items'], scores, rendered_items),
+                    key=lambda row: (-row[1], row[0]['item_id']))
     decisions, selected, brief = [], None, ''
-    for item, score in ranked:
+    for item, score, rendered in ranked:
         reason, trigger = None, None
         if any(not _text(state.get(k)) for k in ('task_id', 'task_group_id', 'environment_id', 'phase')):
             reason = 'unknown_host_context'
@@ -353,7 +413,6 @@ def select_operation(bank, state, query, *, max_chars=4096, format='rule', condi
                     reason = 'condition_false' if trigger is False else 'condition_unknown'
             except (ValueError, TypeError, AttributeError, RecursionError):
                 reason = 'invalid_condition_or_observation'
-        rendered = ADVISORY + render_item(item, format)
         if reason is None:
             if score <= 0:
                 reason = 'no_lexical_match'
@@ -381,22 +440,28 @@ class OperationRuntime:
 
     def __init__(self, bank, *, task_id, task_group_id, environment_id, query,
                  max_chars=4096, format='rule', condition_gate=True, sink=None,
-                 split='unspecified'):
+                 split='unspecified', delivery='continuous'):
         validate_bank(bank)
         if any(not _text(v) for v in (task_id, task_group_id, environment_id)):
             raise ValueError('runtime needs identified host task/group/environment')
         if split not in ('development', 'evaluation', 'confirmation', 'unspecified'):
             raise ValueError('invalid runtime split')
+        if delivery not in ('continuous', 'feedback'):
+            raise ValueError('invalid operation delivery policy')
         self.bank = deepcopy(bank)
         self.context = {'task_id': task_id, 'task_group_id': task_group_id,
                         'environment_id': environment_id}
         self.query, self.max_chars = query, max_chars
         self.format, self.condition_gate, self.sink = format, condition_gate, sink
         self.split = split
+        self.delivery = delivery
         self.events, self._calls = [], {}
         self.sink_errors = []
         self._pending_call_id = None
         self._active_call_id = None
+        self._repair_event_id = None
+        self._retrieval_cache = {}
+        self._render_cache = {}
 
     def _emit(self, kind, **data):
         event = {'schema': EVENT_SCHEMA, 'event_id': f'e{len(self.events) + 1:06d}',
@@ -413,8 +478,12 @@ class OperationRuntime:
         return deepcopy(event)
 
     def _select(self, state):
-        return select_operation(self.bank, state, self.query, max_chars=self.max_chars,
-                                format=self.format, condition_gate=self.condition_gate)
+        return _select_operation(self.bank, state, self.query, max_chars=self.max_chars,
+                                 format=self.format, condition_gate=self.condition_gate,
+                                 score_cache=self._retrieval_cache, render_cache=self._render_cache)
+
+    def _render_prompt(self, prompt, selection):
+        return render_advisory(prompt, selection)
 
     def prepare(self, prompt, state):
         if not isinstance(prompt, str) or not isinstance(state, dict):
@@ -422,15 +491,32 @@ class OperationRuntime:
         state = {**deepcopy(state), **self.context}
         self._pending_call_id = None
         selection = self._select(state)
-        rendered = render_advisory(prompt, selection)
+        if self.delivery == 'feedback':
+            # A host-confirmed interaction problem takes precedence over advice.
+            # Keep evaluating eligibility; a later recovery must not revive stale
+            # prerequisites, phases, tools or budgets.
+            selection = deepcopy(selection)
+            selection['delivery'] = {
+                'policy': self.delivery,
+                'status': 'paused' if self._repair_event_id else 'active',
+                'feedback_event_id': self._repair_event_id,
+            }
+            if self._repair_event_id:
+                for decision in selection['decisions']:
+                    if decision['reason'] == 'selected':
+                        decision['reason'] = 'host_interaction_repair'
+                selection.update(status='fallback', selected=None, brief='',
+                                 reason='host_interaction_repair')
+        rendered = self._render_prompt(prompt, selection)
+        original_hash = _sha(prompt.encode('utf-8'))
+        prompt_hash = _sha(rendered.encode('utf-8'))
         call_id = f'c{len(self._calls) + 1:06d}'
         self._active_call_id = call_id
-        self._calls[call_id] = {'selection': deepcopy(selection), 'prompt': rendered,
+        self._calls[call_id] = {'selection': deepcopy(selection), 'prompt_sha256': prompt_hash,
                                 'submitted': False, 'responded': False, 'consumed': False}
         self._emit('selected' if selection['selected'] else 'fallback',
                    call_id=call_id, selection=selection, state=state,
-                   original_prompt_sha256=_sha(prompt.encode('utf-8')),
-                   prompt_sha256=_sha(rendered.encode('utf-8')))
+                   original_prompt_sha256=original_hash, prompt_sha256=prompt_hash)
         return {'call_id': call_id, 'prompt': rendered, 'selection': deepcopy(selection)}
 
     def submit(self, call_id):
@@ -439,7 +525,7 @@ class OperationRuntime:
             raise ValueError('call already submitted')
         call['submitted'] = True
         return self._emit('delivered', call_id=call_id, selected=call['selection']['selected'],
-                          prompt_sha256=_sha(call['prompt'].encode('utf-8')),
+                          prompt_sha256=call['prompt_sha256'],
                           advisory_sha256=_sha(call['selection']['brief'].encode('utf-8')),
                           exposure_scope='delegate_input', provider_exposure='unknown')
 
@@ -467,11 +553,15 @@ class OperationRuntime:
                 or not _text(action['tool']) or not isinstance(action['arguments'], dict)):
             raise ValueError('action needs tool and arguments')
 
-    def action(self, call_id, action, observation, *, error_type=None, checks=None):
-        self._validate_action(action)
+    @staticmethod
+    def _validate_checks(checks):
         if checks is not None and (not isinstance(checks, dict) or any(
                 not _text(k) or (v is not None and type(v) is not bool) for k, v in checks.items())):
             raise ValueError('host checks must be boolean or unknown')
+
+    def action(self, call_id, action, observation, *, error_type=None, checks=None):
+        self._validate_action(action)
+        self._validate_checks(checks)
         selected = None
         if call_id is not None:
             call = self._calls[call_id]
@@ -486,10 +576,17 @@ class OperationRuntime:
             call['consumed'] = True
             selected = call['selection']['selected']
         self._pending_call_id = None
-        return self._emit('executed', call_id=call_id, selected=selected, action=action,
-                          observation=observation, status='error' if error_type else 'completed',
-                          error_type=error_type, checks=checks, executed=True,
-                          adherence='unmeasured', causal_credit='unmeasured')
+        event = self._emit('executed', call_id=call_id, selected=selected, action=action,
+                           observation=observation, status='error' if error_type else 'completed',
+                           error_type=error_type, checks=checks, executed=True,
+                           adherence='unmeasured', causal_credit='unmeasured')
+        if self.delivery == 'feedback':
+            ready = checks.get('interaction_ready') if checks else None
+            if error_type is not None or ready is False:
+                self._repair_event_id = event['event_id']
+            elif ready is True:
+                self._repair_event_id = None
+        return event
 
     def source_trace(self, trace_id):
         """Export actual actions for future development drafts; never auto-extract."""
@@ -585,7 +682,7 @@ def main(argv=None):
     select.add_argument('--bank', type=Path, required=True)
     select.add_argument('--state', type=Path, required=True)
     select.add_argument('--query', required=True)
-    select.add_argument('--format', choices=('rule', 'workflow', 'raw'), default='rule')
+    select.add_argument('--format', choices=REPRESENTATIONS, default='rule')
     select.add_argument('--max-chars', type=int, default=4096)
     select.add_argument('--no-condition-gate', action='store_true')
     sample = commands.add_parser('demo', help='Run a local synthetic adapter demo')

@@ -1,0 +1,171 @@
+{
+  "plan": {
+    "schema": "egab.paper_pilot_plan.v1",
+    "split": "development",
+    "confirmation_eligible": false,
+    "settings": {
+      "schema": "egab.paper_pilot_config.v1",
+      "status": "unfunded_draft",
+      "development_families": 4,
+      "repeats": 2,
+      "seed": 123,
+      "order_salt": "egab-procedural-four-arm-v1-20261018",
+      "model": {
+        "mode": "live",
+        "name": "gpt-6.1-sol",
+        "accepted_response_models": [
+          "gpt-6.1-sol"
+        ],
+        "temperature": 0,
+        "max_output_tokens": 4096,
+        "timeout_seconds": 120,
+        "base_url": "http://127.0.0.1:8080/v1",
+        "api_key_env": "EGAB_PILOT_API_KEY",
+        "proxy_env": null,
+        "wire_api": "responses",
+        "reasoning_effort": "low"
+      },
+      "limits": {
+        "max_steps": 40,
+        "max_model_calls": 40,
+        "max_api_calls": 800,
+        "max_api_calls_per_step": 200,
+        "max_total_tokens": 250000,
+        "wall_seconds": 1200,
+        "execute_timeout_seconds": 60
+      },
+      "extraction": {
+        "max_output_tokens": 2048,
+        "max_total_tokens": 50000,
+        "wall_seconds": 180
+      },
+      "funding": null
+    },
+    "task_order_sha256": "96e3ec96b4187bc3a8388b7ca9820724a5047d460c614d872c0d190f54b7b76f",
+    "source_tasks": [
+      "b7a9ee9_1",
+      "7d7fbf6_3",
+      "3c13f5a_1"
+    ],
+    "target_blocks": [
+      {
+        "task_id": "34d9492_3",
+        "repeat": 1,
+        "arms": [
+          "REMINDER",
+          "DOCUMENT",
+          "NATIVE",
+          "EXPERIENCE"
+        ]
+      },
+      {
+        "task_id": "34d9492_3",
+        "repeat": 0,
+        "arms": [
+          "DOCUMENT",
+          "EXPERIENCE",
+          "NATIVE",
+          "REMINDER"
+        ]
+      },
+      {
+        "task_id": "287e338_3",
+        "repeat": 1,
+        "arms": [
+          "NATIVE",
+          "EXPERIENCE",
+          "REMINDER",
+          "DOCUMENT"
+        ]
+      },
+      {
+        "task_id": "76f2c72_2",
+        "repeat": 0,
+        "arms": [
+          "NATIVE",
+          "EXPERIENCE",
+          "DOCUMENT",
+          "REMINDER"
+        ]
+      },
+      {
+        "task_id": "cf6abd2_1",
+        "repeat": 1,
+        "arms": [
+          "EXPERIENCE",
+          "DOCUMENT",
+          "NATIVE",
+          "REMINDER"
+        ]
+      },
+      {
+        "task_id": "76f2c72_2",
+        "repeat": 1,
+        "arms": [
+          "EXPERIENCE",
+          "NATIVE",
+          "REMINDER",
+          "DOCUMENT"
+        ]
+      },
+      {
+        "task_id": "cf6abd2_1",
+        "repeat": 0,
+        "arms": [
+          "DOCUMENT",
+          "NATIVE",
+          "REMINDER",
+          "EXPERIENCE"
+        ]
+      },
+      {
+        "task_id": "287e338_3",
+        "repeat": 0,
+        "arms": [
+          "DOCUMENT",
+          "REMINDER",
+          "EXPERIENCE",
+          "NATIVE"
+        ]
+      }
+    ],
+    "extraction_method": "reasoningbank-inspired-structural-v1",
+    "extraction_prompt_sha256": "f24334849801ab5b46b97c2e2c0decd07ffc301258e0a715d1ad61df2e097566",
+    "code_sha256": {
+      "paper/analysis/run_pilot.py": "266b4364466b67223b39323012fe26ae4627d22d648fc483c5ac4de2c3b4f62e",
+      "scripts/appworld_episode.py": "be3f285d22706a52d875a9d37e0eaa6d0099eee0c929ef0091b15e4d4689cee9",
+      "scripts/appworld_procedure.py": "340ae8128358bc20b4b4f8e78fac6bd09066b12b3e854ba27c06a950ca3e3f20",
+      "scripts/appworld_content_analysis.py": "b5421b583f875bc281a7a884ea7a92b6b68cdc63d46dfde8dc1a37682271e7e7",
+      "scripts/appworld_prefix.py": "7345eb4f123d28d8ea9878d2e735ebd12fbd3755fc2e6ed49f8c4eba5916e9df",
+      "scripts/operation_memory.py": "78397f373f1dc3e9427b9cf7a658bcb8f409e9367acede525f430daa5a21ce74",
+      "scripts/fire_memory_conditions.py": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d"
+    },
+    "normal_task_failures": "retain; no outcome-based retries, replacement, or model switches",
+    "infrastructure_failures": "stop; preserve partial cost and not-started schedule",
+    "funding_required": true,
+    "new_model_calls": 0,
+    "plan_sha256": "cd8e230bbe529977615d7e018ff21fa73c674bec57550baa006720e3517a5631"
+  },
+  "preflight": {
+    "schema": "egab.paper_pilot_preflight.v1",
+    "status": "offline_preflight_passed",
+    "live_ready": false,
+    "plan_sha256": "cd8e230bbe529977615d7e018ff21fa73c674bec57550baa006720e3517a5631",
+    "source_episodes": 3,
+    "extraction_requests": 3,
+    "target_episodes": 32,
+    "independent_target_families": 4,
+    "maximum_reservation": {
+      "model_calls": 1403,
+      "total_tokens": 8900000,
+      "wall_seconds": 49630
+    },
+    "remaining_live_inputs": [
+      "explicit funding ceiling and verified conservative USD rates",
+      "external native environment binding and credential environment variable"
+    ],
+    "new_model_calls": 0,
+    "new_worlds": 0,
+    "new_scorer_calls": 0
+  }
+}

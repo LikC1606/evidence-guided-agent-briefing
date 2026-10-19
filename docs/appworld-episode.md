@@ -5,8 +5,11 @@ AppWorld、其 experiment package、固定数据与依赖环境均为外置可�
 环境准备见 [AppWorld readiness](../history/docs/appworld-readiness-20261016.md)，实现见
 [appworld_episode.py](../scripts/appworld_episode.py)。
 
-未提供 `memory` 配置时运行 `NO_MEMORY`，沿用上游 ReAct prompt、parser、历史裁剪和 `solve_task` 循环。
+未提供 `memory` 或 `procedure` 配置时运行 `NO_MEMORY`，沿用上游 ReAct prompt、parser、历史裁剪和 `solve_task` 循环。
 可选的经验请求边界由 [AppWorld 五臂比较](appworld-study.md)生成配置；单次基线不能说明经验收益。
+新的[论文开发试验](../paper/pilot.md)使用互斥的 `procedure` 配置运行四组完整任务，
+不允许与旧 `memory` 或共享前缀混用。指定 `accepted_response_models` 时，
+transport 在原生 parser 前拒绝名单外的返回模型，保留已产生的原始响应与用量。
 此适配是可信本地集成，没有操作系统级沙箱。
 
 ## 配置与运行
@@ -127,6 +130,7 @@ EGAB_APPWORLD_READINESS_ROOT="$APPWORLD_READINESS" \
 ```
 
 这些测试使用临时 runtime、cache 和独立实验名，响应为 scripted，阻止网络连接。
-当前四项覆盖空代码日志与独立评分、不可用 `track=False`／tracker 重置绕过的 API 总限额、
+原有四项覆盖空代码日志与独立评分、不可用 `track=False`／tracker 重置绕过的 API 总限额、
 每步限额与总限额的关系，以及 SIGTERM 被 cell 捕获后仍禁止继续调用。
+另有四项覆盖新增四组的完整原生请求、一次性交付、后续历史和模块快照；共八项。
 五臂请求边界另见 [AppWorld study 原生回归](appworld-study.md#原生回归)。

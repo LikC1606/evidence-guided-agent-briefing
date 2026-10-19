@@ -1,0 +1,146 @@
+{
+  "schema": "egab.paper_pilot_task_order.v1",
+  "date": "2026-10-18",
+  "status": "sampling_order_only",
+  "execution_ready": false,
+  "salt": "egab-procedural-development-v1-20261018",
+  "algorithm": "SHA-256 of salt:kind:identifier; ascending hex order",
+  "input_sha256": {
+    "train.txt": "93d9fe71e7a2e3b7529803d4a20b604f4ebf5ae806f321081140238068189d37",
+    "census.json": "9f7ac2e7933d5281d12c0dd5fa0763b4bd06cdcea04ac082225a8b8d86be5442",
+    "readiness.json": "9a27e85a86e74bb4227d985361b555297316d3f9a12746226e3bed1320590009"
+  },
+  "builder_sha256": "1ea341dba27462e1abfe768d2c373e43f96f188f0a04ce8984870d819a356115",
+  "universe": {
+    "split": "train",
+    "tasks": 90,
+    "families": 30,
+    "confirmation_eligible": false,
+    "instruction_exposure": "Prior public inventories exist; do not claim these instructions were unseen"
+  },
+  "excluded_previous_live_families": [
+    "229360a",
+    "27e1026",
+    "60d0b5b",
+    "692c77d",
+    "6ea6792",
+    "aa8502b",
+    "c901732",
+    "d0b1f43",
+    "e85d92a"
+  ],
+  "excluded_previous_manual_source_families": [
+    "82e2fac",
+    "e7a10f8"
+  ],
+  "source_order": [
+    {
+      "task_group_id": "b7a9ee9",
+      "task_id": "b7a9ee9_1",
+      "family_rank_sha256": "027a6c2b9c8b485f34ed0c140c79d056ce40a2d079b9911ccd61639fb6ff8be5"
+    },
+    {
+      "task_group_id": "7d7fbf6",
+      "task_id": "7d7fbf6_3",
+      "family_rank_sha256": "06c2948f282bed9e1f987845db059c9b14acf339fdf061698f830171923d2f06"
+    },
+    {
+      "task_group_id": "3c13f5a",
+      "task_id": "3c13f5a_1",
+      "family_rank_sha256": "0d161dea2240364814926f7fc4728a2c9481f45a39ff856d0492e518026dbd84"
+    }
+  ],
+  "development_order": [
+    {
+      "task_group_id": "76f2c72",
+      "task_id": "76f2c72_2",
+      "family_rank_sha256": "3ee6af7389b50fed9cc81342bd722f795a774792cd545eff7f620e9f12d08b3d"
+    },
+    {
+      "task_group_id": "cf6abd2",
+      "task_id": "cf6abd2_1",
+      "family_rank_sha256": "43e235ed1fc3cb9dcf81dab2cf6bf76190740172fa11c535b1c22af6edd7d4c4"
+    },
+    {
+      "task_group_id": "34d9492",
+      "task_id": "34d9492_3",
+      "family_rank_sha256": "4d6bf6f9e6def5778d01aa919d804ffe0f39142c4bd72b918f3ac34f9fde5b5e"
+    },
+    {
+      "task_group_id": "287e338",
+      "task_id": "287e338_3",
+      "family_rank_sha256": "7302f51f3b007e994a473b2b35eb2aa423079f8086a59578d5ed50da1b271099"
+    },
+    {
+      "task_group_id": "771d8fc",
+      "task_id": "771d8fc_2",
+      "family_rank_sha256": "91b15c6be7da541fe5f3b22cfde073a719d9e801dfa7bd7db19b3561cd5c11f5"
+    },
+    {
+      "task_group_id": "e3d6c94",
+      "task_id": "e3d6c94_3",
+      "family_rank_sha256": "93b4a3ff877c8970b6ea804e40cec7c6fce782d0319b0932ad638479d6ca7939"
+    },
+    {
+      "task_group_id": "29caf6f",
+      "task_id": "29caf6f_2",
+      "family_rank_sha256": "970f35a6dc89edf2c2d01505030d946dc80a9f0a00c863732f2bedc603fee639"
+    },
+    {
+      "task_group_id": "afc0fce",
+      "task_id": "afc0fce_2",
+      "family_rank_sha256": "ad27d2bfcdb5ff54f7de9b04e654f6f4dc56684c8c14483a5e883279162a41dc"
+    },
+    {
+      "task_group_id": "22cc237",
+      "task_id": "22cc237_2",
+      "family_rank_sha256": "ae39522e77cdde864c548211e719d8a82de919de36585e0fede8b6e2430559ae"
+    },
+    {
+      "task_group_id": "ce359b5",
+      "task_id": "ce359b5_3",
+      "family_rank_sha256": "ae664cb96c76e81dfc825a1aa720c91bd5dbe3c0cefd819d4c3292bc5944eba3"
+    },
+    {
+      "task_group_id": "07b42fd",
+      "task_id": "07b42fd_1",
+      "family_rank_sha256": "b2916f72df99bb4eec5f12bf978f48da16a2d4544f1fbfc0db586ed9a3a4ecf3"
+    },
+    {
+      "task_group_id": "b0a8eae",
+      "task_id": "b0a8eae_2",
+      "family_rank_sha256": "c112e8f7253b8a1935651848c38155bf44bd333dae41c67e07ee1044d5fbf491"
+    },
+    {
+      "task_group_id": "6104387",
+      "task_id": "6104387_2",
+      "family_rank_sha256": "c7a0191a5614c1fdab5016a556d2faed7927ccaa93a6e6db89301a27e1e93eb7"
+    },
+    {
+      "task_group_id": "2a163ab",
+      "task_id": "2a163ab_2",
+      "family_rank_sha256": "e0ca8c655996ee0051975516b0117e61e3e6bce949cd9f3f521cc1d66eb773ae"
+    },
+    {
+      "task_group_id": "302c169",
+      "task_id": "302c169_3",
+      "family_rank_sha256": "f2fc2723998a715570b52225ac895d4045f3bc87401be7904737c78fed004ea9"
+    },
+    {
+      "task_group_id": "ccb4494",
+      "task_id": "ccb4494_2",
+      "family_rank_sha256": "f6e845081ca0bf6a562ec4872ad7e03cf51724fbe22c14a95bdeae6c1abfc57a"
+    }
+  ],
+  "batch_rule": "Set and record the funded prefix length and repeats before any new calls; do not reorder or replace by outcomes",
+  "open_execution_fields": [
+    "funded development prefix and repeats",
+    "extraction/retrieval method",
+    "model configuration",
+    "four-arm launcher",
+    "campaign cost/call/token/time caps"
+  ],
+  "new_model_calls": 0,
+  "new_worlds": 0,
+  "new_scorer_calls": 0
+}

@@ -56,6 +56,8 @@ class PrefixReady(Exception):
 
 def helper_modules(config):
     names = list(MEMORY_MODULES) if 'memory' in config else []
+    if 'procedure' in config:
+        names.append('appworld_procedure')
     if 'prefix' in config:
         names.extend(name for name in ('appworld_prefix', 'operation_memory',
                                         'fire_memory_conditions') if name not in names)
@@ -114,7 +116,7 @@ def clock():
 def validate(config):
     required = {'schema', 'task_id', 'experiment_name', 'environment', 'model', 'limits', 'seed'}
     if (not isinstance(config, dict) or not required.issubset(config)
-            or set(config) - required - {'memory', 'prefix'}
+            or set(config) - required - {'memory', 'prefix', 'procedure'}
             or config['schema'] != SCHEMA
             or not re.fullmatch(r'[a-z0-9]+_[123]', config['task_id'])
             or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,110}', config['experiment_name'])
@@ -134,7 +136,7 @@ def validate(config):
     common = {'mode', 'name', 'temperature', 'max_output_tokens', 'timeout_seconds'}
     mode = model.get('mode') if isinstance(model, dict) else None
     fields = common | ({'base_url', 'api_key_env', 'proxy_env'} if mode == 'live' else {'responses'})
-    optional = {'wire_api', 'reasoning_effort'} if mode == 'live' else set()
+    optional = {'wire_api', 'reasoning_effort', 'accepted_response_models'} if mode == 'live' else set()
     if (mode not in ('live', 'scripted') or not fields.issubset(model)
             or set(model) - fields - optional
             or not isinstance(model['name'], str) or not model['name'].strip()
@@ -148,6 +150,12 @@ def validate(config):
                 or any(not isinstance(v, str) for v in model['responses'])):
             raise ValueError('scripted mode needs explicit response strings')
     else:
+        if 'accepted_response_models' in model and (
+                not isinstance(model['accepted_response_models'], list)
+                or not model['accepted_response_models']
+                or any(not isinstance(name, str) or not name.strip()
+                       for name in model['accepted_response_models'])):
+            raise ValueError('accepted_response_models must be a nonempty list of model identities')
         if model.get('wire_api', 'chat_completions') not in ('chat_completions', 'responses'):
             raise ValueError('unsupported model wire_api')
         if (model.get('wire_api') == 'responses'
@@ -164,6 +172,11 @@ def validate(config):
     if 'memory' in config:
         from scripts.appworld_memory import validate_memory
         validate_memory(config['memory'], config['task_id'], ENVIRONMENT_ID)
+    if 'procedure' in config:
+        from scripts.appworld_procedure import validate_procedure
+        if 'memory' in config or 'prefix' in config:
+            raise ValueError('full-task procedure cannot be combined with old memory or prefix replay')
+        validate_procedure(config['procedure'], config['task_id'])
     if 'prefix' in config:
         from scripts.appworld_prefix import validate_prefix
         prefix = config['prefix']
@@ -315,6 +328,9 @@ class RecordedTransport:
             usage = usage_from_response(response)
             self.usages.append(usage)
             self.tokens += usage['total_tokens']
+            if ('accepted_response_models' in model
+                    and response.get('model') not in model['accepted_response_models']):
+                raise ProviderFailure('returned model identity is outside the configured allowlist')
             if (usage['input_tokens'] > allowance or usage['output_tokens'] > output_limit
                     or self.tokens + token_debit > limits['max_total_tokens']):
                 self.token_allowance_exceeded = True
@@ -467,6 +483,11 @@ def actor(config, out):
                 instruction=world.task.instruction,
                 sink=memory_sink)
             transport.remaining_actions = lambda: max(0, limits['max_steps'] - len(events))
+        elif 'procedure' in config:
+            from scripts.appworld_procedure import AppWorldProcedure
+            transport.memory = AppWorldProcedure(config['procedure'], task_id=config['task_id'],
+                                                 instruction=world.task.instruction, sink=memory_sink)
+            transport.remaining_actions = lambda: max(0, limits['max_steps'] - len(events))
 
         def dispatch_wrapper(method_name, original):
             def dispatch(url, *args, **kwargs):
@@ -487,7 +508,7 @@ def actor(config, out):
             setattr(world.requester, '_' + name,
                     dispatch_wrapper(name, getattr(world.requester, '_' + name)))
         world.requester.request_tracker.max_num_requests = None
-        if transport.memory is not None:
+        if 'memory' in config:
             original_request = world.requester.request
 
             def observed_request(_app_name, _api_name, *args, **kwargs):
@@ -706,9 +727,14 @@ def score(config, out):
     return result
 
 
-def run(config, out):
+def run(config, out, *, deadline=None):
     """Orchestrate separate actor/scorer processes, retaining incomplete attempts."""
     validate(config)
+    if deadline is not None:
+        if type(deadline) not in (int, float) or not math.isfinite(deadline):
+            raise ValueError('campaign deadline must be a finite monotonic timestamp')
+        if clock() >= deadline:
+            raise BudgetExhausted('campaign deadline reached before episode setup')
     out = Path(out).resolve()
     if out.exists():
         raise FileExistsError('episode output already exists')
@@ -753,6 +779,9 @@ def run(config, out):
     phases = [('actor', actor_timeout)] + ([] if config.get('prefix', {}).get('probe_only')
                                           else [('score', 120)])
     for phase, timeout in phases:
+        if deadline is not None and clock() >= deadline:
+            states[phase] = 'not_run_campaign_deadline'
+            break
         if phase == 'score' and (states.get('actor') != 0 or not (out / 'actor.json').exists()
                                 or not read(out / 'actor.json').get('world_closed')):
             states[phase] = 'not_run_actor_incomplete'
@@ -765,6 +794,8 @@ def run(config, out):
                 process = subprocess.Popen(base + [phase, '--config', str(out / 'config.json'),
                       '--out', str(out)], stdout=log, stderr=log, env=child_environment)
                 try:
+                    if deadline is not None:
+                        timeout = min(timeout, max(0.001, deadline - clock()))
                     states[phase] = process.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
                     if phase == 'actor':
@@ -789,20 +820,25 @@ def run(config, out):
     token_debit = config.get('prefix', {}).get('capsule', {}).get('consumed', {}).get(
         'usage', {}).get('total_tokens', 0)
     within_limits = bool(complete and not actor_deadline_exceeded
+                         and (deadline is None or clock() < deadline)
                          and not actor_summary.get('deadline_exceeded')
                          and not actor_summary.get('token_allowance_exceeded')
                          and actor_summary['usage']['total_tokens'] + token_debit
                              <= config['limits']['max_total_tokens'])
     result = {'schema': 'egab.appworld_episode.v1', 'status': 'scored' if complete else 'incomplete',
         'task_id': config['task_id'], 'experiment_name': config['experiment_name'],
-        'arm': config.get('memory', {}).get('arm', 'NO_MEMORY'),
+        'arm': config.get('procedure', config.get('memory', {})).get('arm', 'NO_MEMORY'),
         'actor': actor_summary, 'native_score': grading,
         'task_success': bool(grading['success'] and within_limits) if complete else None,
         'actor_deadline_exceeded': actor_deadline_exceeded,
         'processes': states, 'elapsed_seconds': clock() - started,
-        'scope': ('Single native episode with manually pinned optional memory; compare in study'
+        'scope': ('Full-task procedural intervention; compare all planned arms and costs'
+                  if 'procedure' in config else
+                  'Single native episode with manually pinned optional memory; compare in study'
                   if 'memory' in config else
                   'Single native baseline episode; experience benefit unmeasured')}
+    if deadline is not None:
+        result['campaign_deadline_exceeded'] = clock() >= deadline
     if (config.get('prefix', {}).get('probe_only') and actor_summary
             and actor_summary.get('status') == 'prefix_ready' and actor_summary['world_closed']
             and states.get('actor') == 0 and not actor_deadline_exceeded):

@@ -1,0 +1,36 @@
+{
+  "schema": "egab.paper_pilot_config.v1",
+  "status": "unfunded_draft",
+  "development_families": 4,
+  "repeats": 2,
+  "seed": 123,
+  "order_salt": "egab-procedural-four-arm-v1-20261018",
+  "model": {
+    "mode": "live",
+    "name": "gpt-6.1-sol",
+    "accepted_response_models": ["gpt-6.1-sol"],
+    "temperature": 0,
+    "max_output_tokens": 4096,
+    "timeout_seconds": 120,
+    "base_url": "http://127.0.0.1:8080/v1",
+    "api_key_env": "EGAB_PILOT_API_KEY",
+    "proxy_env": null,
+    "wire_api": "responses",
+    "reasoning_effort": "low"
+  },
+  "limits": {
+    "max_steps": 40,
+    "max_model_calls": 40,
+    "max_api_calls": 800,
+    "max_api_calls_per_step": 200,
+    "max_total_tokens": 250000,
+    "wall_seconds": 1200,
+    "execute_timeout_seconds": 60
+  },
+  "extraction": {
+    "max_output_tokens": 2048,
+    "max_total_tokens": 50000,
+    "wall_seconds": 180
+  },
+  "funding": null
+}

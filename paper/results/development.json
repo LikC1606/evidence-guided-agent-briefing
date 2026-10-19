@@ -1,0 +1,221 @@
+{
+  "schema": "egab.paper_development_evidence.v1",
+  "date": "2026-10-18",
+  "source_run": "appworld-bulk-content-live-20261017/run-v1",
+  "plan_sha256": "5b1c136243bdaba4286b6fb2ba296da704fb751ecbbb621e790fc86a1eada9c3",
+  "input_sha256": {
+    "plan.json": "d1f79d8fe3e492667be12d2a3038add81f248dd8223cd033893722c9bd7017df",
+    "run.json": "36c8023b8068c09c20bfd9cf7ecf39365930583fbef2a231d2272e870a42d4bb",
+    "analysis.json": "32840c4e770a0d3ecf0e6dd6bc1d7294b6c9eb38867c5980709d35bf929220fe"
+  },
+  "builder_sha256": "99fac260327ad469e6a89a8188131d2bb7518c12a5aeadf2265c9cdb634beab1",
+  "raw_verification": true,
+  "status": "ok",
+  "new_model_calls": 0,
+  "new_scorer_calls": 0,
+  "scope": "Existing known-development continuations; not prospective or confirmation evidence",
+  "distinct_tasks": 2,
+  "distinct_task_groups": 2,
+  "runs_per_task_arm": 1,
+  "confirmation_tasks": 0,
+  "rows": [
+    {
+      "episode_id": "01-692c77d_2-01",
+      "task_id": "692c77d_2",
+      "task_group_id": "692c77d",
+      "arm": "NO_MEMORY",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "same_source_scenario_exception": true,
+      "model_calls": 5,
+      "native_api_calls": 52,
+      "total_tokens": 60497
+    },
+    {
+      "episode_id": "01-692c77d_2-02",
+      "task_id": "692c77d_2",
+      "task_group_id": "692c77d",
+      "arm": "GENERIC_REMINDER",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "same_source_scenario_exception": true,
+      "model_calls": 5,
+      "native_api_calls": 49,
+      "total_tokens": 60258
+    },
+    {
+      "episode_id": "01-692c77d_2-03",
+      "task_id": "692c77d_2",
+      "task_group_id": "692c77d",
+      "arm": "DOC_STRATEGY",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "same_source_scenario_exception": true,
+      "model_calls": 5,
+      "native_api_calls": 46,
+      "total_tokens": 60540
+    },
+    {
+      "episode_id": "01-692c77d_2-04",
+      "task_id": "692c77d_2",
+      "task_group_id": "692c77d",
+      "arm": "SOURCE_EXPERIENCE",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "same_source_scenario_exception": true,
+      "model_calls": 6,
+      "native_api_calls": 52,
+      "total_tokens": 71873
+    },
+    {
+      "episode_id": "02-aa8502b_2-04",
+      "task_id": "aa8502b_2",
+      "task_group_id": "aa8502b",
+      "arm": "SOURCE_EXPERIENCE",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 4,
+      "tests_total": 4,
+      "same_source_scenario_exception": false,
+      "model_calls": 4,
+      "native_api_calls": 16,
+      "total_tokens": 43611
+    },
+    {
+      "episode_id": "02-aa8502b_2-03",
+      "task_id": "aa8502b_2",
+      "task_group_id": "aa8502b",
+      "arm": "DOC_STRATEGY",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 4,
+      "tests_total": 4,
+      "same_source_scenario_exception": false,
+      "model_calls": 4,
+      "native_api_calls": 16,
+      "total_tokens": 43719
+    },
+    {
+      "episode_id": "02-aa8502b_2-02",
+      "task_id": "aa8502b_2",
+      "task_group_id": "aa8502b",
+      "arm": "GENERIC_REMINDER",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 4,
+      "tests_total": 4,
+      "same_source_scenario_exception": false,
+      "model_calls": 4,
+      "native_api_calls": 16,
+      "total_tokens": 43628
+    },
+    {
+      "episode_id": "02-aa8502b_2-01",
+      "task_id": "aa8502b_2",
+      "task_group_id": "aa8502b",
+      "arm": "NO_MEMORY",
+      "complete": true,
+      "task_success": true,
+      "tests_passed": 4,
+      "tests_total": 4,
+      "same_source_scenario_exception": false,
+      "model_calls": 5,
+      "native_api_calls": 16,
+      "total_tokens": 54833
+    }
+  ],
+  "arms": {
+    "NO_MEMORY": {
+      "episodes": 2,
+      "complete_episodes": 2,
+      "correct_episodes": 2,
+      "model_calls": 10,
+      "native_api_calls": 68,
+      "total_tokens": 115330
+    },
+    "GENERIC_REMINDER": {
+      "episodes": 2,
+      "complete_episodes": 2,
+      "correct_episodes": 2,
+      "model_calls": 9,
+      "native_api_calls": 65,
+      "total_tokens": 103886
+    },
+    "DOC_STRATEGY": {
+      "episodes": 2,
+      "complete_episodes": 2,
+      "correct_episodes": 2,
+      "model_calls": 9,
+      "native_api_calls": 62,
+      "total_tokens": 104259
+    },
+    "SOURCE_EXPERIENCE": {
+      "episodes": 2,
+      "complete_episodes": 2,
+      "correct_episodes": 2,
+      "model_calls": 10,
+      "native_api_calls": 68,
+      "total_tokens": 115484
+    }
+  },
+  "source_comparisons": [
+    {
+      "target": "SOURCE_EXPERIENCE",
+      "reference": "NO_MEMORY",
+      "correct_episodes_delta": 0,
+      "model_calls_delta": 0,
+      "native_api_calls_delta": 0,
+      "total_tokens_delta": 154,
+      "direction": "target minus reference"
+    },
+    {
+      "target": "SOURCE_EXPERIENCE",
+      "reference": "GENERIC_REMINDER",
+      "correct_episodes_delta": 0,
+      "model_calls_delta": 1,
+      "native_api_calls_delta": 3,
+      "total_tokens_delta": 11598,
+      "direction": "target minus reference"
+    },
+    {
+      "target": "SOURCE_EXPERIENCE",
+      "reference": "DOC_STRATEGY",
+      "correct_episodes_delta": 0,
+      "model_calls_delta": 1,
+      "native_api_calls_delta": 6,
+      "total_tokens_delta": 11225,
+      "direction": "target minus reference"
+    }
+  ],
+  "costs": {
+    "continuation": {
+      "model_calls": 38,
+      "native_api_calls": 263,
+      "total_tokens": 438959
+    },
+    "original_unique_prefix_tokens": 30975,
+    "logical_reused_prefix_tokens": 123900,
+    "reconstruction_api_calls": 56,
+    "logical_total_tokens": 562859,
+    "mean_observed_continuation_tokens": 54869.875,
+    "acquisition": null,
+    "extraction": null,
+    "retrieval": null,
+    "dollars": null
+  },
+  "limits": [
+    "Two already inspected tasks, with one same-source-scenario exception",
+    "One sample per task and arm; provider sampling not controlled",
+    "Same-text documentation comparison identifies framing only",
+    "No population inference, power estimate, or complete lifecycle cost",
+    "No new experiment, world, scorer, or provider request"
+  ]
+}

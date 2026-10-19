@@ -19,8 +19,10 @@ wire API 和 endpoint 的本地配置；凭证不会写入计划或传给独立�
 
 The optional `operation-memory` component binds drafts to saved actions and observations,
 selects memories using host-provided runtime state, and records delivery separately from
-proposed or executed actions. It supports `rule`, `workflow`, and `raw` presentations;
+proposed or executed actions. It supports `rule`, `workflow`, `raw`, and `compact` presentations;
 `raw` contains the bound source events, with the same prerequisites and completion guard.
+`compact` shares identical parameter bindings and, when shorter, a common tool across steps;
+it keeps all rule instructions and guards.
 The demo is synthetic and makes no model calls; it validates engineering behavior and
 does not measure task improvement. Existing frozen FIRE runners remain unchanged.
 
@@ -30,6 +32,7 @@ egab operation-memory audit --sources examples/operation-memory --bank /tmp/egab
 egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format rule
 egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format workflow
 egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format raw --max-chars 4096
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format compact
 egab operation-memory demo --out /tmp/egab-operation-demo
 ```
 

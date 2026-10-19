@@ -9,6 +9,7 @@
 - [操作经验](docs/operation-memory.md)：来源绑定、适用条件、选择与交付记录。
 - [比较协议](docs/operation-study.md)：相同内容、预算和环境下的五臂比较。
 - [研究设计](docs/egab-action-knowledge-research-20261016.md)：问题、文献与验证门槛。
+- [论文工作区](paper/README.md)：四到六周路线、工作稿、实验协议与开发证据。
 - [仓库地图](docs/repository-map.md)：当前模块和接口。
 - [历史档案](history/README.md)：旧方案、论文稿、计划与实验报告。
 

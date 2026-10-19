@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 
 from scripts import appworld_episode as episode
+from scripts import appworld_procedure as procedure_module
 
 
 READINESS_ENV = 'EGAB_APPWORLD_READINESS_ROOT'
@@ -78,7 +79,7 @@ def native_episode(readiness_root, tmp_path, monkeypatch):
     monkeypatch.setenv('PYTHONPATH', str(guard) + (os.pathsep + pythonpath if pythonpath else ''))
     monkeypatch.setenv('EGAB_NATIVE_TEST_NETWORK_LOG', str(network_log))
 
-    def run(responses, **limits):
+    def run(responses, *, procedure=None, **limits):
         config = {
             'schema': episode.SCHEMA,
             'task_id': '82e2fac_1',
@@ -101,6 +102,8 @@ def native_episode(readiness_root, tmp_path, monkeypatch):
                 **limits,
             },
         }
+        if procedure is not None:
+            config['procedure'] = procedure
         out = tmp_path / 'episode'
         result = episode.run(config, out)
         diagnostics = _process_diagnostics(out)
@@ -133,6 +136,45 @@ def native_episode(readiness_root, tmp_path, monkeypatch):
         return result, events, logs, out
 
     return run
+
+
+@pytest.mark.parametrize('arm', procedure_module.ARMS)
+def test_procedure_full_task_preserves_native_history_and_is_snapshotted(native_episode, arm):
+    trace = {'schema': 'egab.operation_trace.v1', 'task_id': 'b7a9ee9_1',
+             'ground_truth_loaded_in_actor': False, 'events': [{
+                 'event_id': 'execute-001', 'tool': 'execute', 'visibility': 'host_visible',
+                 'status': 'completed', 'arguments': {'code': 'apis.spotify.show_playlist_library()'},
+                 'native_api_calls': [], 'observation': 'fixture-only source'}]}
+    exported = procedure_module.export_source({'task_id': 'b7a9ee9_1', 'model': {'mode': 'live'}},
+                                              trace, {'adapter': 'fixture'})
+    bank = procedure_module.build_bank([(exported, {'items': [{
+        'title': 'Read the complete collection', 'description': 'Inspect the complete Spotify playlist collection.',
+        'content': 'Check pagination before selecting playlist records.',
+        'applicability': 'A collection endpoint supports pagination.',
+        'evidence_event_ids': ['execute-001']} ]})])
+    config = {'schema': procedure_module.SCHEMA, 'arm': arm, 'bank': bank, 'plan_sha256': 'a' * 64}
+    response = '```python\nprint(1)\n```'
+    result, events, logs, out = native_episode([response, response], max_steps=2, procedure=config)
+    assert result['arm'] == arm and result['actor']['generate_attempts'] == 2
+    first = episode.read(out / 'calls/001/request.json')['messages']
+    second = episode.read(out / 'calls/002/request.json')['messages']
+    actual_instruction = episode.read(out / 'public-task.json')['instruction']
+    assert actual_instruction in first[-1]['content']
+    assert any(message['role'] == 'assistant' and response in message['content'] for message in second)
+    expected_wrapper = (procedure_module.HISTORICAL if arm == 'EXPERIENCE' else procedure_module.NEUTRAL)
+    if arm == 'NATIVE':
+        assert not result['actor']['memory']['injection_submitted']
+    else:
+        assert expected_wrapper in first[-1]['content']
+        assert result['actor']['memory']['injection_submitted']
+    assert procedure_module.HISTORICAL not in json.dumps(second)
+    assert procedure_module.NEUTRAL not in json.dumps(second)
+    implementation = episode.read(out / 'implementation.json')
+    assert 'code/scripts/appworld_procedure.py' in implementation['adapter_dependencies']
+    assert not (out / 'code/scripts/appworld_memory.py').exists()
+    receipts = [json.loads(line) for line in (out / 'memory-events.jsonl').read_text().splitlines()]
+    assert len(receipts) == 2
+    assert receipts[1]['added_utf8_bytes'] == 0
 
 
 def test_text_without_python_persists_native_logs_and_is_independently_scored(native_episode):

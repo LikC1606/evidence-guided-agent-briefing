@@ -19,8 +19,27 @@
 
 同一份来源可按 `raw` 绑定的原始轨迹片段、`workflow` 工作流或 `rule` 规则呈现，便于比较原始材料与提炼内容。
 三种呈现都保留同一组前置条件和完成检查；`raw` 不代表完整源轨迹。
+新增 `compact` 呈现保留 `rule` 的指令和检查，把所有步骤中键、值均相同的参数绑定移到公共行；
+有差异或缺失的绑定留在各自步骤。多步工具完全相同时，可通过 `Tool for all steps:` 共享工具标签，
+仅在完整候选文本严格更短时采用；单步、混合工具及等长情况保留逐步工具。
+`compact` 对条件和参数对象使用无空白 JSON，并省略无上限的空动作预算；有值的预算、条件内容、所有绑定和退出检查均保留。
+检索评分仍使用原 `rule` 文本，来源内容与哈希不变。
 字符预算不足时跳过，避免截去前置条件或完成检查。比较应记录实际输入、调用、工具动作与提炼成本，
 不能把格式更完整当成方法有效。
+
+检索始终使用整个经验库的 `rule` 文本，BM25 文档长度、文档频率与查询词 IDF 各计算一次。
+`OperationRuntime` 只缓存最近一组 `(bank_sha256, query)` 的数字分数；查询或已验证经验库变化时重新评分。
+每轮仍先完整验证经验库和输入，再用当前条目检查阶段、工具、条件与预算，重新生成呈现及决策记录。
+不缓存旧选择、可变条目或不同查询的历史结果；独立 `select_operation()` 保持无缓存接口。
+这减少本地重复评分，不改变来源内容、评分公式、排序规则或提示文本，也不代表模型调用成本减少。
+
+运行时还复用最近一组已验证经验库与呈现格式对应的完整文本，只保存不可变字符串 tuple。
+经验库或格式变化时替换该组缓存；`workflow` 额外核对每步参数的插入顺序，因为 bank 哈希忽略字典顺序，
+而该格式保留参数原顺序。查询变化继续重新评分，文本按经验库条目顺序与当前分数绑定后排序。
+所有输入及来源完整性仍先验证，当前条件、阶段、工具、剩余动作和字符预算逐轮重检；
+返回的决策、`rendered_chars`、完整提示及哈希与无缓存接口保持一致。
+缓存不保存完整宿主请求，也不按调用次数增长；额外文本空间取决于当前经验库在最近一种格式下的总长度，
+`raw` 较长时也会占用更多内存。这项改动减少本地渲染，不减少交付给模型的经验内容或 token。
 
 ## 离线用法
 
@@ -32,6 +51,7 @@ egab operation-memory audit --sources examples/operation-memory --bank /tmp/egab
 egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format rule
 egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format workflow
 egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format raw --max-chars 4096
+egab operation-memory select --bank /tmp/egab-operation-bank.json --state examples/operation-memory/state.json --query "Find all records" --format compact
 egab operation-memory demo --out /tmp/egab-operation-demo
 ```
 
@@ -74,7 +94,19 @@ result = bound.verify_atomic_claim(*verify_args, **verify_kwargs)
 不重新猜测模型回复协议。示例沿用既有 FIRE runner 的解析函数；其他宿主传入自己的解析函数。
 `environment_id` 应包含实际工具/API 版本，三份合成样例中的标识仅供演示。
 
+`OperationRuntime(..., delivery="feedback")` 可在宿主报告交互错误后暂停追加经验，
+默认 `delivery="continuous"` 保持既有行为。宿主通过实际 `action()` 的
+`checks={"interaction_ready": False}` 标记待修复，明确为 `True` 后才恢复；
+缺失或 `None` 不解除暂停，实际工具异常也会暂停。这里的 ready 只表示交互恢复，不表示任务成功。
+模型回复中的自报、未执行或不匹配的动作不能解除暂停。
+每次准备仍检查当前条件、阶段、工具与预算，暂停时保持原 prompt，
+并在 `selection.delivery` 记录状态及触发暂停的执行事件 ID。
+宿主应传入不含上轮额外经验的原始 prompt，让 runtime 管理每次追加；聊天历史中已存在的内容不会被追溯删除。
+[ScienceWorld 接入](scienceworld-operation-memory.md)结合当前公开解析反馈、设备约束、导航重复和宿主就绪判断驱动这一策略。
+
 `runtime.events` 保存内存中的使用记录；需要持久化时通过构造参数 `sink` 提供事件写入函数。
+运行时仅为每次请求保留最终 prompt 哈希；完整 prompt 仍由 `prepare()` 返回给宿主并交由 delegate/transport 记录，
+避免在长轨迹中再缓存每一轮的完整历史。所有渲染结束后才计算哈希，`submit()` 使用同一个请求哈希。
 写入失败保留在 `runtime.sink_errors` 和对应事件的 `sink_error_type`，不会替换模型或工具的异常；
 宿主应检查这些错误后再宣称日志完整。完整请求由 delegate/transport 记录，此处通过 prompt 哈希关联。
 `runtime.source_trace(trace_id)` 仅导出宿主实际执行的动作，并保留显式 `split`；默认 `unspecified`，

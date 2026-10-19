@@ -73,6 +73,19 @@ def test_conservative_input_allowance_prevents_unaffordable_request(tmp_path):
     assert client.requests == [] and transport.calls == 0
 
 
+def test_unexpected_model_is_rejected_before_native_execution_but_keeps_paid_usage(tmp_path):
+    value, client = live_config(), Client(response())
+    value['model']['accepted_response_models'] = ['requested-alias']
+    episode.validate(value)
+    transport = episode.RecordedTransport(value, tmp_path, episode.clock(), client)
+    with pytest.raises(episode.ProviderFailure, match='model identity'):
+        transport(messages=[{'role': 'user', 'content': 'public instruction'}])
+    assert transport.calls == 1 and transport.tokens == 15
+    assert transport.usages == [{'input_tokens': 10, 'output_tokens': 5, 'total_tokens': 15}]
+    assert (tmp_path / 'calls/001/response.json').exists()
+    assert (tmp_path / 'calls/001/error.json').exists()
+
+
 def test_memory_is_transient_and_submitted_with_the_actual_request(tmp_path):
     client = Client(response())
     transport = episode.RecordedTransport(live_config(), tmp_path, episode.clock(), client)
@@ -233,6 +246,49 @@ def test_fresh_experiment_and_external_outputs_cannot_be_overwritten(tmp_path):
     assert not (tmp_path / 'external').exists()
     with pytest.raises(FileExistsError):
         episode.run(value, existing)
+
+
+def test_expired_campaign_deadline_cannot_create_or_start_an_episode(tmp_path):
+    with pytest.raises(episode.BudgetExhausted, match='campaign deadline'):
+        episode.run(config(), tmp_path / 'out', deadline=episode.clock() - 1)
+    assert not (tmp_path / 'out').exists()
+
+
+def test_campaign_deadline_limits_actor_wait_and_prevents_subsequent_scoring(tmp_path, monkeypatch):
+    value = config()
+    source = tmp_path / 'source'
+    value['environment'].update(root=str(tmp_path / 'runtime'), source=str(source))
+    for name in episode.NATIVE_FILES:
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('fixture')
+    out = tmp_path / 'out'
+    current, waits = [100.0], []
+    monkeypatch.setattr(episode, 'clock', lambda: current[0])
+
+    class Process:
+        def __init__(self, command, **kwargs):
+            assert command[2] == 'actor'
+            episode.write(out / 'actor.json', {'status': 'budget_exhausted', 'world_closed': True})
+
+        def wait(self, timeout):
+            waits.append(timeout)
+            if len(waits) == 1:
+                assert timeout == 5.0
+                current[0] = 105.0
+                raise episode.subprocess.TimeoutExpired('actor', timeout)
+            return 0
+
+        def terminate(self):
+            pass
+
+    monkeypatch.setattr(episode.subprocess, 'Popen', Process)
+    result = episode.run(value, out, deadline=105.0)
+    assert result['campaign_deadline_exceeded'] is True
+    assert result['actor_deadline_exceeded'] is True
+    assert result['processes']['score'] == 'not_run_campaign_deadline'
+    assert result['status'] == 'incomplete' and result['task_success'] is None
+    assert waits == [5.0, 45]
 
 
 @pytest.mark.parametrize('parent_deadline,usage_complete,actual_tokens,allowance_exceeded', [

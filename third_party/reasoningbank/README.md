@@ -16,8 +16,18 @@ it adds factual-verification context after the original prompt and retains
 saved model inputs as observations alongside the original trajectory format.
 
 This is component reuse, **not a reproduction of the ReasoningBank paper**.
-Retrieval, embeddings, self-judging, online memory updates, and MaTTS are not
-included. The frozen FIRE implementations are not changed.
+The FIRE adapter does not include retrieval, embeddings, self-judging, online
+memory updates, or MaTTS. The frozen FIRE implementations are not changed.
+
+The separate [AppWorld source-context component](../../scripts/appworld_source_memory.py)
+also reuses the unchanged two prompt constants. It prepares public-source
+model-judge input, strictly collects an externally saved label, and selects the
+successful/failed extraction branch without opening a private grader. Its judge
+prompt is an EGAB domain adaptation informed by the author's actual SWE flow,
+not a copied WebArena judge. It has no live transport, semantic retrieval,
+persistent presentation, or online accumulation. See the
+[parity record](../../paper/reasoningbank-parity.md) for exact differences and
+remaining requirements; neither AppWorld component is a full baseline.
 
 ## Offline use
 

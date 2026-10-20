@@ -3,9 +3,15 @@
 Target: a full conference manuscript in four to six weeks, starting 2026-10-18.
 This is the current working draft; it is not a submission or a validated method.
 
-Research question: **When does source-derived procedural experience improve a
+Research question (revised 2026-10-20): **Does the gain from source-derived
+procedural experience depend on the baseline agent's headroom?** Headroom is
+manipulated within one model by weakening the host while the experience text
+stays fixed; see the [headroom protocol](headroom-protocol.md). The earlier
+question below is retained as background.
+
+Earlier question: When does source-derived procedural experience improve a
 tool-using agent's correctness or total cost, and which benefits survive new
-task families and stronger models?**
+task families and stronger models?
 
 - [Manuscript](manuscript.md): introduction, questions, and experimental structure.
 - [Protocol](protocol.md): hypotheses, controls, accounting, and decisions still

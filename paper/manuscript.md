@@ -49,6 +49,12 @@ This draft does not name a new method before such evidence exists.
 
 ## 2. Research Questions
 
+Revised primary question (2026-10-20): does the gain from source-derived
+procedural experience depend on baseline headroom when headroom is manipulated
+within one model and the experience text is fixed? The design is in the
+[headroom protocol](headroom-protocol.md). The questions below are the earlier
+framing and become secondary.
+
 1. Does source-derived procedural content improve final task correctness or
    total cost relative to native execution and a generic reminder?
 2. Holding the procedure text identical, does its experience framing change

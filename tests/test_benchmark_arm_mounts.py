@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 from pathlib import Path
@@ -17,7 +18,7 @@ def test_cli_benchmark_mounts_copies_arm_artifacts_and_preserves_no_brief(tmp_pa
 
     matrix_result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-matrix",
             "--benchmark",
@@ -41,7 +42,7 @@ def test_cli_benchmark_mounts_copies_arm_artifacts_and_preserves_no_brief(tmp_pa
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-mounts",
             "--matrix",

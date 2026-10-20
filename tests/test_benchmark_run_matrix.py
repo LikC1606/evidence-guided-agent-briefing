@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import csv
 import json
 import subprocess
@@ -17,7 +18,7 @@ def test_cli_benchmark_matrix_creates_matched_arm_seed_workspaces(tmp_path: Path
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-matrix",
             "--benchmark",

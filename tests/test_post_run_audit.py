@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import csv
 import json
 import subprocess
@@ -81,7 +82,7 @@ def test_analyze_route_trajectory_writes_mechanism_artifacts() -> None:
         output_dir = base / "analysis"
 
         subprocess.run(
-            ["python3", str(ANALYZE_SCRIPT), str(run_dir), "--output-dir", str(output_dir)],
+            [sys.executable, str(ANALYZE_SCRIPT), str(run_dir), "--output-dir", str(output_dir)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -308,7 +309,7 @@ def test_curate_valid_runs_writes_inclusion_and_exclusion_tables() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),
@@ -353,7 +354,7 @@ def test_curate_valid_runs_records_verified_preflight_report() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),
@@ -395,7 +396,7 @@ def test_curate_valid_runs_excludes_policy_required_rows_without_verified_prefli
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),
@@ -437,7 +438,7 @@ def test_curate_valid_runs_accepts_required_standard_arm_artifact_contracts() ->
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),
@@ -478,7 +479,7 @@ def test_curate_valid_runs_excludes_contaminated_no_brief_artifact_contract() ->
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),
@@ -517,7 +518,7 @@ def test_curate_valid_runs_excludes_artifact_hash_mismatch() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),
@@ -556,7 +557,7 @@ def test_curate_valid_runs_accepts_diagnostic_arm_artifact_contracts() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),
@@ -597,7 +598,7 @@ def test_curate_valid_runs_excludes_contaminated_search_only_diagnostic_arm() ->
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(CURATE_SCRIPT),
                 "--input-csv",
                 str(input_csv),

@@ -1,6 +1,6 @@
 .PHONY: help doctor self-test test docs manifest safety cleanliness cleanup-plan wheel-check wheel-install-check check release-check clean
 
-PYTHON ?= python
+PYTHON ?= python3
 
 help:
 	@printf '%s\n' 'EGAB developer commands:'

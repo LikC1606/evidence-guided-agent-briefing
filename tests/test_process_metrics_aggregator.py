@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import csv
 import json
 import subprocess
@@ -110,7 +111,7 @@ def test_aggregate_process_metrics_by_arm_writes_json_csv_and_markdown(tmp_path:
     write_route_summary(route_summary)
 
     completed = subprocess.run(
-        ["python3", str(SCRIPT), str(route_summary), "--output-dir", str(output_dir)],
+        [sys.executable, str(SCRIPT), str(route_summary), "--output-dir", str(output_dir)],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -140,7 +141,7 @@ def test_cli_process_metrics_dispatches_aggregator(tmp_path: Path) -> None:
     write_route_summary(route_summary)
 
     completed = subprocess.run(
-        ["python3", str(CLI), "process-metrics", str(route_summary), "--output-dir", str(output_dir)],
+        [sys.executable, str(CLI), "process-metrics", str(route_summary), "--output-dir", str(output_dir)],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

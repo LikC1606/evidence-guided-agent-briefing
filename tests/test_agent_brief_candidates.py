@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 import tempfile
@@ -149,7 +150,7 @@ def test_agent_brief_candidates_include_future_only_failure_repairs() -> None:
             },
         )
 
-        subprocess.run(["python3", str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
         manifest = json.loads((root / "agent_brief_candidates" / "candidate_manifest.json").read_text(encoding="utf-8"))
         packet = (root / "agent_brief_candidates" / "balanced_execution_packet.md").read_text(encoding="utf-8")
@@ -205,7 +206,7 @@ def test_agent_brief_candidates_include_structured_task_execution_contract() -> 
             },
         )
 
-        subprocess.run(["python3", str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
         manifest = json.loads((root / "agent_brief_candidates" / "candidate_manifest.json").read_text(encoding="utf-8"))
         packet = (root / "agent_brief_candidates" / "balanced_execution_packet.md").read_text(encoding="utf-8")
@@ -230,8 +231,8 @@ def test_select_agent_brief_candidate_rejects_missing_structured_task_contract()
         write_candidate_inputs(root)
         write_bootstrap_evaluation(root)
 
-        subprocess.run(["python3", str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        result = subprocess.run(["python3", str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        result = subprocess.run([sys.executable, str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
         assert result.returncode == 1
         assert "Structured task execution contract is missing" in result.stderr
@@ -253,8 +254,8 @@ def test_select_agent_brief_candidate_accepts_structured_task_contract() -> None
             },
         )
 
-        subprocess.run(["python3", str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        result = subprocess.run(["python3", str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        result = subprocess.run([sys.executable, str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
         assert result.returncode == 0, result.stderr
         selected = json.loads((root / "selected_agent_brief_candidate.json").read_text(encoding="utf-8"))
@@ -304,8 +305,8 @@ def test_select_agent_brief_candidate_records_future_repair_spec_audit() -> None
             },
         )
 
-        subprocess.run(["python3", str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        result = subprocess.run(["python3", str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        result = subprocess.run([sys.executable, str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
         assert result.returncode == 0, result.stderr
         selected = json.loads((root / "selected_agent_brief_candidate.json").read_text(encoding="utf-8"))
@@ -333,7 +334,7 @@ def test_select_agent_brief_candidate_rejects_future_repairs_without_specs() -> 
             },
         )
 
-        subprocess.run(["python3", str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         manifest_path = root / "agent_brief_candidates" / "candidate_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest["future_only_repair_action_count"] = 1
@@ -341,7 +342,7 @@ def test_select_agent_brief_candidate_rejects_future_repairs_without_specs() -> 
         manifest["future_only_repair_spec_validation_gates"] = []
         write_json(manifest_path, manifest)
 
-        result = subprocess.run(["python3", str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        result = subprocess.run([sys.executable, str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
         assert result.returncode == 1
         assert "missing repair_spec coverage" in result.stderr
@@ -385,8 +386,8 @@ def test_select_agent_brief_candidate_rejects_incomplete_future_repair_specs() -
             },
         )
 
-        subprocess.run(["python3", str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        result = subprocess.run(["python3", str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        subprocess.run([sys.executable, str(SCRIPT), str(root)], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        result = subprocess.run([sys.executable, str(SELECT_SCRIPT), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
         assert result.returncode == 1
         assert "Future-only repair specs are incomplete" in result.stderr

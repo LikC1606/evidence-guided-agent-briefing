@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import shutil
 import subprocess
@@ -18,7 +19,7 @@ def test_arm_artifact_generator_writes_three_isolated_arms(tmp_path: Path) -> No
     shutil.copytree(ROOT / "examples" / "minimal" / "task", task_root)
 
     result = subprocess.run(
-        ["python3", str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
+        [sys.executable, str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -91,7 +92,7 @@ def test_arm_artifact_generator_records_selected_candidate_audit(tmp_path: Path)
     )
 
     result = subprocess.run(
-        ["python3", str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
+        [sys.executable, str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -116,7 +117,7 @@ def test_arm_artifact_generator_writes_optional_diagnostic_arms(tmp_path: Path) 
 
     result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "arm-artifacts",
             str(task_root),
@@ -187,7 +188,7 @@ def test_arm_artifact_generator_rejects_invalid_policy_before_overwrite(tmp_path
     old_output.write_text("existing artifact output\n", encoding="utf-8")
 
     result = subprocess.run(
-        ["python3", str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
+        [sys.executable, str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -228,7 +229,7 @@ def test_arm_artifact_generator_rejects_bad_selected_candidate_audit_before_over
     old_output.write_text("existing artifact output\n", encoding="utf-8")
 
     result = subprocess.run(
-        ["python3", str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
+        [sys.executable, str(CLI), "arm-artifacts", str(task_root), "--overwrite"],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

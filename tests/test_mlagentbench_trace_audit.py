@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import csv
 import json
 import subprocess
@@ -54,7 +55,7 @@ def write_matrix(matrix_path: Path, runs: list[dict[str, object]]) -> None:
 def run_audit(matrix_path: Path, output_dir: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "mlagentbench-trace-audit",
             "--matrix",

@@ -2,11 +2,26 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _make(*args: str) -> subprocess.CompletedProcess:
+    # Pin PYTHON to the running interpreter: the Makefile default ("python3")
+    # can resolve to an unrelated wrapper on a developer machine.
+    return subprocess.run(
+        ["make", *args],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env={**os.environ, "PYTHON": sys.executable},
+    )
 
 
 def test_makefile_exposes_standard_developer_targets() -> None:
@@ -33,13 +48,7 @@ def test_makefile_exposes_standard_developer_targets() -> None:
 
 
 def test_make_doctor_runs_cli_health_check() -> None:
-    result = subprocess.run(
-        ["make", "doctor"],
-        cwd=ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
+    result = _make("doctor")
     assert result.returncode == 0, result.stderr
     assert '"status": "ok"' in result.stdout or '"status":"ok"' in result.stdout
 
@@ -88,13 +97,7 @@ def test_make_clean_removes_python_build_outputs() -> None:
 
 
 def test_make_self_test_prints_human_readable_summary() -> None:
-    result = subprocess.run(
-        ["make", "self-test"],
-        cwd=ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
+    result = _make("self-test")
     assert result.returncode == 0, result.stderr
     assert "EGAB self-test summary: passed=" in result.stdout
     assert '"summary"' in result.stdout

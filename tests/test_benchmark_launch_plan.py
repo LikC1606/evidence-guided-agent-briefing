@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 from pathlib import Path
@@ -17,7 +18,7 @@ def test_cli_benchmark_launch_writes_shell_and_json_plan(tmp_path: Path) -> None
 
     matrix_result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-matrix",
             "--benchmark",
@@ -43,7 +44,7 @@ def test_cli_benchmark_launch_writes_shell_and_json_plan(tmp_path: Path) -> None
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-launch",
             "--matrix",
@@ -89,7 +90,7 @@ def test_cli_benchmark_launch_supports_mlagentbench_preset(tmp_path: Path) -> No
 
     matrix_result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-matrix",
             "--benchmark",
@@ -113,7 +114,7 @@ def test_cli_benchmark_launch_supports_mlagentbench_preset(tmp_path: Path) -> No
 
     mount_result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-mounts",
             "--matrix",
@@ -133,7 +134,7 @@ def test_cli_benchmark_launch_supports_mlagentbench_preset(tmp_path: Path) -> No
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-launch",
             "--matrix",
@@ -186,7 +187,7 @@ def test_cli_benchmark_launch_assigns_devices_and_parallel_shell(tmp_path: Path)
 
     matrix_result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-matrix",
             "--benchmark",
@@ -212,7 +213,7 @@ def test_cli_benchmark_launch_assigns_devices_and_parallel_shell(tmp_path: Path)
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "benchmark-launch",
             "--matrix",

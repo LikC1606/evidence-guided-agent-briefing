@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 from pathlib import Path
@@ -112,7 +113,7 @@ def complete_text(prompt, log_file, model, **kwargs):
 
 def run_patch(repo_root: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["python3", str(CLI), "patch-mlagentbench", "--repo-root", str(repo_root), *extra_args],
+        [sys.executable, str(CLI), "patch-mlagentbench", "--repo-root", str(repo_root), *extra_args],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

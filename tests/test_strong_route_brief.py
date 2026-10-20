@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 import tempfile
@@ -25,7 +26,7 @@ def run_brief(registry: list[dict[str, object]]) -> tuple[str, dict[str, object]
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -56,7 +57,7 @@ def run_brief_with_task_context(registry: list[dict[str, object]], task_context:
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -126,7 +127,7 @@ def test_score_and_balance_writes_policy_ir_contract() -> None:
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -174,7 +175,7 @@ def test_score_and_balance_writes_policy_ir_contract() -> None:
         assert policy_ir["task_context_repair"] == task_context_repair
         assert policy_ir["abstention"]["no_strong_route_available"] is False
         profile_quality = subprocess.run(
-            ["python3", str(PROFILE_QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(PROFILE_QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -240,7 +241,7 @@ def test_policy_bundle_defaults_to_task_context_objective() -> None:
         )
 
         subprocess.run(
-            ["python3", str(SCRIPT), str(root), "--write-agent-brief"],
+            [sys.executable, str(SCRIPT), str(root), "--write-agent-brief"],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -323,7 +324,7 @@ def test_policy_bundle_renders_operational_first_patch_from_evidence_contract() 
         )
 
         subprocess.run(
-            ["python3", str(SCRIPT), str(root), "--write-agent-brief"],
+            [sys.executable, str(SCRIPT), str(root), "--write-agent-brief"],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -335,7 +336,7 @@ def test_policy_bundle_renders_operational_first_patch_from_evidence_contract() 
         assert policy["review_status"]["status"] == "missing_review"
         assert policy["review_status"]["verified_policy_ready"] is False
         strict_quality = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root), "--require-review-bridge"],
+            [sys.executable, str(QUALITY_SCRIPT), str(root), "--require-review-bridge"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -442,7 +443,7 @@ def test_non_lm_task_records_dynamic_taxonomy_mode_without_lm_route_pack() -> No
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -533,7 +534,7 @@ def test_transformer_non_lm_task_uses_dynamic_taxonomy_not_lm_pack() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -568,7 +569,7 @@ def test_transformer_non_lm_task_uses_dynamic_taxonomy_not_lm_pack() -> None:
         assert "DEVICE_BATCH_SIZE" not in " ".join(policy_ir["avoid_list"])
 
         quality = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -576,7 +577,7 @@ def test_transformer_non_lm_task_uses_dynamic_taxonomy_not_lm_pack() -> None:
         )
         assert json.loads(quality.stdout)["status"] == "ok"
         profile_quality = subprocess.run(
-            ["python3", str(PROFILE_QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(PROFILE_QUALITY_SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -640,7 +641,7 @@ def test_llm_prompt_task_uses_dynamic_taxonomy_not_training_pack() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -674,7 +675,7 @@ def test_llm_prompt_task_uses_dynamic_taxonomy_not_training_pack() -> None:
         assert "training weights" in " ".join(policy_ir["avoid_list"]) or "training weights" in brief
 
         quality = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -682,7 +683,7 @@ def test_llm_prompt_task_uses_dynamic_taxonomy_not_training_pack() -> None:
         )
         assert json.loads(quality.stdout)["status"] == "ok"
         profile_quality = subprocess.run(
-            ["python3", str(PROFILE_QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(PROFILE_QUALITY_SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -767,7 +768,7 @@ def test_agent_failure_attribution_generates_quality_passed_dynamic_policy() -> 
 
         generated = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -797,7 +798,7 @@ def test_agent_failure_attribution_generates_quality_passed_dynamic_policy() -> 
         assert "tokenizer" not in " ".join(policy_ir["avoid_list"])
 
         quality = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -964,7 +965,7 @@ def test_local_feedback_override_prevents_fixed_route_lock_in() -> None:
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -1057,7 +1058,7 @@ def test_local_feedback_requires_matched_metric_judgment_before_failure_label() 
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -1315,7 +1316,7 @@ def test_review_actionability_can_promote_batch_update_route() -> None:
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -1437,7 +1438,7 @@ def test_current_ablation_feedback_is_blocked_from_route_ranking() -> None:
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -1617,7 +1618,7 @@ def test_non_lm_task_uses_context_derived_route_families_without_lm_leakage() ->
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -1699,7 +1700,7 @@ def test_non_lm_task_with_lm_noise_still_uses_context_derived_routes() -> None:
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",
@@ -1782,7 +1783,7 @@ def test_generic_code_task_rejects_off_domain_molecular_source() -> None:
         )
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 str(root),
                 "--task",

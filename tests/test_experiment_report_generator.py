@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 import shutil
@@ -19,7 +20,7 @@ def test_generate_experiment_report_writes_paper_facing_json_and_markdown(tmp_pa
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             "--protocol",
             str(EXPECTED / "experiment_protocol.json"),
@@ -78,7 +79,7 @@ def test_cli_report_dispatches_experiment_report_generator(tmp_path: Path) -> No
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "report",
             "--protocol",
@@ -144,7 +145,7 @@ def test_generate_experiment_report_includes_diagnostic_comparisons(tmp_path: Pa
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             "--protocol",
             str(protocol_path),

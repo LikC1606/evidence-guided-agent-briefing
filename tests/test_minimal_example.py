@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import csv
 import json
 import shutil
@@ -39,7 +40,7 @@ def test_minimal_example_readme_exists() -> None:
 
 def test_minimal_example_contracts_validate() -> None:
     completed = run_command(
-        "python",
+        sys.executable,
         "egab.py",
         "validate",
         "--policy-ir",
@@ -81,7 +82,7 @@ def test_minimal_example_diagnostic_report_fixture_validates() -> None:
     assert "mechanism diagnostic, not primary endpoint superiority" in markdown
 
     completed = run_command(
-        "python",
+        sys.executable,
         "egab.py",
         "validate",
         "--experiment-protocol",
@@ -109,7 +110,7 @@ def test_minimal_example_diagnostic_arm_artifacts_verify() -> None:
         "SEARCH_ONLY",
     ]
 
-    completed = run_command("python", "egab.py", "verify", "examples/minimal/task")
+    completed = run_command(sys.executable, "egab.py", "verify", "examples/minimal/task")
 
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
@@ -125,7 +126,7 @@ def test_minimal_example_route_curate_and_diagnose_pipeline(tmp_path: Path) -> N
     failure_path = analysis_dir / "failure_diagnosis.json"
 
     routes = run_command(
-        "python",
+        sys.executable,
         str(ROOT / "egab.py"),
         "routes",
         str(work / "runs" / "no_brief_seed1"),
@@ -144,7 +145,7 @@ def test_minimal_example_route_curate_and_diagnose_pipeline(tmp_path: Path) -> N
     }
 
     curate = run_command(
-        "python",
+        sys.executable,
         str(ROOT / "egab.py"),
         "curate",
         "--input-csv",
@@ -170,7 +171,7 @@ def test_minimal_example_route_curate_and_diagnose_pipeline(tmp_path: Path) -> N
     ]
 
     diagnose = run_command(
-        "python",
+        sys.executable,
         str(ROOT / "egab.py"),
         "diagnose",
         "--policy-ir",
@@ -186,7 +187,7 @@ def test_minimal_example_route_curate_and_diagnose_pipeline(tmp_path: Path) -> N
     failure_path.write_text(diagnose.stdout, encoding="utf-8")
 
     validate = run_command(
-        "python",
+        sys.executable,
         str(ROOT / "egab.py"),
         "validate",
         "--policy-ir",

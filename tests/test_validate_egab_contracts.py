@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import csv
 import json
 import subprocess
@@ -219,7 +220,7 @@ def test_validate_egab_contracts_accepts_valid_bundle() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 "--policy-ir",
                 str(root / "policy_ir.json"),
@@ -251,7 +252,7 @@ def test_validate_egab_contracts_rejects_valid_run_summary_missing_preflight_fie
         write_json(root / "valid_run_summary.json", summary)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--valid-run-summary", str(root / "valid_run_summary.json")],
+            [sys.executable, str(SCRIPT), "--valid-run-summary", str(root / "valid_run_summary.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -272,7 +273,7 @@ def test_validate_egab_contracts_rejects_missing_required_field() -> None:
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -293,7 +294,7 @@ def test_validate_egab_contracts_rejects_policy_ir_without_route_taxonomy() -> N
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -321,7 +322,7 @@ def test_validate_egab_contracts_rejects_policy_ir_without_transferable_mechanis
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -343,7 +344,7 @@ def test_validate_egab_contracts_rejects_legacy_route_cluster_without_mechanisms
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -365,7 +366,7 @@ def test_validate_egab_contracts_rejects_route_without_execution_contract() -> N
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -395,7 +396,7 @@ def test_validate_egab_contracts_rejects_model_route_without_raw_artifact_guard(
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -426,7 +427,7 @@ def test_validate_egab_contracts_rejects_incomplete_metric_priority_policy() -> 
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -458,7 +459,7 @@ def test_validate_egab_contracts_rejects_incomplete_trajectory_control() -> None
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -481,7 +482,7 @@ def test_validate_egab_contracts_rejects_non_abstaining_empty_routes() -> None:
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -502,7 +503,7 @@ def test_validate_egab_contracts_rejects_abstaining_nonempty_routes() -> None:
         write_json(root / "policy_ir.json", policy)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -548,7 +549,7 @@ def test_validate_egab_contracts_accepts_csv_valid_run_summary() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--valid-run-csv", str(root / "main_valid_runs.csv")],
+            [sys.executable, str(SCRIPT), "--valid-run-csv", str(root / "main_valid_runs.csv")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -581,7 +582,7 @@ def test_validate_egab_contracts_accepts_failure_diagnosis() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--failure-diagnosis", str(root / "failure_diagnosis.json")],
+            [sys.executable, str(SCRIPT), "--failure-diagnosis", str(root / "failure_diagnosis.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -616,7 +617,7 @@ def test_validate_egab_contracts_accepts_process_metrics_by_arm() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--process-metrics-by-arm", str(root / "process_metrics_by_arm.json")],
+            [sys.executable, str(SCRIPT), "--process-metrics-by-arm", str(root / "process_metrics_by_arm.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -662,7 +663,7 @@ def test_validate_egab_contracts_accepts_endpoint_metrics_by_arm() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--endpoint-metrics-by-arm", str(root / "endpoint_metrics_by_arm.json")],
+            [sys.executable, str(SCRIPT), "--endpoint-metrics-by-arm", str(root / "endpoint_metrics_by_arm.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -704,7 +705,7 @@ def test_validate_egab_contracts_accepts_matched_arm_comparison() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--matched-arm-comparison", str(root / "matched_arm_comparison.json")],
+            [sys.executable, str(SCRIPT), "--matched-arm-comparison", str(root / "matched_arm_comparison.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -739,7 +740,7 @@ def test_validate_egab_contracts_accepts_experiment_report() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            [sys.executable, str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -789,7 +790,7 @@ def test_validate_egab_contracts_accepts_experiment_report_with_diagnostics() ->
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            [sys.executable, str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -838,7 +839,7 @@ def test_validate_egab_contracts_rejects_experiment_report_diagnostic_endpoint_c
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            [sys.executable, str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -866,7 +867,7 @@ def test_validate_egab_contracts_rejects_experiment_report_without_claim_boundar
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            [sys.executable, str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -895,7 +896,7 @@ def test_validate_egab_contracts_rejects_experiment_report_without_primary_compa
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            [sys.executable, str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -924,7 +925,7 @@ def test_validate_egab_contracts_rejects_experiment_report_proxy_review_marked_h
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            [sys.executable, str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -961,7 +962,7 @@ def test_validate_egab_contracts_rejects_experiment_report_malformed_comparison_
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
+            [sys.executable, str(SCRIPT), "--experiment-report", str(root / "experiment_report.json")],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1032,7 +1033,7 @@ def test_validate_egab_contracts_accepts_experiment_protocol() -> None:
         write_valid_experiment_protocol(root / "experiment_protocol.json")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-protocol", str(root / "experiment_protocol.json")],
+            [sys.executable, str(SCRIPT), "--experiment-protocol", str(root / "experiment_protocol.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1075,7 +1076,7 @@ def test_validate_egab_contracts_accepts_experiment_protocol_with_diagnostic_arm
         write_json(path, payload)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            [sys.executable, str(SCRIPT), "--experiment-protocol", str(path)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1103,7 +1104,7 @@ def test_validate_egab_contracts_rejects_malformed_diagnostic_protocol_arm() -> 
         write_json(path, payload)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            [sys.executable, str(SCRIPT), "--experiment-protocol", str(path)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1125,7 +1126,7 @@ def test_validate_egab_contracts_rejects_experiment_protocol_without_three_arms(
         write_json(path, payload)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            [sys.executable, str(SCRIPT), "--experiment-protocol", str(path)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1147,7 +1148,7 @@ def test_validate_egab_contracts_rejects_experiment_protocol_without_free_text_p
         write_json(path, payload)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            [sys.executable, str(SCRIPT), "--experiment-protocol", str(path)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1169,7 +1170,7 @@ def test_validate_egab_contracts_rejects_protocol_without_evidence_pool_control(
         write_json(path, payload)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--experiment-protocol", str(path)],
+            [sys.executable, str(SCRIPT), "--experiment-protocol", str(path)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,

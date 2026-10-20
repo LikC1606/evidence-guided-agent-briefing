@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 from pathlib import Path
@@ -16,7 +17,7 @@ def test_protocol_generator_writes_valid_three_arm_protocol(tmp_path: Path) -> N
     task_root = tmp_path / "task"
     result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "protocol",
             str(task_root),
@@ -77,7 +78,7 @@ def test_protocol_generator_writes_valid_three_arm_protocol(tmp_path: Path) -> N
     assert "best_at_100" in protocol["endpoint_metrics"]
 
     validation = subprocess.run(
-        ["python3", str(VALIDATOR), "--experiment-protocol", str(protocol_path)],
+        [sys.executable, str(VALIDATOR), "--experiment-protocol", str(protocol_path)],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -91,7 +92,7 @@ def test_protocol_generator_writes_optional_diagnostic_arm_contract(tmp_path: Pa
     task_root = tmp_path / "task"
     result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "protocol",
             str(task_root),
@@ -143,7 +144,7 @@ def test_protocol_generator_writes_optional_diagnostic_arm_contract(tmp_path: Pa
     } in protocol["diagnostic_comparisons"]
 
     validation = subprocess.run(
-        ["python3", str(VALIDATOR), "--experiment-protocol", str(protocol_path)],
+        [sys.executable, str(VALIDATOR), "--experiment-protocol", str(protocol_path)],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

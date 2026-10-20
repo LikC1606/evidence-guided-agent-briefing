@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 from pathlib import Path
@@ -175,7 +176,7 @@ def test_compare_matched_arms_writes_paired_endpoint_deltas(tmp_path: Path) -> N
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             str(input_json),
             "--control-arm",
@@ -217,7 +218,7 @@ def test_compare_matched_arms_handles_route_process_metrics(tmp_path: Path) -> N
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             str(input_json),
             "--control-arm",
@@ -252,7 +253,7 @@ def test_compare_matched_arms_treats_target_efficiency_metrics_as_lower_is_bette
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             str(input_json),
             "--control-arm",
@@ -288,7 +289,7 @@ def test_compare_matched_arms_keeps_censored_rounds_to_target_pairs(tmp_path: Pa
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(SCRIPT),
             str(input_json),
             "--control-arm",
@@ -326,7 +327,7 @@ def test_cli_compare_dispatches_matched_arm_comparison(tmp_path: Path) -> None:
 
     completed = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(CLI),
             "compare",
             str(input_json),

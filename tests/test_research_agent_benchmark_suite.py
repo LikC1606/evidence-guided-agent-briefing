@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import json
 import subprocess
 from pathlib import Path
@@ -15,7 +16,7 @@ def test_cli_benchmarks_writes_external_research_agent_suite(tmp_path: Path) -> 
     output_dir = tmp_path / "benchmarks"
 
     completed = subprocess.run(
-        ["python3", str(CLI), "benchmarks", "--output-dir", str(output_dir)],
+        [sys.executable, str(CLI), "benchmarks", "--output-dir", str(output_dir)],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

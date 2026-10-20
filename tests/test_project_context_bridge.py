@@ -60,8 +60,8 @@ def test_search_plan_bootstraps_from_project_context() -> None:
         task_root = task_base / "demo"
 
         run(["bash", str(INIT_SCRIPT), "demo", str(task_base)])
-        run(["python3", str(EXTRACT_SCRIPT), str(task_root), "--project-root", str(project), "--overwrite"])
-        run(["python3", str(COMPILE_SEARCH_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(EXTRACT_SCRIPT), str(task_root), "--project-root", str(project), "--overwrite"])
+        run([sys.executable, str(COMPILE_SEARCH_SCRIPT), str(task_root), "--overwrite"])
 
         search_plan = (task_root / "search_plan.md").read_text(encoding="utf-8")
         question_bank = (task_root / "storm" / "question_bank.md").read_text(encoding="utf-8")
@@ -112,7 +112,7 @@ def test_explicit_context_compile_respects_task_context_without_fixed_route() ->
             encoding="utf-8",
         )
 
-        run(["python3", str(COMPILE_CONTEXT_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(COMPILE_CONTEXT_SCRIPT), str(task_root), "--overwrite"])
 
         question_bank = (task_root / "storm" / "question_bank.md").read_text(encoding="utf-8")
         limitations = (task_root / "storm" / "storm_limitations.md").read_text(encoding="utf-8")
@@ -167,13 +167,13 @@ def test_agent_context_compiler_accepts_agent_brief_default_output() -> None:
             encoding="utf-8",
         )
 
-        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
         assert (task_root / "agent_brief.md").is_file()
         assert not (task_root / "agent_brief_v2.md").exists()
 
         run(
             [
-                "python3",
+                sys.executable,
                 str(COMPILE_AGENT_CONTEXT_SCRIPT),
                 str(task_root),
                 "--allow-unreviewed",
@@ -226,7 +226,7 @@ def test_compile_reviewed_memo_writes_policy_ir_contract() -> None:
             encoding="utf-8",
         )
 
-        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
 
         policy_ir = json.loads((task_root / "policy_ir.json").read_text(encoding="utf-8"))
         assert policy_ir["contract_version"] == "egab.policy_ir.v1"
@@ -310,7 +310,7 @@ def test_compile_reviewed_memo_preserves_evidence_ids_and_claim_boundary_in_brie
             encoding="utf-8",
         )
 
-        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
 
         brief = (task_root / "agent_brief.md").read_text(encoding="utf-8")
         assert "Evidence IDs: E_ALPHA, E_BETA" in brief
@@ -345,7 +345,7 @@ def test_compile_reviewed_memo_uses_registry_ids_when_memo_has_no_explicit_ids()
             encoding="utf-8",
         )
 
-        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
 
         brief = (task_root / "agent_brief.md").read_text(encoding="utf-8")
         policy_ir = json.loads((task_root / "policy_ir.json").read_text(encoding="utf-8"))
@@ -400,7 +400,7 @@ def test_reviewed_memo_gpt_proxy_note_does_not_trigger_lm_pack_for_molecular_tas
             encoding="utf-8",
         )
 
-        run(["python3", str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(COMPILE_MEMO_SCRIPT), str(task_root), "--overwrite"])
 
         policy_ir = json.loads((task_root / "policy_ir.json").read_text(encoding="utf-8"))
         assert policy_ir["route_taxonomy"]["mode"] == "dynamic_task_derived"
@@ -429,7 +429,7 @@ def test_search_plan_emits_quality_report_for_noisy_queries() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(RUN_SEARCH_PLAN_SCRIPT),
                 str(task_root),
                 "--provider",
@@ -501,7 +501,7 @@ def test_search_plan_repair_hint_rewrites_query() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(COMPILE_SEARCH_SCRIPT),
                 str(task_root),
                 "--overwrite",
@@ -549,7 +549,7 @@ def test_search_plan_repair_low_quality_emits_repaired_rounds() -> None:
 
         subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(RUN_SEARCH_PLAN_SCRIPT),
                 str(task_root),
                 "--provider",
@@ -591,7 +591,7 @@ def test_search_results_filter_weak_task_relevance_before_card_drafting() -> Non
             encoding="utf-8",
         )
 
-        run(["python3", str(RUN_SEARCH_PLAN_SCRIPT), str(task_root), "--provider", "dry-run", "--rounds", "1"])
+        run([sys.executable, str(RUN_SEARCH_PLAN_SCRIPT), str(task_root), "--provider", "dry-run", "--rounds", "1"])
 
         import importlib.util
 
@@ -704,7 +704,7 @@ def test_draft_evidence_cards_skips_too_thin_candidates_by_default() -> None:
             encoding="utf-8",
         )
 
-        run(["python3", str(DRAFT_EVIDENCE_CARDS_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(DRAFT_EVIDENCE_CARDS_SCRIPT), str(task_root), "--overwrite"])
 
         manifest = json.loads((task_root / "evidence_cards" / "drafts" / "draft_manifest.json").read_text(encoding="utf-8"))
         assert manifest["card_count"] == 0
@@ -759,7 +759,7 @@ def test_draft_evidence_cards_writes_unreviewed_card_for_usable_candidate() -> N
             encoding="utf-8",
         )
 
-        run(["python3", str(DRAFT_EVIDENCE_CARDS_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(DRAFT_EVIDENCE_CARDS_SCRIPT), str(task_root), "--overwrite"])
 
         cards = list((task_root / "evidence_cards" / "drafts").glob("*.md"))
         card_text = "\n".join(path.read_text(encoding="utf-8") for path in cards)
@@ -778,7 +778,7 @@ def test_default_pipeline_dry_run_has_expected_steps() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(DEFAULT_PIPELINE_SCRIPT),
                 str(task_root),
                 "--project-root",
@@ -809,7 +809,7 @@ def test_default_pipeline_skips_agent_brief_without_reviewed_status() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(DEFAULT_PIPELINE_SCRIPT),
                 str(task_root),
                 "--project-root",
@@ -853,7 +853,7 @@ def test_default_pipeline_verifies_policy_ir_after_brief_compile() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(DEFAULT_PIPELINE_SCRIPT),
                 str(task_root),
                 "--project-root",
@@ -884,7 +884,7 @@ def test_update_literature_status_script_updates_fields() -> None:
 
         run(
             [
-                "python3",
+                sys.executable,
                 str(UPDATE_LITERATURE_STATUS_SCRIPT),
                 str(task_root),
                 "--review-status",
@@ -913,7 +913,7 @@ def test_cleanup_legacy_compat_paths_archives_old_brief_files() -> None:
         (task_root / "agent_brief.md").write_text("canonical brief\n", encoding="utf-8")
         (task_root / "agent_brief_v2.md").write_text("old v2 brief\n", encoding="utf-8")
 
-        run(["python3", str(CLEANUP_LEGACY_COMPAT_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(CLEANUP_LEGACY_COMPAT_SCRIPT), str(task_root), "--overwrite"])
 
         assert not (task_root / "literature_review_brief.md").exists()
         assert not (task_root / "agent_brief_v2.md").exists()
@@ -980,7 +980,7 @@ def test_search_plan_compacts_autoresearch_queries_for_external_apis() -> None:
         (task_root / "storm" / "perspectives.md").write_text("# STORM Perspectives\n", encoding="utf-8")
 
         subprocess.run(
-            ["python3", str(COMPILE_SEARCH_SCRIPT), str(task_root), "--overwrite"],
+            [sys.executable, str(COMPILE_SEARCH_SCRIPT), str(task_root), "--overwrite"],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1032,7 +1032,7 @@ def test_search_plan_does_not_inject_lm_terms_for_admet_tasks() -> None:
         )
         (task_root / "storm" / "perspectives.md").write_text("# STORM Perspectives\n", encoding="utf-8")
 
-        run(["python3", str(COMPILE_SEARCH_SCRIPT), str(task_root), "--overwrite"])
+        run([sys.executable, str(COMPILE_SEARCH_SCRIPT), str(task_root), "--overwrite"])
 
         search_plan = (task_root / "search_plan.md").read_text(encoding="utf-8")
         lowered = search_plan.lower()

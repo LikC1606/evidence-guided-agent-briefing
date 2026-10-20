@@ -247,7 +247,7 @@ def test_verify_policy_ir_artifacts_accepts_valid_bundle() -> None:
         write_valid_bundle(root)
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -287,7 +287,7 @@ def test_verify_policy_ir_artifacts_accepts_matching_task_context_file() -> None
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -339,7 +339,7 @@ def test_verify_policy_ir_artifacts_rejects_task_execution_contract_drift() -> N
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -394,7 +394,7 @@ def test_verify_policy_ir_artifacts_rejects_stale_binary_policy_in_who_when_benc
         (root / "EGAB_AGENT_BRIEF.md").write_text(who_when_context, encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -417,7 +417,7 @@ def test_verify_policy_ir_artifacts_rejects_contaminated_no_brief_arm() -> None:
         (no_brief / "agent_brief.md").write_text("contaminating brief", encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -445,7 +445,7 @@ def test_verify_policy_ir_artifacts_accepts_matching_arm_evidence_fingerprints()
         assert generated.returncode == 0, generated.stderr
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -471,7 +471,7 @@ def test_verify_policy_ir_artifacts_rejects_mismatched_arm_evidence_fingerprints
         write_arm_manifests(root, "free-text-fingerprint", "verified-policy-fingerprint")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -503,7 +503,7 @@ def test_verify_policy_ir_artifacts_rejects_malformed_free_text_mount_manifest()
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -534,7 +534,7 @@ def test_verify_policy_ir_artifacts_rejects_malformed_verified_policy_mount_mani
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -568,7 +568,7 @@ def test_verify_policy_ir_artifacts_accepts_optional_diagnostic_arms() -> None:
         assert generated.returncode == 0, generated.stderr
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -608,7 +608,7 @@ def test_verify_policy_ir_artifacts_rejects_search_only_policy_leakage() -> None
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -638,7 +638,7 @@ def test_verify_policy_ir_artifacts_rejects_missing_manifest_bundle_hash() -> No
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -660,7 +660,7 @@ def test_verify_policy_ir_artifacts_rejects_missing_evidence_reference() -> None
         (root / "policy_ir.json").write_text(json.dumps(payload), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -688,7 +688,7 @@ def test_verify_policy_ir_artifacts_rejects_route_without_transferable_mechanism
         (root / "policy_ir.json").write_text(json.dumps(payload), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -711,7 +711,7 @@ def test_verify_policy_ir_artifacts_rejects_full_brief_without_policy_reference(
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -732,7 +732,7 @@ def test_verify_policy_ir_artifacts_rejects_wrong_generated_brief_path() -> None
         (root / "policy_ir.json").write_text(json.dumps(payload), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -754,7 +754,7 @@ def test_verify_policy_ir_artifacts_rejects_abstention_with_strong_route_brief()
         (root / "policy_ir.json").write_text(json.dumps(payload), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -788,7 +788,7 @@ def test_verify_policy_ir_artifacts_rejects_current_ablation_feedback_leakage() 
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -837,7 +837,7 @@ def test_verify_policy_ir_artifacts_rejects_lm_route_pack_for_non_lm_task() -> N
         (root / "policy_ir.json").write_text(json.dumps(payload), encoding="utf-8")
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), str(root)],
+            [sys.executable, str(SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -877,7 +877,7 @@ def test_evaluate_agent_brief_quality_scores_executable_verified_brief() -> None
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -911,7 +911,7 @@ def test_evaluate_agent_brief_quality_rejects_vague_unexecutable_brief() -> None
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root), "--pass-threshold", "0.85"],
+            [sys.executable, str(QUALITY_SCRIPT), str(root), "--pass-threshold", "0.85"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -952,7 +952,7 @@ def test_evaluate_agent_brief_quality_rejects_non_actionable_route_text() -> Non
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -988,7 +988,7 @@ def test_evaluate_agent_brief_quality_requires_action_inside_route_section() -> 
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1030,7 +1030,7 @@ def test_evaluate_agent_brief_quality_requires_action_on_first_route_item() -> N
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1070,7 +1070,7 @@ def test_evaluate_agent_brief_quality_requires_explicit_first_route_item() -> No
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1115,7 +1115,7 @@ def test_evaluate_agent_brief_quality_requires_route_binding_summary() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1159,7 +1159,7 @@ def test_evaluate_agent_brief_quality_requires_route_section_evidence_link() -> 
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1218,7 +1218,7 @@ def test_evaluate_agent_brief_quality_requires_primary_route_evidence_ids_on_fir
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1261,7 +1261,7 @@ def test_evaluate_agent_brief_quality_requires_evidence_link_on_first_route_item
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1301,7 +1301,7 @@ def test_evaluate_agent_brief_quality_requires_allowed_edit_surface_in_route_sec
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1346,7 +1346,7 @@ def test_evaluate_agent_brief_quality_requires_allowed_edit_surface_on_first_rou
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1390,7 +1390,7 @@ def test_evaluate_agent_brief_quality_requires_forbidden_edit_guard_in_route_sec
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1437,7 +1437,7 @@ def test_evaluate_agent_brief_quality_requires_forbidden_edit_guard_on_first_rou
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1484,7 +1484,7 @@ def test_evaluate_agent_brief_quality_requires_budget_guard_in_route_section() -
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1532,7 +1532,7 @@ def test_evaluate_agent_brief_quality_requires_budget_guard_on_first_route_item(
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1569,7 +1569,7 @@ def test_evaluate_agent_brief_quality_requires_pivot_rule_in_route_section() -> 
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1610,7 +1610,7 @@ def test_evaluate_agent_brief_quality_requires_pivot_rule_on_first_route_item() 
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1653,7 +1653,7 @@ def test_evaluate_agent_brief_quality_requires_policy_pivot_rule_anchor_on_first
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1700,7 +1700,7 @@ def test_evaluate_agent_brief_quality_requires_metric_guard_in_route_section() -
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1748,7 +1748,7 @@ def test_evaluate_agent_brief_quality_requires_metric_guard_on_first_route_item(
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1794,7 +1794,7 @@ def test_evaluate_agent_brief_quality_requires_context_fit_in_route_section() ->
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1842,7 +1842,7 @@ def test_evaluate_agent_brief_quality_requires_context_fit_on_first_route_item()
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1885,7 +1885,7 @@ def test_evaluate_agent_brief_quality_requires_route_risk_control_in_route_secti
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1930,7 +1930,7 @@ def test_evaluate_agent_brief_quality_requires_risk_control_on_first_route_item(
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -1972,7 +1972,7 @@ def test_evaluate_agent_brief_quality_rejects_generic_route_risk_control() -> No
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2010,7 +2010,7 @@ def test_evaluate_agent_brief_quality_requires_route_claim_boundary_in_route_sec
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2051,7 +2051,7 @@ def test_evaluate_agent_brief_quality_requires_claim_boundary_on_first_route_ite
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2094,7 +2094,7 @@ def test_evaluate_agent_brief_quality_requires_policy_claim_boundary_anchor_on_f
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2136,7 +2136,7 @@ def test_evaluate_agent_brief_quality_requires_scope_guard_in_route_section() ->
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2176,7 +2176,7 @@ def test_evaluate_agent_brief_quality_rejects_scope_guard_without_no_combine_cla
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2216,7 +2216,7 @@ def test_evaluate_agent_brief_quality_rejects_scope_guard_without_single_mechani
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2257,7 +2257,7 @@ def test_evaluate_agent_brief_quality_requires_scope_guard_on_first_route_item()
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2298,7 +2298,7 @@ def test_cli_brief_quality_forwards_to_quality_script() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(CLI), "brief-quality", str(root)],
+            [sys.executable, str(CLI), "brief-quality", str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2338,7 +2338,7 @@ def test_evaluate_agent_brief_quality_requires_route_binding_summary() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2380,7 +2380,7 @@ def test_evaluate_agent_brief_quality_does_not_treat_egab_as_evidence_id() -> No
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -2426,7 +2426,7 @@ def test_evaluate_agent_brief_quality_does_not_require_binding_without_policy_bi
         )
 
         completed = subprocess.run(
-            ["python3", str(QUALITY_SCRIPT), str(root)],
+            [sys.executable, str(QUALITY_SCRIPT), str(root)],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,

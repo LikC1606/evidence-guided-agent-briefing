@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import csv
 import json
 import subprocess
@@ -65,7 +66,7 @@ def test_diagnose_flags_retrieval_mismatch_and_weak_route_compile() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json"), "--rejected-sources", str(root / "rejected_sources.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json"), "--rejected-sources", str(root / "rejected_sources.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -115,7 +116,7 @@ def test_diagnose_flags_brief_ignored_and_invalid_proposal() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--policy-ir", str(root / "policy_ir.json"), "--route-summary", str(root / "route_trajectory_summary.json")],
+            [sys.executable, str(SCRIPT), "--policy-ir", str(root / "policy_ir.json"), "--route-summary", str(root / "route_trajectory_summary.json")],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -149,7 +150,7 @@ def test_diagnose_flags_post_hoc_contamination_and_endpoint_variance() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 "--route-summary",
                 str(root / "route_trajectory_summary.json"),
@@ -214,7 +215,7 @@ def test_diagnose_emits_repair_actions_for_post_run_failures() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 "--policy-ir",
                 str(root / "policy_ir.json"),
@@ -274,7 +275,7 @@ def test_diagnose_writes_output_file_with_repair_actions() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 "--route-summary",
                 str(root / "route_trajectory_summary.json"),
@@ -318,7 +319,7 @@ def test_diagnose_consumes_pipeline_gate_brief_quality_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -356,7 +357,7 @@ def test_diagnose_consumes_pipeline_gate_first_route_item_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -406,7 +407,7 @@ def test_diagnose_flags_treatment_outcome_underperforming_control() -> None:
 
         completed = subprocess.run(
             [
-                "python3",
+                sys.executable,
                 str(SCRIPT),
                 "--outcome-result",
                 str(no_brief),
@@ -460,7 +461,7 @@ def test_diagnose_consumes_pipeline_gate_route_evidence_link_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -496,7 +497,7 @@ def test_diagnose_consumes_pipeline_gate_route_edit_surface_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -532,7 +533,7 @@ def test_diagnose_consumes_pipeline_gate_route_forbidden_surface_failures() -> N
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -568,7 +569,7 @@ def test_diagnose_consumes_pipeline_gate_route_budget_guard_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -604,7 +605,7 @@ def test_diagnose_consumes_pipeline_gate_route_pivot_rule_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -640,7 +641,7 @@ def test_diagnose_consumes_pipeline_gate_route_metric_guard_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -677,7 +678,7 @@ def test_diagnose_consumes_pipeline_gate_route_scope_guard_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -712,7 +713,7 @@ def test_diagnose_consumes_pipeline_gate_route_risk_control_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -748,7 +749,7 @@ def test_diagnose_consumes_pipeline_gate_route_claim_boundary_failures() -> None
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -784,7 +785,7 @@ def test_diagnose_consumes_pipeline_gate_route_context_fit_failures() -> None:
         )
 
         completed = subprocess.run(
-            ["python3", str(SCRIPT), "--pipeline-gate-report", str(report)],
+            [sys.executable, str(SCRIPT), "--pipeline-gate-report", str(report)],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

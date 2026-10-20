@@ -139,7 +139,7 @@ runtime.action(prepared["call_id"], action, observation)
 V2 使用此前已验证的 thinking-enabled 配置，不重用故障记录冒充有效运行。
 
 旧实验文件、结果和冻结哈希不作修改。新实验位于本机
-`/home/lzh/egab-core-research-20261016/scienceworld-public-history-v2-20261020/`。
+外部研究目录 `scienceworld-public-history-v2-20261020/`。
 
 ### 公共历史修复后的结果
 
@@ -202,6 +202,6 @@ reasoning token 少约 82.2%，但输入 token 多约 10.0%。两组都成功，
 用量完整、模型身份均为 `deepseek-flash`，控制器退出码 0。
 新两集共 1,943,221 token；加独立校准为 139 次调用、1,978,210 token。
 旧失败记录不替换，新实验位于本机
-`/home/lzh/egab-core-research-20261016/scienceworld-output-budget-v3-20261020/`，
+外部研究目录 `scienceworld-output-budget-v3-20261020/`，
 完整解释见其中 `diagnosis.zh.md`；配置 SHA256 为
 `42928fbe5461a658e842a420f0ce2b3ba52788ad111312afb9258916ca179f68`。

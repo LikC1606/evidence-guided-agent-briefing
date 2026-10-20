@@ -98,8 +98,15 @@ separate evidence and are not pooled with these continuations.
 
 ## 5. Prospective Results
 
-Not collected. Planned main tables cover task correctness by arm and backbone,
-complete lifecycle costs at explicit reuse counts, family-level transfer, and
+The ScienceWorld headroom study is complete (108 of 108 episodes, one model,
+one episode per cell); see the [headroom result](headroom-result.md). The
+`mid` gain is an artifact of baseline length stops. The `weak` `egab` gain
+survives removing them and is absent for the same item in raw format, but no
+exploratory test is below p = 0.08 and the result has not been replicated.
+
+The earlier AppWorld results are not collected. Planned main tables cover task
+correctness by arm and backbone, complete lifecycle costs at explicit reuse
+counts, family-level transfer, and
 publicly observable adoption. Report stopped and missing runs with their
 planned denominators.
 

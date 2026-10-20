@@ -6,8 +6,9 @@ This is the current working draft; it is not a submission or a validated method.
 Research question (revised 2026-10-20): **Does the gain from source-derived
 procedural experience depend on the baseline agent's headroom?** Headroom is
 manipulated within one model by weakening the host while the experience text
-stays fixed; see the [headroom protocol](headroom-protocol.md). The earlier
-question below is retained as background.
+stays fixed; see the [headroom protocol](headroom-protocol.md) and the
+[108-episode result](headroom-result.md). The earlier question below is
+retained as background.
 
 Earlier question: When does source-derived procedural experience improve a
 tool-using agent's correctness or total cost, and which benefits survive new
@@ -41,7 +42,7 @@ task families and stronger models?
 | Outcome-independent source/development sampling | Order recorded; proposed first four families, two repeats |
 | Published extraction method or explicitly named adaptation | Structural adaptation retained; source-context judge / extraction preparation verified offline; retrieval and persistent presentation pending |
 | New pilot configuration and campaign-wide budget | Executable draft; spending ceiling/rates pending |
-| New prospective experiment | Not started |
+| New prospective experiment | ScienceWorld headroom study collected (108/108); replication not started |
 
 By 2026-10-25, the development study must identify a reproducible effect or an
 informative, testable mechanism and a specific addition to the nearest work.

@@ -36,6 +36,8 @@ egab = "egab:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+# Bare `pytest` (as in CI) does not add the repository root to sys.path.
+pythonpath = ["."]
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+import subprocess
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,3 +30,14 @@ def test_ci_workflow_uses_python_matrix_and_self_test() -> None:
     assert "python scripts/check_repository_manifest.py" in text
     assert "python scripts/check_wheel_build.py" in text
     assert "python scripts/check_wheel_install.py" in text
+
+
+def test_bare_pytest_imports_repo_packages_from_outside_cwd(tmp_path: Path) -> None:
+    # CI runs bare `pytest`, which does not put the repository root on sys.path
+    # the way `python -m pytest` does; tests importing `paper` must still collect.
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    completed = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider",
+         str(ROOT / "tests" / "test_appworld_procedure.py")],
+        cwd=tmp_path, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    assert completed.returncode == 0, completed.stdout[-2000:]

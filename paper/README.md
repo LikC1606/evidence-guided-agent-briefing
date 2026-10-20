@@ -7,8 +7,11 @@ Research question (revised 2026-10-20): **Does the gain from source-derived
 procedural experience depend on the baseline agent's headroom?** Headroom is
 manipulated within one model by weakening the host while the experience text
 stays fixed; see the [headroom protocol](headroom-protocol.md) and the
-[108-episode result](headroom-result.md). The earlier question below is
-retained as background.
+[108-episode result](headroom-result.md). A three-repeat weak-level
+[replication](headroom-replication.md) followed under its own
+[frozen protocol](headroom-replication-protocol.md); its primary outcome did not
+replicate, while the compact-versus-raw contrast did. The earlier question below
+is retained as background.
 
 Earlier question: When does source-derived procedural experience improve a
 tool-using agent's correctness or total cost, and which benefits survive new
@@ -42,13 +45,19 @@ task families and stronger models?
 | Outcome-independent source/development sampling | Order recorded; proposed first four families, two repeats |
 | Published extraction method or explicitly named adaptation | Structural adaptation retained; source-context judge / extraction preparation verified offline; retrieval and persistent presentation pending |
 | New pilot configuration and campaign-wide budget | Executable draft; spending ceiling/rates pending |
-| New prospective experiment | ScienceWorld headroom study collected (108/108); replication not started |
+| New prospective experiment | ScienceWorld headroom study collected (108/108); weak-level replication collected (108/108): primary not replicated, compact-versus-raw contrast replicated |
 
 By 2026-10-25, the development study must identify a reproducible effect or an
 informative, testable mechanism and a specific addition to the nearest work.
 Otherwise revise the research question before opening confirmation outcomes.
 Target a full draft by 2026-11-15 and a submission package by 2026-11-29.
 Venue eligibility and deadlines still need verification.
+
+The weak replication is a negative result for the experience-versus-empty-bank
+claim: only three of twelve targets separated, and the original weak estimate was
+inflated by a lower baseline draw. The surviving candidate is the presentation
+contrast (compact versus raw), which replicated in both studies; buying power for
+the content claim requires new targets where the baseline actually fails.
 
 ## Reconstruct The Development Table
 

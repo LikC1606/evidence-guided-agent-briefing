@@ -1,7 +1,9 @@
 # When Does Procedural Experience Improve Tool-Using Agents?
 
-Working manuscript, 2026-10-18. The prospective study has not started. The title
-is a research question; this draft reports no new improvement or general null.
+Working manuscript, updated 2026-10-21. The prospective study has started: the
+ScienceWorld headroom study and a three-repeat weak-level replication are
+complete. The title is a research question; this draft reports no established
+improvement or general null.
 
 ## 1. Introduction
 
@@ -102,7 +104,17 @@ The ScienceWorld headroom study is complete (108 of 108 episodes, one model,
 one episode per cell); see the [headroom result](headroom-result.md). The
 `mid` gain is an artifact of baseline length stops. The `weak` `egab` gain
 survives removing them and is absent for the same item in raw format, but no
-exploratory test is below p = 0.08 and the result has not been replicated.
+exploratory test is below p = 0.08.
+
+A three-repeat weak-level [replication](headroom-replication.md) (108 episodes)
+did not confirm the experience-versus-empty-bank gain: +9.75 mean best score,
+3 wins / 9 ties / 0 losses, three nonzero target differences, exact p = 0.25 —
+the design's floor at k = 3. The replication's baseline scored 15.7 points
+higher than the original weak draw (headroom 11.7 versus 27.4), and nine of
+twelve targets were at the baseline ceiling in all three repeats. The
+compact-versus-raw contrast did replicate: +15.06, 6/6/0, p = 0.031. The
+replication therefore supports a claim about presentation format, not about a
+general benefit of experience over no experience.
 
 The earlier AppWorld results are not collected. Planned main tables cover task
 correctness by arm and backbone, complete lifecycle costs at explicit reuse

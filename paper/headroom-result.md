@@ -1,5 +1,11 @@
 # Headroom Study Result
 
+> Replication note (2026-10-21): a three-repeat weak-level
+> [replication](headroom-replication.md) did not confirm the weak-level gain
+> (+9.75, 3/9/0, exact p = 0.25, the floor at k = 3); the compact-versus-raw
+> contrast did replicate (+15.06, 6/6/0, p = 0.031). The replication's baseline
+> headroom was 11.7 rather than 27.4.
+
 Collected 2026-10-20 under the frozen [headroom protocol](headroom-protocol.md):
 108 of 108 planned episodes (12 ScienceWorld targets, three headroom levels,
 three arms, one episode per cell, `deepseek-flash`). Episodes, summaries and the

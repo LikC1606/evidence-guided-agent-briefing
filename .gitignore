@@ -143,3 +143,6 @@ plan/egab-reflexion-20261013/data/hotpot_distractor_val.parquet
 !/history/paper/analysis/results/top_tier_existing_pmlb_audit/matched_arms.csv
 !/history/paper/analysis/results/top_tier_existing_pmlb_audit/matched_blocks.csv
 !/history/paper/analysis/results/top_tier_existing_pmlb_audit/verified_results.csv
+
+# Re-fetchable third-party docs (fetch-public-docs-b.py); not source.
+plan/material-confirmation-20261001/public-docs/

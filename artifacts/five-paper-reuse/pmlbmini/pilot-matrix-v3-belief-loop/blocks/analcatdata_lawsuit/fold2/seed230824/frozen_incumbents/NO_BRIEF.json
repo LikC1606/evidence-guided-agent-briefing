@@ -1,7 +1,0 @@
-{
-  "C": 0.5,
-  "max_depth": null,
-  "model_family": "random_forest",
-  "n_estimators": 200,
-  "scaler": "minmax"
-}

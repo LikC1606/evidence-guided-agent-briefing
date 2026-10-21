@@ -1,7 +1,0 @@
-{
-  "C": 10.0,
-  "max_depth": null,
-  "model_family": "extra_trees",
-  "n_estimators": 100,
-  "scaler": "minmax"
-}

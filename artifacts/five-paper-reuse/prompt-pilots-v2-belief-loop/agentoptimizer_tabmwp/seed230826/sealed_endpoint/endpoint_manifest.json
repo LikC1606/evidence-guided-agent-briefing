@@ -1,9 +1,0 @@
-{
-  "claim_boundary": "Do not open until every core arm has a valid normalized search outcome.",
-  "contract_version": "egab.five_paper_prompt_pilots.v1",
-  "example_count": 100,
-  "opened": true,
-  "opened_after_all_core_arm_audits": true,
-  "seed": 230826,
-  "task_id": "agentoptimizer_tabmwp"
-}

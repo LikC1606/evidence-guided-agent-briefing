@@ -1,7 +1,0 @@
-{
-  "C": 0.01,
-  "max_depth": null,
-  "model_family": "logistic_regression",
-  "n_estimators": 100,
-  "scaler": "minmax"
-}

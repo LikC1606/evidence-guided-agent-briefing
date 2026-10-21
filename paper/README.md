@@ -3,23 +3,28 @@
 Target: a full conference manuscript in four to six weeks, starting 2026-10-18.
 This is the current working draft; it is not a submission or a validated method.
 
-Research question (revised 2026-10-21): **Under what conditions does
-source-derived procedural experience recover a failing host?** The claim, argued
-in [claim.md](claim.md) and tested in the [108-episode result](headroom-result.md)
-plus its [three-repeat replication](headroom-replication.md), is that experience
-is a failure-recovery intervention: it helps on episodes the empty-bank host
-fails, does nothing where the host already succeeds, and the recovery depends on
-compact delivery. Headroom is the instrument, not the claim; the pre-registered
-average-gain test did not replicate, and nine of twelve targets sat at the
-baseline ceiling. The earlier question below is retained as background.
+Research question (revised 2026-10-21, after the confirmatory test): **does
+source-derived procedural experience improve a failing host's correctness?**
+The candidate claim — experience is a failure-recovery intervention and compact
+delivery makes it safe — is recorded in [claim.md](claim.md). It was tested in
+the [108-episode result](headroom-result.md), its
+[three-repeat replication](headroom-replication.md), and a
+[pre-registered confirmatory test](failure-recovery-confirmatory.md). The
+average-gain test did not replicate, and the confirmatory test returned
+`not_supported` (p = 0.125, three compact model-error breaks, one target
+reversed). The paper now reports a negative result: the descriptive
+failure-recovery direction remains, the confirmed correctness benefit does not.
+Headroom is the instrument, not the claim. The earlier question below is
+retained as background.
 
 Earlier question: When does source-derived procedural experience improve a
 tool-using agent's correctness or total cost, and which benefits survive new
 task families and stronger models?
 
 - [Manuscript](manuscript.md): introduction, questions, and experimental structure.
-- [Claim](claim.md): decision record for the failure-recovery claim, evidence
-  table, falsifiers, and the confirmatory design.
+- [Claim](claim.md): decision record for the tested claim, evidence table, why
+  the confirmatory test failed, and what survives (the compact-versus-raw cost
+  advantage).
 - [Protocol](protocol.md): hypotheses, controls, accounting, and decisions still
   required before new model calls.
 - [Development evidence](results/development.md): a verified reconstruction of
@@ -47,7 +52,7 @@ task families and stronger models?
 | Outcome-independent source/development sampling | Order recorded; proposed first four families, two repeats |
 | Published extraction method or explicitly named adaptation | Structural adaptation retained; source-context judge / extraction preparation verified offline; retrieval and persistent presentation pending |
 | New pilot configuration and campaign-wide budget | Executable draft; spending ceiling/rates pending |
-| New prospective experiment | ScienceWorld headroom study collected (108/108); weak-level replication collected (108/108): primary not replicated; failure-recovery pattern (14/15 rescues, 2/56 breaks) is the proposed claim, confirmatory run pending |
+| New prospective experiment | ScienceWorld headroom (108/108), weak replication (108/108), failure-enriched screening (36/36) and confirmatory batch (63/63) collected; both pre-registered tests negative (replication p = 0.25; confirmatory p = 0.125, decision `not_supported`) |
 
 By 2026-10-25, the development study must identify a reproducible effect or an
 informative, testable mechanism and a specific addition to the nearest work.
@@ -58,11 +63,16 @@ Venue eligibility and deadlines still need verification.
 The weak replication is a negative result for the experience-versus-empty-bank
 average-gain claim: only three of twelve targets separated, and the original weak
 estimate was inflated by a lower baseline draw. Read by baseline outcome, the
-same episodes support the failure-recovery claim in [claim.md](claim.md): across
-the four headroom runs compact recovered 14 of 15 baseline failures and broke 2
-of 56 baseline successes, both host-budget terminations. The confirmatory test is
-a frozen target set enriched for baseline failure, not more repeats of ceiling
-targets.
+same episodes showed a failure-recovery pattern (compact recovered 14 of 15
+baseline failures and broke 2 of 56 baseline successes, both host-budget
+terminations). That pattern motivated a pre-registered confirmatory test: 12
+unused variations were screened, seven failure-enriched targets were frozen, and
+all three arms ran on them (63 episodes). Compact succeeded 16/21 episodes
+against baseline's 10/21, rescued 9/11 baseline failures, but broke 3/10
+baseline successes with model errors; the target-level test gives p = 0.125 with
+one reversal, so the pre-registered decision is `not_supported`. Raw rescued
+8/11 and broke 5/10. The descriptive direction survives; the confirmed mechanism
+does not. See [failure-recovery-confirmatory.md](failure-recovery-confirmatory.md).
 
 ## Reconstruct The Development Table
 

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Evidence-Guided Experiment Planning"
-  short_description: "Adapt scientific priors from experimental feedback"
-  default_prompt: "Use $evidence-guided-experiment-planning to build a falsifiable soft prior, update it from public feedback, and preserve outside-prior research options."
+  display_name: "EGAB：历史实验规划接口"
+  short_description: "Reproduce EGAB's legacy prior-card workflow"
+  default_prompt: "Use $evidence-guided-experiment-planning to reproduce EGAB's legacy prior-card protocol; use docs/system.md for the current system definition."

@@ -1,7 +1,7 @@
 [project]
 name = "evidence-guided-agent-briefing"
 version = "0.1.0"
-description = "Source-grounded soft priors for budgeted autonomous scientific experiment planning."
+description = "An independent collaboration agent that provides information and interactive assistance to an existing baseline agent."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }

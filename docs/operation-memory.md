@@ -1,5 +1,7 @@
 # 操作经验组件
 
+这是 [EGAB 协作 Agent](system.md)的可选经验组件。`egab collaborate --memory-bank PATH` 自动完成来源审计、运行时选择和交付；没有经验库也能为主 Agent 提供帮助。经验审核元数据、当前反馈交付和模型决策复查是不同机制；本组件不调用模型复查器。
+
 `egab operation-memory` 将保存的执行记录整理为可检查、可选择的操作经验。
 合成演示不调用模型，不证明任务性能提升。另已完成 [AppWorld 首批真实来源准备](../history/docs/appworld-readiness-20261016.md)，
 包含两条手写操作轨迹和一条绑定候选；另有[两条真实模型无记忆基线](../history/docs/appworld-baseline-20261016.md)和
@@ -133,7 +135,8 @@ proposal 与实际动作匹配仅证明动作对应，不自动证明遵循了�
 它检查上游接口约定，不构成真实模型和搜索环境的完整复现，也没有建立任务收益。
 后续 [AppWorld 运行准备](../history/docs/appworld-readiness-20261016.md)已完成隔离安装、来源采集和独立终态评分；
 [原生 episode](appworld-episode.md)另完成真实模型无记忆基线，未注入本组件的历史经验。
-[AppWorld 五臂比较](appworld-study.md)在真实文档条件成立后提供一次经验交付机会。未安装 ALFWorld。
+[AppWorld 五臂比较](appworld-study.md)在真实文档条件成立后提供一次经验交付机会。
+ALFWorld 的独立[决策复查实验](alfworld-review-pilot.md)使用外置环境，没有接入本组件。
 
 [操作经验比较工具](operation-study.md)在同一源库和预选经验上冻结五臂对照，
 记录每次 delegate 输入、usage 与评分结果。它补充比较接口，不把交付日志或合成 demo 当成性能证据。

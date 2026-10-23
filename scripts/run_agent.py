@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Run EGAB as a standalone agent: task -> model/tools -> answer and trace."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sys
+from uuid import uuid4
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.agent import Agent, AgentConfig
+from scripts.agent_model import AgentModelError, OpenAICompatibleModel
+from scripts.operation_memory import audit_bank
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("task", nargs="?", help="Task for the agent")
+    parser.add_argument("--task-file", type=Path, help="Read the task from a UTF-8 file")
+    parser.add_argument("--workspace", type=Path, default=Path("."), help="Existing working directory (default: .)")
+    parser.add_argument("--base-url", help="OpenAI-compatible base URL; otherwise EGAB_BASE_URL")
+    parser.add_argument("--model", help="Model name; otherwise EGAB_MODEL")
+    parser.add_argument("--max-tokens", type=int, default=2048, help="Output-token cap per model call")
+    parser.add_argument("--max-steps", type=int, default=30, help="Maximum decision turns")
+    parser.add_argument("--max-model-calls", type=int, default=60, help="Total calls, including review and failures")
+    parser.add_argument("--timeout", type=float, default=300, help="Run deadline in seconds")
+    parser.add_argument("--request-timeout", type=float, default=60, help="Socket timeout per model request")
+    parser.add_argument("--allow-shell", action="store_true", help="Enable argv commands with host permissions")
+    parser.add_argument("--review", action="store_true", help="Enable internal decision review (default: off)")
+    parser.add_argument("--review-interval", type=int, default=5, help="Review every N turns and before final answers")
+    parser.add_argument("--memory-bank", type=Path, help="Optional source-bound operation memory")
+    parser.add_argument("--memory-sources", type=Path, help="Source root to audit (default: bank directory)")
+    parser.add_argument("--task-id", help="Task identity for traces and memory isolation")
+    parser.add_argument("--task-group-id", help="Related-task identity for memory isolation")
+    parser.add_argument("--environment-id", default="workspace-v1", help="Tool environment identity")
+    parser.add_argument("--out", type=Path, help="Fresh output directory (default: workspace/.egab/runs/<unique>)")
+    parser.add_argument("--json", action="store_true", help="Print full result JSON instead of the answer")
+    args = parser.parse_args(argv)
+    if bool(args.task) == bool(args.task_file):
+        parser.error("provide either a task or --task-file")
+    if args.memory_sources and not args.memory_bank:
+        parser.error("--memory-sources requires --memory-bank")
+    return args
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    try:
+        task = args.task_file.read_text(encoding="utf-8") if args.task_file else args.task
+        if not task.strip():
+            raise ValueError("Task must not be empty")
+        config = AgentConfig(max_steps=args.max_steps, max_model_calls=args.max_model_calls,
+                             timeout=args.timeout, review=args.review, review_interval=args.review_interval)
+        model = OpenAICompatibleModel.from_env(base_url=args.base_url, model=args.model,
+                                               max_tokens=args.max_tokens, timeout=args.request_timeout)
+        bank, audit = None, None
+        if args.memory_bank:
+            bank = json.loads(args.memory_bank.read_text(encoding="utf-8"))
+            sources = args.memory_sources or args.memory_bank.resolve().parent
+            audit = audit_bank(bank, sources)
+            if audit["status"] != "ok":
+                raise ValueError("Memory source audit failed; check --memory-sources")
+        workspace = args.workspace.expanduser().resolve(strict=True)
+        agent = Agent(model, workspace=workspace, config=config,
+                      allow_shell=args.allow_shell, memory_bank=bank)
+        run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:12]
+        output = (args.out or workspace / ".egab" / "runs" / run_id).expanduser().resolve()
+        output.mkdir(parents=True, exist_ok=False)
+        with (output / "events.jsonl").open("x", encoding="utf-8") as stream:
+            def write_event(event):
+                stream.write(json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n")
+                stream.flush()
+
+            agent.event_sink = write_event
+            result = agent.run(task, task_id=args.task_id, task_group_id=args.task_group_id,
+                               environment_id=args.environment_id)
+        payload = result.to_dict()
+        payload["output_dir"] = str(output)
+        if audit is not None:
+            payload["memory_audit"] = audit
+        with (output / "result.json").open("x", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.write("\n")
+        if result.memory_events:
+            with (output / "memory-events.jsonl").open("x", encoding="utf-8") as stream:
+                for event in result.memory_events:
+                    stream.write(json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n")
+    except (AgentModelError, ValueError, OSError, TypeError, KeyError) as exc:
+        print(f"egab run: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) if args.json
+          else result.answer or f"Stopped: {result.status}: {result.error}")
+    print(f"EGAB run: {result.status}; {result.model_calls} model calls; trace: {output}", file=sys.stderr)
+    return 0 if result.status == "completed" else 130 if result.status == "interrupted" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

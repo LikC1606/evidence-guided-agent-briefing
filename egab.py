@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small command dispatcher for Evidence-Guided Agent Briefing."""
+"""EGAB collaboration agent and compatible research command dispatcher."""
 
 from __future__ import annotations
 
@@ -14,6 +14,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
+
+from scripts.agent import Agent, AgentConfig, AgentResult
+from scripts.agent_model import ModelReply, OpenAICompatibleModel
+from scripts.agent_tools import Tool
+from scripts.collaboration_agent import EGAB, CollaborationConfig, CollaborationReply, CollaborationSession, ObservationRequest
 
 try:
     from scripts.config_validation import (
@@ -33,6 +38,8 @@ PYTHON = sys.executable
 DATA_ROOT = ROOT if (ROOT / "configs").is_dir() else Path(sys.prefix)
 
 COMMANDS = {
+    "collaborate": "scripts/run_collaboration.py",
+    "run": "scripts/run_agent.py",
     "brief": "scripts/run_default_briefing_pipeline.py",
     "validate": "scripts/validate_egab_contracts.py",
     "execution-artifacts": "scripts/validate_execution_artifacts.py",
@@ -78,6 +85,7 @@ COMMANDS = {
     "artifact-contract": "scripts/check_artifact_contract.py",
     "datasets": "scripts/plan_dataset_suite.py",
     "benchmarks": "scripts/plan_research_agent_benchmarks.py",
+    "benchmark-database": "scripts/benchmark_database.py",
     "benchmark-matrix": "scripts/generate_benchmark_run_matrix.py",
     "benchmark-mounts": "scripts/prepare_benchmark_arm_mounts.py",
     "benchmark-launch": "scripts/generate_benchmark_launch_plan.py",
@@ -796,9 +804,14 @@ def doctor() -> int:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog='Start: egab collaborate --knowledge ./knowledge. '
+               'Utilities: doctor, self-test. Advanced research commands: docs/cli-reference.md.')
     parser.add_argument("--version", action="store_true", help="Print EGAB CLI version.")
-    parser.add_argument("command", nargs="?", choices=["doctor", "self-test", "init", "preflight", *COMMANDS])
+    parser.add_argument("command", nargs="?", metavar="COMMAND",
+                        choices=["doctor", "self-test", "init", "preflight", *COMMANDS],
+                        help="collaborate with a main agent, doctor, self-test, or a research command")
     parser.add_argument("args", nargs=argparse.REMAINDER)
     return parser.parse_args(argv)
 
@@ -816,9 +829,17 @@ def main(argv: list[str] | None = None) -> int:
         return preflight(args.args)
     if args.command == "self-test":
         return self_test()
+    if args.command == "collaborate":
+        from scripts.run_collaboration import main as collaborate
+        return collaborate(args.args)
+    if args.command == "run":
+        # Keep paths relative to the invoking workspace, including after wheel
+        # installation. Legacy research commands retain their original cwd.
+        from scripts.run_agent import main as run_agent
+        return run_agent(args.args)
     if args.command in COMMANDS:
         return run_script(args.command, args.args)
-    print("No command supplied. Run `egab.py --help`.", file=sys.stderr)
+    print('Start with `egab collaborate --knowledge ./knowledge`, or `egab --help`.', file=sys.stderr)
     return 2
 
 

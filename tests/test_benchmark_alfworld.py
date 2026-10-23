@@ -1,0 +1,683 @@
+"""Optional collaboration must preserve main authority and shared budgets."""
+
+from copy import deepcopy
+import hashlib
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from scripts.agent_model import ModelReply
+from scripts.benchmark_alfworld import (ACTOR_CONVERSATION_MAX_CHARS,
+                                        AUTO_HELP_RECENT_OUTPUTS, AUTO_HELP_THINK_STREAK,
+                                        FEEDBACK_PROPOSAL_MAX_CHARS, PUBLIC_DEMO_FAMILY_KEYS,
+                                        BenchmarkLimit, CooperatingActor, SharedGeneration, SupportModel,
+                                        analyze, command_feedback, demonstration_manifest, freeze,
+                                        observed_environment, public_demonstrations, resolve_host_action,
+                                        same_requested_action)
+from scripts.collaboration_agent import EGAB
+
+
+class Helper:
+    def __init__(self, *outputs):
+        self.outputs = iter(outputs)
+        self.requests = []
+
+    def generate(self, messages, *, timeout):
+        self.requests.append(deepcopy(messages))
+        return ModelReply(json.dumps({"tool": "respond_to_main_agent", "arguments": next(self.outputs)}))
+
+
+class Generation:
+    def __init__(self, *outputs):
+        self.outputs = iter(outputs)
+        self.prompts = []
+        self.calls = []
+        self.limit_reason = None
+
+    def __call__(self, prompt, **kwargs):
+        self.prompts.append(prompt)
+        self.calls.append({"role": "actor", "status": "completed"})
+        return next(self.outputs)
+
+
+class ChatTokenizer:
+    def __init__(self):
+        self.requests = []
+
+    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt):
+        assert tokenize is False and add_generation_prompt is True
+        self.requests.append(deepcopy(messages))
+        return "\n".join(item["role"] + ": " + item["content"] for item in messages)
+
+
+class ChatGeneration(Generation):
+    def __init__(self, *outputs):
+        super().__init__(*outputs)
+        self.plan = {"model": "shared-test-model", "egab_max_new_tokens": 256}
+        self.tokenizer = ChatTokenizer()
+
+    def __call__(self, prompt, **kwargs):
+        result = super().__call__(prompt, **kwargs)
+        self.calls[-1].update(role=kwargs["role"], prompt=prompt, prompt_tokens=len(prompt),
+                              generated_tokens=3, max_new_tokens=kwargs.get("max_new_tokens", 100))
+        return result
+
+
+def public_prompt_fixture():
+    return {f"{prefix}_{key}_{index}": f"\n {prefix} {key} 示例 {index}\n\n"
+            for prefix in ("react", "act") for key in PUBLIC_DEMO_FAMILY_KEYS.values()
+            for index in range(3)}
+
+
+@pytest.mark.parametrize("family,key", [
+    ("pick_and_place", "put"), ("look_at_obj", "examine"),
+    ("pick_clean_then_place", "clean"), ("pick_heat_then_place", "heat"),
+    ("pick_cool_then_place", "cool"), ("pick_two_obj", "puttwo"),
+])
+def test_two_public_demonstrations_match_the_actor_family_and_order(family, key):
+    prompts = public_prompt_fixture()
+    examples = public_demonstrations(prompts, family)
+    assert examples == [{"id": f"react_{key}_{index}", "text": prompts[f"react_{key}_{index}"]}
+                        for index in (1, 0)]
+    assert demonstration_manifest(examples) == [
+        {"id": item["id"], "sha256": hashlib.sha256(item["text"].encode("utf-8")).hexdigest()}
+        for item in examples]
+
+
+def test_support_reference_message_is_independent_and_never_mutates_or_accumulates():
+    examples = public_demonstrations(public_prompt_fixture(), "pick_cool_then_place")
+    expected = deepcopy(examples)
+    generation = ChatGeneration("reply one", "reply two")
+    support = SupportModel(generation, reference_examples=examples)
+    examples[0]["text"] = "caller mutation"
+    messages = [{"role": "system", "content": "SYSTEM"},
+                {"role": "user", "content": "CURRENT EPISODE"}]
+    original = deepcopy(messages)
+    for _ in range(2):
+        reply = support.generate(messages, timeout=3)
+        rendered = generation.tokenizer.requests[-1]
+        assert len(rendered) == 3 and rendered[0] == original[0] and rendered[2] == original[1]
+        assert rendered[1]["role"] == "user"
+        assert "other episodes" in rendered[1]["content"]
+        assert "not observations or evidence about the current episode" in rendered[1]["content"]
+        assert rendered[1]["content"].index(expected[0]["text"]) < rendered[1]["content"].index(expected[1]["text"])
+        assert all(generation.prompts[-1].count(item["text"]) == 1 for item in expected)
+        assert reply.usage["prompt_tokens"] == generation.calls[-1]["prompt_tokens"]
+        assert reply.usage["completion_tokens"] == 3
+        assert messages == original
+    assert [call["role"] for call in generation.calls] == ["egab", "egab"]
+
+
+@pytest.mark.parametrize("cap,reason", [("calls", "shared model-call"), ("tokens", "shared generated-token")])
+def test_support_with_public_examples_uses_the_shared_episode_caps(cap, reason):
+    plan = {"model": "shared-test-model", "egab_max_new_tokens": 256,
+            "wall_seconds_per_episode": 10, "max_generation_calls_per_episode": 1 if cap == "calls" else 2,
+            "max_actor_calls": 29, "max_generated_tokens": 3 if cap == "tokens" else 100}
+    generation = SharedGeneration(None, ChatTokenizer(), plan, None)
+    generation.calls = [{"role": "actor", "generated_tokens": 3}]
+    support = SupportModel(generation, public_demonstrations(public_prompt_fixture(), "look_at_obj"))
+    with pytest.raises(BenchmarkLimit, match=reason):
+        support.generate([{"role": "system", "content": "task"}], timeout=3)
+    assert len(generation.calls) == 1
+
+
+def test_public_references_are_not_echoed_into_the_main_actor_conversation():
+    response = json.dumps({"tool": "respond_to_main_agent",
+                           "arguments": {"kind": "suggestion", "message": "Go to cabinet 1."}})
+    helper_generation = ChatGeneration(response)
+    session = EGAB(SupportModel(helper_generation, public_demonstrations(
+        public_prompt_fixture(), "pick_and_place"))).start("Find the plate")
+    generation = Generation("ask_egab: help", "go to cabinet 1")
+    actor = CooperatingActor(generation, session, 4)
+    assert actor.complete("UNCHANGED NATIVE PROMPT\n>") == "go to cabinet 1"
+    assert generation.prompts[0] == "UNCHANGED NATIVE PROMPT\n>"
+    assert "[BEGIN PUBLIC EXAMPLE react_put_1]" in helper_generation.prompts[0]
+    assert all("[BEGIN PUBLIC EXAMPLE" not in prompt for prompt in generation.prompts)
+    assert "public_demonstrations" not in json.dumps(actor.exchanges)
+
+
+def test_freeze_pins_the_two_public_demo_hashes_for_every_family(tmp_path):
+    pilot = tmp_path / "pilot"
+    pilot.mkdir()
+    tasks = [{"id": family, "family": family} for family in PUBLIC_DEMO_FAMILY_KEYS]
+    previous = {"split": "valid_seen", "max_decisions": 29, "tasks": tasks,
+                "paper": "test paper", "upstream_commit": "pinned", "model": "test model",
+                "model_revision": "pinned", "train_eval": "eval_in_distribution"}
+    (pilot / "pilot-plan.json").write_text(json.dumps(previous))
+    prompts = public_prompt_fixture()
+    for name in ("run_pilot.py", "upstream-base-config.yaml", "sag-upstream/SAG_alfworld.py",
+                 "hf-pinned-tree.json", "model-path.txt"):
+        path = pilot / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("frozen fixture")
+    prompt_path = pilot / "sag-upstream/prompots/alfworld_3prompts_1.json"
+    prompt_path.parent.mkdir(parents=True)
+    prompt_path.write_text(json.dumps(prompts))
+    plan = freeze(pilot, tmp_path / "campaign")
+    assert plan["public_demonstrations"] == {
+        task["id"]: demonstration_manifest(public_demonstrations(prompts, task["family"])) for task in tasks}
+    assert "Both models receive the same two" in plan["information"]
+    assert "not evidence about this episode" in plan["information"]
+    assert plan["collaboration_interface_revision"] == 3
+    assert plan["egab_auto_triggers"] == {}
+    assert plan["egab_post_reply_action_required"] is False
+    assert plan["egab_host_validation_feedback"] is False
+    assert {"scripts/collaboration_domain.py", "scripts/collaboration_information.py"} <= set(plan["source_hashes"])
+
+
+def test_host_normalization_checks_raw_proposal_before_stripping_action_prefix():
+    calls = []
+
+    def canonicalize(text, valid):
+        calls.append(text)
+        return {"Action: open cabinet 1": "go to cabinet 2",
+                "open cabinet 1": "examine cabinet 1"}.get(text)
+
+    assert resolve_host_action("Action: open cabinet 1", [], canonicalize) == "go to cabinet 2"
+    assert calls == ["Action: open cabinet 1"]
+    calls.clear()
+    assert resolve_host_action("action: open cabinet 1", [], canonicalize) == "examine cabinet 1"
+    assert calls == ["action: open cabinet 1", "open cabinet 1"]
+
+
+def test_post_help_rejects_fuzzy_mapping_to_wrong_destination_before_execution():
+    helper = Helper({"kind": "suggestion", "message": "Place book 1 on desk 1."})
+    session = EGAB(helper).start("Place two books on desk 1")
+    generation = Generation("ask_egab: What next?", "move book 1 to desk 1", "go to desk 1")
+    resolved = {"move book 1 to desk 1": "move book 1 to bed 1",
+                "go to desk 1": "go to desk 1"}
+    actor = CooperatingActor(generation, session, 4, resolve_action=resolved.get)
+    assert actor.complete("TASK TRACE\n>") == "go to desk 1"
+    followup = actor.exchanges[0]["followup"]
+    assert followup["selected_action"] == "go to desk 1"
+    assert followup["rejected_outputs"] == [{"proposal": "move book 1 to desk 1",
+        "resolved_action": "move book 1 to bed 1", "reason": "normalized_to_different_action"}]
+    assert "move book 1 to bed 1" in generation.prompts[-1]
+    assert "first output go to <that location>" in generation.prompts[-1]
+    assert "Choose the navigation or interaction command yourself" in generation.prompts[-1]
+    assert same_requested_action("Action: GO  to  desk 1", "go to desk 1")
+    assert not same_requested_action("examine cabinet 2", "examine cabinet 7")
+
+
+def test_actor_can_act_without_requesting_help():
+    helper = Helper()
+    session = EGAB(helper).start("Put the blue box on the table")
+    generation = Generation("take blue box 1 from shelf 1")
+    actor = CooperatingActor(generation, session, 4)
+    assert actor.complete("ORIGINAL PROMPT\n>") == "take blue box 1 from shelf 1"
+    assert not helper.requests and not actor.exchanges
+    assert generation.prompts == ["ORIGINAL PROMPT\n>"]
+
+
+def actor_exchange(index, *, question=None, message=None, kind="suggestion", **reply_fields):
+    return {"question": question or f"What next {index}?",
+            "reply": {"reply_id": f"reply-{index}", "kind": kind,
+                      "message": message or f"Inspect location {index}.", **reply_fields}}
+
+
+def actor_prefix_json(prompt):
+    marker = "YOUR EGAB CONVERSATION (advice, not executed actions):\n"
+    _, found, body = prompt.partition(marker)
+    assert found
+    payload, end = json.JSONDecoder().raw_decode(body)
+    return payload, body[end:]
+
+
+def test_actor_prefix_excludes_large_evidence_costs_and_receipt_context():
+    helper = Helper()
+    session = EGAB(helper).start("Find the plate")
+    generation = Generation("go to cabinet 1")
+    actor = CooperatingActor(generation, session, 4)
+    progress = {"completed": "Plate found.", "remaining": "Place the plate.", "evidence_ids": ["O2"]}
+    exchange = actor_exchange(1, evidence=[{"observation": "EVIDENCE_TEXT" * 10000}],
+                              cost={"usage": "TOKEN_COST" * 10000}, progress=progress)
+    exchange.update(context={"previous_command_feedback": {"note": "HOST_FEEDBACK" * 10000}},
+                    followup={"outcome": "FOLLOWUP_RECEIPT" * 10000},
+                    recent_main_agent_outputs=["RAW_MODEL_OUTPUT" * 10000],
+                    public_demonstrations=["DEMO_MANIFEST" * 10000])
+    actor.exchanges = [exchange]
+    original = deepcopy(exchange)
+    native = "NATIVE TASK TRANSCRIPT\n>"
+    assert actor.complete(native) == "go to cabinet 1"
+    visible, suffix = actor_prefix_json(generation.prompts[-1])
+    assert suffix == "\n\n" + native
+    assert visible["omitted_exchanges"] == 0
+    reply = visible["recent"][0]["reply"]
+    assert set(visible["recent"][0]) == {"question", "reply"}
+    assert set(reply) == {"reply_id", "kind", "message", "progress", "progress_note"}
+    assert reply["progress"] == progress and "model interpretation" in reply["progress_note"]
+    assert all(text not in generation.prompts[-1] for text in
+               ("EVIDENCE_TEXT", "TOKEN_COST", "HOST_FEEDBACK", "FOLLOWUP_RECEIPT",
+                "RAW_MODEL_OUTPUT", "DEMO_MANIFEST"))
+    assert len(generation.prompts[-1]) < 1500 and not helper.requests
+    assert exchange == original  # Audit receipts retain their complete contents.
+
+
+def test_actor_prefix_omits_whole_old_turns_and_keeps_parseable_latest_advice():
+    session = EGAB(Helper()).start("Find the plate")
+    generation = Generation("go to cabinet 1", "go to cabinet 1")
+    actor = CooperatingActor(generation, session, 4)
+    latest = actor_exchange(4, question='Where is "plate"?\nNext step?',
+                            message='Use the public "plate" observation.\nInspect 柜子 1.')
+    actor.exchanges = [actor_exchange(index, message=f"OLD_{index} " * 1000)
+                       for index in range(1, 4)] + [latest]
+    for _ in range(2):
+        assert actor.complete("NATIVE TASK TRANSCRIPT\n>") == "go to cabinet 1"
+        visible, suffix = actor_prefix_json(generation.prompts[-1])
+        assert visible == {"recent": [latest], "omitted_exchanges": 3}
+        assert suffix == "\n\nNATIVE TASK TRANSCRIPT\n>"
+        assert all(f"OLD_{index}" not in generation.prompts[-1] for index in range(1, 4))
+        assert len(json.dumps(visible, ensure_ascii=False)) <= ACTOR_CONVERSATION_MAX_CHARS
+    assert generation.prompts[0] == generation.prompts[1]
+
+
+def test_actor_prefix_keeps_latest_and_linked_clarification_complete_even_over_target():
+    session = EGAB(Helper()).start("Find the plate")
+    generation = Generation("look around")
+    actor = CooperatingActor(generation, session, 4)
+    clarification = actor_exchange(2, kind="question", message="Which box does the task name?")
+    latest = actor_exchange(3, question="The blue box. " * 300,
+                            message="Complete latest advice. " * 150, in_reply_to="reply-2")
+    actor.exchanges = [actor_exchange(1)] + [clarification, latest]
+    assert actor.complete("NATIVE TASK TRANSCRIPT\n>") == "look around"
+    visible, suffix = actor_prefix_json(generation.prompts[-1])
+    assert visible == {"recent": [clarification, latest], "omitted_exchanges": 1}
+    assert suffix == "\n\nNATIVE TASK TRANSCRIPT\n>"
+    assert len(json.dumps(visible, ensure_ascii=False)) > ACTOR_CONVERSATION_MAX_CHARS
+
+
+def test_voluntary_question_can_continue_after_public_environment_observation():
+    helper = Helper({"kind": "question", "message": "Which box does the task name?"},
+                    {"kind": "suggestion", "message": "Take the red box."})
+    session = EGAB(helper).start("Put the blue box on the table")
+    generation = Generation("ask_egab: Which box should I take?", "look around",
+                            "ask_egab: I observed the blue box", "take blue box 1 from shelf 1")
+    actor = CooperatingActor(generation, session, 4)
+    assert actor.complete("PROMPT\n>") == "look around"
+    question_id = actor.exchanges[0]["reply"]["reply_id"]
+    session.observe(action="look around", observation="A blue box is on shelf 1")
+    assert actor.complete("PROMPT with actual observation\n>") == "take blue box 1 from shelf 1"
+    assert actor.exchanges[1]["reply"]["in_reply_to"] == question_id
+    assert session.pending_question is None
+    assert "A blue box is on shelf 1" in json.dumps(helper.requests[-1])
+    assert len(generation.calls) == 4 and session.report()["model_calls"] == 2
+    assert "Take the red box" in generation.prompts[-1]  # The main actor ignores it.
+    first_visible, _ = actor_prefix_json(generation.prompts[1])
+    assert first_visible["recent"][-1]["reply"]["kind"] == "question"
+    assert first_visible["recent"][-1]["reply"]["message"] == "Which box does the task name?"
+    second_visible, _ = actor_prefix_json(generation.prompts[-1])
+    assert second_visible["recent"][-1]["reply"]["in_reply_to"] == question_id
+    assert second_visible["recent"][0]["reply"]["message"] == "Which box does the task name?"
+
+
+def test_two_normal_opening_thoughts_do_not_trigger_egab():
+    helper = Helper({"kind": "suggestion", "message": "Go to cabinet 1."})
+    session = EGAB(helper).start("Find the plate")
+    generation = Generation("think: I should locate the plate first.",
+                            "think: It may be in a cabinet.", "go to cabinet 1")
+    actor = CooperatingActor(generation, session, 4)
+
+    assert actor.complete("TASK TRACE\n>").startswith("think:")
+    assert actor.complete("TASK TRACE\n>").startswith("think:")
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 1"
+    assert not helper.requests and not actor.exchanges
+    assert generation.prompts == ["TASK TRACE\n>"] * 3
+
+
+def test_four_thoughts_trigger_egab_and_keep_raw_reasoning_only_in_audit():
+    assert AUTO_HELP_THINK_STREAK == 4
+    assert AUTO_HELP_RECENT_OUTPUTS == 4
+    helper = Helper({"kind": "suggestion", "message": "Go to cabinet 1 and inspect it."})
+    session = EGAB(helper).start("Find the plate and place it in cabinet")
+    thoughts = [f"think: maybe cabinet {i}" for i in range(1, 5)]
+    generation = Generation(*thoughts, "go to cabinet 1")
+    actor = CooperatingActor(generation, session, 4)
+
+    for thought in thoughts:
+        assert actor.complete("TASK TRACE\n>") == thought
+    assert not helper.requests  # The fourth thought completes the streak.
+    assert generation.prompts == ["TASK TRACE\n>"] * 4
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 1"
+    assert actor.exchanges[0]["trigger"] == "stagnation"
+    assert len(helper.requests) == 1
+    assert "consecutive thought-only turns" in json.dumps(helper.requests[0])
+    audit = actor.exchanges[0]["recent_main_agent_outputs"]
+    assert [item["text"] for item in audit] == thoughts
+    assert all(item["verified"] is False for item in audit)
+    assert "recent_main_agent_outputs" not in actor.exchanges[0]["context"]
+    assert all(thought not in json.dumps(helper.requests[0]) for thought in thoughts)
+    assert "recent_main_agent_outputs" not in generation.prompts[-1]
+    assert "Output exactly one concrete environment command" in generation.prompts[-1]
+    assert generation.prompts[-1].endswith("\n>")
+    assert generation.prompts[-1].index("TASK TRACE") < generation.prompts[-1].index("EGAB has replied")
+
+
+def test_after_help_actor_retries_thought_only_output_within_fixed_call_cap():
+    helper = Helper({"kind": "suggestion", "message": "Go to cabinet 1 and inspect it."})
+    session = EGAB(helper).start("Find the plate")
+    generation = Generation("ask_egab: Where should I look?", "think: I should go there.",
+                            "think: I will now inspect it.", "go to cabinet 1")
+    actor = CooperatingActor(generation, session, 4)
+
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 1"
+    assert len(generation.calls) == 4  # One request plus at most three action retries.
+    assert all("Output only that command/request" in prompt for prompt in generation.prompts[2:])
+    assert actor.exchanges[0]["trigger"] == "voluntary"
+    assert actor.exchanges[0]["recent_main_agent_outputs"] == [
+        {"actor_call": 1, "text": "ask_egab: Where should I look?", "verified": False}
+    ]
+    assert "recent_main_agent_outputs" not in json.dumps(helper.requests[0])
+    assert actor.exchanges[0]["followup"] == {
+        "actor_calls": 3, "outcome": "environment_action", "last_output": "go to cabinet 1",
+        "selected_action": "go to cabinet 1", "rejected_outputs": [], "public_steps_before": 0
+    }
+
+
+def test_post_help_rejects_proposal_that_normalizes_to_repeated_action_and_puts_advice_at_prompt_tail():
+    helper = Helper({"kind": "suggestion", "message": "Check another cabinet or the dining table."})
+    session = EGAB(helper).start("Put the cool plate in a cabinet")
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    generation = Generation("open cabinet 1", "go to diningtable 1")
+
+    def resolve(candidate):
+        # Mirrors the frozen SAG canonicalizer's consequential fuzzy mapping.
+        return {"open cabinet 1": "examine cabinet 1",
+                "go to diningtable 1": "go to diningtable 1"}.get(candidate.strip())
+
+    actor = CooperatingActor(generation, session, 4, resolve_action=resolve)
+    assert actor.complete("NATIVE FEW-SHOT\nTASK TRACE\n>") == "go to diningtable 1"
+    assert len(generation.calls) == 2
+    first, retry = generation.prompts
+    assert first.index("TASK TRACE") < first.index("EGAB has replied") < first.rindex("Check another cabinet")
+    assert first.endswith("Choose a different command.\n>")
+    assert "The last proposed command was rejected" in retry
+    assert '"resolved_action": "examine cabinet 1"' in retry
+    assert actor.exchanges[0]["followup"] == {
+        "actor_calls": 2, "outcome": "environment_action", "last_output": "go to diningtable 1",
+        "selected_action": "go to diningtable 1",
+        "rejected_outputs": [{"proposal": "open cabinet 1", "resolved_action": "examine cabinet 1",
+                              "reason": "repeats_same_action_and_observation"}], "public_steps_before": 2
+    }
+
+
+@pytest.mark.parametrize("resolved,reason", [
+    ("examine cabinet 1", "repeats_same_action_and_observation"), (None, "not_resolvable")
+])
+def test_post_help_unresolvable_commands_never_reach_host_fuzzy_fallback(resolved, reason):
+    helper = Helper({"kind": "suggestion", "message": "Check another location."})
+    session = EGAB(helper).start("Find the plate")
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    generation = Generation("open cabinet 1", "open cabinet 1", "open cabinet 1", "open cabinet 1")
+    actor = CooperatingActor(generation, session, 4, resolve_action=lambda candidate: resolved)
+
+    result = actor.complete("TASK TRACE\n>")
+    assert result.startswith("think: No executable recovery command was selected")
+    assert len(generation.calls) == 4
+    assert actor.exchanges[0]["followup"]["outcome"] == "unresolved_output_budget_exhausted"
+    assert len(actor.exchanges[0]["followup"]["rejected_outputs"]) == 4
+    assert all(item["reason"] == reason
+               for item in actor.exchanges[0]["followup"]["rejected_outputs"])
+
+
+def test_shared_budget_exhaustion_preserves_rejected_followup_receipt():
+    helper = Helper({"kind": "suggestion", "message": "Choose another action."})
+    session = EGAB(helper).start("Find the plate")
+
+    class CappedGeneration(Generation):
+        def __call__(self, prompt, **kwargs):
+            if len(self.calls) >= 2:
+                self.limit_reason = "actor model-call cap reached"
+                raise BenchmarkLimit(self.limit_reason)
+            return super().__call__(prompt, **kwargs)
+
+    generation = CappedGeneration("ask_egab: help", "not a command")
+    actor = CooperatingActor(generation, session, 4, resolve_action=lambda candidate: None)
+    with pytest.raises(BenchmarkLimit, match="actor model-call cap"):
+        actor.complete("TASK TRACE\n>")
+    followup = actor.exchanges[0]["followup"]
+    assert followup["actor_calls"] == 1 and followup["outcome"] == "budget_during_followup"
+    assert followup["rejected_outputs"] == [{"proposal": "not a command", "reason": "not_resolvable"}]
+
+
+@pytest.mark.parametrize("next_trigger", ["voluntary", "low_actor_budget"])
+def test_next_helper_request_sees_bounded_host_validation_without_private_fields(next_trigger):
+    helper = Helper({"kind": "suggestion", "message": "Try cabinet 1."},
+                    {"kind": "suggestion", "message": "Try cabinet 2 instead."})
+    session = EGAB(helper).start("Find the plate")
+    rejected = "bad command " * 100
+    outputs = ["ask_egab: help", rejected, "go to cabinet 1"]
+    if next_trigger == "voluntary":
+        outputs.append("ask_egab: What should I try after that?")
+    generation = Generation(*outputs, "go to cabinet 2")
+    actor = CooperatingActor(generation, session, 4,
+                             resolve_action=lambda text: text if text.startswith("go to cabinet") else None)
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 1"
+    assert "previous_command_feedback" not in actor.exchanges[0]["context"]
+    first = actor.exchanges[0]
+    first["followup"].update(last_output="PRIVATE_LAST_OUTPUT", reward=1, won=True,
+                             info={"gamefile": "PRIVATE_GAME_FILE"})
+    first["followup"]["rejected_outputs"][0]["info"] = "PRIVATE_REJECTION_INFO"
+    session.observe(action="go to cabinet 1", observation="The cabinet is empty.")
+    if next_trigger == "low_actor_budget":
+        generation.calls.extend({"role": "actor", "status": "completed"} for _ in range(18))
+    assert actor.complete("TASK TRACE WITH PUBLIC OBSERVATION\n>") == "go to cabinet 2"
+    assert actor.exchanges[1]["trigger"] == next_trigger
+    feedback = actor.exchanges[1]["context"]["previous_command_feedback"]
+    assert feedback == command_feedback(first)
+    assert feedback["source"] == "host_validation_feedback"
+    assert "not an environment observation" in feedback["note"]
+    assert feedback["reply_id"] == first["reply"]["reply_id"]
+    assert feedback["outcome"] == "environment_action"
+    assert feedback["selected_action"] == "go to cabinet 1"
+    assert feedback["rejected_outputs"] == [
+        {"proposal": rejected[:FEEDBACK_PROPOSAL_MAX_CHARS], "reason": "not_resolvable"}]
+    request = json.dumps(helper.requests[-1])
+    assert "host_validation_feedback" in request and "not_resolvable" in request
+    assert "The cabinet is empty." in request
+    assert all(secret not in request for secret in
+               ("PRIVATE_LAST_OUTPUT", "PRIVATE_GAME_FILE", "PRIVATE_REJECTION_INFO"))
+    assert "recent_main_agent_outputs" not in request
+    assert len(helper.requests) == 2
+
+
+def test_identical_public_action_outcomes_trigger_egab():
+    helper = Helper({"kind": "suggestion", "message": "Try a different location."})
+    session = EGAB(helper).start("Find the plate")
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    generation = Generation("go to cabinet 2")
+    actor = CooperatingActor(generation, session, 4)
+
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 2"
+    assert actor.exchanges[0]["trigger"] == "stagnation"
+    assert "same public environment action" in json.dumps(helper.requests[0])
+
+
+def test_last_eight_actor_calls_trigger_one_budget_check_in():
+    helper = Helper({"kind": "suggestion", "message": "Prioritize remaining required subgoals."})
+    session = EGAB(helper).start("Find two books and put them on the desk")
+    generation = Generation("go to bed 1")
+    generation.calls = [{"role": "actor", "status": "completed"} for _ in range(21)]
+    actor = CooperatingActor(generation, session, 4, max_actor_calls=29)
+
+    assert actor.complete("TASK TRACE\n>") == "go to bed 1"
+    assert actor.exchanges[0]["trigger"] == "low_actor_budget"
+    assert "actor_calls_remaining" in json.dumps(helper.requests[0])
+
+
+def test_post_help_retries_stop_at_four_actor_calls():
+    helper = Helper({"kind": "suggestion", "message": "Try the cabinet."})
+    session = EGAB(helper).start("Find the plate")
+    generation = Generation("ask_egab: help", "think: maybe", "think: again",
+                            "think: still thinking", "think: final thought")
+    actor = CooperatingActor(generation, session, 4)
+
+    assert actor.complete("PROMPT\n>").startswith("think:")
+    assert len(generation.calls) == 5
+    assert len(helper.requests) == 1
+    assert actor.exchanges[0]["followup"]["outcome"] == "thought_only_budget_exhausted"
+    assert actor.exchanges[0]["followup"]["actor_calls"] == 4
+
+
+def test_help_limit_does_not_turn_request_into_environment_action():
+    helper = Helper({"kind": "information", "message": "Use visible observations."})
+    session = EGAB(helper).start("task")
+    actor = CooperatingActor(Generation("ask_egab: help", "ask_egab: again"), session, 1)
+    assert actor.complete("PROMPT\n>").startswith("think:")
+    assert len(helper.requests) == 1 and len(actor.exchanges) == 1
+
+
+@pytest.mark.parametrize("calls,tokens,reason", [
+    ([{"role": "actor", "generated_tokens": 2}], 50, "actor model-call"),
+    ([{"role": "egab", "generated_tokens": 2}, {"role": "actor", "generated_tokens": 2}], 50, "shared model-call"),
+    ([{"role": "egab", "generated_tokens": 50}], 50, "shared generated-token"),
+])
+def test_all_real_generation_roles_share_hard_caps_before_inference(calls, tokens, reason):
+    plan = {"wall_seconds_per_episode": 10, "max_generation_calls_per_episode": 2,
+            "max_actor_calls": 1, "max_generated_tokens": tokens}
+    generation = SharedGeneration(None, None, plan, None)
+    generation.calls = deepcopy(calls)
+    with pytest.raises(BenchmarkLimit, match=reason):
+        generation("Must not reach tokenizer or GPU")
+    assert generation.calls == calls and reason in generation.limit_reason
+
+
+def test_helper_native_steps_are_reported_once_and_private_scoring_is_not_forwarded():
+    class Tracked:
+        def __init__(self, env, max_steps, deadline):
+            self.trace = []
+
+        def step(self, actions):
+            row = {"action": actions[0], "observation": "Public response", "reward": 1,
+                   "won": True, "done": True, "within_wall_budget": True}
+            self.trace.append(row)
+            if len(self.trace) == 2:
+                raise RuntimeError("native completion boundary")
+            return row
+
+    session = EGAB(Helper()).start("task")
+    tracked = observed_environment(SimpleNamespace(TrackedEnvironment=Tracked), None,
+                                   SimpleNamespace(deadline=10), {"native_step_limit": 50}, session)
+    tracked.step(["go to table 1"])
+    with pytest.raises(RuntimeError):
+        tracked.step(["inventory"])
+    visible = [event for event in session.events if event["event"] == "main_observation"]
+    assert [event["action"] for event in visible] == ["go to table 1", "inventory"]
+    assert "reward" not in json.dumps(visible) and "won" not in json.dumps(visible)
+
+
+def test_real_support_inference_error_cannot_be_hidden_as_optional_unavailability():
+    generation = Generation("ask_egab: help")
+
+    class FailingHelper:
+        def generate(self, messages, *, timeout):
+            generation.calls.append({"role": "egab", "status": "error"})
+            raise RuntimeError("device inference failed")
+
+    session = EGAB(FailingHelper()).start("task")
+    actor = CooperatingActor(generation, session, 1)
+    with pytest.raises(RuntimeError, match="EGAB model inference failed"):
+        actor.complete("PROMPT\n>")
+    assert session.report()["model_calls"] == 1
+    assert actor.exchanges[0]["reply"]["kind"] == "unavailable"
+
+
+def paired_receipts(root):
+    examples = public_demonstrations(public_prompt_fixture(), "pick_and_place")
+    manifest = demonstration_manifest(examples)
+    plan = {"scope": "synthetic verifier fixture", "tasks": [{"id": "task", "family": "pick_and_place"}],
+            "public_demonstrations": {"task": manifest}, "egab_recent_main_agent_outputs": "audit_only",
+            "egab_host_validation_feedback": True,
+            "schedule": [{"task": "task", "arm": arm} for arm in ("react_baseline", "react_egab")],
+            "native_step_limit": 50, "max_generation_calls_per_episode": 45,
+            "max_actor_calls": 29, "egab_max_model_calls": 8, "max_generated_tokens": 4500,
+            "egab_max_requests": 4, "actor_max_new_tokens": 100, "egab_max_new_tokens": 256}
+    (root / "plan.json").write_text(json.dumps(plan))
+    rows = []
+    for arm in ("react_baseline", "react_egab"):
+        helped = arm == "react_egab"
+        row = {"task": "task", "arm": arm, "success": helped, "error": None,
+               "steps": 1, "model_calls": 1, "actor_calls": 1, "egab_calls": 0,
+               "generated_tokens": 3, "prompt_tokens": 10, "egab_requests": 0,
+               "egab_auto_requests": 0, "egab_voluntary_requests": 0, "seconds": 1}
+        receipt = {"row": row, "public_demonstrations": manifest,
+                   "trace": [{"action": "look", "observation": "public",
+                   "won": helped, "done": helped, "within_wall_budget": True}],
+                   "model_calls": [{"status": "completed", "role": "actor", "generated_tokens": 3,
+                                    "max_new_tokens": 100, "prompt_tokens": 10}],
+                   "egab_events": [{"event": "main_observation", "action": "look", "observation": "public"}] if helped else [],
+                   "egab_report": {"model_calls": 0} if helped else None,
+                   "egab_exchanges": [], "initial_observation": "same visible task"}
+        (root / f"task--{arm}.json").write_text(json.dumps(receipt))
+        rows.append(row)
+    (root / "rows.json").write_text(json.dumps(rows))
+
+
+def test_analysis_rejects_a_receipt_with_a_different_public_demo_manifest(tmp_path):
+    paired_receipts(tmp_path)
+    path = tmp_path / "task--react_egab.json"
+    receipt = json.loads(path.read_text())
+    receipt["public_demonstrations"].reverse()
+    path.write_text(json.dumps(receipt))
+    with pytest.raises(AssertionError):
+        analyze(tmp_path)
+
+
+def test_analysis_verifies_the_actual_support_prompt_public_demo_text(tmp_path):
+    paired_receipts(tmp_path)
+    examples = public_demonstrations(public_prompt_fixture(), "pick_and_place")
+    generation = ChatGeneration("helper answer")
+    SupportModel(generation, examples).generate([{"role": "system", "content": "system"}], timeout=3)
+    path = tmp_path / "task--react_egab.json"
+    receipt = json.loads(path.read_text())
+    receipt["model_calls"].insert(0, generation.calls[0])
+    receipt["egab_exchanges"] = [{
+        "trigger": "voluntary", "question": "help", "reply": {"reply_id": "reply-000001"},
+        "context": {"actor_calls_used": 0, "actor_calls_remaining": 29},
+        "recent_main_agent_outputs": [],
+        "followup": {"actor_calls": 1, "outcome": "environment_action", "last_output": "look",
+                     "selected_action": "look", "rejected_outputs": [], "public_steps_before": 0}}]
+    receipt["row"].update(model_calls=2, egab_calls=1, generated_tokens=6,
+                          prompt_tokens=10 + generation.calls[0]["prompt_tokens"],
+                          egab_requests=1, egab_voluntary_requests=1)
+    receipt["egab_report"]["model_calls"] = 1
+    path.write_text(json.dumps(receipt))
+    rows = json.loads((tmp_path / "rows.json").read_text())
+    rows[-1] = receipt["row"]
+    (tmp_path / "rows.json").write_text(json.dumps(rows))
+    assert analyze(tmp_path)["receipts_verified"] == 2
+    receipt["model_calls"][0]["prompt"] = receipt["model_calls"][0]["prompt"].replace(
+        examples[0]["text"], "tampered public demonstration")
+    path.write_text(json.dumps(receipt))
+    with pytest.raises(AssertionError):
+        analyze(tmp_path)
+
+
+def test_analysis_uses_paired_native_success_and_rejects_forged_summary(tmp_path):
+    paired_receipts(tmp_path)
+    result = analyze(tmp_path)
+    assert result["receipts_verified"] == 2 and result["paired"]["egab_wins"] == 1
+    assert analyze(tmp_path) == result
+    path = tmp_path / "task--react_baseline.json"
+    receipt = json.loads(path.read_text())
+    receipt["row"]["success"] = True
+    path.write_text(json.dumps(receipt))
+    with pytest.raises(AssertionError):
+        analyze(tmp_path)
+
+
+def test_analysis_rejects_generated_token_overrun_even_with_matching_summary(tmp_path):
+    paired_receipts(tmp_path)
+    path = tmp_path / "task--react_egab.json"
+    receipt = json.loads(path.read_text())
+    receipt["model_calls"][0]["generated_tokens"] = 4501
+    receipt["row"]["generated_tokens"] = 4501
+    path.write_text(json.dumps(receipt))
+    rows = json.loads((tmp_path / "rows.json").read_text())
+    rows[-1]["generated_tokens"] = 4501
+    (tmp_path / "rows.json").write_text(json.dumps(rows))
+    with pytest.raises(AssertionError):
+        analyze(tmp_path)

@@ -4,6 +4,8 @@ PYTHON ?= python3
 
 help:
 	@printf '%s\n' 'EGAB developer commands:'
+	@printf '%s\n' '  egab collaborate --knowledge ./knowledge - assist a main agent over JSONL'
+	@printf '%s\n' '  egab benchmark-database --help - freeze and analyze CL-BENCH database experiments'
 	@printf '%s\n' '  make doctor     - run CLI health check'
 	@printf '%s\n' '  make self-test  - run offline collaborator preflight checks'
 	@printf '%s\n' '  make test       - run pytest suite'

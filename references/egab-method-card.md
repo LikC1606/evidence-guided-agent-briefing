@@ -1,8 +1,11 @@
-# Evidence-Guided Experiment Planning Method Card
+# EGAB 历史方法卡：Evidence-Guided Experiment Planning
+
+本卡保留早期文献先验编译流程，供历史复现。当前 EGAB 协作 Agent 的运行循环、
+主 Agent 接口和可选经验见[系统说明](../docs/system.md)。
 
 ## Method Identity
 
-**Evidence-Guided Experiment Planning** is a document-only prior compiler
+The legacy **Evidence-Guided Experiment Planning** method is a document-only prior compiler
 for autonomous research agents. The repository and CLI retain `EGAB`
 as a compatibility identifier. It is **not a prompt-only skill**: the useful
 unit is a frozen, verifiable prior plus a feedback ledger, not an untracked

@@ -3,6 +3,9 @@
 2026-10-20。实现位于 [scienceworld_operation_adapter.py](../scripts/scienceworld_operation_adapter.py)，
 离线协议覆盖见 [test_scienceworld_operation_adapter.py](../tests/test_scienceworld_operation_adapter.py)。
 
+本文的“EGAB”是旧实验中采用操作经验的臂标签，具体指下述经验呈现与交付配置。
+本适配器的“当前反馈”来自原生执行回执，不调用模型生成决策复查。系统与组件的统一边界见[系统说明](system.md)。
+
 ## 修改依据
 
 已有 DeepSeek 三臂开发批次中，baseline、raw、EGAB 成功数分别为 5/6、6/6、6/6。

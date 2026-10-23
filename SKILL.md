@@ -1,12 +1,17 @@
 ---
 name: evidence-guided-experiment-planning
-description: Use when a scientific agent must choose experiments under a finite budget and task-local sources can provide a falsifiable soft prior. Compile provenance-bound cards, adapt their influence from the agent's public feedback, preserve native legal actions and outside-prior routes, and leave an auditable trace.
+description: Reproduce EGAB's legacy experiment-planning protocol with provenance-bound prior cards and public-feedback ledgers. For the current EGAB collaboration agent assisting an existing main agent, use egab collaborate and docs/system.md.
 ---
 
-# Evidence-Guided Experiment Planning
+# EGAB 历史接口：Evidence-Guided Experiment Planning
 
-> 研究状态（2026-10-11）：项目已暂停并重置。本技能保留用于历史复现，
-> 不代表当前研究主线或已验证的方法增益。当前状态见 [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md)。
+本文件只用于复现早期先验卡片流程。当前 EGAB 协作 Agent 配合已有主 Agent，
+通过 Python 会话 API 或 `egab collaborate` 提供信息和交互帮助；见[系统说明](docs/system.md)。
+既有经验接口见[操作经验](docs/operation-memory.md)。
+只有复现历史协议时才继续读取下面的 prior-card 工作流。
+
+> 历史状态（2026-10-11）：早期方案已暂停并重置。本技能保留兼容，
+> 不代表当前系统或已验证的方法增益。最新状态见 [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md)。
 
 Use this skill to turn task-visible scientific evidence into a falsifiable,
 reversible planning prior for a downstream agent's budgeted search. Keep frozen
@@ -14,9 +19,9 @@ source content separate from runtime state derived from the treatment agent's
 own public observations. The intervention is a **soft prior**, not a controller,
 candidate filter, equation library, answer hint, or generic literature summary.
 
-The repository, package, CLI, and API retain `EGAB` and
-`evidence-guided-agent-briefing` identifiers for compatibility. The user-facing
-skill name is `evidence-guided-experiment-planning`.
+The system name is EGAB. The package and CLI retain
+`evidence-guided-agent-briefing` and `egab`. The skill identifier
+`evidence-guided-experiment-planning` names this legacy interface only.
 
 ## Operating Contract
 

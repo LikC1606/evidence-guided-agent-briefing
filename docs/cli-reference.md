@@ -1,6 +1,137 @@
 # EGAB CLI Reference
 
-This document collects the longer command examples that are intentionally kept out of the README.
+EGAB 是与已有主 Agent 协作的独立 Agent。常用 Python interface 为 session.chat(...)，其他进程通过 egab collaborate 的 stdio 交流；环境执行和最终提交由主 Agent 负责。系统说明见 [system.md](system.md)。
+
+## Collaborate over stdio
+
+配置已有模型服务的 EGAB_BASE_URL、EGAB_MODEL，认证时再配置 EGAB_API_KEY。没有默认付费 endpoint；--base-url、--model 优先于环境变量。
+
+```bash
+egab collaborate --knowledge ./knowledge --max-requests 6
+```
+
+每个会话默认持有 read_public_evidence 与 calculate，分别回读已登记公开来源和执行有界算术，不依赖 --experience。可选 --knowledge 指向已有目录，再增加 list_files 和 read_file。EGAB 不继承主 Agent 的环境工具、写入或命令执行权；数据库 SQL 仍由主 Agent 执行并消耗原生 QUERY 预算。
+
+| 参数 | 默认与用途 |
+| --- | --- |
+| --knowledge PATH | 可选，已有的只读资料目录 |
+| --base-url URL、--model NAME | 覆盖模型环境变量 |
+| --max-steps N | 每次求助最多六次内部决策 |
+| --max-model-calls N | 当前任务累计最多 30 次模型调用 |
+| --max-requests N | 可选，累计求助次数上限；chat 与兼容 ask 共用计数 |
+| --timeout SECONDS | chat 未显式指定 deadline 时，从会话启动计时，默认 60 秒；换问题不重置 |
+| --request-timeout SECONDS | 单次模型请求 socket 时限，默认 60 秒 |
+| --max-tokens N | 单次模型输出上限，默认 1024 token |
+| --experience | 默认关闭；启用受支持领域的经验生命周期，不改变工具或协作指令 |
+| --no-retain-experience | 开始下一任务时清空经验 |
+| --memory-max-facts N | 最多保留 48 条数据库经验事实 |
+| --memory-max-chars N | 检索经验 JSON 字符预算，默认 8000，最小 256 |
+| --max-delivery-chars N | 最终序列化协作回复字符预算，默认 12000，最小 2048 |
+| --out PATH | 可选，尚不存在的归档目录 |
+| --memory-bank PATH、--memory-sources PATH | 高级兼容经验来源审计，来源根默认是 bank 所在目录 |
+
+stdin 一行 JSONL 请求对应一行 JSON 响应：
+
+| op | 字段与用途 |
+| --- | --- |
+| start | 必需 task；可选 task_id、task_group_id、environment_id、observations、historical_evidence、environment、question_index、deadline |
+| observe | 已执行 action 和公开 observation；可选 context；被动记录，无需关联 ID，不调用模型 |
+| chat | 必需 question；可选 candidate、context、max_model_calls；常用聊天入口 |
+| cancel | 可选 reason；结束当前咨询，清 pending 与当前交付集合，不重置任务预算 |
+| close | 关闭当前任务并返回报告；进程继续运行，可再次 start |
+| ask | 兼容旧严格关联流程；question 与可选 candidate、reply_to、context、max_model_calls |
+
+```jsonl
+{"op":"start","task":"协助排查分页接口","environment_id":"api","environment":"api-v2"}
+{"op":"observe","action":"读取接口响应","observation":{"has_next":false}}
+{"op":"chat","question":"这个响应能支持哪些判断？","candidate":{"stop":true}}
+{"op":"cancel","reason":"本次不检查该假设"}
+{"op":"close"}
+{"op":"start","task":"检查另一个接口","environment_id":"api"}
+{"op":"close"}
+```
+
+成功响应形如 {"ok":true,"op":"chat","result":...}，chat.result 是协作回复；错误形如 {"ok":false,"op":...,"error":{"type":...,"message":...}}，不启动该次求助。一个进程可以依次处理多个任务，每次新 start 前须关闭当前会话；EOF 退出并自动关闭未关闭任务，不额外向 stdout 输出关闭消息。
+
+start.environment_id 决定内部领域 adapter：clbench-database 使用数据库解释；默认 collaboration-v1 与 experience=True 保留既有数据库兼容行为；其他显式环境使用通用公开 JSON，不支持自动经验归纳，也不根据 SQL 内容猜领域。接口例子应显式 environment_id="api"，数据库例子应显式 environment_id="clbench-database"。start.environment 是修订标签，变化使旧经验 stale，省略时使用 environment_id；question_index 是可选非负整数，默认按实例顺序分配。
+
+start.deadline 必须是同一主机 time.monotonic() 的有限数值，例如 time.monotonic()+60；不能是 Unix 时间戳、日期、跨主机时钟或布尔值。chat 显式 deadline 使用该值；省略时采用 session.started + config.timeout。各轮 job 共用任务截止时刻，等待主 Agent、取消与换问题都不能延长它。每轮仍受剩余时间约束。
+
+chat.candidate 是未执行的有限 JSON 值；chat.max_model_calls 是可选正整数，只限制本轮，不能重置累计调用预算。observe、chat 和兼容 ask 的 context 只接受对象或 null。observe 不自动调用 helper，不自动验证，也不推断某条回执已满足旧请求。
+
+helper 的 chat 回复工具只接受 message 和 sources，二者必需；sources 最多八个可见 O/M/Q/T 编号，无相关来源时为空。资料工具成功结果由宿主登记 T 编号，可引用及回读。信息、建议、问题和不确定性都写在 message 中，文件路径不是注册来源，实际资料工具结果另行交付。提示、schema 与修复示例共享同一回复合同。
+
+宿主回复 kind 为 information，表示消息交付，不表示语义已验证；无法交付时为 unavailable。普通聊天不产生 need_observation 或 pending 锁。主 Agent 可执行自己的动作后普通 observe，再 chat 讨论新观察，也可忽略、换问题或 cancel；系统不会把观察收到当作假设验证。当前任务模型调用、求助次数、token 和耗时累计；max_requests 同时约束多轮聊天。
+
+回复包括 message、sources、reply_id、job_id、evidence、cost、delivered_evidence、delivery。旧 progress/scope/request 字段在 chat 为 null，unknowns 为空。delivery 分开记录 visible_ids、delivered_ids、cited_ids，adoption=not_observed 不表示已采用。只交付本轮引用及其依赖，下一轮替换当前集合，不自动加入全部历史。max_delivery_chars 检查最终序列化回复；超限返回 unavailable / delivery_limit 并移除该轮结论与证据，不保留失去依据的结论。
+
+source registry 按稳定 ID 提供公开回读，不依赖 receipt 顺序；退出当前交付集合的旧来源仍可回读。terminal、已结束实例和私有评测字段排除。start.historical_evidence 可显式登记历史 M/Q 来源，如 {"M1":{"claim":"历史规则","status":"stale","semantically_verified":false}}；历史不等于本题 observe 分配的 O 回执，也不证明本题成功。
+
+--experience 在数据库任务关闭时从受支持公开元数据和约束提取经验，再由 EGAB 动态检索。它不保存 SQL、任意结果行或答案。复用同一进程可以跨任务保留；--no-retain-experience 逐题重置。通用 adapter 的报告明确 automatic_extraction_supported=False。
+
+兼容 ask 保留旧 kind/progress 合同，可使用 reply_to 回答旧文字追问；finding 要求 scope/unknowns，need_observation 要求 request 的 gap/why/observation。observe.response_to 必须精确匹配已登记 request.id；迟到回执可保存，但不重开旧 job。未关联的旧 ask 返回原 need_observation / waiting_observation，不调用模型、不增加求助次数、不追加重复历史、不延长 deadline；过期清 pending，cancel 可主动退出。常用 chat 无需这些关联字段。session.as_tool() 名称仍为 ask_egab，schema 只有 question、可选 candidate 和 context，不含 reply_to。所有入口共用会话内核和任务资源。
+
+默认每轮最多六次内部决策，每个任务累计最多 30 次模型调用。近期历史上限 max_history_chars 默认 24000，仅 SDK 配置。缺失 token 用量不按已测零值报告，同步模型和工具的实际超时取决于 implementation。
+
+默认不向 baseline 目录写文件。可选 --out 保存 events.jsonl 与 report.json；单任务报告保留会话格式，多任务报告包含 sessions 列表与累计 model_calls。日志回调失败记录在 sink_errors，不抹掉已有调用成本；报告不替代原任务评分。
+
+新数据库冻结使用 protocol 9，新 ALFWorld 冻结使用 collaboration_interface_revision=3，均只显式聊天。旧冻结与结果不修改，新回复合同尚无完整真实 benchmark 成绩，不能据接口测试声称表现提升。Python 示例见[快速开始](quickstart.md)。
+
+## Advanced: Internal Loop Debugging
+
+`egab run` 保留为内部模型与工具循环的调试入口。它直接执行工作目录工具，其权限、结果文件和完成状态只属于该调试运行，不代表 EGAB 协作模式接管 baseline。下面列出该入口的现有选项：
+
+```bash
+egab run "查看目录中的文件，整理一份 summary.md" --workspace ./work
+```
+
+模型配置沿用上述环境变量。
+
+| 参数 | 默认与用途 |
+| --- | --- |
+| `task` | 要执行的任务，作为位置参数传入 |
+| `--task-file PATH` | 从 UTF-8 文件读取任务，与位置参数二选一 |
+| `--workspace PATH` | Agent 的工作目录，默认 `.`，目录须已存在 |
+| `--base-url URL` | 模型服务地址；覆盖 `EGAB_BASE_URL` |
+| `--model NAME` | 服务提供的模型名；覆盖 `EGAB_MODEL` |
+| `--max-steps N` | 最多 30 次决策 |
+| `--max-model-calls N` | 最多 60 次模型请求，包含复查和重问 |
+| `--timeout SECONDS` | 在模型和工具调用前后检查的运行时间预算，默认 300 秒 |
+| `--request-timeout SECONDS` | 单次模型请求的 socket 时限，默认 60 秒 |
+| `--max-tokens N` | 单次模型输出上限，默认 2048 token |
+| `--allow-shell` | 增加按 argv 执行的 `run_command` 工具，默认关闭 |
+| `--review` | 开启内部决策复查，默认关闭 |
+| `--review-interval N` | 复查间隔，默认每五次决策；最终提交前也触发 |
+| `--memory-bank PATH` | 使用已有操作经验库，默认关闭 |
+| `--memory-sources PATH` | 经验源根目录，默认是 bank 文件所在目录 |
+| `--environment-id ID` | 经验匹配的环境标识，默认 `workspace-v1` |
+| `--task-id ID`、`--task-group-id ID` | 可显式指定隔离标识；默认每次生成新的任务标识，任务组使用同一值 |
+| `--out PATH` | 尚不存在的运行目录；默认 `workspace/.egab/runs/<unique>` |
+| `--json` | 向 stdout 输出完整结果 JSON |
+
+默认工具为 `list_files`、`read_file`、`write_file`。模型按 JSON 动作协议调用工具；格式错误和工具错误写回观察，Agent 在预算内继续执行。启用 `--allow-shell` 才增加 `run_command`；其 `command` 参数是 argv 列表，例如 `["python", "script.py"]`。
+
+文件工具检查工作目录边界；命令工具按宿主权限执行。网络 socket 时限约束等待数据的时间，持续传输和命令清理可能使实际耗时超过总预算；自定义同步组件须自行遵守时限。
+
+调试入口的 `--review` 默认每五次决策及提交前生成短 note，当轮重问 actor 一次。reviewer 与 reask 和普通决策共享调用及时间上限。这不要求协作接入方逐步复查，也不改变主 Agent 的控制权。
+
+`--memory-bank` 自动校验并审计经验来源，在运行中复用 `OperationRuntime` 完成选择与交付；源文件默认相对 bank 所在目录解析，也可用 `--memory-sources` 指定来源根。任务和任务组标识默认每次唯一，SDK 可显式提供。SDK 直接接收 bank 字典时校验内容，不声称重审来源文件。经验库的离线制作仍可使用下述高级工具。
+
+答复写入 stdout，运行目录写入 stderr。`--json` 输出的完整结果及 `result.json` 包含答复、状态和运行信息；`events.jsonl` 保存事件，有经验事件时另存 `memory-events.jsonl`。达到限额时同样保留已有轨迹；`completed` 只表示 Agent 给出了 final，不是 benchmark 的正确完成判定。
+
+`usage` 累计已知的 token 字段并标明各字段覆盖的调用数和完整性；缺失用量不会按已测零值报告。
+
+```bash
+egab run "整理项目说明" --workspace ./work --review --out ./new-run
+egab run "检查并修复项目" --workspace ./work --allow-shell --max-steps 40
+egab run "汇总目录内容" --workspace ./work --json
+```
+
+## Advanced Compatibility Interfaces
+
+以下经验准备、宿主适配和旧实验命令用于专用研究，不是 EGAB 协作接入的前置流程。SAG / ALFWorld 的冻结独立复查实验见[旧实验记录](alfworld-review-pilot.md)；当前协作接口的 v11 开发对照及各轮记录见[协作测试](alfworld-collaboration-benchmark.md)。
+
+`egab benchmark-database` 提供原生 CL-BENCH Database Exploration 三臂实验的 `freeze`、`run`、`analyze` 接口。正式 `run` 须调用冻结目录内的脚本；协议、命令和首轮结果见[数据库经验实验](database-experience-benchmark.md)。
 
 ## Operation Memory
 
@@ -110,7 +241,14 @@ egab doctor
 python egab.py doctor
 ```
 
-Common commands:
+The collaboration entry points are the `EGAB` Python API and `egab collaborate`.
+`egab run` is the retained internal tool-loop debugging interface. The historical
+external `reviewg` prototype is a separate implementation.
+Advanced experience interfaces are documented in [operation memory](operation-memory.md)
+and [paired studies](operation-study.md).
+
+The commands below include retained legacy prior-card, briefing, and benchmark
+interfaces. Their availability does not make them the current system definition:
 
 ```bash
 python egab.py doctor

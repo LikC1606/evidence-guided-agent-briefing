@@ -55,15 +55,22 @@ def test_document_discovery_skips_local_virtualenvs(tmp_path: Path) -> None:
     assert iter_markdown_files(tmp_path) == [tmp_path / "docs/README.md"]
 
 
-def write_policy(root: Path, targets: list[str], bases: dict[str, str] | None = None) -> None:
+def write_policy(root: Path, targets: list[str], bases: dict[str, str] | None = None,
+                 external_roots: list[str] | None = None,
+                 external_targets: list[str] | None = None) -> None:
     path = root / POLICY_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({
+    data = {
         "version": POLICY_VERSION,
         "description": "Exact historical local references; no existence claim.",
         "optional_local_targets": targets,
         "archived_source_bases": bases or {},
-    }), encoding="utf-8")
+    }
+    if external_roots is not None:
+        data["external_evidence_roots"] = external_roots
+    if external_targets is not None:
+        data["optional_external_targets"] = external_targets
+    path.write_text(json.dumps(data), encoding="utf-8")
 
 
 def write_history(root: Path, files: list[tuple[str, str, str, str]]) -> None:
@@ -196,6 +203,73 @@ def test_present_local_evidence_is_not_counted_as_absent(tmp_path: Path) -> None
     target.unlink()
     assert check_file(source, root=tmp_path, policy=policy, optional_missing=absent) == []
     assert absent == {"artifacts/local/result.json"}
+
+
+def test_declared_external_evidence_targets_are_optional_and_typos_still_fail(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    (root / "docs").mkdir(parents=True)
+    write_policy(root, [], external_roots=["research-notes"],
+                 external_targets=["research-notes/study-1/run/analysis.json"])
+    source = root / "docs/report.md"
+    source.write_text(
+        "[declared](../../research-notes/study-1/run/analysis.json)\n"
+        "[typo](../../research-notes/study-1/run/analyses.json)\n"
+        "[undeclared sibling](../../other-notes/study-1/run/analysis.json)\n"
+        "[outside](../../../elsewhere/analysis.json)\n",
+        encoding="utf-8",
+    )
+    absent: set[str] = set()
+    findings = check_file(source, root=root, policy=load_policy(root), external_missing=absent)
+    assert absent == {"research-notes/study-1/run/analysis.json"}
+    assert len(findings) == 3
+    for target in ("analyses.json", "other-notes", "elsewhere"):
+        assert any(target in finding for finding in findings)
+
+
+def test_present_external_evidence_is_not_counted_as_absent(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    record = tmp_path / "research-notes/study-1/run/analysis.json"
+    record.parent.mkdir(parents=True)
+    record.write_text("{}", encoding="utf-8")
+    source = root / "README.md"
+    source.write_text("[run](../research-notes/study-1/run/analysis.json)\n", encoding="utf-8")
+    policy = LinkPolicy(external_evidence_roots=frozenset({"research-notes"}),
+                        optional_external_targets=frozenset({"research-notes/study-1/run/analysis.json"}))
+    absent: set[str] = set()
+    assert check_file(source, root=root, policy=policy, external_missing=absent) == []
+    assert absent == set()
+    record.unlink()
+    assert check_file(source, root=root, policy=policy, external_missing=absent) == []
+    assert absent == {"research-notes/study-1/run/analysis.json"}
+
+
+@pytest.mark.parametrize(("roots", "targets", "message"), [
+    (["nest/root"], [], "single directory names"),
+    (["a", "a"], [], "unique"),
+    (["a"], ["b/study/result.json"], "declared root"),
+    (["a"], ["a/short.json"], "declared root"),
+    (["a"], ["a/study/result.json"] * 2, "unique"),
+    (["a"], ["a/../escape/result.json"], "invalid repository-relative"),
+])
+def test_external_policy_rejects_ambiguous_or_escaping_targets(
+    tmp_path: Path, roots: list[str], targets: list[str], message: str,
+) -> None:
+    write_policy(tmp_path, [], external_roots=roots, external_targets=targets)
+    with pytest.raises(ValueError, match=message):
+        load_policy(tmp_path)
+
+
+def test_published_directories_cannot_be_declared_external_roots(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    tracked = tmp_path / "research-notes/study-1/result.json"
+    tracked.parent.mkdir(parents=True)
+    tracked.write_text("{}", encoding="utf-8")
+    subprocess.run(["git", "add", "research-notes/study-1/result.json"], cwd=tmp_path, check=True)
+    write_policy(tmp_path, [], external_roots=["research-notes"],
+                 external_targets=["research-notes/study-1/result.json"])
+    with pytest.raises(ValueError, match="cannot be published directories"):
+        load_policy(tmp_path)
 
 
 def test_archived_readmes_resolve_against_original_locations_and_still_report_typos(tmp_path: Path) -> None:

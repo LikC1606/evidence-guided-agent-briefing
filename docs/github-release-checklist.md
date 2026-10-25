@@ -53,6 +53,10 @@ The expected result is:
 
 The documentation checker uses [the link policy](../configs/documentation_link_policy.json)
 to list exact historical local-evidence targets that are allowed to be absent.
+Evidence kept in a sibling research directory outside this repository is declared
+separately as `external_evidence_roots` plus `optional_external_targets`; only links
+that resolve to exactly one of those declared targets may be absent, and a root name
+that is also a published directory fails the check.
 Its summary reports how many declared targets are missing; this is not an evidence
 availability or reproducibility check. Unlisted paths, including new artifact
 references and misspelled filenames, still fail. Review each new exception against

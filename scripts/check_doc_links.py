@@ -33,6 +33,8 @@ class LinkPolicy:
     optional_local_targets: frozenset[str] = frozenset()
     archived_source_bases: dict[str, str] = field(default_factory=dict)
     relocated_targets: dict[str, str] = field(default_factory=dict)
+    external_evidence_roots: frozenset[str] = frozenset()
+    optional_external_targets: frozenset[str] = frozenset()
 
 
 def _relocated_targets(paths: dict[str, str]) -> dict[str, str]:
@@ -68,6 +70,30 @@ def _local_evidence_path(value: str) -> bool:
                  or re.fullmatch(r"stage.*_figures", parts[3]) is not None))
 
 
+def _external_evidence_roots(value: object) -> frozenset[str]:
+    if not isinstance(value, list):
+        raise ValueError("external_evidence_roots must be a list")
+    roots = [_policy_path(item) for item in value]
+    if any("/" in item for item in roots):
+        raise ValueError("external evidence roots must be single directory names")
+    if len(roots) != len(set(roots)):
+        raise ValueError("external evidence roots must be unique")
+    return frozenset(roots)
+
+
+def _external_targets(value: object, roots: frozenset[str]) -> frozenset[str]:
+    if not isinstance(value, list):
+        raise ValueError("optional_external_targets must be a list")
+    targets = [_policy_path(item) for item in value]
+    if len(targets) != len(set(targets)):
+        raise ValueError("optional external targets must be unique")
+    for target in targets:
+        parts = PurePosixPath(target).parts
+        if len(parts) < 3 or parts[0] not in roots:
+            raise ValueError(f"external target must lie under a declared root: {target!r}")
+    return frozenset(targets)
+
+
 def load_policy(root: Path) -> LinkPolicy:
     data = json.loads((root / POLICY_PATH).read_text(encoding="utf-8"))
     if (not isinstance(data, dict) or data.get("version") != POLICY_VERSION
@@ -78,6 +104,8 @@ def load_policy(root: Path) -> LinkPolicy:
     targets = [_policy_path(value) for value in data["optional_local_targets"]]
     if len(targets) != len(set(targets)) or any(not _local_evidence_path(value) for value in targets):
         raise ValueError("optional targets must be unique, exact local-evidence paths")
+    external_roots = _external_evidence_roots(data.get("external_evidence_roots", []))
+    external_targets = _external_targets(data.get("optional_external_targets", []), external_roots)
     bases: dict[str, str] = {}
     relocated: dict[str, str] = {}
     if "history_manifest" in data:
@@ -113,7 +141,13 @@ def load_policy(root: Path) -> LinkPolicy:
                            if target in published or any(path.startswith(target + "/") for path in published))
         if conflicts:
             raise ValueError("published targets cannot be optional: " + ", ".join(conflicts))
-    return LinkPolicy(frozenset(targets), bases, _relocated_targets(relocated))
+        in_repo_roots = sorted(name for name in external_roots
+                               if any(path.startswith(name + "/") for path in published))
+        if in_repo_roots:
+            raise ValueError("external evidence roots cannot be published directories: "
+                             + ", ".join(in_repo_roots))
+    return LinkPolicy(frozenset(targets), bases, _relocated_targets(relocated),
+                      external_roots, external_targets)
 
 
 def iter_markdown_files(root: Path) -> list[Path]:
@@ -163,9 +197,20 @@ def resolve_target(source: Path, raw_target: str, *, root: Path | None = None,
     return _redirect_target(_logical_target(source, raw_target, root=root, policy=policy), root, policy)
 
 
+def _external_relative(target: Path, root: Path) -> str | None:
+    """Name a sibling-directory evidence target the way the policy records it."""
+    if not target.is_relative_to(root.parent):
+        return None
+    relative = PurePosixPath(target.relative_to(root.parent).as_posix())
+    if len(relative.parts) < 2:
+        return None
+    return relative.as_posix()
+
+
 def check_file(path: Path, *, root: Path | None = None,
                policy: LinkPolicy | None = None,
-               optional_missing: set[str] | None = None) -> list[str]:
+               optional_missing: set[str] | None = None,
+               external_missing: set[str] | None = None) -> list[str]:
     findings: list[str] = []
     text = path.read_text(encoding="utf-8")
     for line_no, line in enumerate(text.splitlines(), 1):
@@ -175,14 +220,21 @@ def check_file(path: Path, *, root: Path | None = None,
                 continue
             logical_target = _logical_target(path, raw_target, root=root, policy=policy)
             target = _redirect_target(logical_target, root, policy)
-            if not target.exists():
-                if root is not None and policy is not None and logical_target.is_relative_to(root):
-                    relative = logical_target.relative_to(root).as_posix()
-                    if relative in policy.optional_local_targets:
-                        if optional_missing is not None:
-                            optional_missing.add(relative)
-                        continue
-                findings.append(f"{path}:{line_no}: missing link target {raw_target}")
+            if target.exists():
+                continue
+            if root is not None and policy is not None and logical_target.is_relative_to(root):
+                relative = logical_target.relative_to(root).as_posix()
+                if relative in policy.optional_local_targets:
+                    if optional_missing is not None:
+                        optional_missing.add(relative)
+                    continue
+            elif root is not None and policy is not None:
+                external = _external_relative(logical_target, root)
+                if external in policy.optional_external_targets:
+                    if external_missing is not None:
+                        external_missing.add(external)
+                    continue
+            findings.append(f"{path}:{line_no}: missing link target {raw_target}")
     return findings
 
 
@@ -197,17 +249,21 @@ def main(argv: list[str] | None = None) -> int:
     files = [Path(arg).resolve() for arg in args] if args else iter_markdown_files(root)
     findings: list[str] = []
     optional_missing: set[str] = set()
+    external_missing: set[str] = set()
     for path in files:
         if not path.is_file():
             findings.append(f"{path}: file does not exist")
             continue
-        findings.extend(check_file(path, root=root, policy=policy, optional_missing=optional_missing))
+        findings.extend(check_file(path, root=root, policy=policy,
+                                   optional_missing=optional_missing,
+                                   external_missing=external_missing))
     if findings:
         print("Documentation link check failed:")
         print("\n".join(findings))
         return 1
     print(f"Documentation link check passed ({len(files)} files; "
-          f"{len(optional_missing)} declared local evidence targets absent)")
+          f"{len(optional_missing)} declared local evidence targets absent; "
+          f"{len(external_missing)} declared external evidence targets absent)")
     return 0
 
 

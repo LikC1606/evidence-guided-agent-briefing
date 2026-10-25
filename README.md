@@ -27,7 +27,7 @@ print(reply.message, reply.sources)
 
 当前尚未验证可推广的任务表现提升。开发迭代通过 `benchmark-database freeze --baseline-from <已有 campaign>` 复用配置一致的 baseline，报告区分历史成本与本轮新增消耗，无需每轮重跑 baseline。
 
-当前 implementation 按 codebase-design 将领域解释与呈现收进内部 adapter：原题、问题、候选、诊断、要求及进度统一形成模型输入，原题只呈现一次；通用 session 负责预算、来源可见性、工具与交付，brief/chat 都记录原始问题。数据库 adapter 要求建议说明具体命令能区分什么，通用 adapter 保留原始 JSON。来源正文只展示一次，进度只保留定位信息。helper 仅可回读被省略或文本截断的来源；工具产生新节选后同步更新选项。helper 仍只回复 `message/sources`，公共回复仍为五字段。数据库新冻结默认 protocol 11、`--assistance-mode brief`，actor 使用原 QUERY/ANSWER 提示；回放共用正式调用配置，默认不传旧候选。`--assistance-mode chat` 保留 v9/v10，ALFWorld 仍为 collaboration interface revision 3。局部回放仍有错误任务要求和编造字段，未证明任务收益；旧冻结和负面成绩保留，详见[数据库实验](docs/database-experience-benchmark.md)。
+当前 implementation 按 codebase-design 将领域解释与呈现收进内部 adapter：原题、问题、候选、诊断、要求及进度统一形成模型输入，原题只呈现一次；通用 session 负责预算、来源可见性、工具与交付，brief/chat 都记录原始问题。数据库 adapter 要求建议说明具体命令能区分什么，通用 adapter 保留原始 JSON。来源正文只展示一次，进度只保留定位信息。helper 仅可回读被省略或文本截断的来源；工具产生新节选后同步更新选项。helper 仍只回复 `message/sources`，公共回复仍为五字段。数据库新冻结默认 protocol 11、`--assistance-mode brief`，actor 使用原 QUERY/ANSWER 提示；回放共用正式调用配置，默认不传旧候选。`--assistance-mode chat` 保留 v9/v10，ALFWorld 新冻结为 collaboration interface revision 4，尚未接真实模型。局部回放仍有错误任务要求和编造字段，未证明任务收益；旧冻结和负面成绩保留，详见[数据库实验](docs/database-experience-benchmark.md)。
 
 ## 当前入口
 

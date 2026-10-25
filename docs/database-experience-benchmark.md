@@ -197,7 +197,7 @@ B/C 分别 7/7、6/6 次咨询形成合法新交付，没有交付超限、helpe
 
 ## v9 简化回复与历史验证
 
-2026-10-23 新数据库 freeze 使用 `protocol_revision=9`。普通 chat 的 helper 回复只需 `message/sources`，提示、schema和带完整工具外层的修复示例来自同一份合同；提问和不确定性直接写入正文，不再要求 kind/progress/request 表单。chat 直接进入会话内核，旧 ask 的严格握手保留在独立兼容 adapter；两者共享任务预算、截止时间和证据登记。ALFWorld 对应的新冻结为 `collaboration_interface_revision=3`。
+2026-10-23 新数据库 freeze 使用 `protocol_revision=9`。普通 chat 的 helper 回复只需 `message/sources`，提示、schema和带完整工具外层的修复示例来自同一份合同；提问和不确定性直接写入正文，不再要求 kind/progress/request 表单。chat 直接进入会话内核，旧 ask 的严格握手保留在独立兼容 adapter；两者共享任务预算、截止时间和证据登记。ALFWorld 对应接入在 2026-10-26 升级为 `collaboration_interface_revision=4`（说明在续写点前，恢复有界自动 check-in）；revision 3 的冻结产物保持不变。
 
 成功资料工具结果登记为稳定 T 来源，区别于历史 M/Q 和本题环境 O 回执。长 T 来源只将模型实际可见的节选用于引用与交付，原公开来源可显式回读；不把资料工具结果标为历史经验。B/C 继续只由主 Agent 显式 ASK_EGAB，主 Agent 自行执行 QUERY/ANSWER，A 基础提示及原生评分不变，所有额外调用完整计费。
 

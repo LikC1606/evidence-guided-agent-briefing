@@ -41,13 +41,14 @@ SOURCE_FILES = (
     "scripts/database_evidence.py", "scripts/database_assistance.py",
     "scripts/database_task_contract.py", "scripts/database_investigation.py",
 )
-CHAT_HELP = """An optional collaboration agent, EGAB, can discuss this task and public observations.
-To chat, output: ask_egab: <question or follow-up message>.
-It may provide information or request an observation. You choose whether to use
-your own ordinary household actions and whether to chat again afterwards.
-No request IDs are needed. Its advice is unverified and never executes actions.
-Continue the native transcript with one thought, action, or optional chat request.
-"""
+CHAT_TAIL = """OPTIONAL COLLABORATION TOOL: EGAB can discuss this task and your public observations.
+You remain responsible for choosing and executing household actions. Continue with exactly
+one of: `think: <reasoning>`, one household command, or one line `ask_egab: <specific question>`.
+A chat request spends one actor turn. EGAB sees this task, your chat messages and the actions
+and observations you actually executed; it never executes actions and its advice is unverified.
+Ask whenever the public history leaves progress unclear; you do not need to be stuck first.
+Requests left in this episode: {requests}."""
+
 HELP = """An optional assistant, EGAB, can help interpret observations or plan next steps.
 When stuck or unsure, you may output: ask_egab: <specific question>.
 If EGAB asks for context, gather observations, then use ask_egab: <your answer>.
@@ -86,12 +87,12 @@ FEEDBACK_PROPOSAL_MAX_CHARS = 160
 ACTOR_CONVERSATION_MAX_CHARS = 6000
 
 
-def actor_conversation(exchanges):
+def actor_conversation(exchanges, reply_keys=("reply_id", "kind", "message")):
     """Project whole advice turns; always retain the latest turn and its question."""
     projected = []
     for exchange in exchanges:
         reply = exchange["reply"]
-        visible = {key: deepcopy(reply[key]) for key in ("reply_id", "kind", "message")}
+        visible = {key: deepcopy(reply[key]) for key in reply_keys if key in reply}
         for key in ("sources", "delivered_evidence"):
             if reply.get(key):
                 visible[key] = deepcopy(reply[key])
@@ -218,7 +219,7 @@ def freeze(pilot_root, out, task_ids=None):
     prompts = json.loads((pilot_root / "sag-upstream/prompots/alfworld_3prompts_1.json").read_text())
     plan = {
         "schema": "egab.alfworld.collaboration.v1", "arms": list(ARMS),
-        "collaboration_interface_revision": 3,
+        "collaboration_interface_revision": 4,
         "campaign": out.name,
         "paper": previous["paper"], "upstream_commit": previous["upstream_commit"],
         "model": previous["model"], "model_revision": previous["model_revision"],
@@ -241,9 +242,13 @@ def freeze(pilot_root, out, task_ids=None):
             for task in tasks
         },
         "budget": "All actor calls including asking/reconsideration, EGAB generations, generated tokens and elapsed time share the episode limits. Equal ceilings do not imply equal actual spending.",
-        "intervention": "Only react_egab receives the optional ask_egab chat interface from the first turn. Original host actions, normalization, fallbacks, terminal scoring and actor weights are shared. There is no automatic consultation or post-help action enforcement.",
-        "interface_format": "explicit-chat-v2: the common session chat tool handles every voluntary request. The latest complete bounded reply, including selected evidence bodies, precedes the native transcript. Ordinary actions and thoughts follow the unchanged host execution path. Public observations are recorded passively; continuing a discussion needs another explicit chat and no response IDs.",
-        "egab_auto_triggers": {},
+        "intervention": "Only react_egab receives the optional ask_egab chat interface. Original host actions, normalization, fallbacks, terminal scoring and actor weights are shared. At most one stagnation check-in and one low-actor-budget check-in per episode; voluntary chat is unbounded up to the shared actor-call and request ceilings. There is no forced or retried action after a reply.",
+        "interface_format": "explicit-chat-v3: the common session chat tool handles every request. The native transcript is unchanged up to its continuation marker; a short optional-tool notice, plus the bounded projection of earlier chat turns once any exist, is appended immediately before that marker, so the two think:/action demonstrations no longer precede it. Replies retain only message, sources, delivered_evidence and optional progress; ordinary actions and thoughts follow the unchanged host execution path. Public observations are recorded passively and continuing a discussion needs another explicit chat with no response IDs.",
+        "egab_auto_triggers": {
+            "stagnation": f"at most once per episode: {AUTO_HELP_THINK_STREAK} consecutive thought-only actor turns, or {AUTO_HELP_REPEAT_ACTIONS} identical (action, observation) public steps",
+            "low_actor_budget": f"at most once per episode: on the final {AUTO_HELP_REMAINING_CALLS} actor calls",
+        },
+        "egab_instruction_placement": "appended immediately before the trailing continuation marker of the native transcript, never prepended",
         "egab_post_reply_action_required": False,
         "egab_host_validation_feedback": False,
         "online_sft": False, "online_demo_updates": False,
@@ -380,43 +385,127 @@ def same_requested_action(candidate, resolved):
     return clean(proposed) == clean(resolved)
 
 
-class ChatActor:
-    """Translate explicit household chat syntax to the common session tool."""
+def _with_tail_instruction(prompt, instruction):
+    """Put the newest instruction at the actual continuation point."""
+    body = prompt.rstrip()
+    marker = body[-1:] if body.endswith(">") else ""
+    if marker:
+        body = body[:-1].rstrip()
+    return body + "\n" + instruction.strip() + ("\n>" if marker else "")
 
-    def __init__(self, generation, session, max_actor_calls=29):
+
+def repeated_public_action(history):
+    """The public action that just reproduced the same observation, if any."""
+    recent = [item for item in history if item.get("kind") == "main_observation"][-AUTO_HELP_REPEAT_ACTIONS:]
+    if (len(recent) == AUTO_HELP_REPEAT_ACTIONS
+            and len({json.dumps((item.get("action"), item.get("observation")), sort_keys=True)
+                     for item in recent}) == 1):
+        return recent[-1].get("action")
+    return None
+
+
+class ChatActor:
+    """Explicit household chat with its optional-tool notice at the continuation point.
+
+    The native transcript stays byte-identical up to the trailing prompt marker;
+    the notice is appended immediately before the generation point instead of
+    leading the prompt, so the two ``think:`` demonstrations cannot outrank it.
+    Bounded automatic check-ins keep one route into collaboration that does not
+    depend on the actor choosing to be stuck first.
+    """
+
+    def __init__(self, generation, session, max_actor_calls=29, max_requests=None):
         self.generation, self.session = generation, session
         self.max_actor_calls = max_actor_calls
+        # An explicit request ceiling is what enables automatic check-ins; the
+        # frozen revision 2/3 campaigns constructed this class without one.
+        self.max_requests = max_requests
         self.tool = session.as_tool()
         self.exchanges = []
+        self.consecutive_thinks = 0
+        self.auto_stagnation_used = False
+        self.auto_budget_used = False
+
+    def _actor_calls(self):
+        return sum(call["role"] == "actor" for call in self.generation.calls)
+
+    def _requests_left(self):
+        if self.max_requests is None:
+            return None
+        return max(0, self.max_requests - len(self.exchanges))
+
+    def _stagnation_reason(self):
+        if self.consecutive_thinks >= AUTO_HELP_THINK_STREAK:
+            return "The main agent has produced consecutive thought-only turns without an environment action."
+        if repeated_public_action(self.session.history) is not None:
+            return "The same public environment action produced the same observation repeatedly."
+        return None
+
+    def _consult(self, question, trigger):
+        used = self._actor_calls()
+        context = {"actor_calls_used": used, "actor_calls_remaining": max(0, self.max_actor_calls - used)}
+        if trigger != "voluntary":
+            context["automatic_trigger"] = trigger
+        before = len(self.generation.calls)
+        reply = self.tool.execute({"question": question, "context": context})
+        self.exchanges.append({"question": question, "trigger": trigger,
+                               "context": context, "reply": reply})
+        if getattr(self.generation, "limit_reason", None):
+            raise BenchmarkLimit(self.generation.limit_reason)
+        if any(call["status"] == "error" for call in self.generation.calls[before:]):
+            raise RuntimeError("EGAB model inference failed; inspect the shared call ledger")
+
+    def _auto_request(self):
+        """At most one stagnation and one low-budget check-in per episode.
+
+        Automatic consult is available only when the caller declares an explicit
+        request ceiling; earlier revisions (2 and 3) keep their frozen chat-only
+        semantics through the same class.
+        """
+        if self.max_requests is None or self._requests_left() == 0:
+            return
+        reason = None
+        stagnation = self._stagnation_reason()
+        if stagnation is not None and not self.auto_stagnation_used:
+            reason, detail = "stagnation", stagnation
+            self.auto_stagnation_used = True
+        elif (self._actor_calls() >= max(0, self.max_actor_calls - AUTO_HELP_REMAINING_CALLS)
+              and not self.auto_budget_used):
+            reason = "low_actor_budget"
+            detail = "Only the final actor calls remain; avoid further plan-only turns and repeated search."
+            self.auto_budget_used = True
+        if reason is None:
+            return
+        question = ("Automatic collaboration check-in. " + detail +
+                    " Review only the task and public action/observation history available to you. "
+                    "Recommend one concrete next action or the shortest viable recovery plan; "
+                    "state uncertainty instead of guessing hidden state.")
+        self._consult(question, reason)
+
+    def _actor_prompt(self, prompt):
+        remaining = self._requests_left()
+        instruction = CHAT_TAIL.format(requests="unlimited" if remaining is None else remaining)
+        if self.exchanges:
+            instruction = ("EGAB CHAT SO FAR (optional, unverified advice; the public transcript is "
+                           "the evidence):\n"
+                           + actor_conversation(self.exchanges, ("reply_id", "status", "message"))
+                           + "\n" + instruction)
+        return _with_tail_instruction(prompt, instruction)
 
     def complete(self, prompt, stop=None, max_new_tokens=100):
         while True:
-            actor_calls = sum(call["role"] == "actor" for call in self.generation.calls)
-            if actor_calls >= self.max_actor_calls:
+            if self._actor_calls() >= self.max_actor_calls:
                 raise BenchmarkLimit("actor_call_limit")
-            advice = ""
-            if self.exchanges:
-                latest = self.exchanges[-1]
-                advice = ("LATEST EGAB CHAT REPLY (unverified information, not executed actions):\n"
-                          + json.dumps({"question": latest["question"], "reply": latest["reply"]},
-                                       ensure_ascii=False) + "\n")
-            output = self.generation(CHAT_HELP + advice + "\n" + prompt, stop=stop,
+            self._auto_request()
+            output = self.generation(self._actor_prompt(prompt), stop=stop,
                                      max_new_tokens=max_new_tokens, role="actor")
             match = re.match(r"^(?:action:\s*)?ask_egab:\s*(.+)$", output, re.I | re.S)
+            thought = bool(re.match(r"\s*think:", output, re.I))
+            self.consecutive_thinks = self.consecutive_thinks + 1 if thought else 0
             if not match:
                 return output
-            question = match.group(1).strip()
-            actor_calls += 1
-            context = {"actor_calls_used": actor_calls,
-                       "actor_calls_remaining": max(0, self.max_actor_calls - actor_calls)}
-            before = len(self.generation.calls)
-            reply = self.tool.execute({"question": question, "context": context})
-            self.exchanges.append({"question": question, "trigger": "voluntary",
-                                   "context": context, "reply": reply})
-            if getattr(self.generation, "limit_reason", None):
-                raise BenchmarkLimit(self.generation.limit_reason)
-            if any(call["status"] == "error" for call in self.generation.calls[before:]):
-                raise RuntimeError("EGAB model inference failed; inspect the shared call ledger")
+            self.consecutive_thinks = 0
+            self._consult(match.group(1).strip(), "voluntary")
 
 
 class CooperatingActor:
@@ -462,21 +551,7 @@ class CooperatingActor:
         return None
 
     def _repeated_action(self):
-        recent = [item for item in self.session.history if item.get("kind") == "main_observation"][-AUTO_HELP_REPEAT_ACTIONS:]
-        if (len(recent) == AUTO_HELP_REPEAT_ACTIONS
-                and len({json.dumps((item.get("action"), item.get("observation")), sort_keys=True)
-                         for item in recent}) == 1):
-            return recent[-1].get("action")
-        return None
-
-    @staticmethod
-    def _with_tail_instruction(prompt, instruction):
-        """Put the newest instruction at the actual continuation point."""
-        body = prompt.rstrip()
-        marker = body[-1:] if body.endswith(">") else ""
-        if marker:
-            body = body[:-1].rstrip()
-        return body + "\n" + instruction.strip() + ("\n>" if marker else "")
+        return repeated_public_action(self.session.history)
 
     def _auto_request(self):
         if self.action_due:
@@ -541,7 +616,7 @@ class CooperatingActor:
                 if self.blocked_action is not None:
                     tail_instruction += ("\nThe action " + json.dumps(self.blocked_action) +
                                          " just repeated the same public observation. Choose a different command.")
-                actor_prompt = self._with_tail_instruction(actor_prompt, tail_instruction)
+                actor_prompt = _with_tail_instruction(actor_prompt, tail_instruction)
             max_attempts = POST_HELP_MAX_ACTOR_CALLS if self.action_due else 1
             action = None
             rejected_outputs = []
@@ -554,7 +629,7 @@ class CooperatingActor:
                             rejected_outputs[-2:], ensure_ascii=False) + "."
                         if any(item["reason"] == "normalized_to_different_action" for item in rejected_outputs):
                             retry_instruction += "\n" + POST_HELP_LOCATION
-                    actor_prompt = self._with_tail_instruction(actor_prompt, retry_instruction)
+                    actor_prompt = _with_tail_instruction(actor_prompt, retry_instruction)
                 try:
                     action = self.generation(actor_prompt, stop=stop,
                                              max_new_tokens=max_new_tokens, role="actor")
@@ -779,7 +854,11 @@ def run(plan, out):
                     return resolve_host_action(candidate, ns["get_valid_actions"](tracked.info),
                                                ns["canonicalize_action"])
 
-                if plan.get("collaboration_interface_revision", 1) >= 2:
+                revision = plan.get("collaboration_interface_revision", 1)
+                if revision >= 4:
+                    actor = ChatActor(generation, session, plan["max_actor_calls"],
+                                      max_requests=plan["egab_max_requests"])
+                elif revision >= 2:
                     actor = ChatActor(generation, session, plan["max_actor_calls"])
                 else:
                     actor = CooperatingActor(generation, session, plan["egab_max_requests"],
@@ -867,12 +946,49 @@ def analyze(out):
         assert row["generated_tokens"] == sum(c["generated_tokens"] for c in calls) <= plan["max_generated_tokens"]
         assert row["prompt_tokens"] == sum(c["prompt_tokens"] for c in calls)
         assert row["egab_requests"] == len(receipt["egab_exchanges"])
-        request_limit = plan["max_actor_calls"] if plan.get("collaboration_interface_revision", 1) >= 2 else plan["egab_max_requests"]
+        revision = plan.get("collaboration_interface_revision", 1)
+        if revision >= 4:
+            # Either ceiling can end the chat stream, so both bound the count.
+            request_limit = min(plan["max_actor_calls"], plan["egab_max_requests"])
+        elif revision >= 2:
+            request_limit = plan["max_actor_calls"]
+        else:
+            request_limit = plan["egab_max_requests"]
         assert row["egab_requests"] <= request_limit
         assert row["egab_auto_requests"] == sum(item.get("trigger") != "voluntary" for item in receipt["egab_exchanges"])
         assert row["egab_voluntary_requests"] == sum(item.get("trigger") == "voluntary" for item in receipt["egab_exchanges"])
         exchanges = receipt["egab_exchanges"]
-        if plan.get("collaboration_interface_revision", 1) >= 2:
+        if revision >= 4:
+            notice = "OPTIONAL COLLABORATION TOOL:"
+            for call in calls:
+                if call["role"] != "actor":
+                    assert notice not in call["prompt"]
+                    continue
+                assert call["prompt"].count(notice) == 1
+                # The notice is the last thing before the continuation marker;
+                # the native transcript and its demonstrations stay unchanged.
+                assert re.search(r"Requests left in this episode: (?:\d+|unlimited)\.\n>$",
+                                 call["prompt"])
+            assert all(item.get("trigger") in ("voluntary", "stagnation", "low_actor_budget")
+                       for item in exchanges)
+            assert sum(item["trigger"] == "stagnation" for item in exchanges) <= 1
+            assert sum(item["trigger"] == "low_actor_budget" for item in exchanges) <= 1
+            for item in exchanges:
+                context = item["context"]
+                assert set(context) <= {"actor_calls_used", "actor_calls_remaining",
+                                        "automatic_trigger"}
+                if item["trigger"] == "voluntary":
+                    assert "automatic_trigger" not in context
+                else:
+                    assert context["automatic_trigger"] == item["trigger"]
+                used = context["actor_calls_used"]
+                assert 0 <= used <= plan["max_actor_calls"]
+                assert context["actor_calls_remaining"] == plan["max_actor_calls"] - used
+                if item["trigger"] == "low_actor_budget":
+                    assert used >= plan["max_actor_calls"] - AUTO_HELP_REMAINING_CALLS
+                assert len(json.dumps(item["reply"], ensure_ascii=False)) <= plan["egab_max_delivery_chars"]
+                assert "followup" not in item and "response_to" not in item
+        elif revision >= 2:
             assert row["egab_auto_requests"] == 0
             assert all(item.get("trigger") == "voluntary" for item in exchanges)
             for item in exchanges:

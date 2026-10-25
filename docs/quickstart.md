@@ -102,7 +102,7 @@ close 关闭当前任务，进程继续接收下一次 start；EOF 才退出，�
 
 旧 ask、reply_to 和 observe.response_to 仍支持原严格关联流程；不匹配编号报错。旧等待可用 cancel 结束，过期清除 pending，重复等待不追加历史或调用模型。新接入使用 chat 和普通 observe 即可。完整字段见 [CLI 参考](cli-reference.md)。
 
-数据库新冻结默认 protocol 11、`--assistance-mode brief`，`--entry-control` 可增加静默控制臂；`--assistance-mode chat` 保留显式聊天模式。ALFWorld 仍为 collaboration interface revision 3。最新完整 v11 真实结果没有任务净收益，见[数据库实验](database-experience-benchmark.md)。开发迭代用 `freeze --arms egab_experience --baseline-from <已有 campaign>` 仅顺序回归 C 的 40 题并复用历史 baseline；Actor/helper 权重各加载一次。`--helper-calls-per-question`、`--helper-requests-per-question` 和 `--helper-timeout-seconds` 可显式冻结 helper 预算，默认仍为 6/6/20 秒；旧冻结与成绩保留。
+数据库新冻结默认 protocol 11、`--assistance-mode brief`，`--entry-control` 可增加静默控制臂；`--assistance-mode chat` 保留显式聊天模式。ALFWorld 为 collaboration interface revision 4，尚未接真实模型。最新完整 v11 真实结果没有任务净收益，见[数据库实验](database-experience-benchmark.md)。开发迭代用 `freeze --arms egab_experience --baseline-from <已有 campaign>` 仅顺序回归 C 的 40 题并复用历史 baseline；Actor/helper 权重各加载一次。`--helper-calls-per-question`、`--helper-requests-per-question` 和 `--helper-timeout-seconds` 可显式冻结 helper 预算，默认仍为 6/6/20 秒；旧冻结与成绩保留。
 
 ## 兼容工具与离线演示
 

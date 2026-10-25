@@ -12,13 +12,22 @@ from scripts.benchmark_database import (
     ACTOR_INSTRUCTIONS, CHAT_ACTIONS, DatabaseSession, SOURCE_FILES as DATABASE_SOURCES,
 )
 from scripts.benchmark_alfworld import (
-    CHAT_HELP, ChatActor, BenchmarkLimit, SOURCE_FILES as ALFWORLD_SOURCES,
+    CHAT_TAIL, ChatActor, BenchmarkLimit, SOURCE_FILES as ALFWORLD_SOURCES,
     observed_environment,
 )
 from scripts.collaboration_agent import CollaborationConfig, EGAB
 
 
 PUBLIC_REPLY_FIELDS = {"reply_id", "status", "message", "sources", "delivered_evidence"}
+CHAT_PROJECTION_MARK = ("EGAB CHAT SO FAR (optional, unverified advice; "
+                        "the public transcript is the evidence):\n")
+
+
+def latest_chat_reply(prompt):
+    """The newest projected reply, parsed from the prompt's tail instruction."""
+    assert CHAT_PROJECTION_MARK in prompt
+    rendered = prompt.split(CHAT_PROJECTION_MARK, 1)[1].splitlines()[0]
+    return json.loads(rendered)["recent"][-1]["reply"]
 
 
 def information(*ids):
@@ -170,8 +179,14 @@ def test_explicit_callers_advertise_chat_on_first_turn_without_invoking_helper(c
         assert not host.host.actor_sources and not host.host.pending_feedback
         assert host.actor_input[0]["content"] == ACTOR_INSTRUCTIONS + "\n" + CHAT_ACTIONS
     else:
-        assert host.generation.prompts[0].startswith(CHAT_HELP)
-        assert host.generation.prompts[0].endswith("NATIVE TASK TRANSCRIPT\n>")
+        # The notice sits at the continuation point, after the untouched native
+        # transcript, so it never precedes the public demonstrations.
+        prompt = host.generation.prompts[0]
+        assert prompt.startswith("NATIVE TASK TRANSCRIPT\n")
+        assert prompt.count("OPTIONAL COLLABORATION TOOL:") == 1
+        assert prompt.endswith(
+            CHAT_TAIL.format(requests="unlimited") + "\n>")
+        assert not prompt.startswith(CHAT_TAIL.split("\n")[0])
 
 
 def test_explicit_chat_continues_after_passive_observation_without_link_ids(caller, tmp_path):
@@ -396,7 +411,8 @@ def test_each_exhausted_chat_returns_feedback_without_a_new_helper_job(caller, t
         assert all(set(item["reply"]) == PUBLIC_REPLY_FIELDS for item in consultations)
     else:
         assert host.host.exchanges[-1]["reply"]["reply_id"] == host.host.exchanges[-2]["reply"]["reply_id"]
-        assert host.generation.prompts[-1].count('"status": "request_limit"') == 1
+        latest = latest_chat_reply(host.generation.prompts[-1])
+        assert latest["status"] == "request_limit"
         assert '"question": "third"' in host.generation.prompts[-1]
         assert '"question": "second"' in host.generation.prompts[-2]
         assert all(set(item["reply"]) == PUBLIC_REPLY_FIELDS for item in host.host.exchanges)
@@ -423,10 +439,7 @@ def test_budget_feedback_does_not_replay_a_previously_delivered_body(caller, tmp
         assert host.host.current["actions"] == [action, final]
     else:
         exchanges = host.host.exchanges
-        actor_feedback = []
-        for prompt in host.generation.prompts[2:]:
-            rendered = prompt.split("LATEST EGAB CHAT REPLY (unverified information, not executed actions):\n", 1)[1]
-            actor_feedback.append(json.loads(rendered.splitlines()[0])["reply"])
+        actor_feedback = [latest_chat_reply(prompt) for prompt in host.generation.prompts[2:]]
         assert len(actor_feedback) == 3
         assert [item["question"] for item in exchanges] == [
             "Read this receipt.", "Budget check two.", "Budget check three."]
@@ -434,4 +447,9 @@ def test_budget_feedback_does_not_replay_a_previously_delivered_body(caller, tmp
     assert json.dumps(actor_feedback[0]).count(marker) == 1
     assert all(marker not in json.dumps(item) for item in actor_feedback[1:])
     assert actor_feedback[-1]["reply_id"] == actor_feedback[-2]["reply_id"]
-    assert all(set(item) == PUBLIC_REPLY_FIELDS for item in actor_feedback)
+    if isinstance(host, DatabaseCaller):
+        assert all(set(item) == PUBLIC_REPLY_FIELDS for item in actor_feedback)
+    else:
+        # The actor projection drops empty optional fields but never adds any.
+        assert all({"reply_id", "status", "message"} <= set(item) <= PUBLIC_REPLY_FIELDS
+                   for item in actor_feedback)

@@ -19,7 +19,7 @@
 | 安装与工程检查 | `pyproject.toml`、`Makefile`、`tests/` |
 | 合成经验示例 | `examples/operation-memory/` |
 | 研究协议与旧结果 | `paper/`、[ALFWorld 独立适配记录](alfworld-review-pilot.md) |
-| ALFWorld 对照；新冻结 collaboration interface revision 3 使用 message/sources 回复 | `scripts/benchmark_alfworld.py`、[测试合同](alfworld-collaboration-benchmark.md) |
+| ALFWorld 对照；新冻结 collaboration interface revision 4 使用 message/sources 回复，说明置续写点前 | `scripts/benchmark_alfworld.py`、[测试合同](alfworld-collaboration-benchmark.md) |
 | CL-BENCH 数据库对照；新冻结 protocol 9 使用 message/sources 回复 | `scripts/benchmark_database.py`、[实验协议](database-experience-benchmark.md) |
 | 数据库 adapter 使用的窄经验 implementation 与离线模型 worker | `scripts/experience_memory.py`、`scripts/local_model_worker.py` |
 | 公开 SQLite 回执标注、结构提取与数据库建议检查 | `scripts/database_evidence.py`、`scripts/database_assistance.py` |

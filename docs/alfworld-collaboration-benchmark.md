@@ -1,10 +1,16 @@
 # ALFWorld 协作 Agent 开发测试
 
-## 当前接入：显式聊天 interface revision 3
+## 当前接入：显式聊天 interface revision 4
 
-2026-10-23 新冻结设置 collaboration_interface_revision=3，使用共同 `session.as_tool()`，helper 只回复 message/sources，观察问题直接写在正文中。宿主对话保留 sources 和有界 delivered_evidence。首轮说明可选 ask_egab 聊天入口；主 Agent 的普通 thought/action 直接回原宿主，不增加帮助后强制动作、归一化重试或自动 stagnation/low-budget 咨询。宿主继续只回传实际公开动作和观察，EGAB 没有环境执行权；原生终止与评分不变。会话配置累计求助 / 模型预算及共享 episode deadline，每轮仅交付有界的必要证据。
+2026-10-26 新冻结设置 collaboration_interface_revision=4，仍使用共同 `session.as_tool()`，helper 只回复 message/sources，观察问题直接写在正文中。宿主对话保留 sources 和有界 delivered_evidence。主 Agent 的普通 thought/action 直接回原宿主，不增加帮助后强制动作、归一化重试或宿主校验反馈。宿主继续只回传实际公开动作和观察，EGAB 没有环境执行权；原生终止与评分不变。会话配置累计求助 / 模型预算及共享 episode deadline，每轮仅交付有界的必要证据。
 
-新接入已通过公开合成 caller 合同和对应 analysis fixture；本次未跑真实模型。下述 v11、v7 和更早实验保持各自冻结，不能当作当前 interface 的效果。
+revision 4 相对 revision 3 只改三处，均来自 revision 3 首次真实复测的离线诊断（见下文“公开证据与命令身份：revision 3 首次真实模型复测”的“为什么一次都没求助”）：
+
+- **说明位置**：可选 `ask_egab` 的说明不再放在提示开头，而是追加在原生 transcript 的续写标记 `>` 之前，使它与两条 `think:` 公开示范不再争夺同一次续写的续写点。原生 transcript 本身逐字不变。
+- **对话投影**：一旦本集出现过交流，说明前面再插入本集已交付对话的有界投影（只含 `reply_id`/`status`/`message`），因此最新建议同样落在续写点前，而不是留在历史中段。
+- **有界自动 check-in**：恢复 v11 的 stagnation 与低预算两类自动咨询，两者每集各至多一次；只有调用方显式声明求助上限（`egab_max_requests`）时启用，revision 2/3 的冻结重放保持纯聊天语义。
+
+revision 4 目前只通过公开合成 caller 合同、对应 analysis fixture 和单元测试，尚未接真实模型；这一轮没有新的成功率、成本或行为证据。下述 revision 3、v11、v7 和更早实验保持各自冻结，不能当作当前 interface 的效果。
 
 ## 历史实验
 
@@ -13,6 +19,8 @@
 本轮测试[当前 EGAB 协作接口](system.md)，比较原 ReAct 主 Agent 与 ReAct + EGAB。相关论文为 [SAG](https://arxiv.org/abs/2610.07335v1)，复用其固定作者代码的 ALFWorld 动作循环、两条公开 few-shot、动作归一化和 fallback；本轮关闭 SAG critic、在线训练和示例累积，不是完整 SAG 复现。
 
 ## 比较合同
+
+以下合同与结果描述 v1–v11 各轮已经完成的实验；小节里的“当前版本”“新接入”都指该轮冻结时的实现，不是 revision 4。
 
 沿用此前按固定路径哈希选出的 12 个 `valid_seen` 开发任务，六类任务各两个。每任务两组各一次，按固定种子交错运行。任务已在[旧复查实验](alfworld-review-pilot.md)中使用；这轮只能说明开发集上的表现，不是独立确认集或官方 `valid_unseen` 成绩。运行前冻结任务、预算、调度与源码快照，运行期间不调整策略。
 
@@ -190,4 +198,123 @@ uv run --no-project --with pytest --python .venv/bin/python python -m pytest -q 
 
 v11 资产：[冻结合同](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/plan.json)、[24 集复算](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/run/analysis.json)、[独立审计](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/evidence-audit.json)、[可复跑审计脚本](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/audit_evidence.py)、[逐任务与 smoke 一致性](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/development-comparison.json)、[验证记录](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/verification.json)和[交付记录](../../egab-core-research-20261016/alfworld-collaboration-20261022-v11/completion.json)。合同 SHA256 为 `3fad686a176d7ee8cbf9b4566c534775f375210f51a8ddb5cb7b9c27e3427c2d`；benchmark 源码为 `69a24efdc59e814537369356343ca71ce2775c4b46d6c0fb7afd6bcd7492428b`。
 
-当前系统已经能按公开证据提供可追溯进度，并把归一化拒绝结果交回主 Agent；剩余瓶颈是进度语义、具体下一步建议和格式错误后的有效修正。后续应在开发任务上修正这些行为，再冻结未参与本轮开发的新任务验证。当前没有历史经验库、训练或独立泛化收益证据。
+## 公开证据与命令身份：revision 3 首次真实模型复测
+
+日期：2026-10-26。revision 3 此前只通过公开合成 caller 合同和对应 analysis fixture，本轮第一次接真实模型。资产在新建目录 `alfworld-collaboration-rev3-20261026/`，任务、种子、预算、两条公开示范和调度顺序与 v11 相同；没有复用任何旧运行的输出目录。
+
+同时取消 v11 的自动介入：不再有 stagnation 和低预算 check-in，也没有帮助后的强制动作、归一化重试或宿主校验反馈。主 Agent 只有主动写出 `ask_egab:` 才会联系协作模型，求助本身消耗它自己的一次调用。
+
+| 冻结身份 | SHA256 |
+| --- | --- |
+| 合同 `plan.json` | `c22890d8057eb9e7370fb13e251d8b4c327ea5954afed12bc5eb0ab48fe15b6c` |
+| 快照 `source/scripts/benchmark_alfworld.py` | `28f1a3c939c7ca153988329a9cc5d013ef319c2b465be0b09a57b6ccd16109a9` |
+| 复算 `run/analysis.json` | `be105c424dde0d27c9b64747089f0152eaf05631796e1f1702ad93f0ae7424a6` |
+| 启动脚本 `runtime.sh` | `2cac72abbb12d06dc6c3779267633a2147fdca364d10de4fa8a75cfab72b437c` |
+
+`--preflight` 重置 12 个原生任务，模型调用为零，回执与 v11 逐字一致。24 集全部完成，共 146.9 秒，没有 episode 基础设施错误，所有 `limit_reason` 为空。
+
+| revision 3 条件 | 原生成功 | 每集模型调用 | 每集输入 token | 每集生成 token | 每集环境步数 | 每集秒数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 9/12 | 18.75 | 36,476 | 222.67 | 15.17 | 5.78 |
+| EGAB | 7/12 | 19.75 | 40,583 | 264.58 | 15.17 | 6.46 |
+
+成对为 1 胜、3 负、8 平，exact McNemar 双侧 p=0.625；这是开发集描述，不证明差异。相对 baseline，实际调用多 5.33%（225 → 237）、输入 token 多 11.26%（437,712 → 486,996）、生成 token 多 18.82%（2,672 → 3,175）；两臂环境步数完全相同。
+
+### 主 Agent 一次都没有求助
+
+12 个 EGAB 任务的 237 次主 Agent 生成中，`ask_egab:` 出现 0 次：会话记录 0 次求助、0 次协作模型调用、0 次交付，`egab_report.requests` 全为零。`--analyze` 对 revision 2 以上版本的断言（自动求助数为零、全部交流为 voluntary）在空交流集上照常通过。因此 EGAB 臂与 baseline 的唯一实测差别，是每次生成前多出的 464 字符聊天说明；已逐条核对覆盖 237/237 次调用，且没有任何一次提示里出现过协作回复。
+
+7/12 因此只衡量这段说明对 7B 主 Agent 行为的影响，不是协作能力成绩，也不能和 v11 的 9/12 比较协助价值。
+
+离线的自动只读检查确认这不是接入故障：
+
+- 12/12 个 baseline 原生轨迹与 v11 baseline 逐字相同，baseline 侧没有漂移，差异只可能来自 EGAB 臂新增的前缀。
+- v2 当时也是零求助、常驻 394 字符前缀，得 8/12；两轮逐任务结果只在 `pick_heat_then_place-06` 不同（v2 的 EGAB 臂成功、本轮失败）。两个零求助版本在 11/12 个任务上一致，进一步说明观察到的波动来自主 Agent 对前缀的敏感性，而不是会话内容。
+- v11 的七次求助全部由自动 stagnation 和低预算 check-in 产生，本轮把它们删掉后，协作通道的实际使用降到零。
+
+| 任务 | baseline 成功 | EGAB 成功 | 模型调用 baseline / EGAB | 环境步数 baseline / EGAB | EGAB 求助数 |
+| --- | --- | --- | ---: | ---: | ---: |
+| look_at_obj-02 | 是 | 是 | 13 / 10 | 9 / 6 | 0 |
+| look_at_obj-03 | 否 | 是 | 29 / 9 | 26 / 5 | 0 |
+| pick_and_place-00 | 是 | 是 | 18 / 24 | 16 / 22 | 0 |
+| pick_and_place-01 | 是 | 是 | 11 / 11 | 7 / 7 | 0 |
+| pick_clean_then_place-04 | 是 | 是 | 13 / 13 | 8 / 8 | 0 |
+| pick_clean_then_place-05 | 是 | 是 | 12 / 14 | 9 / 9 | 0 |
+| pick_cool_then_place-08 | 否 | 否 | 29 / 29 | 25 / 25 | 0 |
+| pick_cool_then_place-09 | 否 | 否 | 29 / 29 | 26 / 27 | 0 |
+| pick_heat_then_place-06 | 是 | 否 | 10 / 29 | 6 / 25 | 0 |
+| pick_heat_then_place-07 | 是 | 是 | 11 / 11 | 7 / 7 | 0 |
+| pick_two_obj-10 | 是 | 否 | 26 / 29 | 23 / 23 | 0 |
+| pick_two_obj-11 | 是 | 否 | 24 / 29 | 20 / 18 | 0 |
+
+四个不同任务都不是协作导致的：
+
+- `look_at_obj-03` 是本轮唯一的胜例，但两臂都没有求助，EGAB 臂在 5 步内 `take pillow 2` 后用 desklamp 1 完成，baseline 反复 `examine sidetable 2` 耗尽 29 次调用。这是纯主 Agent 路径差异。
+- `pick_heat_then_place-06` 中 EGAB 臂加热了 `mug 1`，随后连查 cabinet 1、2、3、9、10 直到 29 次调用；baseline 加热 `mug 3`，一次 cabinet 1 后 6 步完成。前缀改变了它早期选中的物体，后面就没有补救机会。
+- `pick_two_obj-10` 的 EGAB 臂停在 `go to ottoman 1`，未放置；`pick_two_obj-11` 在 drawer、shelf、safe 之间反复搜索。两者都零求助，失败原因是没有协作信息可用，而不是收到了差建议。
+
+### 为什么一次都没求助
+
+这不是格式没对上或额度耗尽，而是这个选项根本没有进入模型的候选集：237 次输出里 `egab`、`ask`、`chat`、`help`、`assistant` 五个字符串各出现 0 次，连近似的错误写法都没有；生成长度最长 90 token（上限 100），不存在想写但被截断的情况；十二条轨迹也从未触发 29 次调用以外的中途终止。可核对的三项观察指向同一类原因。
+
+**一、说明位置。** 唯一真的产生过主动求助的是首轮：把同类说明放在续写点前 530 字符处，4 个 episode 各问一次（共 329 次生成），提问都在第 3–4 次调用。本轮 464 字符的说明放在最前面，首个提示里距生成点 4,034–5,636 字符，中间隔着 3,767 字符的两条公开示范和整段 transcript。
+
+把历次运行的每次主 Agent 生成按说明所在位置汇总（按前缀首行与 `OPTIONAL COLLABORATION TOOL:` 标记判定，不靠字符距离）：
+
+| 说明位置 | 参与汇总的生成 | 主动求助 |
+| --- | ---: | ---: |
+| 提示开头（v2 224、v7 54、v11 51、rev3 237） | 566 | 0 |
+| 续写点前（首轮 329） | 329 | 4 |
+| 提示里没有说明（v7、v11 介入前） | 350 | 0 |
+
+也就是说，三个独立 campaign 的 566 次开头位置的生成一次都没有求助。这是位置假设目前最强的证据；但它仍然不是因果实验——首轮说明文字更长、措辞不同，v2 与 rev3 的开头说明又各自不同，三者同时变化。首轮那四次提问发生在 `pick_clean_then_place-04/05` 和 `pick_cool_then_place-08/09`，其中后两个任务本轮也失败、也一次没问；本轮另外失败的两个任务在该轮都没问过，需求与时机并不完全对应。
+
+**二、示范与说明冲突。** 两条公开示范示范的是 `think: … > 动作`，从不示范聊天写法；说明本身只有一句“output: ask_egab:”。把说明移到最前面，等于先用 90 token 声明一个可选入口，紧接着 3,767 字符（约 1,300 token）的示范用更长的 `think: …` 句法把续写拉回 think/action。首个 think 采用示范模板句（`to solve the task, I need to find and take …`）的比例从 baseline 的 6/12 升到 12/12（Fisher 双侧 p=0.014），同期 baseline 里有 4/12 会在首个 think 里写出“某物体更可能出现在某几类容器”这类位置先验、本轮只剩 1/12（p=0.32，不足以下结论）。前者说明前缀确实把开头推理拉向了示范的句法，后者提示它没把开头推理拉向更细致的搜索计划；两项都指向“示范的句法压过了说明”，而这正是求助句式没有被选中的同一机制。
+
+**三、没有触发条件。** v11 的七次求助全部来自 stagnation 和低预算 check-in；v11 在说明出现后的 51 次生成里同样没有过一次主动求助。revision 3 删掉自动介入后，唯一入口是“主 Agent 自愿认为自己需要帮助”，而 237 次输出里没有一次表达卡住（`stuck`、`not sure`、`cannot find` 等模式 0 次命中）；失败的 episode 里它的 think 始终是“下一步我再去查 cabinet 3”。在贪心解码下求助要成为该步 argmax，而这些轨迹里它从未接近过。
+
+**成本分解。** 每次调用固定多 90 个 prompt token，237 次共 21,330，占总增量 49,284 的 43%；其余 27,954（57%）来自多出的 12 次调用和更长的轨迹。首个主 Agent 输出在 10/12 个任务上与 baseline 不同，首个环境动作在 5/12 个任务上不同；同样带常驻前缀的 v2 分别是 8/12 和 2/12，v7、v11 因说明只在介入后加入而为 0/12。本轮的主 Agent 行为漂移是这几轮里最大的。
+
+### 复核
+
+独立标准库审计 301 项检查零失败：源码与七项输入哈希、两个上限、每集单一终态、baseline 隔离、EGAB 侧公开轨迹相等、同任务 reset 与示范一致、行序和 analysis 复算。事后重跑 `--analyze` 得到逐字节相同的分析结果。
+
+受影响代码 `tests/test_benchmark_alfworld.py` 40 项通过；`pytest tests -k "alfworld or collaboration or chat"` 通过 468 项、跳过 2 项。
+
+资产：[冻结合同](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/plan.json)、[24 集复算](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/run/analysis.json)、[独立审计输出](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/evidence-audit.txt)、[可复跑审计脚本](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/audit_evidence.py) 和 [启动记录](../../egab-core-research-20261016/alfworld-collaboration-rev3-20261026/launch.json)。
+
+结论：revision 3 的接入没有破坏原生循环，预算、终态和隔离全部成立；但在这个 7B 主 Agent 上，纯可选的求助入口实际上不会被使用。只要没有自动触发，协作机制就是空转，提示前缀本身还带来 11% 的输入 token 开销和可观察到的主 Agent 行为漂移。后续要么让求助入口在真实轨迹上被实际使用（例如恢复有界自动 check-in，并单独冻结重测），要么换成会主动提问的更强主 Agent；在此之前，本接口不存在可测量的协作收益。当前没有历史经验库、训练或独立泛化收益证据。
+
+## 接口重构：revision 4
+
+日期：2026-10-26。这次只改接入接口，不改动任何历史冻结产物：v11、rev3 及更早 campaign 的 `plan.json`、`source/` 快照、`run/` 与审计文件保持原样，仍按各自冻结的 revision 重放。revision 4 尚未接真实模型，下面全部是接口合同和工程测试证据，没有任何成功率或成本结论。
+
+### 改了什么
+
+| 位置 | revision 3 | revision 4 |
+| --- | --- | --- |
+| 可选工具说明 | 提示开头，距续写点 4,034–5,636 字符 | 追加在原生 transcript 的 `>` 续写标记之前 |
+| 已交付对话 | 仅在发生过交流后作为前缀插入提示开头 | 同样插入，但和说明一起放在续写点前 |
+| 自动介入 | 无，只有主 Agent 主动 `ask_egab:` | stagnation 与低预算 check-in，各每集至多一次 |
+| 回复后行为 | 无强制动作、无归一化重试、无宿主校验 | 不变 |
+| 原生 transcript | 逐字不变 | 逐字不变（只在末尾 `>` 前追加） |
+
+说明正文本身也重写：`OPTIONAL COLLABORATION TOOL:` 段落显式写出“你可以继续 `think:`、一条 household 命令、或一行 `ask_egab:`”，说明求助消耗一次主 Agent 调用、EGAB 看不到隐藏状态、且允许在被卡住之前就提问，最后附本集剩余请求数。这样说明和示范示范的是同一组续写选项，而不是让 `think: … >` 示范独占续写点。
+
+两类自动 check-in 直接复用 v11 的触发器与配额：连续四次纯 thought，或连续两次完全相同的 `(action, observation)`；以及最后八次主 Agent 调用前的低预算提醒。自动咨询在回执的 `context.automatic_trigger` 中标注，主动求助不带该字段。自动咨询只在调用方显式传入求助上限时启用，因此 revision 2/3 的冻结重放通过同一个类仍走纯聊天路径，不需要保留第二份实现。
+
+### 合同与测试
+
+`--freeze` 现在写入 `collaboration_interface_revision: 4`，以及 `interface_format`、`egab_auto_triggers`（stagnation / low_actor_budget 两条“at most once per episode”）、`egab_instruction_placement`、`egab_post_reply_action_required: false` 和 `egab_host_validation_feedback: false`。`--analyze` 对 revision 4 增加逐调用与逐交流检查：
+
+- 每条 actor 提示内恰好出现一次 `OPTIONAL COLLABORATION TOOL:`，位于续写点前的最后一行，且以 `Requests left in this episode: <n|unlimited>.` 加 `\n>` 结尾；非 actor 调用（EGAB 自身）的提示不得包含该说明。
+- 每个交流的 `trigger` 属于 `voluntary`/`stagnation`/`low_actor_budget`，两类自动触发器各自计数至多一，`voluntary` 交流不带 `automatic_trigger`。
+- `context` 只含 `actor_calls_used`、`actor_calls_remaining`、`automatic_trigger`，剩余调用数与冻结上限自洽；低预算交流的已用调用数必须已进入最后八次。
+- 回复序列化长度不超 `egab_max_delivery_chars`，且不出现 `followup`/`response_required` 之类的回复后强制字段。
+- 求助数上界取 `min(max_actor_calls, egab_max_requests)`，因为两类上限都可能终止聊天流。
+
+`tests/test_benchmark_alfworld.py` 新增三项针对 revision 4 的用例：说明落在续写点前且示范仍在提示开头、两类自动 check-in 各只发生一次、主动求助的后续提示同时含本集对话与剩余请求数；并断言不带求助上限构造的 `ChatActor` 保持 revision 2/3 的零自动咨询语义。`tests/test_collaboration_callers_v8.py` 的宿主合同断言同步改为尾部布局。当前完整结果：`tests/test_benchmark_alfworld.py` 与 `tests/test_collaboration_callers_v8.py` 共 64 项通过；`pytest tests -k "alfworld or collaboration or chat"` 通过 471 项、跳过 2 项。
+
+### 下一步
+
+revision 4 需要单独冻结并重跑完整 12 任务配对，才能回答“(a) 说明放在续写点前是否真的让 7B 主 Agent 用起可选入口，(b) 恢复的自动 check-in 是否至少与 v11 相当”，并同时报告调用数、token 和主 Agent 首个输出漂移。在这些数据出现之前，不能说 revision 4 有任何协作收益。真实模型运行与新一轮冻结需要单独授权。

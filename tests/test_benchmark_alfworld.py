@@ -10,12 +10,13 @@ import pytest
 from scripts.agent_model import ModelReply
 from scripts.benchmark_alfworld import (ACTOR_CONVERSATION_MAX_CHARS,
                                         AUTO_HELP_RECENT_OUTPUTS, AUTO_HELP_THINK_STREAK,
-                                        FEEDBACK_PROPOSAL_MAX_CHARS, PUBLIC_DEMO_FAMILY_KEYS,
-                                        BenchmarkLimit, CooperatingActor, SharedGeneration, SupportModel,
+                                        CHAT_TAIL, FEEDBACK_PROPOSAL_MAX_CHARS,
+                                        PUBLIC_DEMO_FAMILY_KEYS, BenchmarkLimit, ChatActor,
+                                        CooperatingActor, SharedGeneration, SupportModel,
                                         analyze, command_feedback, demonstration_manifest, freeze,
                                         observed_environment, public_demonstrations, resolve_host_action,
                                         same_requested_action)
-from scripts.collaboration_agent import EGAB
+from scripts.collaboration_agent import CollaborationConfig, EGAB
 
 
 class Helper:
@@ -159,8 +160,11 @@ def test_freeze_pins_the_two_public_demo_hashes_for_every_family(tmp_path):
         task["id"]: demonstration_manifest(public_demonstrations(prompts, task["family"])) for task in tasks}
     assert "Both models receive the same two" in plan["information"]
     assert "not evidence about this episode" in plan["information"]
-    assert plan["collaboration_interface_revision"] == 3
-    assert plan["egab_auto_triggers"] == {}
+    assert plan["collaboration_interface_revision"] == 4
+    assert set(plan["egab_auto_triggers"]) == {"stagnation", "low_actor_budget"}
+    assert all("at most once per episode" in text
+               for text in plan["egab_auto_triggers"].values())
+    assert "continuation marker" in plan["egab_instruction_placement"]
     assert plan["egab_post_reply_action_required"] is False
     assert plan["egab_host_validation_feedback"] is False
     assert {"scripts/collaboration_domain.py", "scripts/collaboration_information.py"} <= set(plan["source_hashes"])
@@ -506,6 +510,80 @@ def test_last_eight_actor_calls_trigger_one_budget_check_in():
     assert actor.complete("TASK TRACE\n>") == "go to bed 1"
     assert actor.exchanges[0]["trigger"] == "low_actor_budget"
     assert "actor_calls_remaining" in json.dumps(helper.requests[0])
+
+
+def chat_exchange(question, status="ok", trigger="voluntary", **extra):
+    reply = {"reply_id": "reply-000001", "status": status, "message": "Narrow finding.",
+             "sources": [], "delivered_evidence": []}
+    value = {"question": question, "trigger": trigger,
+             "context": {"actor_calls_used": 1, "actor_calls_remaining": 28}, "reply": reply}
+    value.update(extra)
+    return value
+
+
+def test_chat_actor_appends_its_notice_at_the_continuation_point():
+    helper = Helper()
+    session = EGAB(helper).start("Find the plate")
+    native = "NATIVE TASK TRANSCRIPT\n[END PUBLIC EXAMPLE react_put_1]\n>"
+    generation = Generation("go to cabinet 1")
+    actor = ChatActor(generation, session, max_actor_calls=29, max_requests=4)
+    assert actor.complete(native) == "go to cabinet 1"
+    prompt = generation.prompts[0]
+    assert prompt.startswith(native[:-1].rstrip() + "\n")
+    assert prompt.endswith(CHAT_TAIL.format(requests=4) + "\n>")
+    # Nothing is prepended: the demonstrations still sit at the prompt head.
+    assert not prompt.startswith("OPTIONAL COLLABORATION TOOL:")
+    assert prompt.index("[END PUBLIC EXAMPLE react_put_1]") < prompt.index(
+        "OPTIONAL COLLABORATION TOOL:")
+    assert not helper.requests and not actor.exchanges
+
+
+def test_chat_actor_stagnation_and_budget_checks_are_each_bounded_once():
+    helper = Helper({"message": "Go to cabinet 1.", "sources": []},
+                    {"message": "Report the remaining steps.", "sources": []})
+    session = EGAB(helper, config=CollaborationConfig(max_requests=4)).start(
+        "Find the plate and place it in cabinet")
+    generation = Generation("go to cabinet 2", "go to cabinet 2", "go to cabinet 2")
+    # Two identical public steps are the stagnation signal; the count of actor
+    # calls also puts the episode inside its final eight calls.
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    session.observe(action="examine cabinet 1", observation="The cabinet is empty.")
+    generation.calls = [{"role": "actor", "status": "completed"} for _ in range(22)]
+    actor = ChatActor(generation, session, max_actor_calls=29, max_requests=4)
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 2"
+    assert [item["trigger"] for item in actor.exchanges] == ["stagnation"]
+    assert actor.exchanges[0]["context"]["automatic_trigger"] == "stagnation"
+
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 2"
+    assert [item["trigger"] for item in actor.exchanges] == ["stagnation", "low_actor_budget"]
+    assert actor.exchanges[1]["context"]["automatic_trigger"] == "low_actor_budget"
+
+    generation.calls.extend({"role": "actor", "status": "completed"} for _ in range(2))
+    assert actor.complete("TASK TRACE\n>") == "go to cabinet 2"
+    assert len(actor.exchanges) == 2  # Neither automatic trigger repeats.
+    assert len(helper.requests) == 2
+
+
+def test_chat_actor_voluntary_chat_continues_with_its_question_in_the_tail():
+    helper = Helper({"message": "Take the red box.", "sources": []})
+    session = EGAB(helper, config=CollaborationConfig(max_requests=4)).start(
+        "Put the blue box on the table")
+    generation = Generation("ask_egab: Which box should I take?", "take blue box 1 from shelf 1",
+                            "take blue box 1 from shelf 1")
+    actor = ChatActor(generation, session, max_actor_calls=29, max_requests=4)
+    assert actor.complete("TASK TRACE\n>") == "take blue box 1 from shelf 1"
+    assert [item["trigger"] for item in actor.exchanges] == ["voluntary"]
+    assert "automatic_trigger" not in actor.exchanges[0]["context"]
+    assert "Which box should I take?" in json.dumps(helper.requests[0])
+    continuation = generation.prompts[1]
+    assert "EGAB CHAT SO FAR" in continuation
+    assert "Take the red box." in continuation
+    assert "Requests left in this episode: 3." in continuation
+    assert continuation.endswith("\n>")
+    # Revisions 2 and 3 keep their frozen chat-only behaviour through this class.
+    frozen = ChatActor(Generation("go to cabinet 1"), session, max_actor_calls=29)
+    assert frozen.complete("TASK TRACE\n>") == "go to cabinet 1"
+    assert not frozen.exchanges and len(helper.requests) == 1
 
 
 def test_post_help_retries_stop_at_four_actor_calls():

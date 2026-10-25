@@ -80,7 +80,7 @@ helper 的默认 read_public_evidence 只列出本次被省略或文本截断的
 
 默认不向 baseline 目录写文件。可选 --out 保存 events.jsonl 与 report.json；单任务报告保留会话格式，多任务报告包含 sessions 列表与累计 model_calls。日志回调失败记录在 sink_errors，不抹掉已有调用成本；报告不替代原任务评分。
 
-数据库新冻结默认 protocol 11、`--assistance-mode brief`；`--entry-control` 可增加静默控制臂。`--assistance-mode chat` 保留 v9/v10 显式聊天，已有缺少该字段的冻结计划仍按原聊天模式执行。ALFWorld 仍使用 collaboration_interface_revision=3。最新完整v11以7B actor和14B helper运行，历史baseline/B/C为4/2/1题，仍无任务净收益，详见[数据库实验](database-experience-benchmark.md)。旧冻结与结果不修改。Python 示例见[快速开始](quickstart.md)。
+数据库新冻结默认 protocol 11、`--assistance-mode brief`；`--entry-control` 可增加静默控制臂。`--assistance-mode chat` 保留 v9/v10 显式聊天，已有缺少该字段的冻结计划仍按原聊天模式执行。ALFWorld 使用 collaboration_interface_revision=4（说明在续写点前，stagnation/低预算 check-in 各每集至多一次）；revision 3 及更早冻结按其快照重放。最新完整v11以7B actor和14B helper运行，历史baseline/B/C为4/2/1题，仍无任务净收益，详见[数据库实验](database-experience-benchmark.md)。旧冻结与结果不修改。Python 示例见[快速开始](quickstart.md)。
 
 ## Advanced: Internal Loop Debugging
 

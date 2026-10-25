@@ -148,7 +148,7 @@ chat 直接进入会话内核；ask 经兼容 adapter 调用同一内核。切�
 
 ## 研究边界
 
-数据库新冻结默认 protocol 11、`--assistance-mode brief`，在正常 actor 生成前拉取可选建议；所有臂使用原系统提示，静默不注入消息。ALFWorld 仍使用 collaboration_interface_revision=3 显式聊天。原环境、执行和原生评分归主宿主，全部额外成本计入。旧冻结与负面结果不改写，交付通过不等于任务净收益。
+数据库新冻结默认 protocol 11、`--assistance-mode brief`，在正常 actor 生成前拉取可选建议；所有臂使用原系统提示，静默不注入消息。ALFWorld 使用 collaboration_interface_revision=4 显式聊天：可选工具说明放在原生续写点之前，并恢复每集各至多一次的 stagnation 与低预算 check-in。原环境、执行和原生评分归主宿主，全部额外成本计入。旧冻结与负面结果不改写，交付通过不等于任务净收益。
 
 EGAB 本体接受独立模型注入。数据库 benchmark 也可在冻结时用 `--helper-model-path/--helper-model-name` 指定独立 helper，保持主 Agent 的模型、提示与执行路径；默认仍用单 worker。独立 helper 的配置和权重哈希单独冻结，运行复用既有离线 worker，并将两模型实际调用合并为全局有序账本，用于咨询编号、题级和整臂成本。符合原 actor 合同的历史 baseline 仍可直接复用。
 

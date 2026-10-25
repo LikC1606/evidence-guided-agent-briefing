@@ -82,7 +82,7 @@
 
 1. 普通 `chat` 的 helper 回复只填 `message/sources`；提示、schema 和带完整工具外层的修复示例同源。问题直接写入正文，不再要求进度或观察请求表单。旧 `ask/reply_to/response_to` 握手由独立兼容 adapter 保留，和 chat 共享任务预算、截止时间及来源登记。
 2. 成功的资料工具结果按稳定 T 编号登记。长 T 来源只按模型实际可见节选进入本轮引用和交付，原公开来源保留以供显式回读；T 标为资料工具来源，不冒充历史经验。来源可见、主动引用、实际交付和主 Agent 采用仍分开记录。
-3. 历史 v10 的入口控制与 B/C 使用相同系统提示和 ASK 动作，返回五字段空帮助，不创建 EGAB 或使用经验，仍计 actor 调用。新默认为 v11 brief 模式；`--assistance-mode chat` 保留 v9/v10。分析保留控制相对 baseline、B/C 相对控制的逐题结果和成本。ALFWorld 仍使用 `collaboration_interface_revision=3`。
+3. 历史 v10 的入口控制与 B/C 使用相同系统提示和 ASK 动作，返回五字段空帮助，不创建 EGAB 或使用经验，仍计 actor 调用。新默认为 v11 brief 模式；`--assistance-mode chat` 保留 v9/v10。分析保留控制相对 baseline、B/C 相对控制的逐题结果和成本。ALFWorld 使用 `collaboration_interface_revision=4`：说明前移到续写点、恢复有界自动 check-in；rev3 的零主动求助与负成本结论保持冻结。
 4. 经验检索准备由领域 adapter 的 `prepare_experience(...)` 统一负责；relevance、stale_limit、char_budget、fact_limit 省略诊断及容量退役数独立保存在 report/event，不挤占 snapshot。通用 adapter 不自动归纳经验。主 Agent 使用 start/observe/brief/chat/close，环境执行与最终提交由主 Agent 决定。
 
 v10 的 B/C 分别 7/7、6/6 次咨询形成合法交付，没有交付超限、helper协议错误或回复工具拒绝。C实际引用15个唯一历史来源，产生18次引用和23次依赖正文交付事件；B/C相对空帮助仍没有reward改善，token分别多5.62%和6.92%。来源交付不能证明语义正确、采纳或收益。同一开发40题已反复使用，不作heldout或显著性结论。

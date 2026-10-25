@@ -1,0 +1,27 @@
+{
+  "contract_version": "egab.m1.source_pack_freeze.v1",
+  "date": "2026-09-21",
+  "task_id": "yelp-review-full-hardened-v2",
+  "task_slug": "yelp-review-full-hardened-v2",
+  "task_family": "Text Classification",
+  "execution_mode": "supervised_modeling",
+  "metric": "top1_accuracy",
+  "code_baseline": "925a110cebf041e731d275b4c99d64c62f34416d",
+  "source_pack_root": "assets/confirmatory_tasks/yelp-review-full/prior_v1",
+  "frozen_before_runs": true,
+  "note": "来源包与代码快照在 M1 阶段、任何本轮下游结果产生前冻结，取自本机 yelp prior_v1。未含隐藏答案/评测标签/其它组轨迹/endpoint。数据集物料化仍需外部 Yelp Review Full HuggingFace snapshot（HF 本环境不可达，见 M0 检查）。内容样板仅依赖冻结来源包，不依赖数据集。",
+  "sources": [
+    {"source_id": "S001", "title": "Wang & Manning 2012, Baselines and Bigrams (ACL P12-2018)", "snapshot_hash": "sha256:a0487802913f521e5f6fb906e0dab64ae55d7fabf72fa60fb6a5a9fe143874ef"},
+    {"source_id": "S002", "title": "scikit-learn 1.7 text feature extraction / TfidfVectorizer", "snapshot_hash": "sha256:27161094c897e17961f2b4f09c1180b1a4d4444db1d52eaaeb9b634db1928991"},
+    {"source_id": "S003", "title": "scikit-learn 1.7 sparse-feature text classification example", "snapshot_hash": "sha256:3196d56f0243ff760463db221740eeb01c9e93957c9d3a44242e111ad29946fc"}
+  ],
+  "public_code_snapshot": {"file": "agent_workspace/train.py", "sha256": "sha256:5c83d6072bdf603849811d7d5e8194d3ffda7f9720974eb9c728c9e2af37cdbe"},
+  "current_auto_freeze": {
+    "prior_cards_json": "prior_v1/prior_cards.json",
+    "prior_cards_sha256": "sha256:68075b24cfa2cf57492555f9b27a42838dfa4873b7b1041485a9cd1a71b4d87f",
+    "free_text_prior_md": "prior_v1/free_text_prior.md",
+    "free_text_prior_sha256": "sha256:8d5d19548bc532c1c731d8a3aa409883608cf9d0aae235519d1397ff515289a1",
+    "review_status": "proxy_reviewed (non-human)",
+    "note": "Y001-Y004 候选路线卡冻结于运行前；仅 proxy 审阅，无人工核对、无 endpoint。"
+  }
+}

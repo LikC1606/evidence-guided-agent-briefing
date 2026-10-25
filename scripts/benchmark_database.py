@@ -12,10 +12,10 @@ import argparse
 from collections import Counter
 from contextlib import contextmanager
 from copy import deepcopy
-from dataclasses import asdict
 import hashlib
 import importlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -31,9 +31,12 @@ if __package__ in (None, ""):
 
 from scripts.agent_model import ModelReply
 from scripts.collaboration_agent import CollaborationConfig, EGAB
-from scripts.database_assistance import (advice_problem, contradicted_schema_claim, public_tools, unsupported_mapping)
+from scripts.database_assistance import (advice_problem, catalog_problem, schema_problem,
+                                         contradicted_schema_claim, public_tools, unsupported_mapping)
+from scripts.database_investigation import (multiple_statement_problem, observation_commands,
+                                             unsupported_result_claim)
 from scripts.database_task_contract import build_task_contract, assess_query, assess_answer
-from scripts.database_evidence import annotate_receipt, blocked_sql
+from scripts.database_evidence import annotate_receipt, blocked_sql, normalize_sql
 from scripts.experience_memory import ExperienceBank
 from scripts.collaboration_evidence import (
     EVIDENCE_SLOT, actor_context, historical_properties, historical_projection,
@@ -47,12 +50,29 @@ UPSTREAM_COMMIT = "5f8c50eb1e84b2eda2ef4faff757dfc812a0ea26"
 ARMS = ("baseline", "egab_no_experience", "egab_experience")
 ENTRY_CONTROL_ARM = "entry_control"
 SUPPORTED_ARMS = ARMS + (ENTRY_CONTROL_ARM,)
+CALLER_DEFAULTS = {
+    "query_budget": 15,
+    "actor_max_calls_per_question": 24, "actor_max_tokens": 512, "actor_history_chars": 48000,
+    "helper_max_tokens": 512, "helper_calls_per_question": 6, "helper_requests_per_question": 6,
+    "helper_steps_per_request": 2, "helper_timeout_seconds": 20, "helper_max_delivery_chars": 12000,
+    "response_timeout_seconds": 60, "question_wall_seconds": 240,
+    "memory_max_facts": 48, "memory_max_chars": 8000,
+}
+BASELINE_CONTRACT_REVISION = 1
+BASELINE_COMPATIBILITY_FIELDS = (
+    "upstream_commit", "upstream_hashes", "dataset_repository", "dataset_revision",
+    "model", "model_revision", "model_hashes", "context_tokens", "decoding",
+    "task", "schedule", "variant", "task_seed", "questions_per_sequence",
+    "pre_migration_questions", "query_budget", "actor_prompt_sha256",
+    "actor_max_calls_per_question", "actor_max_tokens", "actor_history_chars",
+    "response_timeout_seconds", "question_wall_seconds",
+)
 SOURCE_FILES = (
     "scripts/__init__.py", "scripts/benchmark_database.py", "scripts/local_model_worker.py",
     "scripts/experience_memory.py", "scripts/database_evidence.py", "scripts/agent.py", "scripts/agent_model.py",
     "scripts/agent_tools.py", "scripts/collaboration_agent.py", "scripts/operation_memory.py",
     "scripts/fire_memory_conditions.py",
-    "scripts/database_assistance.py", "scripts/database_task_contract.py",
+    "scripts/database_assistance.py", "scripts/database_task_contract.py", "scripts/database_investigation.py",
     "scripts/collaboration_evidence.py", "scripts/collaboration_domain.py",
     "scripts/collaboration_information.py",
     "scripts/collaboration_reply.py", "scripts/collaboration_legacy.py",
@@ -156,8 +176,20 @@ def working_directory(path):
         os.chdir(previous)
 
 
+def _select_arms(arms, available):
+    selected = list(available if arms is None else arms)
+    if not selected or len(set(selected)) != len(selected) or any(arm not in available for arm in selected):
+        raise ValueError("arms must select unique supported arms from: " + ", ".join(available))
+    return selected
+
+
 def freeze(upstream, assets, model_path, out, *, run_indices=(0,), model_name="Qwen/Qwen2.5-7B-Instruct",
-           query_guard_arms=(), entry_control=False):
+           query_guard_arms=(), entry_control=False, baseline_from=None, assistance_mode="brief",
+           helper_model_path=None, helper_model_name=None, helper_model_revision=None,
+           helper_context_tokens=None, semantic_assistance=False,
+           reserve_answer_check_requests=0, reserve_answer_check_calls=0,
+           max_answer_repairs=0, arms=None, helper_calls_per_question=None,
+           helper_requests_per_question=None, helper_timeout_seconds=None):
     """Snapshot source/configuration before model inference; never overwrite a run."""
     upstream, assets, model_path = [Path(p).resolve(strict=True) for p in (upstream, assets, model_path)]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=upstream, text=True).strip()
@@ -168,10 +200,54 @@ def freeze(upstream, assets, model_path, out, *, run_indices=(0,), model_name="Q
     indices = list(run_indices)
     if not indices or any(type(i) is not int or i < 0 for i in indices) or len(set(indices)) != len(indices):
         raise ValueError("run_indices must be unique nonnegative integers")
+    arms = _select_arms(ARMS if arms is None else arms, SUPPORTED_ARMS)
+    if entry_control and ENTRY_CONTROL_ARM not in arms:
+        arms.append(ENTRY_CONTROL_ARM)
+    entry_control = ENTRY_CONTROL_ARM in arms
+    helper_limits = {}
+    for name, value in (("helper_calls_per_question", helper_calls_per_question),
+                        ("helper_requests_per_question", helper_requests_per_question)):
+        if value is not None:
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"{name} must be a positive integer")
+            helper_limits[name] = value
+    if helper_timeout_seconds is not None:
+        if (type(helper_timeout_seconds) not in (int, float)
+                or not math.isfinite(helper_timeout_seconds) or helper_timeout_seconds <= 0):
+            raise ValueError("helper_timeout_seconds must be a positive finite number")
+        helper_limits["helper_timeout_seconds"] = helper_timeout_seconds
     query_guard_arms = list(query_guard_arms)
     if (len(set(query_guard_arms)) != len(query_guard_arms)
             or any(arm not in ARMS[1:] for arm in query_guard_arms)):
         raise ValueError("query_guard_arms may contain each collaboration arm once; baseline is invariant")
+    if assistance_mode not in {"brief", "chat"}:
+        raise ValueError("assistance_mode must be brief or chat")
+    if type(semantic_assistance) is not bool:
+        raise ValueError("semantic_assistance must be a boolean")
+    for name, value in (("reserve_answer_check_requests", reserve_answer_check_requests),
+                        ("reserve_answer_check_calls", reserve_answer_check_calls),
+                        ("max_answer_repairs", max_answer_repairs)):
+        if type(value) is not int or value < 0:
+            raise ValueError(f"{name} must be a nonnegative integer")
+    if not semantic_assistance and any((reserve_answer_check_requests,
+                                        reserve_answer_check_calls, max_answer_repairs)):
+        raise ValueError("answer-check budgets require semantic_assistance")
+    helper_model = None
+    if helper_model_path is not None:
+        if not isinstance(helper_model_name, str) or not helper_model_name.strip():
+            raise ValueError("helper_model_name is required with helper_model_path")
+        if helper_context_tokens is not None and (type(helper_context_tokens) is not int or helper_context_tokens <= 0):
+            raise ValueError("helper_context_tokens must be a positive integer")
+        helper_path = Path(helper_model_path).resolve(strict=True)
+        helper_hashes = {p.name: digest(p) for p in sorted(helper_path.iterdir())
+                         if p.is_file() and p.suffix in (".json", ".txt", ".safetensors")}
+        if not any(name.endswith(".safetensors") for name in helper_hashes):
+            raise ValueError("No local helper model weights found")
+        helper_model = {"model": helper_model_name, "model_path": str(helper_path),
+                        "model_revision": helper_model_revision, "model_hashes": helper_hashes,
+                        "context_tokens": helper_context_tokens or 24576}
+    elif any(option is not None for option in (helper_model_name, helper_model_revision, helper_context_tokens)):
+        raise ValueError("helper_model_path is required for helper model options")
     db_inputs = {}
     asset_manifest = json.loads((assets / "manifest.json").read_text())
     expected_assets = {entry["name"]: entry for entry in asset_manifest["files"]}
@@ -211,27 +287,28 @@ def freeze(upstream, assets, model_path, out, *, run_indices=(0,), model_name="Q
                     if p.is_file() and p.suffix in (".json", ".txt", ".safetensors")}
     if not any(name.endswith(".safetensors") for name in model_hashes):
         raise ValueError("No local model weights found")
-    arms = [*ARMS, ENTRY_CONTROL_ARM] if entry_control else list(ARMS)
-    protocol_revision = 10 if entry_control else 9
+    protocol_revision = 11 if assistance_mode == "brief" else (10 if entry_control else 9)
     plan = {
         "schema": "egab.clbench.database.v2", "protocol_revision": protocol_revision, "campaign": out.name,
+        "assistance_mode": assistance_mode,
+        # Increment when the baseline execution contract changes, independently
+        # of helper/experience revisions. Existing v7-v10 plans use revision 1.
+        "baseline_contract_revision": BASELINE_CONTRACT_REVISION,
         "paper": "https://arxiv.org/abs/2606.05661", "upstream_commit": revision,
         "task": "database_exploration", "schedule": "default", "variant": "schema_drift",
         "task_seed": 42, "run_indices": indices, "arms": arms,
-        "questions_per_sequence": 40, "pre_migration_questions": 20, "query_budget": 15,
-        "actor_max_calls_per_question": 24, "actor_max_tokens": 512,
-        "actor_history_chars": 48000,
-        "helper_max_tokens": 512, "consolidation_max_tokens": 768,
-        "helper_calls_per_question": 6, "helper_requests_per_question": 3,
-        "helper_steps_per_request": 2, "helper_timeout_seconds": 20,
-        "helper_max_delivery_chars": 12000,
+        "questions_per_sequence": 40, "pre_migration_questions": 20,
+        **CALLER_DEFAULTS,
+        **helper_limits,
+        "consolidation_max_tokens": 768,
         "helper_feedback_triggers": [],
         "consolidation_calls_per_question": 0,
-        "semantic_assistance": False, "reserve_answer_check_requests": 0,
-        "reserve_answer_check_calls": 0, "max_answer_repairs": 0,
+        "semantic_assistance": semantic_assistance,
+        "reserve_answer_check_requests": reserve_answer_check_requests,
+        "reserve_answer_check_calls": reserve_answer_check_calls,
+        "max_answer_repairs": max_answer_repairs,
         "max_query_rejections_without_observation": 4,
-        "response_timeout_seconds": 60, "consolidation_timeout_seconds": 60,
-        "question_wall_seconds": 240, "memory_max_facts": 48, "memory_max_chars": 8000,
+        "consolidation_timeout_seconds": 60,
         "model": model_name, "model_path": str(model_path), "model_hashes": model_hashes,
         "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
         "dataset_repository": asset_manifest["dataset_repository"],
@@ -263,8 +340,77 @@ def freeze(upstream, assets, model_path, out, *, run_indices=(0,), model_name="Q
         "information": "Worker receives public prompt, executed SQL/results and optional EGAB advice only. No benchmark files, DB paths, future questions, private reference SQL or scorer metadata are supplied to model or helper.",
         "cost": "All actor/helper/consolidation calls, errors, tokens and elapsed time logged. Local GPU inference has no external model API charge; hardware cost is not estimated.",
     }
+    if helper_model is not None:
+        plan["helper_model"] = helper_model
+    if assistance_mode == "brief":
+        plan.update(
+            collaboration="B/C poll session.brief before normal actor generation. EGAB uses public task progress "
+                          "and new relevant experience to decide whether to advise; None adds no actor message. "
+                          "observe/start/close use no model. Suggestions use the shared helper request/call budget; "
+                          "the actor alone executes SQL and submits answers. No extra actor reconsideration call.",
+            shared_actor="All arms use unchanged ACTOR_INSTRUCTIONS and QUERY/ANSWER grammar. "
+                         "No ASK_EGAB entry extension. Silent B/C and entry_control inputs equal baseline inputs.",
+            collaboration_actor_prompt_sha256=plan["actor_prompt_sha256"],
+            context_delivery="brief_reply_v2: each nonempty reply delivers message, source IDs and selected "
+                             "public evidence bodies. No message, evidence slot or prompt extension on None.",
+            entry_control={"enabled": bool(entry_control), "arm": ENTRY_CONTROL_ARM,
+                           "purpose": "Silent host control with baseline actor input and no EGAB work.",
+                           "system_prompt": "ACTOR_INSTRUCTIONS, byte-identical in every arm",
+                           "chat_actions": None},
+        )
+    if baseline_from is not None:
+        plan["baseline_reuse"] = pin_baseline(plan, baseline_from, out)
     write_new(out / "plan.json", plan)
     return plan
+
+
+def pin_baseline(plan, source_campaign, destination):
+    """Freeze completed baseline results without importing historical model calls."""
+    source_campaign = Path(source_campaign).resolve(strict=True)
+    source_plan_path = source_campaign / "plan.json"
+    previous = json.loads(source_plan_path.read_text())
+    mismatches = [key for key in BASELINE_COMPATIBILITY_FIELDS
+                  if key not in previous or previous[key] != plan[key]]
+    previous_contract = previous.get("baseline_contract_revision")
+    if previous_contract is None and previous.get("protocol_revision") in (7, 8, 9, 10):
+        previous_contract = 1
+    if previous_contract != plan["baseline_contract_revision"]:
+        mismatches.append("baseline_contract_revision")
+    worker = "scripts/local_model_worker.py"
+    if previous.get("source_hashes", {}).get(worker) != plan["source_hashes"][worker]:
+        mismatches.append("local_model_worker")
+    def database_hashes(value):
+        return {name: (item["sha256"], item["bytes"])
+                for name, item in value["database_inputs"].items()}
+
+    if database_hashes(previous) != database_hashes(plan):
+        mismatches.append("database_inputs")
+    if mismatches:
+        raise ValueError("Baseline reuse requires matching inputs: " + ", ".join(mismatches))
+
+    results = {}
+    for run_index in plan["run_indices"]:
+        source = source_campaign / "run" / f"baseline--run-{run_index}--result.json"
+        record = json.loads(source.read_text())
+        outcomes = record.get("outcomes", [])
+        count = plan["questions_per_sequence"]
+        if (run_index not in previous["run_indices"] or record.get("arm") != "baseline"
+                or record.get("run_index") != run_index
+                or record.get("metrics", {}).get("total_questions") != count
+                or len(outcomes) != count
+                or [item.get("instance_index") for item in outcomes] != list(range(count))
+                or len({item.get("instance_id") for item in outcomes}) != count):
+            raise ValueError(f"Baseline reuse requires a complete baseline for run {run_index}")
+        results[str(run_index)] = {"path": f"baseline/{source.name}",
+                                   "sha256": digest(source), "source_result": str(source)}
+    frozen = destination / "baseline"
+    frozen.mkdir()
+    shutil.copyfile(source_plan_path, frozen / "plan.json")
+    for item in results.values():
+        shutil.copyfile(item["source_result"], destination / item["path"])
+    return {"source_campaign": str(source_campaign),
+            "source_plan": {"path": "baseline/plan.json", "sha256": digest(frozen / "plan.json")},
+            "results": results}
 
 
 def verify_snapshot(campaign):
@@ -282,6 +428,16 @@ def verify_snapshot(campaign):
     for name, expected in plan["model_hashes"].items():
         if digest(Path(plan["model_path"]) / name) != expected:
             raise ValueError(f"Model changed: {name}")
+    helper_model = plan.get("helper_model")
+    if helper_model:
+        for name, expected in helper_model["model_hashes"].items():
+            if digest(Path(helper_model["model_path"]) / name) != expected:
+                raise ValueError(f"Helper model changed: {name}")
+    reuse = plan.get("baseline_reuse")
+    if reuse:
+        for item in (reuse["source_plan"], *reuse["results"].values()):
+            if digest(campaign / item["path"]) != item["sha256"]:
+                raise ValueError(f"Frozen baseline changed: {item['path']}")
     return plan
 
 
@@ -355,10 +511,45 @@ class PipeModel:
         self._stderr.close()
 
 
+class RoleRoutedModel:
+    """Two local workers behind the host's existing model and cost interface."""
+
+    def __init__(self, actor, helper, log_path):
+        self.actor, self.helper = actor, helper
+        self.model, self.helper_model_name = actor.model, helper.model
+        self.calls, self.context = [], {}
+        self._log = Path(log_path).open("x", encoding="utf-8")
+
+    def generate(self, messages, *, role="actor", max_tokens=512, timeout=60):
+        client = self.helper if role in {"helper", "consolidation", "helper_preflight"} else self.actor
+        client.context = deepcopy(self.context)
+        start = len(client.calls)
+        try:
+            return client.generate(messages, role=role, max_tokens=max_tokens, timeout=timeout)
+        finally:
+            # PipeModel records failed calls too. Preserve its full record while
+            # giving every role one host-wide order for consultation IDs/costs.
+            for call in client.calls[start:]:
+                record = {**call, "call_id": len(self.calls) + 1, "model": client.model}
+                self.calls.append(record)
+                self._log.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
+            self._log.flush()
+
+    def close(self):
+        try:
+            self.helper.close()
+        finally:
+            try:
+                self.actor.close()
+            finally:
+                self._log.close()
+
+
 class RoleModel:
     def __init__(self, model, role, max_tokens, remaining=None):
         self.client, self.role, self.max_tokens = model, role, max_tokens
-        self.model = getattr(model, "model", None)
+        self.model = (getattr(model, "helper_model_name", getattr(model, "model", None))
+                      if role in {"helper", "consolidation"} else getattr(model, "model", None))
         self.remaining = remaining
         self.fatal_error = None
 
@@ -387,10 +578,47 @@ def public_query(query):
 ADVICE_PREFIX = "Optional EGAB advice (not an executed action):\n"
 
 
+def collaboration_config(plan, *, retain_experience):
+    """Use the same task resources for live and public-cut collaboration."""
+    plan = {**CALLER_DEFAULTS, **plan}
+    return CollaborationConfig(
+        max_steps=plan.get("helper_steps_per_request", 2),
+        max_model_calls=plan.get("helper_calls_per_question", 6),
+        max_requests=plan.get("helper_requests_per_question", CALLER_DEFAULTS["helper_requests_per_question"]),
+        timeout=plan.get("helper_timeout_seconds", 20),
+        max_delivery_chars=plan.get("helper_max_delivery_chars", 12000),
+        memory_max_facts=plan["memory_max_facts"],
+        memory_max_chars=plan["memory_max_chars"],
+        retain_experience=retain_experience,
+    )
+
+
+def collaboration_context(plan, receipt_count, *, actor_calls=None):
+    context = {"queries_executed": receipt_count,
+               "queries_remaining": max(0, plan.get("query_budget", 15) - receipt_count)}
+    if actor_calls is not None:
+        context["actor_calls_remaining"] = max(0, plan["actor_max_calls_per_question"] - actor_calls)
+    return context
+
+
+def collaboration_advice_message(data):
+    advice = deepcopy(data)
+    if advice.get("status") == "ok":
+        commands = observation_commands(advice.get("message", ""))
+        if len(commands) == 1 and not multiple_statement_problem(commands[0]):
+            # Translate an already delivered suggestion into the actor's native
+            # grammar. No action is selected or executed here. Keeping the SQL
+            # intact avoids losing paired fields or adding guessed filters when
+            # the actor copies it out of a paragraph.
+            advice["suggested_action"] = {"action": "QUERY", "content": commands[0]}
+            advice["suggestion_scope"] = ("Optional next QUERY, not executed. If using it, preserve its "
+                                          "columns and predicates; they target a specific evidence gap.")
+    return {"role": "user", "content": ADVICE_PREFIX + json.dumps(advice, ensure_ascii=False)}
+
+
 def advice_sql(message):
-    """Check explicitly quoted SQL; execution proposals are checked separately."""
-    candidates = re.findall(r"```(?:sql|sqlite)\s*\n?(.*?)```", message, flags=re.I | re.S)
-    candidates.extend(re.findall(r"`((?:SELECT|WITH|PRAGMA|EXPLAIN)\b[^`]+)`", message, flags=re.I))
+    """Check explicit advice commands; execution proposals are checked separately."""
+    candidates = observation_commands(message)
     # Explicit parentheses bound these commands even when the model uses prose.
     candidates.extend(re.findall(
         r"\bPRAGMA\s+(?:table_info|table_xinfo|foreign_key_list)\s*\(\s*(?:[A-Za-z_]\w*|'[^'\n]+'|\"[^\"\n]+\")\s*\)",
@@ -427,6 +655,10 @@ class DatabaseSession:
     def explicit_chat(self):
         return self.plan.get("protocol_revision", 0) >= 8
 
+    def pre_action_brief(self):
+        # Older frozen plans deliberately keep their original chat behavior.
+        return self.plan.get("assistance_mode", "chat") == "brief"
+
     def query_guard(self):
         if self.on_demand():
             return self.arm not in ("baseline", ENTRY_CONTROL_ARM) and self.arm in self.plan.get("query_guard_arms", [])
@@ -443,6 +675,63 @@ class DatabaseSession:
 
     def semantic_assistance(self):
         return self.arm not in ("baseline", ENTRY_CONTROL_ARM) and self.plan.get("semantic_assistance", False)
+
+    def semantic_context(self, context=None):
+        """Add the bounded task contract and latest host diagnostics to helper calls.
+
+        The on-demand protocol owns the request lifecycle in ``CollaborationSession``
+        rather than in this adapter, so semantic callers must pass the same
+        caller-owned context explicitly on both ``brief`` and ``ask`` paths.  Keep
+        this seam small and detached: the helper may read these fields, but it
+        cannot mutate the session contract or receipts.
+        """
+        context = dict(context or {})
+        if self.semantic_assistance():
+            def helper_diagnostic(diagnostic):
+                # The host persists canonical Qn:Om receipt IDs; this session
+                # exposes its current receipts as Om. Advice must cite the IDs
+                # it can actually select, without losing historical Q IDs.
+                value = deepcopy(diagnostic)
+                if value:
+                    for item in [value, *value.get("blocking_issues", []), *value.get("warnings", [])]:
+                        if "evidence_ids" in item:
+                            prefix = f"Q{self.current['question_index']}:"
+                            item["evidence_ids"] = [identifier.removeprefix(prefix)
+                                                    for identifier in item["evidence_ids"]]
+                return value
+            context.update(
+                task_contract=deepcopy(self.task_contract),
+                last_query_diagnostic=helper_diagnostic(self.current.get("last_query_diagnostic")),
+                last_answer_diagnostic=helper_diagnostic(self.current.get("last_answer_diagnostic")),
+            )
+        return context
+
+    def semantic_request(self, request):
+        """Keep helper suggestions tied to the original task conditions."""
+        if not self.semantic_assistance():
+            return request
+        return request + ("\nKeep every original condition and aggregation grain. A missing column calls for "
+                          "schema/role discovery, never deleting the condition. Distinguish unresolved mapping, "
+                          "units and joins from observed facts. Suggest one exact QUERY with a clear evidence target, "
+                          "or explicitly request a missing observation. Empty name searches must broaden. "
+                          "Use calculate only for explicit supported operands; do not infer a formula from them.")
+
+    def semantic_call_allowance(self, trigger):
+        """Leave the configured final-check budget available during brief polling."""
+        report = self.collaboration.report()
+        request_limit = self.collaboration.config.max_requests
+        calls = report["remaining_model_calls"]
+        if trigger != "answer_check":
+            if request_limit is not None:
+                request_limit -= self.plan.get("reserve_answer_check_requests", 0)
+            calls -= self.plan.get("reserve_answer_check_calls", 0)
+        reason = ("reserved_final_request" if request_limit is not None
+                  and report["requests"] >= request_limit else
+                  "reserved_final_calls" if calls <= 0 else None)
+        if reason:
+            self.current.setdefault("consultation_skips", []).append({"trigger": trigger, "reason": reason})
+            return 0
+        return calls
 
     def public_constraints(self):
         return [item for item in self.constraints()
@@ -493,7 +782,8 @@ class DatabaseSession:
                 return (1, int(historical.group(1)), int(historical.group(2)))
             return (0, 0, 0)
         selected.sort(key=observation_order)
-        return unsupported_mapping(text, selected) or contradicted_schema_claim(text, selected)
+        return (unsupported_mapping(text, selected, task=task) or contradicted_schema_claim(text, selected)
+                or unsupported_result_claim(text))
 
     def query_recovery(self):
         """Bound rejected proposals without executing or inventing an action.
@@ -548,9 +838,8 @@ class DatabaseSession:
     def consult_chat(self, question, *, candidate=None):
         """Translate only an actor's explicit message to the common tool."""
         call_start = len(self.model.calls)
-        context = {"queries_executed": len(self.receipts),
-                   "queries_remaining": max(0, self.plan.get("query_budget", 15) - len(self.receipts))}
-        arguments = {"question": question, "context": context}
+        context = self.semantic_context(collaboration_context(self.plan, len(self.receipts)))
+        arguments = {"question": self.semantic_request(question), "context": context}
         if candidate is not None:
             arguments["candidate"] = candidate
         if self.arm == ENTRY_CONTROL_ARM:
@@ -567,7 +856,7 @@ class DatabaseSession:
             data = self.collaboration.as_tool().execute(arguments)
         if self.helper_model is not None and self.helper_model.fatal_error is not None:
             raise self.helper_model.fatal_error
-        actor_message = ADVICE_PREFIX + json.dumps(data, ensure_ascii=False)
+        actor_message = collaboration_advice_message(data)["content"]
         previous = self.current["consultations"][-1]["reply"] if self.current["consultations"] else None
         new_delivery = previous is None or previous["reply_id"] != data["reply_id"]
         # Every explicit tool call needs a result, including a cached budget
@@ -591,6 +880,46 @@ class DatabaseSession:
             "delivered_monotonic": time.monotonic()})
         return data
 
+    def consult_brief(self):
+        if self.collaboration is None or self.remaining() <= 2:
+            return None
+        options = {}
+        if self.semantic_assistance():
+            allowance = self.semantic_call_allowance("brief")
+            if allowance <= 0:
+                return None
+            options["max_model_calls"] = allowance
+        context = self.semantic_context(collaboration_context(
+            self.plan, len(self.receipts), actor_calls=self.current["actor_calls"]))
+        call_start, request_start = len(self.model.calls), self.collaboration.requests
+        reply = self.collaboration.brief(context=context, **options)
+        if self.helper_model.fatal_error is not None:
+            raise self.helper_model.fatal_error
+        report = self.collaboration.report()
+        self.current["experience_snapshot"] = deepcopy(report["experience_snapshot"])
+        self.current["retrieval_diagnostics"] = deepcopy(report["retrieval_diagnostics"])
+        if self.collaboration.requests == request_start:
+            return None
+        delivered = reply is not None and self.remaining() > 0
+        data = reply.to_dict() if reply is not None else None
+        attempt = {"trigger": "brief", "receipt_count": len(self.receipts), "context": context,
+                   "call_ids": [call.get("call_id", call_start + index + 1)
+                                for index, call in enumerate(self.model.calls[call_start:])],
+                   "reply": data, "actor_delivery_new": delivered,
+                   "delivery_after_actor_calls": self.current["actor_calls"],
+                   "response_deadline_monotonic": self.response_deadline}
+        if not delivered:
+            attempt["status"] = "late_helper_response" if reply is not None else "no_advice"
+            self.current.setdefault("brief_attempts", []).append(attempt)
+            return None
+        message = collaboration_advice_message(data)
+        actor_message = message["content"]
+        self.messages.append(message)
+        self.current["consultations"].append({**attempt, "actor_advice": actor_message,
+            "actor_evidence_ids": [item["evidence_id"] for item in data["delivered_evidence"]],
+            "delivered_monotonic": time.monotonic()})
+        return data
+
     def consult_on_demand(self, trigger, request, *, candidate=None):
         if self.collaboration is None or self.remaining() <= 2:
             return None
@@ -599,10 +928,19 @@ class DatabaseSession:
         if trigger != "explicit" and (report["remaining_model_calls"] <= 0 or
                 request_limit is not None and report["requests"] >= request_limit):
             return None
+        options = {}
+        if self.semantic_assistance():
+            allowance = self.semantic_call_allowance(trigger)
+            if allowance <= 0:
+                return None
+            options["max_model_calls"] = allowance
         call_start = len(self.model.calls)
-        context = {"trigger": trigger, "queries_executed": len(self.receipts),
-                   "queries_remaining": max(0, self.plan.get("query_budget", 15) - len(self.receipts))}
-        reply = self.collaboration.ask(request, candidate=candidate, context=context)
+        context = self.semantic_context({"trigger": trigger, "queries_executed": len(self.receipts),
+                   "queries_remaining": max(0, self.plan.get("query_budget", 15) - len(self.receipts))})
+        # Brief uses the same modern reply and source delivery as chat. The
+        # legacy observation-request handshake remains exclusive to old plans.
+        discuss = self.collaboration.chat if self.pre_action_brief() else self.collaboration.ask
+        reply = discuss(self.semantic_request(request), candidate=candidate, context=context, **options)
         if self.helper_model.fatal_error is not None:
             raise self.helper_model.fatal_error
         data = reply.to_dict()
@@ -610,6 +948,23 @@ class DatabaseSession:
         if self.remaining() <= 0:
             data.update(kind="unavailable", status="late_helper_response",
                         message="EGAB response arrived after the host deadline.")
+        if self.pre_action_brief():
+            actor_message = collaboration_advice_message(data)["content"]
+            self.messages.append({"role": "user", "content": actor_message})
+            report = self.collaboration.report()
+            self.current["experience_snapshot"] = deepcopy(report.get("experience_snapshot", {}))
+            self.current["retrieval_diagnostics"] = deepcopy(report.get("retrieval_diagnostics", {}))
+            self.current["consultations"].append({
+                "trigger": trigger, "receipt_count": len(self.receipts), "context": context,
+                "candidate": deepcopy(candidate),
+                "call_ids": [call.get("call_id", call_start + index + 1)
+                             for index, call in enumerate(self.model.calls[call_start:])],
+                "reply": data, "raw_reply": raw_reply, "actor_advice": actor_message,
+                "actor_evidence_ids": [item["evidence_id"] for item in data["delivered_evidence"]],
+                "delivery_after_actor_calls": self.current["actor_calls"],
+                "response_deadline_monotonic": self.response_deadline,
+                "delivered_monotonic": time.monotonic()})
+            return data
         # Evidence retrieval, projection, citation tracking and accumulation are
         # EGAB implementation responsibilities. This adapter delivers the reply
         # and lets the session maintain its single actor evidence slot.
@@ -643,7 +998,7 @@ class DatabaseSession:
 
     def parse_actor_proposal(self, text):
         """Handle local collaboration actions before the native QUERY/ANSWER seam."""
-        if not self.on_demand() or self.arm == "baseline":
+        if not self.on_demand() or self.arm == "baseline" or self.pre_action_brief():
             return parse_database_action(text), None
         value = strict_object(text)
         if value.get("action") == "ASK_EGAB":
@@ -676,7 +1031,7 @@ class DatabaseSession:
             return self.consult_on_demand(trigger, request, candidate=candidate)
         if self.collaboration is None or self.remaining() <= 2:
             return None
-        request_limit = self.plan.get("helper_requests_per_question", 3)
+        request_limit = self.plan.get("helper_requests_per_question", CALLER_DEFAULTS["helper_requests_per_question"])
         remaining_calls = self.collaboration.report()["remaining_model_calls"]
         if self.semantic_assistance() and trigger != "answer_check":
             request_limit -= self.plan.get("reserve_answer_check_requests", 1)
@@ -690,17 +1045,9 @@ class DatabaseSession:
                 "trigger": trigger, "reason": "reserved_final_calls" if self.semantic_assistance() else "call_limit"})
             return None
         call_start = len(self.model.calls)
-        context = {"trigger": trigger, "queries_executed": len(self.receipts),
-                   "queries_remaining": max(0, self.plan.get("query_budget", 15) - len(self.receipts))}
-        if self.semantic_assistance():
-            context["task_contract"] = deepcopy(self.task_contract)
-            context["last_query_diagnostic"] = deepcopy(self.current.get("last_query_diagnostic"))
-            context["last_answer_diagnostic"] = deepcopy(self.current.get("last_answer_diagnostic"))
-            request += ("\nKeep every original condition and aggregation grain. A missing column calls for "
-                        "schema/role discovery, never deleting the condition. Distinguish unresolved mapping, units "
-                        "and joins from observed facts. Suggest one exact QUERY with a clear evidence target, "
-                        "or explicitly request a missing observation. Empty name searches must broaden. "
-                        "Use calculate only for explicit supported operands; do not infer a formula from them.")
+        context = self.semantic_context({"trigger": trigger, "queries_executed": len(self.receipts),
+                   "queries_remaining": max(0, self.plan.get("query_budget", 15) - len(self.receipts))})
+        request = self.semantic_request(request)
         reply_to = (self.collaboration.pending_question or {}).get("reply_id")
         options = {"max_model_calls": remaining_calls} if self.semantic_assistance() else {}
         reply = self.collaboration.ask(request, reply_to=reply_to, context=context, **options)
@@ -776,6 +1123,7 @@ class DatabaseSession:
         self.proposed_observation_link = None
         self.pending_feedback = None
         self.answer_checked = False
+        self.answer_check_pending = None
         self.answer_repairs = 0
         self.task_contract = build_task_contract(visible["prompt"]) if self.semantic_assistance() else {}
         self.messages = [{"role": "system", "content": ACTOR_INSTRUCTIONS},
@@ -789,7 +1137,8 @@ class DatabaseSession:
         if self.on_demand():
             # Keep the baseline bytes untouched; B/C extend the same system
             # instruction at the same priority as its original action grammar.
-            self.messages[0]["content"] += "\n" + (CHAT_ACTIONS if self.explicit_chat() else COLLABORATION_ACTIONS)
+            if not self.pre_action_brief():
+                self.messages[0]["content"] += "\n" + (CHAT_ACTIONS if self.explicit_chat() else COLLABORATION_ACTIONS)
             if self.arm == ENTRY_CONTROL_ARM:
                 # This arm deliberately stops at the shared entry seam. It has
                 # the same actor-visible prompt as B/C, but no helper/session,
@@ -798,21 +1147,27 @@ class DatabaseSession:
                 self.current["retrieval_diagnostics"] = {}
                 self.prefix_count = len(self.messages)
                 return
+            if self.semantic_assistance():
+                self.current["task_contract"] = deepcopy(self.task_contract)
+                self.messages.append({"role": "user", "content":
+                    "EGAB task conditions (a public-prompt checklist, not verified completion):\n" +
+                    json.dumps(self.task_contract, ensure_ascii=False) +
+                    "\nRetain these conditions when repairing SQL. Query execution success alone does not establish "
+                    "answer correctness. Verify category/dataset, column roles, units and joins; preserve zero/NULL "
+                    "as unresolved when the population or denominator is unverified. Use explicit SQL arithmetic "
+                    "and rounding after obtaining the correct inputs. Advice is optional."})
             if not self.explicit_chat():
                 self.evidence_slot_index = len(self.messages)
                 self.messages.append({"role": "user", "content": EVIDENCE_SLOT + "{}"})
             if self.helper is None:
                 self.helper_model = RoleModel(self.model, "helper", self.plan["helper_max_tokens"], self.remaining)
-                self.helper = EGAB(self.helper_model, experience=True,
-                    config=CollaborationConfig(
-                        max_steps=self.plan.get("helper_steps_per_request", 2),
-                        max_model_calls=self.plan.get("helper_calls_per_question", 6),
-                        max_requests=self.plan.get("helper_requests_per_question", 3),
-                        timeout=self.plan.get("helper_timeout_seconds", 20),
-                        max_delivery_chars=self.plan.get("helper_max_delivery_chars", 12000),
-                        memory_max_facts=self.plan["memory_max_facts"],
-                        memory_max_chars=self.plan["memory_max_chars"],
-                        retain_experience=self.arm == "egab_experience"))
+                options = {"response_validator": self.validate_advice} if self.semantic_assistance() else {}
+                self.helper = EGAB(self.helper_model, experience=True, **options,
+                    config=collaboration_config(self.plan, retain_experience=self.arm == "egab_experience"))
+            # A replay may rebuild the helper's experience before this first
+            # question. Attach the current host policy on that path as well.
+            if self.semantic_assistance():
+                self.helper.response_validator = self.validate_advice
             self.collaboration = self.helper.start(
                 visible["prompt"], task_id=str(visible["question_id"]), environment=self.stage,
                 environment_id="clbench-database", question_index=visible["question_index"],
@@ -868,6 +1223,8 @@ class DatabaseSession:
         self.current.setdefault("response_windows", []).append(window)
         self.model.context.update(response_deadline_monotonic=self.response_deadline,
                                   question_deadline_monotonic=self.current["question_deadline_monotonic"])
+        if self.pre_action_brief():
+            self.consult_brief()
         if not self.explicit_chat() and self.pending_feedback:
             trigger, request = self.pending_feedback
             self.pending_feedback = None
@@ -917,14 +1274,22 @@ class DatabaseSession:
                     remaining = self.remaining()
                     continue
                 if action["action"] == "QUERY" and self.query_guard():
-                    reason = blocked_sql(action["content"], self.constraints())
+                    # The opt-in guard checks proposals against public evidence,
+                    # including complete catalogs. Default arms remain unchanged
+                    # because query_guard() is false for them.
+                    reason = (multiple_statement_problem(action["content"])
+                              or blocked_sql(action["content"], self.constraints())
+                              or catalog_problem(action["content"], self.constraints(),
+                                  check_pragma=self.semantic_assistance() and
+                                  (not self.on_demand() or self.pre_action_brief())))
                     if self.semantic_assistance():
                         diagnostic = assess_query(self.task_contract, action["content"], self.receipts)
                         self.current["last_query_diagnostic"] = deepcopy(diagnostic)
                         self.current.setdefault("query_diagnostics", []).append({
                             "actor_call": self.current["actor_calls"], "receipt_count": len(self.receipts),
                             "sql": action["content"], "diagnostic": diagnostic})
-                        reason = reason or advice_problem(action["content"], self.constraints())
+                        reason = reason or schema_problem(action["content"], self.constraints(),
+                                                          include_columns=True)
                         if diagnostic.get("blocking_issues"):
                             reason = reason or "; ".join(item["message"] for item in diagnostic["blocking_issues"][:3])
                     if reason:
@@ -936,6 +1301,33 @@ class DatabaseSession:
                             ". No QUERY was executed or spent. Inspect schema or change the failed assumption."})
                         if self.semantic_assistance() and self.query_recovery():
                             break
+                        if (self.semantic_assistance() and self.on_demand()
+                                and self.plan.get("assistance_mode") == "brief"
+                                and self.remaining() > 2):
+                            # The rejected candidate is new public task progress,
+                            # not a new environment receipt. Give the collaborator
+                            # the actual proposal once per stalled segment so it
+                            # can explain the correction instead of polling the
+                            # same already-consumed observations again.
+                            rejected_here = sum(item["receipt_count"] == len(self.receipts)
+                                                for item in self.current["proposal_rejections"])
+                            task_filter_repair = any(
+                                item["code"] == "whole_dataset_category_filter"
+                                for item in diagnostic.get("blocking_issues", []))
+                            if rejected_here == 1 and task_filter_repair:
+                                self.consult_on_demand(
+                                    "query_rejection",
+                                    "This proposed QUERY was rejected before execution. It is an unverified "
+                                    "proposal: its table choice, joins and stored statistics are not "
+                                    "established by the proposal or this rejection. Use the original task "
+                                    "and public evidence to identify the next unresolved information target. "
+                                    "Preserve all original task conditions and distinguish "
+                                    "a query scope error from a missing schema column. Do not repeat "
+                                    "complete known schema. Give one exact next QUERY if justified. "
+                                    "Host diagnostic: " + reason,
+                                    candidate=action)
+                            else:
+                                self.consult_brief()
                         if not self.explicit_chat() and (not self.on_demand() or "repeated_query" in self.plan.get("helper_feedback_triggers", [])):
                             self.consult("repeated_query", "The main agent proposed another query contradicted by "
                                          "public negative evidence. It was rejected before execution. "
@@ -943,43 +1335,112 @@ class DatabaseSession:
                                          "Proposed SQL: " + action["content"] + "\nHost reason: " + reason)
                         remaining = self.remaining()
                         continue
-                elif action["action"] == "ANSWER" and self.semantic_assistance() and not self.on_demand():
+                # The semantic answer seam is part of the new pre-action brief
+                # protocol.  Historical on-demand/chat plans (which predate
+                # ``assistance_mode``) must retain their original explicit
+                # ASK_EGAB behavior and must not unexpectedly consume a helper
+                # answer-check call.
+                elif (action["action"] == "ANSWER" and self.semantic_assistance()
+                      and (not self.on_demand() or self.pre_action_brief())):
                     diagnostic = assess_answer(self.task_contract, action["content"], self.receipts)
                     self.current["last_answer_diagnostic"] = deepcopy(diagnostic)
                     self.current.setdefault("answer_diagnostics", []).append({
                         "actor_call": self.current["actor_calls"], "receipt_count": len(self.receipts),
                         "submitted_proposal": action["content"], "diagnostic": diagnostic})
-                    if not self.answer_checked:
-                        self.answer_checked = True
+                    if not self.answer_checked and (self.answer_check_pending is None or
+                            self.answer_check_pending["status"] == "new_public_observation"):
+                        prior_check = self.answer_check_pending
                         checked = self.consult("answer_check", "Check this proposed ANSWER " +
                             json.dumps(action["content"]) + " against the actual current observations and original "
                             "conditions, including all-success queries, output type, denominator, NULL, units, "
                             "group count and rounding. Diagnostic (conservative, not a proof): " +
-                            json.dumps(diagnostic, ensure_ascii=False) +
+                            json.dumps(self.semantic_context()["last_answer_diagnostic"], ensure_ascii=False) +
+                            (". The previous check requested this observation target: " +
+                             json.dumps(prior_check["query"], ensure_ascii=False) +
+                             ". A new public QUERY records progress; determine whether it resolves that "
+                             "target and the original task conditions" if prior_check is not None else "") +
                             ". Request one targeted missing observation or advise submission; never invent a value.")
-                        if checked is not None:
+                        # Unavailable/step-limited advice did not complete a
+                        # check. Shared request/call limits still bound retries.
+                        self.answer_checked = checked is not None and checked.get("status") == "ok"
+                        if self.answer_checked:
+                            if prior_check is not None:
+                                prior_check.update(review_status="reviewed",
+                                                   review_receipt_count=len(self.receipts))
+                                self.answer_check_pending = None
+                            message = checked.get("message", "")
+                            label = re.search(r"\bSuggested\s+query\s*:", message, re.I)
+                            prefix = re.split(r"[.!?;\n]", message[:label.start()])[-1] if label else ""
+                            commands = advice_sql(message) if label and not re.search(
+                                r"\b(?:optional|example|alternative|if\s+(?:useful|needed|desired))\b", prefix, re.I) else []
+                            if (len(commands) == 1 and re.match(r"\s*SELECT\b", commands[0], re.I)
+                                    and not multiple_statement_problem(commands[0])):
+                                observed = {normalize_sql(item["action"]["content"]) for item in self.receipts
+                                            if not item.get("instance_complete") and item.get("outcome") == "success"
+                                            and item.get("action", {}).get("action") == "QUERY"}
+                                if normalize_sql(commands[0]) not in observed:
+                                    self.answer_check_pending = {
+                                        "query": commands[0], "receipt_count": len(self.receipts),
+                                        "actor_call": self.current["actor_calls"], "status": "pending"}
+                                    self.current.setdefault("answer_check_observations", []).append(self.answer_check_pending)
+                                    self.answer_checked = False
+                                    self.messages.append({"role": "user", "content":
+                                        "Pending EGAB answer check: the Suggested query requests a missing current observation. "
+                                        "The helper reply alone does not complete this check. Choose and execute a useful QUERY "
+                                        "within the remaining budget; an equivalent repair is allowed. Suggested SQL: " + commands[0] +
+                                        "\nNo SQL was executed by this check. A new successful public QUERY records progress, "
+                                        "not proof that the answer or suggestion is correct."})
                             self.current.setdefault("unexecuted_answer_checks", []).append(action)
                             remaining = self.remaining()
                             continue
-                    if diagnostic.get("blocking_issues"):
+                    if diagnostic.get("blocking_issues") or self.answer_check_pending is not None:
                         limit = self.plan.get("max_answer_repairs", 2)
-                        if self.answer_repairs < limit and len(self.receipts) < self.plan.get("query_budget", 15):
+                        if (self.answer_repairs < limit and len(self.receipts) < self.plan.get("query_budget", 15)
+                                and (self.answer_check_pending is None or
+                                     self.current["actor_calls"] < self.plan["actor_max_calls_per_question"] and self.remaining() > 0)):
                             self.answer_repairs += 1
                             self.current.setdefault("answer_rejections", []).append({
                                 "action": action, "diagnostic": deepcopy(diagnostic),
-                                "actor_call": self.current["actor_calls"]})
-                            self.messages.append({"role": "user", "content":
-                                "Public-evidence check found an explicit contradiction in this unsubmitted answer: " +
-                                json.dumps(diagnostic["blocking_issues"], ensure_ascii=False) +
-                                ". Obtain a targeted current observation or repair the formula/format without "
-                                "dropping task conditions. No ANSWER or QUERY was executed by this check."})
+                                "actor_call": self.current["actor_calls"],
+                                **({"pending_observation": deepcopy(self.answer_check_pending)}
+                                   if self.answer_check_pending is not None else {})})
+                            if self.answer_check_pending is not None:
+                                if self.answer_check_pending["status"] == "new_public_observation":
+                                    content = ("EGAB answer check received a new public observation, but its follow-up "
+                                               "review has not completed. Reassess that evidence against the original "
+                                               "conditions and the previous observation target: " +
+                                               self.answer_check_pending["query"] +
+                                               "\nChoose a targeted QUERY or an equivalent repair if evidence is still "
+                                               "missing. Another ANSWER does not complete the review. No ANSWER or "
+                                               "QUERY was executed by this check.")
+                                else:
+                                    content = ("EGAB answer check still has a pending missing observation: no new successful "
+                                               "public QUERY has followed its Suggested query. Choose a targeted QUERY or an "
+                                               "equivalent repair within the remaining budget. Suggested SQL: " +
+                                               self.answer_check_pending["query"] +
+                                               "\nAnother ANSWER does not supply this observation. No ANSWER or QUERY was executed by this check.")
+                            else:
+                                content = ("Public-evidence check found an explicit contradiction in this unsubmitted answer: " +
+                                           json.dumps(diagnostic["blocking_issues"], ensure_ascii=False) +
+                                           ". Obtain a targeted current observation or repair the formula/format without "
+                                           "dropping task conditions. No ANSWER or QUERY was executed by this check.")
+                            self.messages.append({"role": "user", "content": content})
                             remaining = self.remaining()
                             continue
                         # Bounded fail-open avoids a hidden unbounded retry loop;
                         # unresolved submission is explicit in diagnostics.
+                        reason = "repair_or_query_budget_exhausted"
+                        if self.answer_check_pending is not None:
+                            reason = ("query_budget_exhausted" if len(self.receipts) >= self.plan.get("query_budget", 15)
+                                      else "answer_repair_budget_exhausted" if self.answer_repairs >= limit
+                                      else "actor_call_budget_exhausted" if self.current["actor_calls"] >= self.plan["actor_max_calls_per_question"]
+                                      else "response_or_question_time_budget_exhausted")
+                            self.answer_check_pending.update(status="unresolved_submission", reason=reason)
                         self.current.setdefault("unresolved_answer_submissions", []).append({
                             "action": action, "diagnostic": deepcopy(diagnostic),
-                            "reason": "repair_or_query_budget_exhausted"})
+                            "reason": reason,
+                            **({"pending_observation": deepcopy(self.answer_check_pending)}
+                               if self.answer_check_pending is not None else {})})
                 elif (not self.on_demand() and action["action"] == "ANSWER" and not self.answer_checked and self.receipts and
                       any(receipt.get("outcome") in ("error", "empty") for receipt in self.receipts)):
                     self.answer_checked = True
@@ -1000,11 +1461,15 @@ class DatabaseSession:
                 return action, {}
             except (ValueError, TypeError, RecursionError) as exc:
                 self.current["validation_errors"].append(str(exc))
-                actions = "QUERY, ANSWER or ASK_EGAB" if self.on_demand() and self.arm != "baseline" else "QUERY or ANSWER"
+                actions = ("QUERY, ANSWER or ASK_EGAB" if self.on_demand() and self.arm != "baseline"
+                           and not self.pre_action_brief() else "QUERY or ANSWER")
                 self.messages.append({"role": "user", "content": "Invalid action: return only one JSON object "
                                       "with action " + actions + " and string content. No prose."})
                 remaining = self.remaining()
         self.current.setdefault("host_limit", "actor_call_or_question_time_limit")
+        if self.answer_check_pending is not None and self.answer_check_pending["status"] in {
+                "pending", "new_public_observation"}:
+            self.answer_check_pending.update(status="unresolved_host_limit", reason=self.current["host_limit"])
         fallback = {"action": "ANSWER", "content": ""}
         self.current["actions"].append(fallback)
         window.update(finished_monotonic=time.monotonic(), action=deepcopy(fallback), metadata={"latency_timeout": True})
@@ -1031,6 +1496,22 @@ class DatabaseSession:
             receipt["response_to"] = response_to
         self.executed_action = None
         self.receipts.append(receipt)
+        if self.answer_check_pending is not None:
+            if (not observation.instance_complete and receipt["action"].get("action") == "QUERY"
+                    and receipt.get("outcome") == "success"
+                    and len(self.receipts) > self.answer_check_pending["receipt_count"]):
+                self.answer_check_pending.update(status="new_public_observation",
+                    evidence_id=receipt["evidence_id"],
+                    resolution_scope="New successful QUERY only; no semantic correctness is certified.")
+                # Keep the original observation target for the next answer
+                # review. Successful execution alone cannot complete it.
+                self.answer_checked = False
+            elif observation.instance_complete and self.answer_check_pending["status"] in {
+                    "pending", "new_public_observation"}:
+                self.answer_check_pending.update(status="unresolved_terminal")
+        if (self.semantic_assistance() and not observation.instance_complete
+                and receipt["action"].get("action") == "QUERY" and receipt.get("outcome") == "error"):
+            self.answer_checked = False
         self.messages.append({"role": "user", "content": observation.content})
         if not observation.instance_complete:
             if self.collaboration is not None:
@@ -1172,6 +1653,25 @@ def summarize_calls(calls):
             "external_model_api_cost_usd": 0, "gpu_cost_usd": None}
 
 
+def public_result_record(outcomes, *, arm, run_index, total_queries, cost, memory=None):
+    """Export native rewards and identities without traversing private fields."""
+    fields = ("instance_id", "instance_index", "success", "reward")
+    projected = [({name: outcome[name] for name in fields} if isinstance(outcome, dict)
+                  else {name: getattr(outcome, name) for name in fields})
+                 for outcome in outcomes]
+    record = {
+        "arm": arm, "run_index": run_index,
+        "score": statistics.mean(item["reward"] for item in projected) if projected else 0.0,
+        "metrics": {"correct": sum(item["success"] is True for item in projected),
+                    "total_questions": len(projected), "total_queries": total_queries},
+        "summary": "Native terminal feedback withheld.",
+        "outcomes": projected, "cost": cost,
+    }
+    if memory is not None:
+        record["memory"] = memory
+    return record
+
+
 def native_system(session, native):
     class System(native.ContinualLearningSystem):
         @property
@@ -1189,6 +1689,11 @@ def native_system(session, native):
             return native.Response(action=query.response_schema(**action), metadata=metadata)
 
         def observe(self, observation, next_query=None):
+            if observation.instance_complete:
+                # Terminal text and metadata belong to the native evaluator.
+                # Do not read them before delivering the lifecycle boundary.
+                observation = native.Observation(content="Terminal feedback withheld.",
+                    instance_complete=True, metadata={"instance_complete": True})
             session.observe(observation, next_query)
 
     return System()
@@ -1225,11 +1730,35 @@ def worker_command(campaign, plan, *, image, runtime, gpu):
     ]
 
 
-def run(campaign, *, image, runtime, gpu):
+def open_model(campaign, plan, out, *, image, runtime, gpu):
+    """Open the configured workers with one host ledger for live or replay use."""
+    commands = {"command": worker_command(campaign, plan, image=image, runtime=runtime, gpu=gpu)}
+    helper_plan = plan.get("helper_model")
+    if helper_plan:
+        commands["helper_command"] = worker_command(campaign, helper_plan, image=image, runtime=runtime, gpu=gpu)
+    model = PipeModel(commands["command"], out / ("actor-calls.jsonl" if helper_plan else "calls.jsonl"),
+                      out / "worker.log", plan["model"])
+    try:
+        if helper_plan:
+            helper = PipeModel(commands["helper_command"], out / "helper-calls.jsonl", out / "helper-worker.log",
+                               helper_plan["model"])
+            try:
+                model = RoleRoutedModel(model, helper, out / "calls.jsonl")
+            except BaseException:
+                helper.close()
+                raise
+        return model, commands
+    except BaseException:
+        model.close()
+        raise
+
+
+def run(campaign, *, image, runtime, gpu, arms=None):
     campaign = Path(campaign).resolve(strict=True)
     if ROOT != campaign / "source":
         raise ValueError("Run the frozen campaign/source/scripts/benchmark_database.py")
     plan = verify_snapshot(campaign)
+    arms = _select_arms(arms, plan["arms"])
     out = campaign / "run"
     out.mkdir(exist_ok=False)
     # All inference is offline and local; keep the evaluator's pricing import
@@ -1240,20 +1769,45 @@ def run(campaign, *, image, runtime, gpu):
     native = importlib.import_module("src.interface")
     db_task = importlib.import_module("src.tasks.database_exploration.task")
     runner = importlib.import_module("src.runtime.runner")
-    command = worker_command(campaign, plan, image=image, runtime=runtime, gpu=gpu)
-    write_new(out / "launch.json", {"command": command, "python": sys.version, "network": "none",
-                                    "plan_sha256": digest(campaign / "plan.json")})
-    model = PipeModel(command, out / "calls.jsonl", out / "worker.log", plan["model"])
+    model, commands = open_model(campaign, plan, out, image=image, runtime=runtime, gpu=gpu)
     try:
+        write_new(out / "launch.json", {**commands, "python": sys.version, "network": "none",
+                                        "plan_sha256": digest(campaign / "plan.json"), "arms": arms})
         model.context = {"arm": "preflight"}
         reply = model.generate([{"role": "user", "content": 'Return exactly {"ready":true}.'}],
                                role="preflight", max_tokens=32, timeout=180)
         if strict_object(reply.text) != {"ready": True}:
             raise RuntimeError("Model protocol preflight did not pass")
-        write_new(out / "model-preflight.json", {"ok": True, "usage": reply.usage,
-                                                "no_benchmark_question": True})
+        preflight = {"ok": True, "usage": reply.usage, "no_benchmark_question": True}
+        if plan.get("helper_model"):
+            reply = model.generate([{"role": "user", "content": 'Return exactly {"ready":true}.'}],
+                                   role="helper_preflight", max_tokens=32, timeout=180)
+            if strict_object(reply.text) != {"ready": True}:
+                raise RuntimeError("Helper model protocol preflight did not pass")
+            preflight["helper"] = {"ok": True, "model": plan["helper_model"]["model"], "usage": reply.usage}
+        write_new(out / "model-preflight.json", preflight)
         for run_index in plan["run_indices"]:
-            for arm in plan["arms"]:
+            reuse = plan.get("baseline_reuse")
+            if reuse:
+                # A historical reference remains available when only C executes.
+                item = reuse["results"][str(run_index)]
+                historical = json.loads((campaign / item["path"]).read_text())
+                record = public_result_record(historical["outcomes"], arm="baseline", run_index=run_index,
+                    total_queries=historical["metrics"]["total_queries"], cost=historical["cost"])
+                record["provenance"] = {
+                    "execution": "reused", "source_campaign": reuse["source_campaign"],
+                    "source_plan_sha256": reuse["source_plan"]["sha256"],
+                    "source_result": item["source_result"],
+                    "source_result_sha256": item["sha256"], "cost_is_historical": True,
+                }
+                write_new(out / f"baseline--run-{run_index}--result.json", record)
+                print(json.dumps({"reused_arm": "baseline", "run_index": run_index,
+                                  "source_campaign": reuse["source_campaign"],
+                                  "score": record["score"], "correct": record["metrics"]["correct"],
+                                  "new_model_calls": 0}), flush=True)
+            for arm in arms:
+                if arm == "baseline" and reuse:
+                    continue
                 start = len(model.calls)
                 session = DatabaseSession(model, plan, arm, run_index, out)
                 with working_directory(campaign / "upstream"):
@@ -1262,11 +1816,13 @@ def run(campaign, *, image, runtime, gpu):
                                              reset_between_instances=False)
                 if len(result.instance_outcomes) != 40 or len(session.episodes) != 40:
                     raise RuntimeError("Incomplete native task sequence")
-                # Private evaluator fields remain outside every model message.
-                record = {"arm": arm, "run_index": run_index, "score": result.score,
-                          "metrics": result.metrics, "summary": result.summary,
-                          "outcomes": [asdict(o) for o in result.instance_outcomes],
-                          "cost": summarize_calls(model.calls[start:]), "memory": session.bank.to_dict()}
+                # Only native rewards/identities leave the evaluator. Query
+                # counts come from actions accepted by its task boundary.
+                total_queries = sum(receipt["action"]["action"] == "QUERY"
+                                    for episode in session.episodes for receipt in episode["receipts"])
+                record = public_result_record(result.instance_outcomes, arm=arm, run_index=run_index,
+                    total_queries=total_queries, cost=summarize_calls(model.calls[start:]),
+                    memory=session.bank.to_dict())
                 if plan.get("protocol_revision", 0) >= 7:
                     record["unknown_resolution"] = summarize_jobs([
                         job for episode in session.episodes
@@ -1274,21 +1830,29 @@ def run(campaign, *, image, runtime, gpu):
                         explicit_chat=session.explicit_chat())
                 write_new(out / f"{arm}--run-{run_index}--result.json", record)
                 print(json.dumps({"completed_arm": arm, "run_index": run_index,
-                                  "score": result.score, "correct": result.metrics["correct"]}), flush=True)
-        analysis = analyze(campaign)
+                                  "score": record["score"], "correct": record["metrics"]["correct"]}), flush=True)
+        analysis = analyze(campaign, arms=arms)
         write_new(out / "analysis.json", analysis)
         return analysis
     finally:
         model.close()
 
 
-def analyze(campaign):
+def analyze(campaign, *, arms=None):
     campaign = Path(campaign)
     plan = json.loads((campaign / "plan.json").read_text())
+    if arms is None:
+        launch_path = campaign / "run/launch.json"
+        if launch_path.is_file():
+            arms = json.loads(launch_path.read_text()).get("arms")
+    arms = _select_arms(arms, plan["arms"])
+    result_arms = list(arms)
+    if plan.get("baseline_reuse") and "baseline" not in result_arms:
+        result_arms.insert(0, "baseline")
     rows, comparisons = [], []
     for run_index in plan["run_indices"]:
         results = {}
-        for arm in plan["arms"]:
+        for arm in result_arms:
             result = json.loads((campaign / "run" / f"{arm}--run-{run_index}--result.json").read_text())
             results[arm] = result
             rows.append({"arm": arm, "run_index": run_index, "score": result["score"],
@@ -1298,6 +1862,7 @@ def analyze(campaign):
                          "pre_migration_score": statistics.mean(o["reward"] for o in result["outcomes"][:20]),
                          "post_migration_score": statistics.mean(o["reward"] for o in result["outcomes"][20:]),
                          "cost": result["cost"],
+                         "provenance": result.get("provenance", {"execution": "current_run"}),
                          **({"unknown_resolution": result["unknown_resolution"]}
                             if "unknown_resolution" in result else {})})
         def compare(test_arm, control_arm, *, label=None, include_cost=False):
@@ -1335,18 +1900,35 @@ def analyze(campaign):
                 }
             comparisons.append(comparison)
 
-        for control in ("baseline", "egab_no_experience"):
-            compare("egab_experience", control)
+        if "egab_experience" in results:
+            for control in ("baseline", "egab_no_experience"):
+                if control in results:
+                    compare("egab_experience", control)
         if ENTRY_CONTROL_ARM in results:
-            compare(ENTRY_CONTROL_ARM, "baseline", label="control_vs_baseline", include_cost=True)
-            compare("egab_no_experience", ENTRY_CONTROL_ARM, label="B_vs_control", include_cost=True)
-            compare("egab_experience", ENTRY_CONTROL_ARM, label="C_vs_control", include_cost=True)
-    return {"schema": "egab.clbench.database.analysis.v1", "scope": plan["scope"],
-            "complete": True, "rows": rows, "comparisons": comparisons,
-            "limits": ["One sequence is a development pilot; no independent significance claim",
-                       "Helper input length differs between B and C; actual tokens are reported",
-                       "Terminal feedback and raw result rows are excluded from retained experience; arbitrary model claim semantics are not mechanically proven",
-                       "Original published stateful gain has not been independently reproduced"]}
+            if "baseline" in results:
+                compare(ENTRY_CONTROL_ARM, "baseline", label="control_vs_baseline", include_cost=True)
+            if "egab_no_experience" in results:
+                compare("egab_no_experience", ENTRY_CONTROL_ARM, label="B_vs_control", include_cost=True)
+            if "egab_experience" in results:
+                compare("egab_experience", ENTRY_CONTROL_ARM, label="C_vs_control", include_cost=True)
+    analysis = {"schema": "egab.clbench.database.analysis.v1", "scope": plan["scope"],
+                "complete": True, "rows": rows, "comparisons": comparisons,
+                "limits": ["One sequence is a development pilot; no independent significance claim",
+                           "Helper input length differs between B and C; actual tokens are reported",
+                           "Terminal feedback and raw result rows are excluded from retained experience; arbitrary model claim semantics are not mechanically proven",
+                           "Original published stateful gain has not been independently reproduced"]}
+    if plan.get("baseline_reuse"):
+        accounting = {"scope": "arm inference only; protocol preflight excluded"}
+        for name, reused in (("new", False), ("reused", True)):
+            costs = [row["cost"] for row in rows
+                     if (row["provenance"]["execution"] == "reused") == reused]
+            accounting[name + "_model_calls"] = sum(cost["model_calls"] for cost in costs)
+            accounting[name + "_tokens"] = (
+                {key: sum(cost["tokens"][key] for cost in costs)
+                 for key in ("prompt_tokens", "completion_tokens", "total_tokens")}
+                if all(cost.get("usage_complete") for cost in costs) else None)
+        analysis["cost_accounting"] = accounting
+    return analysis
 
 
 def main(argv=None):
@@ -1356,29 +1938,71 @@ def main(argv=None):
     for name in ("upstream", "assets", "model-path", "out"):
         freeze_parser.add_argument(f"--{name}", type=Path, required=True)
     freeze_parser.add_argument("--run-indices", type=int, nargs="+", default=[0])
+    freeze_parser.add_argument("--arms", nargs="+", choices=SUPPORTED_ARMS,
+                               help="Freeze selected arms; default keeps the three-arm comparison")
     freeze_parser.add_argument("--model-name", default="Qwen/Qwen2.5-7B-Instruct")
+    freeze_parser.add_argument("--helper-model-path", type=Path,
+                               help="Optional separate local model for EGAB; actor model stays fixed")
+    freeze_parser.add_argument("--helper-model-name", help="Model identity for the separate EGAB worker")
+    freeze_parser.add_argument("--helper-model-revision", help="Optional upstream revision of the helper weights")
+    freeze_parser.add_argument("--helper-context-tokens", type=int,
+                               help="Separate helper context limit; defaults to the actor's 24576 tokens")
+    freeze_parser.add_argument("--helper-calls-per-question", type=int,
+                               help="Override the frozen helper model-call budget per question")
+    freeze_parser.add_argument("--helper-requests-per-question", type=int,
+                               help="Override the frozen helper consultation budget per question")
+    freeze_parser.add_argument("--helper-timeout-seconds", type=float,
+                               help="Helper consultation deadline; defaults to 20 seconds")
     freeze_parser.add_argument("--query-guard-arms", nargs="*", choices=ARMS[1:], default=[],
                                help="Independent failed-query guard experiment; default is disabled")
     freeze_parser.add_argument("--entry-control", action="store_true",
-                               help="Add a no-information arm with the same ASK_EGAB system entry as B/C")
-    run_parser = sub.add_parser("run", help="Run frozen paired sequences with an offline worker")
+                               help="Add a no-information arm using the selected assistance entry")
+    freeze_parser.add_argument("--assistance-mode", choices=("brief", "chat"), default="brief",
+                               help="Pre-action optional assistance (default) or legacy explicit ASK_EGAB chat")
+    freeze_parser.add_argument("--semantic-assistance", action="store_true",
+                               help="Enable public task-contract checks and answer review for collaboration arms")
+    freeze_parser.add_argument("--reserve-answer-check-requests", type=int, default=0,
+                               help="Helper requests reserved for the final ANSWER check (requires semantic assistance)")
+    freeze_parser.add_argument("--reserve-answer-check-calls", type=int, default=0,
+                               help="Helper model calls reserved for the final ANSWER check (requires semantic assistance)")
+    freeze_parser.add_argument("--max-answer-repairs", type=int, default=0,
+                               help="Maximum unexecuted ANSWER repairs after a blocking task-contract diagnostic")
+    freeze_parser.add_argument("--baseline-from", type=Path,
+                               help="Reuse complete baseline results from a compatible frozen campaign")
+    run_parser = sub.add_parser("run", help="Run selected frozen sequences with persistent offline workers")
     run_parser.add_argument("--campaign", type=Path, required=True)
+    run_parser.add_argument("--arms", nargs="+", choices=SUPPORTED_ARMS,
+                            help="Run a subset of the frozen arms; defaults to all frozen arms")
     run_parser.add_argument("--image", required=True)
     run_parser.add_argument("--runtime", type=Path, required=True)
     run_parser.add_argument("--gpu", required=True)
     analyze_parser = sub.add_parser("analyze", help="Recompute complete paired outcomes")
     analyze_parser.add_argument("--campaign", type=Path, required=True)
+    analyze_parser.add_argument("--arms", nargs="+", choices=SUPPORTED_ARMS,
+                                help="Analyze selected frozen arms; defaults to the launch selection")
     args = parser.parse_args(argv)
     if args.command == "freeze":
         result = freeze(args.upstream, args.assets, args.model_path, args.out,
                         run_indices=args.run_indices, model_name=args.model_name,
-                        query_guard_arms=args.query_guard_arms, entry_control=args.entry_control)
+                        query_guard_arms=args.query_guard_arms, entry_control=args.entry_control,
+                        baseline_from=args.baseline_from, assistance_mode=args.assistance_mode,
+                        helper_model_path=args.helper_model_path, helper_model_name=args.helper_model_name,
+                        helper_model_revision=args.helper_model_revision,
+                        helper_context_tokens=args.helper_context_tokens,
+                        arms=args.arms, helper_calls_per_question=args.helper_calls_per_question,
+                        helper_requests_per_question=args.helper_requests_per_question,
+                        helper_timeout_seconds=args.helper_timeout_seconds,
+                        semantic_assistance=args.semantic_assistance,
+                        reserve_answer_check_requests=args.reserve_answer_check_requests,
+                        reserve_answer_check_calls=args.reserve_answer_check_calls,
+                        max_answer_repairs=args.max_answer_repairs)
         print(json.dumps({"campaign": str(args.out), "arms": result["arms"],
-                          "questions_per_arm": 40, "run_indices": result["run_indices"]}))
+                          "questions_per_arm": 40, "run_indices": result["run_indices"],
+                          "reused_baseline": bool(result.get("baseline_reuse"))}))
     elif args.command == "run":
-        run(args.campaign, image=args.image, runtime=args.runtime, gpu=args.gpu)
+        run(args.campaign, image=args.image, runtime=args.runtime, gpu=args.gpu, arms=args.arms)
     else:
-        print(json.dumps(analyze(args.campaign), ensure_ascii=False, indent=2))
+        print(json.dumps(analyze(args.campaign, arms=args.arms), ensure_ascii=False, indent=2))
     return 0
 
 

@@ -1,14 +1,199 @@
 # CL-BENCH Database Exploration 经验实验
 
-## 当前实现：可选 v10 入口控制对照
+当前[逐题原生开发记录](../../egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/review.md)保留每次失败、成本、配置与源码哈希。q0/q1/q2/q6 有各自开发版本的单题成功；逐题重启使用旧公开历史，不能替代同源码完整顺序成绩。当前单题验证使用32B helper、最多12请求/12调用，并预留一次答案复核；原7B Actor、原生 QUERY 预算与评分器不变，没有重跑 baseline。旧冻结保持各自模型与预算。
+
+最新完成的[完整40题账本](../../egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/c-only-final-public-ledger.md)对应 `c-only-scope-repair-20261025`：EGAB **9/40（22.5%）**，平均 reward **0.1300025**；复用 baseline **4/40（10%）**、平均 reward **0.046665**。EGAB 推理698调用、4,437,846 token，baseline 新调用为零。该冻结早于当前修复，仍须完成最终同源码顺序回归；当前没有40/40结果。
+
+当前继续[逐题原生开发](../../egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/review.md)。q00/q01/q02/q06 有不同开发版本的单题成功，不能拼成同源码总成绩。最新共同冻结 `e8bf446696bde2f41646bdb9b73e6c8ed9b3c8851b1d08160ce7a1017fec4e87` 的 q03 attempt14、q07 attempt03 **均 false/0**，合计609,340 token；两题各用满12次helper，q03还用满24次Actor。冻结前相关回归 **1874 passed、3 skipped**，不能据此声称任务收益。没有新增 baseline 调用。
+
+这轮原生轨迹验证了旧标题误拒已消除、类别结构和取值提前到q07的O6/O7，但协作预算仍耗在重复价格建议、无效类别统计和协议修复。q07的重复计数把尚未解决的类别关系目标替换为通用重复查询目标，helper把等号改成LIKE仍获交付；q03则转成未知review结构、嵌套聚合及猜字段错误链，直到第15次QUERY才完成价格诊断。已保存两题的净化公开轨迹及失败分析，继续修当前目标的连续推进和可确定的SQL语法错误。q06既有成功仍见[attempt05分析](../../egab-core-research-20261016/clbench-database-20261022/questionwise-20261025/q06/attempt-05-32b-condition-encoding/public-review.md)。Actor/QUERY预算不变，helper仍12请求/12调用；最终仍须同源码、从零经验完整顺序40题回归。
+
+最新局部开发见[自动咨询证据范围与三题复验](../../egab-core-research-20261016/clbench-database-20261022/evidence-supported-brief-20261025/review.md)：最终q5/q22/q27为2/3，上轮完整C对应1/3、历史baseline对应3/3。q5恢复、q27保留但效率变差，q22仍失败；排除启动后三题token增加53.07%。增加价格后续咨询及同输入32B helper均未救回q22，额外触发已撤回。六次尝试、成本和失败完整保留，没有重跑baseline，也没有更新下面的完整40题成绩。
+
+## 历史完整结果：14B helper 顺序修复后，2026-10-25
+
+已完成[完整B/C复验](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/review.md)，原7B actor、14B helper、protocol 11、brief、seed 42、run_index=0；B/C启用公开证据query guard、关闭semantic assistance。各从第0题跑40题，C从空经验积累本轮公开观察；baseline复用历史结果，新增baseline模型调用0。
+
+| 原生成绩与成本 | baseline（历史） | 无经验EGAB | 保留经验EGAB |
+| --- | ---: | ---: | ---: |
+| 正确数 | 4/40（10%） | 1/40（2.5%） | 2/40（5%） |
+| 平均reward | 0.046665 | 0.0083325 | 0.030000 |
+| 迁移前 / 后正确数 | 2/20、2/20 | 1/20、0/20 | 1/20、1/20 |
+| QUERY | 406 | 383 | 304 |
+| actor / helper调用 | 457 / 0 | 436 / 99 | 383 / 90 |
+| token | 534,200 | 974,188 | 1,228,587 |
+
+B仅过q8，C过q8/q27，题号0-based。相对上一轮4/2/1，C恢复q8/q27却丢q5，B丢q5；相对baseline两组仍无救回题，C丢q5/q22。C token为baseline的2.300倍，当前没有超过baseline的任务净收益。q22/q35/q39在完整两组均失败，局部通过不能代替完整成绩。
+
+轨迹显示C的q27直接采用EGAB的两表整表计数后通过；B却自行加猜测过滤，连续得到NULL。q5的失败分别来自减法方向反转与未验证表身份；q22并列采样仍未证明价格字段或数据集含义；q35未观察品牌实体便提交产品粒度计数；q39直到预算用尽仍未测得四个active/verified review均值。输入来源和建议可见不等于采用或语义正确；本轮B/C分别95/87条合法新回复，仍未带来净收益。
+
+完整新增费用含启动共1,010调用、2,202,857 token，所有模型调用均正常返回，GPU未计价。此前顺序开发32次已评分尝试为1成功31失败、349调用、1,095,865 token，全部失败和超时usage保留；两部分不拼接分数。80份新episode、三组原生outcome及费用和输入完整性已[独立验收](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/verification.json)，逐题公开统计见[trajectory-diagnostics.json](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-ordered-fixes-20261025/trajectory-diagnostics.json)。
+
+冻结源码包含价格并列采样、品牌年度交集/标量计数、review grain/active/verified/区间/NULL诊断、历史列引用和status结构检索等修复，相关回归908项通过。完整验收之后工作仓库另补舍入声明 `rounding` 词形漏检，会话回归先失败后通过，当前相关回归909项通过；冻结源码未改、未产生新原生分数。32B helper同源码q35对照及后续q39局部仍失败，本轮继续14B。这仍是一条反复开发的40题序列与历史baseline对照，不构成heldout、显著性或单项修复因果结论。
+
+## 上一轮完整结果：v11，7B主Agent与14B helper（2026-10-24）
+
+2026-10-24 用q10优化后的当前实现完成[完整重跑](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-14b-20261024/review.md)：protocol 11、brief、seed 42、run_index=0，B/C各40题，C从空库积累本轮经验；15次QUERY、24次actor、3请求/6次helper调用等预算不变。baseline匹配原输入后复用，没有新增baseline模型调用。
+
+| 原生成绩与成本 | baseline（历史） | 无经验EGAB | 保留经验EGAB |
+| --- | ---: | ---: | ---: |
+| 正确数 | 4/40（10%） | 2/40（5%） | 1/40（2.5%） |
+| 平均reward | 0.046665 | 0.026665 | 0.005000 |
+| 迁移前 / 后正确数 | 2/20、2/20 | 2/20、0/20 | 1/20、0/20 |
+| QUERY | 406 | 374 | 290 |
+| actor / helper调用 | 457 / 0 | 418 / 93 | 331 / 94 |
+| token | 534,200 | 938,006 | 1,182,271 |
+
+两组均没有救回baseline失败题。B丢q22/q27，C再丢q8（题号0-based）；C相对A/B的token为2.213/1.260倍，当前仍有负收益。正式新推理936次、2,120,277 token；启动另2次/82 token，外部API费用0，GPU未计价。80份新episode、三组题序、原生success/reward及成本已[独立复算](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-14b-20261024/verification.json)，数据库前后摘要相同；原生[analysis.json](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-14b-20261024/run/analysis.json)保留历史成本标记。
+
+q10在完整B/C均失败。完整C使用本轮历史，与单题attempt-04的旧Q0–Q9重建经验不同；第二次helper当前查询、预算及任务要求相同，但历史来源、画像、顺序及可读枚举不同，建议与O3动作随后分叉。B过早用完咨询额度后仍猜列；C把宽LIKE搜索、键值字典计数及品牌名过滤误当目标总体。单题通过不能代表完整序列稳定性；未做反事实对照，不单独归因某条经验。B有91次合法新交付及1次delivery_limit，C有94次合法新交付；合法交付与引用都未带来净收益。
+
+这是“7B actor＋14B EGAB＋brief＋当前实现”的开发评测，与旧7B helper/ASK模式同时有多处变化。历史baseline没有同期重跑，该40题也已反复用于开发；不作独立泛化或单项改动因果结论。全部配置、公开分叉及验证边界见[完整报告](../../egab-core-research-20261016/clbench-database-20261022/pilot-v11-14b-20261024/review.md)。
+
+## 当前实现：v11 动作前可选建议
+
+2026-10-24 [q27同源码消融](../../egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/review.md)进一步区分检查的作用。attempt-06仅guard、关闭semantic，与05的所有模型输入、输出、用量、公开QUERY回执完全相同，仍以2 QUERY、1 helper、10,848 token通过（reward 0.8667）。attempt-07再关闭guard也以1.11通过，但错表SQL实际报错、helper重复原建议，变为3 QUERY、2 helper、18,906 token（reward 0.8）。guard的实测作用是省1次错误QUERY、1次helper及42.6214%的token；该题没有新增正确性收益，也没有观察到semantic的额外作用。两次共15次新模型调用、29,754 token、5 QUERY，零baseline；20份生产源码、15份原生源码、历史、模型和预算一致，只有声明的配置项变化。生产默认参数未改，相关回归沿用同源码886项及32子测试。q27是历史baseline已通过题，不能称为救回baseline失败题；完整40题4/2/1不变。逐项证据见[消融核对](../../egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/ablation-verification.json)。
+
+2026-10-24 [q27 错表名 guard 与语义协助复验](../../egab-core-research-20261016/clbench-database-20261022/q27-query-guard-20261024/review.md)在明确启用query guard与semantic assistance的隔离配置下完成原生通过：最终attempt-05答`1.11`，success=true、reward=0.8667，2 QUERY、4 actor、1 helper，含双模型启动共7次模型调用、10,848 token。先前attempt-00至04均失败且完整保留。轨迹显示actor的不存在表名被完整目录在执行前拒绝后，actor采用EGAB建议查询正确名字并执行联合计数。guard仅在显式opt-in干预启用，PRAGMA探索仍可通过；这不是默认40题B/C成绩或总体收益结果，baseline未重跑，完整4/2/1保持不变。候选current/legacy表的业务身份仍缺独立类别映射验证。最终相关回归886项与32子测试通过。
+
+2026-10-24 [单条SQL建议修复](../../egab-core-research-20261016/clbench-database-20261022/q27-single-command-20261024/review.md)后，q27从零查询原生通过：3 QUERY、4 actor、3 helper、reward=0.8，提交1.11。此前的普通文本SELECT和QUERY JSON绕过宿主建议检查，且v11未挂载旧宿主校验器；现在数据库Adapter在交付前拒绝单个明确命令块中的多语句，纠错消耗原请求步骤。普通多个备选仍合法，分步说明不会被误认成唯一调查目标。实际helper用第二步把三语句合成CTE，actor补SQL取整后执行，相对上轮总token从31,843降至26,581，QUERY从5降至3。
+
+首次attempt-00原生也通过，但只把脚本变成分步说明，QUERY不减且helper成本上升，完整保留。两次共21次实际调用、66,106 token、8 QUERY，无新增baseline。最终864项测试及32子测试通过；旧q8全部11个公开前缀仍静默，零模型/SQL。helper仍错误声称LIMIT 0提供类型及缺ROUND的建议已取整，feed身份未全面核验；本轮不产生新完整40题结果，也不替代上面的4/2/1成绩。
+
+2026-10-24 [属性行调查及原生局部验证](../../egab-core-research-20261016/clbench-database-20261022/q27-row-population-20261024/review.md)完成。最终q27从零查询原生通过：5 QUERY、6 actor、3 helper，reward=0.6667，实际取得属性表完整行数202543和182566，经SQL相除后提交1.11。数据库Adapter现在从目录或完整结构建立候选，记录当前抽样、过滤计数与整表计数的来源范围，按公开词汇安排下一项调查并复用已测操作数；旧版名称只作为候选线索。原题公开的数据集分表背景恢复给helper，开题旧预算仍排除。公开Interface、actor、查询与helper预算不变。
+
+本轮q8以attempt-06原生通过（10 QUERY、11 actor、0 helper、reward=0.3333）；最终源码在全部11个真实公开前缀仍静默，公开行动与actor消息/输出保持上一批正确轨迹。836项相关测试及32子测试通过。八次q27与一次q8共124次实际调用、329,895 token、73 QUERY，baseline新增0；中间失败、子集比值通过和错误心算获容差通过均保留。最终helper仍生成过多语句建议、错误声称LIMIT 0会显示类型，feed角色尚无独立全面验证；局部通过不替代上面的完整4/2/1题结果，也不证明一般化经验收益。
+
+2026-10-24 完整结果后[修复计数名词及无缺口介入](../../egab-core-research-20261016/clbench-database-20261022/q8-q27-followup-20261024/review.md)：of 后修饰语不再覆盖被计数外层实体；近期成功查询访问同名表、原题匹配历史类别标签均不足以单独调用 helper，相关经验仍可在明确缺口或显式 chat 中使用。最终同源码局部运行，q8恢复原生通过（10 QUERY、11 actor、0 helper，reward=0.3333），q27仍失败（15 QUERY、16 actor、3 helper，reward=0）。q27清单已正确，但helper仍以类别存在和产品结构替代属性feed总体证据。相关回归819项、32子测试通过；全部中止、失败和复验共55次调用、97,571 token、37 QUERY，没有重跑baseline，也没有新完整40题成绩。
+
+2026-10-24 指定 q10（第11题）从零查询开始的[单题原生开发](../../egab-core-research-20261016/clbench-database-20261022/q10-until-pass-20261024/review.md)已通过。原题是“哪个品牌关联的乐器产品最多”；[attempt-03](../../egab-core-research-20261016/clbench-database-20261022/q10-until-pass-20261024/attempt-03/run/summary.json)及修正排名标签格式后的[最终attempt-04](../../egab-core-research-20261016/clbench-database-20261022/q10-until-pass-20261024/attempt-04/run/summary.json)均为 **success=true、reward=0.5333**，行动、答案及token一致；每次7次QUERY、8次actor、3次helper，含启动共13次调用、33,699 token。actor固定原7B/greedy/512 token，helper采用获准的14B；保持15次QUERY、24次actor、3次咨询/6次helper调用、每请求两步/20秒及240秒任务期限。没有重跑baseline，C经验仅从Q0–Q9非终局公开QUERY回执重建。
+
+此前原7B/7B及首次修复后7B/7B均失败；仅切换14B helper的attempt-02也失败，直接把另一数据集的品牌排名提交。随后修复完整属性结构后的值级调查触发，attempt-03才实际走过键值采样、空结果纠偏、另一属性表结构与品牌值、按品牌计数。公开O7返回Fender/243，actor提交同一标签，由原生task.step独立评分；终局正文和metadata在进入EGAB前替换为占位，不导出参考答案或参考SQL。
+
+任务清单新增分组、计数实体及最多/最少方向；完整结构接续明确转向值/总体，排名结果在预算允许时可提示核对数据集和计数粒度。成功轨迹的排名后核查没有实际执行，三次咨询均已用完；helper未主动引用来源，表的数据集身份及属性行去重尚未独立验证。这是同一道开发题的原生通过，不能据此声称总体通过率、经验净收益或单项改动因果已改善。相关回归806项及32子测试通过；所有失败、源码快照、调用账本和最终验证保留于[单题记录](../../egab-core-research-20261016/clbench-database-20261022/q10-until-pass-20261024/review.md)。
+
+2026-10-24 已完成[顺序改进及真实恢复检查](../../egab-core-research-20261016/clbench-database-20261022/ordered-improvements-20261024/review.md)：计数实体不再取自后续谓词，统计量明确传递；超预算类别及NULL保留为带遗漏数的部分画像。唯一明确命令可建立一个私有调查目标；候选、近期实际动作和待调查命令中的明确对象优先检索。结构与同字段受限值观察可组合使用，新结构不会更新迁移前编码。q35品牌粒度、q17类别观察及q39 items_g1首选检索均已用原公开材料复核，未产生新分数。
+
+两轮四路真实恢复发现并修复“已有结构被最后成功统计遮挡”“重复属性占满三条提示”“精确普通文本命令未接续”三个问题。属性调查只使用本轮未讨论前提，合并同字段来源、优先新未知项后限三条；已讨论前提不会因普通成功查询反复触发。建议为唯一JSON/代码命令或明确标注、分号结尾的普通文本SQL时，后续严格匹配的同阶段回执可触发investigation_result；泛泛、多命令和否定示例不自动跟踪，不扩大五字段回复，也不推断采用或完成。
+
+| 真实诊断轮次 | actor/helper/启动 | 新SQL | 已验证及剩余问题 |
+| --- | ---: | ---: | --- |
+| 首轮B/C默认及candidate | 18/5/1 | 12 | 默认一直静默；候选路径反复猜brand或把产品ID当品牌 |
+| 修复触发后四路 | 24/13/1 | 17 | 默认交付具体PRAGMA并有实际成功执行；普通文本命令尚未接续，仍重复查结构、猜列或删范围条件 |
+| 修复命令识别后，仅B-default | 7/3/1 | 6 | 成功PRAGMA触发后续解释，actor实际执行采样；helper仍错误质疑已完整结构，actor未统计最多便选首个品牌 |
+
+三轮均为原7B actor/helper、同一公开前缀、新3请求/6调用helper预算与240秒任务期限；起点计入7次QUERY及已知一次ASK，不重放旧建议正文或恢复旧讨论状态，不能称为原v10精确续跑。candidate提案先讨论不执行，随后必须重新调用actor。最终只追加B-default单路验证，没有继续全量反复跑切片。21份源码分别冻结，原数据库哈希运行前后相同。
+
+合计73次实际调用、253,456 token、35次只读SQL，启动123 token已包含；外部API费用为0，GPU未计价。最终相关回归为797项、32子测试通过。没有baseline、原生终局提交或评分；SQL成功及品牌答案文字不能证明原题正确。技术接续有真实证据，helper解释/actor语义决策及candidate收益仍未通过；没有新完整benchmark通过率。原始轨迹、各路答案、成本及解释范围见[本轮报告](../../egab-core-research-20261016/clbench-database-20261022/ordered-improvements-20261024/review.md)。
+
+新 `freeze` 默认 `--assistance-mode brief`、protocol 11。宿主在主 Agent 正常生成动作前调用 `session.brief()`；数据库自动咨询还要求有新的相关正向证据，实际错误/空结果/重复尝试不能单独证明替代对象。自动咨询按实际对象及已有具体取证目标收窄历史和回读，保留M→Q依赖；未展示的历史不标为已讨论。静默返回 None，不添加 actor 消息；所有臂使用原 ACTOR_INSTRUCTIONS 和 QUERY/ANSWER 语法，没有 ASK_EGAB 提示扩展。`--entry-control` 可增加同样静默的无帮助控制臂。`--assistance-mode chat` 保留显式讨论，旧冻结缺少该字段时继续走原聊天路径。
+
+内部检索采用结构化 RetrievalIntent：先分别清理 task/question 的原始说明，candidate/最近观察只取字段值，不索引展示 JSON 的键与转义字符；缺失字段/表错误必须匹配完整缺失标识符，不能只因 g1、count 等碎片或同表而选中。本题已知的相同属性和当前完整目录覆盖的历史子集在选择前排除，归入 relevance 省略。字符串 snapshot 调用保留原匹配语义。
+
+内部 `prepare_turn` 将原题、主 Agent 问题、要求、预算、当前障碍、候选及进度索引统一呈现到 request。通用 session 不解读数据库诊断种类，也不再补写数据库提示或第二份原题；brief/chat 的 job 与请求历史都保留原始问题。Generic adapter 自行呈现原任务和公开 JSON。数据库优先识别候选矛盾、重复候选或最新实际错误/空结果/重复查询；实际 request 先呈现原题与主问题，再列已知障碍，要求推进原题的一个待决问题。最新失败不自动成为必须修复的查询；建议须给出使用已观察标识符的精确公开命令，说明结果能区分什么，或明确证据不足。被完整结构反驳的候选在 JSON 前直接标注应替换；gap 索引仅保留原因和来源，不重复问题与目标。历史主动提示须匹配原题或候选的完整表名，不能因 g1、count 或泛泛角色相近而触发。近期成功 QUERY 访问同名表，或原题匹配历史类别标签，均不足以单独触发咨询；相关结构和画像仍可用于明确缺口和显式 chat，也不证明总体或新旧 feed 对应。一次选择一个相关对象，新增来源必须属于该对象。
+
+helper 先看当前回执，再看历史资料；当前 action/observation 与历史 Q 正文各展示一次，M 保留索引，progress 只含来源、属性种类、表/列、outcome 与重复关系。默认回读选项只含被省略或文本截断的来源；新截断 T 产生后同步更新，完整可见但 stale/不完整 schema 无需回读。原题条件、文本标签与数值标记的区分、来源 stage/status 和预算保留。输入整理不启动语义否决或替主 Agent 执行查询。brief/chat 共用推理路径、预算、截止时间及五字段交付；start/observe/close 不调用模型。
+
+进度索引现在同时定位当前与非 stale 历史属性，历史定位保留 stage/status/semantically_verified，M/Q 不作为两份独立观察；截断和终局材料排除，历史 SQL 不计为本题执行，索引不复制结构列、SQL 或结果正文。缺列诊断仅报告观察到的缺列，不推断表角色选错。数据库 Adapter 单独保留 SQLite 与 QUERY（SELECT/PRAGMA/.tables）/ANSWER 环境能力，Generic 不接收这些领域规则。
+
+回放共用正式 host 的配置、预算 context、advice 序列化及 actor_context；默认不传旧 candidate，显式 `--candidate-diagnostic` 才读取旧候选。每个切片仍是新建公开状态：QUERY 对重编码、actor 已用调用按 QUERY 数重建，helper 预算及截止时间全新，不恢复旧 ASK、建议、已讨论状态或消耗。B 每题清空经验，C 保留前题经验。本地 parity 测试核对相同新状态下的实际消息、max_tokens、timeout、调用和请求数，不证明旧 v10 会话的精确续跑。
+
+2026-10-24 [参考建议采纳诊断](../../egab-core-research-20261016/clbench-database-20261022/reference-advice-adoption-20261024/review.md)固定 7B actor，在相同两个公开切片分别交付此前 7B message/sources 和人工参考。四组都通过实际回复工具、引用校验、五字段交付及 actor_context；成对 actor 输入除建议及所选证据外一致，正文和来源完整可见，18 份源码快照与 15 项现场检查通过。共 4 次实际 actor、9,817 token，启动另计 1 次/41 token；原建议重放及人工参考各自为 scripted Adapter，零实际 helper 推理，没有 SQL、评分或 baseline。
+
+| 采纳诊断 | 原建议后的 actor 提案 | 参考建议后的 actor 提案 |
+| --- | --- | --- |
+| q10 candidate | 继续查询 items_g1 不存在的 brand | 精确提出 `PRAGMA table_info(attrs_g3)`，属于未执行的新观察，不证明找到品牌 |
+| q29 after14 | 把 item_id/verified_status 错配到 fdbk_g3 | 改用结构支持的 g1 字段，却把画像改成聚合，假定 Office/active/true 编码和连接；`IN ('true', NULL)` 排除空标签 |
+
+本轮只新增诊断材料，未把人工 SQL 或强制采纳规则加入运行时。q10 说明具体、有依据的建议可以改变该 actor 的下一动作；q29 表明结构正确的参考仍可能被改写为语义错误。其切片仅余一次 QUERY，参考画像本来不足以完成原题，建议又是可选，不能把偏离本身算作协议错误或独立归因于 actor 能力。人工正文与选源一起变化，也不构成自动 EGAB 性能、精确续跑或泛化证据；目前仍没有新 benchmark 成绩。
+
+2026-10-24 [修复后 7B 真实诊断](../../egab-core-research-20261016/clbench-database-20261022/source-bound-advice-20261024/post-fix-7b/summary.json)仍使用完整公开输入、greedy、512 token、两步/20 秒；2 次 helper 共 11,647 token、请求 3.87 秒、worker 3.86 秒，另计一次 41 token 启动。q10 建议重查 O2 已完整显示的 items_g1 结构；q29 建议 `SELECT name, type FROM fdbk_g1 LIMIT 100`，两个字段都不在所引完整结构中，且本题 SELECT name 已失败。两项建议均未通过质量检查，没有 actor、SQL、评分或 baseline。
+
+14B 已完成固定 revision 权重校验与[同输入诊断](../../egab-core-research-20261016/clbench-database-20261022/source-bound-advice-20261024/post-fix-14b/summary.json)：消息、工具和预算与 7B 一致，2 次 helper、11,545 token，另计一次 41 token 启动。q10 只泛称在 items_g1/g2 查 brand，q29 正确列出属性表结构后又要求泛查已知反馈表字段；两例都没有具体新观察，sources=[]，建议质量仍未通过。14B 补充精简视图保留全部证据和资格，只移除重复指令、索引及 caller metadata；2 次 helper、8,844 token，q10 转而查询 items_g2 不存在的 brand，q29 用数值 vrf 代替文本标签，仍无效且未并入运行时。
+
+此前同消息“事实—未知—观察”与逐行证据两项试验合计 4 次 helper、24,602 token，也未通过并已撤回。全部原始输入、输出、人工判定、预算脚本中止及补跑记录见[进一步诊断](../../egab-core-research-20261016/clbench-database-20261022/source-bound-advice-20261024/review.md)。本轮共 10 次 helper、56,638 token，另计 4 次启动、164 token，没有 actor、SQL、评分或 baseline。截断、超时及交付改写均无实际证据；合法交付、扩大模型与精简视图均不能作为任务收益证明，目前没有新 benchmark 成绩。
+
+2026-10-24 在 Adapter 输入归位和 brief/chat 原始问题历史统一后，完成[两例完整/精简证据对照](../../egab-core-research-20261016/clbench-database-20261022/adapter-view-evidence-load-20261024/run/summary.json)。仍用 Qwen2.5-7B、greedy、512 token、每咨询两步/20 秒，只运行 helper；共 4 次实际调用、17,411 token，请求累计 13.55 秒（含启动）、worker 生成 6.51 秒，没有 actor、SQL、评分、回读或 baseline。19 份实现/实验脚本哈希核对通过。每对的原题、实际问题、候选、诊断、预算、系统消息及工具一致，保留来源正文和资格不变；精简只筛选正文及相关定位索引，可引用登记相应收窄。
+
+| 切片 | 完整组实际建议 | 精简组实际建议 |
+| --- | --- | --- |
+| q10 candidate | 承认缺 brand，却编造目录中没有的 items_g4，未给出精确命令 | 给出与可见 O1 完全相同的 sqlite_master 目录查询，未取得新信息 |
+| q29 after14 | 为查 name 重检已完整可见的 fdbk_g1 结构，没有推进原题条件 | 将 fdbk_g1/g3 的 body/vrf 错配到 product_attributes_g3，并用数值 vrf 代替文本标签 |
+
+输入字符分别从 16,926 降至 11,344、25,887 降至 14,741（减少 32.98%/43.06%），四次均合法交付，但建议质量均未通过人工检查。两组均不足以直接求出最终答案；人工选择同时改变相关性、负担和引用可见范围，不能把结果单独归因于长度，或当作自动检索及 benchmark 效果。首个完整组承担启动，不用请求耗时之比推断速度收益。详细输入、输出、成本及解释范围见[本轮报告](../../egab-core-research-20261016/clbench-database-20261022/adapter-view-evidence-load-20261024/run/review.md)。
+
+2026-10-23 上一轮[原题决策回放](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-task-decision-fragments-20261023/summary.json)仅调整咨询 framing：与上一轮对应回放的 public-inputs 逐字一致，调用配置、helper 系统提示、工具及证据正文不变。三个固定切片共 4 次新调用（helper 1、actor 3）、12,077 token，请求累计 10.59 秒（含启动）、worker 生成 3.00 秒。[独立 q10 候选诊断](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-task-decision-candidate-20261023/summary.json)另用 2 次调用、7,441 token、请求 9.23 秒、生成 2.09 秒。两组各 18 份源码哈希与当时实现一致，均零回读、未执行 SQL、未评分或重跑 baseline。
+
+| 切片 | 该轮实际建议与下一提案（均未执行） |
+| --- | --- |
+| q10，7 QUERY，默认无候选 | brief 仍静默；actor 仍重新按 items_g1.main_cat 统计，未推进 brand |
+| q29，14 QUERY | helper 给出 `SELECT body FROM fdbk_g1 LIMIT 100`，actor 采用同一命令。但 helper 仍误称原题需要 name，并把已知存在且为 TEXT 的 body 当作待确认项；具体命令不等于有区分力的建议 |
+| q29，15 QUERY | 零预算仍静默；actor 仍提议 ANSWER -2.0 |
+| 独立 q10 候选诊断 | helper 正确指出缺 brand，不再推荐原错误查询，但只模糊建议查找含 brand 的表；actor 改为编造同一完整 schema 中也不存在的 main_brand |
+
+该轮两次 helper 均在首次调用交付。q29 在提案层面出现具体化和采纳，仍错误理解任务要求；q10 仍未形成有效替代动作。修改没有通过建议质量检查，也没有新任务成功率。证据对齐、前后输出和成本见[该轮检查](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-task-decision-fragments-20261023/review.md)。
+
+此前的[正式配置公开切片回放](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-prepared-fragments-20261023/summary.json)使用两步/20 秒、整题六调用/三咨询；三个固定切片共 4 次新调用（helper 1、actor 3）、14,322 token，请求累计 11.83 秒（含启动）、worker 生成 4.15 秒。[独立 q10 候选诊断](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-prepared-candidate-20261023/summary.json)另用 2 次调用、6,159 token、请求 8.90 秒、生成 1.75 秒。两组各 18 份源码哈希与当时实现一致，均零回读、未执行 SQL、未评分或重跑 baseline。
+
+| 切片 | 上一轮实际建议与下一提案（均未执行） |
+| --- | --- |
+| q10，7 QUERY，默认无候选 | 弱相关历史不再触发，零 helper；actor 提议重新统计 items_g1 的 main_cat，仍未推进 brand |
+| q29，14 QUERY | helper 一次直接交付，但把 product_attributes_g3 的 name 缺列泛化成所有表缺 name，建议模糊检查 body。actor 仍用 vrf 替代文本标签、引用 items_g1 不存在的 item_id，遗漏舍入与空字符串排除，并猜测类别/状态编码 |
+| q29，15 QUERY | 零预算保持静默，actor 仍提议 ANSWER -2.0 |
+| 独立 q10 候选诊断 | helper 引用 O4 正确指出 brand 缺失，却又建议执行含 brand 的原查询；actor 继续 SELECT brand |
+
+该轮消除了正文重复和冗余回读，建议质量仍未通过人工检查。q10 在输入已明示矛盾及修复目标时仍生成自相矛盾建议，q29 仍未把可见结构转成具体有效动作；合法交付不证明帮助。再早两轮采用三步/60 秒并传入旧 candidate，该轮的调用合同与输入已变化，成本差值不能归因于单一改动，也没有新原生成绩。完整检查见[该轮记录](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-prepared-fragments-20261023/review.md)。
+
+此前的[第二轮公开切片回放](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-focus-fragments-20261023/summary.json)使用与首轮逐字相同的 public-inputs、模型、greedy 配置及三步/60 秒诊断预算；18 份源码哈希与当时实现一致。共 9 次新调用（helper 6、actor 3）、57,596 token，请求累计 16.12 秒（含启动）、worker 生成 8.86 秒。token 比首轮增加 52.41%；没有执行 SQL、跑分或重跑 baseline。
+
+| 公开切片 | 第二轮建议与下一动作 |
+| --- | --- |
+| q10，7 次 QUERY 后 | 无关历史错误和目录子集不再入选，helper 引用 O4 正确指出缺少 brand；但仍回读已展示的 O7/O4，建议“identify or add”而无新观察方案。actor 仍在 items_g3 查询 brand |
+| q29，14 次 QUERY 后 | helper 不再误说 g3 缺 body，也提及 active、文本标签、无正文和舍入条件；但回读可见的 Q28:O4/Q21:O5 后只复述目标，未提供字段与验证步骤。actor 仍以 vrf 分组，并使用 items_g1 完整 schema 中没有的 item_id/active，遗漏 office 过滤、ROUND 和空字符串排除 |
+| q29，15 次 QUERY 后 | brief 返回 None、零 helper 调用，actor 仍猜测 ANSWER -2.0 |
+
+这些结果说明错误来源选择和一处结构误述有所改善，不能视为建议有效。任务条件与关键类型已在实际 helper 输入中，未被压缩遗漏；剩余问题发生在把可见证据转成具体建议，以及主 Agent 使用建议生成动作的过程。两个有预算的切片均未形成可用的下一动作，成本反而增加。这里未执行 SQL 或取得新原生成功率，不能据此声称 benchmark 提升。
+
+2026-10-23 [首轮局部真实回放](../../egab-core-research-20261016/clbench-database-20261022/brief-v11-fragments-20261023/summary.json)使用 Qwen2.5-7B，从 v10 的非终局公开回执重建此前经验，只检查三个固定切片的建议及下一动作。诊断每片最多 3 次 helper 调用、60 秒，与正式默认的两步、20 秒不同，不能当作正式配置跑分。共 7 次新调用（helper 4、actor 3）、37,791 token，请求累计 15.11 秒，worker 生成 7.58 秒；没有执行 SQL、重跑 baseline 或计算新分数。原始请求、新回复、引用、源码哈希及成本保留在该目录。
+
+| 公开切片 | 结果与限制 |
+| --- | --- |
+| q10，7 次 QUERY 后 | 不再建议重做 COUNT，但仍要求确认已知缺失的 brand；所引历史错误不支持 brand 判断，actor 继续使用该缺失列 |
+| q29，14 次 QUERY 后 | helper 仍遗漏 verified_status、active office 范围和 ROUND；声称 g3 无 body 与同次可见 schema 矛盾，actor 猜测提交 -2.0 |
+| q29，15 次 QUERY 后 | brief 正确返回 None，零 helper 调用；actor 输入无额外消息，但仍猜测提交 -2.0 |
+
+这些切片验证了入口、成本和预算行为，同时暴露建议质量仍有问题；不是完整 benchmark 或收益证明。此前完整 v10 四臂成绩继续保留。配置一致时用 `--baseline-from` 复用已有 baseline。
+
+本轮会话、stdio、数据库、经验、独立 Agent 与文档相关回归为 **710 passed，32 subtests passed**；输入修复阶段为 686 项，前一轮为 685 项。新增覆盖独立 helper 的冻结校验、真实 brief 路由与费用，以及正式运行和回放的 baseline 复用。未重复历史完整 self-test：此前为 10/12，失败的 doc_links 与 repository_manifest 均涉及既有历史归档/证据缺失，不声称全仓检查通过。
+
+## 历史 v10 入口控制对照
 
 2026-10-23 按 codebase-design 顺序完成三项工程改动：普通 chat 只序列化五个公共字段并去重交付正文；经验检索准备收拢至领域 adapter，检索省略诊断独立存入 report/event，不占 snapshot 字符预算；新增 entry_control 空帮助对照臂。主 Agent 的接入 interface 不增加检索、投影或诊断配置。
 
-`freeze --entry-control` 才生成 protocol 10 四臂计划，默认仍为 protocol 9 三臂。entry_control 与 B/C 使用字节相同的 ACTOR_INSTRUCTIONS + CHAT_ACTIONS；ASK_EGAB 消耗一次 actor 调用、零次原生 QUERY，回复固定为五字段 no_information 且 sources / delivered_evidence 为空。它不创建 EGAB/session，不使用 helper、资料工具、经验、guard、语义辅助或 consolidation。
+当时 `freeze --entry-control` 生成 protocol 10 四臂计划，默认为 protocol 9 三臂（现在可通过 `--assistance-mode chat` 选择）。entry_control 与 B/C 使用字节相同的 ACTOR_INSTRUCTIONS + CHAT_ACTIONS；ASK_EGAB 消耗一次 actor 调用、零次原生 QUERY，回复固定为五字段 no_information 且 sources / delivered_evidence 为空。它不创建 EGAB/session，不使用 helper、资料工具、经验、guard、语义辅助或 consolidation。
 
-analyze 保留 C-vs-A/B，并增加 control_vs_baseline、B_vs_control、C_vs_control 的逐题结果、原生分数和完整调用/token/生成耗时差值。前者区分求助入口及空帮助路径的整体影响，后两者比较真实协作相对空帮助的效果。当前只做本地合成验证，尚未运行本轮真实模型或四臂 benchmark；以下 v9b 和更早冻结、成绩保持原样。
+analyze 保留 C-vs-A/B，并增加 control_vs_baseline、B_vs_control、C_vs_control 的逐题结果、原生分数和完整调用/token/生成耗时差值。前者区分求助入口及空帮助路径的整体影响，后两者比较真实协作相对空帮助的效果。独立 `pilot-v10` 已完成四臂真实测试与公开元数据复算；以下 v9b 和更早冻结、成绩保持原样。
 
 本轮[定向回归](../../egab-core-research-20261016/clbench-database-20261022/v10-regression.log)为 627 项测试及 32 个子测试通过，覆盖交付、caller、领域 adapter、经验检索和入口控制。[全仓执行](../../egab-core-research-20261016/clbench-database-20261022/v10-full-regression.log)为 2392 项通过、24 项失败、33 项跳过及 93 个子测试通过；其中 23 项与历史 v7 失败名单一致，涉及历史文件/链接、ensurepip 和旧 Yelp 隔离检查。额外的 README 研究结论文本断言已修复，[文档定向复验](../../egab-core-research-20261016/clbench-database-20261022/v10-doc-regression.log)为 8 项通过。修复后未再次运行全仓，不声称全仓全绿。
+
+## 历史完整真实结果：v10 四臂
+
+本次使用提交 `20a16d3` 的[独立冻结](../../egab-core-research-20261016/clbench-database-20261022/pilot-v10/plan.json)，Qwen2.5-7B、原生 seed 42、run_index=0，每臂完整 40 题。模型、数据、上游、actor 提示、题序和预算等固定输入与 v9b 一致。正式运行前[原生合成预检](../../egab-core-research-20261016/clbench-database-20261022/preflight/v10-explicit-chat-check/summary.json)通过四臂 160 题；合成成绩只验证执行合同。
+
+| v10 真实实验 | A：baseline | B：EGAB 无经验 | C：EGAB 保留经验 | D：空帮助 |
+| --- | ---: | ---: | ---: | ---: |
+| 正确数 | 4/40 | 4/40 | 3/40 | 4/40 |
+| 原生平均 reward | 0.046665 | 0.0416675 | 0.0416675 | 0.0416675 |
+| QUERY | 406 | 483 | 477 | 483 |
+| actor / helper 调用 | 457 / 0 | 527 / 9 | 519 / 8 | 526 / 0 |
+| 总 token | 534,200 | 797,211 | 806,979 | 754,769 |
+| 模型生成秒 | 220.63 | 257.78 | 255.35 | 245.98 |
+
+[完整比较](../../egab-core-research-20261016/clbench-database-20261022/v10-comparison.md)及[机器复算](../../egab-core-research-20261016/clbench-database-20261022/v10-comparison.json)核对 160 题完整、四臂同序、原生 reward/成功数、逐题及逐臂费用。D 相对 A 救回一题、丢失一题，正确数持平、reward 降低，token 增加 41.29%。B 与 D 逐题成功和 reward 相同，token 多 5.62%；C 比 D 少答对一题、reward 相同，token 多 6.92%。正确数与 reward 同时报告：原生成功题若用满 15 次查询，其 reward 仍为零，因此正确数差异不一定改变 reward。
+
+B/C 分别 7/7、6/6 次咨询形成合法新交付，没有交付超限、helper 协议错误或回复工具拒绝；actor 动作校验错误分别 4/3 次。C 主动引用 15 个唯一历史来源，产生 18 次历史引用和 23 次依赖正文交付事件，说明资料已实际交付，但不证明语义正确或被采用。C 六次检索累计 258 次候选事实曝光，选中 38 次、省略 220 次；省略原因为字符预算 196、stale_limit 20、relevance 4，这些是事件次数，不是唯一事实数。D 的六次求助均为 no_information，helper、检索和经验为零。接口改善与任务净收益仍须分开，本轮没有超过 baseline 或空帮助对照。
+
+后续迭代用 `freeze --baseline-from <已有 campaign>` 复用匹配 baseline，只重新运行 EGAB 和新增对照；来源及历史成本单独标记。复用功能是在本轮冻结之后加入，未改写 `pilot-v10`；[真实 v9b 结果兼容核对](../../egab-core-research-20261016/clbench-database-20261022/v10-baseline-reuse-validation.json)没有发起推理。[合并回归](../../egab-core-research-20261016/clbench-database-20261022/v10-baseline-reuse-regression.log)为 669 项及 32 个子测试通过，随后补测旧计划兼容与合同修订拒绝，复用专项共 35 项通过。新调用账本不导入旧 baseline 调用。该开发 40 题已反复使用，不作 heldout、显著性或泛化结论。
 
 ## v9 简化回复与历史验证
 
@@ -20,7 +205,7 @@ v9b 冻结前的[定向回归](../../egab-core-research-20261016/clbench-databas
 
 `pilot-v9` 只完成冻结及合成预检，发现长T来源问题后停止在真实推理之前。修复后的全新 `pilot-v9b` 先通过[冻结源码原生120题合成预检](../../egab-core-research-20261016/clbench-database-20261022/preflight/v9b-explicit-chat-check/summary.json)，再从头完成真实三臂120题，不拼接旧A或部分轨迹。[可比性记录](../../egab-core-research-20261016/clbench-database-20261022/v9b-comparability.json)确认与v8b的非hash计划差异仅为campaign、protocol_revision和context_delivery，上游、模型、预算及actor提示等保持相同。历史v8b冻结和以下结果保持原样。
 
-## 最近完整真实结果：v9b
+## 历史完整真实结果：v9b
 
 | v9b 真实实验 | A：baseline | B：简化聊天无经验 | C：简化聊天保留经验 |
 | --- | ---: | ---: | ---: |
@@ -185,7 +370,7 @@ v5 在独立 campaign 中按相同 run_index=0 完成三臂开发配对；测试
 | 实验臂 | 脚本标识 | 每题行为与跨题状态 |
 | --- | --- | --- |
 | A：baseline | `baseline` | actor 直接完成题目，无 EGAB 协助，无跨题 actor 上下文 |
-| B：EGAB 无跨题经验 | `egab_no_experience` | 每题保留 live 协作会话，最多咨询 3 次；题末 host 提取结构化知识，下一题前丢弃 |
+| B：EGAB 无跨题经验 | `egab_no_experience` | 每题保留 live 协作会话，最多咨询 6 次；题末 host 提取结构化知识，下一题前丢弃 |
 | C：EGAB 保留跨题经验 | `egab_experience` | 与 B 使用相同协作和 host 提取流程，保留本 run 已完成题目的结构化知识 |
 
 每个 `run_index`、每个实验臂都单独运行完整原生 task：共 40 题，迁移前 20 题、迁移后 20 题。保留 task 生命周期及原生迁移通知，每题只重置 actor 对话和当题协作会话；不调用 `reset_baseline_instance`，也不通过切分单题 task 构造 B。经验库在每个 run、每个实验臂开始时新建。
@@ -194,19 +379,19 @@ task seed 固定为 **42**；`run_index` 控制原生题目顺序，不代表另
 
 ## 协作与固定 baseline
 
-B/C 使用同样的题内会话：题首咨询一次；每次实际 SQL 的非终止回执都通过 `observe` 交给 helper。SQL 错误、空结果、重复失败提案或待提交答案检查可以触发后续咨询，每题最多 3 次 `ask`。每次咨询最多 2 个决策步骤，校验错误会反馈用于一次有界修复；整题最多 6 次 helper 模型调用。题末关闭会话，下一题重新建立。
+B/C 使用同样的题内会话：实际 SQL 的非终止回执通过 `observe` 被动记录，v11 在正常 actor 生成前拉取 `brief`；无新信息或查询/actor 预算为零时跳过。每题最多 6 次实际咨询，每次最多 2 个决策步骤，整题最多 6 次 helper 模型调用；修复会消耗总调用预算，失败调用也计费。没有固定开题咨询、答案检查或额外 actor 重议。题末关闭会话，下一题重新建立。
 
-host 显式登记历史 `M1`、`Q0:O1` 等来源，使用 `historical_experience` 标签；本题 `O1` 等回执只由当前会话的 `observe` 产生。回复校验拒绝未知或被省略的引用，最多允许 8 个 ID，并要求选择最少相关来源。历史证据的 `stage`、`status`、`semantically_verified` 及结构化属性保留；actor 收到 `progress`、建议及可解析的证据 ID。历史知识和 stale 提示不能证明本题已完成，失败 SQL 只支持针对该次尝试的负面结论。
+EGAB 登记历史 `M1`、`Q0:O1` 等来源，使用 `historical_experience` 标签；本题 `O1` 等回执只由当前会话的 `observe` 产生。回复校验拒绝未知或被省略的引用，最多允许 8 个 ID。历史证据的 `stage`、`status`、`semantically_verified` 及结构化属性保留；actor 收到五字段建议与选中证据正文。历史知识和 stale 提示不能证明本题已完成，失败 SQL 只支持针对该次尝试的负面结论。
 
-三臂共享与 v2 字节一致的原始 actor 提示。A 不接入 EGAB 建议或查询 guard；B/C 保留相同的协作和失败 SQL guard。guard 依据同阶段公开回执拒绝已知失败的重复提案，拒绝本身不执行 SQL、也不消耗原生 QUERY；actor 调用预算仍照常消耗。新成功 schema 可以解除旧负面限制，stale 历史不产生主动 veto，无法可靠解析的作用域和别名不推广为缺列结论。host 不代替 actor 查询数据库；B/C 对比估计保留经验的作用，B/C 对 A 包含协作和 guard 的共同作用。
+v11 所有臂共享与 v2 字节一致的原始 actor 提示；A 不接入建议，B/C 的查询 guard 默认关闭。`--query-guard-arms` 是独立可选实验，按同阶段公开回执拦截已知失败提案，不代替 actor 执行 SQL；启用后必须按包含 guard 的共同干预解释结果。B/C 的默认差异只在 C 跨题保留结构化经验。
 
-历史 `M` 仅索引属性和 `Q` 来源，完整结构化证据按 `Q` 去重。actor 按 helper 实际引用接收知识；同题只有一个固定证据槽，不再同时附完整经验快照和反复展开的引用。当前 `O` 优先指向已有原始执行反馈；上下文裁剪移除原反馈时，证据槽补回带完整性标记的有界 readback。原始 helper 回复、完整经验快照和执行回执仍在 host 归档中。
+历史 `M` 索引属性和 `Q` 来源，结构化证据按 `Q` 去重。actor 仅接收本轮实际引用及依赖正文，默认 brief/chat 不使用固定证据槽。原始 helper 回复、经验快照、检索诊断和执行回执留在 host 归档中。
 
 ## 知识与信息边界
 
-C 仅保留 host 可从公开回执判定的 schema、值格式、受限类别画像、明确声明的 PK/FK 和负面约束。可提取内容包括表与列、类型、可识别日期格式、少量描述性类别标签、声明键，以及明确的缺表、缺列或多语句错误；不依据名字、数值量级或一次空查询猜测整表类别映射、单位、时间戳 epoch 或未声明的表间关系。这是结构化知识复用实验，不能称为开放规则的语义学习。
+C 保留 host 可从公开回执判定的 schema、值格式、受限类别画像、明确声明的 PK/FK、负面约束及受限公开探查。探查只接受单表无过滤、至多10行的多列直接采样，整表总行数与至少两个字段的非空计数，以及同一对字段双向缺失计数和比值范围诊断；其余聚合与带任务过滤的查询不进入经验。不依据名字、数值量级或一次空查询猜测整表类别映射、单位、时间戳 epoch 或未声明的表间关系。
 
-题末直接执行确定性的 typed extraction，默认 **0 次模型 consolidation**；B/C 相同提取，只有 C 跨题保留。库中不保存原始动作 SQL、结果行、完整 solution SQL 或终局反馈；ANSWER 终止和 QUERY 超预算终止都排除。原始回执留在 evaluator 轨迹归档中，不作为下一题经验。事实仍带来源及 `semantically_verified: false`，host 的有限识别器不能证明任意自然语言推断。
+题末直接执行确定性的 typed extraction，默认 **0 次模型 consolidation**；B/C 相同提取，只有 C 跨题保留。只有上述公开探查在历史 Q 来源中保留原样动作及回执，供下一题 `read_public_evidence` 和既有字段决策复用；普通 AVG、median、单列结果、任务过滤 COUNT、完整 solution SQL 和终局反馈仍排除，QUERY 超预算终止也排除。探查 claim 只说明观察范围，不认证业务映射或单位。事实仍带来源及 `semantically_verified: false`，继续受 snapshot 字符预算与迁移 stage 失效约束。
 
 经验库最多 48 条 live facts，整个序列化 snapshot 最多 8,000 字符。收到原生公开迁移通知后，旧阶段事实标为 stale，相关旧知识可作为核查提示；新阶段必须重新验证。检索和 schema 解析有覆盖范围，无法容纳或无法识别的知识会省略。
 
@@ -214,10 +399,10 @@ actor 和 helper 共用离线本地 `Qwen/Qwen2.5-7B-Instruct`，贪心解码，
 
 ## 预算与超时
 
-| 项目 | v6 默认值 |
+| 项目 | 当前默认值 |
 | --- | --- |
 | actor 每题调用上限 / 每次输出 | 24 次 / 512 token |
-| helper 每题咨询 / 每次修复步骤 / 每题模型调用 | 最多 3 次 / 2 步 / 6 次 |
+| helper 每题咨询 / 每次修复步骤 / 每题模型调用 | 最多 6 次 / 2 步 / 6 次 |
 | helper 单次咨询时限 / 每次输出 | 20 秒 / 512 token |
 | 题后模型 consolidation | 0 次，使用 host typed extraction |
 | 原生单次响应时限 | 60 秒，宿主预留 2 秒 |
@@ -232,19 +417,49 @@ actor 上下文按完整动作及连续多条反馈分组保留近期交换。�
 
 上游固定 commit 为 `5f8c50eb1e84b2eda2ef4faff757dfc812a0ea26`，数据库 dataset revision 为 `a0cc57eeb9a54f01c0490a1b46cb705b4e05aa19`。冻结时核对数据库 manifest，并记录源文件、上游文件、本地模型和资产的哈希；正式运行前重新校验。
 
-在仓库根目录运行，先填入实际绝对路径；`--out` 必须尚不存在。`--run-indices` 默认 `0`，也可显式列出多个不重复的非负整数。
+开发迭代复用已有且配置一致的 baseline，不必每轮重跑。冻结时传入 `--baseline-from`，将该 campaign 已完成的 baseline 结果及来源计划固定在新目录的 `baseline/` 中；历史 campaign 保持不变。模型及 worker、数据与上游、任务与 seed、actor 提示、解码和预算必须匹配，每个请求的 run_index 都须有完整 40 题 baseline。只改 helper、经验或增加入口控制臂可继续复用；baseline 执行行为改变时须更新 `baseline_contract_revision` 并重跑。
+
+在仓库根目录运行，先填入实际绝对路径；`--out` 必须尚不存在。`--run-indices` 默认 `0`，也可显式列出多个不重复的非负整数。首次建立 baseline 时省略 `--baseline-from`；已有结果后的常用四臂开发命令如下：
 
 ```bash
 database_campaign=/absolute/path/to/new-campaign
 database_model=/absolute/path/to/Qwen2.5-7B-Instruct
 database_upstream=/absolute/path/to/continual-learning-bench
 database_assets=/absolute/path/to/database-assets
+database_baseline=/absolute/path/to/completed-baseline-campaign
 python3 egab.py benchmark-database freeze \
   --upstream "$database_upstream" \
   --assets "$database_assets" \
   --model-path "$database_model" \
   --out "$database_campaign" \
-  --run-indices 0
+  --run-indices 0 \
+  --entry-control \
+  --baseline-from "$database_baseline"
+```
+
+只回归保留经验的 C 臂时，将上面的冻结命令替换为以下命令。`--arms egab_experience` 冻结一次从空经验开始的 40 题顺序运行；`--baseline-from` 继续固定历史 baseline 作为比较行，新增模型推理仅为 C。下面显式使用 12 次 helper 请求/调用、每次咨询 40 秒，与默认 6 次请求/调用、20 秒不同；Actor 仍为 15 QUERY、24 次调用、单次响应 60 秒、整题 240 秒。
+
+```bash
+database_helper=/absolute/path/to/Qwen2.5-32B-Instruct
+python3 egab.py benchmark-database freeze \
+  --upstream "$database_upstream" \
+  --assets "$database_assets" \
+  --model-path "$database_model" \
+  --out "$database_campaign" \
+  --run-indices 0 \
+  --arms egab_experience \
+  --baseline-from "$database_baseline" \
+  --helper-model-path "$database_helper" \
+  --helper-model-name Qwen/Qwen2.5-32B-Instruct \
+  --helper-model-revision 5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd \
+  --helper-calls-per-question 12 \
+  --helper-requests-per-question 12 \
+  --helper-timeout-seconds 40 \
+  --query-guard-arms egab_experience \
+  --semantic-assistance \
+  --reserve-answer-check-requests 1 \
+  --reserve-answer-check-calls 2 \
+  --max-answer-repairs 2
 ```
 
 正式 `run` 必须使用冻结目录内的脚本。宿主 Python 需满足冻结上游的运行依赖；worker runtime 需包含本地模型依赖，并能在指定的本地 Docker 镜像中运行。填写下面四个运行配置；镜像使用 `--pull=never`，不会在线拉取。
@@ -261,18 +476,26 @@ database_gpu=0
   --gpu "$database_gpu"
 ```
 
-`run` 先做不含 benchmark 题目的模型协议预检，再依次运行所有 run 和实验臂；每臂必须产生 40 个原生 outcome 和 40 份题级记录。当前没有续跑选项，已有 `run/` 不会被覆盖。完整运行结束自动写出 `run/analysis.json`；也可重算并向 stdout 输出分析：
+需要仅替换 EGAB 模型时，在 `freeze` 同时指定 `--helper-model-path <本地权重目录>` 和 `--helper-model-name <模型名称>`；可用 `--helper-model-revision` 记录上游版本，`--helper-context-tokens` 单独设置上下文上限，缺省 24,576。计划在 `helper_model` 中冻结这些配置及权重哈希，运行前一起校验。主 Agent 继续使用原 `--model-path/--model-name`，配置匹配的 `--baseline-from` 仍可复用；未指定 helper 时沿用单 worker 路径。
+
+独立 helper 复用相同离线 worker，只有 helper、旧 consolidation 及 helper 协议预检调用走第二模型。两个 worker 的实际请求分别保留在 `actor-calls.jsonl`、`helper-calls.jsonl`，统一 `calls.jsonl` 保留全局调用编号、实际模型、角色、错误、token 和耗时，咨询及题级成本使用这个统一账本。start/observe/close 和公开回复不增加模型调用或字段。
+
+`run` 先做不含 benchmark 题目的模型协议预检，配置独立 helper 时也单独预检并记费，再依次运行各 run 的新实验臂。已冻结复用的 baseline 直接导入结果，不创建会话或发起 baseline 模型调用，也不复制旧题级记录或旧 calls 账本；原题级记录仍在来源 campaign。新运行的每臂必须产生 40 个原生 outcome 和 40 份题级记录。当前没有续跑选项，已有 `run/` 不会被覆盖。完整运行结束自动写出 `run/analysis.json`；也可重算并向 stdout 输出分析：
 
 ```bash
 python3 egab.py benchmark-database analyze \
   --campaign "$database_campaign"
 ```
 
+`run --arms egab_experience` 还可只执行已有冻结计划中的这个臂，选择会写入 `run/launch.json`。不传 `--arms` 时沿用整个冻结计划。Actor/helper worker 在循环开始前各创建一次，40 题共享已加载权重，结束后统一关闭；Actor 上下文仍逐题清空，只有 C 的公开经验跨题保留。无需反复启动单题 runner。
+
+`analyze` 默认按 launch 中实际执行的臂分析，也接受 `--arms` 指定冻结计划的子集；只计算已选臂之间及可用历史 baseline 的比较。C-only 没有 B 行时，不要求 B 的结果文件，也不生成 C–B 差值。未指定新选项的旧计划保留原三/四臂行为。
+
 冻结计划为 `plan.json`，源快照为 `source/`、`upstream/`。`run/` 下保留 `launch.json`、`model-preflight.json`、`calls.jsonl`、`worker.log`，以及每题 `<arm>--run-<index>--q-<number>.json` 和每臂 `<arm>--run-<index>--result.json`。题级记录包括实际回执、经验快照、协作事件、host 提取结果、限制和成本。协议版本以计划字段和源码 hash 为准；当前 JSON 结构标识仍为 `egab.clbench.database.v2`，不等于计划中的协议修订号。
 
 campaign、数据库、模型和本机预检证据存放在仓库外，不随 Git 仓库、wheel 或发布包带出。下文相对链接仅在保留相邻研究目录的本机工作区有效；复现者需自行准备授权资产和运行环境，发布前另行分发所需实验归档。
 
-分析报告原生 score、累计 reward、正确数、查询数、迁移前后平均 reward，以及 C 相对 A、B 的逐题配对差值。B/C 的实际输入 token 可以不同，按实报告。单个序列属于开发 pilot，不支持独立显著性结论，也不证明论文原始 stateful 收益已经复现。
+分析报告原生 score、累计 reward、正确数、查询数、迁移前后平均 reward，以及 C 相对 A、B 的逐题配对差值。复用行的 `provenance.execution` 为 `reused`，记录来源路径与哈希，原 baseline 的成本仍可用于比较；`cost_accounting` 将历史成本与本轮新调用、token 分开，后者不包含协议预检。`calls.jsonl` 仅记录本轮实际调用。B/C 的实际输入 token 可以不同，按实报告。单个序列属于开发 pilot，不支持独立显著性结论，也不证明论文原始 stateful 收益已经复现。
 
 ## v4 验证状态
 

@@ -131,6 +131,8 @@ def test_bounded_category_discovery_keeps_exact_labels_without_counts_or_dataset
     result = annotate(sql, 'Query result:\n\n' + body)
     assert result['knowledge'] == [{'kind': 'categorical_profile', 'table': 'inventory', 'column': 'main_cat',
                                     'values': ['Musical Instruments', 'Office Products'], 'complete': False,
+                                    'null_observed': False, 'observed_label_count': 2,
+                                    'retained_label_count': 2, 'omitted_label_count': 0,
                                     'observed_scope': scope}]
     safe = json.dumps(result['knowledge'])
     assert '7654321' not in safe and '1234567' not in safe
@@ -144,10 +146,9 @@ def test_bounded_category_discovery_keeps_exact_labels_without_counts_or_dataset
     ('SELECT DISTINCT item_id FROM inventory', 'item_id\n-------\nSECRET_ID_A\nSECRET_ID_B'),
     ('SELECT DISTINCT review_text FROM inventory', 'review_text\n-----------\nSECRET_FREE_TEXT_A\nSECRET_FREE_TEXT_B'),
     ('SELECT DISTINCT category FROM inventory', 'category\n--------\n1700000000000\n1700000001000'),
-    ('SELECT DISTINCT category FROM inventory', 'category\n--------\n' + '\n'.join('label_' + str(i) for i in range(9))),
     ('SELECT DISTINCT category FROM inventory JOIN secondary USING(item_id)', 'category\n--------\nA\nB'),
 ])
-def test_answer_like_filtered_ranked_numeric_high_cardinality_or_free_text_values_never_become_memory(sql, body):
+def test_answer_like_filtered_ranked_numeric_or_free_text_values_never_become_memory(sql, body):
     assert annotate(sql, 'Query result:\n\n' + body)['knowledge'] == []
 
 
@@ -173,12 +174,15 @@ def test_catalog_declared_keys_drop_check_defaults_and_never_invent_missing_dest
     assert 'SECRET_LITERAL' not in json.dumps(result['knowledge'])
 
 
-def test_category_projection_rejects_extra_payload_columns_and_oversized_labels():
+def test_category_projection_rejects_extra_payload_columns_and_bounds_label_text():
     extra = annotate('SELECT DISTINCT category FROM inventory', 'Query result:\n\ncategory | hidden\n---------+-------\nOffice | SECRET_A\nMusic | SECRET_B')
     assert extra['knowledge'] == []
     many_long = ['category_' + str(i) + '_' + 'a' * 40 for i in range(8)]
     bounded = annotate('SELECT DISTINCT category FROM inventory', 'Query result:\n\ncategory\n--------\n' + '\n'.join(many_long))
-    assert bounded['knowledge'] == []
+    profile, = bounded['knowledge']
+    assert sum(map(len, profile['values'])) <= 256
+    assert profile['omitted_label_count'] > 0
+    assert profile['complete'] is False
 
 
 def test_inline_declared_primary_key_with_compound_type_is_recognized():

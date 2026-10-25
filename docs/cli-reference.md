@@ -18,8 +18,8 @@ egab collaborate --knowledge ./knowledge --max-requests 6
 | --base-url URL、--model NAME | 覆盖模型环境变量 |
 | --max-steps N | 每次求助最多六次内部决策 |
 | --max-model-calls N | 当前任务累计最多 30 次模型调用 |
-| --max-requests N | 可选，累计求助次数上限；chat 与兼容 ask 共用计数 |
-| --timeout SECONDS | chat 未显式指定 deadline 时，从会话启动计时，默认 60 秒；换问题不重置 |
+| --max-requests N | 可选，累计求助次数上限；brief、chat 与兼容 ask 共用计数 |
+| --timeout SECONDS | 未显式指定 deadline 时，从会话启动计时，默认 60 秒；换问题不重置 |
 | --request-timeout SECONDS | 单次模型请求 socket 时限，默认 60 秒 |
 | --max-tokens N | 单次模型输出上限，默认 1024 token |
 | --experience | 默认关闭；启用受支持领域的经验生命周期，不改变工具或协作指令 |
@@ -36,6 +36,7 @@ stdin 一行 JSONL 请求对应一行 JSON 响应：
 | --- | --- |
 | start | 必需 task；可选 task_id、task_group_id、environment_id、observations、historical_evidence、environment、question_index、deadline |
 | observe | 已执行 action 和公开 observation；可选 context；被动记录，无需关联 ID，不调用模型 |
+| brief | 可选 candidate、context、max_model_calls，无 question；动作前拉取建议，静默时 result 为 null |
 | chat | 必需 question；可选 candidate、context、max_model_calls；常用聊天入口 |
 | cancel | 可选 reason；结束当前咨询，清 pending 与当前交付集合，不重置任务预算 |
 | close | 关闭当前任务并返回报告；进程继续运行，可再次 start |
@@ -53,6 +54,8 @@ stdin 一行 JSONL 请求对应一行 JSON 响应：
 
 成功响应形如 {"ok":true,"op":"chat","result":...}，chat.result 是协作回复；错误形如 {"ok":false,"op":...,"error":{"type":...,"message":...}}，不启动该次求助。一个进程可以依次处理多个任务，每次新 start 前须关闭当前会话；EOF 退出并自动关闭未关闭任务，不额外向 stdout 输出关闭消息。
 
+例如 `{"op":"brief","context":{"queries_remaining":8},"max_model_calls":2}`。没有值得介入的新信息、同一观察与候选动作已讨论、环境/actor 预算为零或会话资源耗尽时，返回 `{"ok":true,"op":"brief","result":null}`；调用方直接继续原主循环。实际建议与 chat 使用相同五字段回复。brief 失败不注入 unavailable 消息，成本与状态仍记录在报告和事件中；它与 chat 共用预算及截止时间。未执行 candidate 不产生执行回执。
+
 start.environment_id 决定内部领域 adapter：clbench-database 使用数据库解释；默认 collaboration-v1 与 experience=True 保留既有数据库兼容行为；其他显式环境使用通用公开 JSON，不支持自动经验归纳，也不根据 SQL 内容猜领域。接口例子应显式 environment_id="api"，数据库例子应显式 environment_id="clbench-database"。start.environment 是修订标签，变化使旧经验 stale，省略时使用 environment_id；question_index 是可选非负整数，默认按实例顺序分配。
 
 start.deadline 必须是同一主机 time.monotonic() 的有限数值，例如 time.monotonic()+60；不能是 Unix 时间戳、日期、跨主机时钟或布尔值。chat 显式 deadline 使用该值；省略时采用 session.started + config.timeout。各轮 job 共用任务截止时刻，等待主 Agent、取消与换问题都不能延长它。每轮仍受剩余时间约束。
@@ -63,9 +66,11 @@ helper 的 chat 回复工具只接受 message 和 sources，二者必需；sourc
 
 宿主回复 kind 为 information，表示消息交付，不表示语义已验证；无法交付时为 unavailable。普通聊天不产生 need_observation 或 pending 锁。主 Agent 可执行自己的动作后普通 observe，再 chat 讨论新观察，也可忽略、换问题或 cancel；系统不会把观察收到当作假设验证。当前任务模型调用、求助次数、token 和耗时累计；max_requests 同时约束多轮聊天。
 
-回复包括 message、sources、reply_id、job_id、evidence、cost、delivered_evidence、delivery。旧 progress/scope/request 字段在 chat 为 null，unknowns 为空。delivery 分开记录 visible_ids、delivered_ids、cited_ids，adoption=not_observed 不表示已采用。只交付本轮引用及其依赖，下一轮替换当前集合，不自动加入全部历史。max_delivery_chars 检查最终序列化回复；超限返回 unavailable / delivery_limit 并移除该轮结论与证据，不保留失去依据的结论。
+普通回复只包括 reply_id、status、message、sources、delivered_evidence；job、cost、delivery 和兼容字段保留在 report/events 的诊断中。delivery 分开记录 visible_ids、delivered_ids、cited_ids，adoption=not_observed 不表示已采用。只交付本轮引用及其依赖，下一轮替换当前集合，不自动加入全部历史。max_delivery_chars 检查最终序列化回复；超限移除该轮结论与证据，不保留失去依据的结论。
 
 source registry 按稳定 ID 提供公开回读，不依赖 receipt 顺序；退出当前交付集合的旧来源仍可回读。terminal、已结束实例和私有评测字段排除。start.historical_evidence 可显式登记历史 M/Q 来源，如 {"M1":{"claim":"历史规则","status":"stale","semantically_verified":false}}；历史不等于本题 observe 分配的 O 回执，也不证明本题成功。
+
+helper 的默认 read_public_evidence 只列出本次被省略或文本截断的来源；全部正文完整可见时不提供该工具。资料工具产生新的截断 T 来源后，下一次决策更新工具及 evidence_id 选项。stale 和 schema.complete=False 不表示文本被截断；用户显式提供的同名工具保留原合同。
 
 --experience 在数据库任务关闭时从受支持公开元数据和约束提取经验，再由 EGAB 动态检索。它不保存 SQL、任意结果行或答案。复用同一进程可以跨任务保留；--no-retain-experience 逐题重置。通用 adapter 的报告明确 automatic_extraction_supported=False。
 
@@ -75,7 +80,7 @@ source registry 按稳定 ID 提供公开回读，不依赖 receipt 顺序；退
 
 默认不向 baseline 目录写文件。可选 --out 保存 events.jsonl 与 report.json；单任务报告保留会话格式，多任务报告包含 sessions 列表与累计 model_calls。日志回调失败记录在 sink_errors，不抹掉已有调用成本；报告不替代原任务评分。
 
-新数据库冻结使用 protocol 9，新 ALFWorld 冻结使用 collaboration_interface_revision=3，均只显式聊天。旧冻结与结果不修改，新回复合同尚无完整真实 benchmark 成绩，不能据接口测试声称表现提升。Python 示例见[快速开始](quickstart.md)。
+数据库新冻结默认 protocol 11、`--assistance-mode brief`；`--entry-control` 可增加静默控制臂。`--assistance-mode chat` 保留 v9/v10 显式聊天，已有缺少该字段的冻结计划仍按原聊天模式执行。ALFWorld 仍使用 collaboration_interface_revision=3。最新完整v11以7B actor和14B helper运行，历史baseline/B/C为4/2/1题，仍无任务净收益，详见[数据库实验](database-experience-benchmark.md)。旧冻结与结果不修改。Python 示例见[快速开始](quickstart.md)。
 
 ## Advanced: Internal Loop Debugging
 
@@ -131,7 +136,9 @@ egab run "汇总目录内容" --workspace ./work --json
 
 以下经验准备、宿主适配和旧实验命令用于专用研究，不是 EGAB 协作接入的前置流程。SAG / ALFWorld 的冻结独立复查实验见[旧实验记录](alfworld-review-pilot.md)；当前协作接口的 v11 开发对照及各轮记录见[协作测试](alfworld-collaboration-benchmark.md)。
 
-`egab benchmark-database` 提供原生 CL-BENCH Database Exploration 三臂实验的 `freeze`、`run`、`analyze` 接口。正式 `run` 须调用冻结目录内的脚本；协议、命令和首轮结果见[数据库经验实验](database-experience-benchmark.md)。
+`egab benchmark-database` 提供原生 CL-BENCH Database Exploration 的 `freeze`、`run`、`analyze`；新冻结默认 `--assistance-mode brief`，`--assistance-mode chat` 保留旧模式，`--entry-control` 增加无帮助控制臂。开发迭代使用 `freeze --baseline-from <已有 campaign>` 固定并复用配置匹配的完整 baseline，仅运行新实验臂；报告注明来源，并区分历史成本与新增消耗。正式 `run` 须调用冻结目录内的脚本；协议、命令和结果见[数据库经验实验](database-experience-benchmark.md)。
+
+`freeze --helper-model-path <目录> --helper-model-name <名称>` 让 EGAB 使用独立的本地模型，主 Agent 继续使用原 `--model-path/--model-name`。可选 `--helper-model-revision` 记录上游版本，`--helper-context-tokens` 设置 helper 上下文上限；权重哈希一起冻结和校验。不指定时复用主模型；独立模型的调用、错误、token 与耗时纳入同一费用账本，并兼容已有 baseline 复用。
 
 ## Operation Memory
 

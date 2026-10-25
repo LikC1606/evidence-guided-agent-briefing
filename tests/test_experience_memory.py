@@ -1,9 +1,10 @@
 import json
+from copy import deepcopy
 
 import pytest
 
 from scripts.database_evidence import blocked_sql
-from scripts.experience_memory import ExperienceBank
+from scripts.experience_memory import ExperienceBank, RetrievalIntent
 
 
 def receipt(question=0, observation=1, *, table='event_log', columns=(('event_id', 'INTEGER'), ('logged_at', 'TEXT')), **extra):
@@ -213,6 +214,125 @@ def test_boilerplate_does_not_retrieve_irrelevant_failures():
               'Explore tables and schema before you QUERY.\nActions:\nQUERY ANSWER')
     assert bank.snapshot(prompt, 'current')['facts'] == []
     assert bank.snapshot('archived_log obsolete_flag', 'current')['facts']
+
+
+def test_structured_request_keeps_existing_string_snapshot_semantics():
+    bank = ExperienceBank()
+    observe(bank, [receipt()])
+    query = 'Find event_log.logged_at.\nYou have access to a SQLite database.'
+    assert bank.snapshot(query, 'current') == bank.snapshot(RetrievalIntent('', query), 'current')
+
+
+@pytest.mark.parametrize('change, omitted', [
+    ('identical', True), ('extended', True), ('different_type', False),
+    ('missing_column', False), ('incomplete', False), ('other_table', False),
+])
+def test_known_schema_only_omits_equal_or_more_complete_current_columns(change, omitted):
+    bank = ExperienceBank()
+    knowledge = deepcopy(observe(bank, [receipt()])['added'][0]['knowledge'])
+    if change == 'extended':
+        knowledge['columns'].append({'name': 'extra', 'type': 'TEXT'})
+    elif change == 'different_type':
+        knowledge['columns'][0]['type'] = 'TEXT'
+    elif change == 'missing_column':
+        knowledge['columns'].pop()
+    elif change == 'incomplete':
+        knowledge['complete'] = False
+    elif change == 'other_table':
+        knowledge['table'] = 'other_log'
+    intent = RetrievalIntent('event_log', '', known_properties=(knowledge,))
+    snapshot = bank.snapshot(intent, 'current')
+    assert bool(snapshot['facts']) is not omitted
+    assert snapshot['total_count'] == 1
+    assert snapshot['omitted_count'] == int(omitted)
+    assert bank.retrieval_diagnostics['omission_counts'] == {
+        'relevance': int(omitted), 'stale_limit': 0, 'char_budget': 0, 'fact_limit': 0}
+
+
+def test_known_properties_free_snapshot_space_without_hiding_different_or_stale_history():
+    bank = ExperienceBank(max_chars=1800)
+    known = observe(bank, [receipt(table='known')])['added'][0]['knowledge']
+    observe(bank, [receipt(1, table='other')], question=1)
+    intent = RetrievalIntent('known', '', known_properties=(known,))
+    snapshot = bank.snapshot(intent, 'current')
+    assert [fact['knowledge']['table'] for fact in snapshot['facts']] == ['other']
+    assert bank.retrieval_diagnostics['omission_counts'] == {
+        'relevance': 1, 'stale_limit': 0, 'char_budget': 0, 'fact_limit': 0}
+    stale = bank.snapshot(intent, 'new')
+    assert stale['facts'] == stale['stale_facts'] == []
+    assert bank.retrieval_diagnostics['omission_counts']['relevance'] == 2
+    assert bank.to_dict()['facts'][0]['status'] == 'stale'
+
+
+@pytest.mark.parametrize('change, omitted', [('reordered', True), ('incomplete', False), ('extended', True)])
+def test_known_catalog_matches_table_sets_without_losing_completeness(change, omitted):
+    bank = ExperienceBank()
+    public = {'evidence_id': 'Q0:O1', 'question_index': 0,
+              'action': {'action': 'QUERY', 'content': "SELECT name FROM sqlite_master WHERE type='table'"},
+              'observation': 'Query result:\n\nname\n----\nevent_log\nuser_log'}
+    known = deepcopy(observe(bank, [public])['added'][0]['knowledge'])
+    if change == 'reordered':
+        known['tables'].reverse()
+    elif change == 'incomplete':
+        known['complete'] = False
+    else:
+        known['tables'].append('other_log')
+    snapshot = bank.snapshot(RetrievalIntent('event_log', '', known_properties=(known,)), 'current')
+    assert bool(snapshot['facts']) is not omitted
+
+
+@pytest.mark.parametrize('field', ['task', 'question', 'candidate', 'recent_observations'])
+def test_structured_negative_retrieval_requires_the_missing_identifier_in_public_values(field):
+    bank = ExperienceBank(max_chars=8000)
+    observe(bank, [
+        failure(observation=1, sql='SELECT review_count FROM items_g2', error='no such column: review_count'),
+        failure(observation=2, sql='SELECT i.category FROM items_g1 i JOIN attrs_g1 a ON i.id=a.id',
+                error='no such column: i.category'),
+        failure(observation=3, sql='SELECT * FROM attrs_g2', error='no such table: attrs_g2'),
+        failure(observation=4, sql='SELECT i.brand FROM items_g2 i', error='no such column: i.brand'),
+    ])
+    value = 'Inspect i.brand on items_g2; SELECT COUNT(*) FROM items_g1'
+    fields = {'task': 'Inspect current items.', 'question': ''}
+    if field in {'task', 'question'}:
+        fields[field] = value
+    elif field == 'candidate':
+        fields[field] = {'action': 'QUERY', 'content': value}
+    else:
+        fields[field] = ({'action': {'action': 'QUERY', 'content': value}, 'observation': 'Public result'},)
+    snapshot = bank.snapshot(RetrievalIntent(**fields), 'current')
+    assert [fact['knowledge']['identifier'] for fact in snapshot['facts']] == ['i.brand']
+    # Existing string callers retain broader object-based constraint lookup.
+    assert {fact['knowledge']['identifier'] for fact in bank.snapshot(value, 'current')['facts']} > {'i.brand'}
+
+
+def test_structured_missing_table_matches_its_full_name_without_suffix_or_key_matches():
+    bank = ExperienceBank()
+    observe(bank, [failure(sql='SELECT * FROM main.attrs_g2', error='no such table: main.attrs_g2')])
+    assert not bank.snapshot(RetrievalIntent('Inspect items_g2', ''), 'current')['facts']
+    assert not bank.snapshot(RetrievalIntent('Inspect records', '', candidate={
+        'main.attrs_g2': 'SELECT * FROM items_g2'}), 'current')['facts']
+    snapshot = bank.snapshot(RetrievalIntent('Inspect records', '', candidate={
+        'action': 'QUERY', 'content': 'SELECT * FROM main.attrs_g2'}), 'current')
+    assert snapshot['facts'][0]['knowledge']['identifier'] == 'main.attrs_g2'
+    stale = bank.snapshot(RetrievalIntent('Inspect items_g2', ''), 'new')
+    assert stale['facts'] == stale['stale_facts'] == []
+
+
+def test_complete_current_catalog_deduplicates_historical_subsets_without_generalizing_partial_catalogs():
+    bank = ExperienceBank()
+    public = {'evidence_id': 'Q0:O1', 'question_index': 0,
+              'action': {'action': 'QUERY', 'content': "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'event_%'"},
+              'observation': 'Query result:\n\nname\n----\nevent_log'}
+    observe(bank, [public])
+    complete = {'kind': 'table_list', 'tables': ['event_log', 'user_log'], 'complete': True}
+    assert not bank.snapshot(RetrievalIntent('event_log', '', known_properties=(complete,)), 'current')['facts']
+    partial = {**complete, 'complete': False}
+    snapshot = bank.snapshot(RetrievalIntent('event_log', '', known_properties=(partial,)), 'current')
+    assert snapshot['facts'][0]['evidence'][0]['schema']['tables'] == ['event_log']
+    assert snapshot['facts'][0]['evidence'][0]['schema']['complete'] is False
+    # A partial current catalog cannot erase a broader historical table list.
+    narrower = {**complete, 'tables': ['user_log'], 'complete': False}
+    assert bank.snapshot(RetrievalIntent('event_log', '', known_properties=(narrower,)), 'current')['facts']
 
 
 def test_answers_rows_terminal_query_and_host_complete_feedback_are_excluded_everywhere():
@@ -461,6 +581,27 @@ def categorical(question=0, observation=1, *, table='inventory', column='main_ca
             'observation': f'Query result:\n\n{column}\n--------\n' + '\n'.join(values)}
 
 
+@pytest.mark.parametrize('kind', ['categorical_profile', 'declared_relation'])
+def test_known_non_schema_properties_require_exact_equality(kind):
+    bank = ExperienceBank()
+    if kind == 'categorical_profile':
+        public = categorical()
+        query = 'Electronics inventory'
+    else:
+        public = {'evidence_id': 'Q0:O1', 'question_index': 0,
+                  'action': {'action': 'QUERY', 'content': 'PRAGMA foreign_key_list(feedback)'},
+                  'observation': 'Query result:\n\nid | seq | table | from | to\n---+-----+-------+------+----\n0 | 0 | inventory | item_id | id'}
+        query = 'feedback inventory foreign key'
+    known = deepcopy(observe(bank, [public])['added'][0]['knowledge'])
+    assert bank.snapshot(RetrievalIntent(query, '', known_properties=(known,)), 'current')['facts'] == []
+    if kind == 'categorical_profile':
+        known['values'].append('Books')
+    else:
+        known['referenced_table'] = 'other_inventory'
+    snapshot = bank.snapshot(RetrievalIntent(query, '', known_properties=(known,)), 'current')
+    assert snapshot['facts'][0]['knowledge']['kind'] == kind
+
+
 def test_observed_category_profile_has_property_scoped_provenance_but_no_task_semantic_attestation():
     bank = ExperienceBank(max_chars=8000)
     result = observe(bank, [categorical()])
@@ -495,6 +636,63 @@ def test_task_need_ranking_keeps_feedback_schema_and_catalog_before_recent_unrel
     assert 'inventory_observed' in schemas
     assert any(item['knowledge']['kind'] == 'table_list' for item in snapshot['facts'])
     assert len(json.dumps(snapshot)) <= 5200
+
+
+@pytest.mark.parametrize('entry', ['question', 'candidate', 'recent'])
+def test_explicit_table_precedes_newer_broad_role_schemas_and_keeps_alternatives(entry):
+    bank = ExperienceBank(max_chars=5200)
+    observe(bank, [receipt(table='items_g1', columns=(('ref_id', 'TEXT'), ('main_cat', 'TEXT'), ('status', 'TEXT')))])
+    for index, table in enumerate(('items_g2', 'items_g3', 'feedback'), 1):
+        observe(bank, [receipt(index, table=table, columns=(('item_id', 'TEXT'), ('price', 'REAL'), ('rtg', 'REAL')))], question=index)
+    fields = {'task': 'Compare verified product review ratings in price bands.', 'question': ''}
+    action = {'action': 'QUERY', 'content': 'SELECT status FROM items_g1'}
+    if entry == 'question':
+        fields['question'] = 'What is known about items_g1?'
+    elif entry == 'candidate':
+        fields['candidate'] = action
+    else:
+        fields['recent_observations'] = ({'action': action, 'observation': 'ERROR: missing field'},)
+    snapshot = bank.snapshot(RetrievalIntent(**fields), 'current')
+    schemas = [fact['knowledge']['table'] for fact in snapshot['facts'] if fact['knowledge']['kind'] == 'table_schema']
+    assert schemas[0] == 'items_g1'
+    assert any(table != 'items_g1' for table in schemas)
+    assert len(json.dumps(snapshot)) <= 5200
+    assert all(not fact['semantically_verified'] for fact in snapshot['facts'])
+
+
+@pytest.mark.parametrize('condition,column', [('active', 'status'), ('archived', 'is_archived'),
+                                              ('discontinued', 'discontinued')])
+def test_catalog_condition_keeps_observed_status_outside_the_current_product_table(condition, column):
+    bank = ExperienceBank(max_chars=5200)
+    observe(bank, [receipt(table='catalog_records', columns=(('code', 'TEXT'), (column, 'TEXT')))])
+    for index, table in enumerate(('recent_products', 'recent_reviews', 'other_products'), 1):
+        observe(bank, [receipt(index, table=table,
+                              columns=(('item_id', 'TEXT'), ('price', 'REAL'), ('rtg', 'REAL')))],
+                question=index)
+    intent = RetrievalIntent(f'Compare verified review ratings for {condition} products in price bands.', '',
+                             recent_observations=({'action': {'action': 'QUERY',
+                                 'content': 'SELECT AVG(rtg) FROM recent_products'},
+                                 'observation': 'AVG(rtg)\n4.2'},))
+    snapshot = bank.snapshot(intent, 'current')
+    schemas = [fact for fact in snapshot['facts'] if fact['knowledge']['kind'] == 'table_schema']
+    assert schemas[0]['knowledge']['table'] == 'recent_products'
+    status = next(fact for fact in schemas if fact['knowledge']['table'] == 'catalog_records')
+    assert status['evidence_ids'] == ['Q0:O1']
+    assert column in json.dumps(status['evidence'])
+    assert status['semantically_verified'] is False
+    assert len(json.dumps(snapshot)) <= 5200
+
+
+def test_known_named_schema_frees_space_but_does_not_refresh_old_label_properties():
+    bank = ExperienceBank(max_chars=6000)
+    schema = observe(bank, [receipt(table='inventory', columns=(('category', 'TEXT'), ('price', 'REAL'))) ], stage='old')['added'][0]['knowledge']
+    observe(bank, [categorical(1, table='inventory', column='category')], question=1, stage='old')
+    observe(bank, [receipt(2, table='inventory', columns=(('category', 'TEXT'), ('price', 'REAL')))], question=2, stage='new')
+    intent = RetrievalIntent('Electronics inventory price', '', known_properties=(schema,))
+    snapshot = bank.snapshot(intent, 'new')
+    assert all(fact['knowledge']['kind'] != 'table_schema' for fact in snapshot['facts'])
+    profile = next(fact for fact in snapshot['stale_facts'] if fact['knowledge']['kind'] == 'categorical_profile')
+    assert profile['stage'] == 'old' and profile['property_verification']['stage'] == 'old'
 
 
 def test_observed_category_match_is_first_and_keeps_its_companion_schema():
@@ -534,6 +732,16 @@ def test_narrower_category_profile_does_not_erase_previously_observed_membership
     facts = bank.to_dict()['facts']
     assert facts[0]['status'] == facts[1]['status'] == 'current'
     assert 'Musical Instruments' in facts[0]['knowledge']['values']
+
+
+def test_new_nonnull_profile_cannot_erase_an_observed_null_state():
+    bank = ExperienceBank(max_chars=8000)
+    observe(bank, [categorical(column='verified_status', values=('verified', 'unverified', 'NULL'))])
+    observe(bank, [categorical(1, column='verified_status', values=('verified', 'unverified'))], question=1)
+    facts = bank.to_dict()['facts']
+    assert facts[0]['status'] == facts[1]['status'] == 'current'
+    assert facts[0]['knowledge']['null_observed'] is True
+    assert 'NULL was also observed' in facts[0]['claim']
 
 
 def test_semantic_properties_survive_historical_source_projection_with_exact_provenance():

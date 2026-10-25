@@ -39,6 +39,7 @@ SOURCE_FILES = (
     "scripts/collaboration_evidence.py", "scripts/experience_memory.py",
     "scripts/collaboration_reply.py", "scripts/collaboration_legacy.py",
     "scripts/database_evidence.py", "scripts/database_assistance.py",
+    "scripts/database_task_contract.py", "scripts/database_investigation.py",
 )
 CHAT_HELP = """An optional collaboration agent, EGAB, can discuss this task and public observations.
 To chat, output: ask_egab: <question or follow-up message>.

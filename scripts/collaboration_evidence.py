@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+import re
 
 from scripts.experience_memory import _knowledge_claim
 
@@ -164,7 +165,74 @@ ADVICE_PREFIX = "Optional EGAB advice (not an executed action):\n"
 def public_reply(reply):
     """The one serialized result shared by chat, tools and stdio callers."""
     return {key: deepcopy(reply[key]) for key in (
-        "reply_id", "status", "message", "sources", "delivered_evidence")}
+        "reply_id", "status", "sources", "delivered_evidence", "message")}
+
+
+def present_source(source):
+    """Compress only reversible padding in a complete native QUERY table.
+
+    Receipts and registries keep their original observation strings. The
+    presentation contains rendered text, not reconstructed SQL values: the
+    producer already hides the distinction between trailing value spaces and
+    padding. Column widths retain every space in that original public text.
+    Unknown shapes and already incomplete sources remain unchanged.
+    """
+    public = deepcopy(source)
+    action = source.get("action")
+    observation = source.get("observation")
+    if (source.get("truncated") or not isinstance(action, dict)
+            or action.get("action") != "QUERY" or not isinstance(observation, str)):
+        return public
+    envelope = re.match(r"\AQuery result[^\r\n]*:\n(?:\n)?", observation)
+    if envelope is None:
+        return public
+    lines = observation[envelope.end():].split("\n")
+    suffix = ""
+    while lines and lines[-1] == "":
+        lines.pop()
+        suffix = "\n" + suffix
+    # A footer-like single-column value stays data unless it follows the
+    # native cap's fifty records. Preserve the actual trailer verbatim.
+    if (len(lines) == 53 and lines[-1] == "... (showing first 50 rows)"):
+        suffix = "\n" + lines.pop() + suffix
+    if len(lines) < 3:
+        return public
+    separator = lines[1]
+    parts = separator.split("-+-")
+    if not all(re.fullmatch(r"-+", part) for part in parts):
+        return public
+    widths = [len(part) for part in parts]
+    spans, start = [], 0
+    for width in widths:
+        spans.append((start, start + width))
+        start += width + 3
+    expected = spans[-1][1]
+    cells = []
+    for line in [lines[0], *lines[2:]]:
+        if (len(line) != expected
+                or any(line[end:end + 3] != " | " for _, end in spans[:-1])):
+            return public
+        cells.append([line[start:end].rstrip(" ") for start, end in spans])
+    encoded = {
+        "encoding": "sqlite_fixed_width_v1",
+        "column_widths": widths, "prefix": observation[:envelope.end()],
+        "header": cells[0], "rows": cells[1:], "suffix": suffix,
+        "reconstruction": (
+            "Rendered cells have trailing ASCII spaces compressed. Right-pad each header/cell "
+            "to its column_widths; join cells with ' | '. Join header, the '-+-' separator "
+            "of those dash widths, and rows with '\\n'; prepend prefix and append suffix. "
+            "This reconstructs the exact public text, not original SQL value whitespace."),
+    }
+    restored = encoded["prefix"] + "\n".join([
+        " | ".join(value.ljust(width) for value, width in zip(encoded["header"], widths)),
+        "-+-".join("-" * width for width in widths),
+        *(" | ".join(value.ljust(width) for value, width in zip(row, widths))
+          for row in encoded["rows"]),
+    ]) + suffix
+    encode = lambda value: json.dumps(value, ensure_ascii=False, allow_nan=False)
+    if restored == observation and len(encode(encoded)) < len(encode(observation)):
+        public["observation"] = encoded
+    return public
 
 
 def bounded_source(source, limit):
@@ -193,7 +261,8 @@ def prepare_delivery(reply_id, message, source_ids, visible, registered, limit):
     Visible projections take precedence over originals: rereading an excerpt
     must never make an unseen part of a tool result public. Historical M indexes
     expand to their supporting Q bodies, with identity-based deduplication.
-    Nothing is shortened to make a supported claim fit the delivery budget.
+    Complete native tables may use a reversible presentation of their padding;
+    no source content is shortened to fit the delivery budget.
     """
     selected = {}
     pending = list(dict.fromkeys(source_ids))
@@ -206,7 +275,7 @@ def prepare_delivery(reply_id, message, source_ids, visible, registered, limit):
             raise ValueError(f"Delivered EGAB citation has no public body: {source_id}")
         source = deepcopy(source)
         source["evidence_id"] = source_id
-        selected[source_id] = source
+        selected[source_id] = present_source(source)
         if source_id.startswith("M"):
             pending.extend(source.get("evidence_ids", []))
     result = public_reply({"reply_id": reply_id, "status": "ok", "message": message,
@@ -261,11 +330,17 @@ def is_receipt_message(message, marker):
 
 
 
+def _title_field_projection(source):
+    projection = source.get("projection")
+    return isinstance(projection, dict) and projection.get("kind") == "product_title_sample"
+
+
+
 def evidence_slot(sources, receipts, fallback_ids=(), context=None):
-    """Render one body per cited source; current originals stay in feedback."""
+    """Keep explicit title views; complete current originals stay in feedback."""
     projected = {}
     for source_id, source in sources.items():
-        if source.get("source") != "main_observation":
+        if source.get("source") != "main_observation" or _title_field_projection(source):
             projected[source_id] = deepcopy(source)
             continue
         index = int(source_id[1:]) - 1
@@ -289,14 +364,16 @@ def evidence_slot(sources, receipts, fallback_ids=(), context=None):
 def evidence_context(messages, prefix_count, max_chars, sources, receipts, slot_index):
     """Reconcile citation bodies with the actual, possibly trimmed actor input.
 
-    Full historical projections are pinned. Current receipts use their original
-    public feedback while visible. If an older exchange is removed, move only
-    the helper's bounded readback into the slot and replace its original body
-    in this context projection, preventing duplication if it fits again.
+    Historical and explicit title projections are pinned. Complete current
+    receipts use their original public feedback while visible. If an older
+    exchange is removed, move only the helper's bounded readback into the slot
+    and replace its original body in this context projection, preventing
+    duplication if it fits again.
     """
     fallback_ids = set()
     current_ids = {source_id for source_id, source in sources.items()
-                   if source.get("source") == "main_observation"}
+                   if source.get("source") == "main_observation"
+                   and not _title_field_projection(source)}
     for _ in range(len(current_ids) + 1):
         candidate = deepcopy(messages)
         for source_id in fallback_ids:

@@ -3,6 +3,8 @@ from copy import deepcopy
 import json
 from types import SimpleNamespace
 
+import pytest
+
 from scripts.agent_model import ModelReply
 from scripts.benchmark_database import ACTOR_INSTRUCTIONS, DatabaseSession, historical_sources
 from scripts.database_assistance import calculate
@@ -225,6 +227,61 @@ def test_unfenced_pragma_in_advice_respects_complete_observed_catalog(tmp_path):
     assert session.validate_advice(args, task='', question='', sources={}, context={}, prior_replies=[])
     args['message'] = 'Use PRAGMA table_info(inventory) to inspect the fields.'
     assert session.validate_advice(args, task='', question='', sources={}, context={}, prior_replies=[]) is None
+
+
+@pytest.mark.parametrize('message', [
+    ('Suggested query: SELECT COUNT(*) AS current_feed_count FROM attributes; '
+     'SELECT COUNT(*) AS legacy_feed_count FROM older_attributes; '
+     'SELECT CAST(current_feed_count AS REAL) / legacy_feed_count AS ratio '
+     'FROM (SELECT COUNT(*) AS current_feed_count FROM attributes), '
+     '(SELECT COUNT(*) AS legacy_feed_count FROM older_attributes); '
+     'This would establish their ratio rounded to 2 decimal places.'),
+    'Suggested query: SELECT COUNT(*) FROM attributes;\nSELECT COUNT(*) FROM older_attributes;',
+    'Suggested query: SELECT COUNT(*) FROM attributes; /* compare */ SELECT COUNT(*) FROM older_attributes;',
+    'Suggested query: SELECT COUNT(*) FROM attributes; -- compare\nSELECT COUNT(*) FROM older_attributes;',
+    '```sql\nSELECT COUNT(*) FROM attributes; SELECT COUNT(*) FROM older_attributes;\n```',
+    '{"action":"QUERY","content":"SELECT COUNT(*) FROM attributes; SELECT COUNT(*) FROM older_attributes;"}',
+])
+def test_each_explicit_advice_command_obeys_single_statement_query_contract_without_prior_error(tmp_path, message):
+    session = DatabaseSession(Model([]), plan(), 'egab_no_experience', 0, tmp_path)
+    session.current = {'question_index': 0}
+    # The capability is known before any native error or public receipt exists.
+    reason = session.validate_advice({'message': message, 'sources': []},
+        task='', question='', sources={}, context={}, prior_replies=[])
+    assert 'one SQL statement' in reason
+    assert session.receipts == [] and session.model.calls == []
+
+
+@pytest.mark.parametrize('message', [
+    'Suggested query: SELECT ROUND(1.0 * (SELECT COUNT(*) FROM attributes) / '
+    '(SELECT COUNT(*) FROM older_attributes), 2); This would measure a comparison.',
+    "Suggested query: SELECT attr_val FROM attributes WHERE attr_key='a;b';",
+    'Suggested query: SELECT COUNT(*) /* not a terminator ; */ FROM attributes;',
+    'Suggested query: SELECT COUNT(*) -- not a terminator ;\nFROM attributes;',
+    'Try `SELECT COUNT(*) FROM attributes;` or `SELECT COUNT(*) FROM older_attributes;`.',
+    'Suggested query: SELECT COUNT(*) FROM attributes;\nAlternative next query: SELECT COUNT(*) FROM older_attributes;',
+    'Suggested query: SELECT COUNT(*) FROM attributes; '
+    'Follow this with: SELECT COUNT(*) FROM older_attributes; Then compute: SELECT 3.0 / 2;',
+    'The dataset roles remain unverified; inspect their records before choosing.',
+])
+def test_single_commands_and_separate_alternatives_remain_valid_advice(tmp_path, message):
+    from scripts.database_task_contract import build_task_contract
+    session = DatabaseSession(Model([]), plan(), 'egab_no_experience', 0, tmp_path)
+    session.current = {'question_index': 0}
+    session.task_contract = build_task_contract('Explore the public records.')
+    assert session.validate_advice({'message': message, 'sources': []},
+        task='', question='', sources={}, context={}, prior_replies=[]) is None
+    assert session.receipts == [] and session.model.calls == []
+
+
+def test_labeled_select_and_query_json_cannot_bypass_public_missing_column_evidence(tmp_path):
+    model = Model([{'action': 'QUERY', 'content': 'SELECT missing FROM inventory'}])
+    session = DatabaseSession(model, plan(), 'egab_no_experience', 0, tmp_path)
+    action, _ = session.respond(query())
+    observe(session, action, 'Query result:\nERROR: no such column: missing')
+    for message in ('Suggested query: SELECT missing FROM inventory;', json.dumps(action)):
+        assert session.validate_advice({'message': message, 'sources': []},
+            task='', question='', sources={}, context={}, prior_replies=[])
 
 
 def test_new_confirming_schema_supersedes_error_regardless_of_citation_order(tmp_path):

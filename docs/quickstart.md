@@ -41,9 +41,20 @@ with egab.start("协助排查分页接口", environment_id="api", environment="a
 
 常用流程是 `start → observe / chat → close`。observe 被动记录公开观察，无需关联编号；chat 支持可选 candidate、context、max_model_calls。candidate 尚未被执行，context 只接受字典或 None。
 
+若希望 EGAB 主动提供帮助，把以下调用放在主 Agent 正常生成下一个动作之前：
+
+```python
+reply = session.brief(context={"queries_remaining": remaining})
+if reply is not None:
+    main_agent.receive(reply.to_dict())
+action = main_agent.choose()
+```
+
+`main_agent` 代表已有主循环。`brief(candidate=None, context=None, max_model_calls=None)` 无需问题文本；没有值得介入的新信息、相同状态已讨论或预算耗尽时返回 None，直接继续原流程。数据库自动咨询需要新的相关正向证据，错误或空结果本身不足以触发；历史资料及回读范围随实际对象或已有具体取证目标收窄。显式 chat 仍可讨论错误和其他检索资料。通用环境仅根据新增公开观察或历史信息判断，不套用 SQL 规则。context 可提供 queries_remaining、actor_calls_remaining，任一为零时不再生成动作建议；需要讨论已有结论仍可 chat。所有入口共享会话调用预算与截止时刻，观察本身不触发模型。
+
 观察问题直接写在回复 message 中，主 Agent 自行决定是否执行，普通 observe 后再次 chat 即可；系统不会自动认定新回执满足旧请求。也可调用 `session.cancel("本次不做这项检查")` 结束当前咨询，或直接聊另一个问题；取消与换问题不重置任务预算。
 
-每个会话默认有公开证据回读和有界算术工具，不依赖 experience。提供 knowledge 后增加只读文件工具；也可显式提供其他资料工具。EGAB 不自动获得主 Agent 的环境执行能力，SQL 等动作仍由主 Agent 自己执行。
+每个会话默认有公开证据回读和有界算术能力，不依赖 experience。helper 的回读选项只包含被省略或文本截断的来源；完整可见的旧 schema 即使 stale 或结构不完整，也无需再次读取。提供 knowledge 后增加只读文件工具；也可显式提供其他资料工具。EGAB 不自动获得主 Agent 的环境执行能力，SQL 等动作仍由主 Agent 自己执行。
 
 若希望主 Agent 自主求助，向现有工具注册 interface 加入 `session.as_tool()`。工具名仍是 ask_egab，内部调用 chat，参数是 question 与可选 candidate、context，没有 reply_to；不需要替换主循环。
 
@@ -91,7 +102,7 @@ close 关闭当前任务，进程继续接收下一次 start；EOF 才退出，�
 
 旧 ask、reply_to 和 observe.response_to 仍支持原严格关联流程；不匹配编号报错。旧等待可用 cancel 结束，过期清除 pending，重复等待不追加历史或调用模型。新接入使用 chat 和普通 observe 即可。完整字段见 [CLI 参考](cli-reference.md)。
 
-新数据库冻结采用 protocol 9，新 ALFWorld 冻结采用 collaboration interface revision 3，只显式聊天。旧冻结与成绩保留；新回复合同尚无完整真实 benchmark 成绩，接口与合成检查不能证明任务收益。
+数据库新冻结默认 protocol 11、`--assistance-mode brief`，`--entry-control` 可增加静默控制臂；`--assistance-mode chat` 保留显式聊天模式。ALFWorld 仍为 collaboration interface revision 3。最新完整 v11 真实结果没有任务净收益，见[数据库实验](database-experience-benchmark.md)。开发迭代用 `freeze --arms egab_experience --baseline-from <已有 campaign>` 仅顺序回归 C 的 40 题并复用历史 baseline；Actor/helper 权重各加载一次。`--helper-calls-per-question`、`--helper-requests-per-question` 和 `--helper-timeout-seconds` 可显式冻结 helper 预算，默认仍为 6/6/20 秒；旧冻结与成绩保留。
 
 ## 兼容工具与离线演示
 

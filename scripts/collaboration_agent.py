@@ -18,7 +18,7 @@ from .collaboration_domain import make_evidence_adapter
 from .collaboration_information import public_tools
 from .collaboration_reply import RESPOND as _RESPOND, ReplyContract
 from .collaboration_legacy import LegacyConsultation, ObservationRequest
-from .collaboration_evidence import bounded_source as _bounded_source, prepare_delivery, public_reply
+from .collaboration_evidence import bounded_source as _bounded_source, prepare_delivery, present_source, public_reply
 
 
 _HISTORICAL_ID = re.compile(
@@ -239,6 +239,9 @@ class CollaborationSession:
         self._last_reply = None
         self._reply_sequence = 0
         self._chat_observation_cursor = 0
+        self._briefed_states = set()
+        self._discussed_historical = set()
+        self._investigation = None
         self._legacy = LegacyConsultation(self)
         self._emit("started", task=task, task_id=task_id, task_group_id=group,
                    environment_id=environment, observations=observations,
@@ -273,6 +276,7 @@ class CollaborationSession:
             if self.pending_observation:
                 self.active_job["observation_requests"][-1].update(status="declined", reason=reason)
         self.pending_observation = self.pending_question = self.active_job = None
+        self._investigation = None
         self._delivery_sources.clear()
         return self._emit("consultation_cancelled", job_id=job_id, reason=reason)
 
@@ -313,7 +317,8 @@ class CollaborationSession:
         # in the adapter prevents database-specific truncation and receipt
         # projection from leaking into the general session implementation.
         self.experience_snapshot = self.domain.prepare_experience(
-            self.task, question, candidate, self.public_receipts, self.stage)
+            self.task, question, candidate, self.public_receipts, self.stage,
+            investigation=self._investigation)
         self.retrieval_diagnostics = deepcopy(self.domain.retrieval_diagnostics)
         dynamic = _historical_sources(historical_sources(self.experience_snapshot))
         self.historical_evidence.update(dynamic)
@@ -349,7 +354,9 @@ class CollaborationSession:
                     for entry in reply["delivered_evidence"] or reply["evidence"]]
             history.append(item)
         for item in reversed(history):
-            encoded = _json(item)
+            # Budget the same reversible presentation that the helper sees;
+            # retain original strings for source validation and readback.
+            encoded = _json(present_source(item))
             if size + len(encoded) > self.config.max_history_chars:
                 if not selected:
                     # Retain the identity of a partially visible observation;
@@ -362,19 +369,24 @@ class CollaborationSession:
             size += len(encoded)
         return {"recent": list(reversed(selected)), "omitted_events": len(history) - len(selected)}
 
-    def _briefing(self, question, previous, contract):
+    def _prepare_turn(self, question, previous, contract, candidate=None, prepared=None):
+        """Keep the request, visible source bodies and readback choices together."""
+        if prepared is None:
+            prepared = self.domain.prepare_turn(
+                self.task, question, receipts=self.public_receipts, sources=self.historical_evidence,
+                candidate=candidate, context=self.observations, investigation=self._investigation)
+        if focused := prepared.get('focused_evidence'):
+            # The domain can make one information decision independent of the
+            # caller's desired result and prior advice. The normal reply/cost
+            # path remains in use, and only these displayed projections are
+            # citable or deliverable for this consultation.
+            sources = deepcopy(focused['sources'])
+            self._visible_sources = deepcopy(sources)
+            return focused['request'], sources, {}
         history = self._history()
         snapshot = {key: value for key, value in self.observations.items()
                     if not self.observation_count or key not in ("last_main_action", "last_main_observation")}
-        lines = ["CURRENT REQUEST:", question,
-                 "YOUR INFORMATION CAPABILITIES:", _json({
-                     "tools": [*self.tools, _RESPOND],
-                     "main_agent_actions": "The main agent alone executes environment actions.",
-                     "direct_information_tools": bool(self.tools),
-                 })]
-        if not self.tools:
-            lines.append("No direct information lookup tools are available. Use visible receipts or ask "
-                         "the main agent for one informative observation; do not claim to verify a guess.")
+        lines = ["CURRENT REQUEST:", prepared['request']]
         if snapshot:
             lines.extend(("CALLER CONTEXT (claims and model outputs are not execution receipts):",
                           _json(snapshot)))
@@ -393,12 +405,9 @@ class CollaborationSession:
             lines.extend(("COLLABORATION DIALOGUE (requests and advice, not executed actions):", _json(dialogue)))
         if previous:
             lines.extend(("QUESTION BEING ANSWERED:", _json(previous)))
-        sources = deepcopy(self.historical_evidence)
-        if sources:
-            lines.append("HISTORICAL EXPERIENCE (host-supplied inferences or structured knowledge; "
-                         "not current execution receipts or proof of current task completion):")
-            for source_id, source in sources.items():
-                lines.extend((f"[{source_id}] Historical source:", _json(source)))
+        historical = {source_id: source for source_id, source in self.historical_evidence.items()
+                      if 'historical_source_ids' not in prepared or source_id in prepared['historical_source_ids']}
+        sources = deepcopy(historical)
         # Prior tool evidence is citable only when its public body is visible
         # in the bounded dialogue, or after an explicit registry readback.
         if information_sources:
@@ -415,8 +424,14 @@ class CollaborationSession:
             if item.get("truncated"):
                 lines.extend((f"[{source_id}] INCOMPLETE RECEIPT EXCERPT:", item["excerpt"]))
             else:
+                presented = present_source(item)
                 lines.extend((f"[{source_id}] Action: " + _json(item["action"]),
-                              "Observation: " + _json(item["observation"])))
+                              "Observation: " + _json(presented["observation"])))
+        if historical:
+            lines.append("HISTORICAL EXPERIENCE (host-supplied inferences or structured knowledge; "
+                         "not current execution receipts or proof of current task completion):")
+            for source_id, source in historical.items():
+                lines.extend((f"[{source_id}] Historical source:", _json(present_source(source))))
         current_ids = [source_id for source_id, source in sources.items()
                        if source["source"] == "main_observation"]
         previous_requests = [index for index, item in enumerate(self.history[:-1])
@@ -426,7 +441,7 @@ class CollaborationSession:
                    if item["kind"] == "main_observation" and item["evidence_id"] in current_ids]
         # Give current receipts a short positional cue after historical sources,
         # without duplicating their contents or turning metadata into evidence.
-        prioritized_ids = [*reversed(current_ids), *self.historical_evidence, *information_sources]
+        prioritized_ids = [*reversed(current_ids), *historical, *information_sources]
         lines.extend(("SOURCE SCOPE AND CURRENT RECEIPT PRIORITY (index only):", _json({
             "latest_visible_current_receipt": current_ids[-1] if current_ids else None,
             "new_current_receipts_since_previous_request": new_ids,
@@ -438,10 +453,69 @@ class CollaborationSession:
         })))
         lines.append(f"Omitted history events: {history['omitted_events']}. "
                      "Missing evidence is not proof an action never happened.")
-        # End with the goal being served. A stuck-state request is context for
-        # helping the original task, not a replacement search objective.
-        lines.extend(("ORIGINAL TASK TO ADVANCE:", self.task))
-        return "\n".join(lines), sources
+        self._visible_sources = deepcopy(sources)
+        request_tools = dict(self.tools)
+        reader = None
+        if "read_public_evidence" not in self.egab._supplied_tool_names:
+            reader = self.tools["read_public_evidence"]
+            request_tools.pop(reader.name)
+
+            def refresh_readback():
+                readable = [source_id for source_id, source in self.source_registry.items()
+                            if not source.get('instance_complete') and source.get('outcome') != 'terminal'
+                            and (source.get('source') != 'historical_experience' or source_id in historical
+                                 or 'historical_source_ids' not in prepared)
+                            and (source_id not in sources or sources[source_id].get('truncated'))]
+                request_reader.parameters['properties']['evidence_id']['enum'] = readable
+                if readable:
+                    request_tools[reader.name] = request_reader
+                else:
+                    request_tools.pop(reader.name, None)
+
+            def read_visible(arguments):
+                result = reader.execute(arguments)
+                source_id = arguments["evidence_id"]
+                public = deepcopy(result.get("source") or {})
+                public.update(evidence_id=source_id, source=self.source_registry[source_id]["source"])
+                if result.get("truncated"):
+                    public.update(truncated=True, excerpt=result["excerpt"])
+                sources[source_id] = public
+                self._visible_sources[source_id] = deepcopy(public)
+                refresh_readback()
+                return result
+
+            request_reader = Tool(reader.name,
+                "Read an omitted or text-truncated registered public source. Complete visible bodies need no reread.",
+                deepcopy(reader.parameters), read_visible)
+            refresh_readback()
+
+        if not contract.legacy:
+            observation_limit = AgentConfig().max_observation_chars
+            for name, tool in self.tools.items():
+                if name == "read_public_evidence":
+                    continue
+
+                def read_information(arguments, tool=tool):
+                    result = tool.execute(arguments)
+                    self.information_count += 1
+                    source_id = f"T{self.information_count}"
+                    source = {"evidence_id": source_id, "source": "information_tool", "tool": tool.name,
+                              "arguments": deepcopy(arguments), "observation": deepcopy(result)}
+                    self.source_registry[source_id] = deepcopy(source)
+                    public = _bounded_source(source, observation_limit)
+                    sources[source_id] = deepcopy(public)
+                    self._visible_sources[source_id] = deepcopy(public)
+                    if reader is not None:
+                        refresh_readback()
+                    return public
+
+                request_tools[name] = Tool(tool.name, tool.description, tool.parameters, read_information)
+        lines[2:2] = ["YOUR INFORMATION CAPABILITIES:", _json({
+            "tools": [*request_tools, _RESPOND],
+            "main_agent_actions": "The main agent alone executes environment actions.",
+            "direct_information_tools": bool(request_tools),
+        })]
+        return "\n".join(lines), sources, request_tools
 
     def ask(self, question: str, *, reply_to=None, context=None, max_model_calls=None, candidate=None) -> CollaborationReply:
         """Compatibility entry point for the explicit legacy handshake."""
@@ -463,7 +537,8 @@ class CollaborationSession:
             "model_calls": 0, "status": "running", "observation_requests": []}
         self.jobs.append(self.active_job)
 
-    def _consult(self, question, *, candidate, context, max_model_calls, contract, reply_to=None, previous=None):
+    def _consult(self, question, *, candidate, context, max_model_calls, contract, reply_to=None, previous=None,
+                 experience_ready=False, prepared_turn=None):
         def reply(*args, **kwargs):
             return self._reply(*args, legacy=contract.legacy, **kwargs)
 
@@ -490,13 +565,23 @@ class CollaborationSession:
             return reply(request_id, "unavailable", "EGAB's session model-call budget is exhausted.",
                                "call_limit", self._zero_cost(), [], reply_to)
 
-        self._refresh_experience(question, candidate)
-        prompt, sources = self._briefing(question, previous, contract)
-        if candidate is not None:
-            prompt += "\nMAIN AGENT CANDIDATE (unexecuted):\n" + _json(candidate)
+        if not experience_ready:
+            self._refresh_experience(question, candidate)
+        if prepared_turn is None:
+            prepared_turn = self.domain.prepare_turn(
+                self.task, question, receipts=self.public_receipts, sources=self.historical_evidence,
+                candidate=candidate, context=self.observations, investigation=self._investigation)
+        prompt, sources, request_tools = self._prepare_turn(question, previous, contract, candidate, prepared_turn)
+        if not contract.legacy:
+            prompt += ("\nREPLY DELIVERY BUDGET: " + str(self.config.max_delivery_chars)
+                       + " serialized characters including the message and all cited source bodies. "
+                       "Select the smallest directly relevant source set supporting the current decision; "
+                       "do not cite the whole query history. Prefer one complete next command and a short "
+                       "explanation over restating the task or plan.")
+        self._discussed_historical.update(_json(source) for source_id, source in self.historical_evidence.items()
+                                         if source_id in sources)
         if contract.legacy and self.pending_observation is not None:
             prompt += "\nREQUESTED OBSERVATION RECEIVED (receipt alone does not verify the hypothesis):\n" + _json(asdict(self.pending_observation))
-        self._visible_sources = deepcopy(sources)
 
         delivery_error = None
 
@@ -524,51 +609,22 @@ class CollaborationSession:
         if job_remaining <= 0:
             return reply(request_id, "unavailable", "The collaboration job deadline has expired.",
                                "timeout", self._zero_cost(), [], reply_to)
-        request_tools = dict(self.tools)
-        observation_limit = AgentConfig().max_observation_chars
-        if not contract.legacy:
-            for name, tool in self.tools.items():
-                if name == "read_public_evidence":
-                    continue
-
-                def read_information(arguments, tool=tool):
-                    result = tool.execute(arguments)
-                    self.information_count += 1
-                    source_id = f"T{self.information_count}"
-                    source = {"evidence_id": source_id, "source": "information_tool", "tool": tool.name,
-                              "arguments": deepcopy(arguments), "observation": deepcopy(result)}
-                    self.source_registry[source_id] = deepcopy(source)
-                    # Bound before registering visibility, using the same limit
-                    # as the Agent's observation. The original remains readable.
-                    public = _bounded_source(source, observation_limit)
-                    sources[source_id] = deepcopy(public)
-                    self._visible_sources[source_id] = deepcopy(public)
-                    return public
-
-                request_tools[name] = Tool(tool.name, tool.description, tool.parameters, read_information)
-        if "read_public_evidence" not in self.egab._supplied_tool_names:
-            reader = self.tools["read_public_evidence"]
-
-            def read_visible(arguments):
-                result = reader.execute(arguments)
-                source_id = arguments["evidence_id"]
-                public = deepcopy(result.get("source") or {})
-                public.update(evidence_id=source_id, source=self.source_registry[source_id]["source"])
-                if result.get("truncated"):
-                    public.update(truncated=True, excerpt=result["excerpt"])
-                sources[source_id] = public
-                self._visible_sources[source_id] = deepcopy(public)
-                return result
-
-            request_tools[reader.name] = Tool(reader.name, reader.description, reader.parameters, read_visible)
-        agent = Agent(self.egab.model, tools=[*request_tools.values(), respond],
+        request_tools[_RESPOND] = respond
+        # A real consultation discusses the old target once, even if its model
+        # call fails. A new delivered reply may establish a different target.
+        self._investigation = None
+        agent = Agent(self.egab.model, tools=list(request_tools.values()),
                       instructions=contract.instructions(),
-                      handoff_tools=(_RESPOND,), memory_bank=self.egab.memory_bank,
+                      handoff_tools=(_RESPOND,),
+                      memory_bank=None if prepared_turn.get('focused_evidence') else self.egab.memory_bank,
                       reserve_handoff_step=True,
                       config=AgentConfig(max_steps=self.config.max_steps, max_model_calls=remaining,
                                          timeout=job_remaining, review=False,
                                          max_history_chars=self.config.max_history_chars),
                       event_sink=lambda event: self._emit("support_event", request_id=request_id, detail=event))
+        # Lookups update this same mapping as sources become visible, so the
+        # next decision sees the matching reader choices in its tool specs.
+        agent.tools = request_tools
         # Visible context is already in the briefing. Sending it again as the
         # Agent's trailing initial snapshot overweights the most recent claims.
         result = agent.run(prompt, task_id=self.task_id, task_group_id=self.task_group_id,
@@ -611,24 +667,26 @@ class CollaborationSession:
                            result.status, cost, evidence, reply_to)
 
     def _validate_response(self, arguments, *, question, sources):
-        """Run an optional synchronous host policy on public visible inputs.
+        """Check domain capabilities, then an optional synchronous host policy.
 
         Contract: validator(arguments, *, task, question, sources, context,
         prior_replies) returns None to accept or a nonempty str to reject.
         Inputs are detached copies. The hook grants no tools and adds no model
         calls; callers own policy correctness and synchronous execution time.
         """
+        error = self.domain.validate_reply(arguments, sources=sources)
         validator = self.egab.response_validator
-        if validator is None:
+        if error is None and validator is None:
             return None
         try:
             visible_context = {key: value for key, value in self.observations.items()
                                if not self.observation_count or key not in
                                ("last_main_action", "last_main_observation")}
-            error = validator(deepcopy(arguments), task=self.task, question=question,
-                              sources=deepcopy(sources), context=deepcopy(visible_context),
-                              prior_replies=[deepcopy(item["reply"]) for item in self.history
-                                             if item["kind"] == "egab_reply"])
+            if error is None:
+                error = validator(deepcopy(arguments), task=self.task, question=question,
+                                  sources=deepcopy(sources), context=deepcopy(visible_context),
+                                  prior_replies=[deepcopy(item["reply"]) for item in self.history
+                                                 if item["kind"] == "egab_reply"])
             if error is not None and (not isinstance(error, str) or not error.strip()):
                 raise TypeError("response_validator must return None or a nonempty rejection string")
         except Exception as exc:
@@ -696,6 +754,11 @@ class CollaborationSession:
             if self.active_job is not None:
                 self.active_job["status"] = "unavailable"
         self._delivery_sources = {item["evidence_id"]: deepcopy(item) for item in reply.delivered_evidence}
+        if not legacy and reply.status == "ok":
+            proposed = self.domain.proposed_observation(reply.message)
+            self._investigation = ({"origin_reply_id": reply.reply_id,
+                "created_after_observation_count": self.observation_count,
+                "proposed_action": proposed, "stage": self.stage} if proposed is not None else None)
         self.history.append({"kind": "egab_reply", "reply": reply.audit_dict()})
         self._emit("egab_reply", request_id=request_id, reply=reply.audit_dict())
         self._last_reply = deepcopy(reply)
@@ -722,6 +785,11 @@ class CollaborationSession:
         is performed here.
         """
         self._validate_request(question, context, candidate, max_model_calls)
+        return self._discuss(question, candidate=candidate, context=context, max_model_calls=max_model_calls)
+
+    def _discuss(self, question, *, candidate, context, max_model_calls, experience_ready=False,
+                 prepared_turn=None):
+        self._briefed_states.add((self.observation_count, _json(candidate)))
         if self.deadline is None:
             self.deadline = self.started + self.config.timeout
         if self.requests >= (self.config.max_requests or float("inf")):
@@ -753,7 +821,53 @@ class CollaborationSession:
         self._context(public_context)
         self._new_job(question)
         return self._consult(question, candidate=candidate, context=public_context,
-                             max_model_calls=max_model_calls, contract=ReplyContract())
+                             max_model_calls=max_model_calls, contract=ReplyContract(),
+                             experience_ready=experience_ready, prepared_turn=prepared_turn)
+
+    def brief(self, *, candidate=None, context=None, max_model_calls=None):
+        """Optionally advise before the main agent acts, using its shared budget.
+
+        The caller may poll this after observations. No new actionable evidence,
+        an already discussed state, or exhausted resources returns None. Only
+        this explicit call can run the helper; observe remains passive.
+        """
+        question = ("Help advance the original task before the main agent chooses its next action. "
+                    "Use current progress and any new relevant experience. Identify the failed assumption "
+                    "or missing evidence and suggest one useful next step within the remaining budget. "
+                    "Do not repeat information or queries already available, and do not invent an answer.")
+        self._validate_request(question, context, candidate, max_model_calls)
+        self._context(context)
+        state = (self.observation_count, _json(candidate))
+        if state in self._briefed_states:
+            return None
+        if any(isinstance(self.observations.get(key), (int, float))
+               and self.observations[key] <= 0
+               for key in ("queries_remaining", "actor_calls_remaining")):
+            return None
+        if (self.requests >= (self.config.max_requests or float("inf"))
+                or self.model_calls >= self.config.max_model_calls
+                or self.deadline is not None and time.monotonic() >= self.deadline):
+            return None
+        self._refresh_experience(question, candidate)
+        new_history = {source_id for source_id, source in self.historical_evidence.items()
+                       if _json(source) not in self._discussed_historical}
+        prepared = self.domain.prepare_turn(
+            self.task, question, receipts=self.public_receipts, sources=self.historical_evidence,
+            candidate=candidate, context=self.observations, new_historical_ids=new_history,
+            investigation=self._investigation,
+            new_receipt_ids=[f'O{i}' for i in range(self._chat_observation_cursor + 1, self.observation_count + 1)],
+            automatic=True)
+        if prepared['gap'] is None:
+            return None
+        self._briefed_states.add(state)
+        self._emit("brief_requested", reason=prepared['gap']['reason'], gap=prepared['gap'],
+                   observation_count=self.observation_count, candidate=candidate)
+        # chat is the single inference path: deadlines, request/call counters,
+        # evidence delivery and failure accounting stay identical across both.
+        reply = self._discuss(question, candidate=candidate, context=context,
+                              max_model_calls=max_model_calls, experience_ready=True,
+                              prepared_turn=prepared)
+        return reply if reply.status == "ok" else None
 
     def report(self):
         return {"task_id": self.task_id, "task_group_id": self.task_group_id,
@@ -793,6 +907,7 @@ class CollaborationSession:
 
     def close(self):
         if not self.closed:
+            self._investigation = None
             self.experience_extraction = self.domain.observe_receipts(
                 self.public_receipts, question_index=self.question_index, stage=self.stage)
             for job in self.jobs:

@@ -2,7 +2,8 @@
 
 This is a small recognizer, not a SQL validator. Unsupported syntax is left
 unknown. Bounded categorical discovery retains only lexical category labels;
-schema, error and format projections contain no raw result rows or answers.
+explicit unfiltered samples and column diagnostics have a reusable public-probe
+projection. Ordinary aggregate answers remain outside retained knowledge.
 ``blocked_sql`` accepts raw receipts or the typed projections kept in memory.
 Callers without stage-tagged receipts must supply only the current stage.
 """
@@ -181,11 +182,42 @@ def _body(observation: str) -> str:
 
 
 def _rows(observation: str) -> tuple[list[str], list[list[str]]]:
-    lines = [line.strip() for line in _body(observation).splitlines() if line.strip()]
+    """Read runtime column widths before treating literal pipes as delimiters.
+
+    The SQLite producer pads cells to the widths encoded by its ``-+-``
+    separator. Legacy unpadded tables remain readable when splitting their
+    pipes yields exactly the observed column count. Ambiguous shapes stay
+    unknown; extra pieces are never assigned to a guessed column.
+    """
+    lines = [line for line in _body(observation).splitlines() if line.strip()]
     if len(lines) < 2 or not re.fullmatch(r"[-+|\s]+", lines[1]):
         return [], []
+    data_lines = lines[2:]
+    # The current runtime adds this separate trailer after its 50-row cap.
+    # Requiring all 50 records keeps a footer-like one-column value as data.
+    if len(data_lines) == 51 and data_lines[-1].strip() == "... (showing first 50 rows)":
+        data_lines = data_lines[:-1]
+    widths = lines[1].strip().split("-+-")
+    if all(re.fullmatch(r"-+", width) for width in widths):
+        spans, start = [], 0
+        for width in widths:
+            spans.append((start, start + len(width)))
+            start += len(width) + 3
+
+        def fixed_row(line):
+            if (len(line) > spans[-1][1]
+                    or any(line[end:end + 3] != " | " for _, end in spans[:-1])):
+                return None
+            return [line[start:end].strip() for start, end in spans]
+
+        header = fixed_row(lines[0])
+        rows = [fixed_row(line) for line in data_lines]
+        if header is not None and all(row is not None for row in rows):
+            return header, rows
+        if header is not None and len(lines[0].split("|")) != len(header):
+            return [], []
     header = [value.strip() for value in lines[0].split("|")]
-    rows = [[value.strip() for value in line.split("|")] for line in lines[2:]]
+    rows = [[value.strip() for value in line.split("|")] for line in data_lines]
     if any(len(row) != len(header) for row in rows):
         return [], []
     return header, rows
@@ -266,28 +298,37 @@ def _ddl_schemas(text: str) -> list[dict]:
 
 _CATEGORICAL_COLUMNS = {
     "category", "categories", "main_cat", "main_category", "department",
-    "brand", "brand_name", "status", "condition", "attr_key", "attribute_key",
+    "brand", "brand_name", "status", "verified_status", "condition", "attr_key", "attribute_key",
     "type", "event_type", "dataset", "dataset_name", "domain",
 }
+_FLAG_COLUMNS = re.compile(r'verif|\bvrf\b|purchase_flag|status|active|archiv|discontinu', re.I)
 
 
 def _categorical_profile(tokens: list[tuple[str, str]], tables: list[str], header: list[str], rows: list[list[str]]) -> dict | None:
-    """Recognize only unfiltered direct categorical discovery, never an answer.
+    """Recognize direct categorical discovery, never an aggregate answer.
 
-    At least two distinct short lexical labels are required. Arbitrary text,
-    numbers, identifiers, filtered/top-ranked values and counts are excluded.
-    Even unfiltered output establishes observed membership, not completeness.
+    Ordinary categories require at least two distinct observed states,
+    including a possible NULL. Flag/status candidates can retain one observed
+    state and numeric spellings; this does not select a business meaning.
+    NULLs are not labels; wide discoveries retain a bounded subset in observed order.
+    A same-column LIKE filter can retain positive label observations with its
+    exact scope, including a single label. Other filters, arbitrary text,
+    ordinary-category numbers, identifiers, top-ranked values and counts are
+    excluded. Each discovery emits one profile. Output never establishes completeness.
     """
     simple = _without_limit(tokens)
     if len(tables) != 1 or not simple or simple[0] != ("id", "select"):
         return None
-    if any(token[0] == "id" and token[1] in {"where", "having", "join", "union", "except", "intersect", "with"} for token in simple):
+    if any(token[0] == "id" and token[1] in {"having", "join", "union", "except", "intersect", "with"} for token in simple):
         return None
     distinct = simple[1:2] == [("id", "distinct")]
     column, end = _identifier(simple, 2 if distinct else 1)
-    if not column or column.rsplit(".", 1)[-1] not in _CATEGORICAL_COLUMNS:
+    if not column:
         return None
     name = column.rsplit(".", 1)[-1]
+    flag = bool(_FLAG_COLUMNS.search(name))
+    if name not in _CATEGORICAL_COLUMNS and not flag:
+        return None
     if header[:1] != [name]:
         return None
     counted = False
@@ -301,6 +342,17 @@ def _categorical_profile(tokens: list[tuple[str, str]], tables: list[str], heade
     table, end = _identifier(simple, end + 1)
     if table != tables[0]:
         return None
+    label_filter = None
+    if distinct and simple[end:end + 1] == [("id", "where")]:
+        filtered_column, filter_end = _identifier(simple, end + 1)
+        if (filtered_column != column or simple[filter_end:filter_end + 1] != [("id", "like")]
+                or filter_end + 1 >= len(simple) or simple[filter_end + 1][0] != "literal"):
+            return None
+        pattern = simple[filter_end + 1][1]
+        if not 1 <= len(pattern) <= 64 or any(ord(char) < 32 for char in pattern):
+            return None
+        label_filter = {"column": name, "operator": "LIKE", "pattern": pattern}
+        end = filter_end + 2
     if not distinct:
         if simple[end:end + 2] != [("id", "group"), ("id", "by")]:
             return None
@@ -314,16 +366,30 @@ def _categorical_profile(tokens: list[tuple[str, str]], tables: list[str], heade
         ordered, order_end = _identifier(tail, 2)
         if ordered != column or tail[order_end:] not in ([], [("id", "asc")], [("id", "desc")]):
             return None
-    values = sorted({row[0] for row in rows})
-    if not 2 <= len(values) <= 8 or len(rows) > 8 or sum(len(value) for value in values) > 256:
+    observed = list(dict.fromkeys(row[0] for row in rows))
+    null_observed = any(value.casefold() == "null" for value in observed)
+    values = [value for value in observed if value.casefold() != "null"]
+    if len(values) + null_observed < (1 if flag or label_filter else 2):
         return None
-    if any(not 1 <= len(value) <= 64 or not any(char.isalpha() for char in value)
+    if any(not 1 <= len(value) <= 64
            or not re.fullmatch(r"[\w /&(),.'+-]+", value, re.UNICODE)
-           or value.casefold() in {"null", "none", "n/a"} for value in values):
+           or not flag and (not any(char.isalpha() for char in value)
+                            or value.casefold() in {"null", "none", "n/a"}) for value in values):
         return None
+    selected, characters = [], 0
+    for value in values:
+        if len(selected) == 8:
+            break
+        if characters + len(value) <= 256:
+            selected.append(value)
+            characters += len(value)
     return {"kind": "categorical_profile", "table": table, "column": name,
-            "values": values, "complete": False,
-            "observed_scope": "unfiltered_distinct" if distinct else "unfiltered_group_by"}
+            "values": sorted(selected), "complete": False,
+            "null_observed": null_observed, "observed_label_count": len(values),
+            "retained_label_count": len(selected), "omitted_label_count": len(values) - len(selected),
+            "observed_scope": ("filtered_distinct" if label_filter else
+                               "unfiltered_distinct" if distinct else "unfiltered_group_by"),
+            **({"filter": label_filter} if label_filter else {})}
 
 
 def _declared_foreign_keys(table: str, header: list[str], rows: list[list[str]]) -> list[dict]:
@@ -478,11 +544,323 @@ def _complete_catalog(tokens: list[tuple[str, str]]) -> bool:
     )
 
 
+def _probe_projections(tokens):
+    """Split one SELECT list, without admitting another SQL scope."""
+    parts, aliases, start, depth = [], {}, 1, 0
+    for index, token in enumerate(tokens[1:], 1):
+        if depth == 0 and token in {('symbol', ','), ('id', 'from')}:
+            part = tokens[start:index]
+            if part[-2:-1] == [('id', 'as')] and part[-1][0] == 'id':
+                aliases[part[-1][1]] = part[:-2]
+                part = part[:-2]
+            parts.append(part)
+            if token == ('id', 'from'):
+                return parts, index, aliases
+            start = index + 1
+        elif token == ('symbol', '('):
+            depth += 1
+        elif token == ('symbol', ')'):
+            depth -= 1
+    return [], 0, {}
+
+
+def _probe_column(tokens, table):
+    name, end = _identifier(tokens, 0)
+    if not name or end != len(tokens) or not _safe_identifier(name):
+        return None
+    if '.' in name and name.rsplit('.', 1)[0] != table:
+        return None
+    return name.rsplit('.', 1)[-1]
+
+
+def _raw_format_column(parts, aliases, tail, table, rows):
+    """Recognize type/length groups and raw ranges of exactly one column."""
+    if len(parts) != 5 or tail[:2] != [('id', 'group'), ('id', 'by')] or len(rows) > 16:
+        return None
+
+    def expression(part):
+        if part == [('id', 'count'), ('symbol', '('), ('symbol', '*'), ('symbol', ')')]:
+            return 'count', None
+        if (len(part) < 4 or part[0] not in {('id', name) for name in ('typeof', 'length', 'min', 'max')}
+                or part[1] != ('symbol', '(') or part[-1] != ('symbol', ')')):
+            return None
+        function, raw = part[0][1], part[2:-1]
+        if function == 'length' and raw[:2] == [('id', 'cast'), ('symbol', '(')]:
+            if raw[-3:] != [('id', 'as'), ('id', 'text'), ('symbol', ')')]:
+                return None
+            raw = raw[2:-3]
+        column = _probe_column(raw, table)
+        return (function, column) if column else None
+
+    selected = [expression(part) for part in parts]
+    if (any(item is None for item in selected)
+            or {item[0] for item in selected} != {'typeof', 'length', 'count', 'min', 'max'}):
+        return None
+    columns = {column for _, column in selected if column is not None}
+    if len(columns) != 1:
+        return None
+    column = next(iter(columns))
+    groups, part, depth = [], [], 0
+    for token in tail[2:]:
+        if token == ('symbol', ',') and depth == 0:
+            groups.append(part)
+            part = []
+            continue
+        part.append(token)
+        if token == ('symbol', '('):
+            depth += 1
+        elif token == ('symbol', ')'):
+            depth -= 1
+    groups.append(part)
+    expanded = [aliases.get(group[0][1], group) if len(group) == 1 and group[0][0] == 'id'
+                and group[0][1] != column else group for group in groups]
+    indexes = {item[0]: index for index, item in enumerate(selected)}
+    if (len(groups) != 2 or {tuple(group) for group in expanded}
+            != {tuple(parts[indexes['typeof']]), tuple(parts[indexes['length']])}):
+        return None
+    observed = set()
+    for row in rows:
+        storage, length, count = (row[indexes[name]] for name in ('typeof', 'length', 'count'))
+        if (storage not in {'null', 'integer', 'real', 'text', 'blob'}
+                or not count.isdigit() or int(count) <= 0
+                or (length.upper() != 'NULL' if storage == 'null' else not length.isdigit())
+                or (storage, length) in observed or any(len(value) > 128 for value in row)):
+            return None
+        observed.add((storage, length))
+    return column
+
+
+def _candidate_link_probe(tokens, tables, header, rows):
+    """Recognize the bounded two-link disagreement observation, not a relation.
+
+    This is the assistance module's small comparison shape. The returned
+    property locates observed SQL/rows only; it never chooses a candidate.
+    """
+    if (len(tables) != 2 or not rows or tokens.count(('id', 'select')) != 1
+            or tokens[-2:-1] != [('id', 'limit')] or tokens[-1][0] != 'number'
+            or not re.fullmatch(r'[1-5]', tokens[-1][1])):
+        return None
+    limit = int(tokens[-1][1])
+    if not 1 <= limit <= 5 or len(rows) > limit or any(len(value) > 300 for row in rows for value in row):
+        return None
+    parts, source, fields = _probe_projections(tokens)
+    required = {'review_row_id', 'link_1', 'link_2',
+                'product_key_1', 'product_title_1', 'product_key_2', 'product_title_2'}
+    optional = {'review_title', 'review_excerpt', 'product_price_1', 'product_price_2'}
+    if (not required.issubset(fields) or set(fields) - required - optional
+            or len(parts) != len(fields) or list(fields) != [name.casefold() for name in header]
+            or ('product_price_1' in fields) != ('product_price_2' in fields)):
+        return None
+
+    def qualified(part):
+        return (part[0][1], part[2][1]) if (len(part) == 3 and part[0][0] == part[2][0] == 'id'
+                and part[1] == ('symbol', '.')) else None
+
+    references = {name: qualified(part) for name, part in fields.items() if name != 'review_excerpt'}
+    if not all(references.values()):
+        return None
+    review_alias, row_key = references['review_row_id']
+    links = [references['link_' + str(index)] for index in (1, 2)]
+    if (any(alias != review_alias for alias, _ in links) or links[0] == links[1]
+            or any(not re.fullmatch(r'(?:product|item|ref)_?(?:id|key)', name) for _, name in links)):
+        return None
+    product_aliases = [references['product_key_' + str(index)][0] for index in (1, 2)]
+    if len({review_alias, *product_aliases}) != 3:
+        return None
+    for label in ('key', 'title', 'price'):
+        selected = [references.get('product_' + label + '_' + str(index)) for index in (1, 2)]
+        if selected[0] is None:
+            continue
+        if ([item[0] for item in selected] != product_aliases or selected[0][1] != selected[1][1]
+                or label == 'title' and selected[0][1] not in {'ttl', 'title', 'product_name'}
+                or label == 'price' and not re.search(r'(?:^|_)(?:prc|price|cost)(?:_|$)', selected[0][1])):
+            return None
+    if ('review_title' in references and (references['review_title'][0] != review_alias
+                                         or references['review_title'][1] not in {'ttl', 'title'})):
+        return None
+    excerpt_column, excerpt_chars = None, None
+    if 'review_excerpt' in fields:
+        part = fields['review_excerpt']
+        if (part[:2] != [('id', 'substr'), ('symbol', '(')]
+                or part[5:8] != [('symbol', ','), ('number', '1'), ('symbol', ',')]
+                or len(part) != 10 or part[-1] != ('symbol', ')') or part[-2][0] != 'number'
+                or not re.fullmatch(r'[1-9][0-9]{0,2}', part[-2][1])):
+            return None
+        reference = qualified(part[2:5])
+        excerpt_chars = int(part[-2][1])
+        if (reference is None or reference[0] != review_alias
+                or reference[1] not in {'body', 'review_body', 'review_text'} or not 1 <= excerpt_chars <= 240):
+            return None
+        excerpt_column = reference[1]
+
+    # Parse only the fixed FROM/two LEFT JOIN tail; arbitrary joins, filters,
+    # ordering, subqueries and aggregates cannot gain probe status this way.
+    cursor = source
+    for index, (table, alias) in enumerate([(tables[0], review_alias),
+                                          *[(tables[1], alias) for alias in product_aliases]]):
+        prefix = [('id', 'from')] if index == 0 else [('id', 'left'), ('id', 'join')]
+        if tokens[cursor:cursor + len(prefix)] != prefix:
+            return None
+        actual, cursor = _identifier(tokens, cursor + len(prefix))
+        if actual != table:
+            return None
+        cursor += tokens[cursor:cursor + 1] == [('id', 'as')]
+        if tokens[cursor:cursor + 1] != [('id', alias)]:
+            return None
+        cursor += 1
+        if index:
+            left, right = fields['link_' + str(index)], fields['product_key_' + str(index)]
+            if (tokens[cursor:cursor + 1] != [('id', 'on')]
+                    or tokens[cursor + 1:cursor + 8] not in (left + [('symbol', '=')] + right,
+                                                           right + [('symbol', '=')] + left)):
+                return None
+            cursor += 8
+    tail = ([('id', 'where')] + fields['link_1'] + [('id', 'is'), ('id', 'not')] + fields['link_2']
+            + [('id', 'order'), ('id', 'by')] + fields['review_row_id'])
+    remaining = tokens[cursor:-2]
+    if remaining not in (tail, tail + [('id', 'asc')]):
+        return None
+    columns = list(dict.fromkeys([*(column for _, column in references.values()),
+                                  *([excerpt_column] if excerpt_column else [])]))
+    return {'kind': 'public_probe', 'purpose': 'candidate_link_comparison', 'table': tables[0],
+            'related_tables': [tables[1]], 'columns': columns,
+            'sample_limit': limit, 'observed_row_count': len(rows),
+            'observed_scope': 'candidate_disagreement_rows',
+            **({'excerpt_chars': excerpt_chars} if excerpt_column else {}),
+            'values_sha256': hashlib.sha256(json.dumps(rows, ensure_ascii=True).encode()).hexdigest()}
+
+
+def _public_probe(tokens, tables, header, rows):
+    """Recognize bounded exploration, never a task-filtered or final statistic.
+
+    A probe's original public body is retained by the memory bank. The typed
+    property grants only this narrow observation shape, not units or identity.
+    """
+    tokens = list(tokens)
+    if tokens[-1:] == [('symbol', ';')]:
+        tokens.pop()
+    if tokens[:1] == [('id', 'select')] and (comparison := _candidate_link_probe(tokens, tables, header, rows)):
+        return comparison
+    if (tokens[:1] != [('id', 'select')] or len(tables) != 1 or not rows
+            or tokens.count(('id', 'select')) != 1 or ('symbol', ';') in tokens):
+        return None
+    parts, source, aliases = _probe_projections(tokens)
+    if not 2 <= len(parts) <= 16 or len(parts) != len(header):
+        return None
+    table, end = _identifier(tokens, source + 1)
+    if table != tables[0]:
+        return None
+    tail = tokens[end:]
+    columns = []
+    purpose, limit = None, None
+    if (len(tail) == 2 and tail[0] == ('id', 'limit') and tail[1][0] == 'number'
+            and 1 <= int(tail[1][1]) <= 10 and len(parts) <= 8):
+        limit = int(tail[1][1])
+        # No aliases, expressions, ordering, predicates, joins or subqueries.
+        for part, heading in zip(parts, header):
+            column = _probe_column(part, table)
+            if not column or heading.casefold() != column:
+                return None
+            columns.append(column)
+        if len(rows) > limit or any(len(value) > 300 for row in rows for value in row):
+            return None
+        purpose = 'row_sample'
+    elif column := _raw_format_column(parts, aliases, tail, table, rows):
+        columns, purpose = [column], 'raw_format_profile'
+    elif not tail and len(rows) == 1:
+        counted, total = [], 0
+        for part in parts:
+            if part[:2] != [('id', 'count'), ('symbol', '(')] or part[-1:] != [('symbol', ')')]:
+                break
+            if part[2:-1] == [('symbol', '*')]:
+                total += 1
+            elif column := _probe_column(part[2:-1], table):
+                counted.append(column)
+            else:
+                break
+        else:
+            if (total == 1 and len(counted) >= 2 and len(set(counted)) == len(counted)
+                    and all(re.fullmatch(r'\d+', value) for value in rows[0])):
+                columns, purpose = counted, 'column_coverage'
+        if purpose is None:
+            # Admit only paired missingness SUMs and MIN/MAX of that pair's
+            # scale, with both directions present. A raw MIN/MAX, AVG, SUM of
+            # values or a lone ratio is not this diagnostic.
+            missing, eligible_missing, scales, observed_columns = set(), set(), set(), []
+            for part in parts:
+                if part[1:2] != [('symbol', '(')] or part[-1:] != [('symbol', ')')]:
+                    return None
+                function = part[0]
+                body = part[2:-1]
+                if function == ('id', 'sum'):
+                    try:
+                        conjunction = body.index(('id', 'and'))
+                    except ValueError:
+                        return None
+                    left, right = body[:conjunction], body[conjunction + 1:]
+                    if right[-2:] != [('id', 'is'), ('id', 'null')]:
+                        return None
+                    if left[-3:] == [('id', 'is'), ('id', 'not'), ('id', 'null')]:
+                        destination = missing
+                    elif left[-3:] in ([('symbol', '!'), ('symbol', '='), ('number', '0')],
+                                       [('symbol', '<'), ('symbol', '>'), ('number', '0')]):
+                        destination = eligible_missing
+                    else:
+                        return None
+                    a = _probe_column(left[:-3], table)
+                    b = _probe_column(right[:-2], table)
+                    if not a or not b or a == b:
+                        return None
+                    destination.add((a, b))
+                elif function in {('id', 'min'), ('id', 'max')}:
+                    try:
+                        division = body.index(('symbol', '/'))
+                    except ValueError:
+                        return None
+                    numerator, denominator = body[:division], body[division + 1:]
+                    if numerator[:2] == [('id', 'cast'), ('symbol', '(')]:
+                        if numerator[-3:] != [('id', 'as'), ('id', 'real'), ('symbol', ')')]:
+                            return None
+                        numerator = numerator[2:-3]
+                    if (denominator[:2] != [('id', 'nullif'), ('symbol', '(')]
+                            or denominator[-3:] != [('symbol', ','), ('number', '0'), ('symbol', ')')]):
+                        return None
+                    a = _probe_column(numerator, table)
+                    b = _probe_column(denominator[2:-3], table)
+                    if not a or not b or a == b:
+                        return None
+                    scales.add((function[1], a, b))
+                else:
+                    return None
+                observed_columns.extend((a, b))
+            pairs = {(a, b) for _, a, b in scales}
+            if (not pairs or any({('min', a, b), ('max', a, b)} - scales for a, b in pairs)
+                    or any({(a, b), (b, a)} - missing for a, b in pairs)
+                    or missing != {(a, b) for x, y in pairs for a, b in ((x, y), (y, x))}
+                    or not eligible_missing.issubset(missing)
+                    or not all(value.upper() == 'NULL' or re.fullmatch(
+                        r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?', value)
+                               for value in rows[0])):
+                return None
+            columns = list(dict.fromkeys(observed_columns))
+            purpose = 'numeric_relationship'
+    if purpose is None or len(set(columns)) < (1 if purpose == 'raw_format_profile' else 2):
+        return None
+    result = {'kind': 'public_probe', 'purpose': purpose, 'table': table,
+              'columns': list(dict.fromkeys(columns)),
+              'values_sha256': hashlib.sha256(json.dumps(rows, ensure_ascii=True).encode()).hexdigest()}
+    if limit is not None:
+        result['sample_limit'] = limit
+        result['observed_row_count'] = len(rows)
+    return result
+
+
 def annotate_receipt(action: dict, observation: str) -> dict:
     """Classify public receipts and project bounded observed properties.
 
-    ``normalized_sql`` is for an in-flight repeat guard. Memory should retain
-    only ``sql_fingerprint`` and the structured projection, not that SQL text.
+    ``normalized_sql`` is for an in-flight repeat guard. Ordinary metadata
+    retains only its fingerprint and typed projection; recognized public
+    probes may retain their bounded original action and observation as well.
     Empty PRAGMA output does not establish that a table is absent. Numeric
     magnitudes never establish units, timestamp epochs or category mappings.
     """
@@ -569,6 +947,21 @@ def annotate_receipt(action: dict, observation: str) -> dict:
             result.update(schema=schema, knowledge=[schema, *relations])
         return result
     values = [value for _, value in _without_limit(tokens)]
+    # A single-column catalog DDL read is the same public structure as .schema
+    # or SELECT name, sql. Keep the parser at this receipt seam so downstream
+    # assistance does not depend on the actor choosing a particular spelling.
+    if (len(values) >= 4 and values[:3] == ['select', 'sql', 'from']
+            and tables == [values[3]] and values[3] in {
+                'sqlite_master', 'sqlite_schema', 'main.sqlite_master', 'main.sqlite_schema'}
+            and header == ['sql'] and tokens.count(('id', 'select')) == 1):
+        schemas, relations = [], []
+        for row in rows:
+            schemas.extend(_ddl_schemas(row[0]))
+            relations.extend(_ddl_relations(row[0]))
+        if schemas:
+            result.update(schema={'kind': 'catalog_schema', 'tables': [item['table'] for item in schemas],
+                                  'complete': False}, knowledge=[*schemas, *relations])
+        return result
     catalog_query = (
         len(values) >= 4 and values[:3] == ["select", "name", "from"]
         and values[3] in {"sqlite_master", "sqlite_schema", "main.sqlite_master", "main.sqlite_schema"}
@@ -604,6 +997,9 @@ def annotate_receipt(action: dict, observation: str) -> dict:
     profile = _categorical_profile(tokens, tables, header, rows)
     if profile:
         result["knowledge"] = [profile]
+        return result
+    if len(sql) + len(observation) <= 6000 and (probe := _public_probe(tokens, tables, header, rows)):
+        result['knowledge'] = [probe]
         return result
     # A plain sampled column can establish its format, not its values or units.
     simple = _without_limit(tokens)

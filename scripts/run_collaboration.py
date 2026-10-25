@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Serve EGAB as a cooperating agent over stdin/stdout JSON lines.
 
-The main agent keeps task execution authority. Chat and public observations share
-one task budget. Close ends a task; EOF ends the process and its retained experience.
+The main agent keeps task execution authority. Brief and chat share one task
+budget; public observations never call the model. Close ends a task; EOF ends the
+process and its retained experience.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ _FIELDS = {
     "start": {"task", "task_id", "task_group_id", "environment_id", "observations",
               "historical_evidence", "environment", "question_index", "deadline"},
     "observe": {"action", "observation", "context", "response_to"},
+    "brief": {"context", "candidate", "max_model_calls"},
     "ask": {"question", "reply_to", "context", "candidate", "max_model_calls"},
     "chat": {"question", "context", "candidate", "max_model_calls"},
     "cancel": {"reason"},
@@ -85,7 +87,7 @@ def _command(text: str) -> tuple[str, dict]:
         raise ValueError("Command must be a JSON object")
     op = value.get("op")
     if not isinstance(op, str) or op not in _FIELDS:
-        raise ValueError("op must be start, observe, chat, cancel, ask, or close")
+        raise ValueError("op must be start, observe, brief, chat, cancel, ask, or close")
     arguments = {key: item for key, item in value.items() if key != "op"}
     if arguments.keys() - _FIELDS[op]:
         raise ValueError(f"Unexpected fields for {op}")
@@ -120,6 +122,7 @@ def _command(text: str) -> tuple[str, dict]:
             not isinstance(arguments["reply_to"], str) or not arguments["reply_to"].strip()
         ):
             raise ValueError("reply_to must be a nonempty string")
+    if op in {"ask", "chat", "brief"}:
         if arguments.get("max_model_calls") is not None and (
             type(arguments["max_model_calls"]) is not int or arguments["max_model_calls"] <= 0
         ):
@@ -132,7 +135,7 @@ def _command(text: str) -> tuple[str, dict]:
         not isinstance(arguments["reason"], str) or not arguments["reason"].strip()
     ):
         raise ValueError("reason must be a nonempty string")
-    if op in {"observe", "ask", "chat"} and arguments.get("context") is not None and not isinstance(arguments["context"], dict):
+    if op in {"observe", "ask", "chat", "brief"} and arguments.get("context") is not None and not isinstance(arguments["context"], dict):
         raise ValueError("context must be an object")
     return op, arguments
 
@@ -196,9 +199,12 @@ def main(argv=None) -> int:
                                 result = {**result, "memory_audit": audit}
                         else:
                             if session is None:
-                                raise ValueError("Send start before observe, chat, ask, cancel, or close")
+                                raise ValueError("Send start before observe, brief, chat, ask, cancel, or close")
                             if op == "observe":
                                 result = session.observe(**arguments)
+                            elif op == "brief":
+                                reply = session.brief(**arguments)
+                                result = None if reply is None else reply.to_dict()
                             elif op == "ask":
                                 result = session.ask(**arguments).to_dict()
                             elif op == "chat":

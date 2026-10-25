@@ -11,6 +11,7 @@ from scripts.benchmark_database import (
     ACTOR_INSTRUCTIONS, COLLABORATION_ACTIONS, DatabaseSession,
     parse_database_action, summarize_jobs,
 )
+from scripts.database_evidence import annotate_receipt
 
 
 def plan(**changes):
@@ -245,6 +246,118 @@ def test_guard_is_separate_from_collaboration(tmp_path, enabled):
     action, _ = session.respond(query())
     assert bool(session.current["proposal_rejections"]) is enabled
     assert (action == first) is not enabled
+
+
+def test_guard_rejects_union_arm_missing_from_complete_public_catalog_and_actor_recovers(tmp_path):
+    catalog_query = {"action": "QUERY", "content": "SELECT name FROM sqlite_master WHERE type='table'"}
+    catalog_observation = "Query result:\nname\n----\ninventory\nattrs_g3_legacy"
+    catalog = annotate_receipt(catalog_query, catalog_observation)
+    catalog.update(stage="post_migration", evidence_id="Q20:O1")
+    wrong = {"action": "QUERY", "content":
+             "SELECT COUNT(*) FROM product_attributes UNION ALL SELECT COUNT(*) FROM attrs_g3_legacy"}
+    corrected = {"action": "QUERY", "content":
+                 "SELECT COUNT(*) FROM inventory UNION ALL SELECT COUNT(*) FROM attrs_g3_legacy"}
+    model = ScriptedModel([wrong, corrected])
+    session = DatabaseSession(model, plan(query_guard_arms=["egab_experience"]),
+                              "egab_experience", 0, tmp_path)
+    session.constraints = lambda: [catalog]
+
+    action, metadata = session.respond(query())
+
+    assert action == corrected and not metadata
+    assert session.current["actor_calls"] == 2
+    assert session.receipts == []
+    rejection = session.current["proposal_rejections"][0]
+    assert rejection["action"] == wrong
+    assert "complete public catalog does not contain product_attributes" in rejection["reason"]
+    assert "No QUERY was executed or spent" in session.messages[-2]["content"]
+
+
+def test_query_guard_keeps_unknown_pragma_available_for_schema_discovery(tmp_path):
+    action = {"action": "QUERY", "content": "PRAGMA table_info(products)"}
+    model = ScriptedModel([action])
+    catalog = {"evidence_id": "Q20:O1", "stage": "post_migration",
+               "outcome": "success", "schema": {"kind": "table_list",
+               "tables": ["items_g3", "attrs_g3_legacy"], "complete": True}}
+    session = DatabaseSession(model, plan(query_guard_arms=["egab_experience"]),
+                              "egab_experience", 0, tmp_path)
+    session.constraints = lambda: [catalog]
+
+    proposed, metadata = session.respond(query())
+
+    assert proposed == action and not metadata
+    assert session.current["proposal_rejections"] == []
+
+
+def test_opt_in_guard_rejects_multiple_statements_before_query_execution(tmp_path):
+    malformed = {"action": "QUERY", "content":
+                 "SELECT COUNT(*) FROM inventory; SELECT COUNT(*) FROM attrs"}
+    recovered = {"action": "QUERY", "content": "SELECT COUNT(*) FROM inventory"}
+    model = ScriptedModel([malformed, recovered])
+    session = DatabaseSession(model, plan(query_guard_arms=["egab_experience"]),
+                              "egab_experience", 0, tmp_path)
+
+    action, metadata = session.respond(query())
+
+    assert action == recovered and not metadata
+    assert session.receipts == []
+    assert "multiple statements" in session.current["proposal_rejections"][0]["reason"]
+
+
+def test_semantic_guard_rejects_category_filter_absent_from_observed_attribute_schema(tmp_path):
+    schema_query = {"action": "QUERY", "content": "PRAGMA table_info(attrs_g3_legacy)"}
+    schema_observation = ("Query result:\ncid | name | type\n----+------+-----\n"
+                         "0 | ref_id | TEXT\n1 | attr_key | TEXT\n2 | attr_val | TEXT")
+    schema = annotate_receipt(schema_query, schema_observation)
+    schema.update(stage="post_migration", evidence_id="Q23:O3")
+    wrong = {"action": "QUERY", "content":
+             "SELECT COUNT(*) FROM attrs_g3_legacy WHERE category='musical instruments'"}
+    corrected = {"action": "QUERY", "content":
+                 "SELECT COUNT(*) FROM attrs_g3_legacy WHERE attr_key='category' AND attr_val='musical instruments'"}
+    model = ScriptedModel([wrong, corrected])
+    settings = plan(query_guard_arms=["egab_experience"], semantic_assistance=True, assistance_mode="brief")
+    session = DatabaseSession(model, settings, "egab_experience", 0, tmp_path)
+    session.constraints = lambda: [schema]
+
+    action, metadata = session.respond(query())
+
+    assert action == corrected and not metadata
+    assert session.receipts == []
+    assert session.current["proposal_rejections"][0]["actor_call"] == 1
+    reason = session.current["proposal_rejections"][0]["reason"]
+    assert "complete public schema for attrs_g3_legacy lacks category" in reason
+    assert "observed columns are `attr_key`, `attr_val`, `ref_id`" in reason
+    assert session.current["query_diagnostics"][0]["diagnostic"]["blocking_issues"] == []
+
+
+def test_semantic_guard_briefs_after_rejected_query_to_help_actor_recover(tmp_path):
+    schema = annotate_receipt(
+        {"action": "QUERY", "content": "PRAGMA table_info(attrs_g3_legacy)"},
+        "Query result:\ncid | name | type\n----+------+-----\n0 | ref_id | TEXT\n1 | attr_key | TEXT\n2 | attr_val | TEXT")
+    schema.update(stage="post_migration", evidence_id="Q23:O3")
+    wrong = {"action": "QUERY", "content":
+             "SELECT COUNT(*) FROM attrs_g3_legacy WHERE category='musical instruments'"}
+    corrected = {"action": "QUERY", "content":
+                 "SELECT COUNT(*) FROM attrs_g3_legacy WHERE attr_key='category' AND attr_val='musical instruments'"}
+    model = ScriptedModel([wrong, corrected], [finding(
+        "Public schema O1 shows attrs_g3_legacy has attr_key and attr_val, not category.", ["O1"])])
+    settings = plan(query_guard_arms=["egab_experience"], semantic_assistance=True, assistance_mode="brief")
+    session = DatabaseSession(model, settings, "egab_experience", 0, tmp_path)
+    session.constraints = lambda: [schema]
+    consultations = []
+    def brief():
+        consultations.append(session.current["actor_calls"])
+        session.messages.append({"role": "user", "content": "EGAB: use the observed attr_key/attr_val schema."})
+        session.current.setdefault("consultations", []).append({"trigger": "brief"})
+    session.consult_brief = brief
+
+    action, metadata = session.respond(query())
+
+    assert action == corrected and not metadata
+    assert consultations == [0, 1]
+    assert [call["role"] for call in model.calls] == ["actor", "actor"]
+    assert session.current["proposal_rejections"][0]["actor_call"] == 1
+    assert session.current["consultations"][-1]["trigger"] == "brief"
 
 
 def test_baseline_keeps_native_interface_and_prompt_bytes(tmp_path):

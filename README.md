@@ -19,11 +19,15 @@ print(reply.message, reply.sources)
 
 主 Agent 用 `observe` 被动回传公开观察，需要帮助时调用 `chat`；也可把 `session.as_tool()` 返回的 `ask_egab` 注册到原有工具接口。观察回传无需管理请求编号，不触发模型或自动验证。观察建议可采纳、忽略或用 `cancel(reason)` 结束，不锁住下一次聊天；所有求助共享当前任务预算和截止时刻。回复只交付本轮引用及其依赖，主 Agent 决定是否采用。
 
-其他进程可通过 `egab collaborate --knowledge ./knowledge` 的 JSONL 接口交流。已有的 `egab run` 保留为内部工具循环调试入口。最新完整 [CL-BENCH 数据库对照](docs/database-experience-benchmark.md)为 v9b：baseline 4/40、EGAB 无经验 3/40、EGAB 保留经验 3/40；原生平均 reward 为 0.046665 / 0.0416675 / 0.0416675。保留经验组总 token 为 baseline 的 1.68 倍，尚无任务净收益。该组7次咨询有5次合法交付，其中4条回复引用历史来源，另2次交付超限；协议错误和缺必需字段均为0。此前 [ALFWorld 开发测试](docs/alfworld-collaboration-benchmark.md)两组均为 9/12。具体证据与开发序列限制见[研究状态](docs/RESEARCH_STATUS.md)。
+也可在主 Agent 正常生成动作前调用 `session.brief(context={"queries_remaining": remaining})`。数据库自动咨询需要新的相关正向证据，错误或空结果本身不足以触发；本次历史展示与回读范围随目标收窄。返回 `None` 时直接继续主循环，不注入消息。它与 `chat` 共用预算与证据路径，同一观察与候选动作只处理一次；`observe`、`start`、`close` 仍不调用模型。
 
-当前尚未验证可推广的任务表现提升。本轮工程改动尚未运行真实模型，不能将 v9b 的历史成绩视为本轮结果。
+其他进程可通过 `egab collaborate --knowledge ./knowledge` 的 JSONL 接口交流。已有的 `egab run` 保留为内部工具循环调试入口。2026-10-25 最新完整 [CL-BENCH 数据库对照](docs/database-experience-benchmark.md)采用原7B主Agent、14B helper、brief和公开证据query guard：baseline复用历史结果；baseline、EGAB无经验、EGAB保留经验分别为4/40、1/40、2/40，原生平均reward为0.046665 / 0.0083325 / 0.03。经验组恢复q8/q27，但q22/q35/q39仍失败，token为baseline的2.30倍，尚无任务净收益。80份新记录、成本及输入完整性已独立核对，新增baseline调用为0。此前 [ALFWorld 开发测试](docs/alfworld-collaboration-benchmark.md)两组均为9/12。具体证据与开发序列限制见[研究状态](docs/RESEARCH_STATUS.md)。
 
-当前 implementation 继续按 codebase-design 收拢协作复杂度：helper 普通聊天只回复 `message/sources`，公共序列化回复只含 `reply_id/status/message/sources/delivered_evidence`，问题直接写在正文中；旧 `ask` 握手由兼容 adapter 维护，预算与证据登记共用。领域 adapter 统一负责经验检索准备，诊断独立记录，不占检索字符预算；证据按当前回复去重、有界交付。`experience=True` 只启用受支持领域的经验生命周期。数据库默认冻结仍为 protocol 9 三臂，显式 `--entry-control` 启用 protocol 10 四臂，以相同求助入口、空帮助回复区分入口影响和协作信息价值。ALFWorld 仍使用 collaboration interface revision 3；旧冻结及其成绩保持。
+后续[证据范围修正的三题复验](../egab-core-research-20261016/clbench-database-20261022/evidence-supported-brief-20261025/review.md)恢复q5、保留q27，q22仍失败；所选题为2/3，历史baseline为3/3，总成本上升。价格自动续问和同输入32B helper均未救回q22，额外触发已撤回；不能据局部结果更新完整40题成绩。
+
+当前尚未验证可推广的任务表现提升。开发迭代通过 `benchmark-database freeze --baseline-from <已有 campaign>` 复用配置一致的 baseline，报告区分历史成本与本轮新增消耗，无需每轮重跑 baseline。
+
+当前 implementation 按 codebase-design 将领域解释与呈现收进内部 adapter：原题、问题、候选、诊断、要求及进度统一形成模型输入，原题只呈现一次；通用 session 负责预算、来源可见性、工具与交付，brief/chat 都记录原始问题。数据库 adapter 要求建议说明具体命令能区分什么，通用 adapter 保留原始 JSON。来源正文只展示一次，进度只保留定位信息。helper 仅可回读被省略或文本截断的来源；工具产生新节选后同步更新选项。helper 仍只回复 `message/sources`，公共回复仍为五字段。数据库新冻结默认 protocol 11、`--assistance-mode brief`，actor 使用原 QUERY/ANSWER 提示；回放共用正式调用配置，默认不传旧候选。`--assistance-mode chat` 保留 v9/v10，ALFWorld 仍为 collaboration interface revision 3。局部回放仍有错误任务要求和编造字段，未证明任务收益；旧冻结和负面成绩保留，详见[数据库实验](docs/database-experience-benchmark.md)。
 
 ## 当前入口
 

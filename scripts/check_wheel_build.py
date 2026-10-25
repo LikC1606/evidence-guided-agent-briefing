@@ -28,6 +28,7 @@ REQUIRED_SUFFIXES = [
     "scripts/database_evidence.py",
     "scripts/database_task_contract.py",
     "scripts/database_assistance.py",
+    "scripts/database_investigation.py",
     "scripts/experience_memory.py",
     "scripts/local_model_worker.py",
     "docs/database-experience-benchmark.md",

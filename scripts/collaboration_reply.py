@@ -35,6 +35,7 @@ and their supporting bodies once; uncited tool results remain in the host log.
 Do not claim a proposed action happened.
 Use tools only for information allowed by the task's evaluation contract.
 When suggesting an environment action, give its exact public command syntax.
+Introduce a SQL suggestion with Suggested query: and terminate the statement with a semicolon.
 When ready, return your message through the reply tool. Put any question and
 uncertainty directly in the message. No progress report or request form is needed.
 sources belongs only inside the reply tool's arguments, never beside tool and
@@ -54,7 +55,9 @@ class _ResponseTool(Tool):
         except ValueError as exc:
             # Feedback consumes an ordinary configured step; no hidden retries
             # or repairs that could change the message or its citations.
-            raise ValueError(f"{str(exc)[:1000]}\n{self.repair_hint}") from exc
+            raise ValueError(f"CORRECTION REQUIRED: {str(exc)[:1000]}\n{self.repair_hint}\n"
+                             "Correct the rejected content for the current request; the minimal JSON "
+                             "example shows the envelope only and is not an answer to this request.") from exc
 
 
 class ReplyContract:
@@ -63,13 +66,23 @@ class ReplyContract:
     legacy = False
     parameters = {
         "type": "object", "properties": {
-            "message": {"type": "string", "minLength": 1, "maxLength": MAX_MESSAGE_CHARS},
+            "message": {"type": "string", "minLength": 1, "maxLength": MAX_MESSAGE_CHARS,
+                        "description": "Advice and any suggested command belong in this string. "
+                                       "For SQL include Suggested query: and one complete statement ending in a semicolon."},
             "sources": {"type": "array", "maxItems": MAX_SOURCES, "items": {"type": "string"}},
         }, "required": ["message", "sources"], "additionalProperties": False,
     }
     example_arguments = {"message": "What observation is missing?", "sources": []}
     guidance = (f"Return message and sources, with at most {MAX_SOURCES} relevant visible source IDs. "
-                "Use sources=[] when no public evidence supports the message.")
+                "Use sources=[] when no public evidence supports the message. "
+                "The reply arguments contain exactly message and sources. Put any suggested command "
+                "inside the message string; SQL goes there as Suggested query: followed by the complete "
+                "statement and semicolon. Never add command, query, next_action or other argument fields. "
+                "Keep explanatory prose to one or two short sentences and supply at most one "
+                "complete next command. Cite source IDs and short distinguishing terms; the host "
+                "delivers the original evidence, so do not copy full rows, titles, schemas or "
+                "earlier advice into the message. Reserve response space for the complete command, "
+                "sources and closing JSON. Finish the entire reply tool envelope in this turn.")
     base_instructions = _INSTRUCTIONS
 
     def example(self):

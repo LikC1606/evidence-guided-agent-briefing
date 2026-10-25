@@ -78,7 +78,7 @@ def test_cold_start_explicitly_allows_empty_citations_without_creating_receipts(
     prompt = user_text(model.requests[0])
     assert '"visible_source_ids": []' in prompt
     assert '"new_current_receipts_since_previous_request": []' in prompt
-    assert 'read_public_evidence' in prompt and 'calculate' in prompt
+    assert 'read_public_evidence' not in prompt and 'calculate' in prompt
     instructions = model.requests[0]["messages"][0]["content"]
     assert "empty evidence_ids list is valid" in instructions
     assert "No current execution yet" in instructions
@@ -190,14 +190,14 @@ def test_one_timeline_preserves_old_receipts_and_distinguishes_proposals_from_ex
     assert reply.cost["model_calls"] == 1
 
 
-def test_original_goal_closes_the_briefing_without_repeating_the_stuck_request():
+def test_original_goal_precedes_the_question_and_receipts_without_repetition():
     model = Model(respond())
     session = EGAB(model).start("ORIGINAL_GOAL_MARKER")
     session.observe(action="completed preparation", observation="PREPARATION_RECEIPT_MARKER")
     session.ask("STUCK_REQUEST_MARKER")
     text = user_text(model.requests[0])
-    assert text.index("STUCK_REQUEST_MARKER") < text.index("PREPARATION_RECEIPT_MARKER")
-    assert text.endswith("ORIGINAL_GOAL_MARKER")
+    assert (text.index("ORIGINAL_GOAL_MARKER") < text.index("STUCK_REQUEST_MARKER")
+            < text.index("PREPARATION_RECEIPT_MARKER"))
     assert text.count("ORIGINAL_GOAL_MARKER") == text.count("STUCK_REQUEST_MARKER") == 1
 
 
@@ -253,7 +253,7 @@ def test_historical_facts_and_receipts_are_citable_without_becoming_current_exec
     prompt = user_text(model.requests[0])
     assert "[M1] Historical source" in prompt and "[Q0:O1] Historical source" in prompt
     assert "[O1] Action" in prompt
-    assert prompt.index("HISTORICAL EXPERIENCE") < prompt.index("PUBLIC EXECUTION RECEIPTS")
+    assert prompt.index("PUBLIC EXECUTION RECEIPTS") < prompt.index("HISTORICAL EXPERIENCE")
     instructions = model.requests[0]["messages"][0]["content"]
     assert "at most 8 evidence IDs" in instructions and "fewest relevant sources" in instructions
     assert "Historical or\nstale evidence cannot establish successful completion" in instructions

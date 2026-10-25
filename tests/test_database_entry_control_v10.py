@@ -74,7 +74,7 @@ def test_control_and_treatment_have_identical_initial_and_no_ask_inputs(tmp_path
             {"action": "QUERY", "content": "SELECT 1"},
             {"action": "ANSWER", "content": "1"},
         ])
-        session = database.DatabaseSession(model, plan(), arm, 0, arm_output)
+        session = database.DatabaseSession(model, plan(semantic_assistance=False), arm, 0, arm_output)
         first, _ = session.respond(query())
         observe(session, first, "Public synthetic result: 1")
         second, _ = session.respond(query())
@@ -168,6 +168,7 @@ def test_freeze_cli_enables_protocol_ten_control_only_when_requested(tmp_path, m
     result = database.main([
         "freeze", "--upstream", str(upstream), "--assets", str(assets),
         "--model-path", str(model_path), "--out", str(tmp_path / "campaign"), "--entry-control",
+        "--assistance-mode", "chat",
     ])
 
     assert result == 0
@@ -182,6 +183,7 @@ def test_freeze_cli_enables_protocol_ten_control_only_when_requested(tmp_path, m
     result = database.main([
         "freeze", "--upstream", str(upstream), "--assets", str(assets),
         "--model-path", str(model_path), "--out", str(default_output),
+        "--assistance-mode", "chat",
     ])
     assert result == 0
     default_plan = json.loads((default_output / "plan.json").read_text())

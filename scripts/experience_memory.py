@@ -2,7 +2,8 @@
 
 Receipts are reduced to recognized schema/format properties, bounded lexical
 category profiles, declared keys, or explicitly negative error constraints.
-SQL, raw result rows, answers and completion feedback are never memory content.
+Explicit unfiltered sample/column probes additionally retain their bounded
+public action and observation. Final statistics and feedback are never memory.
 Model summaries must match those concrete properties;
 unsupported prose cannot replace knowledge. Mechanical extraction does not
 attest execution or general semantic truth, so semantic verification stays false.
@@ -11,12 +12,14 @@ attest execution or general semantic truth, so semantic verification stays false
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import dataclass
 import hashlib
 import json
 import re
 from typing import Any
 
-from scripts.database_evidence import annotate_receipt
+from scripts.database_evidence import _pragma_table, _table_references, _tokens, annotate_receipt
+from scripts.database_task_contract import build_task_contract
 
 
 _MAX_NEW_FACTS = 4
@@ -86,12 +89,83 @@ def _stage(value: Any) -> str:
     return value
 
 
-def _terms(text: str) -> set[str]:
-    # Instructions shared by every task must not make unrelated memories look
-    # relevant. Preserve identifiers, and also expose their component words.
+def _lexical_terms(text: str, *, split_identifiers: bool = True) -> set[str]:
+    words = re.findall(r"\w+" if split_identifiers else r"\w+(?:\.\w+)*", text[:16000].casefold())
+    return {term for word in words for term in
+            ((word, *word.split("_")) if split_identifiers else (word, *word.split(".")))
+            if term not in _STOP_WORDS and not term.isdigit()}
+
+
+def _terms(text: str, *, split_identifiers: bool = True) -> set[str]:
+    # Clean raw task text before combining fields: JSON-escaped newlines would
+    # hide these instruction headings and give shared background false weight.
     text = re.split(r"(?im)^\s*(?:You have access to|You may run|Actions\s*:|Queries used so far)", text, maxsplit=1)[0]
-    words = re.findall(r"\w+", text[:16000].casefold())
-    return {term for word in words for term in (word, *word.split("_")) if term not in _STOP_WORDS and not term.isdigit()}
+    return _lexical_terms(text, split_identifiers=split_identifiers)
+
+
+def _value_terms(value: Any, limit: int, *, split_identifiers: bool = True) -> set[str]:
+    """Read bounded public values, without JSON keys or serialization tokens."""
+    terms: set[str] = set()
+
+    def visit(item: Any) -> None:
+        nonlocal limit
+        if limit <= 0:
+            return
+        if isinstance(item, str):
+            excerpt = item[:limit]
+            limit -= len(excerpt)
+            terms.update(_lexical_terms(excerpt, split_identifiers=split_identifiers))
+        elif isinstance(item, dict):
+            for child in item.values():
+                visit(child)
+                if limit <= 0:
+                    break
+        elif isinstance(item, (list, tuple)):
+            for child in item:
+                visit(child)
+                if limit <= 0:
+                    break
+
+    visit(value)
+    return terms
+
+
+@dataclass(frozen=True)
+class RetrievalIntent:
+    """Internal request fields; their budgets count raw Unicode characters."""
+
+    task: str
+    question: str
+    candidate: Any = None
+    recent_observations: tuple[dict[str, Any], ...] = ()
+    known_properties: tuple[dict[str, Any], ...] = ()
+
+    def terms(self) -> set[str]:
+        return (_terms(self.task[:4000]) | _terms(self.question[:4000])
+                | _value_terms(self.candidate, 2000)
+                | _value_terms(self.recent_observations, 5000))
+
+    def exact_terms(self) -> set[str]:
+        """Full public words/identifiers, without underscores becoming matches."""
+        return (_terms(self.task[:4000], split_identifiers=False)
+                | _terms(self.question[:4000], split_identifiers=False)
+                | _value_terms(self.candidate, 2000, split_identifiers=False)
+                | _value_terms(self.recent_observations, 5000, split_identifiers=False))
+
+    def table_priorities(self) -> dict[str, int]:
+        """Explicit action objects outrank broad roles; they do not imply identity."""
+        priorities = {}
+        actions = [(receipt.get("action"), 2 if index == len(self.recent_observations) - 1 else 1)
+                   for index, receipt in enumerate(self.recent_observations)]
+        actions.append((self.candidate, 3))
+        for action, priority in actions:
+            if not isinstance(action, dict) or action.get("action") != "QUERY" or not isinstance(action.get("content"), str):
+                continue
+            tokens = _tokens(action["content"])
+            pragma = _pragma_table(tokens, ("table_info", "table_xinfo", "foreign_key_list"))
+            for table in [pragma] if pragma else _table_references(tokens)[0]:
+                priorities[table] = max(priority, priorities.get(table, 0))
+        return priorities
 
 
 def _knowledge_claim(item: dict, *, compact: bool = False) -> str:
@@ -112,10 +186,33 @@ def _knowledge_claim(item: dict, *, compact: bool = False) -> str:
         return claim if len(claim) <= _MAX_CLAIM_CHARS else "Public catalog discovery identifies the table names in the structured evidence."
     if kind == "value_format":
         return f"Observed values of `{item['table']}.{item['column']}` use {item['format']}; no timestamp unit or epoch is inferred."
+    if kind == 'public_probe':
+        if item['purpose'] == 'candidate_link_comparison':
+            related = ', '.join('`' + table + '`' for table in item['related_tables'])
+            return (f"LIMIT {item['sample_limit']} candidate-link disagreement sample from `{item['table']}` "
+                    f"with {related}; the cited SQL and rows are observed. The relationship and task answer "
+                    "remain unverified; a bounded sample does not establish a full-table relation.")
+        scope = {
+            'row_sample': f"Unfiltered LIMIT {item.get('sample_limit')} sample",
+            'column_coverage': 'Whole-table total and non-NULL column counts',
+            'numeric_relationship': 'Whole-table paired-column scale and missingness diagnostics',
+            'raw_format_profile': 'Whole-table raw storage-type, length and range groups',
+        }[item['purpose']]
+        return (f"{scope} in `{item['table']}`; dataset identity, business units and task answer unverified."
+                + (" No timestamp unit or epoch is inferred." if item['purpose'] == 'raw_format_profile' else ""))
     if kind == "categorical_profile":
         labels = ", ".join(repr(value) for value in item["values"])
-        return (f"Unfiltered categorical discovery observed labels {labels} in `{item['table']}.{item['column']}`; "
-                "this is not an exhaustive domain or a mapping of the entire table to a dataset.")
+        scope = (f" NULL was also observed; its business meaning is unresolved."
+                 if item.get("null_observed") else "")
+        if item.get("omitted_label_count", 0):
+            scope += f" {item['omitted_label_count']} additional observed labels were omitted by the profile budget."
+        discovery = "Unfiltered categorical discovery"
+        if item.get("filter"):
+            filter_ = item["filter"]
+            discovery = (f"Filtered categorical discovery ({filter_['column']} LIKE {filter_['pattern']!r})")
+            scope += " Only returned labels establish membership; missing labels do not establish absence."
+        return (f"{discovery} observed labels {labels} in `{item['table']}.{item['column']}`; "
+                "this is not an exhaustive domain or a mapping of the entire table to a dataset." + scope)
     if kind == "declared_relation":
         source = ", ".join(f"`{column}`" for column in item["columns"])
         if item["relation_type"] == "primary_key":
@@ -143,6 +240,8 @@ def _subject(item: dict) -> tuple:
         return kind, item["table"]
     if kind in {"value_format", "categorical_profile"}:
         return kind, item["table"], item["column"]
+    if kind == 'public_probe':
+        return kind, item['purpose'], item['table'], tuple(item['columns']), tuple(item.get('related_tables', []))
     if kind == "declared_relation":
         return kind, item["table"], item["relation_type"], tuple(item["columns"])
     if kind == "table_list":
@@ -155,10 +254,18 @@ def _subject(item: dict) -> tuple:
 
 
 def _can_replace(new: dict, old: dict) -> bool:
+    if (new['kind'] == old['kind'] == 'public_probe'
+            and new['purpose'] == old['purpose'] == 'row_sample'
+            and new.get('observed_row_count', 0) < old.get('observed_row_count', 0)):
+        return False
     if new["kind"] == old["kind"] == "categorical_profile":
         # Neither sample is an exhaustive domain; a narrower new profile must
         # not erase previously observed category membership, even in one stage.
         if not set(old["values"]) <= set(new["values"]):
+            return False
+        if old.get("null_observed") and not new.get("null_observed"):
+            return False
+        if old.get("observed_label_count", len(old["values"])) > new.get("observed_label_count", len(new["values"])):
             return False
     if new["kind"] == old["kind"] == "table_list" and not new.get("complete"):
         if old.get("complete") or not set(old["tables"]) <= set(new["tables"]):
@@ -171,6 +278,27 @@ def _can_replace(new: dict, old: dict) -> bool:
         if not {column["name"] for column in old["columns"]} <= {column["name"] for column in new["columns"]}:
             return False
     return True
+
+
+def _already_known(item: dict, known_properties: tuple[dict[str, Any], ...]) -> bool:
+    for known in known_properties:
+        if item["kind"] != known["kind"]:
+            continue
+        if item["kind"] == "table_schema":
+            if item["table"] != known["table"] or not known.get("complete"):
+                continue
+            columns = {(column["name"], column["type"]) for column in item["columns"]}
+            current = {(column["name"], column["type"]) for column in known["columns"]}
+            if columns <= current:
+                return True
+        elif item["kind"] == "table_list":
+            tables, current = set(item["tables"]), set(known["tables"])
+            if ((known.get("complete") and tables <= current)
+                    or (tables == current and not item.get("complete"))):
+                return True
+        elif item == known:
+            return True
+    return False
 
 
 def _plain_claim(claim: str) -> str:
@@ -217,6 +345,7 @@ def _claim_matches(claim: str, item: dict) -> bool:
 
 def _knowledge_terms(item: dict) -> set[str]:
     values = list(item.get("tables", []))
+    values.extend(item.get('related_tables', []))
     values.extend(str(item[key]) for key in ("table", "column", "identifier", "format") if key in item)
     values.extend(column["name"] if isinstance(column, dict) else column for column in item.get("columns", []))
     values.extend(item.get("values", []))
@@ -236,12 +365,14 @@ _TASK_ROLES = {
     "product": {"product", "products", "item", "items", "price", "prices", "priced"},
     "date": {"date", "dates", "year", "years", "month", "months", "time", "timestamp"},
     "brand": {"brand", "brands", "manufacturer", "manufacturers", "store", "stores"},
+    "catalog_status": {"active", "archived", "discontinued", "catalog"},
 }
 _COLUMN_ROLES = {
-    "review": {"review_id", "reviewer_id", "review_text", "review_body", "body", "rating", "rtg", "review_score", "overall", "verified", "verified_purchase", "vrf"},
+    "review": {"review_id", "reviewer_id", "review_text", "review_body", "body", "rating", "rtg", "review_score", "overall", "verified", "verified_purchase", "verified_status", "verification_label", "vrf"},
     "product": {"product_id", "item_id", "asin", "title", "price", "price_usd", "price_cents", "prc", "prc_v2", "prc_num", "main_cat"},
     "date": {"date", "review_date", "timestamp", "unixreviewtime", "unix_review_time", "review_time", "logged_at", "created_at", "ts"},
     "brand": {"brand", "brand_name", "manufacturer", "store", "store_name", "str_nm"},
+    "catalog_status": {"status", "catalog_status", "active", "is_active", "archived", "is_archived", "discontinued"},
 }
 
 
@@ -255,7 +386,7 @@ def _role_matches(item: dict, needed: set[str]) -> set[str]:
 
 def _fact_tables(item: dict) -> set[str]:
     # Catalog lists are not companions of every table merely by listing it.
-    return {item[key] for key in ("table", "referenced_table") if key in item}
+    return {item[key] for key in ("table", "referenced_table") if key in item} | set(item.get('related_tables', []))
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict:
@@ -328,7 +459,15 @@ def _receipt_evidence(receipts: Any, question_index: int, stage: str) -> tuple[d
             projection = {key: deepcopy(annotation[key]) for key in (
                 "outcome", "error_kind", "tables", "missing_identifier", "schema", "knowledge", "sql_fingerprint",
             )}
-            public_text, final_cut = _clip(_json(projection), _MAX_EVIDENCE_TEXT)
+            probe = next((item for item in annotation['knowledge'] if item['kind'] == 'public_probe'), None)
+            if probe is not None:
+                # This exception is granted by the recognizer's SQL shape,
+                # never by caller annotations or a model-written summary.
+                projection.update(action={key: deepcopy(action[key]) for key in ('action', 'content')},
+                                  observation=observation)
+                public_text, final_cut = _clip(_knowledge_claim(probe), _MAX_EVIDENCE_TEXT)
+            else:
+                public_text, final_cut = _clip(_json(projection), _MAX_EVIDENCE_TEXT)
             evidence[identifier] = {
                 "evidence_id": identifier, "question_index": question_index,
                 "public_text": public_text,
@@ -400,7 +539,7 @@ class ExperienceBank:
         # Retire stale records first, then the least recent current rule.
         for fact in sorted(live, key=lambda item: (
             item["status"] == "current",
-            item["knowledge"]["kind"] in {"table_schema", "table_list", "value_format", "categorical_profile", "declared_relation"},
+            item["knowledge"]["kind"] in {"table_schema", "table_list", "value_format", "categorical_profile", "declared_relation", "public_probe"},
             item["sequence"],
         )):
             if len(live) - len(retired) <= self.max_facts:
@@ -413,7 +552,7 @@ class ExperienceBank:
         return retired
 
     @staticmethod
-    def _view(fact: dict, evidence_chars: int) -> dict:
+    def _view(fact: dict, evidence_chars: int, *, compact: bool = False) -> dict:
         view = {
             key: deepcopy(fact[key]) for key in (
                 "id", "claim", "stage", "question_index", "status", "evidence_ids",
@@ -428,9 +567,12 @@ class ExperienceBank:
             "table_schema": ("kind", "table"), "table_list": ("kind",),
             "categorical_profile": ("kind", "table", "column"),
             "declared_relation": ("kind", "table", "relation_type"),
+            "public_probe": ("kind", "purpose", "table", "columns"),
         }.get(fact["knowledge"]["kind"])
         if subjects:
             view["knowledge"] = {key: deepcopy(fact["knowledge"][key]) for key in subjects}
+        if fact['knowledge']['kind'] == 'public_probe' and fact['knowledge'].get('related_tables'):
+            view['knowledge']['related_tables'] = deepcopy(fact['knowledge']['related_tables'])
         if fact["knowledge"]["kind"] == "table_schema":
             # The exact columns/types are already in the Q body. A short
             # canonical locator leaves room for relevant declared constraints
@@ -445,6 +587,19 @@ class ExperienceBank:
                     "outcome", "error_kind", "tables", "missing_identifier", "schema", "knowledge", "sql_fingerprint", "stage",
                 )},
             })
+            if fact['knowledge']['kind'] == 'public_probe':
+                body = view['evidence'][-1]
+                body.update({key: deepcopy(receipt[key]) for key in ('action', 'observation')})
+                # Preserve the full typed probe, SQL and rows once. Successful
+                # probes have no error/schema body, and their table/stage are
+                # already in that property and its enclosing fact.
+                for key, duplicate in (
+                    ('error_kind', None), ('missing_identifier', None), ('schema', {}),
+                    ('tables', [fact['knowledge']['table'], *fact['knowledge'].get('related_tables', [])]),
+                    ('stage', fact['stage']),
+                ):
+                    if body.get(key) == duplicate:
+                        body.pop(key, None)
             # Canonical prose is already complete in claim. Repeating it in
             # each receipt consumes space needed for a declared relation or
             # categorical profile; the complete typed body remains below Q.
@@ -453,9 +608,33 @@ class ExperienceBank:
                 view["evidence"][-1]["truncated"] = False
         if fact["replaces"]:
             view["replaces"] = list(fact["replaces"])
+        if compact:
+            # The selected comparison needs both complete structures as well
+            # as its original rows. Keep qualifications intact and remove only
+            # display metadata recoverable from these same cited bodies.
+            view.pop('claim')
+            view.pop('evidence_backed')  # Repeated by verified observed-property provenance.
+            view.pop('evidence_ids')  # The exact IDs remain in evidence and property_verification.
+            view['knowledge'] = {'kind': fact['knowledge']['kind']}
+            for body in view['evidence']:
+                for key, duplicate in (
+                    ('error_kind', None), ('missing_identifier', None),
+                    ('tables', [fact['knowledge']['table']]), ('stage', fact['stage']),
+                ):
+                    if body.get(key) == duplicate:
+                        body.pop(key, None)
+                if fact['knowledge']['kind'] == 'public_probe':
+                    # SQL and the original result retain the selected columns,
+                    # exact disagreement predicate, excerpt bound and both
+                    # fingerprints' operands. The full audit keeps the typed
+                    # projection too; do not clip or rewrite the observation.
+                    body.pop('sql_fingerprint')
+                    for property_ in body['knowledge']:
+                        for key in ('columns', 'values_sha256', 'observed_scope', 'excerpt_chars'):
+                            property_.pop(key, None)
         return view
 
-    def snapshot(self, query: str, stage: str) -> dict:
+    def snapshot(self, query: str | RetrievalIntent, stage: str) -> dict:
         """Return relevant live rules plus at most two explicitly stale rules.
 
         Relevance uses concrete object/format terms, excluding shared task
@@ -464,9 +643,29 @@ class ExperienceBank:
         toward ``len(json.dumps(snapshot)) <= max_chars``. Rules whose complete
         claim cannot fit are omitted instead of truncating their meaning.
         Omission reasons are available separately in ``retrieval_diagnostics``.
+        Internal structured requests preserve field scopes before tokenization;
+        existing string callers keep their original query semantics.
         """
-        if not isinstance(query, str):
-            raise ValueError("query must be a string")
+        if isinstance(query, RetrievalIntent):
+            terms = query.terms()
+            exact_terms = query.exact_terms()
+            known_properties = query.known_properties
+            table_priorities = query.table_priorities()
+            observed_properties = list(known_properties)
+            for receipt in query.recent_observations:
+                if receipt.get('instance_complete'):
+                    continue
+                annotation = annotate_receipt(receipt.get('action'), receipt.get('observation'))
+                if annotation['outcome'] == 'success':
+                    observed_properties.extend(annotation['knowledge'])
+        elif isinstance(query, str):
+            terms = _terms(query)
+            exact_terms = None
+            known_properties = ()
+            table_priorities = {}
+            observed_properties = []
+        else:
+            raise ValueError("query must be a string or RetrievalIntent")
         self.advance_stage(stage)
         live = self._live()
         result = {
@@ -476,12 +675,51 @@ class ExperienceBank:
         }
         if len(_json(result)) > self.max_chars:
             raise ValueError("max_chars is too small for snapshot metadata")
-        terms = _terms(query)
-
         needed = {role for role, words in _TASK_ROLES.items() if terms & words}
         schemas = {fact["knowledge"]["table"]: fact for fact in live
                    if fact["status"] == "current" and fact["knowledge"]["kind"] == "table_schema"}
-        named_tables = {table for table in schemas if table.casefold() in terms}
+        observed_product_titles = {}
+        for property_ in observed_properties:
+            if property_.get('kind') != 'table_schema' or not property_.get('complete'):
+                continue
+            names = {column['name'].casefold() for column in property_['columns']}
+            titles = names & {'ttl', 'title', 'product_name'}
+            product_fields = names & {
+                'main_cat', 'main_category', 'category', 'department', 'dataset', 'dataset_name',
+                'str_nm', 'store_name', 'brand', 'brand_name', 'manufacturer',
+                'feat_lst', 'features', 'desc_txt', 'description', 'avg_rtg', 'rtg_ct',
+            }
+            if titles and (product_fields or any(re.search(
+                    r'(?:^|_)(?:prc|price|cost)(?:_|$)', name) for name in names)):
+                observed_product_titles[property_['table'].casefold()] = titles
+
+        def observed_product_sample(item: dict) -> bool:
+            return (item['kind'] == 'public_probe' and item['purpose'] == 'row_sample'
+                    and bool({name.casefold() for name in item['columns']} &
+                             observed_product_titles.get(item['table'].casefold(), set())))
+
+        def category_structure(item: dict) -> bool:
+            if item.get('kind') != 'table_schema' or not item.get('complete'):
+                return False
+            names = {column['name'].casefold() for column in item['columns']}
+            return bool(names & {'category_path', 'category_paths', 'categories', 'breadcrumbs'}
+                        or names & {'category', 'category_name', 'cat', 'category_id'}
+                        and names & {'level', 'depth', 'lvl', 'path', 'parent_id', 'parent_category_id'}
+                        or names & {'attr_key', 'attribute_key'}
+                        and names & {'attr_value', 'attribute_value', 'value'})
+
+        named_tables = {table for table in schemas if table.casefold() in terms or table.casefold() in table_priorities}
+        focus_tables = {table for table, priority in table_priorities.items()
+                        if priority == max(table_priorities.values(), default=0)}
+
+        def link_comparison(item: dict) -> bool:
+            return item['kind'] == 'public_probe' and item['purpose'] == 'candidate_link_comparison'
+
+        def relevant_link_comparison(item: dict) -> bool:
+            tables = _fact_tables(item)
+            return bool(tables & (focus_tables or named_tables)) and (
+                len(focus_tables) < 2 or tables.issubset(focus_tables))
+
         wants_relation = bool(terms & {"primary", "foreign", "identifier", "identifiers",
                                        "join", "joins", "relationship", "relationships",
                                        "reference", "references", "referential"})
@@ -507,51 +745,159 @@ class ExperienceBank:
                 return 0
             return 2 if item["relation_type"] in requested_keys else 1
 
-        def rank(fact: dict) -> tuple[int, int, int, int, int, int]:
+        def object_relevance(item: dict) -> int:
+            return max((table_priorities.get(table.casefold(), int(table in named_tables))
+                        for table in _fact_tables(item)), default=0)
+
+        # Match a task's regular plural ("brands") to an actually observed
+        # label ("Brand"). This changes label ranking only; exact identifiers
+        # and negative constraints retain their original matching rules.
+        label_query_terms = ((_terms(query.task[:4000]) | _terms(query.question[:4000])
+                              | _value_terms(query.candidate, 2000))
+                             if isinstance(query, RetrievalIntent) else terms)
+        # Generic PRAGMA/result headers (name/type/description) are useful
+        # structure context but must not turn unrelated labels into the task's
+        # requested category or entity.
+        label_query_terms |= {term[:-1] for term in label_query_terms
+                              if len(term) > 3 and term.endswith("s")}
+
+        def value_relevance(item: dict) -> int:
+            return len(label_query_terms & _terms(" ".join(item.get("values", []))))
+
+        def rank(fact: dict) -> tuple[int, ...]:
             item = fact["knowledge"]
-            value_overlap = len(terms & _terms(" ".join(item.get("values", []))))
-            stable = item["kind"] in {"table_schema", "table_list", "value_format", "categorical_profile", "declared_relation"}
-            return (value_overlap, relation_relevance(item), len(roles(item)),
+            stable = item["kind"] in {"table_schema", "table_list", "value_format", "categorical_profile", "declared_relation", "public_probe"}
+            return (object_relevance(item), value_relevance(item), relation_relevance(item), len(roles(item)),
                     len(terms & _knowledge_terms(item)), int(stable), fact["sequence"])
 
-        current = sorted((f for f in live if f["status"] == "current"), key=rank, reverse=True)
-        current = [fact for fact in current if (
+        def needed_constraint(item: dict) -> bool:
+            if exact_terms is None or item["kind"] not in {"missing_column", "missing_table"}:
+                return True
+            # A related table, suffix such as g1, or COUNT cannot make a
+            # different missing identifier relevant. Qualified column errors
+            # retain their original scope; strip only the alias for matching.
+            identifier = item["identifier"].casefold()
+            if item["kind"] == "missing_column":
+                identifier = identifier.rsplit(".", 1)[-1]
+            return identifier in exact_terms
+
+        eligible = [fact for fact in live if not _already_known(fact["knowledge"], known_properties)
+                    and needed_constraint(fact["knowledge"])]
+        current = sorted((f for f in eligible if f["status"] == "current"), key=rank, reverse=True)
+        current = [fact for fact in current if (relevant_link_comparison(fact['knowledge'])
+            if link_comparison(fact['knowledge']) else observed_product_sample(fact['knowledge']) or (
             (relation_relevance(fact["knowledge"]) or bool(terms & (_knowledge_terms(fact["knowledge"])
                 - {"primary", "foreign", "key", "identifier", "relationship", "join", "reference"})))
             if fact["knowledge"]["kind"] == "declared_relation" else
-            any(rank(fact)[:4]) or fact["knowledge"]["kind"] in {"table_list", "table_schema", "multiple_statements"}
-        )]
-        stale = sorted((f for f in live if f["status"] == "stale"), key=rank, reverse=True)
+            any(rank(fact)[:5]) or fact["knowledge"]["kind"] in {"table_list", "table_schema", "multiple_statements"}
+        ))]
+        stale = sorted((f for f in eligible if f["status"] == "stale"), key=rank, reverse=True)
         # Generic role matches alone never reactivate an old-stage schema.
         stale = [fact for fact in stale if terms & _knowledge_terms(fact["knowledge"])]
         omission_counts = {"relevance": len(live) - len(current) - len(stale),
                            "stale_limit": len(stale), "char_budget": 0, "fact_limit": 0}
         stale = stale[:min(_MAX_STALE_SNAPSHOT, max(0, self.max_facts - bool(current)))]
         omission_counts["stale_limit"] -= len(stale)
+        comparison_tables = set().union(*(_fact_tables(fact['knowledge']) for fact in current
+            if link_comparison(fact['knowledge']))) if any(link_comparison(fact['knowledge']) for fact in current) else set()
+        duplicate_keys, key_fallbacks = {}, {}
+        for fact in current:
+            item = fact['knowledge']
+            if (item['kind'] != 'declared_relation' or item['relation_type'] != 'primary_key'
+                    # A sampled product title such as "primary wire" is not
+                    # an explicit request to preserve the standalone key fact.
+                    or 'primary' in label_query_terms and item['table'] not in comparison_tables):
+                continue
+            schema = next((schema for schema in current if schema['knowledge']['kind'] == 'table_schema'
+                and schema['knowledge'].get('complete') and schema['knowledge']['table'] == item['table']
+                and any(body['evidence_id'] in fact['evidence_ids'] and item in body['knowledge']
+                        for body in schema['evidence'])), None)
+            if schema is not None:
+                duplicate_keys[fact['id']] = schema['id']
+                key_fallbacks.setdefault(schema['id'], []).append(fact)
+        # Try the complete schema first. Its same public receipt carries this
+        # exact primary key and Q locator; if the schema cannot fit, the key
+        # still receives its own budget opportunity immediately afterwards.
+        current = [fact for fact in current if fact['id'] not in duplicate_keys]
         # Reserve early opportunities for distinct required schemas, explicitly
         # related companions, and one full catalog. Recency only breaks ties.
         anchors: list[dict] = []
         def add(fact: dict | None) -> None:
             if fact is not None and fact not in anchors:
                 anchors.append(fact)
+        catalogs = [fact for fact in current if fact["knowledge"]["kind"] == "table_list"]
+        complete_catalog = next((fact for fact in catalogs if fact["knowledge"].get("complete")), None)
+        if complete_catalog and observed_product_titles and isinstance(query, RetrievalIntent):
+            missing_reviews = (_terms(query.task[:4000]) & {"review", "reviews", "feedback"}
+                and not any(item.get('kind') == 'table_schema' and item.get('complete')
+                            and item['table'].casefold() not in observed_product_titles
+                            and _role_matches(item, {'review'}) for item in observed_properties))
+            missing_categories = (build_task_contract(query.task)['required']['category_subset']
+                                  and not any(category_structure(item) for item in observed_properties))
+            if missing_reviews or missing_categories:
+                # Missing review/category structure needs discovery options
+                # before large titles consume the budget. Names establish
+                # neither a pairing nor the requested category's level.
+                add(complete_catalog)
+        if complete_catalog and set(table_priorities) - {
+                table.casefold() for table in complete_catalog["knowledge"]["tables"]}:
+            # An unknown SQL object or a catalog lookup needs the observed
+            # names before large same-table samples consume the budget. This
+            # supplies discovery options, never a dataset or field mapping.
+            add(complete_catalog)
+        # An explicitly selected pair can reuse one actual bounded comparison
+        # before unrelated sample bodies consume its retrieval budget.
+        for fact in current:
+            if link_comparison(fact['knowledge']) and relevant_link_comparison(fact['knowledge']):
+                add(fact)
+        # A successful complete product structure in this question can locate
+        # one previously observed title body. Give each such table a chance
+        # before one table's price diagnostics consume the whole budget. This
+        # does not select its dataset or reserve any other same-table probes.
+        for table in sorted(observed_product_titles,
+                            key=lambda name: (table_priorities.get(name, 0), name), reverse=True):
+            options = [fact for fact in current if observed_product_sample(fact['knowledge'])
+                       and fact['knowledge']['table'].casefold() == table]
+            add(max(options, key=lambda item: (len(item['knowledge']['columns']),
+                    item['knowledge'].get('observed_row_count', 0), item['sequence']), default=None))
+        # Reserve the named schema before generic review/product role matches.
+        # This only exposes the actual structure for diagnosis; it never maps
+        # a table to a business dataset or validates an actor's chosen table.
+        for table in sorted(named_tables, key=lambda name: (table_priorities.get(name.casefold(), 1), name), reverse=True)[:2]:
+            add(next((fact for fact in current if fact["knowledge"]["kind"] == "table_schema"
+                      and fact["knowledge"]["table"] == table), None))
+            # Keep the observed sample/coverage/scale together with its named
+            # structure before unrelated schema fallbacks consume the budget.
+            probes = [item for item in current if item['knowledge']['kind'] == 'public_probe'
+                      and item['knowledge']['table'] == table]
+            for purpose in ('raw_format_profile', 'row_sample', 'column_coverage', 'numeric_relationship'):
+                options = [item for item in probes if item['knowledge']['purpose'] == purpose]
+                add(max(options, key=lambda item: (len(item['knowledge']['columns']),
+                        item['knowledge'].get('observed_row_count', 0), item['sequence']), default=None))
+        # A status requirement can point outside the actor's current table.
+        # Reserve the observed representation before incidental category labels
+        # use the remaining budget. This is a locator, not a dataset mapping or
+        # proof of what a status value means.
+        if "catalog_status" in needed:
+            add(next((fact for fact in current if fact["knowledge"]["kind"] == "table_schema"
+                      and "catalog_status" in roles(fact["knowledge"])), None))
         add(next(iter(current), None))
         # A matching profile and at most two specifically relevant declared
         # keys receive space before redundant broad schemas. Unknown categories
         # and unrelated relations have no reservation.
-        profiles = [fact for fact in current if fact["knowledge"]["kind"] == "categorical_profile" and rank(fact)[0]]
+        profiles = [fact for fact in current if fact["knowledge"]["kind"] == "categorical_profile" and value_relevance(fact["knowledge"])]
         add(next(iter(profiles), None))
         relations = [fact for fact in current if relation_relevance(fact["knowledge"])]
         for relation_type in ("foreign_key", "primary_key"):
             add(next((fact for fact in relations if fact["knowledge"]["relation_type"] == relation_type), None))
         for fact in list(anchors):
-            if fact["knowledge"]["kind"] in {"categorical_profile", "value_format", "declared_relation"}:
+            if fact["knowledge"]["kind"] in {"categorical_profile", "value_format", "declared_relation", "public_probe"}:
                 tables = _fact_tables(fact["knowledge"])
                 for table in sorted(tables):
                     add(next((other for other in current if other["knowledge"]["kind"] == "table_schema" and other["knowledge"]["table"] == table), None))
         for role in sorted(needed):
             add(next((fact for fact in current if fact["knowledge"]["kind"] == "table_schema" and role in _role_matches(fact["knowledge"], needed)), None))
-        catalogs = [fact for fact in current if fact["knowledge"]["kind"] == "table_list"]
-        add(next((fact for fact in catalogs if fact["knowledge"].get("complete")), next(iter(catalogs), None)))
+        add(complete_catalog or next(iter(catalogs), None))
         # A table cannot consume all remaining slots with repeated properties
         # before other tables receive a chance to contribute their schema.
         seen_tables = set().union(*(_fact_tables(fact["knowledge"]) for fact in anchors)) if anchors else set()
@@ -565,15 +911,26 @@ class ExperienceBank:
                 seen_tables.update(tables)
             else:
                 remaining.append(fact)
-        candidates = anchors + diverse + stale + remaining
+        candidates = [candidate for fact in anchors + diverse + stale + remaining
+                      for candidate in (fact, *key_fallbacks.get(fact['id'], []))]
         for index, fact in enumerate(candidates):
+            if fact['id'] in duplicate_keys and any(
+                    selected['id'] == duplicate_keys[fact['id']] for selected in result['facts']):
+                omission_counts['duplicate_property'] = omission_counts.get('duplicate_property', 0) + 1
+                continue
             included = len(result["facts"]) + len(result["stale_facts"])
             if included >= self.max_facts:
                 omission_counts["fact_limit"] = len(candidates) - index
                 break
             key = "facts" if fact["status"] == "current" else "stale_facts"
             for evidence_chars in (280, 100, 0):
-                view = self._view(fact, evidence_chars)
+                view = self._view(fact, evidence_chars, compact=bool(comparison_tables) and (
+                    link_comparison(fact['knowledge']) or fact['knowledge']['kind'] == 'table_schema'
+                    and fact['knowledge']['table'] in comparison_tables))
+                if fact['status'] == 'current' and observed_product_sample(fact['knowledge']):
+                    # Its complete current schema is already visible, and the
+                    # exact sampled columns remain in the cited typed body.
+                    view['knowledge'].pop('columns', None)
                 result[key].append(view)
                 result["omitted_count"] = len(live) - included - 1
                 if len(_json(result)) <= self.max_chars:
@@ -616,7 +973,7 @@ class ExperienceBank:
             "invalid_receipt_count": len(receipt_errors),
         }
         instruction = (
-            "Summarize only concrete reusable database schema, observed value formats, bounded categorical profiles, declared keys, or typed negative constraints. "
+            "Summarize only concrete reusable database schema, observed value formats, bounded categorical profiles, declared keys, typed negative constraints, or recognized public-probe scope. "
             "Return exactly one strict JSON object, with no prose or markdown: "
             '{"facts":[{"claim":"reusable procedure or rule",'
             '"evidence_ids":["Q0:O1"],"replaces":["M1"]}]}. '
@@ -632,6 +989,8 @@ class ExperienceBank:
             "An attempted action alone does not prove success. An error can support a limitation, "
             "not a claim that the attempted operation succeeded. Do not store this task's answer, "
             "final response, result rows, complete solution query, or task-specific answer literals. "
+            "The host already retains recognized probe bodies; summarize only their observed scope, "
+            "without asserting dataset identity, business units or a task answer. "
             "Do not guess unknown rules or promote a hypothesis into a verified fact; omit unsupported "
             "claims. Existing stale rules are historical warnings and require fresh evidence before "
             "reuse. A missing column never proves a missing table, and identifiers must not be changed. "
@@ -653,7 +1012,12 @@ class ExperienceBank:
         safe_evidence = []
         for key in identifiers:
             receipt = deepcopy(evidence[key])
-            receipt["knowledge"] = [] if item["kind"] in {"table_schema", "table_list"} else [deepcopy(item)]
+            if item['kind'] == 'table_schema':
+                receipt['knowledge'] = [property_ for property_ in receipt['knowledge']
+                    if property_['kind'] == 'declared_relation' and property_['relation_type'] == 'primary_key'
+                    and property_['table'] == item['table']]
+            else:
+                receipt['knowledge'] = [] if item['kind'] == 'table_list' else [deepcopy(item)]
             receipt["schema"] = deepcopy(item) if item["kind"] in {"table_schema", "table_list"} else {}
             if item["kind"] == "table_schema":
                 receipt["tables"] = [item["table"]]
@@ -715,7 +1079,8 @@ class ExperienceBank:
         """Extract public metadata even when model consolidation is unavailable.
 
         This makes no model call. Repeated receipts/identical current properties
-        do not create additional facts. No raw SQL or result rows enter the bank.
+        do not create additional facts. Only recognized public probes retain
+        their original bounded SQL and rows; ordinary task statistics do not.
         """
         question_index, stage = _question_index(question_index), _stage(stage)
         evidence, errors = _receipt_evidence(receipts, question_index, stage)

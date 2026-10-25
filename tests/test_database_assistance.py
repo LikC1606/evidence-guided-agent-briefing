@@ -40,6 +40,12 @@ def test_advice_checks_only_complete_public_catalog_and_simple_schema():
     catalog = {'outcome': 'success', 'schema': {'kind': 'table_list', 'tables': ['inventory'], 'complete': True}}
     assert advice_problem('SELECT COUNT(*) FROM invented', [catalog])
     assert not advice_problem('SELECT COUNT(*) FROM invented', [{**catalog, 'schema': {**catalog['schema'], 'complete': False}}])
+    assert advice_problem('SELECT COUNT(*) FROM invented UNION ALL SELECT COUNT(*) FROM inventory', [catalog])
+    assert advice_problem("SELECT COUNT(*) AS n FROM invented WHERE category = 'music'", [catalog])
+    assert advice_problem("SELECT COUNT(*) AS n FROM inventory WHERE category = 'music'", [catalog]) is None
+    assert advice_problem("SELECT ROUND((SELECT COUNT(*) FROM invented) / (SELECT COUNT(*) FROM inventory), 2) AS ratio", [catalog])
+    assert not advice_problem('WITH counts AS (SELECT COUNT(*) FROM invented) SELECT * FROM counts', [catalog])
+    assert not advice_problem('SELECT * FROM inventory JOIN invented ON inventory.id=invented.id', [catalog])
     schema = {'outcome': 'success', 'schema': {'kind': 'table_schema', 'table': 'inventory', 'complete': True,
                                             'columns': [{'name': 'price', 'type': 'REAL'}]}}
     assert advice_problem('SELECT AVG(made_up) FROM inventory', [schema])

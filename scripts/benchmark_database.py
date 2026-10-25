@@ -1289,7 +1289,8 @@ class DatabaseSession:
                             "actor_call": self.current["actor_calls"], "receipt_count": len(self.receipts),
                             "sql": action["content"], "diagnostic": diagnostic})
                         reason = reason or schema_problem(action["content"], self.constraints(),
-                                                          include_columns=True)
+                                                          include_columns=True,
+                                                          rejections=self.current["proposal_rejections"])
                         if diagnostic.get("blocking_issues"):
                             reason = reason or "; ".join(item["message"] for item in diagnostic["blocking_issues"][:3])
                     if reason:

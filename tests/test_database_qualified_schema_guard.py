@@ -147,6 +147,163 @@ def test_host_rejects_the_unexecuted_column_error_but_accepts_an_actor_chosen_re
     assert executed == []
 
 
+@pytest.fixture
+def generation_database():
+    """One table family per dataset generation, with a shared review schema."""
+    with sqlite3.connect(':memory:') as db:
+        db.executescript(
+            'CREATE TABLE items_g1(id TEXT PRIMARY KEY, ref_id TEXT, prc REAL);'
+            'CREATE TABLE items_g3(id TEXT PRIMARY KEY, ref_id TEXT, prc REAL);'
+            'CREATE TABLE fdbk_g1(id INTEGER PRIMARY KEY, ref_id TEXT, rating INTEGER);'
+            'CREATE TABLE fdbk_g3(id INTEGER PRIMARY KEY, ref_id TEXT, rating INTEGER);'
+            "INSERT INTO items_g1 VALUES ('P1','P1',20);"
+            "INSERT INTO items_g3 VALUES ('P3','P3',30);"
+            'INSERT INTO fdbk_g1 VALUES (1,1,2);'
+            'INSERT INTO fdbk_g3 VALUES (3,3,2);')
+        evidence = []
+        for table in ('fdbk_g1', 'items_g3'):
+            value = receipt(db, f'PRAGMA table_info({table});')
+            evidence.append({**value, **annotate_receipt(value['action'], value['observation'])})
+        yield db, evidence
+
+
+@pytest.mark.parametrize('sql', [
+    'SELECT COUNT(*) AS total FROM products WHERE absent > 1;',
+    'SELECT COUNT(*) AS total, MAX(price) AS top FROM products WHERE absent > 1;',
+    'SELECT DISTINCT price AS shown FROM products WHERE absent > 1;',
+    'SELECT COUNT(*) AS total FROM products WHERE absent > 1 ORDER BY total;',
+])
+def test_explicit_output_alias_does_not_hide_a_bare_missing_column(public_database, sql):
+    db, evidence = public_database
+    reason = schema_problem(sql, evidence, include_columns=True)
+    assert reason and 'schema for products' in reason and 'absent' in reason
+    assert 'observed columns are' in reason
+    with pytest.raises(sqlite3.OperationalError):
+        db.execute(sql)
+
+
+@pytest.mark.parametrize('sql', [
+    # An implicit alias can shadow a bare name in ORDER BY or HAVING.
+    'SELECT COUNT(*) total FROM products WHERE absent > 1;',
+    # SQLite may read an unresolved double-quoted identifier as a string.
+    'SELECT COUNT(*) AS total FROM products WHERE "absent" > 1;',
+    'SELECT COUNT(*) AS total FROM "products" WHERE absent > 1;',
+    # A bound parameter, a derived table and a table-valued function each have
+    # their own scope rules.
+    'SELECT ? AS total FROM products WHERE absent > 1;',
+    'SELECT rating AS shown FROM (SELECT price AS rating FROM products);',
+    "SELECT rating AS shown FROM products p JOIN json_each('[1]') j;",
+    # A table alias needs its own binding analysis.
+    'SELECT rating AS shown FROM products p WHERE absent > 1;',
+    # Joined and derived scopes stay out of the bare-column rule.
+    'SELECT COUNT(*) AS total FROM products p JOIN reviews r ON r.product_key=p.id WHERE absent > 1;',
+    'WITH c AS (SELECT price AS absent FROM products) SELECT COUNT(*) AS total FROM products WHERE absent > 1;',
+    # An output alias may legitimately repeat a projected expression.
+    'SELECT price AS shown FROM products WHERE price > 1 ORDER BY shown;',
+])
+def test_alias_tolerant_bare_scope_stays_conservative(public_database, sql):
+    _, evidence = public_database
+    assert schema_problem(sql, evidence, include_columns=True) is None
+
+
+def test_bare_missing_column_without_alias_is_still_rejected(public_database):
+    _, evidence = public_database
+    sql = 'SELECT COUNT(*) FROM products WHERE absent > 1;'
+    reason = schema_problem(sql, evidence, include_columns=True)
+    assert reason and 'schema for products' in reason and 'absent' in reason
+
+
+@pytest.mark.parametrize('sql', [
+    'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g3 AS t2 ON t1.ref_id = t2.ref_id WHERE t2.rtg_ct >= 5;',
+    'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g3 AS t2 ON t1.ref_id = t2.ref_id '
+    'WHERE t2.rating >= 2 AND t2.rtg_ct >= 5;',
+])
+def test_column_ruled_out_for_the_same_generation_is_rejected(generation_database, sql):
+    db, evidence = generation_database
+    rejection = {'reason': 'The complete public schema for fdbk_g1 lacks rtg_ct '
+                           '(referenced as t2.rtg_ct); observed columns are '
+                           '`id`, `ref_id`, `rating`. Use an observed column or inspect how '
+                           'it encodes the requested condition.'}
+    reason = schema_problem(sql, evidence, include_columns=True, rejections=[rejection])
+    assert reason and 'rules out rtg_ct on fdbk_g3' in reason and 't2.rtg_ct' in reason
+    assert 'schema for fdbk_g1 lacks rtg_ct' in reason
+    with pytest.raises(sqlite3.OperationalError, match='no such column'):
+        db.execute(sql)
+
+
+def test_an_executed_missing_column_receipt_is_enough_without_a_host_rejection(generation_database):
+    db, evidence = generation_database
+    failed = {'action': {'action': 'QUERY', 'content': 'SELECT t.rtg_ct FROM fdbk_g1 t LIMIT 1;'},
+              'observation': 'Query result (1/15 queries used, 14 remaining): ERROR: no such column: t.rtg_ct'}
+    with pytest.raises(sqlite3.OperationalError):
+        db.execute(failed['action']['content'])
+    evidence = [*evidence, {**failed, **annotate_receipt(failed['action'], failed['observation'])}]
+    sql = 'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g3 AS t2 ON t1.ref_id = t2.ref_id WHERE t2.rtg_ct >= 5;'
+    assert schema_problem(sql, evidence, include_columns=True)
+
+
+def test_a_ruling_never_leaks_to_another_generation_family(generation_database):
+    db, evidence = generation_database
+    # items_g3 genuinely has no `rating`, and the same column name is valid on
+    # the review tables. A global column match would block a query that works.
+    rejection = {'reason': 'The complete public schema for items_g3 lacks rating '
+                           '(referenced as t1.rating).'}
+    sql = 'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g3 AS t2 ON t1.ref_id = t2.ref_id WHERE t2.rating >= 2;'
+    assert schema_problem(sql, evidence, include_columns=True, rejections=[rejection]) is None
+    db.execute(sql)
+
+
+def test_observed_schema_settles_the_column_instead_of_a_family_ruling(generation_database):
+    db, evidence = generation_database
+    rejection = {'reason': 'The complete public schema for items_g3 lacks ratings.'}
+    sql = 'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g1 AS t2 ON t1.ref_id = t2.ref_id WHERE t2.ratings >= 5;'
+    reason = schema_problem(sql, evidence, include_columns=True, rejections=[rejection])
+    assert reason and 'schema for fdbk_g1 lacks ratings' in reason
+    with pytest.raises(sqlite3.OperationalError):
+        db.execute(sql)
+
+
+def test_inspecting_the_proposed_table_discharges_the_family_ruling(generation_database):
+    db, evidence = generation_database
+    db.execute('ALTER TABLE fdbk_g3 ADD COLUMN rtg_ct INTEGER')
+    latest = receipt(db, 'PRAGMA table_info(fdbk_g3);')
+    evidence = [*evidence, {**latest, **annotate_receipt(latest['action'], latest['observation'])}]
+    rejection = {'reason': 'The complete public schema for fdbk_g1 lacks rtg_ct.'}
+    sql = 'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g3 AS t2 ON t1.ref_id = t2.ref_id WHERE t2.rtg_ct >= 5;'
+    assert schema_problem(sql, evidence, include_columns=True, rejections=[rejection]) is None
+    db.execute(sql)
+
+
+def test_host_applies_the_family_ruling_after_a_rejection_on_the_observed_generation(tmp_path, generation_database):
+    db, evidence = generation_database
+    first = evidence[0]['action']
+    bad = {'action': 'QUERY', 'content':
+           'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g1 AS t2 ON t1.ref_id = t2.ref_id '
+           'WHERE t2.rtg_ct >= 5;'}
+    reuse = {'action': 'QUERY', 'content':
+             'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g3 AS t2 ON t1.ref_id = t2.ref_id '
+             'WHERE t2.rtg_ct >= 5;'}
+    repair = {'action': 'QUERY', 'content':
+              'SELECT COUNT(*) FROM items_g3 AS t1 JOIN fdbk_g3 AS t2 ON t1.ref_id = t2.ref_id '
+              'WHERE t2.rating >= 2 LIMIT 17;'}
+    model = LedgerModel([first, bad, reuse, repair])
+    session = database.DatabaseSession(model, plan(query_guard_arms=['egab_experience'],
+        helper_requests_per_question=1, helper_calls_per_question=2), 'egab_experience', 0, tmp_path)
+    question = public_question()
+    assert session.respond(question) == (first, {})
+    observe(session, first, evidence[0]['observation'])
+
+    assert session.respond(question) == (repair, {})
+
+    first_rejection, second_rejection = session.current['proposal_rejections']
+    assert first_rejection['action'] == bad and 'schema for fdbk_g1 lacks rtg_ct' in first_rejection['reason']
+    assert second_rejection['action'] == reuse
+    assert 'rules out rtg_ct on fdbk_g3' in second_rejection['reason']
+    assert 'schema for fdbk_g1 lacks rtg_ct' in second_rejection['reason']
+    assert session.current['actions'] == [first, repair] and len(session.receipts) == 1
+    db.execute(repair['content'])
+
+
 @pytest.mark.skipif(not os.environ.get('EGAB_PUBLIC_SCHEMA_REPLAY'),
                     reason='Set EGAB_PUBLIC_SCHEMA_REPLAY to a sanitized public episode for local replay.')
 def test_safe_q06_o3_is_rejected_without_forcing_the_helpers_sql():

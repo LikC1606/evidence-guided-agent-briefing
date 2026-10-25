@@ -3070,27 +3070,171 @@ def _flat_qualified_columns(tokens):
     return references
 
 
-def schema_problem(sql, receipts, *, include_columns=False):
-    """Check known columns without guessing through ambiguous SQL scopes."""
+_GENERATION = re.compile(r'_g\d+(?:_|$)')
+_ALIAS_BLOCKERS = frozenset({'with', 'join', 'union', 'except', 'intersect', 'indexed',
+                             'collate', 'window', 'over', 'filter'})
+_ALIAS_CLAUSES = frozenset({'where', 'group', 'order', 'having', 'limit', 'window',
+                            'union', 'except', 'intersect'})
+_LACKS = 'The complete public schema for '
+_OBSERVED = '; observed columns are '
+
+
+def _table_family(table):
+    """Base name shared by the declared dataset generations of one table."""
+    return _GENERATION.sub('_', table.casefold().rsplit('.', 1)[-1], count=1)
+
+
+def _lacks_reason(table, missing, known, include_columns):
+    reason = _LACKS + table + ' lacks ' + ', '.join(sorted(missing))
+    if not include_columns or not known:
+        return reason + '.'
+    observed = ', '.join('`' + name + '`' for name in sorted(known))
+    return reason + _OBSERVED + observed + '. Use an observed column or inspect how it encodes the requested condition.'
+
+
+def _alias_scope(sql, tokens):
+    """Single physical table plus its explicit output aliases, or None.
+
+    `_simple_scope` refuses any query containing `as`, so a bare reference that
+    is absent from an already complete schema escapes the narrow check whenever
+    the projection names its outputs. Accept exactly that shape: one SELECT over
+    one physical table, no join/CTE/set operation/derived table/parameter, and
+    explicit output aliases only. An implicit alias can shadow a column in ORDER
+    BY or HAVING, and SQLite may read an unresolved double-quoted identifier as a
+    string literal, so both stay outside this scope.
+    """
+    if '"' in sql:
+        return None
+    words = [value for kind, value in tokens if kind == 'id']
+    if any(word in _ALIAS_BLOCKERS for word in words) or words.count('select') != 1:
+        return None
+    try:
+        start = tokens.index(('id', 'select')) + 1
+        end = tokens.index(('id', 'from'), start)
+    except ValueError:
+        return None
+    if any(token in {('symbol', '?'), ('symbol', ':'), ('symbol', '@')}
+           or token[0] == 'id' and token[1].startswith('$') for token in tokens):
+        return None
+    projection = tokens[start:end]
+    if projection[:1] == [('id', 'distinct')]:
+        projection = projection[1:]
+    segments, depth, current = [], 0, []
+    for token in projection:
+        depth += token == ('symbol', '(')
+        depth -= token == ('symbol', ')')
+        if token == ('symbol', ',') and depth == 0:
+            segments.append(current)
+            current = []
+        else:
+            current.append(token)
+    segments.append(current)
+    aliases = set()
+    for segment in segments:
+        if len(segment) > 1 and segment[-1][0] == 'id' and segment[-2] != ('symbol', '.'):
+            if segment[-2] != ('id', 'as'):
+                return None
+            aliases.add(segment[-1][1].casefold())
+    table, table_end = _identifier(tokens, end + 1)
+    if not table:
+        return None
+    if tokens[table_end:table_end + 1] == [('symbol', '(')]:
+        return None
+    if tokens[table_end:table_end + 1] == [('id', 'as')]:
+        table_end += 1
+    if (table_end < len(tokens) and tokens[table_end][0] == 'id'
+            and tokens[table_end][1] not in _ALIAS_CLAUSES):
+        return None
+    return table, aliases
+
+
+def _ruled_out_columns(properties, rejections):
+    """Columns public evidence already reported missing, keyed by generation family.
+
+    Two public sources qualify: an executed `no such column` receipt that names a
+    single table, and a host rejection that reported the same column absent from
+    a table's complete schema. The host generates that sentence here, so the
+    parse below reads this module's own format and cannot drift from it.
+    """
+    ruled = {}
+
+    def record(table, names, known):
+        for name in names:
+            # A reason may append the referenced spelling, e.g. `rtg_ct (referenced as t2.rtg_ct)`,
+            # and the sentence may end there or continue after a semicolon.
+            name = name.split(' (', 1)[0].strip().strip('`"[] ').rstrip('.;:,').strip()
+            name = name.rsplit('.', 1)[-1].casefold()
+            if name and isinstance(table, str) and table.strip():
+                ruled.setdefault((name, _table_family(table.strip())),
+                                 (table.strip().casefold(), known))
+
+    for item in properties:
+        if item.get('kind') != 'missing_column' or item.get('scope') != 'table':
+            continue
+        tables, identifier = item.get('tables') or [], item.get('identifier')
+        if len(tables) == 1 and isinstance(identifier, str):
+            record(tables[0], [identifier], None)
+    for rejection in rejections:
+        text = rejection.get('reason', '') if isinstance(rejection, dict) else rejection
+        if not isinstance(text, str) or _LACKS not in text:
+            continue
+        for clause in text.split(_LACKS)[1:]:
+            table, _, tail = clause.partition(' lacks ')
+            names, _, observed = tail.partition(_OBSERVED)
+            # Drop the sentence tail so only the backticked column list remains.
+            observed = observed.split('. ')[0]
+            known = tuple(column.strip().strip('`"[] ')
+                          for column in observed.split(','))
+            record(table, names.split(','), tuple(name for name in known if name))
+    return ruled
+
+
+def schema_problem(sql, receipts, *, include_columns=False, rejections=()):
+    """Check known columns without guessing through ambiguous SQL scopes.
+
+    Three arms, in order of the evidence each one needs:
+
+    1. A qualified column on a table whose complete schema is observed.
+    2. The same reference on a table whose own schema was never observed, when
+       public evidence already ruled that column out for a table of the same
+       dataset generation (`fdbk_g1` -> family `fdbk`). `rejections` is the
+       host's own rejection history for this question; the ruling is discharged
+       as soon as the actor inspects the table it is proposing against.
+    3. Bare references in a single-table scope, with or without explicit output
+       aliases.
+    """
     tokens = _tokens(sql)
     tables, _, _ = _table_references(tokens)
     properties = list(_properties(receipts))
     schemas_by_table = {item['table'].casefold(): item for item in properties
                         if item.get('kind') == 'table_schema' and isinstance(item.get('table'), str)}
+    ruled_out = _ruled_out_columns(properties, rejections)
     for table, reference, column in _flat_qualified_columns(tokens):
         schema = schemas_by_table.get(table)
-        if not schema or not schema.get('complete'):
+        if schema and schema.get('complete'):
+            known = {item['name'].casefold() for item in schema.get('columns', [])}
+            if column not in known:
+                reason = _LACKS + table + ' lacks ' + column + ' (referenced as ' + reference + ')'
+                if not include_columns:
+                    return reason + '.'
+                observed = ', '.join('`' + name + '`' for name in sorted(known))
+                return reason + _OBSERVED + observed + '. Use an observed column or inspect how it encodes the requested condition.'
             continue
-        known = {item['name'].casefold() for item in schema.get('columns', [])}
-        if column not in known:
-            reason = ('The complete public schema for ' + table + ' lacks ' + column
-                      + ' (referenced as ' + reference + ')')
-            if not include_columns:
-                return reason + '.'
-            observed = ', '.join('`' + name + '`' for name in sorted(known))
-            return reason + '; observed columns are ' + observed + '. Use an observed column or inspect how it encodes the requested condition.'
+        # The target's own schema was never observed, but public evidence may
+        # already have ruled the column out for its dataset generation. The
+        # ruling stops this proposal only until the actor inspects that table.
+        ruling = ruled_out.get((column, _table_family(table)))
+        if ruling is None or ruling[0] == table.casefold():
+            continue
+        reason = ('Public evidence already rules out ' + column + ' on ' + table
+                  + ' (referenced as ' + reference + '); ' + _LACKS + ruling[0]
+                  + ' lacks ' + column)
+        if not include_columns or not ruling[1]:
+            return reason + '.'
+        observed = ', '.join('`' + name + '`' for name in sorted(ruling[1]))
+        return reason + _OBSERVED + observed + '. Inspect ' + table + ' before using it again.'
     if not _simple_scope(tokens) or len(tables) != 1:
-        return None
+        return _alias_problem(sql, tokens, schemas_by_table, include_columns)
     schemas = [item for item in properties if item.get('kind') == 'table_schema'
                and item.get('table') == tables[0] and item.get('complete')]
     if not schemas:
@@ -3100,11 +3244,25 @@ def schema_problem(sql, receipts, *, include_columns=False):
                if (table is None or table == tables[0]) and name not in known}
     if not missing:
         return None
-    reason = 'The complete public schema for ' + tables[0] + ' lacks ' + ', '.join(sorted(missing))
-    if not include_columns:
-        return reason + '.'
-    observed = ', '.join('`' + name + '`' for name in sorted(known))
-    return reason + '; observed columns are ' + observed + '. Use an observed column or inspect how it encodes the requested condition.'
+    return _lacks_reason(tables[0], missing, known, include_columns)
+
+
+def _alias_problem(sql, tokens, schemas_by_table, include_columns):
+    """Bare missing columns in the explicit-output-alias scope `_simple_scope` skips."""
+    scope = _alias_scope(sql, tokens)
+    if scope is None:
+        return None
+    table, aliases = scope
+    schema = schemas_by_table.get(table.casefold())
+    if not schema or not schema.get('complete'):
+        return None
+    known = {item['name'].casefold() for item in schema.get('columns', [])}
+    missing = {name for owner, name in _column_references(tokens)
+               if owner in (None, table) and name.casefold() not in known
+               and name.casefold() not in aliases}
+    if not missing:
+        return None
+    return _lacks_reason(table, missing, known, include_columns)
 
 
 def advice_result_problem(message):

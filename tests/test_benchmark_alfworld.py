@@ -747,6 +747,58 @@ def test_analysis_uses_paired_native_success_and_rejects_forged_summary(tmp_path
         analyze(tmp_path)
 
 
+def test_analysis_scopes_the_revision_4_notice_check_to_the_egab_arm(tmp_path):
+    plan = {"scope": "synthetic revision-4 notice fixture",
+            "tasks": [{"id": "task", "family": "pick_and_place"}],
+            "schedule": [{"task": "task", "arm": arm} for arm in ("react_baseline", "react_egab")],
+            "collaboration_interface_revision": 4, "native_step_limit": 50,
+            "max_generation_calls_per_episode": 45, "max_actor_calls": 29,
+            "egab_max_model_calls": 8, "max_generated_tokens": 4500,
+            "egab_max_requests": 4, "actor_max_new_tokens": 100, "egab_max_new_tokens": 256}
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    rows = []
+    for arm in ("react_baseline", "react_egab"):
+        helped = arm == "react_egab"
+        # The frozen baseline host is unchanged by revision 4, so its actor
+        # prompt never carries the optional-tool notice.
+        prompt = "TASK TRACE\n" + (CHAT_TAIL.format(requests=4) + "\n" if helped else "") + ">"
+        row = {"task": "task", "arm": arm, "success": helped, "error": None, "limit_reason": None,
+               "steps": 1, "model_calls": 1, "actor_calls": 1, "egab_calls": 0,
+               "generated_tokens": 3, "prompt_tokens": 10, "egab_requests": 0,
+               "egab_auto_requests": 0, "egab_voluntary_requests": 0, "seconds": 1}
+        receipt = {"row": row,
+                   "trace": [{"action": "look", "observation": "public",
+                              "won": helped, "done": helped, "within_wall_budget": True}],
+                   "model_calls": [{"status": "completed", "role": "actor", "prompt": prompt,
+                                    "generated_tokens": 3, "max_new_tokens": 100, "prompt_tokens": 10}],
+                   "egab_events": [{"event": "main_observation", "action": "look",
+                                    "observation": "public"}] if helped else [],
+                   "egab_report": {"model_calls": 0, "requests": 0} if helped else None,
+                   "egab_exchanges": [], "initial_observation": "same visible task"}
+        (tmp_path / f"task--{arm}.json").write_text(json.dumps(receipt))
+        rows.append(row)
+    (tmp_path / "rows.json").write_text(json.dumps(rows))
+    assert analyze(tmp_path)["receipts_verified"] == 2
+
+    paths = {arm: tmp_path / f"task--{arm}.json" for arm in ("react_baseline", "react_egab")}
+    originals = {arm: paths[arm].read_text() for arm in paths}
+    notice = "OPTIONAL COLLABORATION TOOL:"
+    # A baseline prompt may not carry the notice, and the egab prompt must carry
+    # it exactly once at the continuation point.
+    tampers = {"react_baseline": "TASK TRACE\n" + CHAT_TAIL.format(requests=4) + "\n>",
+               "react_egab": "TASK TRACE\n" + CHAT_TAIL.format(requests=4) + "\n"
+                             + CHAT_TAIL.format(requests=4) + "\n>"}
+    for arm, prompt in tampers.items():
+        tampered = json.loads(originals[arm])
+        tampered["model_calls"][0]["prompt"] = prompt
+        paths[arm].write_text(json.dumps(tampered))
+        with pytest.raises(AssertionError):
+            analyze(tmp_path)
+        paths[arm].write_text(originals[arm])
+    assert notice in json.loads(originals["react_egab"])["model_calls"][0]["prompt"]
+    assert notice not in json.loads(originals["react_baseline"])["model_calls"][0]["prompt"]
+
+
 def test_analysis_rejects_generated_token_overrun_even_with_matching_summary(tmp_path):
     paired_receipts(tmp_path)
     path = tmp_path / "task--react_egab.json"

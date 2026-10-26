@@ -964,6 +964,11 @@ def analyze(out):
                 if call["role"] != "actor":
                     assert notice not in call["prompt"]
                     continue
+                if row["arm"] == ARMS[0]:
+                    # The frozen baseline actor is untouched by revision 4 and
+                    # never sees the optional-tool notice.
+                    assert notice not in call["prompt"]
+                    continue
                 assert call["prompt"].count(notice) == 1
                 # The notice is the last thing before the continuation marker;
                 # the native transcript and its demonstrations stay unchanged.

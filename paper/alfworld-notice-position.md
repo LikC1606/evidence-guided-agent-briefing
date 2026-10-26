@@ -1,6 +1,6 @@
 # Where the collaboration notice goes (claim record, 2026-10-26)
 
-Small-paper candidate. One claim, one instrument, eight frozen campaigns that
+Small-paper candidate. One claim, one instrument, nine frozen campaigns that
 all share the same 24 receipt slots. This note records the claim, the evidence
 table, the controls that survive, and what must not be claimed.
 
@@ -27,7 +27,8 @@ Two qualifications, both measured:
   stay at 7–9/12. Each of v6, v7 and v11 had exactly five episodes that
   received a boundary notice later in the episode, and two succeeded in each
   campaign (6/15). A late boundary notice is survivable, an opening one is not.
-  Pooled over the eight campaigns, episodes whose first actor call carried the
+  Pooled over the eight placement campaigns (the ceiling follow-up is excluded
+  here as a host-policy switch), episodes whose first actor call carried the
   boundary notice won 3/36 against 42/60 for every other episode
   (one-sided Fisher p = 1.3e-9).
 
@@ -42,7 +43,7 @@ EGAB tool's usefulness, and not about any model other than the pinned
 (`max_actor_calls 29`, 45 generation calls/episode, 4500 generated tokens,
 `egab_max_requests 4`, 900 s/episode). Host, weights, tasks, seeds and budgets
 are identical in every campaign; only the actor-facing prompt layout changes.
-Baseline traces, prompts and raw outputs are byte-identical across all eight
+Baseline traces, prompts and raw outputs are byte-identical across all nine
 campaigns and across each campaign's own `plan.json`, so every difference below
 is attributable to the intervention and not to host drift.
 
@@ -60,9 +61,13 @@ Paired exact McNemar, 12 pairs per row.
 | tail | rev1 | 9/12 | 1/12 | 1 | 9 | 2 | 0.0215 |
 | tail | rev4 | 9/12 | 2/12 | 0 | 7 | 5 | 0.0156 |
 | tail | rev5 | 9/12 | 0/12 | 0 | 9 | 3 | 0.0039 |
+| ceiling | rev5+ceiling | 9/12 | 0/12 | 0 | 9 | 3 | 0.0039 |
 
 Pooled: absent W 0 / L 0 (p = 1.00); front W 3 / L 6 (p = 0.508);
 tail W 1 / L 25 (p = 8.0e-7); new-actor subset rev4+rev5 W 0 / L 16 (p = 3.1e-5).
+The `rev5+ceiling` row is a host-policy switch layered on rev5, so it is
+reported on its own row and kept out of the placement pooled contrasts and the
+first-call Fisher test.
 
 Task-matched front-versus-tail, per task over three campaigns each: front
 out-succeeds tail on 9 of 12 tasks and loses on none, sign test p = 0.0039;
@@ -81,9 +86,11 @@ Behavioural mechanism, actor outputs over all 12 egab episodes:
 | tail rev1 | 329 | 197 | 4 | 128 | 132 |
 | tail rev4 | 314 | 241 | 4 | 69 | 69 |
 | tail rev5 | 348 | 6 | 292 | 50 | 50 |
+| ceiling rev5+ceiling | 112 | 5 | 57 | 50 | 50 |
 
 Every non-tail cell sits at 169–182 environment actions. Both tail cells sit at
-69 and 50, and 10 of the 12 rev5 episodes executed **zero** environment steps.
+69 and 50, and 10 of the 12 rev5 episodes executed **zero** environment steps;
+the ceiling run reproduces that exactly while cutting ask turns from 292 to 57.
 
 ## The single-switch experiment (rev5)
 
@@ -101,12 +108,40 @@ continuation, not the notice's presence at the boundary, selects the degenerate
 mode. The literal claim "the `` `think:` `` menu token causes the collapse" is
 falsified by this run and is retired.
 
+## The request-ceiling follow-up (rev5 + ceiling, 2026-10-27)
+
+rev5's actors kept emitting `ask_egab:` after the four-request ceiling: 293
+attempts against 48 deliveries and 245 refusals. That raised an obvious
+alternative explanation — the collapse is a cost artifact of unbounded asking,
+not a failure to act. `alfworld-collaboration-rev5-ceiling-20261027` tests it
+with one variable. Its `plan.json` differs from rev5's only in `campaign`,
+`egab_hard_request_ceiling` (`false` → `true`) and the benchmark source hash;
+tasks, seed, schedule, budgets, weights and the revision-5 notice text are
+identical, and its zero-model-call preflight records are byte-identical to rev5's.
+
+| frozen identity | SHA256 |
+| --- | --- |
+| plan `plan.json` | `16e7e2a092d0b20822dc73220410d0f32d89b654136551072dbf5c839aa0b894` |
+| snapshot `source/scripts/benchmark_alfworld.py` | `765c6ed342d4c51ed5e26efa94e72216de14fbf6ebaa0a23bf35f3d1d0dac36a` |
+| recomputed `run/analysis.json` | `44a2a1bcc8692b4d6ee7e176b1b6dcfb4139ef5a82917fb74f7c01faf17c6b6d` |
+| launcher `runtime.sh` | `36c6f68e82bca3cffe37087b6d9948a499b2c688b98184af059de5c7080dc760` |
+
+With the ceiling on, the episode ends at the first ask emitted after four
+deliveries instead of recording a refusal. The costs fall exactly as designed:
+48 attempts for 48 deliveries, **zero** refusals, ask turns 292 → 57, actor
+calls 348 → 112. Success does not move: **0/12** again (W 0 / L 9 / T 3 against
+the shared baseline, p = 0.0039), ten of twelve episodes end at
+`request_ceiling_reached` with zero environment steps, and the two that do act
+spend their 29 actor calls and stop on `actor_call_limit` at 25 steps. Bounding
+the question loop removes its cost, not its cause: with the ask channel closed,
+the actor still does not execute the task.
+
 ## Honest limitations
 
 - Twelve previously exposed `valid_seen` tasks, one greedy pass per cell. This
   is a development-only instrument; it is not an unseen-test claim.
 - One model, one benchmark, one prompt family. No transfer claim.
-- The eight campaigns are a sequence of design revisions, not a pre-registered
+- The nine campaigns are a sequence of design revisions, not a pre-registered
   factorial. The tail cells also differ from the front/absent cells in the
   actor class that serves them, so the cleanest comparison is the
   new-actor subset (rev4, rev5) plus the within-rev4 internal control, which
@@ -127,9 +162,17 @@ falsified by this run and is retired.
   asking is itself part of the reported failure mode. The missing runtime bound
   is now a named plan key, `egab_hard_request_ceiling` (default `false`), which
   stops the episode with `request_ceiling_reached` instead of letting the actor
-  spend turns on refused asks; it is unit-tested and analysed on receipts, but
-  no campaign has been run with it on, so whether it recovers success is still
-  an open question, not a closed gap.
+  spend turns on refused asks. That question is now answered, and negatively:
+  `alfworld-collaboration-rev5-ceiling-20261027` reruns revision 5 with only
+  `egab_hard_request_ceiling` flipped to `true` (byte-identical preflight) and
+  the EGAB arm still scores **0/12** against the baseline's 9/12 (paired
+  W0/L9/T3, exact McNemar p = 0.00390625). The ceiling does exactly what it
+  promises on cost — exactly 4 deliveries per episode, zero refusals, 9.33 vs
+  18.75 mean actor calls — but ten of twelve EGAB episodes end at
+  `request_ceiling_reached` with **zero environment steps** (the other two
+  spend 25 steps and die on `actor_call_limit`), so the collapse is
+  not an artifact of unbounded asking: once the ask channel is exhausted the
+  actor still does not act.
 - The claim says nothing about whether EGAB's advice is good. Advice content was
   audited clean in v6/v11 and the collapse appears in episodes whose advice was
   never delivered.
@@ -137,7 +180,7 @@ falsified by this run and is retired.
 ## Reproduction
 
 `paper/analysis/alfworld_notice_position.py` rebuilds every number above from
-the eight campaigns' receipts, standard library only. It verifies each frozen
+the nine campaigns' receipts, standard library only. It verifies each frozen
 plan, source snapshot and `analysis.json` digest first, refuses to write into an
 existing output directory, and exits non-zero when a published row drifts:
 

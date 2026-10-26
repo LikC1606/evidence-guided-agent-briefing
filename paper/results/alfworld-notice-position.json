@@ -231,6 +231,35 @@
         "env": 180
       },
       "opening_notice_episodes": 12
+    },
+    {
+      "campaign": "alfworld-collaboration-rev5-ceiling-20261027",
+      "layout": "ceiling",
+      "label": "rev5+ceiling",
+      "order": 9,
+      "baseline": 9,
+      "egab": 0,
+      "wins": 0,
+      "losses": 9,
+      "ties": 3,
+      "zero_step_episodes": 10,
+      "attempts": 48,
+      "delivered": 48,
+      "refused": 0,
+      "p": 0.00390625,
+      "behaviour": {
+        "actor": 112,
+        "think": 5,
+        "ask": 57,
+        "env": 50
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 12
     }
   ],
   "pooled": {
@@ -254,6 +283,13 @@
       "egab": 3,
       "total": 27,
       "p": 8.046627044677734e-07
+    },
+    "tail_ceiling": {
+      "wins": 0,
+      "losses": 9,
+      "egab": 0,
+      "total": 9,
+      "p": 0.00390625
     },
     "new_actor": {
       "wins": 0,

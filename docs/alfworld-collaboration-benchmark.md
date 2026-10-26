@@ -317,10 +317,10 @@ v11 资产：[冻结合同](../../egab-core-research-20261016/alfworld-collabora
 
 ### 下一步
 
-revision 4 与 revision 5 的回答已经给出，而且是否定的：说明放在续写点前确实让入口被用起来了（revision 4 每集平均 1.92 次、revision 5 每集平均 4 次送达），但代价是主 Agent 不再执行环境动作。下一步只有三个方向，都需要单独授权：
+revision 4 与 revision 5 的回答已经给出，而且是否定的：说明放在续写点前确实让入口被用起来了（revision 4 每集平均 1.92 次、revision 5 每集平均 4 次送达），但代价是主 Agent 不再执行环境动作。硬边界的追问也已经跑完，答案同样是否定的。下面三项里第 2 项是已完成记录，剩下两项都需要单独授权：
 
 1. 把说明移回提示开头或整段去掉，作为“续写点放置”这一单变量的反向对照；v2/v6/rev3 与 v7/v11 已经分别提供 7–9/12 的证据，缺的是同一代 actor 类的直接对照。
-2. 硬边界已经补上但尚未用于任何 campaign：`ChatActor.complete` 现在可以在送达数用尽时直接抛 `request_ceiling_reached` 结束本集，而不是再记一次 `request_limit` 拒绝。开关是冻结合同里的 `egab_hard_request_ceiling`（`--freeze --hard-request-ceiling`），默认 `false`，只影响宿主侧行为、不改提示正文；已冻结的 revision 4/5 campaign 没有这个键，因此复算结果逐字节不变。要真正验证“问句循环是否由越界发问造成”，需要一次带该开关的新真实模型 campaign。
+2. 硬边界已经验证过，结论是否定的（此项已完成，不再是待办）。开关是冻结合同里的 `egab_hard_request_ceiling`（`--freeze --hard-request-ceiling`），默认 `false`，只影响宿主侧行为、不改提示正文。2026-10-27 的 `alfworld-collaboration-rev5-ceiling-20261027` 把它打开跑完一整代：计划与 revision 5 只差 `campaign`、`egab_hard_request_ceiling` 与基准脚本哈希三个字段，零调用 preflight 的回执与 revision 5 逐字节相同。结果成本端完全按设计生效（送达 48 次、零拒绝、提问轮 292 → 57、主 Agent 调用 348 → 112），但原生成功仍是 **0/12**（配对 W0/L9/T3，精确 McNemar p = 0.00390625），12 集里 10 集在零环境步数时以 `request_ceiling_reached` 结束。因此“问句循环是否由越界发问造成”已经回答：越界发问只是这个失败模式的开销，不是它的原因。证据见 `paper/alfworld-notice-position.md` 的 request-ceiling follow-up 一节与可复算的 `paper/results/alfworld-notice-position.md`。
 3. 换成会主动提问的更强主 Agent；在当前 7B 上，这个接口不存在可测量的协作收益。
 
 在下一条真实模型证据出现之前，不能声称尾部放置有任何收益；现有证据只支持“尾部放置会破坏原生动作循环”。
@@ -381,3 +381,30 @@ revision 4 与 revision 5 的回答已经给出，而且是否定的：说明放
 求助计数需要区分两个量：`rows.json` 的 `egab_requests` 记的是**尝试**（rev5 共 293 次），`egab_report.requests` 记的是**送达**（48 次）；其余 245 次被会话以 `request_limit` 拒绝。`ChatActor.complete` 不会在送达上限用尽后停止接受 `ask_egab:`，因此尝试数可以一路涨到主 Agent 调用上限。这属于 harness 的缺口，数据本身完整：24 份回执、`rows.json` 与复算 `analysis.json` 三次独立核对一致。分析器现在把两个上限分开断言（尝试 ≤ `max_actor_calls`，送达 ≤ `egab_max_requests`），此前合并成 `min(max_actor_calls, egab_max_requests)` 的写法会把这种回执判成不合法。
 
 这个缺口现在有两个出口，互不替代：一是分析器把两个上限分开断言（上段）；二是宿主侧硬边界 `egab_hard_request_ceiling`，冻结时打开后 actor 在送达数用尽时直接以 `request_ceiling_reached` 结束本集，不会再产生 `request_limit` 回执。后者会改变可观测行为，所以只作为新 campaign 的显式开关，不回填到任何已冻结结果。
+
+## 单变量对照：revision 5 + 硬求助上限
+
+日期：2026-10-27。目的是回答上一节留下的问题：revision 5 的失败是不是越界发问造成的开销。与 revision 5 相比，`plan.json` 只差 `campaign`、`egab_hard_request_ceiling`（`false` → `true`）和 `source_hashes["scripts/benchmark_alfworld.py"]` 三个字段；任务、种子、调度顺序、预算、模型权重、revision 5 说明正文全部相同，零调用 preflight 的 12 条重置记录与 revision 5 逐字节相同。资产在新建目录 `alfworld-collaboration-rev5-ceiling-20261027/`，没有复用任何旧输出目录。
+
+| 冻结身份 | SHA256 |
+| --- | --- |
+| 合同 `plan.json` | `16e7e2a092d0b20822dc73220410d0f32d89b654136551072dbf5c839aa0b894` |
+| 快照 `source/scripts/benchmark_alfworld.py` | `765c6ed342d4c51ed5e26efa94e72216de14fbf6ebaa0a23bf35f3d1d0dac36a` |
+| 复算 `run/analysis.json` | `44a2a1bcc8692b4d6ee7e176b1b6dcfb4139ef5a82917fb74f7c01faf17c6b6d` |
+| 启动脚本 `runtime.sh` | `36c6f68e82bca3cffe37087b6d9948a499b2c688b98184af059de5c7080dc760` |
+
+| 条件 | 原生成功 | 每集模型调用 | 每集主 Agent 调用 | 每集输入 token | 每集生成 token | 每集环境步数 | 每集秒数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 9/12 | 18.75 | 18.75 | 36,476 | 222.67 | 15.17 | 5.80 |
+| EGAB（硬上限） | 0/12 | 16.17 | 9.33 | 45,482 | 687.17 | 4.17 | 11.14 |
+
+成对为 0 胜、9 负、3 平，exact McNemar 双侧 p=0.00390625，与 revision 5 完全一致。
+
+| 条件 | 主 Agent 调用 | `think:` | `ask_egab:` | 环境指令 | 环境步数 | 零步集数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| revision 5 | 348 | 6 | 292 | 50 | 50 | 10 |
+| revision 5 + 硬上限 | 112 | 5 | 57 | 50 | 50 | 10 |
+
+硬上限在成本端完全按设计生效：48 次尝试全部送达，`request_limit` 拒绝为零（revision 5 是 245 次），提问轮从 292 降到 57，主 Agent 调用从 348 降到 112。但成功数没有变化，行为画像也没有变化——同样的 50 条环境指令、50 个环境步数、10 集零步。12 集里 10 集在送达数用尽的那一问处以 `request_ceiling_reached` 结束（`steps=0`）；另外 2 集确实在动作，但把 29 次主 Agent 调用耗尽，停在 25 步并以 `actor_call_limit` 结束。
+
+结论：越界发问是这个失败模式的**开销**，不是它的**原因**。把问句循环从运行时封死之后，actor 仍然不执行任务。这一代仍是 12 个已暴露 `valid_seen` 任务的开发证据，不构成新的收益声明；在 `paper/alfworld-notice-position.md` 里它只作为 `ceiling` 单行（`rev5+ceiling`）出现，并被排除在“放置”这一合并对照之外，因为它是宿主策略开关而不是放置变量。

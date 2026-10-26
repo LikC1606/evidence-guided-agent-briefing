@@ -39,6 +39,9 @@ task families and stronger models?
   verification; these are not prospective task-performance results.
 - [Published-baseline parity](reasoningbank-parity.md): verified method
   differences and offline public-source judge / branched-extraction preparation.
+- [ADAS and AFlow sweep](baseline-sweep-adas-aflow.md): the EGAB channel on two
+  search-over-code frameworks; neutral on AFlow once rate-limited scores are re-measured,
+  suggestive for ADAS with one proposal per arm.
 - [Source-context checks](results/source-context-readiness.md): regression
   coverage and zero-call preparation of one already exposed source trajectory.
 

@@ -124,11 +124,30 @@ falsified by this run and is retired.
   untouched receipts. Re-running the patched analyzer over rev4 reproduces its
   frozen `analysis.json` byte for byte, and rev1/v2/v6/v7/v11/rev3 reproduce
   their published p-values, so nothing previously reported moves. The unbounded
-  asking is itself part of the reported failure mode; the missing runtime bound
-  is a harness gap that is still open.
+  asking is itself part of the reported failure mode. The missing runtime bound
+  is now a named plan key, `egab_hard_request_ceiling` (default `false`), which
+  stops the episode with `request_ceiling_reached` instead of letting the actor
+  spend turns on refused asks; it is unit-tested and analysed on receipts, but
+  no campaign has been run with it on, so whether it recovers success is still
+  an open question, not a closed gap.
 - The claim says nothing about whether EGAB's advice is good. Advice content was
   audited clean in v6/v11 and the collapse appears in episodes whose advice was
   never delivered.
+
+## Reproduction
+
+`paper/analysis/alfworld_notice_position.py` rebuilds every number above from
+the eight campaigns' receipts, standard library only. It verifies each frozen
+plan, source snapshot and `analysis.json` digest first, refuses to write into an
+existing output directory, and exits non-zero when a published row drifts:
+
+```
+/usr/bin/python3 -I paper/analysis/alfworld_notice_position.py \
+    --root <campaign-root> --out paper/results --check
+```
+
+Committed output: [recomputed table](results/alfworld-notice-position.md) and
+[JSON record](results/alfworld-notice-position.json).
 
 ## Not claimed
 

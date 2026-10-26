@@ -44,6 +44,12 @@ task families and stronger models?
   suggestive for ADAS with one proposal per arm.
 - [Source-context checks](results/source-context-readiness.md): regression
   coverage and zero-call preparation of one already exposed source trajectory.
+- [Notice placement claim](alfworld-notice-position.md): a small-paper candidate;
+  where the collaboration notice sits in the actor prompt decides whether a
+  pinned 7B actor keeps executing actions, over eight frozen ALFWorld campaigns.
+- [Recomputed notice-placement evidence](results/alfworld-notice-position.md):
+  every number in that note rebuilt from the frozen receipts, with
+  [machine-readable output](results/alfworld-notice-position.json).
 
 ## First-week deliverables
 

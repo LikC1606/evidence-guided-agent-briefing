@@ -1,0 +1,281 @@
+{
+  "rows": [
+    {
+      "campaign": "alfworld-collaboration-20261022-v7",
+      "layout": "absent",
+      "label": "v7",
+      "order": 1,
+      "baseline": 9,
+      "egab": 9,
+      "wins": 0,
+      "losses": 0,
+      "ties": 12,
+      "zero_step_episodes": 0,
+      "attempts": 7,
+      "delivered": 7,
+      "refused": 0,
+      "p": 1.0,
+      "behaviour": {
+        "actor": 229,
+        "think": 50,
+        "ask": 0,
+        "env": 179
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 0
+    },
+    {
+      "campaign": "alfworld-collaboration-20261022-v11",
+      "layout": "absent",
+      "label": "v11",
+      "order": 2,
+      "baseline": 9,
+      "egab": 9,
+      "wins": 0,
+      "losses": 0,
+      "ties": 12,
+      "zero_step_episodes": 0,
+      "attempts": 7,
+      "delivered": 7,
+      "refused": 0,
+      "p": 1.0,
+      "behaviour": {
+        "actor": 226,
+        "think": 53,
+        "ask": 0,
+        "env": 173
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 0
+    },
+    {
+      "campaign": "alfworld-collaboration-20261022-v2",
+      "layout": "front",
+      "label": "v2",
+      "order": 3,
+      "baseline": 9,
+      "egab": 8,
+      "wins": 1,
+      "losses": 2,
+      "ties": 9,
+      "zero_step_episodes": 0,
+      "attempts": 0,
+      "delivered": 0,
+      "refused": 0,
+      "p": 1.0,
+      "behaviour": {
+        "actor": 224,
+        "think": 47,
+        "ask": 0,
+        "env": 177
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 0
+    },
+    {
+      "campaign": "alfworld-collaboration-20261022-v6",
+      "layout": "front",
+      "label": "v6",
+      "order": 4,
+      "baseline": 9,
+      "egab": 9,
+      "wins": 1,
+      "losses": 1,
+      "ties": 10,
+      "zero_step_episodes": 0,
+      "attempts": 6,
+      "delivered": 6,
+      "refused": 0,
+      "p": 1.0,
+      "behaviour": {
+        "actor": 222,
+        "think": 47,
+        "ask": 0,
+        "env": 175
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 0
+    },
+    {
+      "campaign": "alfworld-collaboration-rev3-20261026",
+      "layout": "front",
+      "label": "rev3",
+      "order": 5,
+      "baseline": 9,
+      "egab": 7,
+      "wins": 1,
+      "losses": 3,
+      "ties": 8,
+      "zero_step_episodes": 0,
+      "attempts": 0,
+      "delivered": 0,
+      "refused": 0,
+      "p": 0.625,
+      "behaviour": {
+        "actor": 237,
+        "think": 58,
+        "ask": 0,
+        "env": 179
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 0
+    },
+    {
+      "campaign": "alfworld-collaboration-20261022",
+      "layout": "tail",
+      "label": "rev1",
+      "order": 6,
+      "baseline": 9,
+      "egab": 1,
+      "wins": 1,
+      "losses": 9,
+      "ties": 2,
+      "zero_step_episodes": 0,
+      "attempts": 4,
+      "delivered": 4,
+      "refused": 0,
+      "p": 0.021484375,
+      "behaviour": {
+        "actor": 329,
+        "think": 197,
+        "ask": 4,
+        "env": 128
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 12
+    },
+    {
+      "campaign": "alfworld-collaboration-rev4-20261026",
+      "layout": "tail",
+      "label": "rev4",
+      "order": 7,
+      "baseline": 9,
+      "egab": 2,
+      "wins": 0,
+      "losses": 7,
+      "ties": 5,
+      "zero_step_episodes": 2,
+      "attempts": 23,
+      "delivered": 23,
+      "refused": 0,
+      "p": 0.015625,
+      "behaviour": {
+        "actor": 314,
+        "think": 241,
+        "ask": 4,
+        "env": 69
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 12
+    },
+    {
+      "campaign": "alfworld-collaboration-rev5-20261026",
+      "layout": "tail",
+      "label": "rev5",
+      "order": 8,
+      "baseline": 9,
+      "egab": 0,
+      "wins": 0,
+      "losses": 9,
+      "ties": 3,
+      "zero_step_episodes": 10,
+      "attempts": 293,
+      "delivered": 48,
+      "refused": 245,
+      "p": 0.00390625,
+      "behaviour": {
+        "actor": 348,
+        "think": 6,
+        "ask": 292,
+        "env": 50
+      },
+      "baseline_behaviour": {
+        "actor": 225,
+        "think": 45,
+        "ask": 0,
+        "env": 180
+      },
+      "opening_notice_episodes": 12
+    }
+  ],
+  "pooled": {
+    "absent": {
+      "wins": 0,
+      "losses": 0,
+      "egab": 18,
+      "total": 18,
+      "p": 1.0
+    },
+    "front": {
+      "wins": 3,
+      "losses": 6,
+      "egab": 24,
+      "total": 27,
+      "p": 0.5078125
+    },
+    "tail": {
+      "wins": 1,
+      "losses": 25,
+      "egab": 3,
+      "total": 27,
+      "p": 8.046627044677734e-07
+    },
+    "new_actor": {
+      "wins": 0,
+      "losses": 16,
+      "p": 3.0517578125e-05
+    },
+    "first_call_notice": {
+      "wins": 3,
+      "episodes": 36,
+      "p": 1.2824389108402398e-09
+    },
+    "other_episodes": {
+      "wins": 42,
+      "episodes": 60
+    },
+    "task_matched_front_vs_tail": {
+      "front_better": 9,
+      "tail_better": 0,
+      "tasks": 12,
+      "p": 0.00390625,
+      "front_egab": 24,
+      "tail_egab": 3
+    }
+  }
+}

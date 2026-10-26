@@ -1,17 +1,34 @@
-# Where the collaboration notice goes (claim record, 2026-10-26)
+# Where the collaboration notice goes (claim record, updated 2026-10-27)
 
 Small-paper candidate. One claim, one instrument, nine frozen campaigns that
 all share the same 24 receipt slots. This note records the claim, the evidence
 table, the controls that survive, and what must not be claimed.
+
+## Abstract
+
+One short optional-tool notice was moved between three positions in a ReAct
+actor's prompt, with wording, budgets, tasks and weights held fixed within each
+revision. Before the transcript, or omitted, it left behaviour and success
+essentially unchanged. Appended at the generation boundary — after the
+unchanged transcript and immediately before its continuation marker — on the
+episode's **first** actor call, it stopped the pinned 7B actor from executing
+environment actions: pooled over the eight placement campaigns, 3 of 36
+episodes carrying an opening notice succeeded, against 42 of 60 that did not
+(one-sided Fisher p = 1.3e-9), and in the worst revision 10 of 12 episodes took
+zero environment steps. Which loop the actor falls into is chosen by the
+notice's menu wording (`think:` → thought loop, `ask_egab:` → question loop),
+not by its mere presence; bounding the question loop at runtime removes its
+cost but not the collapse. All 216 episodes (9 campaigns × 24 receipt slots) are
+recomputed from receipts without a single model call.
 
 ## Claim
 
 Appending the optional-collaboration notice at the generation boundary, after
 the unchanged native transcript and immediately before its `>` continuation
 marker, on the first actor call of the episode, makes a pinned 7B ReAct actor
-stop executing environment actions. The
-same notice placed before the transcript, or omitted entirely, leaves the
-actor's behaviour essentially unchanged. The degenerate mode the actor falls
+stop executing environment actions. The same notice placed before the
+transcript, or omitted entirely, leaves the actor's behaviour essentially
+unchanged. The degenerate mode the actor falls
 into depends on which continuation the notice names (`think:` → thought loop,
 `ask_egab:` → question loop), but every mode reached this way costs the
 paired comparison.
@@ -136,6 +153,35 @@ spend their 29 actor calls and stop on `actor_call_limit` at 25 steps. Bounding
 the question loop removes its cost, not its cause: with the ask channel closed,
 the actor still does not execute the task.
 
+## Where this sits
+
+Position sensitivity in language models is well established, but mostly
+as a *content-recall* or *judgment* effect measured on a single response. Liu et
+al. (TACL 2023) show accuracy peaks when relevant text sits at the start or end
+of a long context; Sclar et al. (ICLR 2024) show formatting alone moves accuracy
+by tens of points; Chen et al. (ICML 2024) show permuting premise order costs
+over 30% on deductive reasoning; Jaffe et al. (2026) show non-sequential
+instruction ordering costs up to 72%. All of these measure whether one answer is
+right, with no loop, no observation stream, and no arm that has to keep acting.
+
+The one agent-side result with the same shape is Rashidi (2026), where an
+injected payload's *depth* inside a ReAct tool sequence decides whether it takes
+effect at all — 60% at the first position, 0% from the fourth. Both results put
+the maximum effect at the earliest position; they differ in valence. That one
+measures how far an attack payload can reach, this one how far an ordinary
+optional-tool notice can derail the actor. Two things are added here: the
+trigger is benign intended functionality rather than an adversarial payload, and
+the damage is a persistent behavioural mode (thought loop or question loop) that
+shows up end-to-end on task success across nine campaigns, rather than a
+one-shot answer change.
+
+The practical consequence for anyone building memory- or advice-augmented
+agents — ReasoningBank (ICLR 2026) and the rest of that line insert retrieved
+material into the running prompt — is that the insertion point is a variable
+with first-order consequences on the actor's control flow, not a neutral
+formatting choice, and that it should be validated on the acting metric rather
+than on a single-turn judgment.
+
 ## Honest limitations
 
 - Twelve previously exposed `valid_seen` tasks, one greedy pass per cell. This
@@ -198,3 +244,28 @@ EGAB improves ALFWorld success (dead: rev4 was a significant loss). A
 collaboration notice placed at the boundary is a safe default (false). The
 collapse reproduces on any instruction-following model (untested). Token or
 wall-clock savings attributable to collaboration (none measured).
+
+## References
+
+- Chen, Chi, Wang, Zhou. Premise Order Matters in Reasoning with Large Language
+  Models. ICML 2024. <https://arxiv.org/abs/2402.08939>
+- Jaffe, Reicin, Choi. RIFT: Reordered Instruction Following Testbed. 2026.
+  <https://arxiv.org/abs/2601.18924>
+- Liu, Lin, Hewitt, Paranjape, Bevilacqua, Petroni, Liang. Lost in the Middle:
+  How Language Models Use Long Contexts. TACL 2023.
+  <https://arxiv.org/abs/2307.03172>
+- Ouyang et al. ReasoningBank: Scaling Agent Self-Evolving with Reasoning
+  Memory. ICLR 2026. <https://arxiv.org/abs/2509.25140>
+- Park, Im, Kwon. Selective Critique for Cost-Aware LLM Agents in Long-Horizon
+  Decision Making. NeurIPS 2026. <https://arxiv.org/abs/2610.07335>
+- Rashidi. Depth-Dependent Indirect Prompt Injection in Tool-Calling ReAct
+  Agents. 2026. <https://arxiv.org/abs/2605.30686>
+- Sclar, Choi, Tsvetkov, Suhr. Quantifying Language Models' Sensitivity to
+  Spurious Features in Prompt Design. ICLR 2024.
+  <https://arxiv.org/abs/2310.11324>
+- Shridhar, Yuan, Côté, Bisk, Trischler, Hausknecht. ALFWorld: Aligning Text and
+  Embodied Environments for Interactive Learning. ICLR 2021.
+  <https://arxiv.org/abs/2010.03768>
+- Yang et al. Qwen2.5 Technical Report. 2024. <https://arxiv.org/abs/2412.15115>
+- Yao, Zhao, Yu, Du, Shafran, Narasimhan, Cao. ReAct: Synergizing Reasoning and
+  Acting in Language Models. ICLR 2023. <https://arxiv.org/abs/2210.03629>

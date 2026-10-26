@@ -388,7 +388,8 @@ def main() -> int:
         for name, content in outputs.items():
             (args.out / name).write_text(content, encoding="utf-8")
     print(json.dumps({"status": "ok", "campaigns": len(data["rows"]),
-                      "episodes": sum(r["baseline"] + r["egab"] for r in data["rows"]),
+                      "episodes": 2 * 12 * len(data["rows"]),
+                      "successes": sum(r["baseline"] + r["egab"] for r in data["rows"]),
                       "new_model_calls": 0,
                       "mode": "check" if args.check else "build"}))
     return 0

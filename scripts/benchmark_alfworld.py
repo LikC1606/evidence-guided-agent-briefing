@@ -49,6 +49,18 @@ and observations you actually executed; it never executes actions and its advice
 Ask whenever the public history leaves progress unclear; you do not need to be stuck first.
 Requests left in this episode: {requests}."""
 
+# Revision 5 is revision 4 with one substring removed: the notice no longer
+# names ``think:`` as one of the three sanctioned continuations. Placement,
+# header, request accounting and every host budget are untouched.
+CHAT_TAIL_PLAIN = """OPTIONAL COLLABORATION TOOL: EGAB can discuss this task and your public observations.
+You remain responsible for choosing and executing household actions. Continue with exactly
+one household command, or one line `ask_egab: <specific question>`.
+A chat request spends one actor turn. EGAB sees this task, your chat messages and the actions
+and observations you actually executed; it never executes actions and its advice is unverified.
+Ask whenever the public history leaves progress unclear; you do not need to be stuck first.
+Requests left in this episode: {requests}."""
+CHAT_TAILS = {4: CHAT_TAIL, 5: CHAT_TAIL_PLAIN}
+
 HELP = """An optional assistant, EGAB, can help interpret observations or plan next steps.
 When stuck or unsure, you may output: ask_egab: <specific question>.
 If EGAB asks for context, gather observations, then use ask_egab: <your answer>.
@@ -189,7 +201,9 @@ def write_new(path, value):
         stream.write("\n")
 
 
-def freeze(pilot_root, out, task_ids=None):
+def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=False):
+    if revision not in CHAT_TAILS:
+        raise ValueError(f"Unknown collaboration interface revision: {revision}")
     pilot_root = pilot_root.resolve(strict=True)
     previous = json.loads((pilot_root / "pilot-plan.json").read_text())
     if previous["split"] != "valid_seen" or previous["max_decisions"] != 29:
@@ -219,7 +233,7 @@ def freeze(pilot_root, out, task_ids=None):
     prompts = json.loads((pilot_root / "sag-upstream/prompots/alfworld_3prompts_1.json").read_text())
     plan = {
         "schema": "egab.alfworld.collaboration.v1", "arms": list(ARMS),
-        "collaboration_interface_revision": 4,
+        "collaboration_interface_revision": revision,
         "campaign": out.name,
         "paper": previous["paper"], "upstream_commit": previous["upstream_commit"],
         "model": previous["model"], "model_revision": previous["model_revision"],
@@ -249,6 +263,8 @@ def freeze(pilot_root, out, task_ids=None):
             "low_actor_budget": f"at most once per episode: on the final {AUTO_HELP_REMAINING_CALLS} actor calls",
         },
         "egab_instruction_placement": "appended immediately before the trailing continuation marker of the native transcript, never prepended",
+        "egab_notice_text": CHAT_TAILS[revision].replace("{requests}", "<requests>"),
+        "egab_hard_request_ceiling": hard_request_ceiling,
         "egab_post_reply_action_required": False,
         "egab_host_validation_feedback": False,
         "online_sft": False, "online_demo_updates": False,
@@ -414,9 +430,18 @@ class ChatActor:
     depend on the actor choosing to be stuck first.
     """
 
-    def __init__(self, generation, session, max_actor_calls=29, max_requests=None):
+    def __init__(self, generation, session, max_actor_calls=29, max_requests=None, revision=4,
+                 hard_request_ceiling=False):
         self.generation, self.session = generation, session
         self.max_actor_calls = max_actor_calls
+        # Without the hard ceiling an actor that keeps emitting ``ask_egab:``
+        # after its request allowance is spent keeps spending actor turns on
+        # refusals. That is what revision 5 did (293 attempts, 48 deliveries).
+        # A campaign that declares the hard ceiling ends the episode instead.
+        self.hard_request_ceiling = hard_request_ceiling
+        # Revision 5 keeps every revision-4 behaviour and changes only the
+        # wording of the tail notice.
+        self.notice = CHAT_TAILS.get(revision, CHAT_TAIL)
         # An explicit request ceiling is what enables automatic check-ins; the
         # frozen revision 2/3 campaigns constructed this class without one.
         self.max_requests = max_requests
@@ -484,7 +509,7 @@ class ChatActor:
 
     def _actor_prompt(self, prompt):
         remaining = self._requests_left()
-        instruction = CHAT_TAIL.format(requests="unlimited" if remaining is None else remaining)
+        instruction = self.notice.format(requests="unlimited" if remaining is None else remaining)
         if self.exchanges:
             instruction = ("EGAB CHAT SO FAR (optional, unverified advice; the public transcript is "
                            "the evidence):\n"
@@ -505,6 +530,11 @@ class ChatActor:
             if not match:
                 return output
             self.consecutive_thinks = 0
+            if self.hard_request_ceiling and self._requests_left() == 0:
+                # The allowance is spent, so the next ask could only be refused.
+                # Ending the episode here is what a bounded harness should do;
+                # the unbounded variant is what revision 5 measured.
+                raise BenchmarkLimit("request_ceiling_reached")
             self._consult(match.group(1).strip(), "voluntary")
 
 
@@ -857,7 +887,8 @@ def run(plan, out):
                 revision = plan.get("collaboration_interface_revision", 1)
                 if revision >= 4:
                     actor = ChatActor(generation, session, plan["max_actor_calls"],
-                                      max_requests=plan["egab_max_requests"])
+                                      max_requests=plan["egab_max_requests"], revision=revision,
+                                      hard_request_ceiling=plan.get("egab_hard_request_ceiling", False))
                 elif revision >= 2:
                     actor = ChatActor(generation, session, plan["max_actor_calls"])
                 else:
@@ -948,13 +979,26 @@ def analyze(out):
         assert row["egab_requests"] == len(receipt["egab_exchanges"])
         revision = plan.get("collaboration_interface_revision", 1)
         if revision >= 4:
-            # Either ceiling can end the chat stream, so both bound the count.
-            request_limit = min(plan["max_actor_calls"], plan["egab_max_requests"])
+            # An ask the request ceiling refuses still costs an actor turn, so a
+            # refused ask is an attempt and never a delivery. Attempts are
+            # bounded by the actor-call ceiling, deliveries by the request
+            # ceiling; asserting both keeps an over-asking actor in the record
+            # instead of rejecting its receipt.
+            assert row["egab_requests"] <= plan["max_actor_calls"]
+            delivered = sum(item["reply"].get("status") != "request_limit"
+                            for item in receipt["egab_exchanges"])
+            assert delivered <= plan["egab_max_requests"]
+            if plan.get("egab_hard_request_ceiling"):
+                # With the ceiling enforced at run time no ask is ever refused:
+                # the episode stops at the attempt that would have exceeded it.
+                assert not any(item["reply"].get("status") == "request_limit"
+                               for item in receipt["egab_exchanges"])
+                if row["limit_reason"] == "request_ceiling_reached":
+                    assert delivered == plan["egab_max_requests"]
         elif revision >= 2:
-            request_limit = plan["max_actor_calls"]
+            assert row["egab_requests"] <= plan["max_actor_calls"]
         else:
-            request_limit = plan["egab_max_requests"]
-        assert row["egab_requests"] <= request_limit
+            assert row["egab_requests"] <= plan["egab_max_requests"]
         assert row["egab_auto_requests"] == sum(item.get("trigger") != "voluntary" for item in receipt["egab_exchanges"])
         assert row["egab_voluntary_requests"] == sum(item.get("trigger") == "voluntary" for item in receipt["egab_exchanges"])
         exchanges = receipt["egab_exchanges"]
@@ -974,6 +1018,14 @@ def analyze(out):
                 # the native transcript and its demonstrations stay unchanged.
                 assert re.search(r"Requests left in this episode: (?:\d+|unlimited)\.\n>$",
                                  call["prompt"])
+                if revision >= 5:
+                    # Revision 5 differs from revision 4 only in this text, so
+                    # the run must reproduce the frozen notice byte for byte.
+                    template = plan["egab_notice_text"].replace("<requests>", "{requests}")
+                    match = re.search(r"Requests left in this episode: (\d+|unlimited)\.\n>$",
+                                      call["prompt"])
+                    expected = template.format(requests=match.group(1))
+                    assert call["prompt"].endswith(expected + "\n>"), "Revision-5 notice drifted"
             assert all(item.get("trigger") in ("voluntary", "stagnation", "low_actor_budget")
                        for item in exchanges)
             assert sum(item["trigger"] == "stagnation" for item in exchanges) <= 1
@@ -1103,11 +1155,18 @@ def main(argv=None):
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--tasks", nargs="+", help="Optional task IDs for a diagnostic smoke campaign")
+    parser.add_argument("--collaboration-revision", type=int, default=4,
+                        help="Frozen interface revision to write (4 or 5); --freeze only")
+    parser.add_argument("--hard-request-ceiling", action="store_true",
+                        help="Freeze the episode to end at the first ask past the request "
+                             "allowance instead of recording a refusal; --freeze only")
     args = parser.parse_args(argv)
     if args.freeze:
         if args.pilot_root is None:
             parser.error("--freeze requires --pilot-root")
-        result = freeze(args.pilot_root, args.out, task_ids=args.tasks)
+        result = freeze(args.pilot_root, args.out, task_ids=args.tasks,
+                        revision=args.collaboration_revision,
+                        hard_request_ceiling=args.hard_request_ceiling)
         print(json.dumps({"status": "frozen", "episodes": len(result["schedule"]), "plan": str(args.out / "plan.json")}))
     elif args.analyze:
         if args.tasks:

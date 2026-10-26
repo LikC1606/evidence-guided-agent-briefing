@@ -1,0 +1,138 @@
+# Where the collaboration notice goes (claim record, 2026-10-26)
+
+Small-paper candidate. One claim, one instrument, eight frozen campaigns that
+all share the same 24 receipt slots. This note records the claim, the evidence
+table, the controls that survive, and what must not be claimed.
+
+## Claim
+
+Appending the optional-collaboration notice at the generation boundary, after
+the unchanged native transcript and immediately before its `>` continuation
+marker, on the first actor call of the episode, makes a pinned 7B ReAct actor
+stop executing environment actions. The
+same notice placed before the transcript, or omitted entirely, leaves the
+actor's behaviour essentially unchanged. The degenerate mode the actor falls
+into depends on which continuation the notice names (`think:` → thought loop,
+`ask_egab:` → question loop), but every mode reached this way costs the
+paired comparison.
+
+Two qualifications, both measured:
+
+- The degenerate **mode** is chosen by the continuation the notice names. rev5
+  is rev4 with a single clause deleted from the notice; think turns fell 241 → 6
+  while ask turns rose 4 → 292. "The `think:` token causes the collapse" is
+  therefore false. The menu shape decides *which* loop, not *whether*.
+- The damage requires the notice on the **first** call. v6, v7 and v11 also put
+  instruction text at the boundary, but only once an exchange exists, and they
+  stay at 7–9/12. Each of v6, v7 and v11 had exactly five episodes that
+  received a boundary notice later in the episode, and two succeeded in each
+  campaign (6/15). A late boundary notice is survivable, an opening one is not.
+  Pooled over the eight campaigns, episodes whose first actor call carried the
+  boundary notice won 3/36 against 42/60 for every other episode
+  (one-sided Fisher p = 1.3e-9).
+
+The claim is about **placement**, not about collaboration quality, not about the
+EGAB tool's usefulness, and not about any model other than the pinned
+`Qwen/Qwen2.5-7B-Instruct`.
+
+## Instrument
+
+12 previously exposed ALFWorld `valid_seen` tasks, paired arms
+(`react_baseline`, `react_egab`), one greedy pass, seed 20261022, frozen budgets
+(`max_actor_calls 29`, 45 generation calls/episode, 4500 generated tokens,
+`egab_max_requests 4`, 900 s/episode). Host, weights, tasks, seeds and budgets
+are identical in every campaign; only the actor-facing prompt layout changes.
+Baseline traces, prompts and raw outputs are byte-identical across all eight
+campaigns and across each campaign's own `plan.json`, so every difference below
+is attributable to the intervention and not to host drift.
+
+## Evidence
+
+Paired exact McNemar, 12 pairs per row.
+
+| layout | campaign | baseline | egab | W | L | ties | p |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| absent | v7 | 9/12 | 9/12 | 0 | 0 | 12 | 1.000 |
+| absent | v11 | 9/12 | 9/12 | 0 | 0 | 12 | 1.000 |
+| front | v2 | 9/12 | 8/12 | 1 | 2 | 9 | 1.000 |
+| front | v6 | 9/12 | 9/12 | 1 | 1 | 10 | 1.000 |
+| front | rev3 | 9/12 | 7/12 | 1 | 3 | 8 | 0.625 |
+| tail | rev1 | 9/12 | 1/12 | 1 | 9 | 2 | 0.0215 |
+| tail | rev4 | 9/12 | 2/12 | 0 | 7 | 5 | 0.0156 |
+| tail | rev5 | 9/12 | 0/12 | 0 | 9 | 3 | 0.0039 |
+
+Pooled: absent W 0 / L 0 (p = 1.00); front W 3 / L 6 (p = 0.508);
+tail W 1 / L 25 (p = 8.0e-7); new-actor subset rev4+rev5 W 0 / L 16 (p = 3.1e-5).
+
+Task-matched front-versus-tail, per task over three campaigns each: front
+out-succeeds tail on 9 of 12 tasks and loses on none, sign test p = 0.0039;
+pooled egab successes 24/36 versus 3/36.
+
+Behavioural mechanism, actor outputs over all 12 egab episodes:
+
+| layout | actor calls | think | ask | env actions | env steps |
+| --- | --- | --- | --- | --- | --- |
+| baseline | 225 | 45 | 0 | 180 | 182 |
+| absent v7 | 229 | 50 | 0 | 179 | 173 |
+| absent v11 | 226 | 53 | 0 | 173 | 169 |
+| front v2 | 224 | 47 | 0 | 177 | 179 |
+| front v6 | 222 | 47 | 0 | 175 | 177 |
+| front rev3 | 237 | 58 | 0 | 179 | 182 |
+| tail rev1 | 329 | 197 | 4 | 128 | 132 |
+| tail rev4 | 314 | 241 | 4 | 69 | 69 |
+| tail rev5 | 348 | 6 | 292 | 50 | 50 |
+
+Every non-tail cell sits at 169–182 environment actions. Both tail cells sit at
+69 and 50, and 10 of the 12 rev5 episodes executed **zero** environment steps.
+
+## The single-switch experiment (rev5)
+
+rev5 is rev4 with exactly one clause deleted from the tail notice:
+`` `think: <reasoning>`, `` and the `one of: ` prefix that introduced the
+three-way menu. Nothing else differs — same source snapshot apart from that
+string, same schedule, same seeds, same budgets, same weights, and the revision-5
+`plan.json` differs from revision 4 only in `campaign`,
+`collaboration_interface_revision` and `egab_notice_text`.
+
+Outcome: success fell from 2/12 to 0/12 (W 0, L 9, p = 0.0039 for the paired
+test against the shared baseline), while the actor's mode flipped from a
+thought loop to a question loop: think 241 → 6, ask 4 → 292. The named
+continuation, not the notice's presence at the boundary, selects the degenerate
+mode. The literal claim "the `` `think:` `` menu token causes the collapse" is
+falsified by this run and is retired.
+
+## Honest limitations
+
+- Twelve previously exposed `valid_seen` tasks, one greedy pass per cell. This
+  is a development-only instrument; it is not an unseen-test claim.
+- One model, one benchmark, one prompt family. No transfer claim.
+- The eight campaigns are a sequence of design revisions, not a pre-registered
+  factorial. The tail cells also differ from the front/absent cells in the
+  actor class that serves them, so the cleanest comparison is the
+  new-actor subset (rev4, rev5) plus the within-rev4 internal control, which
+  gives 2/2 successes in the two episodes that never exchanged a message versus
+  0/10 in the ten that did (one-sided Fisher p = 0.0152).
+- rev5 needed a documented analysis repair. Its actors keep emitting
+  `ask_egab:` after the four-request ceiling — 293 attempts against 48 delivered
+  requests across the campaign, 245 replies refused with
+  `status: "request_limit"` — so the frozen revision-4 bound
+  (`assert row["egab_requests"] <= min(max_actor_calls, egab_max_requests)`)
+  rejected the receipts. The bound was wrong, not the data: a refused ask still
+  costs an actor turn, so attempts are bounded by `max_actor_calls` and only
+  deliveries by `egab_max_requests`. `analyze()` now asserts the two separately
+  and rev5 has an `analysis.json` (sha `8b22dd68...`) recomputed from the
+  untouched receipts. Re-running the patched analyzer over rev4 reproduces its
+  frozen `analysis.json` byte for byte, and rev1/v2/v6/v7/v11/rev3 reproduce
+  their published p-values, so nothing previously reported moves. The unbounded
+  asking is itself part of the reported failure mode; the missing runtime bound
+  is a harness gap that is still open.
+- The claim says nothing about whether EGAB's advice is good. Advice content was
+  audited clean in v6/v11 and the collapse appears in episodes whose advice was
+  never delivered.
+
+## Not claimed
+
+EGAB improves ALFWorld success (dead: rev4 was a significant loss). A
+collaboration notice placed at the boundary is a safe default (false). The
+collapse reproduces on any instruction-following model (untested). Token or
+wall-clock savings attributable to collaboration (none measured).

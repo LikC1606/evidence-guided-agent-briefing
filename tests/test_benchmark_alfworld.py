@@ -10,7 +10,7 @@ import pytest
 from scripts.agent_model import ModelReply
 from scripts.benchmark_alfworld import (ACTOR_CONVERSATION_MAX_CHARS,
                                         AUTO_HELP_RECENT_OUTPUTS, AUTO_HELP_THINK_STREAK,
-                                        CHAT_TAIL, FEEDBACK_PROPOSAL_MAX_CHARS,
+                                        CHAT_TAIL, CHAT_TAIL_PLAIN, FEEDBACK_PROPOSAL_MAX_CHARS,
                                         PUBLIC_DEMO_FAMILY_KEYS, BenchmarkLimit, ChatActor,
                                         CooperatingActor, SharedGeneration, SupportModel,
                                         analyze, command_feedback, demonstration_manifest, freeze,
@@ -168,6 +168,66 @@ def test_freeze_pins_the_two_public_demo_hashes_for_every_family(tmp_path):
     assert plan["egab_post_reply_action_required"] is False
     assert plan["egab_host_validation_feedback"] is False
     assert {"scripts/collaboration_domain.py", "scripts/collaboration_information.py"} <= set(plan["source_hashes"])
+    # Revision 4 records the exact notice it froze, so a later run cannot
+    # silently drift to different wording at the same revision number.
+    assert plan["egab_notice_text"] == CHAT_TAIL.replace("{requests}", "<requests>")
+
+
+def test_freeze_revision_5_switches_only_the_notice_text(tmp_path):
+    pilot = tmp_path / "pilot"
+    pilot.mkdir()
+    tasks = [{"id": "pick_and_place", "family": "pick_and_place"}]
+    previous = {"split": "valid_seen", "max_decisions": 29, "tasks": tasks,
+                "paper": "test paper", "upstream_commit": "pinned", "model": "test model",
+                "model_revision": "pinned", "train_eval": "eval_in_distribution"}
+    (pilot / "pilot-plan.json").write_text(json.dumps(previous))
+    prompts = public_prompt_fixture()
+    for name in ("run_pilot.py", "upstream-base-config.yaml", "sag-upstream/SAG_alfworld.py",
+                 "hf-pinned-tree.json", "model-path.txt"):
+        path = pilot / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("frozen fixture")
+    prompt_path = pilot / "sag-upstream/prompots/alfworld_3prompts_1.json"
+    prompt_path.parent.mkdir(parents=True)
+    prompt_path.write_text(json.dumps(prompts))
+    four = freeze(pilot, tmp_path / "campaign4")
+    five = freeze(pilot, tmp_path / "campaign5", revision=5)
+    assert five["collaboration_interface_revision"] == 5
+    assert five["egab_notice_text"] == CHAT_TAIL_PLAIN.replace("{requests}", "<requests>")
+    assert "`think: <reasoning>`" not in five["egab_notice_text"]
+    # Everything except the identity fields is shared with revision 4.
+    differing = {key for key in four if four[key] != five[key]}
+    assert differing == {"campaign", "collaboration_interface_revision", "egab_notice_text"}
+    with pytest.raises(ValueError, match="Unknown collaboration interface revision"):
+        freeze(pilot, tmp_path / "campaign6", revision=6)
+
+
+def test_freeze_records_the_hard_request_ceiling_as_its_own_switch(tmp_path):
+    pilot = tmp_path / "pilot"
+    pilot.mkdir()
+    tasks = [{"id": "pick_and_place", "family": "pick_and_place"}]
+    previous = {"split": "valid_seen", "max_decisions": 29, "tasks": tasks,
+                "paper": "test paper", "upstream_commit": "pinned", "model": "test model",
+                "model_revision": "pinned", "train_eval": "eval_in_distribution"}
+    (pilot / "pilot-plan.json").write_text(json.dumps(previous))
+    prompts = public_prompt_fixture()
+    for name in ("run_pilot.py", "upstream-base-config.yaml", "sag-upstream/SAG_alfworld.py",
+                 "hf-pinned-tree.json", "model-path.txt"):
+        path = pilot / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("frozen fixture")
+    prompt_path = pilot / "sag-upstream/prompots/alfworld_3prompts_1.json"
+    prompt_path.parent.mkdir(parents=True)
+    prompt_path.write_text(json.dumps(prompts))
+    plain = freeze(pilot, tmp_path / "campaign", revision=5)
+    bounded = freeze(pilot, tmp_path / "campaign-bounded", revision=5,
+                     hard_request_ceiling=True)
+    assert plain["egab_hard_request_ceiling"] is False
+    assert bounded["egab_hard_request_ceiling"] is True
+    # The bound is a host switch, not a prompt change: the notice is identical.
+    assert bounded["egab_notice_text"] == plain["egab_notice_text"]
+    differing = {key for key in plain if plain[key] != bounded[key]}
+    assert differing == {"campaign", "egab_hard_request_ceiling"}
 
 
 def test_host_normalization_checks_raw_proposal_before_stripping_action_prefix():
@@ -538,6 +598,53 @@ def test_chat_actor_appends_its_notice_at_the_continuation_point():
     assert not helper.requests and not actor.exchanges
 
 
+def test_revision_5_notice_differs_from_revision_4_only_by_the_think_menu():
+    helper = Helper()
+    session = EGAB(helper).start("Find the plate")
+    native = "NATIVE TASK TRANSCRIPT\n[END PUBLIC EXAMPLE react_put_1]\n>"
+    generation = Generation("go to cabinet 1")
+    actor = ChatActor(generation, session, max_actor_calls=29, max_requests=4, revision=5)
+    assert actor.complete(native) == "go to cabinet 1"
+    prompt = generation.prompts[0]
+    assert prompt.endswith(CHAT_TAIL_PLAIN.format(requests=4) + "\n>")
+    assert "`think: <reasoning>`" not in prompt
+    assert "`ask_egab: <specific question>`" in prompt
+    assert prompt.index("[END PUBLIC EXAMPLE react_put_1]") < prompt.index(
+        "OPTIONAL COLLABORATION TOOL:")
+    assert CHAT_TAIL_PLAIN == CHAT_TAIL.replace(
+        "one of: `think: <reasoning>`, one household command", "one household command")
+
+
+def test_hard_request_ceiling_stops_the_episode_instead_of_refusing_forever():
+    replies = [{"message": "Advice %d." % i, "sources": []} for i in range(4)]
+    session = EGAB(Helper(*replies), config=CollaborationConfig(max_requests=4)).start(
+        "Find the plate")
+    generation = Generation(*("ask_egab: question %d" % i for i in range(8)), "go to cabinet 1")
+    actor = ChatActor(generation, session, max_actor_calls=29, max_requests=4,
+                      hard_request_ceiling=True)
+    # Four asks are delivered; the fifth would have been refused, so the episode
+    # ends there instead of spending turns on refusals.
+    with pytest.raises(BenchmarkLimit, match="request_ceiling_reached"):
+        actor.complete("TASK TRACE\n>")
+    assert len(actor.exchanges) == 4
+    assert all(item["reply"]["status"] != "request_limit" for item in actor.exchanges)
+    assert len(generation.calls) == 5
+
+    # The same script without the bound spends every remaining turn on refusals.
+    session = EGAB(Helper(*replies), config=CollaborationConfig(max_requests=4)).start(
+        "Find the plate")
+    generation = Generation(*("ask_egab: question %d" % i for i in range(8)), "go to cabinet 1")
+    actor = ChatActor(generation, session, max_actor_calls=8, max_requests=4)
+    with pytest.raises(BenchmarkLimit, match="actor_call_limit"):
+        actor.complete("TASK TRACE\n>")
+    # Nine exchanges: one low-budget check-in (the whole allowance sits inside the
+    # final eight calls) plus eight voluntary asks. The check-in spends one of the
+    # four deliveries, so five asks are refused, and five actor turns that could
+    # have been environment actions are spent on refusals instead.
+    assert len(actor.exchanges) == 9
+    assert sum(item["reply"]["status"] == "request_limit" for item in actor.exchanges) == 5
+
+
 def test_chat_actor_stagnation_and_budget_checks_are_each_bounded_once():
     helper = Helper({"message": "Go to cabinet 1.", "sources": []},
                     {"message": "Report the remaining steps.", "sources": []})
@@ -797,6 +904,102 @@ def test_analysis_scopes_the_revision_4_notice_check_to_the_egab_arm(tmp_path):
         paths[arm].write_text(originals[arm])
     assert notice in json.loads(originals["react_egab"])["model_calls"][0]["prompt"]
     assert notice not in json.loads(originals["react_baseline"])["model_calls"][0]["prompt"]
+
+
+def revision_4_ceiling_fixture(root):
+    """One paired episode whose egab actor asks past the request ceiling."""
+    plan = {"scope": "synthetic request-ceiling fixture",
+            "tasks": [{"id": "task", "family": "pick_and_place"}],
+            "schedule": [{"task": "task", "arm": arm} for arm in ("react_baseline", "react_egab")],
+            "collaboration_interface_revision": 4, "native_step_limit": 50,
+            "max_generation_calls_per_episode": 45, "max_actor_calls": 29,
+            "egab_max_model_calls": 8, "max_generated_tokens": 4500,
+            "egab_max_requests": 4, "actor_max_new_tokens": 100, "egab_max_new_tokens": 256,
+            "egab_max_delivery_chars": 12000}
+    (root / "plan.json").write_text(json.dumps(plan))
+
+    def exchange(index, status):
+        return {"question": f"question {index}", "trigger": "voluntary",
+                "context": {"actor_calls_used": index, "actor_calls_remaining": 29 - index},
+                "recent_main_agent_outputs": [],
+                "reply": {"reply_id": f"reply-{index:06d}", "status": status,
+                          "message": "advice", "sources": [], "delivered_evidence": []}}
+
+    rows = []
+    for arm in ("react_baseline", "react_egab"):
+        helped = arm == "react_egab"
+        prompt = "TASK TRACE\n" + (CHAT_TAIL.format(requests=1) + "\n" if helped else "") + ">"
+        # Four delivered replies and two refused asks: six actor turns were spent
+        # talking, but only four requests ever reached the tool.
+        exchanges = [exchange(i, "ok") for i in range(4)] + [exchange(i, "request_limit")
+                                                             for i in range(4, 6)] if helped else []
+        row = {"task": "task", "arm": arm, "success": not helped, "error": None,
+               "limit_reason": "actor_call_limit" if helped else None,
+               "steps": 1, "model_calls": 1, "actor_calls": 1, "egab_calls": 0,
+               "generated_tokens": 3, "prompt_tokens": 10, "egab_requests": len(exchanges),
+               "egab_auto_requests": 0, "egab_voluntary_requests": len(exchanges), "seconds": 1}
+        receipt = {"row": row,
+                   "trace": [{"action": "look", "observation": "public",
+                              "won": not helped, "done": not helped, "within_wall_budget": True}],
+                   "model_calls": [{"status": "completed", "role": "actor", "prompt": prompt,
+                                    "generated_tokens": 3, "max_new_tokens": 100, "prompt_tokens": 10}],
+                   "egab_events": [{"event": "main_observation", "action": "look",
+                                    "observation": "public"}] if helped else [],
+                   "egab_report": {"model_calls": 0, "requests": 4} if helped else None,
+                   "egab_exchanges": exchanges, "initial_observation": "same visible task"}
+        (root / f"task--{arm}.json").write_text(json.dumps(receipt))
+        rows.append(row)
+    (root / "rows.json").write_text(json.dumps(rows))
+
+
+def test_analysis_rejects_a_refusal_when_the_run_enforced_the_request_ceiling(tmp_path):
+    revision_4_ceiling_fixture(tmp_path)
+    plan = json.loads((tmp_path / "plan.json").read_text())
+    plan["egab_hard_request_ceiling"] = True
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+
+    path = tmp_path / "task--react_egab.json"
+    receipt = json.loads(path.read_text())
+    # A bounded run never reaches the tool with an over-allowance ask: the
+    # episode stops first, so the receipt carries four deliveries and no refusal.
+    receipt["egab_exchanges"] = receipt["egab_exchanges"][:4]
+    receipt["row"].update(egab_requests=4, egab_voluntary_requests=4,
+                          limit_reason="request_ceiling_reached")
+    path.write_text(json.dumps(receipt))
+    rows = json.loads((tmp_path / "rows.json").read_text())
+    for row in rows:
+        if row["arm"] == "react_egab":
+            row.update(egab_requests=4, egab_voluntary_requests=4,
+                       limit_reason="request_ceiling_reached")
+    (tmp_path / "rows.json").write_text(json.dumps(rows))
+    assert analyze(tmp_path)["receipts_verified"] == 2
+
+    # A refusal under the bound is a harness bug, not behaviour worth recording.
+    receipt["egab_exchanges"][3]["reply"]["status"] = "request_limit"
+    path.write_text(json.dumps(receipt))
+    with pytest.raises(AssertionError):
+        analyze(tmp_path)
+
+
+def test_analysis_counts_refused_asks_as_attempts_not_deliveries(tmp_path):
+    revision_4_ceiling_fixture(tmp_path)
+    assert analyze(tmp_path)["receipts_verified"] == 2
+
+    path = tmp_path / "task--react_egab.json"
+    receipt = json.loads(path.read_text())
+    # A fifth delivered reply breaks the request ceiling even though the attempt
+    # count stays inside the actor-call allowance.
+    receipt["egab_exchanges"][1]["reply"]["status"] = "ok"
+    receipt["egab_exchanges"][4]["reply"]["status"] = "ok"
+    receipt["egab_exchanges"].append(deepcopy(receipt["egab_exchanges"][0]))
+    receipt["egab_exchanges"][-1]["reply"]["status"] = "ok"
+    receipt["row"].update(egab_requests=7, egab_voluntary_requests=7)
+    path.write_text(json.dumps(receipt))
+    rows = json.loads((tmp_path / "rows.json").read_text())
+    rows[-1] = receipt["row"]
+    (tmp_path / "rows.json").write_text(json.dumps(rows))
+    with pytest.raises(AssertionError):
+        analyze(tmp_path)
 
 
 def test_analysis_rejects_generated_token_overrun_even_with_matching_summary(tmp_path):

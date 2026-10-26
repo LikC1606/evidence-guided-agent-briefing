@@ -1,6 +1,6 @@
 # ALFWorld 协作 Agent 开发测试
 
-## 当前接入：显式聊天 interface revision 4
+## 当前接入：显式聊天 interface revision 4/5
 
 2026-10-26 新冻结设置 collaboration_interface_revision=4，仍使用共同 `session.as_tool()`，helper 只回复 message/sources，观察问题直接写在正文中。宿主对话保留 sources 和有界 delivered_evidence。主 Agent 的普通 thought/action 直接回原宿主，不增加帮助后强制动作、归一化重试或宿主校验反馈。宿主继续只回传实际公开动作和观察，EGAB 没有环境执行权；原生终止与评分不变。会话配置累计求助 / 模型预算及共享 episode deadline，每轮仅交付有界的必要证据。
 
@@ -10,7 +10,7 @@ revision 4 相对 revision 3 只改三处，均来自 revision 3 首次真实复
 - **对话投影**：一旦本集出现过交流，说明前面再插入本集已交付对话的有界投影（只含 `reply_id`/`status`/`message`），因此最新建议同样落在续写点前，而不是留在历史中段。
 - **有界自动 check-in**：恢复 v11 的 stagnation 与低预算两类自动咨询，两者每集各至多一次；只有调用方显式声明求助上限（`egab_max_requests`）时启用，revision 2/3 的冻结重放保持纯聊天语义。
 
-revision 4 目前只通过公开合成 caller 合同、对应 analysis fixture 和单元测试，尚未接真实模型；这一轮没有新的成功率、成本或行为证据。下述 revision 3、v11、v7 和更早实验保持各自冻结，不能当作当前 interface 的效果。
+revision 4 与 revision 5 都已经接真实模型各跑完一轮 12 任务配对，结果分别见“公开证据与命令身份：revision 4”和“单变量对照：revision 5”。结论是反向的：把说明放到续写点前使主 Agent 基本停止执行环境动作，EGAB 臂 2/12 与 0/12，均显著低于共享 baseline 的 9/12。revision 5 只删掉说明里的 `think:` 菜单项，把 think 循环换成 ask 循环，成功率没有回升。各区段仍各自冻结、不得拼接分数。
 
 ## 历史实验
 
@@ -287,7 +287,7 @@ v11 资产：[冻结合同](../../egab-core-research-20261016/alfworld-collabora
 
 ## 接口重构：revision 4
 
-日期：2026-10-26。这次只改接入接口，不改动任何历史冻结产物：v11、rev3 及更早 campaign 的 `plan.json`、`source/` 快照、`run/` 与审计文件保持原样，仍按各自冻结的 revision 重放。revision 4 尚未接真实模型，下面全部是接口合同和工程测试证据，没有任何成功率或成本结论。
+日期：2026-10-26。这次只改接入接口，不改动任何历史冻结产物：v11、rev3 及更早 campaign 的 `plan.json`、`source/` 快照、`run/` 与审计文件保持原样，仍按各自冻结的 revision 重放。revision 4 与 revision 5 都已接真实模型跑完 12 题配对（结果见下文两节），结论是否定的：两条 revision 都显著变差。本节只记接口合同与工程测试；成功率与成本结论一律以冻结 campaign 的 `analysis.json` 为准。
 
 ### 改了什么
 
@@ -311,10 +311,73 @@ v11 资产：[冻结合同](../../egab-core-research-20261016/alfworld-collabora
 - 每个交流的 `trigger` 属于 `voluntary`/`stagnation`/`low_actor_budget`，两类自动触发器各自计数至多一，`voluntary` 交流不带 `automatic_trigger`。
 - `context` 只含 `actor_calls_used`、`actor_calls_remaining`、`automatic_trigger`，剩余调用数与冻结上限自洽；低预算交流的已用调用数必须已进入最后八次。
 - 回复序列化长度不超 `egab_max_delivery_chars`，且不出现 `followup`/`response_required` 之类的回复后强制字段。
-- 求助数上界取 `min(max_actor_calls, egab_max_requests)`，因为两类上限都可能终止聊天流。
+- 求助计数分成两个上界：被拒绝的求助（`reply.status == "request_limit"`）仍然消耗一次主 Agent 调用，所以它的上界是 `max_actor_calls`；真正送达工具的求助数不得超过 `egab_max_requests`。早先两者合并成 `min(max_actor_calls, egab_max_requests)` 的写法会把一个反复越界发问的 actor 判成回执不合法，而不是把越界发问记成行为证据。
 
-`tests/test_benchmark_alfworld.py` 新增三项针对 revision 4 的用例：说明落在续写点前且示范仍在提示开头、两类自动 check-in 各只发生一次、主动求助的后续提示同时含本集对话与剩余请求数；并断言不带求助上限构造的 `ChatActor` 保持 revision 2/3 的零自动咨询语义。`tests/test_collaboration_callers_v8.py` 的宿主合同断言同步改为尾部布局。当前完整结果：`tests/test_benchmark_alfworld.py` 与 `tests/test_collaboration_callers_v8.py` 共 64 项通过；`pytest tests -k "alfworld or collaboration or chat"` 通过 471 项、跳过 2 项。
+`tests/test_benchmark_alfworld.py` 新增三项针对 revision 4 的用例：说明落在续写点前且示范仍在提示开头、两类自动 check-in 各只发生一次、主动求助的后续提示同时含本集对话与剩余请求数；并断言不带求助上限构造的 `ChatActor` 保持 revision 2/3 的零自动咨询语义。另有四项：拒绝式求助计入尝试而非送达、冻结时记录 `egab_hard_request_ceiling` 且不改提示正文、硬边界下越界发问直接结束本集、硬边界下的回执不得出现 `request_limit`。`tests/test_collaboration_callers_v8.py` 的宿主合同断言同步改为尾部布局。当前完整结果：`tests/test_benchmark_alfworld.py` 与 `tests/test_collaboration_callers_v8.py` 共 71 项通过；`pytest tests -k "alfworld or collaboration or chat"` 通过 476 项、跳过 2 项。
 
 ### 下一步
 
-revision 4 需要单独冻结并重跑完整 12 任务配对，才能回答“(a) 说明放在续写点前是否真的让 7B 主 Agent 用起可选入口，(b) 恢复的自动 check-in 是否至少与 v11 相当”，并同时报告调用数、token 和主 Agent 首个输出漂移。在这些数据出现之前，不能说 revision 4 有任何协作收益。真实模型运行与新一轮冻结需要单独授权。
+revision 4 与 revision 5 的回答已经给出，而且是否定的：说明放在续写点前确实让入口被用起来了（revision 4 每集平均 1.92 次、revision 5 每集平均 4 次送达），但代价是主 Agent 不再执行环境动作。下一步只有三个方向，都需要单独授权：
+
+1. 把说明移回提示开头或整段去掉，作为“续写点放置”这一单变量的反向对照；v2/v6/rev3 与 v7/v11 已经分别提供 7–9/12 的证据，缺的是同一代 actor 类的直接对照。
+2. 硬边界已经补上但尚未用于任何 campaign：`ChatActor.complete` 现在可以在送达数用尽时直接抛 `request_ceiling_reached` 结束本集，而不是再记一次 `request_limit` 拒绝。开关是冻结合同里的 `egab_hard_request_ceiling`（`--freeze --hard-request-ceiling`），默认 `false`，只影响宿主侧行为、不改提示正文；已冻结的 revision 4/5 campaign 没有这个键，因此复算结果逐字节不变。要真正验证“问句循环是否由越界发问造成”，需要一次带该开关的新真实模型 campaign。
+3. 换成会主动提问的更强主 Agent；在当前 7B 上，这个接口不存在可测量的协作收益。
+
+在下一条真实模型证据出现之前，不能声称尾部放置有任何收益；现有证据只支持“尾部放置会破坏原生动作循环”。
+
+## 公开证据与命令身份：revision 4
+
+日期：2026-10-26。资产在新建目录 `alfworld-collaboration-rev4-20261026/`，任务、种子、预算、两条公开示范、调度顺序与模型权重与 v11/rev3 相同，没有复用旧输出目录。
+
+| 冻结身份 | SHA256 |
+| --- | --- |
+| 合同 `plan.json` | `99bc6c1ce991fb1cfc0a21506b294e507b173b5701bce70d43db946da613c344` |
+| 快照 `source/scripts/benchmark_alfworld.py` | `1cb2d2a50d7a603d1d378954e826c832829f417fcec56debf23576327a3b9937` |
+| 复算 `run/analysis.json` | `f02ff4ae3621c5a3b7163731ceb650582d6fbd019987c4d65c8ceef8a8f047f8` |
+| 启动脚本 `runtime.sh` | `84af0be7812152014b37643680147c90344f736c26dd6500254db3ae5c296a9f` |
+
+| revision 4 条件 | 原生成功 | 每集模型调用 | 每集主 Agent 调用 | 每集输入 token | 每集生成 token | 每集环境步数 | 每集秒数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 9/12 | 18.75 | 18.75 | 36,476 | 222.67 | 15.17 | 5.87 |
+| EGAB | 2/12 | 29.92 | 26.17 | 75,553 | 876.67 | 5.75 | 14.51 |
+
+成对为 0 胜、7 负、5 平，exact McNemar 双侧 p=0.015625。这是显著变差，不是并列。
+
+两个问题同时有了答案，但答案与设计意图相反：
+
+- **入口确实被用起来了**：每集平均 1.92 次送达求助（v11 为 0.58、revision 3 为 0），两个自动 check-in 各按配额触发。
+- **主 Agent 不再执行动作**：egab 臂 314 次主 Agent 输出里 241 次是纯 `think:`、4 次是 `ask_egab:`，只有 69 次是环境指令，环境步数从 15.17 掉到 5.75。12 集里有 2 集一步未走（revision 3 与 v11 均为 0 集）。
+
+集内对照：12 集里从未发生过交流的 2 集全部成功（2/2），交付过建议的 10 集全部失败（0/10），单侧 Fisher p=0.015152。也就是说，失败不需要建议内容参与；没有收到任何建议的那两集反而赢，说明起作用的不是建议质量，而是“说明出现在续写点”这件事本身。
+
+## 单变量对照：revision 5 删掉 `think:` 菜单项
+
+日期：2026-10-26。revision 5 与 revision 4 只差说明正文的一处：把 `CHAT_TAIL` 里的 `` `think: <reasoning>`, `` 和引入三元菜单的 `one of: ` 前缀删掉，得到 `CHAT_TAIL_PLAIN`。`plan.json` 除 `campaign`、`collaboration_interface_revision`、`egab_notice_text` 外逐项相同，18 个源文件哈希里只有 `scripts/benchmark_alfworld.py` 不同。
+
+| 冻结身份 | SHA256 |
+| --- | --- |
+| 合同 `plan.json` | `f6917c8fd911e7236d81478a0a2ca0a7fd26e19497e003fa37884b476748125f` |
+| 快照 `source/scripts/benchmark_alfworld.py` | `07ff14172ce51aa0631c91509a0a7ac2369b43df6a024993499ec60bfd0844a2` |
+| 复算 `run/analysis.json` | `8b22dd6898307b95021bf9a1775d19a25d1bed3aa99afa74e1ac7f142c731cdb` |
+| 启动脚本 `runtime.sh` | `6414913bae037acf17be49d8f202d4669f95366ca12e501bd5ce2257485d3f10` |
+
+| revision 5 条件 | 原生成功 | 每集模型调用 | 每集主 Agent 调用 | 每集输入 token | 每集生成 token | 每集环境步数 | 每集秒数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 9/12 | 18.75 | 18.75 | 36,476 | 222.67 | 15.17 | 5.81 |
+| EGAB | 0/12 | 35.83 | 29.00 | 99,799 | 1,076.00 | 4.17 | 17.83 |
+
+成对为 0 胜、9 负、3 平，exact McNemar 双侧 p=0.00390625。
+
+行为换了形态，没换结果：
+
+| 条件 | 主 Agent 调用 | `think:` | `ask_egab:` | 环境指令 | 环境步数 | 零步集数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 225 | 45 | 0 | 180 | 182 | 0 |
+| revision 4 | 314 | 241 | 4 | 69 | 69 | 2 |
+| revision 5 | 348 | 6 | 292 | 50 | 50 | 10 |
+
+删掉 `think:` 项后，think 从 241 掉到 6，ask 从 4 升到 292，成功率从 2/12 掉到 0/12。所以“`think:` 这个菜单 token 造成 think 循环”是错的：菜单决定的是掉进哪种非动作循环，续写点放置决定的是还要不要执行动作。rev5 里 10 集在 4 次送达用尽后仍继续发问，全部零环境步。
+
+求助计数需要区分两个量：`rows.json` 的 `egab_requests` 记的是**尝试**（rev5 共 293 次），`egab_report.requests` 记的是**送达**（48 次）；其余 245 次被会话以 `request_limit` 拒绝。`ChatActor.complete` 不会在送达上限用尽后停止接受 `ask_egab:`，因此尝试数可以一路涨到主 Agent 调用上限。这属于 harness 的缺口，数据本身完整：24 份回执、`rows.json` 与复算 `analysis.json` 三次独立核对一致。分析器现在把两个上限分开断言（尝试 ≤ `max_actor_calls`，送达 ≤ `egab_max_requests`），此前合并成 `min(max_actor_calls, egab_max_requests)` 的写法会把这种回执判成不合法。
+
+这个缺口现在有两个出口，互不替代：一是分析器把两个上限分开断言（上段）；二是宿主侧硬边界 `egab_hard_request_ceiling`，冻结时打开后 actor 在送达数用尽时直接以 `request_ceiling_reached` 结束本集，不会再产生 `request_limit` 回执。后者会改变可观测行为，所以只作为新 campaign 的显式开关，不回填到任何已冻结结果。

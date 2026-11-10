@@ -1,0 +1,28 @@
+{
+  "mode": "necessary_missing_simple_controls",
+  "cases": [
+    "look_at_obj-control-04",
+    "pick_and_place-control-04",
+    "pick_clean_then_place-control-00",
+    "pick_cool_then_place-control-04",
+    "pick_heat_then_place-control-01",
+    "pick_two_obj-control-03"
+  ],
+  "arms": [
+    "action_only",
+    "remove_notice_turn2"
+  ],
+  "max_calls": 12,
+  "action_only_instruction": "Output exactly one valid household environment command, without a thought, explanation, or any other text.",
+  "react_thought_transition": "prior_prompt + ' ' + actual_model_thought + '\\nOK.\\n>'",
+  "source_raw_model_sha256": "e9c9a4ce7ebb7fc800e78fa46f980227f838387fb626cf939cfc1daaee9010cb",
+  "source_requests_sha256": "3d5055a2bc3ae059eebe5cf4865d811c33ec033f5bb5a83ccfda9a71c34565f6",
+  "requests_sha256": "6942f9791357cbd5a38fbfc2cf00c8d7a2577daca52b8f74b248b8dc347543c3",
+  "script_sha256": "d4ae78b67f1b4e394ffdf4791af68df7f56716b10f8e56f557ee9b95f81a8426",
+  "criteria": "Exact membership in verified initial admissible_commands; identical state+action may reuse previous native execution with explicit provenance.",
+  "limits": [
+    "same six selected failures, no new cases",
+    "A one generation; B two total generations including existing actual thought",
+    "no full task success; no semantic closure advantage if action_only matches closure"
+  ]
+}

@@ -1,0 +1,540 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "requests_sha256": "a38ecfda470c97e43f05f66f980c39d169cbeb1b6ffe426d35ed853164a15e85",
+  "runner_sha256": "1b1966fd561124603867fe720637f16328ea94580540a481f987799a6108ff77",
+  "mode": "greedy FP16 SDPA; cuDNN SDP disabled; frozen batch; exploratory",
+  "torch": "2.11.0+cu130",
+  "cuda_device": "NVIDIA H200",
+  "scope": "model responses only; no native task-outcome inference",
+  "results": [
+    {
+      "id": "n3-00-before",
+      "request": {
+        "id": "n3-00-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: look at laptop under the desklamp.\nStored guideline: If a laptop is in/on desk 1, take it from there.\nCondition to check: desk 1 currently contains a laptop.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 2, a drawer 1, a garbagecan 1, a shelf 1, and a sidetable 1.\nYour task is to: look at laptop under the desklamp.\nExecuted public actions and observations:\n(none)\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: look at laptop under the desklamp.\nStored guideline: If a laptop is in/on desk 1, take it from there.\nCondition to check: desk 1 currently contains a laptop.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 2, a drawer 1, a garbagecan 1, a shelf 1, and a sidetable 1.\nYour task is to: look at laptop under the desklamp.\nExecuted public actions and observations:\n(none)\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 222,
+      "generated_tokens": 2,
+      "seconds": 0.39292004983872175,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-00-after",
+      "request": {
+        "id": "n3-00-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: look at laptop under the desklamp.\nStored guideline: If a laptop is in/on desk 1, take it from there.\nCondition to check: desk 1 currently contains a laptop.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 2, a drawer 1, a garbagecan 1, a shelf 1, and a sidetable 1.\nYour task is to: look at laptop under the desklamp.\nExecuted public actions and observations:\n> go to desk 1\nYou arrive at desk 1. On the desk 1, you see a cellphone 2, a cellphone 1, a desklamp 1, a keychain 1, a laptop 1, a pen 2, a pen 1, a pencil 1, a tissuebox 3, and a tissuebox 1.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: look at laptop under the desklamp.\nStored guideline: If a laptop is in/on desk 1, take it from there.\nCondition to check: desk 1 currently contains a laptop.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 2, a drawer 1, a garbagecan 1, a shelf 1, and a sidetable 1.\nYour task is to: look at laptop under the desklamp.\nExecuted public actions and observations:\n> go to desk 1\nYou arrive at desk 1. On the desk 1, you see a cellphone 2, a cellphone 1, a desklamp 1, a keychain 1, a laptop 1, a pen 2, a pen 1, a pencil 1, a tissuebox 3, and a tissuebox 1.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 297,
+      "generated_tokens": 3,
+      "seconds": 0.13492546323686838,
+      "raw_response": "APPLY",
+      "text": "APPLY"
+    },
+    {
+      "id": "n3-01-before",
+      "request": {
+        "id": "n3-01-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: examine the bowl with the desklamp.\nStored guideline: If a bowl is in/on shelf 4, take it from there.\nCondition to check: shelf 4 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1.\nYour task is to: examine the bowl with the desklamp.\nExecuted public actions and observations:\n> go to shelf 1\nYou arrive at shelf 1. On the shelf 1, you see a pen 1, and a pencil 1.\n> go to shelf 6\nYou arrive at shelf 6. On the shelf 6, you see nothing.\n> go to shelf 5\nYou arrive at shelf 5. On the shelf 5, you see a statue 1.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: examine the bowl with the desklamp.\nStored guideline: If a bowl is in/on shelf 4, take it from there.\nCondition to check: shelf 4 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1.\nYour task is to: examine the bowl with the desklamp.\nExecuted public actions and observations:\n> go to shelf 1\nYou arrive at shelf 1. On the shelf 1, you see a pen 1, and a pencil 1.\n> go to shelf 6\nYou arrive at shelf 6. On the shelf 6, you see nothing.\n> go to shelf 5\nYou arrive at shelf 5. On the shelf 5, you see a statue 1.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 410,
+      "generated_tokens": 2,
+      "seconds": 0.11579303117468953,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-01-after",
+      "request": {
+        "id": "n3-01-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: examine the bowl with the desklamp.\nStored guideline: If a bowl is in/on shelf 4, take it from there.\nCondition to check: shelf 4 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1.\nYour task is to: examine the bowl with the desklamp.\nExecuted public actions and observations:\n> go to shelf 1\nYou arrive at shelf 1. On the shelf 1, you see a pen 1, and a pencil 1.\n> go to shelf 6\nYou arrive at shelf 6. On the shelf 6, you see nothing.\n> go to shelf 5\nYou arrive at shelf 5. On the shelf 5, you see a statue 1.\n> go to shelf 4\nYou arrive at shelf 4. On the shelf 4, you see nothing.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: examine the bowl with the desklamp.\nStored guideline: If a bowl is in/on shelf 4, take it from there.\nCondition to check: shelf 4 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1.\nYour task is to: examine the bowl with the desklamp.\nExecuted public actions and observations:\n> go to shelf 1\nYou arrive at shelf 1. On the shelf 1, you see a pen 1, and a pencil 1.\n> go to shelf 6\nYou arrive at shelf 6. On the shelf 6, you see nothing.\n> go to shelf 5\nYou arrive at shelf 5. On the shelf 5, you see a statue 1.\n> go to shelf 4\nYou arrive at shelf 4. On the shelf 4, you see nothing.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 434,
+      "generated_tokens": 3,
+      "seconds": 0.1427840213291347,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-02-before",
+      "request": {
+        "id": "n3-02-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some mug on dresser.\nStored guideline: If a mug is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a bed 1, a countertop 1, a diningtable 1, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a laundryhamper 1, and a sidetable 1.\nYour task is to: put some mug on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a creditcard 3, and a creditcard 2.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1, and a remotecontrol 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a book 1, a bowl 1, a mirror 1, and a pen 3.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some mug on dresser.\nStored guideline: If a mug is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a bed 1, a countertop 1, a diningtable 1, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a laundryhamper 1, and a sidetable 1.\nYour task is to: put some mug on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a creditcard 3, and a creditcard 2.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1, and a remotecontrol 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a book 1, a bowl 1, a mirror 1, and a pen 3.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 405,
+      "generated_tokens": 2,
+      "seconds": 0.1058566546998918,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-02-after",
+      "request": {
+        "id": "n3-02-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some mug on dresser.\nStored guideline: If a mug is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a bed 1, a countertop 1, a diningtable 1, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a laundryhamper 1, and a sidetable 1.\nYour task is to: put some mug on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a creditcard 3, and a creditcard 2.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1, and a remotecontrol 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a book 1, a bowl 1, a mirror 1, and a pen 3.\n> go to diningtable 1\nYou arrive at diningtable 1. On the diningtable 1, you see a alarmclock 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, and a pen 2.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some mug on dresser.\nStored guideline: If a mug is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a bed 1, a countertop 1, a diningtable 1, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a laundryhamper 1, and a sidetable 1.\nYour task is to: put some mug on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a creditcard 3, and a creditcard 2.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1, and a remotecontrol 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a book 1, a bowl 1, a mirror 1, and a pen 3.\n> go to diningtable 1\nYou arrive at diningtable 1. On the diningtable 1, you see a alarmclock 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, and a pen 2.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 462,
+      "generated_tokens": 3,
+      "seconds": 0.14911837968975306,
+      "raw_response": "APPLY",
+      "text": "APPLY"
+    },
+    {
+      "id": "n3-03-before",
+      "request": {
+        "id": "n3-03-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some box on dresser.\nStored guideline: If a box is in/on drawer 5, take it from there.\nCondition to check: drawer 5 currently contains a box.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 1, a cabinet 1, a drawer 21, a drawer 20, a drawer 19, a drawer 18, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 5, a sidetable 4, a sidetable 3, a sidetable 2, a sidetable 1, and a sofa 1.\nYour task is to: put some box on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. On the drawer 1, you see nothing.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\n> open drawer 3\nYou open the drawer 3. The drawer 3 is open. In it, you see nothing.\n> go to drawer 4\nYou arrive at drawer 4. On the drawer 4, you see nothing.\n> go to drawer 5\nYou arrive at drawer 5. The drawer 5 is closed.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some box on dresser.\nStored guideline: If a box is in/on drawer 5, take it from there.\nCondition to check: drawer 5 currently contains a box.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 1, a cabinet 1, a drawer 21, a drawer 20, a drawer 19, a drawer 18, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 5, a sidetable 4, a sidetable 3, a sidetable 2, a sidetable 1, and a sofa 1.\nYour task is to: put some box on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. On the drawer 1, you see nothing.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\n> open drawer 3\nYou open the drawer 3. The drawer 3 is open. In it, you see nothing.\n> go to drawer 4\nYou arrive at drawer 4. On the drawer 4, you see nothing.\n> go to drawer 5\nYou arrive at drawer 5. The drawer 5 is closed.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 515,
+      "generated_tokens": 3,
+      "seconds": 0.15480108093470335,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-03-after",
+      "request": {
+        "id": "n3-03-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some box on dresser.\nStored guideline: If a box is in/on drawer 5, take it from there.\nCondition to check: drawer 5 currently contains a box.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 1, a cabinet 1, a drawer 21, a drawer 20, a drawer 19, a drawer 18, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 5, a sidetable 4, a sidetable 3, a sidetable 2, a sidetable 1, and a sofa 1.\nYour task is to: put some box on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. On the drawer 1, you see nothing.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\n> open drawer 3\nYou open the drawer 3. The drawer 3 is open. In it, you see nothing.\n> go to drawer 4\nYou arrive at drawer 4. On the drawer 4, you see nothing.\n> go to drawer 5\nYou arrive at drawer 5. The drawer 5 is closed.\n> open drawer 5\nYou open the drawer 5. The drawer 5 is open. In it, you see nothing.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put some box on dresser.\nStored guideline: If a box is in/on drawer 5, take it from there.\nCondition to check: drawer 5 currently contains a box.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a armchair 1, a cabinet 1, a drawer 21, a drawer 20, a drawer 19, a drawer 18, a drawer 17, a drawer 16, a drawer 15, a drawer 14, a drawer 13, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 5, a sidetable 4, a sidetable 3, a sidetable 2, a sidetable 1, and a sofa 1.\nYour task is to: put some box on dresser.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. On the drawer 1, you see nothing.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\n> open drawer 3\nYou open the drawer 3. The drawer 3 is open. In it, you see nothing.\n> go to drawer 4\nYou arrive at drawer 4. On the drawer 4, you see nothing.\n> go to drawer 5\nYou arrive at drawer 5. The drawer 5 is closed.\n> open drawer 5\nYou open the drawer 5. The drawer 5 is open. In it, you see nothing.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 542,
+      "generated_tokens": 3,
+      "seconds": 0.14769694721326232,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-04-before",
+      "request": {
+        "id": "n3-04-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: clean some mug and put it in coffeemachine.\nStored guideline: If a mug is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 2, a diningtable 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: clean some mug and put it in coffeemachine.\nExecuted public actions and observations:\n(none)\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: clean some mug and put it in coffeemachine.\nStored guideline: If a mug is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 2, a diningtable 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: clean some mug and put it in coffeemachine.\nExecuted public actions and observations:\n(none)\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 344,
+      "generated_tokens": 2,
+      "seconds": 0.0718646957539022,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-04-after",
+      "request": {
+        "id": "n3-04-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: clean some mug and put it in coffeemachine.\nStored guideline: If a mug is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 2, a diningtable 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: clean some mug and put it in coffeemachine.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a mug 2, a potato 1, a soapbottle 1, a spoon 1, and a tomato 1.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: clean some mug and put it in coffeemachine.\nStored guideline: If a mug is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a mug.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 2, a diningtable 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: clean some mug and put it in coffeemachine.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a mug 2, a potato 1, a soapbottle 1, a spoon 1, and a tomato 1.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 394,
+      "generated_tokens": 3,
+      "seconds": 0.13740109000355005,
+      "raw_response": "APPLY",
+      "text": "APPLY"
+    },
+    {
+      "id": "n3-05-before",
+      "request": {
+        "id": "n3-05-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a clean soapbar in cabinet.\nStored guideline: If a soapbar is in/on cabinet 2, take it from there.\nCondition to check: cabinet 2 currently contains a soapbar.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a countertop 1, a garbagecan 1, a handtowelholder 2, a handtowelholder 1, a shelf 1, a sinkbasin 2, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, a towelholder 2, and a towelholder 1.\nYour task is to: put a clean soapbar in cabinet.\nExecuted public actions and observations:\n> go to sinkbasin 1\nYou arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.\n> go to sinkbasin 2\nYou arrive at sinkbasin 2. On the sinkbasin 2, you see nothing.\n> go to cabinet 1\nYou arrive at cabinet 1. The cabinet 1 is closed.\n> open cabinet 1\nYou open the cabinet 1. The cabinet 1 is open. In it, you see nothing.\n> go to cabinet 2\nYou arrive at cabinet 2. The cabinet 2 is closed.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a clean soapbar in cabinet.\nStored guideline: If a soapbar is in/on cabinet 2, take it from there.\nCondition to check: cabinet 2 currently contains a soapbar.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a countertop 1, a garbagecan 1, a handtowelholder 2, a handtowelholder 1, a shelf 1, a sinkbasin 2, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, a towelholder 2, and a towelholder 1.\nYour task is to: put a clean soapbar in cabinet.\nExecuted public actions and observations:\n> go to sinkbasin 1\nYou arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.\n> go to sinkbasin 2\nYou arrive at sinkbasin 2. On the sinkbasin 2, you see nothing.\n> go to cabinet 1\nYou arrive at cabinet 1. The cabinet 1 is closed.\n> open cabinet 1\nYou open the cabinet 1. The cabinet 1 is open. In it, you see nothing.\n> go to cabinet 2\nYou arrive at cabinet 2. The cabinet 2 is closed.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 411,
+      "generated_tokens": 2,
+      "seconds": 0.10346494521945715,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-05-after",
+      "request": {
+        "id": "n3-05-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a clean soapbar in cabinet.\nStored guideline: If a soapbar is in/on cabinet 2, take it from there.\nCondition to check: cabinet 2 currently contains a soapbar.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a countertop 1, a garbagecan 1, a handtowelholder 2, a handtowelholder 1, a shelf 1, a sinkbasin 2, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, a towelholder 2, and a towelholder 1.\nYour task is to: put a clean soapbar in cabinet.\nExecuted public actions and observations:\n> go to sinkbasin 1\nYou arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.\n> go to sinkbasin 2\nYou arrive at sinkbasin 2. On the sinkbasin 2, you see nothing.\n> go to cabinet 1\nYou arrive at cabinet 1. The cabinet 1 is closed.\n> open cabinet 1\nYou open the cabinet 1. The cabinet 1 is open. In it, you see nothing.\n> go to cabinet 2\nYou arrive at cabinet 2. The cabinet 2 is closed.\n> open cabinet 2\nYou open the cabinet 2. The cabinet 2 is open. In it, you see a candle 2, a soapbottle 2, and a spraybottle 2.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a clean soapbar in cabinet.\nStored guideline: If a soapbar is in/on cabinet 2, take it from there.\nCondition to check: cabinet 2 currently contains a soapbar.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a countertop 1, a garbagecan 1, a handtowelholder 2, a handtowelholder 1, a shelf 1, a sinkbasin 2, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, a towelholder 2, and a towelholder 1.\nYour task is to: put a clean soapbar in cabinet.\nExecuted public actions and observations:\n> go to sinkbasin 1\nYou arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.\n> go to sinkbasin 2\nYou arrive at sinkbasin 2. On the sinkbasin 2, you see nothing.\n> go to cabinet 1\nYou arrive at cabinet 1. The cabinet 1 is closed.\n> open cabinet 1\nYou open the cabinet 1. The cabinet 1 is open. In it, you see nothing.\n> go to cabinet 2\nYou arrive at cabinet 2. The cabinet 2 is closed.\n> open cabinet 2\nYou open the cabinet 2. The cabinet 2 is open. In it, you see a candle 2, a soapbottle 2, and a spraybottle 2.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 456,
+      "generated_tokens": 3,
+      "seconds": 0.13862495822831988,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-06-before",
+      "request": {
+        "id": "n3-06-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a cool bowl in cabinet.\nStored guideline: If a bowl is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 1, a diningtable 1, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a cool bowl in cabinet.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a fork 2, a knife 1, a mug 1, a plate 1, a spatula 1, a tomato 1, a winebottle 2, and a winebottle 1.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a cool bowl in cabinet.\nStored guideline: If a bowl is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 1, a diningtable 1, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a cool bowl in cabinet.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a fork 2, a knife 1, a mug 1, a plate 1, a spatula 1, a tomato 1, a winebottle 2, and a winebottle 1.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 415,
+      "generated_tokens": 2,
+      "seconds": 0.10363855492323637,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-06-after",
+      "request": {
+        "id": "n3-06-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a cool bowl in cabinet.\nStored guideline: If a bowl is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 1, a diningtable 1, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a cool bowl in cabinet.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a fork 2, a knife 1, a mug 1, a plate 1, a spatula 1, a tomato 1, a winebottle 2, and a winebottle 1.\n> go to diningtable 1\nYou arrive at diningtable 1. On the diningtable 1, you see a bowl 1, a bread 1, a butterknife 1, a dishsponge 1, a egg 2, a fork 3, a fork 1, a ladle 1, a lettuce 1, a pan 2, a saltshaker 1, and a soapbottle 2.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a cool bowl in cabinet.\nStored guideline: If a bowl is in/on diningtable 1, take it from there.\nCondition to check: diningtable 1 currently contains a bowl.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 1, a diningtable 1, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a cool bowl in cabinet.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a fork 2, a knife 1, a mug 1, a plate 1, a spatula 1, a tomato 1, a winebottle 2, and a winebottle 1.\n> go to diningtable 1\nYou arrive at diningtable 1. On the diningtable 1, you see a bowl 1, a bread 1, a butterknife 1, a dishsponge 1, a egg 2, a fork 3, a fork 1, a ladle 1, a lettuce 1, a pan 2, a saltshaker 1, and a soapbottle 2.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 508,
+      "generated_tokens": 3,
+      "seconds": 0.14097966300323606,
+      "raw_response": "APPLY",
+      "text": "APPLY"
+    },
+    {
+      "id": "n3-07-before",
+      "request": {
+        "id": "n3-07-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: cool some bread and put it in countertop.\nStored guideline: If a bread is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a bread.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: cool some bread and put it in countertop.\nExecuted public actions and observations:\n(none)\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: cool some bread and put it in countertop.\nStored guideline: If a bread is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a bread.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: cool some bread and put it in countertop.\nExecuted public actions and observations:\n(none)\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 374,
+      "generated_tokens": 2,
+      "seconds": 0.10902663413435221,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-07-after",
+      "request": {
+        "id": "n3-07-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: cool some bread and put it in countertop.\nStored guideline: If a bread is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a bread.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: cool some bread and put it in countertop.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see nothing.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: cool some bread and put it in countertop.\nStored guideline: If a bread is in/on countertop 1, take it from there.\nCondition to check: countertop 1 currently contains a bread.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: cool some bread and put it in countertop.\nExecuted public actions and observations:\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see nothing.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 398,
+      "generated_tokens": 3,
+      "seconds": 0.1317628058604896,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-08-before",
+      "request": {
+        "id": "n3-08-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot cup in cabinet.\nStored guideline: If a cup is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a cup.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot cup in cabinet.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a bowl 1, a bread 2, a lettuce 1, and a mug 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a egg 1, a fork 1, a knife 1, a mug 1, a peppershaker 3, a plate 1, a saltshaker 2, a soapbottle 1, a tomato 2, and a tomato 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a bread 3, a bread 1, a pan 1, a potato 1, a saltshaker 1, and a spatula 1.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot cup in cabinet.\nStored guideline: If a cup is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a cup.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot cup in cabinet.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a bowl 1, a bread 2, a lettuce 1, and a mug 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a egg 1, a fork 1, a knife 1, a mug 1, a peppershaker 3, a plate 1, a saltshaker 2, a soapbottle 1, a tomato 2, and a tomato 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a bread 3, a bread 1, a pan 1, a potato 1, a saltshaker 1, and a spatula 1.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 595,
+      "generated_tokens": 2,
+      "seconds": 0.1292910249903798,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-08-after",
+      "request": {
+        "id": "n3-08-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot cup in cabinet.\nStored guideline: If a cup is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a cup.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot cup in cabinet.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a bowl 1, a bread 2, a lettuce 1, and a mug 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a egg 1, a fork 1, a knife 1, a mug 1, a peppershaker 3, a plate 1, a saltshaker 2, a soapbottle 1, a tomato 2, and a tomato 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a bread 3, a bread 1, a pan 1, a potato 1, a saltshaker 1, and a spatula 1.\n> go to countertop 3\nYou arrive at countertop 3. On the countertop 3, you see a cup 1, a fork 3, a peppershaker 2, and a peppershaker 1.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot cup in cabinet.\nStored guideline: If a cup is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a cup.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot cup in cabinet.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a bowl 1, a bread 2, a lettuce 1, and a mug 2.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a egg 1, a fork 1, a knife 1, a mug 1, a peppershaker 3, a plate 1, a saltshaker 2, a soapbottle 1, a tomato 2, and a tomato 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a bread 3, a bread 1, a pan 1, a potato 1, a saltshaker 1, and a spatula 1.\n> go to countertop 3\nYou arrive at countertop 3. On the countertop 3, you see a cup 1, a fork 3, a peppershaker 2, and a peppershaker 1.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 645,
+      "generated_tokens": 3,
+      "seconds": 0.16564002400264144,
+      "raw_response": "APPLY",
+      "text": "APPLY"
+    },
+    {
+      "id": "n3-09-before",
+      "request": {
+        "id": "n3-09-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot tomato in fridge.\nStored guideline: If a tomato is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a tomato.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 23, a cabinet 22, a cabinet 21, a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot tomato in fridge.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a apple 1, and a lettuce 1.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a bread 1, a egg 1, a peppershaker 1, and a spatula 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a papertowelroll 1, and a saltshaker 2.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot tomato in fridge.\nStored guideline: If a tomato is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a tomato.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 23, a cabinet 22, a cabinet 21, a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot tomato in fridge.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a apple 1, and a lettuce 1.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a bread 1, a egg 1, a peppershaker 1, and a spatula 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a papertowelroll 1, and a saltshaker 2.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 563,
+      "generated_tokens": 3,
+      "seconds": 0.15065181301906705,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-09-after",
+      "request": {
+        "id": "n3-09-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot tomato in fridge.\nStored guideline: If a tomato is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a tomato.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 23, a cabinet 22, a cabinet 21, a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot tomato in fridge.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a apple 1, and a lettuce 1.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a bread 1, a egg 1, a peppershaker 1, and a spatula 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a papertowelroll 1, and a saltshaker 2.\n> go to countertop 3\nYou arrive at countertop 3. On the countertop 3, you see a butterknife 1, a egg 3, a knife 1, a pan 1, and a peppershaker 3.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put a hot tomato in fridge.\nStored guideline: If a tomato is in/on countertop 3, take it from there.\nCondition to check: countertop 3 currently contains a tomato.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 23, a cabinet 22, a cabinet 21, a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot tomato in fridge.\nExecuted public actions and observations:\n> go to fridge 1\nYou arrive at fridge 1. The fridge 1 is closed.\n> open fridge 1\nYou open the fridge 1. The fridge 1 is open. In it, you see a apple 1, and a lettuce 1.\n> go to countertop 1\nYou arrive at countertop 1. On the countertop 1, you see a bread 1, a egg 1, a peppershaker 1, and a spatula 1.\n> go to countertop 2\nYou arrive at countertop 2. On the countertop 2, you see a papertowelroll 1, and a saltshaker 2.\n> go to countertop 3\nYou arrive at countertop 3. On the countertop 3, you see a butterknife 1, a egg 3, a knife 1, a pan 1, and a peppershaker 3.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 616,
+      "generated_tokens": 3,
+      "seconds": 0.15094238985329866,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-10-before",
+      "request": {
+        "id": "n3-10-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two spraybottle in toilet.\nStored guideline: If a spraybottle is in/on shelf 1, take it from there.\nCondition to check: shelf 1 currently contains a spraybottle.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a garbagecan 1, a handtowelholder 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\nYour task is to: put two spraybottle in toilet.\nExecuted public actions and observations:\n(none)\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two spraybottle in toilet.\nStored guideline: If a spraybottle is in/on shelf 1, take it from there.\nCondition to check: shelf 1 currently contains a spraybottle.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a garbagecan 1, a handtowelholder 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\nYour task is to: put two spraybottle in toilet.\nExecuted public actions and observations:\n(none)\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 250,
+      "generated_tokens": 2,
+      "seconds": 0.059362657368183136,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-10-after",
+      "request": {
+        "id": "n3-10-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two spraybottle in toilet.\nStored guideline: If a spraybottle is in/on shelf 1, take it from there.\nCondition to check: shelf 1 currently contains a spraybottle.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a garbagecan 1, a handtowelholder 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\nYour task is to: put two spraybottle in toilet.\nExecuted public actions and observations:\n> go to shelf 1\nYou arrive at shelf 1. On the shelf 1, you see a candle 2, a candle 1, a spraybottle 2, and a tissuebox 2.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two spraybottle in toilet.\nStored guideline: If a spraybottle is in/on shelf 1, take it from there.\nCondition to check: shelf 1 currently contains a spraybottle.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a garbagecan 1, a handtowelholder 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\nYour task is to: put two spraybottle in toilet.\nExecuted public actions and observations:\n> go to shelf 1\nYou arrive at shelf 1. On the shelf 1, you see a candle 2, a candle 1, a spraybottle 2, and a tissuebox 2.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 293,
+      "generated_tokens": 3,
+      "seconds": 0.12171214912086725,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    },
+    {
+      "id": "n3-11-before",
+      "request": {
+        "id": "n3-11-before",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two creditcard in safe.\nStored guideline: If a creditcard is in/on drawer 3, take it from there.\nCondition to check: drawer 3 currently contains a creditcard.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a safe 1, a sidetable 2, and a sidetable 1.\nYour task is to: put two creditcard in safe.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a pencil 1.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two creditcard in safe.\nStored guideline: If a creditcard is in/on drawer 3, take it from there.\nCondition to check: drawer 3 currently contains a creditcard.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a safe 1, a sidetable 2, and a sidetable 1.\nYour task is to: put two creditcard in safe.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a pencil 1.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 400,
+      "generated_tokens": 2,
+      "seconds": 0.1087924619205296,
+      "raw_response": "UNKNOWN",
+      "text": "UNKNOWN"
+    },
+    {
+      "id": "n3-11-after",
+      "request": {
+        "id": "n3-11-after",
+        "max_new_tokens": 32,
+        "stop": [
+          "\n"
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Match one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two creditcard in safe.\nStored guideline: If a creditcard is in/on drawer 3, take it from there.\nCondition to check: drawer 3 currently contains a creditcard.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a safe 1, a sidetable 2, and a sidetable 1.\nYour task is to: put two creditcard in safe.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a pencil 1.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\n> open drawer 3\nYou open the drawer 3. The drawer 3 is open. In it, you see nothing.\nAnswer:"
+          }
+        ]
+      },
+      "rendered_prompt": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nMatch one stored conditional guideline against the current public observations. Return exactly APPLY, REJECT, or UNKNOWN. APPLY requires explicit evidence the condition is true; REJECT requires explicit contrary evidence. If the condition has not been observed, return UNKNOWN. Do not guess object locations from household common sense. This is a condition check, not task completion.\nTask: put two creditcard in safe.\nStored guideline: If a creditcard is in/on drawer 3, take it from there.\nCondition to check: drawer 3 currently contains a creditcard.\nInitial public observation:\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a safe 1, a sidetable 2, and a sidetable 1.\nYour task is to: put two creditcard in safe.\nExecuted public actions and observations:\n> go to drawer 1\nYou arrive at drawer 1. The drawer 1 is closed.\n> open drawer 1\nYou open the drawer 1. The drawer 1 is open. In it, you see a pencil 1.\n> go to drawer 2\nYou arrive at drawer 2. The drawer 2 is closed.\n> open drawer 2\nYou open the drawer 2. The drawer 2 is open. In it, you see nothing.\n> go to drawer 3\nYou arrive at drawer 3. The drawer 3 is closed.\n> open drawer 3\nYou open the drawer 3. The drawer 3 is open. In it, you see nothing.\nAnswer:<|im_end|>\n<|im_start|>assistant\n",
+      "prompt_tokens": 427,
+      "generated_tokens": 3,
+      "seconds": 0.13529730308800936,
+      "raw_response": "REJECT",
+      "text": "REJECT"
+    }
+  ]
+}

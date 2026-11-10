@@ -1,0 +1,144 @@
+{
+  "case": {
+    "id": "pick_two_obj-control-02--take--9",
+    "task": "pick_two_obj-control-02",
+    "family": "pick_two_obj",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-02--notice_absent.json",
+    "receipt_sha256": "14f17efe6eef83c81b8715b7768b16538f66d44548c1266d15ba9249b7bd563b",
+    "index": 9,
+    "kind": "take",
+    "subject": "cd 2",
+    "place": "desk 1",
+    "transition": {
+      "action": "take cd 2 from desk 1",
+      "observation": "You pick up the cd 2 from the desk 1.",
+      "reward": 0.0,
+      "done": false,
+      "won": false,
+      "within_wall_budget": true
+    },
+    "prefix_steps": 9
+  },
+  "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, and a shelf 1.\n\nYour task is to: put two cd in drawer.",
+  "before_inventory": "You are not carrying anything.",
+  "after_inventory": "You are carrying: a cd 2.",
+  "before_look": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+  "after_look": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+  "before_changed_claim_true": false,
+  "after_changed_claim_false": true,
+  "unaffected_location_before_and_after": true,
+  "raw_steps": [
+    {
+      "action": "go to desk 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a bowl 1, a cd 2, a cd 1, a cellphone 2, a cellphone 1, a mug 1, a pen 3, and a pencil 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "take cd 1 from desk 1",
+      "kind": "prefix_replay",
+      "observation": "You pick up the cd 1 from the desk 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to laundryhamper 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at laundryhamper 1. On the laundryhamper 1, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 1. On the drawer 1, you see a book 1, and a cellphone 3.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "move cd 1 to drawer 1",
+      "kind": "prefix_replay",
+      "observation": "You move the cd 1 to the drawer 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "examine drawer 1",
+      "kind": "prefix_replay",
+      "observation": "On the drawer 1, you see a book 1, a cd 1, and a cellphone 3.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to bed 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at bed 1. On the bed 1, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to bed 2",
+      "kind": "prefix_replay",
+      "observation": "You arrive at bed 2. On the bed 2, you see a laptop 1, a pillow 2, and a pillow 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to desk 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a bowl 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, a pen 3, and a pencil 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "before_information_probe",
+      "observation": "You are not carrying anything.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "before_information_probe",
+      "observation": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "take cd 2 from desk 1",
+      "kind": "selected_transition",
+      "observation": "You pick up the cd 2 from the desk 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "after_information_probe",
+      "observation": "You are carrying: a cd 2.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "after_information_probe",
+      "observation": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "scope": "Offline independent receipt traversal; no new model or environment trials",
+  "archive_members_verified": 103,
+  "actual_model_calls": 102,
+  "prompt_tokens": 104624,
+  "generated_tokens": 1735,
+  "n1_original_asks": 6,
+  "n1_closure_native_actions": 6,
+  "n1_action_only_matches_closure": 6,
+  "n2_matching_checkpoint_pairs": 6,
+  "n3_model_accuracy": {
+    "raw-model.json": {
+      "before": 11,
+      "after": 4
+    },
+    "raw-model-chat.json": {
+      "before": 10,
+      "after": 11
+    }
+  },
+  "n4_terminal_outcomes": {
+    "evidence_patch": {
+      "n": 6,
+      "won": 6
+    },
+    "free_critic": {
+      "n": 6,
+      "won": 6
+    },
+    "free_critic_repeat_gate": {
+      "n": 6,
+      "won": 6
+    },
+    "keep": {
+      "n": 6,
+      "won": 6
+    },
+    "raw_evidence_patch": {
+      "n": 6,
+      "won": 4
+    }
+  },
+  "n4_repeat_observation_changes": {
+    "evidence_patch": {
+      "n": 6,
+      "changed": 1
+    },
+    "free_critic": {
+      "n": 6,
+      "changed": 6
+    },
+    "free_critic_repeat_gate": {
+      "n": 6,
+      "changed": 6
+    },
+    "keep": {
+      "n": 6,
+      "changed": 0
+    },
+    "raw_evidence_patch": {
+      "n": 6,
+      "changed": 5
+    }
+  },
+  "n5_verified_transitions": 6,
+  "n5_dependency_matches_simple_state_tracker": true
+}

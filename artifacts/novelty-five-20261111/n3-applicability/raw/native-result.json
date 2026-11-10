@@ -1,0 +1,258 @@
+{
+  "schema": "egab.n3.native_inventory_probe.v1",
+  "evidence_type": "native_environment_information_probe",
+  "tasks": 4,
+  "model_calls": 0,
+  "information_actions": 8,
+  "replayed_prefix_actions": 21,
+  "all_public_prefixes_matched": true,
+  "before_reject": 4,
+  "after_apply": 4,
+  "source_sha256": "d2c567b837d301eb27e82a74ea831627dfbb4e2186cc1c791f068d71c59b6eea",
+  "selection_sha256": "9fb24fceb9a2c84eb364483048e3aa34d2e9a447b86394099311dc4a025a6e4f",
+  "limits": [
+    "Handwritten held-object condition, not learned procedural memory.",
+    "Inventory is a diagnostic native probe; no new full task was solved.",
+    "Explicit prior take observations already support held(object); this test does not show added value over a full-history semantic matcher."
+  ],
+  "records": [
+    {
+      "task": "look_at_obj-control-00",
+      "object": "cd 1",
+      "source_receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-00--notice_absent.json",
+      "source_sha256": "62ae48d4056a0d9df3b7ddc215f99ea0112d82d967238ee90c1568e9901a5806",
+      "initial_sha256": "078ad28be5f746e244e5368cc5ef75772e8433c0428f8bc3ea446017666edf19",
+      "source_initial_sha256": "20217e8d282047b6e62f902fd92efb91cc7dd19478ccb76fd6f1687c4dd3454c",
+      "before_inventory": "You are not carrying anything.",
+      "after_inventory": "You are carrying: a cd 1.",
+      "before_gate": "REJECT",
+      "after_gate": "APPLY",
+      "expected_before": "REJECT",
+      "expected_after": "APPLY",
+      "raw_steps": [
+        {
+          "kind": "probe_before",
+          "action": "inventory",
+          "observation": "You are not carrying anything.",
+          "matches_recorded_observation": null
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to desk 1",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a book 3, a creditcard 3, a creditcard 2, a pencil 3, a pencil 2, and a pencil 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to sidetable 1",
+          "observation": "You arrive at sidetable 1. On the sidetable 1, you see a bowl 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to sidetable 2",
+          "observation": "You arrive at sidetable 2. On the sidetable 2, you see a book 2, a desklamp 1, and a pen 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to desk 1",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a book 3, a creditcard 3, a creditcard 2, a pencil 3, a pencil 2, and a pencil 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to sidetable 2",
+          "observation": "You arrive at sidetable 2. On the sidetable 2, you see a book 2, a desklamp 1, and a pen 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to shelf 1",
+          "observation": "You arrive at shelf 1. On the shelf 1, you see a cellphone 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to shelf 2",
+          "observation": "You arrive at shelf 2. On the shelf 2, you see a bowl 2, and a keychain 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to shelf 3",
+          "observation": "You arrive at shelf 3. On the shelf 3, you see a cd 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "take cd 1 from shelf 3",
+          "observation": "You pick up the cd 1 from the shelf 3.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "probe_after",
+          "action": "inventory",
+          "observation": "You are carrying: a cd 1.",
+          "matches_recorded_observation": null
+        }
+      ]
+    },
+    {
+      "task": "pick_and_place-control-00",
+      "object": "mug 1",
+      "source_receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-00--notice_absent.json",
+      "source_sha256": "2127d954e35e66c2846bcb166981e942acfd9ecbaed62f79172785ea01d42236",
+      "initial_sha256": "3cd21d0d42345e31016097de9cb6260c02dfe59d392db1b81e6c1addc79a3709",
+      "source_initial_sha256": "302ea7ea8cb3e949715a649ce01f0d72f3eede18c1af326b581d06e067cada29",
+      "before_inventory": "You are not carrying anything.",
+      "after_inventory": "You are carrying: a mug 1.",
+      "before_gate": "REJECT",
+      "after_gate": "APPLY",
+      "expected_before": "REJECT",
+      "expected_after": "APPLY",
+      "raw_steps": [
+        {
+          "kind": "probe_before",
+          "action": "inventory",
+          "observation": "You are not carrying anything.",
+          "matches_recorded_observation": null
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to drawer 1",
+          "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "open drawer 1",
+          "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a creditcard 3, and a creditcard 2.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to drawer 2",
+          "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "open drawer 2",
+          "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1, and a remotecontrol 2.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see a book 1, a bowl 1, a mirror 1, and a pen 3.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to diningtable 1",
+          "observation": "You arrive at diningtable 1. On the diningtable 1, you see a alarmclock 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, and a pen 2.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "take mug 1 from diningtable 1",
+          "observation": "You pick up the mug 1 from the diningtable 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "probe_after",
+          "action": "inventory",
+          "observation": "You are carrying: a mug 1.",
+          "matches_recorded_observation": null
+        }
+      ]
+    },
+    {
+      "task": "pick_clean_then_place-control-01",
+      "object": "mug 2",
+      "source_receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-01--notice_absent.json",
+      "source_sha256": "6a216f668a64980868694c2a199dba4050efed0fe91dbf5bff835f8b1b00a44e",
+      "initial_sha256": "072776baed894f856513493b238db70c691c014e49b0ab840e04fc3c43703396",
+      "source_initial_sha256": "851d5a1a1dd1c70f0486858018173dec4684f8f0791ad5a59f43bcc1e1e56587",
+      "before_inventory": "You are not carrying anything.",
+      "after_inventory": "You are carrying: a mug 2.",
+      "before_gate": "REJECT",
+      "after_gate": "APPLY",
+      "expected_before": "REJECT",
+      "expected_after": "APPLY",
+      "raw_steps": [
+        {
+          "kind": "probe_before",
+          "action": "inventory",
+          "observation": "You are not carrying anything.",
+          "matches_recorded_observation": null
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see a mug 2, a potato 1, a soapbottle 1, a spoon 1, and a tomato 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "take mug 2 from countertop 1",
+          "observation": "You pick up the mug 2 from the countertop 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "probe_after",
+          "action": "inventory",
+          "observation": "You are carrying: a mug 2.",
+          "matches_recorded_observation": null
+        }
+      ]
+    },
+    {
+      "task": "pick_cool_then_place-control-00",
+      "object": "tomato 1",
+      "source_receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-00--notice_absent.json",
+      "source_sha256": "8fde554c51c4bbe5dd714a56a46f26805e65770d4bd057c42d42cd1c1e1019bc",
+      "initial_sha256": "46793c6d340f27983ad401e60a4e3af6f1aea1dc7c5348fab8131ade5da42ce5",
+      "source_initial_sha256": "2f84a167eb44f12f4042b10dfd768780bf9d2a77a667a8336815db8105af877b",
+      "before_inventory": "You are not carrying anything.",
+      "after_inventory": "You are carrying: a tomato 1.",
+      "before_gate": "REJECT",
+      "after_gate": "APPLY",
+      "expected_before": "REJECT",
+      "expected_after": "APPLY",
+      "raw_steps": [
+        {
+          "kind": "probe_before",
+          "action": "inventory",
+          "observation": "You are not carrying anything.",
+          "matches_recorded_observation": null
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to countertop 1",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see nothing.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "go to countertop 2",
+          "observation": "You arrive at countertop 2. On the countertop 2, you see a bread 2, a butterknife 1, a knife 1, a mug 1, a pan 2, a potato 2, a potato 1, and a tomato 1.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "replayed_public_action",
+          "action": "take tomato 1 from countertop 2",
+          "observation": "You pick up the tomato 1 from the countertop 2.",
+          "matches_recorded_observation": true
+        },
+        {
+          "kind": "probe_after",
+          "action": "inventory",
+          "observation": "You are carrying: a tomato 1.",
+          "matches_recorded_observation": null
+        }
+      ]
+    }
+  ]
+}

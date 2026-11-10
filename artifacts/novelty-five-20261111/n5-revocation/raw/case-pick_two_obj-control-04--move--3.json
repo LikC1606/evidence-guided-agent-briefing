@@ -1,0 +1,96 @@
+{
+  "case": {
+    "id": "pick_two_obj-control-04--move--3",
+    "task": "pick_two_obj-control-04",
+    "family": "pick_two_obj",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-04--notice_absent.json",
+    "receipt_sha256": "05bf4787b986b0e04f81f670d2a9abae958ecdcdb54f4e952915c9a18d5fd482",
+    "index": 3,
+    "kind": "move",
+    "subject": "spraybottle 2",
+    "place": "toilet 1",
+    "transition": {
+      "action": "move spraybottle 2 to toilet 1",
+      "observation": "You move the spraybottle 2 to the toilet 1.",
+      "reward": 0.0,
+      "done": false,
+      "won": false,
+      "within_wall_budget": true
+    },
+    "prefix_steps": 3
+  },
+  "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a garbagecan 1, a handtowelholder 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\n\nYour task is to: put two spraybottle in toilet.",
+  "before_inventory": "You are carrying: a spraybottle 2.",
+  "after_inventory": "You are not carrying anything.",
+  "before_look": "You are facing the toilet 1. Next to it, you see nothing.",
+  "after_look": "You are facing the toilet 1. Next to it, you see nothing.",
+  "before_changed_claim_true": true,
+  "after_changed_claim_false": true,
+  "unaffected_fixture_visible_before_and_after": true,
+  "raw_steps": [
+    {
+      "action": "go to shelf 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at shelf 1. On the shelf 1, you see a candle 2, a candle 1, a spraybottle 2, and a tissuebox 2.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "take spraybottle 2 from shelf 1",
+      "kind": "prefix_replay",
+      "observation": "You pick up the spraybottle 2 from the shelf 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to toilet 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at toilet 1. On the toilet 1, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "before_information_probe",
+      "observation": "You are carrying: a spraybottle 2.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "before_information_probe",
+      "observation": "You are facing the toilet 1. Next to it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "move spraybottle 2 to toilet 1",
+      "kind": "selected_transition",
+      "observation": "You move the spraybottle 2 to the toilet 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "after_information_probe",
+      "observation": "You are not carrying anything.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "after_information_probe",
+      "observation": "You are facing the toilet 1. Next to it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    }
+  ]
+}

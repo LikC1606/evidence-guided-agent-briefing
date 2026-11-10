@@ -1,0 +1,30 @@
+[
+  {
+    "task": "look_at_obj-control-00",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/look_at_obj-control-00--notice_absent.json",
+    "receipt_sha256": "62ae48d4056a0d9df3b7ddc215f99ea0112d82d967238ee90c1568e9901a5806",
+    "take_index": 8,
+    "object": "cd 1"
+  },
+  {
+    "task": "pick_and_place-control-00",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_and_place-control-00--notice_absent.json",
+    "receipt_sha256": "2127d954e35e66c2846bcb166981e942acfd9ecbaed62f79172785ea01d42236",
+    "take_index": 6,
+    "object": "mug 1"
+  },
+  {
+    "task": "pick_clean_then_place-control-01",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_clean_then_place-control-01--notice_absent.json",
+    "receipt_sha256": "6a216f668a64980868694c2a199dba4050efed0fe91dbf5bff835f8b1b00a44e",
+    "take_index": 1,
+    "object": "mug 2"
+  },
+  {
+    "task": "pick_cool_then_place-control-00",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-00--notice_absent.json",
+    "receipt_sha256": "8fde554c51c4bbe5dd714a56a46f26805e65770d4bd057c42d42cd1c1e1019bc",
+    "take_index": 2,
+    "object": "tomato 1"
+  }
+]

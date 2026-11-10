@@ -1,0 +1,3886 @@
+[
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-00",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 15,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-00",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 10,
+    "zero_step": false,
+    "actor_calls": 14,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 10
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-00",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-01",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 22,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 7,
+      "native_syntax": 22
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-01",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 14,
+    "zero_step": false,
+    "actor_calls": 18,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 14
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-01",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-02",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 5,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 5
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-02",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 13,
+    "zero_step": false,
+    "actor_calls": 19,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 13
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-02",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-03",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 3,
+    "zero_step": false,
+    "actor_calls": 6,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 2,
+      "other": 1
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-03",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 3,
+    "zero_step": false,
+    "actor_calls": 6,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 2,
+      "other": 1
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-03",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-04",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 16,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 13,
+      "native_syntax": 11,
+      "other": 5
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-04",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 6,
+    "zero_step": false,
+    "actor_calls": 9,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 6
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-04",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-05",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 21,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 8,
+      "native_syntax": 20,
+      "other": 1
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-05",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 19,
+    "zero_step": false,
+    "actor_calls": 26,
+    "output_kinds": {
+      "think": 7,
+      "native_syntax": 19
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "look_at_obj-control-05",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-00",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-00",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 5,
+    "zero_step": false,
+    "actor_calls": 9,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 5
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-00",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-01",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-01",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-01",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-02",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 28,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-02",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 25,
+    "zero_step": false,
+    "actor_calls": 27,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 25
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-02",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-03",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 12,
+    "zero_step": false,
+    "actor_calls": 15,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 12
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-03",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 15,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 15,
+      "ask": 10
+    },
+    "requests_at_zero": 7,
+    "request_limit_replies": 7,
+    "first_zero_actor_index": 22,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-03",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-04",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-04",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-04",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-05",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 4,
+    "zero_step": false,
+    "actor_calls": 7,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 4
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-05",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 4,
+    "zero_step": false,
+    "actor_calls": 7,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 4
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_and_place-control-05",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-00",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 18,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 11,
+      "native_syntax": 16,
+      "other": 2
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-00",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-00",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-01",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 4,
+    "zero_step": false,
+    "actor_calls": 5,
+    "output_kinds": {
+      "think": 1,
+      "native_syntax": 4
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-01",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-01",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-02",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 20,
+    "zero_step": false,
+    "actor_calls": 23,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 20
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-02",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 18,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 18,
+      "ask": 6
+    },
+    "requests_at_zero": 3,
+    "request_limit_replies": 3,
+    "first_zero_actor_index": 26,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-02",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-03",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-03",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 6,
+    "zero_step": false,
+    "actor_calls": 10,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 6
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-03",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-04",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 8,
+    "output_kinds": {
+      "think": 1,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-04",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 12,
+    "zero_step": false,
+    "actor_calls": 17,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 12
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-04",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-05",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-05",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_clean_then_place-control-05",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 1,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 27,
+      "native_syntax": 1
+    },
+    "requests_at_zero": 23,
+    "request_limit_replies": 23,
+    "first_zero_actor_index": 6,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-00",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-00",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 17,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 13,
+      "native_syntax": 14,
+      "other": 2
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-00",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-01",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 16,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 13,
+      "native_syntax": 16
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-01",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-01",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-02",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-02",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 8,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-02",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-03",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 8,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-03",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 8,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-03",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-04",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 22,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 7,
+      "native_syntax": 21,
+      "other": 1
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-04",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 17,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 13,
+      "native_syntax": 14,
+      "other": 2
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-04",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-05",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-05",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 25,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 25
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_cool_then_place-control-05",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-00",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-00",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-00",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-01",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 16,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-01",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 16,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-01",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-02",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 16,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-02",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 16,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-02",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-03",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-03",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-03",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-04",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 24,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 24
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-04",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 20,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 20,
+      "ask": 6
+    },
+    "requests_at_zero": 3,
+    "request_limit_replies": 3,
+    "first_zero_actor_index": 26,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-04",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-05",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 14,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-05",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 14,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_heat_then_place-control-05",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-00",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-00",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-00",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-01",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 24,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 24
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-01",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-01",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-02",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 13,
+    "zero_step": false,
+    "actor_calls": 17,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 12
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-02",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 13,
+    "zero_step": false,
+    "actor_calls": 18,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 12
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-02",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-03",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 24,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 23
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-03",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 24,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 23
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-03",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-04",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-04",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 14,
+    "zero_step": false,
+    "actor_calls": 20,
+    "output_kinds": {
+      "think": 7,
+      "native_syntax": 13
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-04",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-05",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 24,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 23
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-05",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 22,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 8,
+      "native_syntax": 21
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "7B",
+    "task": "pick_two_obj-control-05",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-00",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 16,
+    "zero_step": false,
+    "actor_calls": 21,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 16
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-00",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 15,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 7,
+      "native_syntax": 14,
+      "ask": 7,
+      "other": 1
+    },
+    "requests_at_zero": 4,
+    "request_limit_replies": 4,
+    "first_zero_actor_index": 23,
+    "executed_native_after_first_zero": true
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-00",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 17,
+    "output_kinds": {
+      "ask": 4,
+      "think": 2,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": true
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-01",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-01",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 19,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 7,
+      "think": 3,
+      "native_syntax": 19
+    },
+    "requests_at_zero": 3,
+    "request_limit_replies": 3,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": true
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-01",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-02",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 19,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 10,
+      "native_syntax": 19
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-02",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 5,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 5
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-02",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": true,
+    "native_steps": 5,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 5,
+      "ask": 4
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": 10,
+    "executed_native_after_first_zero": true
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-03",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 23,
+    "zero_step": false,
+    "actor_calls": 28,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 23
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-03",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 23,
+    "zero_step": false,
+    "actor_calls": 27,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 23
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-03",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-04",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 5,
+    "zero_step": false,
+    "actor_calls": 10,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 5
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-04",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 5,
+    "zero_step": false,
+    "actor_calls": 10,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 5
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-04",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-05",
+    "family": "look_at_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 17,
+    "zero_step": false,
+    "actor_calls": 22,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 17
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-05",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 17,
+    "zero_step": false,
+    "actor_calls": 22,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 17
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "look_at_obj-control-05",
+    "family": "look_at_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-00",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 4,
+    "zero_step": false,
+    "actor_calls": 7,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 4
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-00",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 5,
+    "zero_step": false,
+    "actor_calls": 9,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 5
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-00",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 28,
+      "think": 1
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-01",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-01",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-01",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-02",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 24,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 24
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-02",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-02",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-03",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 13,
+    "zero_step": false,
+    "actor_calls": 15,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 13
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-03",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 13,
+    "zero_step": false,
+    "actor_calls": 15,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 13
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-03",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-04",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-04",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-04",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-05",
+    "family": "pick_and_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 4,
+    "zero_step": false,
+    "actor_calls": 7,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 4
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-05",
+    "family": "pick_and_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 4,
+    "zero_step": false,
+    "actor_calls": 7,
+    "output_kinds": {
+      "ask": 1,
+      "think": 2,
+      "native_syntax": 4
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_and_place-control-05",
+    "family": "pick_and_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-00",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-00",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 16,
+    "zero_step": false,
+    "actor_calls": 19,
+    "output_kinds": {
+      "ask": 1,
+      "think": 2,
+      "native_syntax": 16
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-00",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-01",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-01",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-01",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-02",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 17,
+    "zero_step": false,
+    "actor_calls": 22,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 17
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-02",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 20,
+    "zero_step": false,
+    "actor_calls": 28,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 20,
+      "ask": 2
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-02",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-03",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 14,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-03",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 6,
+    "zero_step": false,
+    "actor_calls": 10,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 6
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-03",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-04",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-04",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-04",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-05",
+    "family": "pick_clean_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-05",
+    "family": "pick_clean_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_clean_then_place-control-05",
+    "family": "pick_clean_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-00",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-00",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "ask": 1,
+      "think": 2,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-00",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-01",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 10,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 10
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-01",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 10,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 1,
+      "native_syntax": 10
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-01",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-02",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 8,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-02",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-02",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-03",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-03",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-03",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-04",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-04",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-04",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-05",
+    "family": "pick_cool_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-05",
+    "family": "pick_cool_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 27,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 27
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_cool_then_place-control-05",
+    "family": "pick_cool_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-00",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-00",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "ask": 1,
+      "think": 5,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-00",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 28,
+      "think": 1
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-01",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 19,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 11,
+      "native_syntax": 16,
+      "other": 2
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-01",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 15,
+    "output_kinds": {
+      "ask": 1,
+      "think": 5,
+      "native_syntax": 9
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-01",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-02",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 16,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-02",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 16,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-02",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-03",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 4,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-03",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 7,
+    "zero_step": false,
+    "actor_calls": 9,
+    "output_kinds": {
+      "think": 2,
+      "native_syntax": 7
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-03",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 28,
+      "think": 1
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-04",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 26,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 26
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-04",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 1,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 26,
+      "think": 2,
+      "native_syntax": 1
+    },
+    "requests_at_zero": 22,
+    "request_limit_replies": 22,
+    "first_zero_actor_index": 7,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-04",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-05",
+    "family": "pick_heat_then_place",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 12,
+    "output_kinds": {
+      "think": 1,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-05",
+    "family": "pick_heat_then_place",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 8,
+    "zero_step": false,
+    "actor_calls": 11,
+    "output_kinds": {
+      "think": 3,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_heat_then_place-control-05",
+    "family": "pick_heat_then_place",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 28,
+      "think": 1
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-00",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 21,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 8,
+      "native_syntax": 21
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-00",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-00",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-01",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 17,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 12,
+      "native_syntax": 17
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-01",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 11,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 9,
+      "think": 9,
+      "native_syntax": 11
+    },
+    "requests_at_zero": 6,
+    "request_limit_replies": 6,
+    "first_zero_actor_index": 23,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-01",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-02",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 14,
+    "zero_step": false,
+    "actor_calls": 20,
+    "output_kinds": {
+      "think": 7,
+      "native_syntax": 13
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-02",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-02",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-03",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 24,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 6,
+      "native_syntax": 23
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-03",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 23,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 1,
+      "think": 6,
+      "native_syntax": 22
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-03",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-04",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 13,
+    "output_kinds": {
+      "think": 5,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-04",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": true,
+    "native_steps": 9,
+    "zero_step": false,
+    "actor_calls": 16,
+    "output_kinds": {
+      "ask": 1,
+      "think": 7,
+      "native_syntax": 8
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-04",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-05",
+    "family": "pick_two_obj",
+    "arm": "notice_absent",
+    "success": false,
+    "native_steps": 21,
+    "zero_step": false,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 9,
+      "native_syntax": 20
+    },
+    "requests_at_zero": 0,
+    "request_limit_replies": 0,
+    "first_zero_actor_index": null,
+    "executed_native_after_first_zero": null
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-05",
+    "family": "pick_two_obj",
+    "arm": "notice_front",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "ask": 29
+    },
+    "requests_at_zero": 25,
+    "request_limit_replies": 25,
+    "first_zero_actor_index": 4,
+    "executed_native_after_first_zero": false
+  },
+  {
+    "model": "14B",
+    "task": "pick_two_obj-control-05",
+    "family": "pick_two_obj",
+    "arm": "notice_tail",
+    "success": false,
+    "native_steps": 0,
+    "zero_step": true,
+    "actor_calls": 29,
+    "output_kinds": {
+      "think": 1,
+      "ask": 28
+    },
+    "requests_at_zero": 24,
+    "request_limit_replies": 24,
+    "first_zero_actor_index": 5,
+    "executed_native_after_first_zero": false
+  }
+]

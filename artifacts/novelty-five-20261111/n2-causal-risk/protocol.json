@@ -1,0 +1,20 @@
+{
+  "scope": "exploratory data-feasibility audit, not efficacy or causal policy evaluation",
+  "frozen_before_probe": true,
+  "models": [
+    "Qwen2.5-7B",
+    "Qwen2.5-14B"
+  ],
+  "arms": [
+    "notice_absent",
+    "notice_front"
+  ],
+  "task_count_per_model": 36,
+  "tests": [
+    "paired-state/history common-prefix audit",
+    "realized helper exposure distribution",
+    "marginal sharp rescue/break bounds without cross-world assumptions",
+    "leave-one-task-out family outcome gate vs always/never; descriptive replay only"
+  ],
+  "decision": "drop broad novelty if CMP/SAG already implement it; narrow only if causal harm uncertainty has a measurable unaddressed contract; no positive effect claim from replay"
+}

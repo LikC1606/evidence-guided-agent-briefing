@@ -1,0 +1,375 @@
+{
+  "schema": "egab.n5.revocation-feasibility.v1",
+  "recommendation": "drop broad novelty; narrow to an engineering lifecycle component",
+  "cases": 6,
+  "source_receipts_scanned": 36,
+  "native_resets": 6,
+  "native_actions": 90,
+  "prefix_replay_steps": 60,
+  "information_probe_actions": 24,
+  "all_prefix_observations_matched": true,
+  "new_model_calls": 0,
+  "full_task_outcome_comparisons": 0,
+  "excluded_parser_diagnostic": {
+    "resets": 1,
+    "native_actions": 14,
+    "reason": "look is a room summary, not complete receptacle contents; corrected parser and unchanged cases rerun"
+  },
+  "total_executed_native_resets_including_diagnostic": 7,
+  "total_executed_native_actions_including_diagnostic": 104,
+  "policies": {
+    "retain_all": {
+      "retained_stale": 6,
+      "retained_unaffected_valid": 6,
+      "discarded_unaffected_valid": 0,
+      "unsupported_promoted_to_valid": 0,
+      "unknown_preserved_as_unusable": 6
+    },
+    "global_expire": {
+      "retained_stale": 0,
+      "retained_unaffected_valid": 0,
+      "discarded_unaffected_valid": 6,
+      "unsupported_promoted_to_valid": 0,
+      "unknown_preserved_as_unusable": 6
+    },
+    "dependency_revoke": {
+      "retained_stale": 0,
+      "retained_unaffected_valid": 6,
+      "discarded_unaffected_valid": 0,
+      "unsupported_promoted_to_valid": 0,
+      "unknown_preserved_as_unusable": 6
+    }
+  },
+  "per_case": [
+    {
+      "id": "pick_two_obj-control-02--take--9",
+      "native_changed_fact_verified": true,
+      "cards": [
+        {
+          "id": "A",
+          "status": true,
+          "dependencies": {
+            "held:cd 2": false
+          }
+        },
+        {
+          "id": "U",
+          "status": true,
+          "dependencies": {
+            "visible_fixture:desk 1": true
+          }
+        },
+        {
+          "id": "H",
+          "status": null,
+          "dependencies": {
+            "unobserved_relation": true
+          }
+        }
+      ],
+      "writes": {
+        "held:cd 2": true
+      },
+      "policy_states": {
+        "retain_all": {
+          "A": true,
+          "U": true,
+          "H": null
+        },
+        "global_expire": {
+          "A": null,
+          "U": null,
+          "H": null
+        },
+        "dependency_revoke": {
+          "A": false,
+          "U": true,
+          "H": null
+        }
+      },
+      "current_state_tracker": {
+        "A": false,
+        "U": true,
+        "H": null
+      },
+      "same_as_current_state_tracker": true
+    },
+    {
+      "id": "pick_cool_then_place-control-02--take--2",
+      "native_changed_fact_verified": true,
+      "cards": [
+        {
+          "id": "A",
+          "status": true,
+          "dependencies": {
+            "held:bread 1": false
+          }
+        },
+        {
+          "id": "U",
+          "status": true,
+          "dependencies": {
+            "visible_fixture:countertop 2": true
+          }
+        },
+        {
+          "id": "H",
+          "status": null,
+          "dependencies": {
+            "unobserved_relation": true
+          }
+        }
+      ],
+      "writes": {
+        "held:bread 1": true
+      },
+      "policy_states": {
+        "retain_all": {
+          "A": true,
+          "U": true,
+          "H": null
+        },
+        "global_expire": {
+          "A": null,
+          "U": null,
+          "H": null
+        },
+        "dependency_revoke": {
+          "A": false,
+          "U": true,
+          "H": null
+        }
+      },
+      "current_state_tracker": {
+        "A": false,
+        "U": true,
+        "H": null
+      },
+      "same_as_current_state_tracker": true
+    },
+    {
+      "id": "pick_two_obj-control-03--move--19",
+      "native_changed_fact_verified": true,
+      "cards": [
+        {
+          "id": "A",
+          "status": true,
+          "dependencies": {
+            "held:creditcard 4": true
+          }
+        },
+        {
+          "id": "U",
+          "status": true,
+          "dependencies": {
+            "visible_fixture:safe 1": true
+          }
+        },
+        {
+          "id": "H",
+          "status": null,
+          "dependencies": {
+            "unobserved_relation": true
+          }
+        }
+      ],
+      "writes": {
+        "held:creditcard 4": false
+      },
+      "policy_states": {
+        "retain_all": {
+          "A": true,
+          "U": true,
+          "H": null
+        },
+        "global_expire": {
+          "A": null,
+          "U": null,
+          "H": null
+        },
+        "dependency_revoke": {
+          "A": false,
+          "U": true,
+          "H": null
+        }
+      },
+      "current_state_tracker": {
+        "A": false,
+        "U": true,
+        "H": null
+      },
+      "same_as_current_state_tracker": true
+    },
+    {
+      "id": "pick_two_obj-control-04--move--3",
+      "native_changed_fact_verified": true,
+      "cards": [
+        {
+          "id": "A",
+          "status": true,
+          "dependencies": {
+            "held:spraybottle 2": true
+          }
+        },
+        {
+          "id": "U",
+          "status": true,
+          "dependencies": {
+            "visible_fixture:toilet 1": true
+          }
+        },
+        {
+          "id": "H",
+          "status": null,
+          "dependencies": {
+            "unobserved_relation": true
+          }
+        }
+      ],
+      "writes": {
+        "held:spraybottle 2": false
+      },
+      "policy_states": {
+        "retain_all": {
+          "A": true,
+          "U": true,
+          "H": null
+        },
+        "global_expire": {
+          "A": null,
+          "U": null,
+          "H": null
+        },
+        "dependency_revoke": {
+          "A": false,
+          "U": true,
+          "H": null
+        }
+      },
+      "current_state_tracker": {
+        "A": false,
+        "U": true,
+        "H": null
+      },
+      "same_as_current_state_tracker": true
+    },
+    {
+      "id": "pick_cool_then_place-control-04--open--11",
+      "native_changed_fact_verified": true,
+      "cards": [
+        {
+          "id": "A",
+          "status": true,
+          "dependencies": {
+            "closed:drawer 2": true
+          }
+        },
+        {
+          "id": "U",
+          "status": true,
+          "dependencies": {
+            "visible_fixture:drawer 2": true
+          }
+        },
+        {
+          "id": "H",
+          "status": null,
+          "dependencies": {
+            "unobserved_relation": true
+          }
+        }
+      ],
+      "writes": {
+        "closed:drawer 2": false
+      },
+      "policy_states": {
+        "retain_all": {
+          "A": true,
+          "U": true,
+          "H": null
+        },
+        "global_expire": {
+          "A": null,
+          "U": null,
+          "H": null
+        },
+        "dependency_revoke": {
+          "A": false,
+          "U": true,
+          "H": null
+        }
+      },
+      "current_state_tracker": {
+        "A": false,
+        "U": true,
+        "H": null
+      },
+      "same_as_current_state_tracker": true
+    },
+    {
+      "id": "pick_two_obj-control-01--open--16",
+      "native_changed_fact_verified": true,
+      "cards": [
+        {
+          "id": "A",
+          "status": true,
+          "dependencies": {
+            "closed:drawer 7": true
+          }
+        },
+        {
+          "id": "U",
+          "status": true,
+          "dependencies": {
+            "visible_fixture:drawer 7": true
+          }
+        },
+        {
+          "id": "H",
+          "status": null,
+          "dependencies": {
+            "unobserved_relation": true
+          }
+        }
+      ],
+      "writes": {
+        "closed:drawer 7": false
+      },
+      "policy_states": {
+        "retain_all": {
+          "A": true,
+          "U": true,
+          "H": null
+        },
+        "global_expire": {
+          "A": null,
+          "U": null,
+          "H": null
+        },
+        "dependency_revoke": {
+          "A": false,
+          "U": true,
+          "H": null
+        }
+      },
+      "current_state_tracker": {
+        "A": false,
+        "U": true,
+        "H": null
+      },
+      "same_as_current_state_tracker": true
+    }
+  ],
+  "equivalent_to_current_state_tracker_cases": 6,
+  "plan_sha256": "effe95e59ef9bca12137b57b7303994de40a9b206ee71d89d8c0631dba605eb5",
+  "native_sha256": "cf6488c9264599bbe9fe347eb30e9cc1948102c8d94dab1a31baee52f79c9b61",
+  "probe_sha256": "f76202670b799e954aa217d224d02842e82d640f51299dcfb8a0139b73b67b20",
+  "evidence_scope": "Native reset/replay confirms public state transitions. Handwritten policy states demonstrate an implementation tradeoff, not learned dependency extraction or agent success.",
+  "limits": [
+    "No claim that these archived trajectories ever followed stale advice.",
+    "Static current-state facts, not a general procedural rule, become false; the reusable rule itself should not be deleted.",
+    "Global expiration is a deliberately simple control; a handwritten current-state tracker is exactly equivalent on all six cases.",
+    "Unsupported hypotheses are constructed diagnostic controls, with no hidden-state truth labels.",
+    "Six selected development tasks and one model source; no new model generations or full-task experiment."
+  ]
+}

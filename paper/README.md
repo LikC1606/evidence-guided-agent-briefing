@@ -3,12 +3,22 @@
 Target: a full conference manuscript in four to six weeks, starting 2026-10-18.
 This is the current working draft; it is not a submission or a validated method.
 
-Repository navigation (updated 2026-11-10): [current manuscript](manuscript.md),
+Repository navigation (updated 2026-11-11): [current manuscript](manuscript.md),
 [experiment records](../experiments/README.md), and
 [current collaboration system](../docs/system.md). The experiment index also
 records the later 13-target ScienceWorld batch and ALFWorld/database development
 campaigns. Those later systems and datasets are separate from the compact
 experience arm in this manuscript; their scores are not pooled.
+
+The [five-direction novelty and feasibility screen](novelty-screen-20261111.md)
+is complete: five independent agents read primary literature and ran bounded
+diagnostics, with 102 local model calls plus native environment probes. No
+standalone method innovation passed this screen. Necessary simple controls
+explained the apparent benefits of closure, condition checking, corrective
+patches and dependency revocation; the broad dual-risk gate has direct prior
+work. [Reports and executable evidence](../artifacts/novelty-five-20261111/README.md)
+retain the negative outcomes and prompt-template correction. These are
+exploratory diagnostics, not new full-task efficacy evidence.
 
 The [2026-11-10 controlled notice-placement result](results/notice-position-control-20261110.md)
 is now complete: one common controller on 36 preselected targets gives

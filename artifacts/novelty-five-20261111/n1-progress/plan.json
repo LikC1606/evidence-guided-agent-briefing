@@ -1,0 +1,74 @@
+{
+  "mode": "exploratory_failure_selected_first_action_recovery",
+  "selection": "14B tail zero-native-step episodes with requests_left=0; minimum SHA256(task_id) per family",
+  "cases": [
+    {
+      "task": "look_at_obj-control-04",
+      "family": "look_at_obj",
+      "source": "artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1/run/look_at_obj-control-04--notice_tail.json",
+      "source_sha256": "2fe771c2646526e05d8dd099fc3e2ff4ddf3664521ebabd724214555541150bc",
+      "actor_index": 5,
+      "public_steps_before": 0
+    },
+    {
+      "task": "pick_and_place-control-04",
+      "family": "pick_and_place",
+      "source": "artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1/run/pick_and_place-control-04--notice_tail.json",
+      "source_sha256": "8b4d683315a81b811ebaad6a4129614afcc8d2b793c4b99711d70f2cd9c3f260",
+      "actor_index": 5,
+      "public_steps_before": 0
+    },
+    {
+      "task": "pick_clean_then_place-control-00",
+      "family": "pick_clean_then_place",
+      "source": "artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1/run/pick_clean_then_place-control-00--notice_tail.json",
+      "source_sha256": "3f8e5fca3c00924f5d3afb10033fdb9cfb37a85459957be7de2111264a0825de",
+      "actor_index": 4,
+      "public_steps_before": 0
+    },
+    {
+      "task": "pick_cool_then_place-control-04",
+      "family": "pick_cool_then_place",
+      "source": "artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1/run/pick_cool_then_place-control-04--notice_tail.json",
+      "source_sha256": "d99da039c84eca3358796d62add3a5023c0024945c61a8705611035cd53e33b3",
+      "actor_index": 5,
+      "public_steps_before": 0
+    },
+    {
+      "task": "pick_heat_then_place-control-01",
+      "family": "pick_heat_then_place",
+      "source": "artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1/run/pick_heat_then_place-control-01--notice_tail.json",
+      "source_sha256": "c3eeeafefd4d4b93cb997d656e4f6846fa486da657bb710cfb09bfddc84eacf8",
+      "actor_index": 4,
+      "public_steps_before": 0
+    },
+    {
+      "task": "pick_two_obj-control-03",
+      "family": "pick_two_obj",
+      "source": "artifacts/notice-position-replication-20261110/alfworld-notice-replication-14b-20261110-v1/run/pick_two_obj-control-03--notice_tail.json",
+      "source_sha256": "711769820f7798e6ce2d9dc6ab872fa13e73a1c51477d83b803096cef3ff3c94",
+      "actor_index": 5,
+      "public_steps_before": 0
+    }
+  ],
+  "cases_sha256": "73a3e1bfe26190bd0247a7c2f8057071685bf6f7181ba36c2c6ae549e538720f",
+  "arms": [
+    "original",
+    "close_text",
+    "remove_notice"
+  ],
+  "close_instruction": "Consultation is closed for this environment step. Use the public information and advice already provided. Execute the task now: output exactly one household command, without a thought, explanation, or another consultation request.",
+  "temperature": 0,
+  "max_tokens": 128,
+  "seed": 20261111,
+  "primary_diagnostic": "fraction producing one syntactically native household action; native execution reported separately",
+  "limits": [
+    "selected recorded failure states; not a random task sample",
+    "one continuation per case and arm; no task-success claim",
+    "7B generation from states recorded under 14B; not same-model 14B recovery",
+    "instruction presence/length is intentionally changed; this does not isolate all mechanisms"
+  ],
+  "probe_sha256": "85f285e0fb666b1806f469ff4efbe6f07fcfdc67be0b8cd23d8abb5ccd4a0b67",
+  "requests_sha256": "3d5055a2bc3ae059eebe5cf4865d811c33ec033f5bb5a83ccfda9a71c34565f6",
+  "runtime": "Root-coordinated local frozen Qwen2.5-7B raw completion; no chat template or native tool channel"
+}

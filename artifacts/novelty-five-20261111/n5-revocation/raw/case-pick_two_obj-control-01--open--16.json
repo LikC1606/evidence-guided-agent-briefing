@@ -1,0 +1,200 @@
+{
+  "case": {
+    "id": "pick_two_obj-control-01--open--16",
+    "task": "pick_two_obj-control-01",
+    "family": "pick_two_obj",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-01--notice_absent.json",
+    "receipt_sha256": "d9af53b4cc27c1e3113e5f7b86c35f620d6ecaca67d5b03708f1693ef3bc88b9",
+    "index": 16,
+    "kind": "open",
+    "subject": "drawer 7",
+    "place": "drawer 7",
+    "transition": {
+      "action": "open drawer 7",
+      "observation": "You open the drawer 7. The drawer 7 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "won": false,
+      "within_wall_budget": true
+    },
+    "prefix_steps": 16
+  },
+  "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a coffeetable 1, a diningtable 1, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 3, a sidetable 2, a sidetable 1, and a sofa 1.\n\nYour task is to: put two box in coffeetable.",
+  "before_inventory": "You are not carrying anything.",
+  "after_inventory": "You are not carrying anything.",
+  "before_look": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+  "after_look": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+  "before_changed_claim_true": true,
+  "after_changed_claim_false": true,
+  "unaffected_fixture_visible_before_and_after": true,
+  "raw_steps": [
+    {
+      "action": "go to coffeetable 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at coffeetable 1. On the coffeetable 1, you see a book 2, a laptop 2, a remotecontrol 1, and a watch 3.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to diningtable 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at diningtable 1. On the diningtable 1, you see a laptop 3, and a statue 2.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to sidetable 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at sidetable 1. On the sidetable 1, you see a keychain 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 1",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 1. The drawer 1 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 2",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 2",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a watch 2.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 3",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 3. The drawer 3 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 3",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 3. The drawer 3 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 4",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 4. The drawer 4 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 4",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 4. The drawer 4 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 5",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 5. The drawer 5 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 5",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 5. The drawer 5 is open. In it, you see a watch 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 6",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 6. The drawer 6 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 6",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 6. The drawer 6 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 7",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 7. The drawer 7 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "before_information_probe",
+      "observation": "You are not carrying anything.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "before_information_probe",
+      "observation": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "open drawer 7",
+      "kind": "selected_transition",
+      "observation": "You open the drawer 7. The drawer 7 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "after_information_probe",
+      "observation": "You are not carrying anything.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "after_information_probe",
+      "observation": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    }
+  ]
+}

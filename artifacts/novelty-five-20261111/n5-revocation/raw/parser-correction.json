@@ -1,0 +1,6 @@
+{
+  "reason": "Native look is a room-facing summary, and did not enumerate cd2 even before a valid take; treating it as complete current-fixture contents was wrong.",
+  "cases_changed": false,
+  "model_calls_before_correction": 0,
+  "correction": "Use before/after inventory for possession facts on take/move; use original pre-open public closed observation plus native open acknowledgment for open. Unaffected fact is fixture visibility in the room summary, not inferred actor location."
+}

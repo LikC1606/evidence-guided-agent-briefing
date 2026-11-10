@@ -1,0 +1,48 @@
+{
+  "schema": "egab.n3.applicability.feasibility.v1",
+  "evidence_type": "offline_public_observation_replay",
+  "tasks": 36,
+  "content_observation_points": 291,
+  "first_content_reveals": 234,
+  "after_labels": {
+    "REJECT": 235,
+    "APPLY": 56
+  },
+  "before_gate": {
+    "UNKNOWN": 234,
+    "REJECT": 35,
+    "APPLY": 22
+  },
+  "known_before_agreement_with_next_public_listing": {
+    "agree": 57,
+    "n": 57
+  },
+  "naive_always_deliver": {
+    "correct_positive": 56,
+    "unsupported_positive": 235
+  },
+  "evidence_gate_before": {
+    "delivered": 22,
+    "label_conflicts": 0,
+    "unknown_abstentions": 234
+  },
+  "one_logged_reveal_after": {
+    "resolved": 291,
+    "n": 291,
+    "additional_logged_environment_actions": 291
+  },
+  "model_probe": {
+    "cases": 12,
+    "requests": 24,
+    "status": "pending"
+  },
+  "limits": [
+    "Handwritten condition schema, not learned experiences or new retrieval.",
+    "Observation actions selected by the historical actor; no active-probe selection policy was tested.",
+    "Public listing labels are mechanically extracted from the same observation; post-reveal correctness is an extractor check, not task success.",
+    "No advice was delivered in a new full episode; no causal reduction in errors or net utility is measured.",
+    "Always-deliver is a weak negative control, not AutoGuide or a strong semantic matcher."
+  ],
+  "source_sha256": "71ad843edba29c57d595a2a80bf5b5e6f337d34e4717f46535eecf677d5f6922",
+  "requests_sha256": "1f060aa3eb6ced58a89f28b052fd4f9b734c1f9f425170a6bbd22e0b3ba38c06"
+}

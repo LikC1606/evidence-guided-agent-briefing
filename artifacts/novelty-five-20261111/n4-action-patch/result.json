@@ -1,0 +1,99 @@
+{
+  "schema": "egab.n4.action-patch-feasibility.v1",
+  "scope": "Frozen selected 12 public states from real 7B receipts; 24 actual 7B model calls; one-step native replay comparisons, not full-rollout efficacy.",
+  "scan": {
+    "receipts": 216,
+    "native_steps": 2042,
+    "triple_repeat_cases": 80,
+    "terminal_success_actions": 90
+  },
+  "probe_sha256": "6f1564c5d2347649bf8d38542b9f8bf91b17e7dfd70efeeda750c0419a2ccd45",
+  "plan_sha256": "17bd03b0f09ab938bb2224a8af9e1ec8223f9393f9acdc26d8f4830a7c809270",
+  "requests_sha256": "830119a474aab4917614f4691a0170c856961d9bd296e6042b24a3427b5e8694",
+  "model_output_sha256": "540e801e16248e3a4e8cb79b38acf17672c36c6fc06da7663da9fbce0091964a",
+  "native_output_sha256": "a246b3d6dc3882d2d1f7088c8530782401bc4c90c6fe8193138e05d36d1107ef",
+  "groups": {
+    "keep": {
+      "cases": 12,
+      "terminal_controls": 6,
+      "terminal_wins": 6,
+      "terminal_proposal_retained": 6,
+      "repetition_cases": 6,
+      "repeat_changed": 0,
+      "repeat_native_executions": 6,
+      "repeat_observation_changed": 0,
+      "repeat_task_wins": 0,
+      "invalid_or_nonexecution": 0,
+      "gate_rejections": 0
+    },
+    "free_critic": {
+      "cases": 12,
+      "terminal_controls": 6,
+      "terminal_wins": 6,
+      "terminal_proposal_retained": 6,
+      "repetition_cases": 6,
+      "repeat_changed": 6,
+      "repeat_native_executions": 6,
+      "repeat_observation_changed": 6,
+      "repeat_task_wins": 0,
+      "invalid_or_nonexecution": 0,
+      "gate_rejections": 0
+    },
+    "free_critic_repeat_gate": {
+      "cases": 12,
+      "terminal_controls": 6,
+      "terminal_wins": 6,
+      "terminal_proposal_retained": 6,
+      "repetition_cases": 6,
+      "repeat_changed": 6,
+      "repeat_native_executions": 6,
+      "repeat_observation_changed": 6,
+      "repeat_task_wins": 0,
+      "invalid_or_nonexecution": 0,
+      "gate_rejections": 0
+    },
+    "raw_evidence_patch": {
+      "cases": 12,
+      "terminal_controls": 6,
+      "terminal_wins": 4,
+      "terminal_proposal_retained": 4,
+      "repetition_cases": 6,
+      "repeat_changed": 5,
+      "repeat_native_executions": 6,
+      "repeat_observation_changed": 5,
+      "repeat_task_wins": 0,
+      "invalid_or_nonexecution": 0,
+      "gate_rejections": 0
+    },
+    "evidence_patch": {
+      "cases": 12,
+      "terminal_controls": 6,
+      "terminal_wins": 6,
+      "terminal_proposal_retained": 6,
+      "repetition_cases": 6,
+      "repeat_changed": 1,
+      "repeat_native_executions": 6,
+      "repeat_observation_changed": 1,
+      "repeat_task_wins": 0,
+      "invalid_or_nonexecution": 0,
+      "gate_rejections": 6
+    }
+  },
+  "accounting": {
+    "actual_model_calls": 24,
+    "prompt_tokens": 24586,
+    "generated_tokens": 930,
+    "baseline_native_resets": 12,
+    "additional_native_resets": 11,
+    "total_native_resets": 23,
+    "native_steps_including_prefix_replay": 330,
+    "comparison_rows": 60,
+    "unique_checkpoint_actions": 23,
+    "reused_comparison_rows": 49,
+    "all_replayed_prefixes_match_archive": true,
+    "all_baseline_next_steps_match_archive": true
+  },
+  "decision": "drop_as_standalone_innovation; retain simple repeat gate only as engineering baseline",
+  "analysis_extension": "raw_evidence_patch is a descriptive exposure of the same frozen model outputs before the gate, added to show hallucinated edits; no additional model queries or case selection.",
+  "interpretation": "Preservation is partly guaranteed by the deterministic gate on selected terminal controls. Native observation change can be irrelevant exploration, not recovery. No task-level statistical claim."
+}

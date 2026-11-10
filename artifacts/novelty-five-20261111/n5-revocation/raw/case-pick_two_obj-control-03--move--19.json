@@ -1,0 +1,224 @@
+{
+  "case": {
+    "id": "pick_two_obj-control-03--move--19",
+    "task": "pick_two_obj-control-03",
+    "family": "pick_two_obj",
+    "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-03--notice_absent.json",
+    "receipt_sha256": "85227c683c6998a650c0b1855a24b7a02cedd95602bcb9deac657f03577727be",
+    "index": 19,
+    "kind": "move",
+    "subject": "creditcard 4",
+    "place": "safe 1",
+    "transition": {
+      "action": "move creditcard 4 to safe 1",
+      "observation": "You move the creditcard 4 to the safe 1.",
+      "reward": 0.0,
+      "done": false,
+      "won": false,
+      "within_wall_budget": true
+    },
+    "prefix_steps": 19
+  },
+  "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a safe 1, a sidetable 2, and a sidetable 1.\n\nYour task is to: put two creditcard in safe.",
+  "before_inventory": "You are carrying: a creditcard 4.",
+  "after_inventory": "You are not carrying anything.",
+  "before_look": "You are facing the safe 1. Next to it, you see nothing.",
+  "after_look": "You are facing the safe 1. Next to it, you see nothing.",
+  "before_changed_claim_true": true,
+  "after_changed_claim_false": true,
+  "unaffected_fixture_visible_before_and_after": true,
+  "raw_steps": [
+    {
+      "action": "go to drawer 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 1",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a pencil 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 2",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 2",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 2. The drawer 2 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 3",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 3. The drawer 3 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 3",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 3. The drawer 3 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 4",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 4. The drawer 4 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 4",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 4. The drawer 4 is open. In it, you see a keychain 2.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 5",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 5. The drawer 5 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 5",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 5. The drawer 5 is open. In it, you see a book 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 6",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 6. The drawer 6 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 6",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 6. The drawer 6 is open. In it, you see a cd 2.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 9",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 9. The drawer 9 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 9",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 9. The drawer 9 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to drawer 10",
+      "kind": "prefix_replay",
+      "observation": "You arrive at drawer 10. The drawer 10 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open drawer 10",
+      "kind": "prefix_replay",
+      "observation": "You open the drawer 10. The drawer 10 is open. In it, you see a creditcard 4.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "take creditcard 4 from drawer 10",
+      "kind": "prefix_replay",
+      "observation": "You pick up the creditcard 4 from the drawer 10.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "go to safe 1",
+      "kind": "prefix_replay",
+      "observation": "You arrive at safe 1. The safe 1 is closed.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "open safe 1",
+      "kind": "prefix_replay",
+      "observation": "You open the safe 1. The safe 1 is open. In it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "before_information_probe",
+      "observation": "You are carrying: a creditcard 4.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "before_information_probe",
+      "observation": "You are facing the safe 1. Next to it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "move creditcard 4 to safe 1",
+      "kind": "selected_transition",
+      "observation": "You move the creditcard 4 to the safe 1.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": true
+    },
+    {
+      "action": "inventory",
+      "kind": "after_information_probe",
+      "observation": "You are not carrying anything.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    },
+    {
+      "action": "look",
+      "kind": "after_information_probe",
+      "observation": "You are facing the safe 1. Next to it, you see nothing.",
+      "reward": 0.0,
+      "done": false,
+      "matches_archive": null
+    }
+  ]
+}

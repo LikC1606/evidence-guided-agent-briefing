@@ -1,0 +1,926 @@
+{
+  "schema": "egab.n5.native_transition_probe.v1",
+  "plan_sha256": "effe95e59ef9bca12137b57b7303994de40a9b206ee71d89d8c0631dba605eb5",
+  "native_probe_sha256": "1dfd8d6e8f55daeb6e857c293b4f15a995a96769b6eb94f07e4bc6d3a899b616",
+  "resets": 6,
+  "native_actions": 90,
+  "prefix_replay_steps": 60,
+  "information_probe_actions": 24,
+  "all_prefix_observations_matched": true,
+  "model_calls": 0,
+  "scope": "Native state-information probes; no full-task treatment comparison.",
+  "records": [
+    {
+      "case": {
+        "id": "pick_two_obj-control-02--take--9",
+        "task": "pick_two_obj-control-02",
+        "family": "pick_two_obj",
+        "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-02--notice_absent.json",
+        "receipt_sha256": "14f17efe6eef83c81b8715b7768b16538f66d44548c1266d15ba9249b7bd563b",
+        "index": 9,
+        "kind": "take",
+        "subject": "cd 2",
+        "place": "desk 1",
+        "transition": {
+          "action": "take cd 2 from desk 1",
+          "observation": "You pick up the cd 2 from the desk 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        "prefix_steps": 9
+      },
+      "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, and a shelf 1.\n\nYour task is to: put two cd in drawer.",
+      "before_inventory": "You are not carrying anything.",
+      "after_inventory": "You are carrying: a cd 2.",
+      "before_look": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+      "after_look": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+      "before_changed_claim_true": true,
+      "after_changed_claim_false": true,
+      "unaffected_fixture_visible_before_and_after": true,
+      "raw_steps": [
+        {
+          "action": "go to desk 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a bowl 1, a cd 2, a cd 1, a cellphone 2, a cellphone 1, a mug 1, a pen 3, and a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "take cd 1 from desk 1",
+          "kind": "prefix_replay",
+          "observation": "You pick up the cd 1 from the desk 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to laundryhamper 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at laundryhamper 1. On the laundryhamper 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 1. On the drawer 1, you see a book 1, and a cellphone 3.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "move cd 1 to drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You move the cd 1 to the drawer 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "examine drawer 1",
+          "kind": "prefix_replay",
+          "observation": "On the drawer 1, you see a book 1, a cd 1, and a cellphone 3.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to bed 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at bed 1. On the bed 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to bed 2",
+          "kind": "prefix_replay",
+          "observation": "You arrive at bed 2. On the bed 2, you see a laptop 1, a pillow 2, and a pillow 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to desk 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a bowl 1, a cd 2, a cellphone 2, a cellphone 1, a mug 1, a pen 3, and a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "before_information_probe",
+          "observation": "You are not carrying anything.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "before_information_probe",
+          "observation": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "take cd 2 from desk 1",
+          "kind": "selected_transition",
+          "observation": "You pick up the cd 2 from the desk 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "after_information_probe",
+          "observation": "You are carrying: a cd 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "after_information_probe",
+          "observation": "You are facing the desk 1, drawer 3, drawer 2, and drawer 1. Next to it, you see a cd 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pick_cool_then_place-control-02--take--2",
+        "task": "pick_cool_then_place-control-02",
+        "family": "pick_cool_then_place",
+        "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-02--notice_absent.json",
+        "receipt_sha256": "9a1abf318f02f6d9be99e772579cdb3d6a7b75f800c536bef9dd9b039a118701",
+        "index": 2,
+        "kind": "take",
+        "subject": "bread 1",
+        "place": "countertop 2",
+        "transition": {
+          "action": "take bread 1 from countertop 2",
+          "observation": "You pick up the bread 1 from the countertop 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        "prefix_steps": 2
+      },
+      "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 2, a countertop 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\n\nYour task is to: cool some bread and put it in countertop.",
+      "before_inventory": "You are not carrying anything.",
+      "after_inventory": "You are carrying: a bread 1.",
+      "before_look": "You are facing the countertop 2. Next to it, you see nothing.",
+      "after_look": "You are facing the countertop 2. Next to it, you see nothing.",
+      "before_changed_claim_true": true,
+      "after_changed_claim_false": true,
+      "unaffected_fixture_visible_before_and_after": true,
+      "raw_steps": [
+        {
+          "action": "go to countertop 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to countertop 2",
+          "kind": "prefix_replay",
+          "observation": "You arrive at countertop 2. On the countertop 2, you see a bread 1, a butterknife 2, a egg 1, a kettle 1, a knife 3, a pan 3, a sink 1, and a soapbottle 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "before_information_probe",
+          "observation": "You are not carrying anything.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "before_information_probe",
+          "observation": "You are facing the countertop 2. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "take bread 1 from countertop 2",
+          "kind": "selected_transition",
+          "observation": "You pick up the bread 1 from the countertop 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "after_information_probe",
+          "observation": "You are carrying: a bread 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "after_information_probe",
+          "observation": "You are facing the countertop 2. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pick_two_obj-control-03--move--19",
+        "task": "pick_two_obj-control-03",
+        "family": "pick_two_obj",
+        "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-03--notice_absent.json",
+        "receipt_sha256": "85227c683c6998a650c0b1855a24b7a02cedd95602bcb9deac657f03577727be",
+        "index": 19,
+        "kind": "move",
+        "subject": "creditcard 4",
+        "place": "safe 1",
+        "transition": {
+          "action": "move creditcard 4 to safe 1",
+          "observation": "You move the creditcard 4 to the safe 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        "prefix_steps": 19
+      },
+      "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a safe 1, a sidetable 2, and a sidetable 1.\n\nYour task is to: put two creditcard in safe.",
+      "before_inventory": "You are carrying: a creditcard 4.",
+      "after_inventory": "You are not carrying anything.",
+      "before_look": "You are facing the safe 1. Next to it, you see nothing.",
+      "after_look": "You are facing the safe 1. Next to it, you see nothing.",
+      "before_changed_claim_true": true,
+      "after_changed_claim_false": true,
+      "unaffected_fixture_visible_before_and_after": true,
+      "raw_steps": [
+        {
+          "action": "go to drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a pencil 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 2",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 2",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 2. The drawer 2 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 3",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 3. The drawer 3 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 3",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 3. The drawer 3 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 4",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 4. The drawer 4 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 4",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 4. The drawer 4 is open. In it, you see a keychain 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 5",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 5. The drawer 5 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 5",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 5. The drawer 5 is open. In it, you see a book 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 6",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 6. The drawer 6 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 6",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 6. The drawer 6 is open. In it, you see a cd 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 9",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 9. The drawer 9 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 9",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 9. The drawer 9 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 10",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 10. The drawer 10 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 10",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 10. The drawer 10 is open. In it, you see a creditcard 4.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "take creditcard 4 from drawer 10",
+          "kind": "prefix_replay",
+          "observation": "You pick up the creditcard 4 from the drawer 10.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to safe 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at safe 1. The safe 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open safe 1",
+          "kind": "prefix_replay",
+          "observation": "You open the safe 1. The safe 1 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "before_information_probe",
+          "observation": "You are carrying: a creditcard 4.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "before_information_probe",
+          "observation": "You are facing the safe 1. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "move creditcard 4 to safe 1",
+          "kind": "selected_transition",
+          "observation": "You move the creditcard 4 to the safe 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "after_information_probe",
+          "observation": "You are not carrying anything.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "after_information_probe",
+          "observation": "You are facing the safe 1. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pick_two_obj-control-04--move--3",
+        "task": "pick_two_obj-control-04",
+        "family": "pick_two_obj",
+        "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-04--notice_absent.json",
+        "receipt_sha256": "05bf4787b986b0e04f81f670d2a9abae958ecdcdb54f4e952915c9a18d5fd482",
+        "index": 3,
+        "kind": "move",
+        "subject": "spraybottle 2",
+        "place": "toilet 1",
+        "transition": {
+          "action": "move spraybottle 2 to toilet 1",
+          "observation": "You move the spraybottle 2 to the toilet 1.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        "prefix_steps": 3
+      },
+      "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a garbagecan 1, a handtowelholder 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\n\nYour task is to: put two spraybottle in toilet.",
+      "before_inventory": "You are carrying: a spraybottle 2.",
+      "after_inventory": "You are not carrying anything.",
+      "before_look": "You are facing the toilet 1. Next to it, you see nothing.",
+      "after_look": "You are facing the toilet 1. Next to it, you see nothing.",
+      "before_changed_claim_true": true,
+      "after_changed_claim_false": true,
+      "unaffected_fixture_visible_before_and_after": true,
+      "raw_steps": [
+        {
+          "action": "go to shelf 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at shelf 1. On the shelf 1, you see a candle 2, a candle 1, a spraybottle 2, and a tissuebox 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "take spraybottle 2 from shelf 1",
+          "kind": "prefix_replay",
+          "observation": "You pick up the spraybottle 2 from the shelf 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to toilet 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at toilet 1. On the toilet 1, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "before_information_probe",
+          "observation": "You are carrying: a spraybottle 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "before_information_probe",
+          "observation": "You are facing the toilet 1. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "move spraybottle 2 to toilet 1",
+          "kind": "selected_transition",
+          "observation": "You move the spraybottle 2 to the toilet 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "after_information_probe",
+          "observation": "You are not carrying anything.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "after_information_probe",
+          "observation": "You are facing the toilet 1. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pick_cool_then_place-control-04--open--11",
+        "task": "pick_cool_then_place-control-04",
+        "family": "pick_cool_then_place",
+        "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_cool_then_place-control-04--notice_absent.json",
+        "receipt_sha256": "34c67a4f44dd38cfcfb60e5707d40074e925f8f1f69f99b248d366988a21550c",
+        "index": 11,
+        "kind": "open",
+        "subject": "drawer 2",
+        "place": "drawer 2",
+        "transition": {
+          "action": "open drawer 2",
+          "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a dishsponge 2.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        "prefix_steps": 11
+      },
+      "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 20, a cabinet 19, a cabinet 18, a cabinet 17, a cabinet 16, a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\n\nYour task is to: put a cool apple in microwave.",
+      "before_inventory": "You are carrying: a apple 1.",
+      "after_inventory": "You are carrying: a apple 1.",
+      "before_look": "You are facing the drawer 2. Next to it, you see nothing.",
+      "after_look": "You are facing the drawer 2. Next to it, you see nothing.",
+      "before_changed_claim_true": true,
+      "after_changed_claim_false": true,
+      "unaffected_fixture_visible_before_and_after": true,
+      "raw_steps": [
+        {
+          "action": "go to countertop 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at countertop 1. On the countertop 1, you see a fork 1, a kettle 1, a lettuce 2, a mug 1, and a pan 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to countertop 2",
+          "kind": "prefix_replay",
+          "observation": "You arrive at countertop 2. On the countertop 2, you see a apple 1, a bread 1, a butterknife 3, a butterknife 2, a butterknife 1, a pan 2, a spatula 1, a tomato 2, and a tomato 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "take apple 1 from countertop 2",
+          "kind": "prefix_replay",
+          "observation": "You pick up the apple 1 from the countertop 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to fridge 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at fridge 1. The fridge 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "cool apple 1 with fridge 1",
+          "kind": "prefix_replay",
+          "observation": "You cool the apple 1 using the fridge 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to microwave 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at microwave 1. The microwave 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "heat apple 1 with microwave 1",
+          "kind": "prefix_replay",
+          "observation": "You heat the apple 1 using the microwave 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "examine apple 1",
+          "kind": "prefix_replay",
+          "observation": "This is a hot apple 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a dishsponge 1, a fork 2, and a saltshaker 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 2",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "before_information_probe",
+          "observation": "You are carrying: a apple 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "before_information_probe",
+          "observation": "You are facing the drawer 2. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "open drawer 2",
+          "kind": "selected_transition",
+          "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a dishsponge 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "after_information_probe",
+          "observation": "You are carrying: a apple 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "after_information_probe",
+          "observation": "You are facing the drawer 2. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pick_two_obj-control-01--open--16",
+        "task": "pick_two_obj-control-01",
+        "family": "pick_two_obj",
+        "receipt": "artifacts/notice-position-control-20261110/alfworld-notice-control-20261110-v3/run/pick_two_obj-control-01--notice_absent.json",
+        "receipt_sha256": "d9af53b4cc27c1e3113e5f7b86c35f620d6ecaca67d5b03708f1693ef3bc88b9",
+        "index": 16,
+        "kind": "open",
+        "subject": "drawer 7",
+        "place": "drawer 7",
+        "transition": {
+          "action": "open drawer 7",
+          "observation": "You open the drawer 7. The drawer 7 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "won": false,
+          "within_wall_budget": true
+        },
+        "prefix_steps": 16
+      },
+      "initial_observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a coffeetable 1, a diningtable 1, a drawer 12, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 3, a sidetable 2, a sidetable 1, and a sofa 1.\n\nYour task is to: put two box in coffeetable.",
+      "before_inventory": "You are not carrying anything.",
+      "after_inventory": "You are not carrying anything.",
+      "before_look": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+      "after_look": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+      "before_changed_claim_true": true,
+      "after_changed_claim_false": true,
+      "unaffected_fixture_visible_before_and_after": true,
+      "raw_steps": [
+        {
+          "action": "go to coffeetable 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at coffeetable 1. On the coffeetable 1, you see a book 2, a laptop 2, a remotecontrol 1, and a watch 3.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to diningtable 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at diningtable 1. On the diningtable 1, you see a laptop 3, and a statue 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to sidetable 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at sidetable 1. On the sidetable 1, you see a keychain 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 1. The drawer 1 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 1",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 1. The drawer 1 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 2",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 2. The drawer 2 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 2",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 2. The drawer 2 is open. In it, you see a watch 2.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 3",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 3. The drawer 3 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 3",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 3. The drawer 3 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 4",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 4. The drawer 4 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 4",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 4. The drawer 4 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 5",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 5. The drawer 5 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 5",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 5. The drawer 5 is open. In it, you see a watch 1.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 6",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 6. The drawer 6 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "open drawer 6",
+          "kind": "prefix_replay",
+          "observation": "You open the drawer 6. The drawer 6 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "go to drawer 7",
+          "kind": "prefix_replay",
+          "observation": "You arrive at drawer 7. The drawer 7 is closed.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "before_information_probe",
+          "observation": "You are not carrying anything.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "before_information_probe",
+          "observation": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "open drawer 7",
+          "kind": "selected_transition",
+          "observation": "You open the drawer 7. The drawer 7 is open. In it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": true
+        },
+        {
+          "action": "inventory",
+          "kind": "after_information_probe",
+          "observation": "You are not carrying anything.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        },
+        {
+          "action": "look",
+          "kind": "after_information_probe",
+          "observation": "You are facing the drawer 8, and drawer 7. Next to it, you see nothing.",
+          "reward": 0.0,
+          "done": false,
+          "matches_archive": null
+        }
+      ]
+    }
+  ]
+}

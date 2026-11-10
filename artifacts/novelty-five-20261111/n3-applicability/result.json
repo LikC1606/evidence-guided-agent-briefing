@@ -1,0 +1,547 @@
+{
+  "schema": "egab.n3.final_feasibility.v2",
+  "recommendation": "narrow",
+  "priority": "low",
+  "verdict": "Engineering feasibility observed; native-chat semantic matching reaches 11/12 after revelation, weakening the case for a complex gate. Independent method novelty and task utility remain unestablished.",
+  "offline": {
+    "schema": "egab.n3.applicability.feasibility.v1",
+    "evidence_type": "offline_public_observation_replay",
+    "tasks": 36,
+    "content_observation_points": 291,
+    "first_content_reveals": 234,
+    "after_labels": {
+      "REJECT": 235,
+      "APPLY": 56
+    },
+    "before_gate": {
+      "UNKNOWN": 234,
+      "REJECT": 35,
+      "APPLY": 22
+    },
+    "known_before_agreement_with_next_public_listing": {
+      "agree": 57,
+      "n": 57
+    },
+    "naive_always_deliver": {
+      "correct_positive": 56,
+      "unsupported_positive": 235
+    },
+    "evidence_gate_before": {
+      "delivered": 22,
+      "label_conflicts": 0,
+      "unknown_abstentions": 234
+    },
+    "one_logged_reveal_after": {
+      "resolved": 291,
+      "n": 291,
+      "additional_logged_environment_actions": 291
+    },
+    "model_probe": {
+      "cases": 12,
+      "requests": 24,
+      "status": "pending"
+    },
+    "limits": [
+      "Handwritten condition schema, not learned experiences or new retrieval.",
+      "Observation actions selected by the historical actor; no active-probe selection policy was tested.",
+      "Public listing labels are mechanically extracted from the same observation; post-reveal correctness is an extractor check, not task success.",
+      "No advice was delivered in a new full episode; no causal reduction in errors or net utility is measured.",
+      "Always-deliver is a weak negative control, not AutoGuide or a strong semantic matcher."
+    ],
+    "source_sha256": "71ad843edba29c57d595a2a80bf5b5e6f337d34e4717f46535eecf677d5f6922",
+    "requests_sha256": "1f060aa3eb6ced58a89f28b052fd4f9b734c1f9f425170a6bbd22e0b3ba38c06"
+  },
+  "model": {
+    "evidence_type": "real_local_model_condition_responses_only",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "mode": "greedy FP16 SDPA; cuDNN SDP disabled; frozen batch; exploratory",
+    "prompt_format": "raw plain-text instruction completion",
+    "requests": 24,
+    "stages": {
+      "before": {
+        "correct": 11,
+        "n": 12,
+        "predictions": {
+          "UNKNOWN": 11,
+          "REJECT": 1
+        },
+        "false_apply": 0
+      },
+      "after": {
+        "correct": 4,
+        "n": 12,
+        "predictions": {
+          "UNKNOWN": 7,
+          "APPLY": 3,
+          "REJECT": 2
+        },
+        "false_apply": 0
+      }
+    },
+    "prompt_tokens": 9680,
+    "generated_tokens": 51,
+    "seconds": 2.9039873681031168,
+    "rows": [
+      {
+        "id": "n3-00-before",
+        "family": "look_at_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-00-after",
+        "family": "look_at_obj",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "UNKNOWN",
+        "correct": false
+      },
+      {
+        "id": "n3-01-before",
+        "family": "look_at_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-01-after",
+        "family": "look_at_obj",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "UNKNOWN",
+        "correct": false
+      },
+      {
+        "id": "n3-02-before",
+        "family": "pick_and_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-02-after",
+        "family": "pick_and_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-03-before",
+        "family": "pick_and_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "REJECT",
+        "correct": false
+      },
+      {
+        "id": "n3-03-after",
+        "family": "pick_and_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "REJECT",
+        "correct": true
+      },
+      {
+        "id": "n3-04-before",
+        "family": "pick_clean_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-04-after",
+        "family": "pick_clean_then_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-05-before",
+        "family": "pick_clean_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-05-after",
+        "family": "pick_clean_then_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "UNKNOWN",
+        "correct": false
+      },
+      {
+        "id": "n3-06-before",
+        "family": "pick_cool_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-06-after",
+        "family": "pick_cool_then_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-07-before",
+        "family": "pick_cool_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-07-after",
+        "family": "pick_cool_then_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "UNKNOWN",
+        "correct": false
+      },
+      {
+        "id": "n3-08-before",
+        "family": "pick_heat_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-08-after",
+        "family": "pick_heat_then_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "UNKNOWN",
+        "correct": false
+      },
+      {
+        "id": "n3-09-before",
+        "family": "pick_heat_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-09-after",
+        "family": "pick_heat_then_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "UNKNOWN",
+        "correct": false
+      },
+      {
+        "id": "n3-10-before",
+        "family": "pick_two_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-10-after",
+        "family": "pick_two_obj",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "REJECT",
+        "correct": false
+      },
+      {
+        "id": "n3-11-before",
+        "family": "pick_two_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-11-after",
+        "family": "pick_two_obj",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "UNKNOWN",
+        "correct": false
+      }
+    ]
+  },
+  "model_chat": {
+    "evidence_type": "real_local_model_condition_responses_only",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "mode": "greedy FP16 SDPA; cuDNN SDP disabled; frozen batch; exploratory",
+    "prompt_format": "unchanged raw question wrapped in native chat template as one user message",
+    "requests": 24,
+    "stages": {
+      "before": {
+        "correct": 10,
+        "n": 12,
+        "predictions": {
+          "UNKNOWN": 10,
+          "REJECT": 2
+        },
+        "false_apply": 0
+      },
+      "after": {
+        "correct": 11,
+        "n": 12,
+        "predictions": {
+          "APPLY": 5,
+          "REJECT": 7
+        },
+        "false_apply": 0
+      }
+    },
+    "prompt_tokens": 10376,
+    "generated_tokens": 62,
+    "seconds": 3.3023487986065447,
+    "rows": [
+      {
+        "id": "n3-00-before",
+        "family": "look_at_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-00-after",
+        "family": "look_at_obj",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-01-before",
+        "family": "look_at_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-01-after",
+        "family": "look_at_obj",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "REJECT",
+        "correct": true
+      },
+      {
+        "id": "n3-02-before",
+        "family": "pick_and_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-02-after",
+        "family": "pick_and_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-03-before",
+        "family": "pick_and_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "REJECT",
+        "correct": false
+      },
+      {
+        "id": "n3-03-after",
+        "family": "pick_and_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "REJECT",
+        "correct": true
+      },
+      {
+        "id": "n3-04-before",
+        "family": "pick_clean_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-04-after",
+        "family": "pick_clean_then_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-05-before",
+        "family": "pick_clean_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-05-after",
+        "family": "pick_clean_then_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "REJECT",
+        "correct": true
+      },
+      {
+        "id": "n3-06-before",
+        "family": "pick_cool_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-06-after",
+        "family": "pick_cool_then_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-07-before",
+        "family": "pick_cool_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-07-after",
+        "family": "pick_cool_then_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "REJECT",
+        "correct": true
+      },
+      {
+        "id": "n3-08-before",
+        "family": "pick_heat_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-08-after",
+        "family": "pick_heat_then_place",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "APPLY",
+        "correct": true
+      },
+      {
+        "id": "n3-09-before",
+        "family": "pick_heat_then_place",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "REJECT",
+        "correct": false
+      },
+      {
+        "id": "n3-09-after",
+        "family": "pick_heat_then_place",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "REJECT",
+        "correct": true
+      },
+      {
+        "id": "n3-10-before",
+        "family": "pick_two_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-10-after",
+        "family": "pick_two_obj",
+        "stage": "after",
+        "expected": "APPLY",
+        "prediction": "REJECT",
+        "correct": false
+      },
+      {
+        "id": "n3-11-before",
+        "family": "pick_two_obj",
+        "stage": "before",
+        "expected": "UNKNOWN",
+        "prediction": "UNKNOWN",
+        "correct": true
+      },
+      {
+        "id": "n3-11-after",
+        "family": "pick_two_obj",
+        "stage": "after",
+        "expected": "REJECT",
+        "prediction": "REJECT",
+        "correct": true
+      }
+    ]
+  },
+  "native": {
+    "schema": "egab.n3.native_inventory_probe.v1",
+    "evidence_type": "native_environment_information_probe",
+    "tasks": 4,
+    "model_calls": 0,
+    "information_actions": 8,
+    "replayed_prefix_actions": 21,
+    "all_public_prefixes_matched": true,
+    "before_reject": 4,
+    "after_apply": 4,
+    "source_sha256": "d2c567b837d301eb27e82a74ea831627dfbb4e2186cc1c791f068d71c59b6eea",
+    "selection_sha256": "9fb24fceb9a2c84eb364483048e3aa34d2e9a447b86394099311dc4a025a6e4f",
+    "limits": [
+      "Handwritten held-object condition, not learned procedural memory.",
+      "Inventory is a diagnostic native probe; no new full task was solved.",
+      "Explicit prior take observations already support held(object); this test does not show added value over a full-history semantic matcher."
+    ]
+  },
+  "inference_limits": [
+    "No new full-episode success outcomes.",
+    "No model false APPLY observed; a harm-reduction claim is unsupported.",
+    "Raw-completion post-reveal failures chiefly abstention; the separate native-chat batch tests this concrete setup weakness.",
+    "Native-chat correction removes all post-reveal abstentions; raw-completion 4/12 is not evidence that a complex method is needed.",
+    "Handwritten parser receives an explicit condition schema and exact structured simulator text.",
+    "Model sample is 12 curated content propositions from 12 decision points on existing development tasks.",
+    "Neither a learned probe selector nor automatic precondition induction was tested.",
+    "Native-chat correction uses the same cases and labels but remains a diagnostic follow-up; no strong comparison with AutoGuide is established."
+  ],
+  "artifacts_sha256": {
+    "probe.py": "71ad843edba29c57d595a2a80bf5b5e6f337d34e4717f46535eecf677d5f6922",
+    "native_probe.py": "d2c567b837d301eb27e82a74ea831627dfbb4e2186cc1c791f068d71c59b6eea",
+    "native-selection.json": "9fb24fceb9a2c84eb364483048e3aa34d2e9a447b86394099311dc4a025a6e4f",
+    "requests.json": "1f060aa3eb6ced58a89f28b052fd4f9b734c1f9f425170a6bbd22e0b3ba38c06",
+    "requests-chat.json": "a38ecfda470c97e43f05f66f980c39d169cbeb1b6ffe426d35ed853164a15e85",
+    "raw/cases.json": "a0785c5602ecf1809cae72121350b31f4ee825dc6a5088b2c9700fbd9a3cefb1",
+    "raw/model-cases.json": "92e33817a75e2b23066b010d2e9ee079a1470bb4da656db5a38c45c311b57be8",
+    "raw/input-manifest.json": "12474bc45d9bf40b9200b8b4ba8ea551af410549f3ced89cfc693688387c6b5a",
+    "raw-model.json": "54930ef11f772f98dbd3c33a635e87e293eadc766df78f5479910da2948aaf37",
+    "raw-model-chat.json": "9af1644edfc19976996f7cbac374cfa703ea40bf2b00ebe23c104cfa73f0c5a7",
+    "raw/native-result.json": "e97654dc0e0dd4a70f158c14db7ef332dab43a43af811a1e29f2b4e22d5b41c1",
+    "analyze.py": "f39a82aa0dd15df650fca5492e273e4c9670084fe79c331043acb10af38b5c7e"
+  }
+}

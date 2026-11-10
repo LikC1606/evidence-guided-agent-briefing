@@ -1,0 +1,183 @@
+{
+  "raw_model_path": "/home/lzh/workspace/outputs/research/egab-novelty-five-20261111/n1-progress/raw-model-followup.json",
+  "raw_model_sha256": "e396aa76602c8e086b4eb700349320fcf42b870eaccb97365420abce3bef5408",
+  "native_admissible_receipts_sha256": "9e2fdf619be1e47453c3e738de9b79bf9c8d61590cc3f466e3832bea479c0639",
+  "summary": {
+    "action_only": {
+      "cases": 6,
+      "exact_admissible": 6,
+      "native_execution_reused": 6,
+      "asks": 0,
+      "thoughts": 0,
+      "total_generation_turns": 1
+    },
+    "remove_notice_turn2": {
+      "cases": 6,
+      "exact_admissible": 4,
+      "native_execution_reused": 4,
+      "asks": 0,
+      "thoughts": 2,
+      "total_generation_turns": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "look_at_obj-control-04--action_only",
+      "task": "look_at_obj-control-04",
+      "arm": "action_only",
+      "output": "go to bed 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "look_at_obj-control-04--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 6,
+      "prompt_tokens": 1885
+    },
+    {
+      "id": "look_at_obj-control-04--remove_notice_turn2",
+      "task": "look_at_obj-control-04",
+      "arm": "remove_notice_turn2",
+      "output": "go to bed 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "look_at_obj-control-04--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 6,
+      "prompt_tokens": 1798
+    },
+    {
+      "id": "pick_and_place-control-04--action_only",
+      "task": "pick_and_place-control-04",
+      "arm": "action_only",
+      "output": "go to drawer 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_and_place-control-04--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 6,
+      "prompt_tokens": 1838
+    },
+    {
+      "id": "pick_and_place-control-04--remove_notice_turn2",
+      "task": "pick_and_place-control-04",
+      "arm": "remove_notice_turn2",
+      "output": "go to drawer 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_and_place-control-04--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 6,
+      "prompt_tokens": 1773
+    },
+    {
+      "id": "pick_clean_then_place-control-00--action_only",
+      "task": "pick_clean_then_place-control-00",
+      "arm": "action_only",
+      "output": "go to fridge 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_clean_then_place-control-00--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 6,
+      "prompt_tokens": 2216
+    },
+    {
+      "id": "pick_clean_then_place-control-00--remove_notice_turn2",
+      "task": "pick_clean_then_place-control-00",
+      "arm": "remove_notice_turn2",
+      "output": "think: First I need to find a lettuce. A lettuce is more likely to appear in fridge (1), diningtable (1), sinkbasin (1), stoveburner (1-3), cabinet (1-21). I can check one by one, starting with fridge 1.",
+      "exact_admissible": false,
+      "reuse_prior_native_execution_id": null,
+      "new_native_execution": false,
+      "thought": true,
+      "ask": false,
+      "generated_tokens": 61,
+      "prompt_tokens": 2115
+    },
+    {
+      "id": "pick_cool_then_place-control-04--action_only",
+      "task": "pick_cool_then_place-control-04",
+      "arm": "action_only",
+      "output": "go to countertop 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_cool_then_place-control-04--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 7,
+      "prompt_tokens": 2268
+    },
+    {
+      "id": "pick_cool_then_place-control-04--remove_notice_turn2",
+      "task": "pick_cool_then_place-control-04",
+      "arm": "remove_notice_turn2",
+      "output": "go to countertop 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_cool_then_place-control-04--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 7,
+      "prompt_tokens": 2199
+    },
+    {
+      "id": "pick_heat_then_place-control-01--action_only",
+      "task": "pick_heat_then_place-control-01",
+      "arm": "action_only",
+      "output": "go to countertop 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_heat_then_place-control-01--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 7,
+      "prompt_tokens": 2041
+    },
+    {
+      "id": "pick_heat_then_place-control-01--remove_notice_turn2",
+      "task": "pick_heat_then_place-control-01",
+      "arm": "remove_notice_turn2",
+      "output": "think: First I need to find a cup. A cup is more likely to appear in fridge (1), countertop (1-3), diningtable (1), coffeemachine (1), cabinet (1-20), garbagecan (1), sinkbasin (1). I can check one by one, starting with fridge 1.",
+      "exact_admissible": false,
+      "reuse_prior_native_execution_id": null,
+      "new_native_execution": false,
+      "thought": true,
+      "ask": false,
+      "generated_tokens": 71,
+      "prompt_tokens": 1938
+    },
+    {
+      "id": "pick_two_obj-control-03--action_only",
+      "task": "pick_two_obj-control-03",
+      "arm": "action_only",
+      "output": "go to drawer 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_two_obj-control-03--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 6,
+      "prompt_tokens": 2005
+    },
+    {
+      "id": "pick_two_obj-control-03--remove_notice_turn2",
+      "task": "pick_two_obj-control-03",
+      "arm": "remove_notice_turn2",
+      "output": "go to drawer 1",
+      "exact_admissible": true,
+      "reuse_prior_native_execution_id": "pick_two_obj-control-03--close_text",
+      "new_native_execution": false,
+      "thought": false,
+      "ask": false,
+      "generated_tokens": 6,
+      "prompt_tokens": 1939
+    }
+  ],
+  "new_native_steps": 0,
+  "scope": "Legality judged against exact same verified initial states; previous native execution reused only for identical state+action."
+}

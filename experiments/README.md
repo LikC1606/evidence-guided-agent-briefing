@@ -1,6 +1,6 @@
 # EGAB 实验记录
 
-整理日期：2026-11-11。本页包含7B受控说明位置结果及14B复现启动状态；执行日期、模型、预算和源码身份以各轮冻结记录为准。
+整理日期：2026-11-11。本页包含五方向创新筛选、7B受控说明位置及已完成14B复现；执行日期、模型、预算和源码身份以各轮冻结记录为准。
 
 项目入口：[论文当前稿](../paper/manuscript.md)、[论文工作区](../paper/README.md)、[研究状态](../docs/RESEARCH_STATUS.md)、[系统说明](../docs/system.md)、[使用方式](../docs/quickstart.md)。
 
@@ -8,6 +8,7 @@
 
 | 研究 | 冻结设计与结果 | 证据范围 |
 | --- | --- | --- |
+| 五方向创新可行性，2026-11-11 | [综合报告](../paper/novelty-screen-20261111.md)、[五份报告与原始证据](../artifacts/novelty-five-20261111/README.md)：五个独立代理分别查文献、实际测试，102本地模型调用 | 无独立方法主张通过筛选；简单对照与强语义基线解释主要效果。包含首动作、条件判断、单步纠错与事实生命周期，未验证完整任务收益 |
 | ALFWorld，2026-11-11同任务14B复现 | [协议](../paper/notice-position-replication-protocol.md)、[结果](../paper/results/notice-position-replication-14b-20261111.md)：36目标×3臂、108/108集，absent/front/tail成功21/36、22/36、2/36；主front−tail为+55.56个百分点，p=1.0967254638671875e-5，95%区间[38.89,72.22]个百分点 | 同一控制器和原36任务，两模型均为Qwen2.5；前置相对无说明p=1，前置5/36集零动作。跨模型D仅描述，不计72个独立任务 |
 | ALFWorld，2026-11-10受控说明位置 | [协议](../paper/notice-position-control-protocol.md)、[结果](../paper/results/notice-position-control-20261110.md)：36目标×3臂，完整108集；absent/front/tail成功22/36、23/36、0/36；主front−tail为+63.89个百分点，p=2.384185791015625e-7，95%任务bootstrap区间[50.00,77.78]个百分点 | 同一控制器、helper、预算和chat位置；六个既有valid_seen家族。前置相对无说明p=1，未证明协作净收益；原中断批次独立保留，不合并 |
 | ScienceWorld，2026-10-20至21 | [提升空间实验](../paper/headroom-result.md)108集；[弱档复现](../paper/headroom-replication.md)108集，compact−baseline平均得分差+9.75，p=0.25，未复现主要收益 | 12目标、单模型、单环境；重复运行不增加独立目标数 |

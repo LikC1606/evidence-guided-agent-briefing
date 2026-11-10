@@ -4,6 +4,8 @@ EGAB 配合已有的 baseline 主 Agent，按需查资料、提供建议或追�
 
 论文、实验与系统入口：[论文当前稿](paper/manuscript.md)、[论文工作区](paper/README.md)、[实验记录总览](experiments/README.md)、[研究状态](docs/RESEARCH_STATUS.md)、[系统说明](docs/system.md)。实验记录包含已完成的负面结果、冻结配置、费用与原生回执；各轮结果对应各自实现。
 
+2026-11-11完成[五个候选创新方向的独立调研与可行性筛选](paper/novelty-screen-20261111.md)：五个代理分别核查原始文献并实际测试，共102次本地模型调用。宽泛方法主张均未通过筛选：普通行动指令、正常chat模板、简单门控或当前状态更新解释了主要实现效果，双风险干预另有直接文献重叠。报告与原始证据已归档，未把工程可行性作为论文创新或任务收益。
+
 受控ALFWorld说明位置实验及同任务14B复现均已完成，每模型36任务×3臂：7B无说明/前置/尾置成功22/36、23/36、0/36，[14B为21/36、22/36、2/36](paper/results/notice-position-replication-14b-20261111.md)。前置相对尾置的效应在两个指定模型中得到支持；两模型的前置相对无说明均p=1，尚未建立协作净收益。14B前置仍有5/36集零环境动作，不能据此声称接口安全；[完整回执与费用](artifacts/notice-position-replication-20261110/README.md)分开保留smoke及正式复现。
 
 ```python

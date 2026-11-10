@@ -1,0 +1,204 @@
+{
+  "schema": "egab.alfworld.collaboration.v1",
+  "arms": [
+    "notice_absent",
+    "notice_front",
+    "notice_tail"
+  ],
+  "collaboration_interface_revision": 5,
+  "campaign": "alfworld-notice-control-20261110-v2-smoke",
+  "paper": "https://arxiv.org/abs/2610.07335v1",
+  "upstream_commit": "aec69c9c57704695ffd0465c3abf9ec60185dc5e",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "pilot_root": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022",
+  "input_hashes": {
+    "pilot-plan.json": "43718b5e155e5b461e9f6e9b87094f1e64048ca3943e9ea93d2a3a6f9ec2ba47",
+    "run_pilot.py": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a",
+    "upstream-base-config.yaml": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863",
+    "sag-upstream/SAG_alfworld.py": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+    "sag-upstream/prompots/alfworld_3prompts_1.json": "0d0a9083d7e24b50807d45b76509875cf9ab706e9924efd0e12a6196796484f2",
+    "hf-pinned-tree.json": "6dfbca430295bb95ffafe2c04a2ffbadc1851045f8ff96f78b8909036035dcff",
+    "model-path.txt": "b2127819e53aa07164f10067289460172a127948ea9368837dae860f2935392e"
+  },
+  "source_hashes": {
+    "scripts/__init__.py": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+    "scripts/benchmark_alfworld.py": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8",
+    "scripts/agent.py": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02",
+    "scripts/agent_model.py": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+    "scripts/agent_tools.py": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+    "scripts/collaboration_agent.py": "106a068495a7efb1fbfd2303e35a22c5f2354822b0e5aee4e6d48902cc0ec2b4",
+    "scripts/operation_memory.py": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+    "scripts/fire_memory_conditions.py": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d",
+    "scripts/collaboration_domain.py": "bf443d648ac288f7ff150e1e2fe83caa7d65c0321f127a34b2afb2dd4b0a7b29",
+    "scripts/collaboration_information.py": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366",
+    "scripts/collaboration_evidence.py": "92969d4df2480ffb5068d14b2515aa05d535660b5479aabed6f0e6802d1642de",
+    "scripts/experience_memory.py": "2280324f9983c0f186fdb91f82ffaadc188cb79752e2321298477889af346fd9",
+    "scripts/collaboration_reply.py": "f72b79a4f47980f216c3dea1b555f7efe7325962885188458abfc233fa2f3e94",
+    "scripts/collaboration_legacy.py": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab",
+    "scripts/database_evidence.py": "85a64337de0eef1d39bb1348267c532186f729a10403182b6743bf09f6283233",
+    "scripts/database_assistance.py": "b4c03217d0d3fb13b2e253f63f9c42563e7661542cf7839202f0207518409d71",
+    "scripts/database_task_contract.py": "36c5adbbfc228a0e8d6e5f03e98768873c5dc72e61ec341c285f97590589b6a3",
+    "scripts/database_investigation.py": "a0414f173666ab5e4c52f79648067986d3336a4265ff8efb39576e1919824ac3"
+  },
+  "split": "valid_seen",
+  "train_eval": "eval_in_distribution",
+  "tasks": [
+    {
+      "id": "pick_and_place-00",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-SoapBottle-None-Cabinet-414/trial_T20190908_110131_524518/game.tw-pddl",
+      "sha256": "3ddb867b3b82305a55556f0bb183e93bb731786121413c1c625b9b814e3b130e"
+    },
+    {
+      "id": "look_at_obj-02",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Vase-None-DeskLamp-303/trial_T20190907_150418_457594/game.tw-pddl",
+      "sha256": "d910277e83b829f8e53b7520adfc642ed8f3bcc22ffd007d9a994e0a375fad22"
+    },
+    {
+      "id": "pick_two_obj-10",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-RemoteControl-None-Ottoman-203/trial_T20190906_182952_858723/game.tw-pddl",
+      "sha256": "dc82b56974574c518d0846090caa450094f86123b9c20a786041401c8e982d95"
+    }
+  ],
+  "seed": 20261022,
+  "repeats": 1,
+  "native_step_limit": 50,
+  "max_actor_calls": 29,
+  "max_generation_calls_per_episode": 45,
+  "max_generated_tokens": 4500,
+  "actor_max_new_tokens": 100,
+  "egab_max_new_tokens": 256,
+  "egab_max_model_calls": 8,
+  "egab_max_delivery_chars": 12000,
+  "egab_max_steps_per_ask": 2,
+  "egab_max_requests": 4,
+  "wall_seconds_per_episode": 900,
+  "egab_timeout_per_ask": 60,
+  "scope": "Controlled notice-position comparison on 3 tasks selected from frozen inputs; task selection and exposure follow those inputs; one greedy pass per arm.",
+  "pool": {
+    "path": "/home/lzh/workspace/projects/agents/research/egab/paper/notice-position-control-pool.json",
+    "sha256": "33e29f6edbcef6e62cff59fd8752b86b4b02949d0c8a6d45f6c278c51644f260",
+    "tasks": 48
+  },
+  "information": "Both models receive the same two original public ReAct demonstrations for the task family, in _1 then _0 order. They are examples from other episodes, not evidence about this episode. EGAB receives the task, explicit chat messages, public executed actions/observations and actor-call counts. Observations are passive information, not proof that an information request was satisfied. No reward, won, game files, oracle, other episodes beyond the two public demos, memory bank, or environment tools.",
+  "public_demonstrations": {
+    "pick_and_place-00": [
+      {
+        "id": "react_put_1",
+        "sha256": "e0cfae05d1ce071cb7dcd9437e62095d3b530f48bb702cc4cb21188a0b676fef"
+      },
+      {
+        "id": "react_put_0",
+        "sha256": "3e710131660a809be814a06934a5d8644b2605ad25d4c6cc37c2f00fbf2167f3"
+      }
+    ],
+    "look_at_obj-02": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "pick_two_obj-10": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ]
+  },
+  "budget": "All actor calls including asking/reconsideration, EGAB generations, generated tokens and elapsed time share the episode limits. Equal ceilings do not imply equal actual spending.",
+  "intervention": "All three arms use the same revision-5 ChatActor controller, optional chat tool, automatic check-ins, request policy and budgets. Only the optional-tool notice is absent, before the native transcript, or at its continuation point.",
+  "interface_format": "NoticePositionActor inherits revision-5 ChatActor behavior. In every arm the same bounded chat projection precedes the native transcript once an exchange exists; its position does not move with the notice. This common chat placement differs from the legacy revision-5 tail layout.",
+  "egab_auto_triggers": {
+    "stagnation": "at most once per episode: 4 consecutive thought-only actor turns, or 2 identical (action, observation) public steps",
+    "low_actor_budget": "at most once per episode: on the final 8 actor calls"
+  },
+  "egab_instruction_placement": "Controlled by notice_positions; chat stays before_native_transcript",
+  "egab_notice_text": "OPTIONAL COLLABORATION TOOL: EGAB can discuss this task and your public observations.\nYou remain responsible for choosing and executing household actions. Continue with exactly\none household command, or one line `ask_egab: <specific question>`.\nA chat request spends one actor turn. EGAB sees this task, your chat messages and the actions\nand observations you actually executed; it never executes actions and its advice is unverified.\nAsk whenever the public history leaves progress unclear; you do not need to be stuck first.\nRequests left in this episode: <requests>.",
+  "egab_hard_request_ceiling": false,
+  "egab_post_reply_action_required": false,
+  "egab_host_validation_feedback": false,
+  "egab_reply_command_gate": false,
+  "egab_reply_command_gate_max_attempts": 2,
+  "egab_reply_command_gate_ungated_kinds": [
+    "question",
+    "abstain"
+  ],
+  "egab_command_identity_guard": false,
+  "egab_command_identity_guard_min_actor_calls_left": 4,
+  "egab_command_identity_guard_max_refusals": 3,
+  "egab_command_identity_guard_exempt_prefixes": [
+    "go to ",
+    "look around",
+    "inventory",
+    "help",
+    "put ",
+    "move ",
+    "drop "
+  ],
+  "egab_evidence_pack": false,
+  "egab_loop_trigger": "at most once per episode",
+  "online_sft": false,
+  "online_demo_updates": false,
+  "notice_position_study": true,
+  "notice_positions": {
+    "notice_absent": "absent",
+    "notice_front": "front",
+    "notice_tail": "tail"
+  },
+  "primary_contrast": {
+    "treatment": "notice_front",
+    "control": "notice_tail"
+  },
+  "egab_chat_placement": "before_native_transcript",
+  "schedule_blocking": "task",
+  "task_selection": "First 6 per family by SHA256(egab-notice-control-20261110:relative-path), after excluding all checked prior task manifests; no outcome filtering",
+  "schedule": [
+    {
+      "task": "pick_and_place-00",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-00",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_and_place-00",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-02",
+      "arm": "notice_front"
+    },
+    {
+      "task": "look_at_obj-02",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-02",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_two_obj-10",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_two_obj-10",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-10",
+      "arm": "notice_absent"
+    }
+  ]
+}

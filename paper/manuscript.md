@@ -9,6 +9,8 @@ Repository update, 2026-11-10: frozen protocols and available machine-readable
 records are indexed in the [experiment collection](../experiments/README.md).
 The later 2026-10-27 ScienceWorld and collaboration-system campaigns are
 reported separately there; this manuscript retains its 2026-10-21 study scope.
+Interpretation corrections dated 2026-11-10 clarify the host interventions,
+repeat pairing and statistical limits below; the recorded results are unchanged.
 
 ## 1. Introduction
 
@@ -57,26 +59,33 @@ headroom gain, did not confirm an experience-versus-empty-bank advantage
 (+9.75, 3/9/0, p = 0.25). The second, an enriched-target confirmatory test, did
 not confirm the failure-recovery claim either: compact succeeded 16/21 episodes
 against the baseline's 10/21, but the target-level difference gives p = 0.125,
-one target reverses, and compact lost three baseline successes to model errors.
+one target reverses, and three compact episodes paired with baseline successes
+failed with model errors.
 The descriptive direction is consistent across both runs, and compact costs
 fewer tokens than raw, but no correctness improvement is established.
 [claim.md](claim.md) records the decision.
 
 ## 2. Research Questions
 
-Revised primary question (2026-10-20): does the gain from source-derived
-procedural experience depend on baseline headroom when headroom is manipulated
-within one model and the experience text is fixed? The design is in the
-[headroom protocol](headroom-protocol.md). The questions below are the earlier
-framing and become secondary.
+Revised primary question (2026-10-20): how does the gain from source-derived
+procedural experience vary across history and demonstration conditions within
+one model, with the experience text fixed? The [headroom protocol](headroom-protocol.md)
+calls these conditions weak, mid and strong: they change the available
+demonstration and persistent public observations, not model capability alone.
+Measured baseline headroom is an outcome of these interventions; the study does
+not isolate headroom as a cause. The questions below are the earlier framing and
+become secondary.
 
 Estimand (revised after the confirmatory test, 2026-10-21). The paper reports
 the pre-registered target-level average-gain tests and the pre-registered
 rescue/break test, and treats them as estimates whose confirmation failed. The
-proposed estimands were the rescue rate P(success | baseline failure) and the
-break rate P(failure | baseline success) on a frozen failure-enriched set. That
-test has run; its pre-registered decision is `not_supported`, so the estimands
-are reported as descriptive rather than as a confirmed mechanism. Average score
+proposed estimands were the rescue rate P(treatment success | paired baseline
+failure) and the break rate P(treatment failure | paired baseline success) on a
+frozen failure-enriched set. Pairing aligns target and repeat index across
+independently run episodes; it does not share a realized trajectory or controlled
+provider randomness. These counts describe discordant outcomes and do not identify
+which failing trajectory the treatment causally rescued. That test has run; its
+pre-registered decision is `not_supported`. Average score
 stays descriptive: it is dominated by ceiling targets and by the host's budget
 behaviour. The decision record is [claim.md](claim.md).
 
@@ -137,10 +146,11 @@ higher than the original weak draw (headroom 11.7 versus 27.4), and nine of
 twelve targets were at the baseline ceiling in all three repeats. The
 compact-versus-raw contrast did replicate: +15.06, 6/6/0, p = 0.031.
 
-Read by baseline outcome, the four headroom runs give an exploratory pattern.
-Of 15 episodes in which the baseline failed, compact experience recovered 14;
-of 56 baseline successes, it broke 2, both host-budget terminations (one
-per-request stop, one exhausted token allowance). The same comparison for raw
+Read by index-paired baseline outcome, the four headroom runs give an exploratory
+pattern. Among 15 baseline failures, the paired compact episodes succeeded in 14;
+among 56 baseline successes, the paired compact episodes failed in 2, both
+host-budget terminations (one per-request stop, one exhausted token allowance).
+The same comparison for raw
 gives 6 rescues and 7 breaks, four of which are model-error failures. Excluding
 every pair with a per-request stop leaves 9/10 rescues and 1/55 breaks for
 compact, and 3/10 and 6/55 for raw.
@@ -150,22 +160,22 @@ compact, and 3/10 and 6/55 for raw.
 | compact | 14 / 15 | 2 / 56 |
 | raw | 6 / 15 | 7 / 56 |
 
-The 20261019 batches corroborate this pattern (compact recovered two of three
-genuine baseline failures across them) and mark its boundary: in the transfer
+The 20261019 batches show the same descriptive direction (compact succeeded in
+two of three pairs with genuine baseline failures) and a limit: in the transfer
 batch raw and compact both succeeded 6/6 while compact used 45% more tokens, so
-the format conclusion holds only where the host fails often enough for delivery
-to matter. This pooling motivated the pre-registered confirmatory test; the
-pattern did not survive it.
+the cost advantage does not hold across all observed batches. This pooling
+motivated the pre-registered confirmatory test; that test did not confirm the
+failure-recovery claim.
 
 The [confirmatory test](confirmatory-protocol.md) screened 12 unused variations
 and kept the seven whose empty-bank baseline failed at least one of three
 repeats, then ran all three arms on those targets (63 episodes). Compact
 succeeded 16/21 episodes, raw 13/21 and baseline 10/21; the target-level
 compact-minus-baseline difference is +21.19, 5 wins / 1 tie / 1 loss, exact
-p = 0.125, with genetics/455 below baseline. Compact rescued 9/11 baseline
-failures and broke 3/10 baseline successes, all model errors; raw rescued 8/11
-and broke 5/10. The pre-registered decision is `not_supported`: the rescue rate
-(0.82) met its 0.75 threshold, but p > 0.05, one target reversed, and compact's
+p = 0.125, with genetics/455 below baseline. Index-paired discordances were
+9/11 rescues and 3/10 breaks for compact, all breaks being model errors; raw had
+8/11 rescues and 5/10 breaks. The pre-registered decision is `not_supported`:
+the rescue rate (0.82) met its 0.75 threshold, but p > 0.05, one target reversed, and compact's
 model-error breaks were not zero. The
 [result page](failure-recovery-confirmatory.md) has the full table.
 
@@ -193,14 +203,17 @@ benefit in this study. The published weak-level headroom gain did not replicate
 failed its pre-registered confirmatory test (p = 0.125; three compact
 model-error breaks; one target below baseline). What remains is descriptive:
 compact succeeds more often than the baseline on failure-enriched targets
-(16/21 versus 10/21) and breaks fewer baseline successes than raw (3/10 versus
-5/10), while using fewer tokens than raw on the same item (4.57M versus 8.94M
+(16/21 versus 10/21) and has fewer index-paired breaks than raw (3/10 versus
+5/10), while using fewer online tokens than raw on the same item (4.57M versus 8.94M
 in the replication). The host's failure rate dominates score averages: the same
 model and temperature produced baselines 15.7 points apart.
 
-The honest conclusion is that the intervention's value is not established. The
+The conclusion is that the intervention's value is not established. The
 two pre-registered decisions are both negative, and the remaining positive
 statements are conditional on a non-random failure stratum and on one model, one
-environment and one experience item per target. A stronger test would need more
-separating targets, not more repeats: with seven targets the exact sign-flip
-test cannot absorb a single reversal, and one target reversed.
+environment and one experience item per target. The observed six nonzero
+target differences, including one negative, give p = 0.125; this value depends
+on their magnitudes as well as their signs. It is not a general limit for every
+seven-target design. Additional targets broaden coverage, while additional
+repeats can improve target-effect estimates without adding task coverage. A new
+study needs prospective power planning for both sources of variation.

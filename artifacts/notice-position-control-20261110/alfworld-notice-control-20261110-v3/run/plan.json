@@ -1,0 +1,1164 @@
+{
+  "schema": "egab.alfworld.collaboration.v1",
+  "arms": [
+    "notice_absent",
+    "notice_front",
+    "notice_tail"
+  ],
+  "collaboration_interface_revision": 5,
+  "campaign": "alfworld-notice-control-20261110-v2",
+  "paper": "https://arxiv.org/abs/2610.07335v1",
+  "upstream_commit": "aec69c9c57704695ffd0465c3abf9ec60185dc5e",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "pilot_root": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022",
+  "input_hashes": {
+    "pilot-plan.json": "43718b5e155e5b461e9f6e9b87094f1e64048ca3943e9ea93d2a3a6f9ec2ba47",
+    "run_pilot.py": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a",
+    "upstream-base-config.yaml": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863",
+    "sag-upstream/SAG_alfworld.py": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+    "sag-upstream/prompots/alfworld_3prompts_1.json": "0d0a9083d7e24b50807d45b76509875cf9ab706e9924efd0e12a6196796484f2",
+    "hf-pinned-tree.json": "6dfbca430295bb95ffafe2c04a2ffbadc1851045f8ff96f78b8909036035dcff",
+    "model-path.txt": "b2127819e53aa07164f10067289460172a127948ea9368837dae860f2935392e"
+  },
+  "source_hashes": {
+    "scripts/__init__.py": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+    "scripts/benchmark_alfworld.py": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8",
+    "scripts/agent.py": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02",
+    "scripts/agent_model.py": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+    "scripts/agent_tools.py": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+    "scripts/collaboration_agent.py": "106a068495a7efb1fbfd2303e35a22c5f2354822b0e5aee4e6d48902cc0ec2b4",
+    "scripts/operation_memory.py": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+    "scripts/fire_memory_conditions.py": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d",
+    "scripts/collaboration_domain.py": "bf443d648ac288f7ff150e1e2fe83caa7d65c0321f127a34b2afb2dd4b0a7b29",
+    "scripts/collaboration_information.py": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366",
+    "scripts/collaboration_evidence.py": "92969d4df2480ffb5068d14b2515aa05d535660b5479aabed6f0e6802d1642de",
+    "scripts/experience_memory.py": "2280324f9983c0f186fdb91f82ffaadc188cb79752e2321298477889af346fd9",
+    "scripts/collaboration_reply.py": "f72b79a4f47980f216c3dea1b555f7efe7325962885188458abfc233fa2f3e94",
+    "scripts/collaboration_legacy.py": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab",
+    "scripts/database_evidence.py": "85a64337de0eef1d39bb1348267c532186f729a10403182b6743bf09f6283233",
+    "scripts/database_assistance.py": "b4c03217d0d3fb13b2e253f63f9c42563e7661542cf7839202f0207518409d71",
+    "scripts/database_task_contract.py": "36c5adbbfc228a0e8d6e5f03e98768873c5dc72e61ec341c285f97590589b6a3",
+    "scripts/database_investigation.py": "a0414f173666ab5e4c52f79648067986d3336a4265ff8efb39576e1919824ac3"
+  },
+  "split": "valid_seen",
+  "train_eval": "eval_in_distribution",
+  "tasks": [
+    {
+      "id": "pick_and_place-control-00",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-Mug-None-Dresser-311/trial_T20190909_152837_739016/game.tw-pddl",
+      "sha256": "1d1cf0fc6b9527b62b73f0d734aed478aeea3285bc0823f1d7172cb860ba0712",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_and_place-control-01",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-CreditCard-None-Drawer-227/trial_T20190909_010644_297017/game.tw-pddl",
+      "sha256": "2a265a3f256416520cded3d6eefe77b497d504f8fd05157e74eeffa2091f2789",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_and_place-control-02",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-Box-None-Dresser-224/trial_T20190907_164104_229696/game.tw-pddl",
+      "sha256": "95b0aacdca57cac922f2fad6f2fb14e901ff3ae028d864f11cec7bdbaefc92bc",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_and_place-control-03",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-SoapBottle-None-CounterTop-417/trial_T20190910_112922_368384/game.tw-pddl",
+      "sha256": "f7129b6cb46c104ce70145a3d1d5088057643ad23f0a3ea802ecf00519674964",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_and_place-control-04",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-Pencil-None-Dresser-330/trial_T20190909_071128_012892/game.tw-pddl",
+      "sha256": "f61d3f513e88639dd386f1fb09a43a66183757c1f56295ba178d4acff1831666",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_and_place-control-05",
+      "family": "pick_and_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_and_place_simple-RemoteControl-None-Sofa-207/trial_T20190909_153609_373481/game.tw-pddl",
+      "sha256": "baa57f87b19601400ae539155d2d456db1dae012ca1ff0062b3d81efb6e57613",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "look_at_obj-control-00",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-CD-None-DeskLamp-302/trial_T20190907_154618_526741/game.tw-pddl",
+      "sha256": "dbe0e0cc7b1c20680573cf051f64587d4895b365dda0f6c84f4a5454460429a3",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "look_at_obj-control-01",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Bowl-None-DeskLamp-301/trial_T20190909_150719_492274/game.tw-pddl",
+      "sha256": "b678fd904e5d413c2b195239ee467cd9c9a2a2fcb6cdac77c5cad591a73c6de3",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "look_at_obj-control-02",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Laptop-None-DeskLamp-328/trial_T20190908_201550_622420/game.tw-pddl",
+      "sha256": "3e234ea52fc2598772e333f8d095a80f15d80958b08382329c5dd3f5451a11b5",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "look_at_obj-control-03",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-AlarmClock-None-DeskLamp-323/trial_T20190909_044715_250790/game.tw-pddl",
+      "sha256": "cc1bd653b87a7371f7bcd951dd90743d4ad08db8ad1584a3be2e6163b07d0dd0",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "look_at_obj-control-04",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Pillow-None-DeskLamp-302/trial_T20190909_150916_682139/game.tw-pddl",
+      "sha256": "474edd87498404161c26d4e411f0df03385eb283cdd2c4e07c232c081b3bebf3",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "look_at_obj-control-05",
+      "family": "look_at_obj",
+      "gamefile": "json_2.1.1/valid_seen/look_at_obj_in_light-Box-None-DeskLamp-205/trial_T20190907_074425_330493/game.tw-pddl",
+      "sha256": "ae2a20da2e4a473b8a8e2893e7ee2a06a1f955737b2d8f010970d940ca823fd8",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_clean_then_place-control-00",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Lettuce-None-Fridge-19/trial_T20190908_100138_446072/game.tw-pddl",
+      "sha256": "51821d5610d684690bec1232d1c3cc5b43fd8337cf694fc5606bf1faf86febef",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_clean_then_place-control-01",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Mug-None-CoffeeMachine-26/trial_T20190907_233056_022802/game.tw-pddl",
+      "sha256": "f366616a4675098054e99418abbb95cc179e6648f47cb6056f4efd63c850887b",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_clean_then_place-control-02",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-SoapBar-None-Cabinet-402/trial_T20190908_055221_984342/game.tw-pddl",
+      "sha256": "dbe6870e1e92af8813d5110ef345e2ca161f4c0e45da4218a273dada3ee38900",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_clean_then_place-control-03",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Fork-None-CounterTop-23/trial_T20190908_233922_171295/game.tw-pddl",
+      "sha256": "035b75be5951f45b91c91431748cc738ae53045f744dd53d2fc6a7754329aca6",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_clean_then_place-control-04",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Cloth-None-Drawer-423/trial_T20190908_140701_251653/game.tw-pddl",
+      "sha256": "1cc01cb1ea97d8da9e2c7be07aae6ba32a68c9a44b2a6233747642f3e1224557",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_clean_then_place-control-05",
+      "family": "pick_clean_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_clean_then_place_in_recep-ButterKnife-None-Drawer-2/trial_T20190908_121728_511866/game.tw-pddl",
+      "sha256": "48cf46fdd550666b3c64eabc60115e93f5bc561cf36d2aa7e7ec4cdcb069d527",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_heat_then_place-control-00",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Potato-None-Fridge-12/trial_T20190908_014451_271080/game.tw-pddl",
+      "sha256": "5ffda61ca5f7b6682eb49075d0f0d804e8d15f362b1f12fd9272517e018db4a6",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_heat_then_place-control-01",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Cup-None-Cabinet-22/trial_T20190907_173251_960848/game.tw-pddl",
+      "sha256": "d3d93026429d6f414454335789167f5b64ee1edfb60eb63001170a37aacaf2dd",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_heat_then_place-control-02",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Tomato-None-Fridge-24/trial_T20190908_033721_967359/game.tw-pddl",
+      "sha256": "52881a67407a92a0391a4fc19bb10e0029c76a0bb034494e761a7a7d01dd1b68",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_heat_then_place-control-03",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Egg-None-Fridge-14/trial_T20190909_091314_636733/game.tw-pddl",
+      "sha256": "79589b4cb4c283bfb476adf242a3e0b8e9a99e4e48824b24c9ed506278cd10b1",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_heat_then_place-control-04",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Mug-None-SideTable-21/trial_T20190909_090729_088825/game.tw-pddl",
+      "sha256": "0885236e7eadd104c9744d3e60a4f87aab27a90f3dd22a1b778243008b330e10",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_heat_then_place-control-05",
+      "family": "pick_heat_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Apple-None-DiningTable-26/trial_T20190907_060234_011675/game.tw-pddl",
+      "sha256": "55a08390f99c41014c2c0077dee730f552019a66bcd30a1c54e2f377d4cacb05",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_cool_then_place-control-00",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Tomato-None-Microwave-18/trial_T20190909_012524_159092/game.tw-pddl",
+      "sha256": "6d18fc51e5665ba3e41fd095ed04110a6d3897fc510986404b1d254a88caa550",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_cool_then_place-control-01",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Apple-None-Microwave-19/trial_T20190906_210937_878489/game.tw-pddl",
+      "sha256": "29e1ed9c7781c5b7c3ba82b28545e4223021ba1009e13a364de17e6c41318a08",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_cool_then_place-control-02",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Bread-None-CounterTop-7/trial_T20190909_045605_307949/game.tw-pddl",
+      "sha256": "f44e90d4370ec9174c95568baf3865d428af59c376c062679dd153adc008591a",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_cool_then_place-control-03",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Bowl-None-Cabinet-20/trial_T20190909_112912_154874/game.tw-pddl",
+      "sha256": "703a71ff3651b588f0bc7b682417fc0d2d90c91263920e2dfed2b730a021f83c",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_cool_then_place-control-04",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Apple-None-Microwave-5/trial_T20190908_150807_823817/game.tw-pddl",
+      "sha256": "8f1e161555065ee0bc77db67d5f809b0377a8fb2c3972cd3833d03dd0b21f818",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_cool_then_place-control-05",
+      "family": "pick_cool_then_place",
+      "gamefile": "json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Plate-None-Cabinet-7/trial_T20190907_231206_512424/game.tw-pddl",
+      "sha256": "8020fdb9dab1e6cc4b9cc59826e0d5fdb06aed127839fdc19995f05bf6aeb3d5",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_two_obj-control-00",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-Newspaper-None-Drawer-224/trial_T20190911_101248_326533/game.tw-pddl",
+      "sha256": "d675ea576b4319cc8f87c90657121705377215ba565a63a6c3d296161813a29a",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_two_obj-control-01",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-Box-None-CoffeeTable-213/trial_T20190906_200927_069627/game.tw-pddl",
+      "sha256": "62aadd9e4beb1c48f1cde459d56b9287c4a4c647a59c8093487b3e3ed0d8eb82",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_two_obj-control-02",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-CD-None-Drawer-304/trial_T20190907_230232_832893/game.tw-pddl",
+      "sha256": "22ece0c7c8a46fb385c7b02da3efabcc6164579f194211aeb237623236bcc54b",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_two_obj-control-03",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-CreditCard-None-Safe-323/trial_T20190907_001129_214240/game.tw-pddl",
+      "sha256": "1f845d84c3c9a29d2498e442165b8f0ab7b3ceddad50ca6fc42313cafac5ece1",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_two_obj-control-04",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-SprayBottle-None-Toilet-429/trial_T20190907_033843_707544/game.tw-pddl",
+      "sha256": "8eff5d86460073fb6904eadce58b5aa6d93f20029c8391b8fa6c54e456effeac",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    },
+    {
+      "id": "pick_two_obj-control-05",
+      "family": "pick_two_obj",
+      "gamefile": "json_2.1.1/valid_seen/pick_two_obj_and_place-SprayBottle-None-Cabinet-407/trial_T20190907_144556_144188/game.tw-pddl",
+      "sha256": "4fc6a1ecda5638800cc874ab7cd06444af5864f0385a494cd80341263c4da9b4",
+      "exposure": "not_listed_in_checked_prior_manifests"
+    }
+  ],
+  "seed": 20261022,
+  "repeats": 1,
+  "native_step_limit": 50,
+  "max_actor_calls": 29,
+  "max_generation_calls_per_episode": 45,
+  "max_generated_tokens": 4500,
+  "actor_max_new_tokens": 100,
+  "egab_max_new_tokens": 256,
+  "egab_max_model_calls": 8,
+  "egab_max_delivery_chars": 12000,
+  "egab_max_steps_per_ask": 2,
+  "egab_max_requests": 4,
+  "wall_seconds_per_episode": 900,
+  "egab_timeout_per_ask": 60,
+  "scope": "Controlled notice-position comparison on 36 tasks selected from frozen inputs; task selection and exposure follow those inputs; one greedy pass per arm.",
+  "pool": {
+    "path": "/home/lzh/workspace/projects/agents/research/egab/paper/notice-position-control-pool.json",
+    "sha256": "33e29f6edbcef6e62cff59fd8752b86b4b02949d0c8a6d45f6c278c51644f260",
+    "tasks": 48
+  },
+  "information": "Both models receive the same two original public ReAct demonstrations for the task family, in _1 then _0 order. They are examples from other episodes, not evidence about this episode. EGAB receives the task, explicit chat messages, public executed actions/observations and actor-call counts. Observations are passive information, not proof that an information request was satisfied. No reward, won, game files, oracle, other episodes beyond the two public demos, memory bank, or environment tools.",
+  "public_demonstrations": {
+    "pick_and_place-control-00": [
+      {
+        "id": "react_put_1",
+        "sha256": "e0cfae05d1ce071cb7dcd9437e62095d3b530f48bb702cc4cb21188a0b676fef"
+      },
+      {
+        "id": "react_put_0",
+        "sha256": "3e710131660a809be814a06934a5d8644b2605ad25d4c6cc37c2f00fbf2167f3"
+      }
+    ],
+    "pick_and_place-control-01": [
+      {
+        "id": "react_put_1",
+        "sha256": "e0cfae05d1ce071cb7dcd9437e62095d3b530f48bb702cc4cb21188a0b676fef"
+      },
+      {
+        "id": "react_put_0",
+        "sha256": "3e710131660a809be814a06934a5d8644b2605ad25d4c6cc37c2f00fbf2167f3"
+      }
+    ],
+    "pick_and_place-control-02": [
+      {
+        "id": "react_put_1",
+        "sha256": "e0cfae05d1ce071cb7dcd9437e62095d3b530f48bb702cc4cb21188a0b676fef"
+      },
+      {
+        "id": "react_put_0",
+        "sha256": "3e710131660a809be814a06934a5d8644b2605ad25d4c6cc37c2f00fbf2167f3"
+      }
+    ],
+    "pick_and_place-control-03": [
+      {
+        "id": "react_put_1",
+        "sha256": "e0cfae05d1ce071cb7dcd9437e62095d3b530f48bb702cc4cb21188a0b676fef"
+      },
+      {
+        "id": "react_put_0",
+        "sha256": "3e710131660a809be814a06934a5d8644b2605ad25d4c6cc37c2f00fbf2167f3"
+      }
+    ],
+    "pick_and_place-control-04": [
+      {
+        "id": "react_put_1",
+        "sha256": "e0cfae05d1ce071cb7dcd9437e62095d3b530f48bb702cc4cb21188a0b676fef"
+      },
+      {
+        "id": "react_put_0",
+        "sha256": "3e710131660a809be814a06934a5d8644b2605ad25d4c6cc37c2f00fbf2167f3"
+      }
+    ],
+    "pick_and_place-control-05": [
+      {
+        "id": "react_put_1",
+        "sha256": "e0cfae05d1ce071cb7dcd9437e62095d3b530f48bb702cc4cb21188a0b676fef"
+      },
+      {
+        "id": "react_put_0",
+        "sha256": "3e710131660a809be814a06934a5d8644b2605ad25d4c6cc37c2f00fbf2167f3"
+      }
+    ],
+    "look_at_obj-control-00": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "look_at_obj-control-01": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "look_at_obj-control-02": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "look_at_obj-control-03": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "look_at_obj-control-04": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "look_at_obj-control-05": [
+      {
+        "id": "react_examine_1",
+        "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+      },
+      {
+        "id": "react_examine_0",
+        "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+      }
+    ],
+    "pick_clean_then_place-control-00": [
+      {
+        "id": "react_clean_1",
+        "sha256": "cc16be6caff0ce2649a933a4fe5b35b6ba612716ece67f721dcc844de23e6d3a"
+      },
+      {
+        "id": "react_clean_0",
+        "sha256": "8d1e3216706633060a2d6404bc5c2bb5f7538b8f3820bb2491730fbafe635fea"
+      }
+    ],
+    "pick_clean_then_place-control-01": [
+      {
+        "id": "react_clean_1",
+        "sha256": "cc16be6caff0ce2649a933a4fe5b35b6ba612716ece67f721dcc844de23e6d3a"
+      },
+      {
+        "id": "react_clean_0",
+        "sha256": "8d1e3216706633060a2d6404bc5c2bb5f7538b8f3820bb2491730fbafe635fea"
+      }
+    ],
+    "pick_clean_then_place-control-02": [
+      {
+        "id": "react_clean_1",
+        "sha256": "cc16be6caff0ce2649a933a4fe5b35b6ba612716ece67f721dcc844de23e6d3a"
+      },
+      {
+        "id": "react_clean_0",
+        "sha256": "8d1e3216706633060a2d6404bc5c2bb5f7538b8f3820bb2491730fbafe635fea"
+      }
+    ],
+    "pick_clean_then_place-control-03": [
+      {
+        "id": "react_clean_1",
+        "sha256": "cc16be6caff0ce2649a933a4fe5b35b6ba612716ece67f721dcc844de23e6d3a"
+      },
+      {
+        "id": "react_clean_0",
+        "sha256": "8d1e3216706633060a2d6404bc5c2bb5f7538b8f3820bb2491730fbafe635fea"
+      }
+    ],
+    "pick_clean_then_place-control-04": [
+      {
+        "id": "react_clean_1",
+        "sha256": "cc16be6caff0ce2649a933a4fe5b35b6ba612716ece67f721dcc844de23e6d3a"
+      },
+      {
+        "id": "react_clean_0",
+        "sha256": "8d1e3216706633060a2d6404bc5c2bb5f7538b8f3820bb2491730fbafe635fea"
+      }
+    ],
+    "pick_clean_then_place-control-05": [
+      {
+        "id": "react_clean_1",
+        "sha256": "cc16be6caff0ce2649a933a4fe5b35b6ba612716ece67f721dcc844de23e6d3a"
+      },
+      {
+        "id": "react_clean_0",
+        "sha256": "8d1e3216706633060a2d6404bc5c2bb5f7538b8f3820bb2491730fbafe635fea"
+      }
+    ],
+    "pick_heat_then_place-control-00": [
+      {
+        "id": "react_heat_1",
+        "sha256": "da8a6cc573b5760f9af67635933212cc1652b6f0d2d6051a8b0c306cdf795ee8"
+      },
+      {
+        "id": "react_heat_0",
+        "sha256": "f80f8548c5f83865032c2365b1f2302797869f8576935146f0462c7b3e67d2c5"
+      }
+    ],
+    "pick_heat_then_place-control-01": [
+      {
+        "id": "react_heat_1",
+        "sha256": "da8a6cc573b5760f9af67635933212cc1652b6f0d2d6051a8b0c306cdf795ee8"
+      },
+      {
+        "id": "react_heat_0",
+        "sha256": "f80f8548c5f83865032c2365b1f2302797869f8576935146f0462c7b3e67d2c5"
+      }
+    ],
+    "pick_heat_then_place-control-02": [
+      {
+        "id": "react_heat_1",
+        "sha256": "da8a6cc573b5760f9af67635933212cc1652b6f0d2d6051a8b0c306cdf795ee8"
+      },
+      {
+        "id": "react_heat_0",
+        "sha256": "f80f8548c5f83865032c2365b1f2302797869f8576935146f0462c7b3e67d2c5"
+      }
+    ],
+    "pick_heat_then_place-control-03": [
+      {
+        "id": "react_heat_1",
+        "sha256": "da8a6cc573b5760f9af67635933212cc1652b6f0d2d6051a8b0c306cdf795ee8"
+      },
+      {
+        "id": "react_heat_0",
+        "sha256": "f80f8548c5f83865032c2365b1f2302797869f8576935146f0462c7b3e67d2c5"
+      }
+    ],
+    "pick_heat_then_place-control-04": [
+      {
+        "id": "react_heat_1",
+        "sha256": "da8a6cc573b5760f9af67635933212cc1652b6f0d2d6051a8b0c306cdf795ee8"
+      },
+      {
+        "id": "react_heat_0",
+        "sha256": "f80f8548c5f83865032c2365b1f2302797869f8576935146f0462c7b3e67d2c5"
+      }
+    ],
+    "pick_heat_then_place-control-05": [
+      {
+        "id": "react_heat_1",
+        "sha256": "da8a6cc573b5760f9af67635933212cc1652b6f0d2d6051a8b0c306cdf795ee8"
+      },
+      {
+        "id": "react_heat_0",
+        "sha256": "f80f8548c5f83865032c2365b1f2302797869f8576935146f0462c7b3e67d2c5"
+      }
+    ],
+    "pick_cool_then_place-control-00": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_cool_then_place-control-01": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_cool_then_place-control-02": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_cool_then_place-control-03": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_cool_then_place-control-04": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_cool_then_place-control-05": [
+      {
+        "id": "react_cool_1",
+        "sha256": "3c400d681e3f3d1760f9c78af1c360f2de66ba7fe77d6ac9b578b6050a656029"
+      },
+      {
+        "id": "react_cool_0",
+        "sha256": "c29d4fcdc0a6e1c97b3231de67d0ed1e2d2c620c75f60d276772da214db915b8"
+      }
+    ],
+    "pick_two_obj-control-00": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ],
+    "pick_two_obj-control-01": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ],
+    "pick_two_obj-control-02": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ],
+    "pick_two_obj-control-03": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ],
+    "pick_two_obj-control-04": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ],
+    "pick_two_obj-control-05": [
+      {
+        "id": "react_puttwo_1",
+        "sha256": "802b6f2caf4d3e47c9382b7d13ba9bbc7993ca8386f62313a7c55dae818b4229"
+      },
+      {
+        "id": "react_puttwo_0",
+        "sha256": "2dde33511ff7708dd452cc47773c246982eb4c72d6867668b40e7fa25e8eb203"
+      }
+    ]
+  },
+  "budget": "All actor calls including asking/reconsideration, EGAB generations, generated tokens and elapsed time share the episode limits. Equal ceilings do not imply equal actual spending.",
+  "intervention": "All three arms use the same revision-5 ChatActor controller, optional chat tool, automatic check-ins, request policy and budgets. Only the optional-tool notice is absent, before the native transcript, or at its continuation point.",
+  "interface_format": "NoticePositionActor inherits revision-5 ChatActor behavior. In every arm the same bounded chat projection precedes the native transcript once an exchange exists; its position does not move with the notice. This common chat placement differs from the legacy revision-5 tail layout.",
+  "egab_auto_triggers": {
+    "stagnation": "at most once per episode: 4 consecutive thought-only actor turns, or 2 identical (action, observation) public steps",
+    "low_actor_budget": "at most once per episode: on the final 8 actor calls"
+  },
+  "egab_instruction_placement": "Controlled by notice_positions; chat stays before_native_transcript",
+  "egab_notice_text": "OPTIONAL COLLABORATION TOOL: EGAB can discuss this task and your public observations.\nYou remain responsible for choosing and executing household actions. Continue with exactly\none household command, or one line `ask_egab: <specific question>`.\nA chat request spends one actor turn. EGAB sees this task, your chat messages and the actions\nand observations you actually executed; it never executes actions and its advice is unverified.\nAsk whenever the public history leaves progress unclear; you do not need to be stuck first.\nRequests left in this episode: <requests>.",
+  "egab_hard_request_ceiling": false,
+  "egab_post_reply_action_required": false,
+  "egab_host_validation_feedback": false,
+  "egab_reply_command_gate": false,
+  "egab_reply_command_gate_max_attempts": 2,
+  "egab_reply_command_gate_ungated_kinds": [
+    "question",
+    "abstain"
+  ],
+  "egab_command_identity_guard": false,
+  "egab_command_identity_guard_min_actor_calls_left": 4,
+  "egab_command_identity_guard_max_refusals": 3,
+  "egab_command_identity_guard_exempt_prefixes": [
+    "go to ",
+    "look around",
+    "inventory",
+    "help",
+    "put ",
+    "move ",
+    "drop "
+  ],
+  "egab_evidence_pack": false,
+  "egab_loop_trigger": "at most once per episode",
+  "online_sft": false,
+  "online_demo_updates": false,
+  "notice_position_study": true,
+  "notice_positions": {
+    "notice_absent": "absent",
+    "notice_front": "front",
+    "notice_tail": "tail"
+  },
+  "primary_contrast": {
+    "treatment": "notice_front",
+    "control": "notice_tail"
+  },
+  "egab_chat_placement": "before_native_transcript",
+  "schedule_blocking": "task",
+  "task_selection": "First 6 per family by SHA256(egab-notice-control-20261110:relative-path), after excluding all checked prior task manifests; no outcome filtering",
+  "schedule": [
+    {
+      "task": "look_at_obj-control-04",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-control-04",
+      "arm": "notice_front"
+    },
+    {
+      "task": "look_at_obj-control-04",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "look_at_obj-control-02",
+      "arm": "notice_front"
+    },
+    {
+      "task": "look_at_obj-control-02",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-control-02",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-01",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_cool_then_place-control-01",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-01",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-03",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_two_obj-control-03",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_two_obj-control-03",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-02",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_clean_then_place-control-02",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-02",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_clean_then_place-control-00",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_clean_then_place-control-00",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-00",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_clean_then_place-control-04",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-04",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_clean_then_place-control-04",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-02",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_and_place-control-02",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-02",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_and_place-control-05",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_and_place-control-05",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_and_place-control-05",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_heat_then_place-control-05",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-05",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_heat_then_place-control-05",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-01",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_clean_then_place-control-01",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-01",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-04",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_cool_then_place-control-04",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-04",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_cool_then_place-control-05",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_cool_then_place-control-05",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-05",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-02",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-02",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_heat_then_place-control-02",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_two_obj-control-01",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-01",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_two_obj-control-01",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_two_obj-control-04",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-04",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_two_obj-control-04",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-00",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_cool_then_place-control-00",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-00",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-03",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-03",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_heat_then_place-control-03",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-02",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-02",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_two_obj-control-02",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-01",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_heat_then_place-control-01",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-01",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-control-03",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-control-03",
+      "arm": "notice_front"
+    },
+    {
+      "task": "look_at_obj-control-03",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_cool_then_place-control-03",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_cool_then_place-control-03",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_cool_then_place-control-03",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "look_at_obj-control-00",
+      "arm": "notice_front"
+    },
+    {
+      "task": "look_at_obj-control-00",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-control-00",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-01",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-01",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_and_place-control-01",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_and_place-control-04",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_and_place-control-04",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-04",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-05",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_clean_then_place-control-05",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-05",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_cool_then_place-control-02",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_cool_then_place-control-02",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_cool_then_place-control-02",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_two_obj-control-05",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-05",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_two_obj-control-05",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-00",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_and_place-control-00",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-00",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-00",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_two_obj-control-00",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_two_obj-control-00",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "look_at_obj-control-01",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "look_at_obj-control-01",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "look_at_obj-control-01",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_clean_then_place-control-03",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_clean_then_place-control-03",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_clean_then_place-control-03",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_and_place-control-03",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_and_place-control-03",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_and_place-control-03",
+      "arm": "notice_front"
+    },
+    {
+      "task": "look_at_obj-control-05",
+      "arm": "notice_front"
+    },
+    {
+      "task": "look_at_obj-control-05",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "look_at_obj-control-05",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_heat_then_place-control-00",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_heat_then_place-control-00",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-00",
+      "arm": "notice_tail"
+    },
+    {
+      "task": "pick_heat_then_place-control-04",
+      "arm": "notice_absent"
+    },
+    {
+      "task": "pick_heat_then_place-control-04",
+      "arm": "notice_front"
+    },
+    {
+      "task": "pick_heat_then_place-control-04",
+      "arm": "notice_tail"
+    }
+  ]
+}

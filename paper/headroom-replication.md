@@ -10,6 +10,9 @@ root; this page and the protocol are the committed record.
 Does the weak-level gain of the compact experience presentation over an empty
 bank reproduce across independent episodes? Three repeats per (target, arm) cell,
 same 12 targets and byte-identical inputs as the [headroom study](headroom-result.md).
+Here `weak` names a history/demonstration condition, not a separately weaker
+model. The original levels change the demonstration and persistent public
+observations; their measured headroom does not isolate a capability effect.
 
 ## Design
 
@@ -18,7 +21,9 @@ same 12 targets and byte-identical inputs as the [headroom study](headroom-resul
 - `deepseek-flash`, thinking enabled, reasoning effort low, temperature 0,
   32768 output tokens; order shuffled with seed `20261021`, eight processes.
 - Repeats are independent episodes (fresh JVM). They estimate provider
-  nondeterminism; they do not add targets.
+  nondeterminism and can improve target-effect precision; they do not add targets.
+  Cross-arm episode pairing uses repeat indices, not shared trajectories or
+  controlled provider randomness. Rescue/break counts describe this pairing.
 - The host is the original runner plus a `--repeat` argument; the repository is
   pinned at `d034c1a`, whose runtime scripts are identical to the original pin
   `f41835d` (`paper/`, `tests/`, `pyproject.toml` differ only).
@@ -96,10 +101,11 @@ replication separates only boil `h000` and angle `h030`; genetics `h050` moves b
 | raw | 45.78 | 60.28 | 75.19 | 82.94 | 83.00 | 8.94M | 110.8k |
 | egab | 42.81 | 70.44 | 94.25 | 98.06 | 98.06 | 4.57M | 94.3k |
 
-`egab` starts slower (it reads the brief), overtakes by 40 calls and leads by
-14.75 points at 80. It is cheaper than `raw` on both totals and medians, but not
-cheaper than a baseline that often solves the task without reading anything: the
-mean gap is driven by long baseline/raw tails.
+`egab` has a lower observed score at 20 calls, overtakes by 40 calls and leads by
+14.75 points at 80. The table does not isolate why the early score is lower.
+It uses fewer tokens than `raw` on both totals and medians. Against baseline,
+its total is lower but its median is higher; these are different cost summaries,
+not evidence of a uniform per-episode saving.
 
 ## Comparison with the single-episode study
 
@@ -119,33 +125,36 @@ replication's baseline, under the same model and temperature.
 
 ## Reading
 
-- Replicated: the compact presentation beats the same item in raw form
-  (+15.06, 6/6/0, p = 0.031) and never degrades an episode relative to the empty
-  bank.
+- Replicated secondary contrast: the compact presentation beats the same item
+  in raw form (+15.06, 6/6/0, p = 0.031). In this batch no index-paired compact
+  episode has a lower best score than baseline; this does not establish a
+  per-trajectory no-harm guarantee.
 - Not replicated: a statistically established gain of experience over no
   experience at the weak level. The direction is positive (+9.75) and no episode
   is worse, but only three targets separate, and the exact test cannot reach
   significance with k = 3.
 - The "weak host has large headroom" premise did not reproduce: the replicated
   baseline headroom is 11.7, less than half the original 27.4.
-- Additional test: the raw arm is below the empty bank in both studies, so the
-  presentation contrast is not merely "more text".
+- The raw arm's mean is above baseline in the original study and below it in
+  the replication. This does not isolate a general effect of text quantity.
 
 ## Limitations
 
-Twelve targets, three repeats, one model, one environment. Ten targets are
-baseline-ceiling, so the effective number of separating targets is small by
-construction. Provider nondeterminism is not controlled. Length stops are
-counted as failures, and their two forms are classified after the run. The
+Twelve targets, three repeats, one model, one environment. Nine targets are at
+the baseline ceiling in the observed runs, leaving few separating targets.
+Provider nondeterminism is not controlled. Length stops are counted as failures,
+and their two forms are classified after the run. The
 targets are reused from the replicated study, so this is a replication rather
 than a new confirmation set.
 
 ## Next step
 
-Power has to come from new targets, not more repeats: new variations in boil,
-angle and genetics where the baseline actually fails, enough to reach k >= 6
-(see the protocol's pre-stated power floor). Alternatively, the paper's claim
-shifts to the presentation contrast, which replicated in both studies.
+New targets can broaden coverage, while more repeats can improve target-effect
+estimates and change the number, signs and magnitudes of nonzero differences.
+They do not add independent task coverage. The protocol's k >= 6 floor is a
+necessary condition for p <= 0.05 when all nonzero differences agree, not a
+prospective power calculation. A follow-up needs an explicit effect and variance
+assumption for both targets and repeats; the current result remains not replicated.
 
 ## Artifacts
 

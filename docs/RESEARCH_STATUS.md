@@ -1,14 +1,20 @@
 # EGAB 当前研究状态
 
-整理更新：2026-11-10；下列实验执行于2026-10-21至2026-10-27。
+整理更新：2026-11-10；新增当日受控验证，以下同时保留各自执行日期的历史记录。
 
 论文、冻结实验记录与系统现已统一从[实验记录总览](../experiments/README.md)导航。该索引提供仓库内的结果、配置、分析与可用原生回执，并注明未打包的数据。以下旧开发记录保留当时的配置与结论。
+
+2026-11-10完成[受控ALFWorld说明位置实验](../paper/results/notice-position-control-20261110.md)：36个预选目标、六个既有`valid_seen`家族、同一控制器与helper，absent/front/tail分别成功**22/36、23/36、0/36**。预先规定的front−tail差为**+63.89个百分点，23胜0负13平，p=2.384185791015625e-7**，分层任务bootstrap的95%区间为[50.00,77.78]个百分点。尾置组35/36集零环境步骤，产生1,026次ask输出；前置和无说明组全部执行了环境动作。位置效应在该固定设置下得到支持；前置相对无说明仅多1个成功，次要比较p=1，尚未建立协作净收益。
+
+本轮完整证据为v3的108/108集，零基础设施错误。v2在第62集因2 GiB临时目录满而停止，该集零模型调用；61个已完成集、故障回执和46个未尝试单元均明确记录。临时容量改为8 GiB并通过108次零模型启动检查后，按完全相同的计划从头重跑，没有选题、提示或预算调整，也没有复用部分结果。[独立归档](../artifacts/notice-position-control-20261110/README.md)保留smoke、中断、完整确认及各自费用。
+
+论文同步修正了history/demo与能力的混淆、独立重复的救援/破坏解释、重复任务汇总检验、hard ceiling的恢复推论，以及[Decision-Point Review的方法与证据表述](../paper/decision-point-review-corrections.md)。旧冻结数字与473份历史文件未改。当前系统完整检查为3,991项测试通过、36项跳过、93个子测试通过，wheel构建及25项干净安装检查通过；这些工程检查不替代任务收益。后续创新重点是验证跨模型的位置效应，并在能正常行动的同一接口下隔离建议内容的收益，而非把避免尾置崩溃直接写成新协作能力。
 
 2026-10-27后续ScienceWorld 13目标×3臂×3重复共117集：baseline/egab成功22/39、25/39；reviewg为39个计划运行中28成功、38有效。egab−baseline目标级平均得分差+6.87，p=0.461，判定`not_replicated`。一个reviewg基础设施错误按原协议排除，未重跑；没有将事后筛出的正面子集升级为主结论。
 
 同日ALFWorld revision 6的30任务开发池已完成60集：baseline成功22/30，EGAB为0/30，成对0胜22负8平，exact McNemar p=4.76837158203125e-7。EGAB平均每集35.7次模型调用、92,084.5输入token，baseline分别18.47次、35,349.73。该版本加入命令门控、公开证据摘要与循环再次咨询，仍使用首次续写点前的工具说明；这轮同时改变多项机制，不能单独归因为任何一项。详见[ALFWorld实验记录](alfworld-collaboration-benchmark.md)。
 
-当前最新完整顺序结果是 [c-only-scope-repair](../artifacts/research-records/clbench-database-20261022/questionwise-20261025/c-only-final-public-ledger.md)：32B helper、原7B actor，EGAB **9/40（22.5%）**、平均 reward **0.1300025**；复用 baseline **4/40（10%）**、平均 reward **0.046665**，新增 baseline 调用为零。这份冻结早于当前逐题修复，不能视为当前源码的验收结果，也不证明每项修复各自有效。
+数据库分支的最新完整顺序结果是 [c-only-scope-repair](../artifacts/research-records/clbench-database-20261022/questionwise-20261025/c-only-final-public-ledger.md)：32B helper、原7B actor，EGAB **9/40（22.5%）**、平均 reward **0.1300025**；复用 baseline **4/40（10%）**、平均 reward **0.046665**，新增 baseline 调用为零。这份冻结早于当前逐题修复，不能视为当前源码的验收结果，也不证明每项修复各自有效。
 
 当前继续[逐题原生开发](../artifacts/research-records/clbench-database-20261022/questionwise-20261025/review.md)。q00/q01/q02/q06 有不同开发版本的单题成功，不能拼成同源码总成绩。最新共同冻结 `e8bf446696bde2f41646bdb9b73e6c8ed9b3c8851b1d08160ce7a1017fec4e87` 的 q03 attempt14、q07 attempt03 **均 false/0**，合计609,340 token；两题各用满12次helper，q03还用满24次Actor。冻结前相关回归 **1874 passed、3 skipped**，不能据此声称任务收益。没有新增 baseline 调用。
 
@@ -144,8 +150,9 @@ EGAB 定位为独立协作 Agent，通过 `EGAB(...).start(...)` 或 `egab colla
 据此提出的"失败救援"主张在 2026-10-21 的预注册失败富集检验中未获确认
 （7 目标 × 3 臂 × 3 重复，紧凑 16/21 vs baseline 10/21，目标级 p=0.125，
 救援 9/11 但出现 3 次模型错误破坏，判定 not_supported）。
-论文结论因此为负面：描述性方向仍在，确认的机制与"紧凑更安全"不成立，
-只剩"紧凑呈现比 raw 省 token"这一成本结论。见[主张记录](../paper/claim.md)。
+上述救援与破坏按目标和重复编号对齐独立运行，不是同一实现轨迹的因果对照。
+论文结论因此为负面：描述性方向仍在，机制与"紧凑更安全"未获确认；
+成本结论限定为该复现批次中紧凑呈现比 raw 使用更少在线 token。见[主张记录](../paper/claim.md)。
 
 ## 既有研究记录
 
@@ -167,7 +174,7 @@ EGAB 定位为独立协作 Agent，通过 `EGAB(...).start(...)` 或 `egab colla
 再跑 7 目标 × 3 臂 × 3 重复（63 集）确认：紧凑 16/21、raw 13/21、baseline 10/21；
 紧凑救援 9/11 但破坏 3/10（均为模型错误），目标级 p=0.125、一个目标反转，
 预注册判定 not_supported；raw 救援 8/11、破坏 5/10。
-结论改为负面：描述性救援方向保留，经确认的失败救援机制与"紧凑更安全"均不成立。
+结论改为负面：按目标和重复编号配对的描述性救援方向保留，失败救援机制与"紧凑更安全"均未获确认。
 证据、可反驳条件与结果见[主张记录](../paper/claim.md)与
 [确认结果](../paper/failure-recovery-confirmatory.md)；确认集按"baseline 会失败"预先筛选，
 而不是继续跑已饱和的目标。

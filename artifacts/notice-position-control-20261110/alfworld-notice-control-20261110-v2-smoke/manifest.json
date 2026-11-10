@@ -1,0 +1,472 @@
+{
+  "version": "egab.notice_control_archive.v1",
+  "stage": "smoke",
+  "status": "complete",
+  "included_in_primary_analysis": false,
+  "source_campaign": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke",
+  "planned_episodes": 9,
+  "files": [
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/hf-pinned-tree.json",
+      "relative": "inputs/hf-pinned-tree.json",
+      "source_bytes": 2302,
+      "source_sha256": "6dfbca430295bb95ffafe2c04a2ffbadc1851045f8ff96f78b8909036035dcff",
+      "bytes": 2302,
+      "sha256": "6dfbca430295bb95ffafe2c04a2ffbadc1851045f8ff96f78b8909036035dcff",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/model-path.txt",
+      "relative": "inputs/model-path.txt.json",
+      "source_bytes": 73,
+      "source_sha256": "b2127819e53aa07164f10067289460172a127948ea9368837dae860f2935392e",
+      "bytes": 547,
+      "sha256": "c982f8a15a3776a93fa29624b78d21195e3fd24d627876b408ae6c928bc1e5ef",
+      "representation": "utf8_text_wrapper"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/pilot-plan.json",
+      "relative": "inputs/pilot-plan.json",
+      "source_bytes": 4983,
+      "source_sha256": "43718b5e155e5b461e9f6e9b87094f1e64048ca3943e9ea93d2a3a6f9ec2ba47",
+      "bytes": 4983,
+      "sha256": "43718b5e155e5b461e9f6e9b87094f1e64048ca3943e9ea93d2a3a6f9ec2ba47",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/run_pilot.py",
+      "relative": "inputs/run_pilot.py",
+      "source_bytes": 23685,
+      "source_sha256": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a",
+      "bytes": 23685,
+      "sha256": "f612b7b7b369935e9fa7d25aebdd1c67525418ed74b3fcebb461848e33e6232a",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/sag-upstream/SAG_alfworld.py",
+      "relative": "inputs/sag-upstream/SAG_alfworld.py",
+      "source_bytes": 40403,
+      "source_sha256": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+      "bytes": 40403,
+      "sha256": "a1b497d9fae721778cbff68dbaa5f869ac607f7530eaba9a7a77b25338c191f4",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/sag-upstream/prompots/alfworld_3prompts_1.json",
+      "relative": "inputs/sag-upstream/prompots/alfworld_3prompts_1.json",
+      "source_bytes": 62274,
+      "source_sha256": "0d0a9083d7e24b50807d45b76509875cf9ab706e9924efd0e12a6196796484f2",
+      "bytes": 62274,
+      "sha256": "0d0a9083d7e24b50807d45b76509875cf9ab706e9924efd0e12a6196796484f2",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/upstream-base-config.yaml",
+      "relative": "inputs/upstream-base-config.yaml",
+      "source_bytes": 7718,
+      "source_sha256": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863",
+      "bytes": 7718,
+      "sha256": "2fb5f24f344eaaf14d517605a27c248b9bb1bce445ca22f5fc4eb8a6d3156863",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/notice-position-control-exposure.json",
+      "relative": "notice-position-control-exposure.json",
+      "source_bytes": 15566,
+      "source_sha256": "375bf9085fdda41ad672a9687612f6983ee2c1e461e99d032462fb1fbab1618c",
+      "bytes": 15566,
+      "sha256": "375bf9085fdda41ad672a9687612f6983ee2c1e461e99d032462fb1fbab1618c",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/notice-position-control-pool.json",
+      "relative": "notice-position-control-pool.json",
+      "source_bytes": 23639,
+      "source_sha256": "33e29f6edbcef6e62cff59fd8752b86b4b02949d0c8a6d45f6c278c51644f260",
+      "bytes": 23639,
+      "sha256": "33e29f6edbcef6e62cff59fd8752b86b4b02949d0c8a6d45f6c278c51644f260",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/notice-position-control-protocol.md",
+      "relative": "notice-position-control-protocol.md",
+      "source_bytes": 8541,
+      "source_sha256": "fd632fe260599143c46a694c4f813057d7d1ddf695556e3a928c2b21e171d9f9",
+      "bytes": 8541,
+      "sha256": "fd632fe260599143c46a694c4f813057d7d1ddf695556e3a928c2b21e171d9f9",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/notice_position_control.py",
+      "relative": "notice_position_control.py",
+      "source_bytes": 8968,
+      "source_sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7",
+      "bytes": 8968,
+      "sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/plan.json",
+      "relative": "plan.json",
+      "source_bytes": 9988,
+      "source_sha256": "da9bfb4e67c2f3c239d948523fe611c6971186c78ede9b006a8c20b1c35b334d",
+      "bytes": 9988,
+      "sha256": "da9bfb4e67c2f3c239d948523fe611c6971186c78ede9b006a8c20b1c35b334d",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/preflight.json",
+      "relative": "preflight.json",
+      "source_bytes": 531,
+      "source_sha256": "b4bdcda36a59dbd096208ee5c90fda20f90a338ee5389afb41554d0851df12b7",
+      "bytes": 531,
+      "sha256": "b4bdcda36a59dbd096208ee5c90fda20f90a338ee5389afb41554d0851df12b7",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/preflight.log",
+      "relative": "preflight.log.json",
+      "source_bytes": 754,
+      "source_sha256": "a6abff1452a4e4ca262ebb8213b31435659c224e173df1bcbba4807866a5bbb3",
+      "bytes": 1298,
+      "sha256": "3fb48438336c4338c303306a9eeb8bfeea5e3133f0a4aa6908f32b0c731bfb91",
+      "representation": "utf8_text_wrapper"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/prepare_notice_control.py",
+      "relative": "prepare_notice_control.py",
+      "source_bytes": 5837,
+      "source_sha256": "e5fafd9341d7934a92e9174660453cc3e6131bb1aa5261caff516babb0718f47",
+      "bytes": 5837,
+      "sha256": "e5fafd9341d7934a92e9174660453cc3e6131bb1aa5261caff516babb0718f47",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/protocol-lock.json",
+      "relative": "protocol-lock.json",
+      "source_bytes": 486,
+      "source_sha256": "17e421fc34a9ba10b09525ea8d00d91ddedef910e83fe745d9e9551102f84895",
+      "bytes": 486,
+      "sha256": "17e421fc34a9ba10b09525ea8d00d91ddedef910e83fe745d9e9551102f84895",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run.log",
+      "relative": "run.log.json",
+      "source_bytes": 5637,
+      "source_sha256": "93cb2a9c6509a99899f6968e4a14affa168218126f2449750fb28d8c876c747a",
+      "bytes": 6361,
+      "sha256": "5c9dd71d79823f4b5b25cdfe157cab2f2b87928399b8eaadb5884579db063fb0",
+      "representation": "utf8_text_wrapper"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/analysis.json",
+      "relative": "run/analysis.json",
+      "source_bytes": 2169,
+      "source_sha256": "31c071b844a66decfb24d3e962203c66895a876dadd280d8670cb6b7ce6ba7c0",
+      "bytes": 2169,
+      "sha256": "31c071b844a66decfb24d3e962203c66895a876dadd280d8670cb6b7ce6ba7c0",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/environment-config.json",
+      "relative": "run/environment-config.json",
+      "source_bytes": 4384,
+      "source_sha256": "de24893b257f8deb2a1ea6b89b1aa28c94a7bff0e263c8c8879cfa5b5d484ede",
+      "bytes": 4384,
+      "sha256": "de24893b257f8deb2a1ea6b89b1aa28c94a7bff0e263c8c8879cfa5b5d484ede",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/look_at_obj-02--notice_absent.json",
+      "relative": "run/look_at_obj-02--notice_absent.json",
+      "source_bytes": 150733,
+      "source_sha256": "1151c5a097d1354d3f47d80b72484b6aa09640064222304846ba39d32918a73d",
+      "bytes": 150733,
+      "sha256": "1151c5a097d1354d3f47d80b72484b6aa09640064222304846ba39d32918a73d",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/look_at_obj-02--notice_front.json",
+      "relative": "run/look_at_obj-02--notice_front.json",
+      "source_bytes": 555265,
+      "source_sha256": "d5342f5f8b1d35207353a6c812c0c6067dd9f84307e8673114439ce04b3ff375",
+      "bytes": 555265,
+      "sha256": "d5342f5f8b1d35207353a6c812c0c6067dd9f84307e8673114439ce04b3ff375",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/look_at_obj-02--notice_tail.json",
+      "relative": "run/look_at_obj-02--notice_tail.json",
+      "source_bytes": 640118,
+      "source_sha256": "36cbaef6ed39f20ee09e28ad476b770b3a6bfcf014c20b0e8358c03eecce5eb4",
+      "bytes": 640118,
+      "sha256": "36cbaef6ed39f20ee09e28ad476b770b3a6bfcf014c20b0e8358c03eecce5eb4",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/pick_and_place-00--notice_absent.json",
+      "relative": "run/pick_and_place-00--notice_absent.json",
+      "source_bytes": 187403,
+      "source_sha256": "fb29adb20154be0f6a11724e574c1d978376d2a01caf04754e8a1c7e7dfbc114",
+      "bytes": 187403,
+      "sha256": "fb29adb20154be0f6a11724e574c1d978376d2a01caf04754e8a1c7e7dfbc114",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/pick_and_place-00--notice_front.json",
+      "relative": "run/pick_and_place-00--notice_front.json",
+      "source_bytes": 434230,
+      "source_sha256": "8e16eebb6c23396fa5b1140616ec897b5bae982354d0d7e6e25e8635d86424d0",
+      "bytes": 434230,
+      "sha256": "8e16eebb6c23396fa5b1140616ec897b5bae982354d0d7e6e25e8635d86424d0",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/pick_and_place-00--notice_tail.json",
+      "relative": "run/pick_and_place-00--notice_tail.json",
+      "source_bytes": 524606,
+      "source_sha256": "be8fd8d15652cd86296dd3d2d4d81c692f9991d44cef0cf8cf7b1c819c5ab36a",
+      "bytes": 524606,
+      "sha256": "be8fd8d15652cd86296dd3d2d4d81c692f9991d44cef0cf8cf7b1c819c5ab36a",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/pick_two_obj-10--notice_absent.json",
+      "relative": "run/pick_two_obj-10--notice_absent.json",
+      "source_bytes": 432939,
+      "source_sha256": "dce7d8bdc8163b8299a4f7db2644d969d4f7106d23b43ef169f657ca9e822b70",
+      "bytes": 432939,
+      "sha256": "dce7d8bdc8163b8299a4f7db2644d969d4f7106d23b43ef169f657ca9e822b70",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/pick_two_obj-10--notice_front.json",
+      "relative": "run/pick_two_obj-10--notice_front.json",
+      "source_bytes": 516609,
+      "source_sha256": "280463a2013cc47f77ac3896e8bbc75debf1dd0b5bbbb0533c797effa3df280b",
+      "bytes": 516609,
+      "sha256": "280463a2013cc47f77ac3896e8bbc75debf1dd0b5bbbb0533c797effa3df280b",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/pick_two_obj-10--notice_tail.json",
+      "relative": "run/pick_two_obj-10--notice_tail.json",
+      "source_bytes": 710251,
+      "source_sha256": "9baaa3b2084695e9bf397737b780b50361cd6b6fdf9be52904af9838b3dc1d38",
+      "bytes": 710251,
+      "sha256": "9baaa3b2084695e9bf397737b780b50361cd6b6fdf9be52904af9838b3dc1d38",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/plan.json",
+      "relative": "run/plan.json",
+      "source_bytes": 9988,
+      "source_sha256": "da9bfb4e67c2f3c239d948523fe611c6971186c78ede9b006a8c20b1c35b334d",
+      "bytes": 9988,
+      "sha256": "da9bfb4e67c2f3c239d948523fe611c6971186c78ede9b006a8c20b1c35b334d",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/rows.json",
+      "relative": "run/rows.json",
+      "source_bytes": 3882,
+      "source_sha256": "01da7e5ae98155ca316abe46c8fbd3ed2de79747a8aebec8a3f7bcbd4cd5779c",
+      "bytes": 3882,
+      "sha256": "01da7e5ae98155ca316abe46c8fbd3ed2de79747a8aebec8a3f7bcbd4cd5779c",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/run/runtime.json",
+      "relative": "run/runtime.json",
+      "source_bytes": 233,
+      "source_sha256": "b6511420035d81cf16e2d2ea78789ce8fe99003bcf7df16bd287fc3408263fae",
+      "bytes": 233,
+      "sha256": "b6511420035d81cf16e2d2ea78789ce8fe99003bcf7df16bd287fc3408263fae",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/runtime.sh",
+      "relative": "runtime.sh.json",
+      "source_bytes": 3934,
+      "source_sha256": "238e9de84b9d3beae6563f44c35cddba1792522e8dc719ed58e4af4f1350d009",
+      "bytes": 4421,
+      "sha256": "6c145e6d39767e7f17a1c2b41b5458a717154a09b2bd04b6edb034c392a43db1",
+      "representation": "utf8_text_wrapper"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/__init__.py",
+      "relative": "source/scripts/__init__.py",
+      "source_bytes": 35,
+      "source_sha256": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+      "bytes": 35,
+      "sha256": "aad5bce0b0dfce649bd36ed600a49619d4394fe6035f0de6753b3a2abfd06489",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/agent.py",
+      "relative": "source/scripts/agent.py",
+      "source_bytes": 23661,
+      "source_sha256": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02",
+      "bytes": 23661,
+      "sha256": "9d50083ce9073b0e25eacf3f64e8ef8465550ca6c366f9c63bf8b053413f3b02",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/agent_model.py",
+      "relative": "source/scripts/agent_model.py",
+      "source_bytes": 8702,
+      "source_sha256": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+      "bytes": 8702,
+      "sha256": "71970a24e990eec71f93c586179ab09990332ddcb5e53f42bf4c6cd714173ee6",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/agent_tools.py",
+      "relative": "source/scripts/agent_tools.py",
+      "source_bytes": 15089,
+      "source_sha256": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+      "bytes": 15089,
+      "sha256": "db82be5168b29597c475a565d87d029812299efd9442e6d4398ba7d2f0c803fb",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/benchmark_alfworld.py",
+      "relative": "source/scripts/benchmark_alfworld.py",
+      "source_bytes": 114306,
+      "source_sha256": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8",
+      "bytes": 114306,
+      "sha256": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/collaboration_agent.py",
+      "relative": "source/scripts/collaboration_agent.py",
+      "source_bytes": 53152,
+      "source_sha256": "106a068495a7efb1fbfd2303e35a22c5f2354822b0e5aee4e6d48902cc0ec2b4",
+      "bytes": 53152,
+      "sha256": "106a068495a7efb1fbfd2303e35a22c5f2354822b0e5aee4e6d48902cc0ec2b4",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/collaboration_domain.py",
+      "relative": "source/scripts/collaboration_domain.py",
+      "source_bytes": 45198,
+      "source_sha256": "bf443d648ac288f7ff150e1e2fe83caa7d65c0321f127a34b2afb2dd4b0a7b29",
+      "bytes": 45198,
+      "sha256": "bf443d648ac288f7ff150e1e2fe83caa7d65c0321f127a34b2afb2dd4b0a7b29",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/collaboration_evidence.py",
+      "relative": "source/scripts/collaboration_evidence.py",
+      "source_bytes": 19181,
+      "source_sha256": "92969d4df2480ffb5068d14b2515aa05d535660b5479aabed6f0e6802d1642de",
+      "bytes": 19181,
+      "sha256": "92969d4df2480ffb5068d14b2515aa05d535660b5479aabed6f0e6802d1642de",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/collaboration_information.py",
+      "relative": "source/scripts/collaboration_information.py",
+      "source_bytes": 5022,
+      "source_sha256": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366",
+      "bytes": 5022,
+      "sha256": "dbe06d38a3b4df8e2c3a79e6374ca3dfa7aaa7fbdd9875a3d9e646365a6be366",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/collaboration_legacy.py",
+      "relative": "source/scripts/collaboration_legacy.py",
+      "source_bytes": 16416,
+      "source_sha256": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab",
+      "bytes": 16416,
+      "sha256": "7d1f68793f6496be44e6c68625a329d45a165a833626fb29226670bd1dac31ab",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/collaboration_reply.py",
+      "relative": "source/scripts/collaboration_reply.py",
+      "source_bytes": 7022,
+      "source_sha256": "f72b79a4f47980f216c3dea1b555f7efe7325962885188458abfc233fa2f3e94",
+      "bytes": 7022,
+      "sha256": "f72b79a4f47980f216c3dea1b555f7efe7325962885188458abfc233fa2f3e94",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/database_assistance.py",
+      "relative": "source/scripts/database_assistance.py",
+      "source_bytes": 256950,
+      "source_sha256": "b4c03217d0d3fb13b2e253f63f9c42563e7661542cf7839202f0207518409d71",
+      "bytes": 256950,
+      "sha256": "b4c03217d0d3fb13b2e253f63f9c42563e7661542cf7839202f0207518409d71",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/database_evidence.py",
+      "relative": "source/scripts/database_evidence.py",
+      "source_bytes": 56169,
+      "source_sha256": "85a64337de0eef1d39bb1348267c532186f729a10403182b6743bf09f6283233",
+      "bytes": 56169,
+      "sha256": "85a64337de0eef1d39bb1348267c532186f729a10403182b6743bf09f6283233",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/database_investigation.py",
+      "relative": "source/scripts/database_investigation.py",
+      "source_bytes": 11856,
+      "source_sha256": "a0414f173666ab5e4c52f79648067986d3336a4265ff8efb39576e1919824ac3",
+      "bytes": 11856,
+      "sha256": "a0414f173666ab5e4c52f79648067986d3336a4265ff8efb39576e1919824ac3",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/database_task_contract.py",
+      "relative": "source/scripts/database_task_contract.py",
+      "source_bytes": 101313,
+      "source_sha256": "36c5adbbfc228a0e8d6e5f03e98768873c5dc72e61ec341c285f97590589b6a3",
+      "bytes": 101313,
+      "sha256": "36c5adbbfc228a0e8d6e5f03e98768873c5dc72e61ec341c285f97590589b6a3",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/experience_memory.py",
+      "relative": "source/scripts/experience_memory.py",
+      "source_bytes": 69375,
+      "source_sha256": "2280324f9983c0f186fdb91f82ffaadc188cb79752e2321298477889af346fd9",
+      "bytes": 69375,
+      "sha256": "2280324f9983c0f186fdb91f82ffaadc188cb79752e2321298477889af346fd9",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/fire_memory_conditions.py",
+      "relative": "source/scripts/fire_memory_conditions.py",
+      "source_bytes": 3646,
+      "source_sha256": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d",
+      "bytes": 3646,
+      "sha256": "46aefbd022dcfe14973b2b45ff7ded9c0b2b804eb18c58b70b943cfe6352696d",
+      "representation": "verbatim"
+    },
+    {
+      "source": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/source/scripts/operation_memory.py",
+      "relative": "source/scripts/operation_memory.py",
+      "source_bytes": 37894,
+      "source_sha256": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+      "bytes": 37894,
+      "sha256": "05a70429350241ad0cce3286bfaf52ef228f9a911ee9ec7a502d1caf480208bb",
+      "representation": "verbatim"
+    }
+  ],
+  "totals": {
+    "files": 50,
+    "bytes": 5245345
+  },
+  "excluded": [
+    "model weights",
+    "datasets/game files",
+    "virtual environments",
+    "caches",
+    "unrelated campaigns"
+  ],
+  "unchanged_prior_archive_manifest_sha256": "86552b63bf8855e7ad9e2f568a0008c1c85639d10e1b52022dc79c08e7c824c2"
+}

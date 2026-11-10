@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "verified_files": 473,
+  "verified_bytes": 61581196,
+  "manifest_sha256": "86552b63bf8855e7ad9e2f568a0008c1c85639d10e1b52022dc79c08e7c824c2",
+  "manifest_unchanged": true,
+  "errors": []
+}

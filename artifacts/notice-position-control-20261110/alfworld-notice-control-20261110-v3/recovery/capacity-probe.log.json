@@ -1,0 +1,10 @@
+{
+  "schema": "egab.archived_local_text.v1",
+  "source_path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v3/capacity-probe.log",
+  "source_name": "capacity-probe.log",
+  "source_bytes": 906,
+  "source_sha256": "296360c745d41b2abfacf8e4dbb0e26cc980f628f2bb26ee7042e86fcaa2d252",
+  "encoding": "utf-8",
+  "original_text": "Initializing AlfredTWEnv...\n\r  0%|          | 0/494 [00:00<?, ?it/s]\r100%|██████████| 494/494 [00:00<00:00, 5267.93it/s]\nOverall we have 140 games in split=eval_in_distribution\nEvaluating with 140 games\n{\"resets\": 12, \"tmp_free_bytes\": 8173420544}\n{\"resets\": 24, \"tmp_free_bytes\": 7756906496}\n{\"resets\": 36, \"tmp_free_bytes\": 7340392448}\n{\"resets\": 48, \"tmp_free_bytes\": 6923878400}\n{\"resets\": 60, \"tmp_free_bytes\": 6507364352}\n{\"resets\": 72, \"tmp_free_bytes\": 6090850304}\n{\"resets\": 84, \"tmp_free_bytes\": 5674336256}\n{\"resets\": 96, \"tmp_free_bytes\": 5257822208}\n{\"resets\": 108, \"tmp_free_bytes\": 4841308160}\n{\"status\": \"ok\", \"episodes_reset\": 108, \"model_calls\": 0, \"scope\": \"One process, full frozen 108-episode schedule, reset and close only.\", \"tmp_total_bytes\": 8589934592, \"tmp_initial_free_bytes\": 8589934592, \"tmp_minimum_free_bytes\": 4841308160, \"seconds\": 102.11181831499562}\n",
+  "note": "Frozen provenance, not a portable executable default; original bytes are UTF-8(original_text)."
+}

@@ -1,0 +1,30 @@
+{
+  "verified_at": "2026-11-10",
+  "make_check": {
+    "command": "make check PYTHON=/tmp/egab-github-sync-py311/bin/python",
+    "log_source": "/tmp/egab-notice-control-check-final-20261110.log",
+    "log_sha256": "766288f3999350e81df6c8f3e9c05f4041be5e044a023fde26a5eedc35218782",
+    "pytest_summary": "3991 passed, 36 skipped, 46 warnings, 93 subtests passed in 148.15s (0:02:28)",
+    "exit_code": 0,
+    "self_test_docs_manifest_safety": "passed"
+  },
+  "wheel": {
+    "command": "make wheel-check wheel-install-check PYTHON=/tmp/egab-github-sync-py311/bin/python",
+    "log_source": "/tmp/egab-notice-control-wheel-check-20261110.log",
+    "log_sha256": "e3e5b36c6a5c112e0b783ea60957229f74ffde76c9c9a624690958bc2f706c78",
+    "build_status": "ok",
+    "files": 795,
+    "required_files": 153,
+    "install_status": "ok",
+    "install_checks": 25,
+    "exit_code": 0
+  },
+  "historical_archive": {
+    "manifest": "artifacts/research-records/manifest.json",
+    "sha256": "86552b63bf8855e7ad9e2f568a0008c1c85639d10e1b52022dc79c08e7c824c2",
+    "verified_files": 473,
+    "mismatches": 0
+  },
+  "source_sha256": "225e157c16c27ecd7e6c3f8b1c18d3fc445fcf4ab36e5fa73e4eba2365f0eda8",
+  "note": "Software and archive checks do not establish task performance."
+}

@@ -31,6 +31,10 @@ from scripts.collaboration_agent import CollaborationConfig, EGAB
 
 ROOT = Path(__file__).resolve().parents[1]
 ARMS = ("react_baseline", "react_egab")
+NOTICE_POSITIONS = {"notice_absent": "absent", "notice_front": "front", "notice_tail": "tail"}
+NOTICE_PRIMARY = {"treatment": "notice_front", "control": "notice_tail"}
+CHAT_HISTORY_HEADER = ("EGAB CHAT SO FAR (optional, unverified advice; the public transcript is "
+                       "the evidence):\n")
 SOURCE_FILES = (
     "scripts/__init__.py", "scripts/benchmark_alfworld.py", "scripts/agent.py",
     "scripts/agent_model.py", "scripts/agent_tools.py", "scripts/collaboration_agent.py",
@@ -261,9 +265,12 @@ def intervention_text(revision):
               "There is no forced or retried action after a reply.")
 
 
-def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=False, pool=None):
+def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=False, pool=None,
+           notice_position_study=False):
     if revision not in CHAT_TAILS:
         raise ValueError(f"Unknown collaboration interface revision: {revision}")
+    if notice_position_study and (revision != 5 or hard_request_ceiling):
+        raise ValueError("Notice-position study requires revision 5 and no hard request ceiling")
     pilot_root = pilot_root.resolve(strict=True)
     previous = json.loads((pilot_root / "pilot-plan.json").read_text())
     if previous["split"] != "valid_seen" or previous["max_decisions"] != 29:
@@ -362,14 +369,65 @@ def freeze(pilot_root, out, task_ids=None, revision=4, hard_request_ceiling=Fals
         "egab_loop_trigger": f"every K={AUTO_HELP_REPEAT_ACTIONS} identical (action, observation) public step, bounded by the request ceiling (revision 6)" if revision >= 6 else "at most once per episode",
         "online_sft": False, "online_demo_updates": False,
     }
-    schedule = [{"task": task["id"], "arm": arm} for task in plan["tasks"] for arm in ARMS]
-    random.Random(plan["seed"]).shuffle(schedule)
+    rng = random.Random(plan["seed"])
+    if notice_position_study:
+        plan.update(
+            notice_position_study=True, arms=list(NOTICE_POSITIONS),
+            notice_positions=dict(NOTICE_POSITIONS), primary_contrast=dict(NOTICE_PRIMARY),
+            egab_chat_placement="before_native_transcript", schedule_blocking="task",
+            scope=(f"Controlled notice-position comparison on {len(tasks)} tasks selected from frozen "
+                   "inputs; task selection and exposure follow those inputs; one greedy pass per arm."),
+            task_selection=(wider["selection"] if pool is not None else
+                            previous.get("selection", "Tasks recorded in the frozen pilot plan")),
+            intervention=("All three arms use the same revision-5 ChatActor controller, optional chat "
+                          "tool, automatic check-ins, request policy and budgets. Only the optional-tool "
+                          "notice is absent, before the native transcript, or at its continuation point."),
+            interface_format=("NoticePositionActor inherits revision-5 ChatActor behavior. In every arm "
+                              "the same bounded chat projection precedes the native transcript once an "
+                              "exchange exists; its position does not move with the notice. This common "
+                              "chat placement differs from the legacy revision-5 tail layout."),
+            egab_instruction_placement="Controlled by notice_positions; chat stays before_native_transcript",
+        )
+        ordered_tasks = list(tasks)
+        rng.shuffle(ordered_tasks)
+        schedule = []
+        for task in ordered_tasks:
+            arms = list(plan["arms"])
+            rng.shuffle(arms)
+            schedule.extend({"task": task["id"], "arm": arm} for arm in arms)
+    else:
+        schedule = [{"task": task["id"], "arm": arm} for task in plan["tasks"] for arm in ARMS]
+        rng.shuffle(schedule)
     plan["schedule"] = schedule
     write_new(out / "plan.json", plan)
     return plan
 
 
+def validate_notice_position_plan(plan):
+    """Reject a controlled campaign that changes anything outside its declared contrast."""
+    if not plan.get("notice_position_study"):
+        return
+    assert plan["collaboration_interface_revision"] == 5
+    assert plan["egab_hard_request_ceiling"] is False
+    assert plan["arms"] == list(NOTICE_POSITIONS)
+    assert plan["notice_positions"] == NOTICE_POSITIONS
+    assert plan["primary_contrast"] == NOTICE_PRIMARY
+    assert plan["egab_chat_placement"] == "before_native_transcript"
+    assert plan["egab_notice_text"] == CHAT_TAIL_PLAIN.replace("{requests}", "<requests>")
+    assert plan["schedule_blocking"] == "task"
+    tasks = {task["id"] for task in plan["tasks"]}
+    assert len(tasks) == len(plan["tasks"])
+    expected = {(task, arm) for task in tasks for arm in plan["arms"]}
+    scheduled = [(item["task"], item["arm"]) for item in plan["schedule"]]
+    assert len(scheduled) == len(expected) and set(scheduled) == expected
+    for index in range(0, len(scheduled), len(plan["arms"])):
+        block = scheduled[index:index + len(plan["arms"])]
+        assert len({task for task, _ in block}) == 1
+        assert {arm for _, arm in block} == set(plan["arms"])
+
+
 def verify_inputs(plan):
+    validate_notice_position_plan(plan)
     pilot = Path(plan["pilot_root"])
     for name, expected in plan["source_hashes"].items():
         if digest(ROOT / name) != expected:
@@ -732,6 +790,54 @@ class ChatActor:
                 # the unbounded variant is what revision 5 measured.
                 raise BenchmarkLimit("request_ceiling_reached")
             self._consult(match.group(1).strip(), "voluntary")
+
+
+def notice_position_prompt(native_prompt, exchanges, position, requests_left):
+    """Move only the notice; chat always precedes the unchanged native transcript."""
+    if not native_prompt.endswith("\n>"):
+        raise ValueError("Controlled notice study requires the native '\\n>' continuation marker")
+    notice = CHAT_TAIL_PLAIN.format(requests=requests_left)
+    if position == "front":
+        prompt = notice + "\n" + native_prompt
+    elif position == "tail":
+        prompt = native_prompt[:-1] + notice + "\n>"
+    elif position == "absent":
+        prompt = native_prompt
+    else:
+        raise ValueError(f"Unknown notice position: {position}")
+    if exchanges:
+        prompt = (CHAT_HISTORY_HEADER
+                  + actor_conversation(exchanges, ("reply_id", "status", "message"))
+                  + "\n\n" + prompt)
+    return prompt
+
+
+class NoticePositionActor(ChatActor):
+    """The controlled study keeps all revision-5 decisions and only varies notice position."""
+
+    def __init__(self, generation, session, notice_position, max_actor_calls=29, max_requests=4):
+        if notice_position not in NOTICE_POSITIONS.values():
+            raise ValueError(f"Unknown notice position: {notice_position}")
+        super().__init__(generation, session, max_actor_calls=max_actor_calls,
+                         max_requests=max_requests, revision=5, hard_request_ceiling=False)
+        self.notice_position = notice_position
+        self.prompt_records = []
+
+    def _actor_prompt(self, prompt):
+        remaining = self._requests_left()
+        self.prompt_records.append({"native_prompt": prompt, "exchange_count": len(self.exchanges),
+                                    "requests_left": remaining,
+                                    "public_steps_before": sum(item.get("kind") == "main_observation"
+                                                               for item in self.session.history)})
+        return notice_position_prompt(prompt, self.exchanges, self.notice_position, remaining)
+
+    def complete(self, prompt, stop=None, max_new_tokens=100):
+        try:
+            return super().complete(prompt, stop=stop, max_new_tokens=max_new_tokens)
+        finally:
+            # SharedGeneration can reject a call before inference (e.g. token
+            # budget exhausted). Audit only prompts that reached its ledger.
+            self.prompt_records[:] = self.prompt_records[:self._actor_calls()]
 
 
 REPLY_GATE_REASK = ("The previous answer contained no household command the environment can execute "
@@ -1345,7 +1451,8 @@ def run(plan, out):
         tokenizer.pad_token_id = tokenizer.eos_token_id
     write_new(out / "runtime.json", {"python": sys.version, "torch": torch.__version__,
               "transformers": transformers.__version__, "cuda_device": torch.cuda.get_device_name(0),
-              "attention": "sdpa; cuDNN SDP disabled in both arms", "local_only": True})
+              "attention": "sdpa; cuDNN SDP disabled in " + ("all arms" if plan.get("notice_position_study") else "both arms"),
+              "local_only": True})
     builder, config = host.environment_builder(plan)
     write_new(out / "environment-config.json", config)
     prompts = json.loads((pilot / "sag-upstream/prompots/alfworld_3prompts_1.json").read_text())
@@ -1377,7 +1484,7 @@ def run(plan, out):
                 raise ValueError("Native game identity differs")
             observation = "\n".join(observations[0].split("\n\n")[1:])
             generation = SharedGeneration(model, tokenizer, plan, host.delimiter_stopping)
-            if arm == "react_egab":
+            if arm == "react_egab" or (plan.get("notice_position_study") and arm in plan["notice_positions"]):
                 session = EGAB(SupportModel(generation, reference_examples=examples), config=CollaborationConfig(
                     max_steps=plan["egab_max_steps_per_ask"], max_model_calls=plan["egab_max_model_calls"],
                     max_delivery_chars=plan.get("egab_max_delivery_chars", 12000),
@@ -1395,7 +1502,11 @@ def run(plan, out):
                                                ns["canonicalize_action"])
 
                 revision = plan.get("collaboration_interface_revision", 1)
-                if revision >= 6:
+                if plan.get("notice_position_study"):
+                    actor = NoticePositionActor(generation, session, plan["notice_positions"][arm],
+                                                max_actor_calls=plan["max_actor_calls"],
+                                                max_requests=plan["egab_max_requests"])
+                elif revision >= 6:
                     # Revision 6 validates both directions of the interface: a
                     # reply must carry a command the host will really execute,
                     # and a command the host would rewrite is refused rather
@@ -1446,6 +1557,9 @@ def run(plan, out):
                    "trace": trace, "model_calls": calls, "upstream_trajectory": trajectory,
                    "egab_exchanges": actor.exchanges if actor else [], "egab_report": report,
                    "egab_events": session.events if session else []}
+        if plan.get("notice_position_study"):
+            receipt.update(notice_position=plan["notice_positions"][arm],
+                           actor_prompt_records=actor.prompt_records if actor else [])
         write_new(out / f"{task['id']}--{arm}.json", receipt)
         rows.append(row)
         print(f"[{index}/{len(plan['schedule'])}] END {task['id']} {arm}: "
@@ -1457,8 +1571,40 @@ def run(plan, out):
     return analyze(out)
 
 
+def verify_notice_position_receipt(plan, receipt):
+    """Rebuild every delivered actor prompt from its native input and prior chat."""
+    position = plan["notice_positions"][receipt["row"]["arm"]]
+    assert receipt["notice_position"] == position
+    calls = receipt["model_calls"]
+    actor_calls = [call for call in calls if call["role"] == "actor"]
+    records = receipt["actor_prompt_records"]
+    assert len(records) == len(actor_calls)
+    exchanges = receipt["egab_exchanges"]
+    notice = "OPTIONAL COLLABORATION TOOL:"
+    previous_steps = 0
+    for index, (call, record) in enumerate(zip(actor_calls, records)):
+        steps_before = record["public_steps_before"]
+        assert type(steps_before) is int and previous_steps <= steps_before <= len(receipt["trace"])
+        assert index != 0 or steps_before == 0
+        previous_steps = steps_before
+        count = record["exchange_count"]
+        assert type(count) is int and 0 <= count <= len(exchanges)
+        assert count == sum(item["context"]["actor_calls_used"] <= index for item in exchanges)
+        assert record["requests_left"] == max(0, plan["egab_max_requests"] - count)
+        native = record["native_prompt"]
+        assert isinstance(native, str) and native.endswith("\n>")
+        assert notice not in native and CHAT_HISTORY_HEADER not in native
+        assert call["prompt"].count(notice) == (0 if position == "absent" else 1)
+        assert call["prompt"] == notice_position_prompt(
+            native, exchanges[:count], position, record["requests_left"]), "Notice position or chat placement drifted"
+        assert isinstance(call["raw_response"], str)
+    assert all(notice not in call["prompt"] for call in calls if call["role"] != "actor")
+
+
 def analyze(out):
     plan = json.loads((out / "plan.json").read_text())
+    validate_notice_position_plan(plan)
+    arms = tuple(plan.get("arms", ARMS))
     manifests = plan.get("public_demonstrations")
     if manifests is not None:
         assert set(manifests) == {task["id"] for task in plan["tasks"]}
@@ -1629,28 +1775,31 @@ def analyze(out):
                 assert not any(item["reply"].get("status") == "request_limit" for item in exchanges)
         elif revision >= 4:
             notice = "OPTIONAL COLLABORATION TOOL:"
-            for call in calls:
-                if call["role"] != "actor":
-                    assert notice not in call["prompt"]
-                    continue
-                if row["arm"] == ARMS[0]:
-                    # The frozen baseline actor is untouched by revision 4 and
-                    # never sees the optional-tool notice.
-                    assert notice not in call["prompt"]
-                    continue
-                assert call["prompt"].count(notice) == 1
-                # The notice is the last thing before the continuation marker;
-                # the native transcript and its demonstrations stay unchanged.
-                assert re.search(r"Requests left in this episode: (?:\d+|unlimited)\.\n>$",
-                                 call["prompt"])
-                if revision >= 5:
-                    # Revision 5 differs from revision 4 only in this text, so
-                    # the run must reproduce the frozen notice byte for byte.
-                    template = plan["egab_notice_text"].replace("<requests>", "{requests}")
-                    match = re.search(r"Requests left in this episode: (\d+|unlimited)\.\n>$",
-                                      call["prompt"])
-                    expected = template.format(requests=match.group(1))
-                    assert call["prompt"].endswith(expected + "\n>"), "Revision-5 notice drifted"
+            if plan.get("notice_position_study"):
+                verify_notice_position_receipt(plan, receipt)
+            else:
+                for call in calls:
+                    if call["role"] != "actor":
+                        assert notice not in call["prompt"]
+                        continue
+                    if row["arm"] == ARMS[0]:
+                        # The frozen baseline actor is untouched by revision 4 and
+                        # never sees the optional-tool notice.
+                        assert notice not in call["prompt"]
+                        continue
+                    assert call["prompt"].count(notice) == 1
+                    # The notice is the last thing before the continuation marker;
+                    # the native transcript and its demonstrations stay unchanged.
+                    assert re.search(r"Requests left in this episode: (?:\d+|unlimited)\.\n>$",
+                                     call["prompt"])
+                    if revision >= 5:
+                        # Revision 5 differs from revision 4 only in this text, so
+                        # the run must reproduce the frozen notice byte for byte.
+                        template = plan["egab_notice_text"].replace("<requests>", "{requests}")
+                        match = re.search(r"Requests left in this episode: (\d+|unlimited)\.\n>$",
+                                          call["prompt"])
+                        expected = template.format(requests=match.group(1))
+                        assert call["prompt"].endswith(expected + "\n>"), "Revision-5 notice drifted"
             assert all(item.get("trigger") in ("voluntary", "stagnation", "low_actor_budget")
                        for item in exchanges)
             assert sum(item["trigger"] == "stagnation" for item in exchanges) <= 1
@@ -1745,24 +1894,49 @@ def analyze(out):
         rows.append(row)
         receipts[key] = receipt
     assert rows == json.loads((out / "rows.json").read_text())
-    assert len(receipts) == len(plan["tasks"]) * len(ARMS)
+    assert len(receipts) == len(plan["tasks"]) * len(arms)
     for task in plan["tasks"]:
-        assert receipts[(task["id"], ARMS[0])]["initial_observation"] == receipts[(task["id"], ARMS[1])]["initial_observation"]
-        if manifests is not None:
-            assert receipts[(task["id"], ARMS[0])]["public_demonstrations"] == receipts[(task["id"], ARMS[1])]["public_demonstrations"]
+        reference = receipts[(task["id"], arms[0])]
+        for arm in arms[1:]:
+            compared = receipts[(task["id"], arm)]
+            assert reference["initial_observation"] == compared["initial_observation"]
+            if manifests is not None:
+                assert reference["public_demonstrations"] == compared["public_demonstrations"]
+            if plan.get("notice_position_study"):
+                assert reference["actor_prompt_records"] and compared["actor_prompt_records"]
+                assert reference["actor_prompt_records"][0]["native_prompt"] == compared["actor_prompt_records"][0]["native_prompt"]
     summary = {}
-    for arm in ARMS:
+    for arm in arms:
         subset = [row for row in rows if row["arm"] == arm]
         summary[arm] = {"successes": sum(row["success"] for row in subset), "episodes": len(subset),
             **{f"mean_{key}": statistics.mean(row[key] for row in subset) for key in
                ("model_calls", "actor_calls", "egab_calls", "egab_requests", "prompt_tokens", "generated_tokens", "steps", "seconds")}}
-    wins = sum(receipts[(t["id"], ARMS[1])]["row"]["success"] and not receipts[(t["id"], ARMS[0])]["row"]["success"] for t in plan["tasks"])
-    losses = sum(receipts[(t["id"], ARMS[0])]["row"]["success"] and not receipts[(t["id"], ARMS[1])]["row"]["success"] for t in plan["tasks"])
+        if plan.get("notice_position_study"):
+            behaviour = {"think": 0, "ask": 0, "other": 0,
+                         "zero_environment_step_episodes": sum(row["steps"] == 0 for row in subset),
+                         "environment_steps": sum(row["steps"] for row in subset)}
+            for task in plan["tasks"]:
+                for call in receipts[(task["id"], arm)]["model_calls"]:
+                    if call["role"] != "actor":
+                        continue
+                    output = call["raw_response"].strip()
+                    kind = ("think" if re.match(r"think:", output, re.I) else
+                            "ask" if re.match(r"(?:action:\s*)?ask_egab:", output, re.I) else "other")
+                    behaviour[kind] += 1
+            summary[arm]["behaviour"] = behaviour
+    contrast = plan["primary_contrast"] if plan.get("notice_position_study") else {"treatment": ARMS[1], "control": ARMS[0]}
+    wins = sum(receipts[(t["id"], contrast["treatment"])]["row"]["success"] and not receipts[(t["id"], contrast["control"])]["row"]["success"] for t in plan["tasks"])
+    losses = sum(receipts[(t["id"], contrast["control"])]["row"]["success"] and not receipts[(t["id"], contrast["treatment"])]["row"]["success"] for t in plan["tasks"])
     n = wins + losses
     pvalue = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(wins, losses) + 1)) / 2 ** n)
     result = {"status": "ok", "scope": plan["scope"], "arms": summary,
               "paired": {"egab_wins": wins, "egab_losses": losses, "ties": len(plan["tasks"]) - n,
                          "exact_mcnemar_p": pvalue}, "receipts_verified": len(rows)}
+    if plan.get("notice_position_study"):
+        del result["paired"]
+        result["primary"] = {"contrast": contrast, "front_wins": wins, "front_losses": losses,
+                             "ties": len(plan["tasks"]) - n, "exact_mcnemar_p": pvalue,
+                             "success_difference": (wins - losses) / len(plan["tasks"])}
     target = out / "analysis.json"
     if target.exists():
         assert json.loads(target.read_text()) == result
@@ -1779,20 +1953,26 @@ def main(argv=None):
     parser.add_argument("--pilot-root", type=Path)
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--tasks", nargs="+", help="Optional task IDs for a diagnostic smoke campaign")
+    parser.add_argument("--tasks", nargs="+", help="Optional frozen task IDs selected from the pilot or pool; --freeze only")
     parser.add_argument("--collaboration-revision", type=int, default=4,
                         help="Frozen interface revision to write (4, 5 or 6); --freeze only")
     parser.add_argument("--pool", type=Path, help="Wider frozen task pool (superset of the pilot); --freeze only")
     parser.add_argument("--hard-request-ceiling", action="store_true",
                         help="Freeze the episode to end at the first ask past the request "
                              "allowance instead of recording a refusal; --freeze only")
+    parser.add_argument("--notice-position-study", action="store_true",
+                        help="Freeze absent/front/tail notice arms with one common revision-5 "
+                             "controller and fixed chat placement; --freeze only")
     args = parser.parse_args(argv)
+    if args.notice_position_study and not args.freeze:
+        parser.error("--notice-position-study is only valid with --freeze")
     if args.freeze:
         if args.pilot_root is None:
             parser.error("--freeze requires --pilot-root")
         result = freeze(args.pilot_root, args.out, task_ids=args.tasks,
                         revision=args.collaboration_revision,
-                        hard_request_ceiling=args.hard_request_ceiling, pool=args.pool)
+                        hard_request_ceiling=args.hard_request_ceiling, pool=args.pool,
+                        notice_position_study=args.notice_position_study)
         print(json.dumps({"status": "frozen", "episodes": len(result["schedule"]), "plan": str(args.out / "plan.json")}))
     elif args.analyze:
         if args.tasks:

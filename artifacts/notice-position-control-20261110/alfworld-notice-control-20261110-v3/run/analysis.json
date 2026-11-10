@@ -1,0 +1,75 @@
+{
+  "status": "ok",
+  "scope": "Controlled notice-position comparison on 36 tasks selected from frozen inputs; task selection and exposure follow those inputs; one greedy pass per arm.",
+  "arms": {
+    "notice_absent": {
+      "successes": 22,
+      "episodes": 36,
+      "mean_model_calls": 20.97222222222222,
+      "mean_actor_calls": 19.72222222222222,
+      "mean_egab_calls": 1.25,
+      "mean_egab_requests": 0.6388888888888888,
+      "mean_prompt_tokens": 44595.97222222222,
+      "mean_generated_tokens": 375.02777777777777,
+      "mean_steps": 15.027777777777779,
+      "mean_seconds": 16.657728112134564,
+      "behaviour": {
+        "think": 173,
+        "ask": 0,
+        "other": 537,
+        "zero_environment_step_episodes": 0,
+        "environment_steps": 541
+      }
+    },
+    "notice_front": {
+      "successes": 23,
+      "episodes": 36,
+      "mean_model_calls": 21.055555555555557,
+      "mean_actor_calls": 19.63888888888889,
+      "mean_egab_calls": 1.4166666666666667,
+      "mean_egab_requests": 1.0833333333333333,
+      "mean_prompt_tokens": 47331.583333333336,
+      "mean_generated_tokens": 388.75,
+      "mean_steps": 14.38888888888889,
+      "mean_seconds": 17.36052639713873,
+      "behaviour": {
+        "think": 173,
+        "ask": 22,
+        "other": 512,
+        "zero_environment_step_episodes": 0,
+        "environment_steps": 518
+      }
+    },
+    "notice_tail": {
+      "successes": 0,
+      "episodes": 36,
+      "mean_model_calls": 36.52777777777778,
+      "mean_actor_calls": 29,
+      "mean_egab_calls": 7.527777777777778,
+      "mean_egab_requests": 28.5,
+      "mean_prompt_tokens": 102630.72222222222,
+      "mean_generated_tokens": 1178.8333333333333,
+      "mean_steps": 0.027777777777777776,
+      "mean_seconds": 44.4889655858537,
+      "behaviour": {
+        "think": 17,
+        "ask": 1026,
+        "other": 1,
+        "zero_environment_step_episodes": 35,
+        "environment_steps": 1
+      }
+    }
+  },
+  "receipts_verified": 108,
+  "primary": {
+    "contrast": {
+      "treatment": "notice_front",
+      "control": "notice_tail"
+    },
+    "front_wins": 23,
+    "front_losses": 0,
+    "ties": 13,
+    "exact_mcnemar_p": 2.384185791015625e-07,
+    "success_difference": 0.6388888888888888
+  }
+}

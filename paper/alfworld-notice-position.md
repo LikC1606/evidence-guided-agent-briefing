@@ -3,66 +3,79 @@
 Small-paper candidate. One claim, one instrument, nine frozen campaigns that
 all share the same 24 receipt slots. This note records the claim, the evidence
 table, the controls that survive, and what must not be claimed.
+Interpretation corrected 2026-11-10; frozen counts and reported test values are
+unchanged. The campaigns establish a development-set failure pattern, not an
+isolated causal effect of notice placement.
+
+**Separate follow-up, 2026-11-10:** the
+[controlled 36-target study](results/notice-position-control-20261110.md) now
+holds the controller fixed and finds front 23/36 versus tail 0/36
+(+63.89 points, exact p = 2.384185791015625e-7). This supports placement as an
+intervention in that fixed setup. Front versus no notice is 23/36 versus 22/36
+(secondary p = 1), so collaboration benefit remains unestablished. The new
+study is separate from the historical counts and exploratory analyses below.
 
 ## Abstract
 
-One short optional-tool notice was moved between three positions in a ReAct
-actor's prompt, with wording, budgets, tasks and weights held fixed within each
-revision. Before the transcript, or omitted, it left behaviour and success
-essentially unchanged. Appended at the generation boundary — after the
-unchanged transcript and immediately before its continuation marker — on the
-episode's **first** actor call, it stopped the pinned 7B actor from executing
-environment actions: pooled over the eight placement campaigns, 3 of 36
-episodes carrying an opening notice succeeded, against 42 of 60 that did not
-(one-sided Fisher p = 1.3e-9), and in the worst revision 10 of 12 episodes took
-zero environment steps. Which loop the actor falls into is chosen by the
-notice's menu wording (`think:` → thought loop, `ask_egab:` → question loop),
-not by its mere presence; bounding the question loop at runtime removes its
-cost but not the collapse. All 216 episodes (9 campaigns × 24 receipt slots) are
-recomputed from receipts without a single model call.
+Nine design revisions compared optional-tool notices at different positions in
+a pinned 7B ReAct actor's prompt. Front/absent revisions had success rates close
+to the shared baseline; revisions with an opening notice at the generation
+boundary showed large losses. Pooled descriptively over the eight placement
+campaigns, 3 of 36 episodes carrying an opening notice succeeded, against 42 of
+60 that did not (nominal one-sided Fisher p = 1.3e-9), and in the worst revision
+10 of 12 episodes took zero environment steps. The campaigns reuse tasks and
+also differ in actor implementation, so this pooled test is not independent
+confirmation of a placement effect. A menu-wording change shifted the observed
+failure mode from thought loops toward question loops. Ending episodes at the
+request ceiling reduced calls without improving success; it did not test
+recovery with asking disabled and execution allowed to continue. All 216
+episodes (9 campaigns × 24 receipt slots) are recomputed from receipts without
+a single model call.
 
 ## Claim
 
-Appending the optional-collaboration notice at the generation boundary, after
-the unchanged native transcript and immediately before its `>` continuation
-marker, on the first actor call of the episode, makes a pinned 7B ReAct actor
-stop executing environment actions. The same notice placed before the
-transcript, or omitted entirely, leaves the actor's behaviour essentially
-unchanged. The degenerate mode the actor falls
-into depends on which continuation the notice names (`think:` → thought loop,
-`ask_egab:` → question loop), but every mode reached this way costs the
-paired comparison.
+In these frozen development campaigns, revisions that append an opening
+optional-collaboration notice after the native transcript and immediately before
+its `>` continuation marker show severe losses in environment actions and
+success. Front/absent revisions stay closer to the shared baseline. Because the
+actor class also changes across layouts, these results identify a failure
+pattern in the tested integrations; they do not isolate placement as its sole
+cause. Both thought-loop and question-loop revisions lose against baseline.
 
 Two qualifications, both measured:
 
-- The degenerate **mode** is chosen by the continuation the notice names. rev5
+- The observed **mode** changes with the named continuation in one comparison. rev5
   is rev4 with a single clause deleted from the notice; think turns fell 241 → 6
   while ask turns rose 4 → 292. "The `think:` token causes the collapse" is
-  therefore false. The menu shape decides *which* loop, not *whether*.
-- The damage requires the notice on the **first** call. v6, v7 and v11 also put
+  therefore not a sufficient explanation: collapse also occurs without it.
+- Opening exposure is associated with larger damage in these revisions. v6, v7 and v11 also put
   instruction text at the boundary, but only once an exchange exists, and they
   stay at 7–9/12. Each of v6, v7 and v11 had exactly five episodes that
   received a boundary notice later in the episode, and two succeeded in each
-  campaign (6/15). A late boundary notice is survivable, an opening one is not.
+  campaign (6/15). Exposure timing was not randomized, and the later-exposure
+  group is selected by prior behavior, so this does not show that damage
+  requires the first call.
   Pooled over the eight placement campaigns (the ceiling follow-up is excluded
   here as a host-policy switch), episodes whose first actor call carried the
   boundary notice won 3/36 against 42/60 for every other episode
-  (one-sided Fisher p = 1.3e-9).
+  (nominal one-sided Fisher p = 1.3e-9; descriptive pooling of repeated tasks).
 
-The claim is about **placement**, not about collaboration quality, not about the
-EGAB tool's usefulness, and not about any model other than the pinned
-`Qwen/Qwen2.5-7B-Instruct`.
+The claim is limited to the observed interface failure pattern in the pinned
+`Qwen/Qwen2.5-7B-Instruct`. It does not establish the EGAB tool's usefulness,
+collaboration quality or a general placement mechanism.
 
 ## Instrument
 
 12 previously exposed ALFWorld `valid_seen` tasks, paired arms
 (`react_baseline`, `react_egab`), one greedy pass, seed 20261022, frozen budgets
 (`max_actor_calls 29`, 45 generation calls/episode, 4500 generated tokens,
-`egab_max_requests 4`, 900 s/episode). Host, weights, tasks, seeds and budgets
-are identical in every campaign; only the actor-facing prompt layout changes.
+`egab_max_requests 4`, 900 s/episode). Weights, tasks, seeds and stated budgets
+are fixed; the actor implementation and prompt layout change across revisions,
+and the ceiling follow-up additionally changes the stopping policy.
 Baseline traces, prompts and raw outputs are byte-identical across all nine
-campaigns and across each campaign's own `plan.json`, so every difference below
-is attributable to the intervention and not to host drift.
+campaigns and across each campaign's own `plan.json`. This rules out observed
+baseline drift, but does not isolate the treatment-side layout from controller
+changes.
 
 ## Evidence
 
@@ -80,17 +93,20 @@ Paired exact McNemar, 12 pairs per row.
 | tail | rev5 | 9/12 | 0/12 | 0 | 9 | 3 | 0.0039 |
 | ceiling | rev5+ceiling | 9/12 | 0/12 | 0 | 9 | 3 | 0.0039 |
 
-Pooled: absent W 0 / L 0 (p = 1.00); front W 3 / L 6 (p = 0.508);
+Descriptive pooling: absent W 0 / L 0 (nominal p = 1.00); front W 3 / L 6 (p = 0.508);
 tail W 1 / L 25 (p = 8.0e-7); new-actor subset rev4+rev5 W 0 / L 16 (p = 3.1e-5).
+These calculations reuse the same tasks and baseline trajectories across
+revisions; their p-values must not be read as tests on independent new tasks.
 The `rev5+ceiling` row is a host-policy switch layered on rev5, so it is
 reported on its own row and kept out of the placement pooled contrasts and the
 first-call Fisher test.
 
 Task-matched front-versus-tail, per task over three campaigns each: front
 out-succeeds tail on 9 of 12 tasks and loses on none, sign test p = 0.0039;
-pooled egab successes 24/36 versus 3/36.
+pooled egab successes 24/36 versus 3/36. This respects task matching but remains
+exploratory and does not remove the actor-class confound.
 
-Behavioural mechanism, actor outputs over all 12 egab episodes:
+Behavioural observations, actor outputs over all 12 egab episodes:
 
 | layout | actor calls | think | ask | env actions | env steps |
 | --- | --- | --- | --- | --- | --- |
@@ -105,8 +121,8 @@ Behavioural mechanism, actor outputs over all 12 egab episodes:
 | tail rev5 | 348 | 6 | 292 | 50 | 50 |
 | ceiling rev5+ceiling | 112 | 5 | 57 | 50 | 50 |
 
-Every non-tail cell sits at 169–182 environment actions. Both tail cells sit at
-69 and 50, and 10 of the 12 rev5 episodes executed **zero** environment steps;
+Every non-tail cell sits at 169–182 environment steps. The rev4 and rev5 tail
+cells sit at 69 and 50, and 10 of the 12 rev5 episodes executed **zero** environment steps;
 the ceiling run reproduces that exactly while cutting ask turns from 292 to 57.
 
 ## The single-switch experiment (rev5)
@@ -120,18 +136,17 @@ string, same schedule, same seeds, same budgets, same weights, and the revision-
 
 Outcome: success fell from 2/12 to 0/12 (W 0, L 9, p = 0.0039 for the paired
 test against the shared baseline), while the actor's mode flipped from a
-thought loop to a question loop: think 241 → 6, ask 4 → 292. The named
-continuation, not the notice's presence at the boundary, selects the degenerate
-mode. The literal claim "the `` `think:` `` menu token causes the collapse" is
-falsified by this run and is retired.
+thought loop to a question loop: think 241 → 6, ask 4 → 292. This supports a
+wording-sensitive mode change in this controlled revision pair; it does not
+isolate why both revisions lose success. The claim that the `` `think:` `` menu
+token is necessary for collapse is falsified by this run and is retired.
 
 ## The request-ceiling follow-up (rev5 + ceiling, 2026-10-27)
 
 rev5's actors kept emitting `ask_egab:` after the four-request ceiling: 293
-attempts against 48 deliveries and 245 refusals. That raised an obvious
-alternative explanation — the collapse is a cost artifact of unbounded asking,
-not a failure to act. `alfworld-collaboration-rev5-ceiling-20261027` tests it
-with one variable. Its `plan.json` differs from rev5's only in `campaign`,
+attempts against 48 deliveries and 245 refusals.
+`alfworld-collaboration-rev5-ceiling-20261027` tests the cost of stopping at the
+request ceiling. Its `plan.json` differs from rev5's only in `campaign`,
 `egab_hard_request_ceiling` (`false` → `true`) and the benchmark source hash;
 tasks, seed, schedule, budgets, weights and the revision-5 notice text are
 identical, and its zero-model-call preflight records are byte-identical to rev5's.
@@ -149,9 +164,10 @@ deliveries instead of recording a refusal. The costs fall exactly as designed:
 calls 348 → 112. Success does not move: **0/12** again (W 0 / L 9 / T 3 against
 the shared baseline, p = 0.0039), ten of twelve episodes end at
 `request_ceiling_reached` with zero environment steps, and the two that do act
-spend their 29 actor calls and stop on `actor_call_limit` at 25 steps. Bounding
-the question loop removes its cost, not its cause: with the ask channel closed,
-the actor still does not execute the task.
+spend their 29 actor calls and stop on `actor_call_limit` at 25 steps. The hard
+ceiling directly terminates the episode, so there is no opportunity to observe
+post-ceiling recovery. It establishes a cost reduction, not whether the actor
+would resume environment actions if asking were disabled while execution continued.
 
 ## Where this sits
 
@@ -166,21 +182,18 @@ right, with no loop, no observation stream, and no arm that has to keep acting.
 
 The one agent-side result with the same shape is Rashidi (2026), where an
 injected payload's *depth* inside a ReAct tool sequence decides whether it takes
-effect at all — 60% at the first position, 0% from the fourth. Both results put
-the maximum effect at the earliest position; they differ in valence. That one
-measures how far an attack payload can reach, this one how far an ordinary
-optional-tool notice can derail the actor. Two things are added here: the
-trigger is benign intended functionality rather than an adversarial payload, and
-the damage is a persistent behavioural mode (thought loop or question loop) that
-shows up end-to-end on task success across nine campaigns, rather than a
-one-shot answer change.
+effect at all — 60% at the first position, 0% from the fourth. The early-exposure
+association here motivates a related question, but the present revisions do not
+isolate timing. The candidate contribution concerns benign intended functionality
+and persistent thought/question loops measured through task execution. Whether
+placement causes that behavior requires a fixed-controller follow-up.
 
 The practical consequence for anyone building memory- or advice-augmented
 agents — ReasoningBank (ICLR 2026) and the rest of that line insert retrieved
-material into the running prompt — is that the insertion point is a variable
-with first-order consequences on the actor's control flow, not a neutral
-formatting choice, and that it should be validated on the acting metric rather
-than on a single-turn judgment.
+material into the running prompt — is to validate the complete insertion
+interface using environment actions and task success. The present observations
+motivate isolating insertion position from controller changes; they do not yet
+establish a general causal rule for that position.
 
 ## Honest limitations
 
@@ -189,10 +202,11 @@ than on a single-turn judgment.
 - One model, one benchmark, one prompt family. No transfer claim.
 - The nine campaigns are a sequence of design revisions, not a pre-registered
   factorial. The tail cells also differ from the front/absent cells in the
-  actor class that serves them, so the cleanest comparison is the
-  new-actor subset (rev4, rev5) plus the within-rev4 internal control, which
-  gives 2/2 successes in the two episodes that never exchanged a message versus
-  0/10 in the ten that did (one-sided Fisher p = 0.0152).
+  actor class that serves them. The new-actor subset (rev4, rev5) isolates a
+  wording change, not front-versus-tail placement. Within rev4, the two episodes
+  that never exchanged a message give 2/2 successes versus 0/10 in the ten that
+  did (nominal one-sided Fisher p = 0.0152). This post-treatment behavior subgroup
+  is not a randomized internal control.
 - rev5 needed a documented analysis repair. Its actors keep emitting
   `ask_egab:` after the four-request ceiling — 293 attempts against 48 delivered
   requests across the campaign, 245 replies refused with
@@ -208,7 +222,7 @@ than on a single-turn judgment.
   asking is itself part of the reported failure mode. The missing runtime bound
   is now a named plan key, `egab_hard_request_ceiling` (default `false`), which
   stops the episode with `request_ceiling_reached` instead of letting the actor
-  spend turns on refused asks. That question is now answered, and negatively:
+  spend turns on refused asks.
   `alfworld-collaboration-rev5-ceiling-20261027` reruns revision 5 with only
   `egab_hard_request_ceiling` flipped to `true` (byte-identical preflight) and
   the EGAB arm still scores **0/12** against the baseline's 9/12 (paired
@@ -216,9 +230,9 @@ than on a single-turn judgment.
   promises on cost — exactly 4 deliveries per episode, zero refusals, 9.33 vs
   18.75 mean actor calls — but ten of twelve EGAB episodes end at
   `request_ceiling_reached` with **zero environment steps** (the other two
-  spend 25 steps and die on `actor_call_limit`), so the collapse is
-  not an artifact of unbounded asking: once the ask channel is exhausted the
-  actor still does not act.
+  spend 25 steps and die on `actor_call_limit`). This confirms truncation of
+  wasted calls. Because the episode stops, it does not answer whether disabling
+  asking and allowing further execution would restore action or success.
 - The claim says nothing about whether EGAB's advice is good. Advice content was
   audited clean in v6/v11 and the collapse appears in episodes whose advice was
   never delivered.
@@ -247,7 +261,9 @@ Committed output: [recomputed table](results/alfworld-notice-position.md) and
 EGAB improves ALFWorld success (dead: rev4 was a significant loss). A
 collaboration notice placed at the boundary is a safe default (false). The
 collapse reproduces on any instruction-following model (untested). Token or
-wall-clock savings attributable to collaboration (none measured).
+wall-clock savings attributable to collaboration (none measured). Placement
+alone causes the observed loss, damage requires opening exposure, or the actor
+cannot recover after the ask channel closes (not isolated by these experiments).
 
 ## References
 

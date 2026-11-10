@@ -4,6 +4,7 @@ This note fixes what the paper claims, what it no longer claims, and how the
 decision was made. It supersedes the earlier "average headroom gain" framing and
 the intervening "failure-recovery" claim; git history keeps both. The committed
 record is this note plus the headroom, replication and confirmatory pages.
+Interpretation corrections dated 2026-11-10 retain the original result values.
 
 ## What the paper now claims
 
@@ -12,16 +13,18 @@ The published weak-level headroom gain did not replicate in a pre-registered
 batch, and the failure-recovery pattern that replaced it did not survive a
 pre-registered enriched-target test. On a target set selected because the
 empty-bank host failed there, compact experience succeeded more often than the
-baseline (16/21 versus 10/21 episodes) and broke fewer baseline successes than
+baseline (16/21 versus 10/21 episodes) and had fewer index-paired breaks than
 raw (3/10 versus 5/10), but the target-level test is not significant
-(p = 0.125), one target reverses, and compact lost three baseline successes to
-model errors. Raw also rescued most baseline failures (8/11), so the earlier
+(p = 0.125), one target reverses, and three compact episodes paired with baseline
+successes failed with model errors. Raw also succeeded in most pairs with
+baseline failures (8/11), so the earlier
 compact-versus-raw safety gap did not reproduce.
 
-Short form: *no confirmed gain; failure recovery remains descriptive; compact is
-cheaper than raw, not reliably safer.*
+Short form: *no confirmed gain; failure recovery remains descriptive; compact
+used fewer online tokens than raw in the replication, with no confirmed safety
+advantage.*
 
-The one comparative statement that still holds is about cost, not correctness:
+The supported cost statement is specific to the recorded replication:
 on the same item, compact delivery uses fewer tokens than raw delivery (4.57M
 versus 8.94M in the replication).
 
@@ -29,8 +32,11 @@ versus 8.94M in the replication).
 
 Success requires the native `done` signal and a final score of at least 100. A
 baseline failure is a pair in which the baseline episode did not succeed; a
-rescue is a baseline failure that succeeds in the treatment arm; a break is a
-baseline success that fails in the treatment arm. Infrastructure errors are
+rescue pairs that failure with treatment success; a break pairs baseline success
+with treatment failure. Episodes are independent runs aligned by target and
+repeat index, without a shared realized trajectory or controlled provider
+randomness. The counts are descriptive discordances under this pairing, not
+causal outcomes for the same failing trajectory. Infrastructure errors are
 excluded from pairs.
 
 | Batch | Pairs | Baseline fails | Compact rescues | Compact breaks / successes | Raw rescues | Raw breaks / successes |
@@ -70,13 +76,13 @@ weak level) gives:
   failed its decision rule: p = 0.125, one negative target, three compact
   model-error breaks. The descriptive direction is consistent, but a mechanism
   claim is not supported.
-- **"Compact delivery is safe."** True in the headroom runs (zero model-error
-  breaks in 56 baseline successes), false in the confirmatory batch (three
-  model-error breaks in 10 baseline successes).
+- **"Compact delivery is safe."** The headroom runs had zero model-error
+  breaks in 56 paired baseline successes; the confirmatory batch had three
+  in 10. The first observation did not establish a general safety guarantee.
 - **"Compact always beats raw."** In the 20261019 transfer batch raw and compact
   both succeeded 6/6 and compact used 38% more steps and 45% more tokens. In the
-  confirmatory batch raw rescued 8/11 and compact 9/11, a difference well inside
-  noise.
+  confirmatory batch raw rescued 8/11 and compact 9/11 under index pairing;
+  that difference does not establish a compact advantage.
 - **Selection or retrieval as the lever.** Earlier AppWorld five-arm work
   confirmed delivery but found no extra benefit over a strong reminder or no
   memory; in ScienceWorld the reproducible contrast is presentation, not
@@ -84,25 +90,30 @@ weak level) gives:
 
 ## What would have confirmed the claim, and what happened
 
-The confirmatory protocol fixed four conditions for `supported`: p ≤ 0.05, a
-positive mean gain, no target below baseline, a compact rescue rate of at least
-0.75, and zero compact model-error breaks. The observed batch met the rescue
-threshold (0.82) and failed the other three (p = 0.125; genetics/455 below
+The confirmatory protocol fixed four conditions for `supported`: a positive
+mean gain with p ≤ 0.05, no target below baseline, a compact rescue rate of at
+least 0.75, and zero compact model-error breaks. The observed batch met the rescue
+threshold (0.82) and failed the other three conditions (p = 0.125; genetics/455 below
 baseline; three model-error breaks). The partially-supported band (p ≤ 0.10) was
 also not reached. The result is `not_supported`.
 
 ## Risks and limits
 
-- The confirmatory test was underpowered once one of seven targets reversed:
-  full separation of seven targets gives p = 0.016, but six separating
-  differences with one negative give 0.125. More targets, not more repeats,
-  would have been the fix.
+- Seven nonzero differences all in one direction give a two-sided sign-flip
+  floor of p = 0.016. The observed six nonzero differences, one negative,
+  give p = 0.125; that value depends on their magnitudes, not just the count of
+  negative targets. It is not a general seven-target limit. More targets can
+  broaden coverage; more repeats can improve target-effect estimates and change
+  their signs or magnitudes. Future power planning must consider both, without
+  changing the current `not_supported` decision.
+- The weak/mid/strong host levels change demonstrations and retained public
+  observation history. They do not isolate model capability or headroom as a cause.
 - Enrichment by baseline failure selects a non-random stratum; inference is
   conditional on that stratum.
 - Baseline failures mix genuine task failure with host-budget exhaustion; the
   confirmatory batch had one baseline length stop and the sensitivity analysis
   drops its target (p = 0.1875).
 - One model, one environment, one experience item per target. The transfer batch
-  shows the format conclusion does not extend to a host that rarely fails.
+  does not show the replication's compact-over-raw token advantage.
 - The token comparison is measured online and does not price acquisition or
   maintenance of the experience item.

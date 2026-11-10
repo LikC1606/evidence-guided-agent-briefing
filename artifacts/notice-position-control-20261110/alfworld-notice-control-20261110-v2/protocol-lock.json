@@ -1,0 +1,11 @@
+{
+  "frozen_at_utc": "2026-11-10T12:53:44.721278+00:00",
+  "protocol_sha256": "fd632fe260599143c46a694c4f813057d7d1ddf695556e3a928c2b21e171d9f9",
+  "plan_sha256": "065fcdc2192dc28d8ee71e27c73e63c09c7ebffe144f3c7e8e4eabc745db01f7",
+  "analysis_script_sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7",
+  "stage": "confirmation",
+  "confirmation_target_count": 36,
+  "planned_episodes": 108,
+  "campaign_wall_seconds": 7200,
+  "prior_results_used_for_selection": false
+}

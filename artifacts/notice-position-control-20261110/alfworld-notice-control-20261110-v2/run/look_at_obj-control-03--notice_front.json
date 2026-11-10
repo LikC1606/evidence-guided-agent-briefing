@@ -1,0 +1,42 @@
+{
+  "row": {
+    "task": "look_at_obj-control-03",
+    "family": "look_at_obj",
+    "arm": "notice_front",
+    "success": false,
+    "steps": 0,
+    "model_calls": 0,
+    "actor_calls": 0,
+    "egab_calls": 0,
+    "egab_requests": 0,
+    "egab_auto_requests": 0,
+    "egab_voluntary_requests": 0,
+    "prompt_tokens": 0,
+    "generated_tokens": 0,
+    "seconds": 0.015383376739919186,
+    "error": {
+      "type": "OSError",
+      "message": "[Errno 28] No space left on device: '/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/.runtime2/lib/python3.12/site-packages/fast_downward/libdownward.so' -> '/tmp/tmp5zyx84cq/libdownward.so'"
+    },
+    "limit_reason": null
+  },
+  "initial_observation": null,
+  "public_demonstrations": [
+    {
+      "id": "react_examine_1",
+      "sha256": "cb095c1f0bfa8ac7e86ca8a076e2e1807915ebdde112992c7cb386e1f579c328"
+    },
+    {
+      "id": "react_examine_0",
+      "sha256": "e7cebc3a88f7f673bd2d5a6f713d9eab838e2571bb2f635f592cedf959f70172"
+    }
+  ],
+  "trace": [],
+  "model_calls": [],
+  "upstream_trajectory": null,
+  "egab_exchanges": [],
+  "egab_report": null,
+  "egab_events": [],
+  "notice_position": "front",
+  "actor_prompt_records": []
+}

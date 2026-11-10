@@ -21,6 +21,8 @@ The confirmatory batch then ran those seven targets in three arms (empty bank,
 the same source item in raw form, the same item in compact form), three
 independent repeats per cell: 63 episodes, weak level (receipts-only history, no
 demonstration), same frozen host, bank, examples and limits as the replication.
+This is a history/demonstration setting within one model, not an isolated
+manipulation of model capability. Confirmation uses fresh episodes after screening.
 
 ## Integrity
 
@@ -61,7 +63,10 @@ Secondary: compact − raw +8.29, 5/0/2, p = 0.609; raw − baseline +12.90,
 losses (p = 0.146), baseline→raw 8 vs 5 (p = 0.581), raw→compact 5 vs 2
 (p = 0.453). No arm difference is significant at 0.05 in this batch.
 
-Rescue and break, read against the fresh baseline cells:
+Rescue and break, read against fresh baseline cells matched by target and repeat
+index. The paired episodes are independent runs, with no shared realized
+trajectory or controlled provider randomness. These are descriptive discordant
+outcomes; they do not establish that a particular failing trajectory was rescued:
 
 | Arm | Rescues / baseline failures | Breaks / baseline successes | Model-error breaks |
 | --- | ---: | ---: | ---: |
@@ -77,9 +82,9 @@ model errors too (best scores 10, 10, 10, 26, 29).
 The protocol required p ≤ 0.05, no negative target, a rescue rate of at least
 0.75, and zero compact model-error breaks. Compact meets the rescue threshold
 (0.82) and has fewer breaks than raw, but p = 0.125, one target is negative, and
-compact did lose three baseline successes to model errors. The decision is
-therefore `not_supported`; the partially-supported band (p ≤ 0.10) is also not
-reached.
+three compact episodes paired with baseline successes failed with model errors.
+The decision is therefore `not_supported`; the partially-supported band
+(p ≤ 0.10) is also not reached.
 
 What this changes:
 
@@ -95,8 +100,13 @@ What this changes:
 
 ## Caveats
 
-Seven targets give a sign-flip floor of 2/2^7 = 0.016 under full separation, but
-only six targets separated and one went the other way, so the test was
-underpowered by construction once genetics/455 reversed. The enriched stratum is
-not the target population: inference is conditional on baseline failure. One
-model, one environment, one source item per target.
+Seven nonzero target differences all in one direction give a two-sided sign-flip
+floor of 2/2^7 = 0.016. The observed differences are
+`[63, 55, 240, 0, 81, 80, -74]`, which yield p = 0.125. That value depends on
+their magnitudes as well as their signs; a seven-target design does not generally
+fail to reach significance after one reversal. Further repeats can improve target
+estimates but do not expand task coverage. Future power planning must address
+both target and repeat variation; it does not alter this negative confirmation.
+The enriched stratum is not the target population: inference is conditional on
+selection by the independent baseline screen. One model, one environment, one
+source item per target.

@@ -3,6 +3,7 @@
 from copy import deepcopy
 import hashlib
 import json
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -11,11 +12,13 @@ from scripts.agent_model import ModelReply
 from scripts.benchmark_alfworld import (ACTOR_CONVERSATION_MAX_CHARS,
                                         AUTO_HELP_RECENT_OUTPUTS, AUTO_HELP_THINK_STREAK,
                                         CHAT_TAIL, CHAT_TAIL_GROUNDED, CHAT_TAIL_PLAIN,
+                                        CHAT_HISTORY_HEADER, NOTICE_POSITIONS, NOTICE_PRIMARY,
                                         FEEDBACK_PROPOSAL_MAX_CHARS,
                                         PUBLIC_DEMO_FAMILY_KEYS, BenchmarkLimit, ChatActor,
                                         CooperatingActor, GroundedActor, SharedGeneration,
-                                        SupportModel,
+                                        NoticePositionActor, SupportModel,
                                         analyze, command_feedback, demonstration_manifest, freeze,
+                                        main, notice_position_prompt, verify_notice_position_receipt,
                                         observed_environment, public_demonstrations, resolve_host_action,
                                         same_requested_action)
 from scripts.collaboration_agent import CollaborationConfig, EGAB
@@ -1182,3 +1185,376 @@ def test_analysis_rejects_generated_token_overrun_even_with_matching_summary(tmp
     (tmp_path / "rows.json").write_text(json.dumps(rows))
     with pytest.raises(AssertionError):
         analyze(tmp_path)
+
+
+def test_notice_position_freeze_has_three_common_policy_arms_in_randomized_task_blocks(tmp_path):
+    pilot = tmp_path / "pilot"
+    tasks = [{"id": f"task-{index}", "family": "pick_and_place", "exposure": "held out"}
+             for index in range(4)]
+    _pilot_fixture(pilot, tasks)
+    legacy = freeze(pilot, tmp_path / "legacy", revision=5)
+    plan = freeze(pilot, tmp_path / "controlled", revision=5, notice_position_study=True)
+    assert "notice_position_study" not in legacy and legacy["arms"] == ["react_baseline", "react_egab"]
+    assert plan["arms"] == list(NOTICE_POSITIONS)
+    assert plan["notice_positions"] == NOTICE_POSITIONS
+    assert plan["primary_contrast"] == NOTICE_PRIMARY
+    assert plan["egab_chat_placement"] == "before_native_transcript"
+    assert plan["egab_notice_text"] == legacy["egab_notice_text"]
+    assert plan["egab_auto_triggers"] == legacy["egab_auto_triggers"]
+    assert plan["egab_hard_request_ceiling"] is False
+    assert "previously exposed" not in plan["scope"] and plan["tasks"] == tasks
+    for key in ("max_actor_calls", "max_generation_calls_per_episode", "max_generated_tokens",
+                "native_step_limit", "actor_max_new_tokens", "egab_max_new_tokens",
+                "egab_max_requests", "egab_max_model_calls", "wall_seconds_per_episode"):
+        assert plan[key] == legacy[key]
+    schedule = plan["schedule"]
+    assert len(schedule) == 12
+    for offset in range(0, len(schedule), 3):
+        block = schedule[offset:offset + 3]
+        assert len({item["task"] for item in block}) == 1
+        assert {item["arm"] for item in block} == set(NOTICE_POSITIONS)
+    assert {(item["task"], item["arm"]) for item in schedule} == {
+        (task["id"], arm) for task in tasks for arm in NOTICE_POSITIONS}
+    rerun = freeze(pilot, tmp_path / "controlled-again", revision=5, notice_position_study=True)
+    assert rerun["schedule"] == schedule
+
+
+@pytest.mark.parametrize("revision,ceiling", [(4, False), (6, False), (5, True)])
+def test_notice_position_freeze_refuses_a_different_controller_or_request_policy(tmp_path, revision, ceiling):
+    with pytest.raises(ValueError, match="requires revision 5 and no hard request ceiling"):
+        freeze(tmp_path / "unused-pilot", tmp_path / "unused-campaign", revision=revision,
+               hard_request_ceiling=ceiling, notice_position_study=True)
+    assert not (tmp_path / "unused-campaign").exists()
+
+
+def test_notice_position_cli_freezes_the_study_and_rejects_the_flag_outside_freeze(tmp_path, capsys):
+    pilot, campaign = tmp_path / "pilot", tmp_path / "campaign"
+    _pilot_fixture(pilot, [{"id": "task", "family": "pick_and_place"}])
+    main(["--freeze", "--pilot-root", str(pilot), "--out", str(campaign),
+          "--collaboration-revision", "5", "--notice-position-study"])
+    assert json.loads(capsys.readouterr().out)["episodes"] == 3
+    assert json.loads((campaign / "plan.json").read_text())["notice_position_study"] is True
+    with pytest.raises(SystemExit) as error:
+        main(["--analyze", "--out", str(campaign), "--notice-position-study"])
+    assert error.value.code == 2
+
+
+def test_notice_positions_change_only_notice_placement_and_keep_chat_before_native_transcript():
+    native = "PUBLIC DEMONSTRATIONS\nUNCHANGED TASK TRANSCRIPT\n>"
+    exchanged = [chat_exchange("What next?")]
+    rendered = {}
+    for position in NOTICE_POSITIONS.values():
+        generation = Generation("go to cabinet 1")
+        actor = NoticePositionActor(generation, EGAB(Helper()).start("task"), position)
+        actor.exchanges = deepcopy(exchanged)
+        assert actor.complete(native) == "go to cabinet 1"
+        rendered[position] = generation.prompts[0]
+        assert actor.prompt_records == [{"native_prompt": native, "exchange_count": 1, "requests_left": 3,
+                                         "public_steps_before": 0}]
+    notice = CHAT_TAIL_PLAIN.format(requests=3)
+    common = rendered["absent"]
+    assert common.startswith(CHAT_HISTORY_HEADER) and common.endswith(native)
+    assert rendered["front"].replace(notice + "\n", "", 1) == common
+    assert rendered["tail"].replace(notice + "\n", "", 1) == common
+    assert len(rendered["front"].encode("utf-8")) == len(rendered["tail"].encode("utf-8"))
+    assert rendered["front"].index(CHAT_HISTORY_HEADER) < rendered["front"].index(notice) < rendered["front"].index(native)
+    assert rendered["tail"].index(CHAT_HISTORY_HEADER) < rendered["tail"].index("UNCHANGED TASK") < rendered["tail"].index(notice)
+    assert "OPTIONAL COLLABORATION TOOL:" not in rendered["absent"]
+
+
+@pytest.mark.parametrize("native", ["PUBLIC DEMOS\n任务的原始状态 \t\n>",
+                                    "PUBLIC DEMOS\nTASK TRACE\n\n>", "\nPUBLIC DEMOS\nTASK TRACE\n>"])
+@pytest.mark.parametrize("with_chat", [False, True])
+def test_notice_position_preserves_identical_content_and_byte_length_except_position(native, with_chat):
+    exchanges = [chat_exchange("What next?")] if with_chat else []
+    notice = CHAT_TAIL_PLAIN.format(requests=3) + "\n"
+    prompts = {position: notice_position_prompt(native, exchanges, position, 3)
+               for position in NOTICE_POSITIONS.values()}
+    absent = prompts["absent"]
+    assert absent.endswith(native)
+    for position in ("front", "tail"):
+        assert prompts[position].count(notice) == 1
+        assert prompts[position].replace(notice, "", 1).encode("utf-8") == absent.encode("utf-8")
+        assert len(prompts[position].encode("utf-8")) == len(absent.encode("utf-8")) + len(notice.encode("utf-8"))
+    assert len(prompts["front"]) == len(prompts["tail"])
+
+
+@pytest.mark.parametrize("native", ["TASK TRACE>", "TASK TRACE\n> ", "TASK TRACE\n>\n"])
+@pytest.mark.parametrize("position", NOTICE_POSITIONS.values())
+def test_controlled_notice_renderer_rejects_nonstandard_marker_without_stripping(native, position):
+    with pytest.raises(ValueError, match="continuation marker"):
+        notice_position_prompt(native, [], position, 4)
+
+
+def test_notice_actor_records_executed_public_steps_without_adding_them_to_model_prompt():
+    session = EGAB(Helper()).start("task")
+    generation = Generation("look", "think: consider the observation", "go to cabinet 1")
+    actor = NoticePositionActor(generation, session, "front")
+    native = "NATIVE TASK\n>"
+    assert actor.complete(native) == "look"
+    session.observe(action="look", observation="A cabinet is visible.")
+    assert actor.complete(native).startswith("think:")
+    assert actor.complete(native) == "go to cabinet 1"
+    assert [item["public_steps_before"] for item in actor.prompt_records] == [0, 1, 1]
+    assert generation.prompts == [notice_position_prompt(native, [], "front", 4)] * 3
+    assert all("public_steps_before" not in prompt for prompt in generation.prompts)
+
+
+def test_notice_study_keeps_legacy_chat_actor_default_and_tail_layout_unchanged():
+    native = "NATIVE TASK TRANSCRIPT\n>"
+    session = EGAB(Helper()).start("task")
+    legacy = ChatActor(Generation(), session, max_requests=4, revision=5)
+    study = NoticePositionActor(Generation(), session, "tail")
+    assert legacy._actor_prompt(native) == study._actor_prompt(native)
+    legacy.exchanges = [chat_exchange("What next?")]
+    study.exchanges = deepcopy(legacy.exchanges)
+    old_prompt, controlled = legacy._actor_prompt(native), study._actor_prompt(native)
+    assert old_prompt.startswith("NATIVE TASK TRANSCRIPT\n" + CHAT_HISTORY_HEADER)
+    assert controlled.startswith(CHAT_HISTORY_HEADER)
+    assert old_prompt.endswith(CHAT_TAIL_PLAIN.format(requests=3) + "\n>")
+    assert not hasattr(legacy, "prompt_records")
+
+
+@pytest.mark.parametrize("position", NOTICE_POSITIONS.values())
+def test_notice_absence_and_placement_keep_the_same_voluntary_tool_and_request_policy(position):
+    helper = Helper({"message": "Go to cabinet 1.", "sources": []})
+    session = EGAB(helper, config=CollaborationConfig(max_requests=1)).start("Find the plate")
+    generation = Generation("ask_egab: Where?", "ask_egab: Anything else?", "go to cabinet 1")
+    actor = NoticePositionActor(generation, session, position, max_requests=1)
+    assert actor.complete("NATIVE TASK\n>") == "go to cabinet 1"
+    assert len(helper.requests) == 1 and len(actor.exchanges) == 2
+    assert actor.exchanges[1]["reply"]["status"] == "request_limit"
+    assert [item["requests_left"] for item in actor.prompt_records] == [1, 0, 0]
+    assert [item["exchange_count"] for item in actor.prompt_records] == [0, 1, 2]
+    if position == "absent":
+        assert generation.prompts[0] == "NATIVE TASK\n>"
+        assert all("OPTIONAL COLLABORATION TOOL:" not in prompt for prompt in generation.prompts)
+    assert generation.prompts[1].startswith(CHAT_HISTORY_HEADER)
+
+
+def test_notice_position_arms_share_the_same_automatic_checkin_behavior():
+    histories = []
+    for position in NOTICE_POSITIONS.values():
+        helper = Helper({"message": "Go to cabinet 1.", "sources": []})
+        session = EGAB(helper, config=CollaborationConfig(max_requests=4)).start("Find the plate")
+        generation = Generation(*(["think: locate the plate"] * 4), "go to cabinet 1")
+        actor = NoticePositionActor(generation, session, position)
+        for _ in range(4):
+            assert actor.complete("NATIVE TASK\n>").startswith("think:")
+        assert not helper.requests
+        assert actor.complete("NATIVE TASK\n>") == "go to cabinet 1"
+        assert actor.exchanges[0]["trigger"] == "stagnation"
+        assert actor.exchanges[0]["reply"]["message"] == "Go to cabinet 1."
+        histories.append((helper.requests, actor.exchanges))
+    assert histories[0] == histories[1] == histories[2]
+
+
+def test_notice_prompt_records_exclude_a_call_stopped_before_inference():
+    class Exhausted(Generation):
+        def __call__(self, prompt, **kwargs):
+            raise BenchmarkLimit("shared generated-token cap reached")
+    actor = NoticePositionActor(Exhausted(), EGAB(Helper()).start("task"), "front")
+    with pytest.raises(BenchmarkLimit, match="generated-token"):
+        actor.complete("NATIVE TASK\n>")
+    assert actor.prompt_records == []
+
+
+def notice_position_receipts(root):
+    """Offline three-arm receipt fixture uses the real controller and shared helper adapter."""
+    pilot, campaign, out = root / "pilot", root / "campaign", root / "run"
+    _pilot_fixture(pilot, [{"id": "task", "family": "pick_and_place"}])
+    plan = freeze(pilot, campaign, revision=5, notice_position_study=True)
+    out.mkdir()
+    (out / "plan.json").write_text(json.dumps(plan))
+    examples = public_demonstrations(public_prompt_fixture(), "pick_and_place")
+    native = "PUBLIC DEMONSTRATIONS\nsame visible task\n>"
+
+    class RecordedGeneration(ChatGeneration):
+        def __call__(self, prompt, **kwargs):
+            output = super().__call__(prompt, **kwargs)
+            self.calls[-1]["raw_response"] = output
+            return output
+
+    rows = []
+    for scheduled in plan["schedule"]:
+        arm = scheduled["arm"]
+        outputs = (["ask_egab: Where?", json.dumps({"tool": "respond_to_main_agent", "arguments":
+                    {"message": "Go to cabinet 1.", "sources": []}}), "go to cabinet 1"]
+                   if arm == "notice_absent" else
+                   ["go to cabinet 1"] if arm == "notice_front" else ["think: find the plate"])
+        generation = RecordedGeneration(*outputs)
+        session = EGAB(SupportModel(generation, examples), config=CollaborationConfig(max_requests=4)).start(
+            "same visible task")
+        actor = NoticePositionActor(generation, session, NOTICE_POSITIONS[arm])
+        output = actor.complete(native)
+        won = arm == "notice_front"
+        trace = []
+        if not output.startswith("think:"):
+            session.observe(action=output, observation="public")
+            trace = [{"action": output, "observation": "public", "won": won,
+                      "done": won, "within_wall_budget": True}]
+        row = {"task": "task", "family": "pick_and_place", "arm": arm, "success": won,
+               "error": None, "limit_reason": "model context capacity reached" if not trace else None,
+               "steps": len(trace), "model_calls": len(generation.calls),
+               "actor_calls": sum(call["role"] == "actor" for call in generation.calls),
+               "egab_calls": sum(call["role"] == "egab" for call in generation.calls),
+               "egab_requests": len(actor.exchanges), "egab_auto_requests": 0,
+               "egab_voluntary_requests": len(actor.exchanges), "seconds": 1,
+               "generated_tokens": sum(call["generated_tokens"] for call in generation.calls),
+               "prompt_tokens": sum(call["prompt_tokens"] for call in generation.calls)}
+        receipt = {"row": row, "trace": trace, "model_calls": generation.calls,
+                   "initial_observation": "same visible task", "egab_events": session.events,
+                   "egab_exchanges": actor.exchanges, "egab_report": session.close(),
+                   "public_demonstrations": demonstration_manifest(examples),
+                   "notice_position": NOTICE_POSITIONS[arm], "actor_prompt_records": actor.prompt_records}
+        (out / f"task--{arm}.json").write_text(json.dumps(receipt))
+        rows.append(row)
+    (out / "rows.json").write_text(json.dumps(rows))
+    return out
+
+
+def test_notice_analysis_reports_task_paired_primary_and_behavior_for_all_three_arms(tmp_path):
+    out = notice_position_receipts(tmp_path)
+    result = analyze(out)
+    assert result["receipts_verified"] == 3 and set(result["arms"]) == set(NOTICE_POSITIONS)
+    assert "paired" not in result
+    assert result["primary"] == {"contrast": NOTICE_PRIMARY, "front_wins": 1, "front_losses": 0,
+                                  "ties": 0, "exact_mcnemar_p": 1.0, "success_difference": 1.0}
+    assert result["arms"]["notice_absent"]["behaviour"]["ask"] == 1
+    assert result["arms"]["notice_tail"]["behaviour"] == {
+        "think": 1, "ask": 0, "other": 0, "zero_environment_step_episodes": 1, "environment_steps": 0}
+    assert analyze(out) == result
+
+
+@pytest.mark.parametrize("steps", [[-1, 0], [1, 1], [0, 2], [0, 1, 0]])
+def test_notice_analysis_rejects_invalid_public_step_history(tmp_path, steps):
+    out = notice_position_receipts(tmp_path)
+    plan = json.loads((out / "plan.json").read_text())
+    receipt = json.loads((out / "task--notice_absent.json").read_text())
+    assert len(receipt["trace"]) == 1
+    if len(steps) == 3:
+        receipt["actor_prompt_records"].append(deepcopy(receipt["actor_prompt_records"][-1]))
+        receipt["model_calls"].append(deepcopy(receipt["model_calls"][-1]))
+    for record, count in zip(receipt["actor_prompt_records"], steps):
+        record["public_steps_before"] = count
+    with pytest.raises(AssertionError):
+        verify_notice_position_receipt(plan, receipt)
+
+
+def test_notice_freeze_preflight_run_analyze_chain_uses_three_collaborating_arms_without_gpu(tmp_path, monkeypatch):
+    from scripts import benchmark_alfworld as benchmark
+
+    pilot, campaign = tmp_path / "pilot", tmp_path / "campaign"
+    _pilot_fixture(pilot, [{"id": "task", "family": "pick_and_place", "gamefile": "task.json"}])
+    (pilot / "hf-pinned-tree.json").write_text("[]")
+    plan = freeze(pilot, campaign, revision=5, notice_position_study=True)
+    resets = []
+
+    class Environment:
+        def reset(self):
+            resets.append(builder.game_files[0])
+            return ["HEADER\n\nsame visible task"], {"extra.gamefile": list(builder.game_files)}
+
+        def close(self):
+            pass
+
+    builder = SimpleNamespace(game_files=[], init_env=lambda **kwargs: Environment())
+
+    class Tracked:
+        def __init__(self, env, max_steps, deadline):
+            self.trace, self.success = [], False
+
+        def step(self, actions):
+            self.success = True
+            self.trace.append({"action": actions[0], "observation": "public", "won": True,
+                               "done": True, "within_wall_budget": True})
+
+    namespace = {"GATE_CFG": {}, "SFT_CFG": {}, "DEMO_CFG": {}}
+
+    def native_run(prompt, *, ob, **kwargs):
+        action = namespace["llm"](prompt + ob + "\n>")
+        namespace["env"].step([action])
+        return None, [], None, None
+
+    namespace["alfworld_run"] = native_run
+    host = SimpleNamespace(TrackedEnvironment=Tracked, FAMILY_KEYS={"pick_and_place": "put"},
+                           delimiter_stopping=None, environment_builder=lambda plan: (builder, {}),
+                           load_upstream=lambda: SimpleNamespace(namespace=namespace),
+                           EpisodeLimit=type("EpisodeLimit", (Exception,), {}),
+                           EpisodeFinished=type("EpisodeFinished", (Exception,), {}))
+
+    def checked_inputs(plan):
+        benchmark.validate_notice_position_plan(plan)
+        return host
+
+    class GenerationWithoutInference(ChatGeneration):
+        def __init__(self, model, tokenizer, plan, stopping):
+            super().__init__("look")
+            self.plan = plan
+            self.deadline = benchmark.time.monotonic() + plan["wall_seconds_per_episode"]
+
+        def __call__(self, prompt, **kwargs):
+            output = super().__call__(prompt, **kwargs)
+            self.calls[-1]["raw_response"] = output
+            return output
+
+    model = SimpleNamespace()
+    model.to = lambda device: model
+    model.eval = lambda: model
+    tokenizer = SimpleNamespace(pad_token_id=0, eos_token_id=1)
+    fake_torch = SimpleNamespace(__version__="test", float16="float16", manual_seed=lambda seed: None,
+        backends=SimpleNamespace(cuda=SimpleNamespace(enable_cudnn_sdp=lambda enabled: None)),
+        cuda=SimpleNamespace(get_device_name=lambda device: "offline fixture"))
+    fake_transformers = SimpleNamespace(__version__="test",
+        AutoModelForCausalLM=SimpleNamespace(from_pretrained=lambda *args, **kwargs: model),
+        AutoTokenizer=SimpleNamespace(from_pretrained=lambda *args, **kwargs: tokenizer))
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setitem(sys.modules, "transformers", fake_transformers)
+    monkeypatch.setattr(benchmark, "verify_inputs", checked_inputs)
+    monkeypatch.setattr(benchmark, "SharedGeneration", GenerationWithoutInference)
+
+    preflight = benchmark.preflight(plan, tmp_path / "preflight.json")
+    assert preflight["episodes_reset"] == 1 and preflight["model_calls"] == 0
+    result = benchmark.run(plan, tmp_path / "run")
+    assert result["receipts_verified"] == 3 and result["primary"]["ties"] == 1
+    assert len(resets) == 4
+    for arm, position in NOTICE_POSITIONS.items():
+        receipt = json.loads((tmp_path / "run" / f"task--{arm}.json").read_text())
+        assert receipt["egab_report"] is not None
+        assert receipt["notice_position"] == position and len(receipt["actor_prompt_records"]) == 1
+        assert len(receipt["egab_events"]) >= 1
+    assert benchmark.analyze(tmp_path / "run") == result
+
+
+@pytest.mark.parametrize("tamper", ["position", "chat", "notice_text", "initial_state", "duplicate_arm", "tokens"])
+def test_notice_analysis_rejects_position_chat_state_schedule_and_budget_drift(tmp_path, tamper):
+    out = notice_position_receipts(tmp_path)
+    arm = "notice_absent" if tamper == "chat" else "notice_front"
+    path = out / f"task--{arm}.json"
+    receipt = json.loads(path.read_text())
+    call = [item for item in receipt["model_calls"] if item["role"] == "actor"][-1]
+    if tamper == "position":
+        record = receipt["actor_prompt_records"][0]
+        call["prompt"] = notice_position_prompt(record["native_prompt"], [], "tail", 4)
+    elif tamper == "chat":
+        prefix, native = call["prompt"].rsplit("\n\n", 1)
+        call["prompt"] = native[:-1] + prefix + "\n>"
+    elif tamper == "notice_text":
+        call["prompt"] = call["prompt"].replace("one household command", "one invented action")
+    elif tamper == "initial_state":
+        receipt["initial_observation"] = "different task state"
+    elif tamper == "duplicate_arm":
+        plan = json.loads((out / "plan.json").read_text())
+        plan["schedule"][-1] = plan["schedule"][0]
+        (out / "plan.json").write_text(json.dumps(plan))
+    elif tamper == "tokens":
+        call["generated_tokens"] = 4501
+        receipt["row"]["generated_tokens"] = sum(item["generated_tokens"] for item in receipt["model_calls"])
+        rows = json.loads((out / "rows.json").read_text())
+        for index, row in enumerate(rows):
+            if row["arm"] == arm:
+                rows[index] = receipt["row"]
+        (out / "rows.json").write_text(json.dumps(rows))
+    path.write_text(json.dumps(receipt))
+    with pytest.raises(AssertionError):
+        analyze(out)

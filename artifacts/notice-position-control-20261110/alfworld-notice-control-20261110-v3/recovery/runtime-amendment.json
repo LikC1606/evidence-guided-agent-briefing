@@ -1,0 +1,35 @@
+{
+  "recorded_at_utc": "2026-11-10T13:30:07.411993+00:00",
+  "reason": "v2 terminated at episode 62 before model inference because the isolated 2 GiB /tmp filled while FastDownward copied libdownward.so.",
+  "interrupted_campaign": "alfworld-notice-control-20261110-v2",
+  "interrupted_record_sha256": "8cdf048e3665430bd132a84a636f51a2d3eb4b5e4f2a833adc87d6a25a0f65f0",
+  "replacement_campaign": "alfworld-notice-control-20261110-v3",
+  "runtime_change": {
+    "tmpfs_path": "/tmp",
+    "old_limit_bytes": 2147483648,
+    "new_limit_bytes": 8589934592,
+    "shared_library_bytes": 34705768,
+    "library_copies_108_bytes": 3748222944
+  },
+  "unchanged": [
+    "protocol",
+    "task pool",
+    "36 target identities",
+    "108 episode schedule",
+    "source hashes",
+    "notice text and positions",
+    "controller and helper",
+    "model revision and weights",
+    "task seeds",
+    "per-episode budgets",
+    "primary and secondary analyses",
+    "two-hour operational campaign limit"
+  ],
+  "plan_sha256": "065fcdc2192dc28d8ee71e27c73e63c09c7ebffe144f3c7e8e4eabc745db01f7",
+  "protocol_sha256": "fd632fe260599143c46a694c4f813057d7d1ddf695556e3a928c2b21e171d9f9",
+  "analysis_script_sha256": "b268807e3c605f347937aad7875b81cf4ef1acfbf20fb816d5a2c16d8815e2b7",
+  "runtime_launcher_sha256": "b3e6b549cd99425917d2b9c193fbc6042fb17975a612dc0f1c88c1ade990b164",
+  "inference_scope": "Only the new complete replacement campaign enters the primary analysis. The interrupted run and its costs remain separately reported.",
+  "partial_success_aggregates_used_for_decision": false,
+  "additional_external_model_or_rental_spend": false
+}

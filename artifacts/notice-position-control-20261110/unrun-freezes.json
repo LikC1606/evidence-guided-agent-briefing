@@ -1,0 +1,25 @@
+{
+  "scope": "Pre-model provenance only; no observations enter any analysis.",
+  "records": [
+    {
+      "campaign": "alfworld-notice-control-20261110",
+      "status": "superseded_before_model_calls",
+      "episode_receipt_files": 0,
+      "plan_sha256": "6767939dfc2e8355f5cd00286eef2b9e692fd42a1291c57e0d66f791ecf42c32",
+      "source_note": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110/NOT-RUN.md",
+      "note_sha256": "5ec49dc16f1b24a9166f2808fea98be3278ebe005306a49ec3c5360a6a2a118c",
+      "original_note_text": "Superseded before any model calls. Independent pre-run review found separator/native-whitespace differences; v2 moves identical notice bytes and adds audit-only step counts. The protocol now fixes the bootstrap algorithm. Use the v2 campaign, preserve this initial freeze.\n",
+      "note_bytes": 273
+    },
+    {
+      "campaign": "alfworld-notice-control-20261110-smoke",
+      "status": "superseded_before_model_calls",
+      "episode_receipt_files": 0,
+      "plan_sha256": "123f3e96e07aa8eb430ffb0505d91e595bedb0da691757db7b6027b9ae824dad",
+      "source_note": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-smoke/NOT-RUN.md",
+      "note_sha256": "5ec49dc16f1b24a9166f2808fea98be3278ebe005306a49ec3c5360a6a2a118c",
+      "original_note_text": "Superseded before any model calls. Independent pre-run review found separator/native-whitespace differences; v2 moves identical notice bytes and adds audit-only step counts. The protocol now fixes the bootstrap algorithm. Use the v2 campaign, preserve this initial freeze.\n",
+      "note_bytes": 273
+    }
+  ]
+}

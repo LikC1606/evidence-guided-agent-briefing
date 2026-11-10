@@ -1,0 +1,10 @@
+{
+  "schema": "egab.archived_local_text.v1",
+  "source_path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/model-path.txt",
+  "source_name": "model-path.txt",
+  "source_bytes": 73,
+  "source_sha256": "b2127819e53aa07164f10067289460172a127948ea9368837dae860f2935392e",
+  "encoding": "utf-8",
+  "original_text": "/home/lzh/egab-core-research-20261016/benchmark-selection-20261022/model\n",
+  "note": "Frozen provenance, not a portable executable default; original bytes are UTF-8(original_text)."
+}

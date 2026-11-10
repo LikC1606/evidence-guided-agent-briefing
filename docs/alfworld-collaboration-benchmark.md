@@ -1,12 +1,14 @@
 # ALFWorld 协作 Agent 开发测试
 
-## 最新记录：revision 6，2026-10-27
+2026-11-10新增[同一控制器下的受控说明位置结果](../paper/results/notice-position-control-20261110.md)：36目标×3臂完整108集，absent/front/tail成功22/36、23/36、0/36；主front−tail为+63.89个百分点，p=2.384185791015625e-7。位置效应在该设置下得到支持，前置相对无说明p=1，仍未证明协作净收益。新实验与下述历史版本分开报告。
+
+## 开发分支记录：revision 6，2026-10-27
 
 revision 6已完成三个任务的smoke和30任务开发池，冻结配置与原生回执见[实验总览](../experiments/README.md)。30任务池两组各运行一次，baseline成功22/30、EGAB成功0/30，成对0胜22负8平，exact McNemar p=4.76837158203125e-7。EGAB每集平均35.7次模型调用、92,084.5输入token、929.23生成token、1.83环境步；baseline分别18.47次、35,349.73、235.67、14.47。三个任务smoke两组均0/3，仅为开发诊断。
 
 这一版本加入公开执行记录的有界摘要、helper建议的可执行命令门控、一次有界重问，以及循环每次再现时的再次咨询；主Agent的交互命令若会被宿主改写，则在剩余额度允许时拒绝替换并反馈。说明仍位于首次调用的续写点之前。30任务池按预先记录的无结果筛选规则扩展旧12任务；任务均为已暴露开发任务，多项机制同时改变，不能作为独立确认或单项组件收益。
 
-本次GitHub同步修复两项离线发现的实现问题：合法的`inventory`/`look`观察建议可通过命令提取；分析器正确关联被重问取代的请求和最终动作回执。定向57项测试通过。这些修复没有新模型实验，不改变上述冻结结果。默认冻结接口仍为revision 4；revision 6由调用者显式选择。
+此前GitHub同步修复两项离线发现的实现问题：合法的`inventory`/`look`观察建议可通过命令提取；分析器正确关联被重问取代的请求和最终动作回执。定向57项测试通过。这两项revision 6修复尚未单独重跑该冻结，不改变上述结果。默认冻结接口仍为revision 4；revision 6由调用者显式选择。
 
 ## 既有接入：显式聊天 interface revision 4/5
 
@@ -18,7 +20,7 @@ revision 4 相对 revision 3 只改三处，均来自 revision 3 首次真实复
 - **对话投影**：一旦本集出现过交流，说明前面再插入本集已交付对话的有界投影（只含 `reply_id`/`status`/`message`），因此最新建议同样落在续写点前，而不是留在历史中段。
 - **有界自动 check-in**：恢复 v11 的 stagnation 与低预算两类自动咨询，两者每集各至多一次；只有调用方显式声明求助上限（`egab_max_requests`）时启用，revision 2/3 的冻结重放保持纯聊天语义。
 
-revision 4 与 revision 5 都已经接真实模型各跑完一轮 12 任务配对，结果分别见“公开证据与命令身份：revision 4”和“单变量对照：revision 5”。结论是反向的：把说明放到续写点前使主 Agent 基本停止执行环境动作，EGAB 臂 2/12 与 0/12，均显著低于共享 baseline 的 9/12。revision 5 只删掉说明里的 `think:` 菜单项，把 think 循环换成 ask 循环，成功率没有回升。各区段仍各自冻结、不得拼接分数。
+revision 4 与 revision 5 都已经接真实模型各跑完一轮 12 任务配对，结果分别见“公开证据与命令身份：revision 4”和“单变量对照：revision 5”。两轮观察到严重的环境行动退化，EGAB 臂 2/12 与 0/12，均显著低于共享 baseline 的 9/12。revision 5 只删掉说明里的 `think:` 菜单项，把 think 循环换成 ask 循环，成功率没有回升。2026-11-10 解释修正：这些版本与前置或无说明的历史版本还存在 actor 实现差异，不能把损失单独归因于说明位置。各区段仍各自冻结、不得拼接分数。
 
 ## 历史实验
 
@@ -74,6 +76,25 @@ v7 曾把最近四条主 Agent 输出作为单独的有界上下文传给 EGAB�
 ## 实现与复核
 
 [benchmark_alfworld.py](../scripts/benchmark_alfworld.py) 提供 `--freeze`、`--preflight`、`--run` 和 `--analyze`。`--freeze` 从既有 pilot 资产生成全新合同与所需源码快照；后续从快照运行并验证代码、任务和权重身份。模型不调用外部 API，不自动下载。
+
+受控说明位置接口在冻结时同时指定 `--notice-position-study --collaboration-revision 5`，生成 `notice_absent`、`notice_front`、`notice_tail` 三臂。三臂共用同一控制器、helper、主动/自动咨询、拒绝处理和预算；`absent` 仅不呈现工具说明，不是原 ReAct baseline。既有 chat 统一放在原生 transcript 之前，只有 notice 的位置变化；hard ceiling 关闭，不能同时传 `--hard-request-ceiling`。设计、样本边界和执行门槛见[受控协议](../paper/notice-position-control-protocol.md)。
+
+下面仅示范协议中的三个已暴露 smoke 任务。先设置 `EGAB_PILOT_ROOT` 为固定 pilot 路径、`EGAB_CAMPAIGN` 为尚不存在的新目录，并在仓库根目录、协议约定的本地运行时中执行。正式确认须将 `--tasks` 换为 pool 的完整 `confirmation_task_ids`，不能把兼容保留的旧任务并入确认集。
+
+```bash
+python scripts/benchmark_alfworld.py --freeze \
+  --pilot-root "$EGAB_PILOT_ROOT" --out "$EGAB_CAMPAIGN" \
+  --pool paper/notice-position-control-pool.json \
+  --tasks pick_and_place-00 look_at_obj-02 pick_two_obj-10 \
+  --notice-position-study --collaboration-revision 5
+python "$EGAB_CAMPAIGN/source/scripts/benchmark_alfworld.py" --preflight \
+  --plan "$EGAB_CAMPAIGN/plan.json" --out "$EGAB_CAMPAIGN/preflight.json"
+python "$EGAB_CAMPAIGN/source/scripts/benchmark_alfworld.py" --run \
+  --plan "$EGAB_CAMPAIGN/plan.json" --out "$EGAB_CAMPAIGN/run"
+python "$EGAB_CAMPAIGN/source/scripts/benchmark_alfworld.py" --analyze --out "$EGAB_CAMPAIGN/run"
+```
+
+研究开关只用于 `--freeze`；后续三阶段读取冻结合同。`--preflight` 的输出是文件，`--run` 的输出是全新目录，`--analyze` 读取该运行目录。
 
 首轮资产位于主仓库同级的 `egab-core-research-20261016/alfworld-collaboration-20261022/`，路径以该目录为根：
 
@@ -325,13 +346,13 @@ v11 资产：[冻结合同](../artifacts/research-records/alfworld-collaboration
 
 ### 下一步
 
-revision 4 与 revision 5 的回答已经给出，而且是否定的：说明放在续写点前确实让入口被用起来了（revision 4 每集平均 1.92 次、revision 5 每集平均 4 次送达），但代价是主 Agent 不再执行环境动作。硬边界的追问也已经跑完，答案同样是否定的。下面三项里第 2 项是已完成记录，剩下两项都需要单独授权：
+revision 4 与 revision 5 中入口实际被使用（revision 4 每集平均 1.92 次、revision 5 每集平均 4 次送达），同时观察到环境行动退化。2026-11-10 解释修正：历史版本没有隔离位置与 actor 实现；硬边界实验检验了成本截停，没有检验关闭求助后允许继续执行时的恢复。下面保留原后续研究安排；第 1 项现已由[2026-11-10受控实验](../paper/results/notice-position-control-20261110.md)完成，第 2 项是既有成本截停记录，第 3 项尚未执行：
 
 1. 把说明移回提示开头或整段去掉，作为“续写点放置”这一单变量的反向对照；v2/v6/rev3 与 v7/v11 已经分别提供 7–9/12 的证据，缺的是同一代 actor 类的直接对照。
-2. 硬边界已经验证过，结论是否定的（此项已完成，不再是待办）。开关是冻结合同里的 `egab_hard_request_ceiling`（`--freeze --hard-request-ceiling`），默认 `false`，只影响宿主侧行为、不改提示正文。2026-10-27 的 `alfworld-collaboration-rev5-ceiling-20261027` 把它打开跑完一整代：计划与 revision 5 只差 `campaign`、`egab_hard_request_ceiling` 与基准脚本哈希三个字段，零调用 preflight 的回执与 revision 5 逐字节相同。结果成本端完全按设计生效（送达 48 次、零拒绝、提问轮 292 → 57、主 Agent 调用 348 → 112），但原生成功仍是 **0/12**（配对 W0/L9/T3，精确 McNemar p = 0.00390625），12 集里 10 集在零环境步数时以 `request_ceiling_reached` 结束。因此“问句循环是否由越界发问造成”已经回答：越界发问只是这个失败模式的开销，不是它的原因。证据见 `paper/alfworld-notice-position.md` 的 request-ceiling follow-up 一节与可复算的 `paper/results/alfworld-notice-position.md`。
+2. 硬边界的成本截停效果已经验证（此项已完成）。开关是冻结合同里的 `egab_hard_request_ceiling`（`--freeze --hard-request-ceiling`），默认 `false`，只影响宿主侧行为、不改提示正文。2026-10-27 的 `alfworld-collaboration-rev5-ceiling-20261027` 把它打开跑完一整代：计划与 revision 5 只差 `campaign`、`egab_hard_request_ceiling` 与基准脚本哈希三个字段，零调用 preflight 的回执与 revision 5 逐字节相同。结果成本端完全按设计生效（送达 48 次、零拒绝、提问轮 292 → 57、主 Agent 调用 348 → 112），但原生成功仍是 **0/12**（配对 W0/L9/T3，精确 McNemar p = 0.00390625），12 集里 10 集在零环境步数时以 `request_ceiling_reached` 结束。2026-11-10 解释修正：开关直接终止 episode，没有给予 actor 在关闭求助后继续行动的机会，因此不能据此排除持续咨询对失败的作用，也不能判断允许继续执行时能否恢复。证据见 `paper/alfworld-notice-position.md` 的 request-ceiling follow-up 一节与可复算的 `paper/results/alfworld-notice-position.md`。
 3. 换成会主动提问的更强主 Agent；在当前 7B 上，这个接口不存在可测量的协作收益。
 
-在下一条真实模型证据出现之前，不能声称尾部放置有任何收益；现有证据只支持“尾部放置会破坏原生动作循环”。
+这些历史 campaign 尚未显示协作收益；它们记录了所测尾部布局版本中的严重行动退化，不能单独归因于放置位置。
 
 ## 公开证据与命令身份：revision 4
 
@@ -415,4 +436,4 @@ revision 4 与 revision 5 的回答已经给出，而且是否定的：说明放
 
 硬上限在成本端完全按设计生效：48 次尝试全部送达，`request_limit` 拒绝为零（revision 5 是 245 次），提问轮从 292 降到 57，主 Agent 调用从 348 降到 112。但成功数没有变化，行为画像也没有变化——同样的 50 条环境指令、50 个环境步数、10 集零步。12 集里 10 集在送达数用尽的那一问处以 `request_ceiling_reached` 结束（`steps=0`）；另外 2 集确实在动作，但把 29 次主 Agent 调用耗尽，停在 25 步并以 `actor_call_limit` 结束。
 
-结论：越界发问是这个失败模式的**开销**，不是它的**原因**。把问句循环从运行时封死之后，actor 仍然不执行任务。这一代仍是 12 个已暴露 `valid_seen` 任务的开发证据，不构成新的收益声明；在 `paper/alfworld-notice-position.md` 里它只作为 `ceiling` 单行（`rev5+ceiling`）出现，并被排除在“放置”这一合并对照之外，因为它是宿主策略开关而不是放置变量。
+2026-11-10 解释修正：硬上限减少了继续咨询的开销，但触发时直接结束 episode，并未测试关闭求助后允许继续执行的恢复行为。因此不能据此排除持续咨询机制，也不能断言 actor 在关闭求助后仍不会行动。这一代仍是 12 个已暴露 `valid_seen` 任务的开发证据，不构成新的收益声明；在 `paper/alfworld-notice-position.md` 里它只作为 `ceiling` 单行（`rev5+ceiling`）出现，并被排除在“放置”这一合并对照之外，因为它是宿主策略开关而不是放置变量。

@@ -1,0 +1,10 @@
+{
+  "schema": "egab.archived_local_text.v1",
+  "source_path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/alfworld-notice-control-20261110-v2-smoke/preflight.log",
+  "source_name": "preflight.log",
+  "source_bytes": 754,
+  "source_sha256": "a6abff1452a4e4ca262ebb8213b31435659c224e173df1bcbba4807866a5bbb3",
+  "encoding": "utf-8",
+  "original_text": "Initializing AlfredTWEnv...\n\r  0%|          | 0/494 [00:00<?, ?it/s]\r100%|██████████| 494/494 [00:00<00:00, 5236.08it/s]\nOverall we have 140 games in split=eval_in_distribution\nEvaluating with 140 games\n{\n  \"status\": \"ok\",\n  \"episodes_reset\": 3,\n  \"model_calls\": 0,\n  \"records\": [\n    {\n      \"task\": \"pick_and_place-00\",\n      \"initial_observation_sha256\": \"96fa421fc3c6632c90be76f8606724bc1da18e9c4276f00d8a7e8327dce677cc\"\n    },\n    {\n      \"task\": \"look_at_obj-02\",\n      \"initial_observation_sha256\": \"306662177720fc0357180db23a3b19d79ac7c6cdf707131773d3f336c09c3798\"\n    },\n    {\n      \"task\": \"pick_two_obj-10\",\n      \"initial_observation_sha256\": \"2fcfe514bffa1d458d2f7de1f950e56ccbe0fab6f66797ca7989d0da3add79e1\"\n    }\n  ]\n}\n",
+  "note": "Frozen provenance, not a portable executable default; original bytes are UTF-8(original_text)."
+}

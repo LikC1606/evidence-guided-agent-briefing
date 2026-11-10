@@ -10,6 +10,14 @@ records the later 13-target ScienceWorld batch and ALFWorld/database development
 campaigns. Those later systems and datasets are separate from the compact
 experience arm in this manuscript; their scores are not pooled.
 
+The [2026-11-10 controlled notice-placement result](results/notice-position-control-20261110.md)
+is now complete: one common controller on 36 preselected targets gives
+absent/front/tail success of 22/36, 23/36 and 0/36. The prespecified front-minus-tail
+test supports a placement effect (+63.89 points, p = 2.384185791015625e-7),
+while front-minus-absent does not establish a collaboration gain (p = 1).
+The complete replacement campaign and the earlier infrastructure interruption
+are separately archived; neither is pooled with the historical studies.
+
 Research question (revised 2026-10-21, after the confirmatory test): **does
 source-derived procedural experience improve a failing host's correctness?**
 The candidate claim — experience is a failure-recovery intervention and compact
@@ -21,8 +29,9 @@ average-gain test did not replicate, and the confirmatory test returned
 `not_supported` (p = 0.125, three compact model-error breaks, one target
 reversed). The paper now reports a negative result: the descriptive
 failure-recovery direction remains, the confirmed correctness benefit does not.
-Headroom is the instrument, not the claim. The earlier question below is
-retained as background.
+The host levels change retained history and demonstrations; they do not isolate
+model capability or headroom as a cause. The earlier question below is retained
+as background.
 
 Earlier question: When does source-derived procedural experience improve a
 tool-using agent's correctness or total cost, and which benefits survive new
@@ -30,8 +39,11 @@ task families and stronger models?
 
 - [Manuscript](manuscript.md): introduction, questions, and experimental structure.
 - [Claim](claim.md): decision record for the tested claim, evidence table, why
-  the confirmatory test failed, and what survives (the compact-versus-raw cost
-  advantage).
+  the confirmatory test failed, and the replication-specific online token
+  advantage of compact over raw.
+- [Decision-point review corrections](decision-point-review-corrections.md):
+  current method and evidence interpretation for the separate frozen feedback
+  manuscript; the historical manuscript bytes remain unchanged.
 - [Protocol](protocol.md): hypotheses, controls, accounting, and decisions still
   required before new model calls.
 - [Development evidence](results/development.md): a verified reconstruction of
@@ -52,11 +64,18 @@ task families and stronger models?
 - [Source-context checks](results/source-context-readiness.md): regression
   coverage and zero-call preparation of one already exposed source trajectory.
 - [Notice placement claim](alfworld-notice-position.md): a small-paper candidate;
-  where the collaboration notice sits in the actor prompt decides whether a
-  pinned 7B actor keeps executing actions, over nine frozen ALFWorld campaigns.
+  nine frozen ALFWorld development campaigns show layout-associated action
+  failures in a pinned 7B actor. Actor implementations also vary, so these
+  campaigns do not isolate a causal position effect.
 - [Recomputed notice-placement evidence](results/alfworld-notice-position.md):
   every number in that note rebuilt from the frozen receipts, with
   [machine-readable output](results/alfworld-notice-position.json).
+- [Controlled notice-position protocol](notice-position-control-protocol.md):
+  an absent/front/tail comparison with one common controller; historical
+  campaigns are excluded from its primary analysis.
+- [Controlled notice-position result](results/notice-position-control-20261110.md):
+  108 complete episodes, action-execution diagnostics, full attempt costs and
+  [machine-readable statistics](results/notice-position-control-20261110.json).
 
 ## First-week deliverables
 
@@ -70,25 +89,28 @@ task families and stronger models?
 | New pilot configuration and campaign-wide budget | Executable draft; spending ceiling/rates pending |
 | New prospective experiment | ScienceWorld headroom (108/108), weak replication (108/108), failure-enriched screening (36/36) and confirmatory batch (63/63) collected; both pre-registered tests negative (replication p = 0.25; confirmatory p = 0.125, decision `not_supported`) |
 
-By 2026-10-25, the development study must identify a reproducible effect or an
-informative, testable mechanism and a specific addition to the nearest work.
-Otherwise revise the research question before opening confirmation outcomes.
-Target a full draft by 2026-11-15 and a submission package by 2026-11-29.
+The original plan set 2026-10-25 as the checkpoint for a reproducible effect or
+an informative, testable mechanism and a specific addition to the nearest work.
+That checkpoint is historical; the corrections and controlled-study protocol
+above record the subsequent direction. The planning targets remain a full draft
+by 2026-11-15 and a submission package by 2026-11-29.
 Venue eligibility and deadlines still need verification.
 
 The weak replication is a negative result for the experience-versus-empty-bank
 average-gain claim: only three of twelve targets separated, and the original weak
-estimate was inflated by a lower baseline draw. Read by baseline outcome, the
-same episodes showed a failure-recovery pattern (compact recovered 14 of 15
-baseline failures and broke 2 of 56 baseline successes, both host-budget
-terminations). That pattern motivated a pre-registered confirmatory test: 12
+estimate was inflated by a lower baseline draw. Independent episodes are aligned
+by target and repeat index: rescue/break counts describe discordant outcomes,
+not causal changes to the same failing trajectory. Under this pairing, compact
+succeeded in 14 of 15 pairs with baseline failures and failed in 2 of 56 pairs
+with baseline successes, both host-budget terminations. That pattern motivated
+a pre-registered confirmatory test: 12
 unused variations were screened, seven failure-enriched targets were frozen, and
 all three arms ran on them (63 episodes). Compact succeeded 16/21 episodes
-against baseline's 10/21, rescued 9/11 baseline failures, but broke 3/10
-baseline successes with model errors; the target-level test gives p = 0.125 with
-one reversal, so the pre-registered decision is `not_supported`. Raw rescued
-8/11 and broke 5/10. The descriptive direction survives; the confirmed mechanism
-does not. See [failure-recovery-confirmatory.md](failure-recovery-confirmatory.md).
+against baseline's 10/21, with 9/11 rescues and 3/10 breaks under index pairing;
+all compact breaks were model errors. The target-level test gives p = 0.125 with
+one reversal, so the pre-registered decision is `not_supported`. Raw had 8/11
+rescues and 5/10 breaks. The descriptive direction remains; a causal recovery
+mechanism is not confirmed. See [failure-recovery-confirmatory.md](failure-recovery-confirmatory.md).
 
 ## Reconstruct The Development Table
 

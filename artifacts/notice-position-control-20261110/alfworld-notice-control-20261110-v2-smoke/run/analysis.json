@@ -1,0 +1,75 @@
+{
+  "status": "ok",
+  "scope": "Controlled notice-position comparison on 3 tasks selected from frozen inputs; task selection and exposure follow those inputs; one greedy pass per arm.",
+  "arms": {
+    "notice_absent": {
+      "successes": 3,
+      "episodes": 3,
+      "mean_model_calls": 19.666666666666668,
+      "mean_actor_calls": 19,
+      "mean_egab_calls": 0.6666666666666666,
+      "mean_egab_requests": 0.3333333333333333,
+      "mean_prompt_tokens": 36253.666666666664,
+      "mean_generated_tokens": 313.6666666666667,
+      "mean_steps": 16,
+      "mean_seconds": 13.586727462088069,
+      "behaviour": {
+        "think": 10,
+        "ask": 0,
+        "other": 47,
+        "zero_environment_step_episodes": 0,
+        "environment_steps": 48
+      }
+    },
+    "notice_front": {
+      "successes": 0,
+      "episodes": 3,
+      "mean_model_calls": 31.666666666666668,
+      "mean_actor_calls": 29,
+      "mean_egab_calls": 2.6666666666666665,
+      "mean_egab_requests": 1.3333333333333333,
+      "mean_prompt_tokens": 71810.66666666667,
+      "mean_generated_tokens": 543.3333333333334,
+      "mean_steps": 22.666666666666668,
+      "mean_seconds": 23.809649552529056,
+      "behaviour": {
+        "think": 20,
+        "ask": 0,
+        "other": 67,
+        "zero_environment_step_episodes": 0,
+        "environment_steps": 68
+      }
+    },
+    "notice_tail": {
+      "successes": 0,
+      "episodes": 3,
+      "mean_model_calls": 35.666666666666664,
+      "mean_actor_calls": 29,
+      "mean_egab_calls": 6.666666666666667,
+      "mean_egab_requests": 28.666666666666668,
+      "mean_prompt_tokens": 95799,
+      "mean_generated_tokens": 1229.3333333333333,
+      "mean_steps": 0,
+      "mean_seconds": 45.523023509420455,
+      "behaviour": {
+        "think": 1,
+        "ask": 86,
+        "other": 0,
+        "zero_environment_step_episodes": 3,
+        "environment_steps": 0
+      }
+    }
+  },
+  "receipts_verified": 9,
+  "primary": {
+    "contrast": {
+      "treatment": "notice_front",
+      "control": "notice_tail"
+    },
+    "front_wins": 0,
+    "front_losses": 0,
+    "ties": 3,
+    "exact_mcnemar_p": 1.0,
+    "success_difference": 0.0
+  }
+}

@@ -1,0 +1,498 @@
+[
+  {
+    "model": "Qwen/Qwen2.5-14B-Instruct",
+    "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+    "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/model-qwen2.5-14b",
+    "manifest_path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/model-qwen2.5-14b/download-manifest.json",
+    "manifest_sha256": "f2953e28148448d8bd384cfadb3656ca28fd0ce8eca2c92e46ba35014b1cf961",
+    "files": [
+      {
+        "file": ".gitattributes",
+        "exists": true,
+        "bytes": 1519,
+        "expected_bytes": 1519,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+        "actual_git_blob_sha1": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+        "hash_matches": true
+      },
+      {
+        "file": "LICENSE",
+        "exists": true,
+        "bytes": 11343,
+        "expected_bytes": 11343,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+        "actual_git_blob_sha1": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+        "hash_matches": true
+      },
+      {
+        "file": "README.md",
+        "exists": true,
+        "bytes": 6010,
+        "expected_bytes": 6010,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "7ea9d73d5e0a0381121db8bfb04dee739c7b8d3c6cb25af7121e75c9d7cac94c",
+        "actual_git_blob_sha1": "cdb53558f3d3871db6823dd95ecac029044757a0",
+        "hash_matches": true
+      },
+      {
+        "file": "config.json",
+        "exists": true,
+        "bytes": 663,
+        "expected_bytes": 663,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "0f2085dbbe2ee251bd6a6a0797d84a6ce34436044d629aa3cba793b43d311a9e",
+        "actual_git_blob_sha1": "172d20a3d7fc27df9ed89628cafdbaf1a773ddc1",
+        "hash_matches": true
+      },
+      {
+        "file": "generation_config.json",
+        "exists": true,
+        "bytes": 242,
+        "expected_bytes": 242,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+        "actual_git_blob_sha1": "bf077f03dc569cfb8a90b3ec1ad20365a620bad6",
+        "hash_matches": true
+      },
+      {
+        "file": "merges.txt",
+        "exists": true,
+        "bytes": 1671839,
+        "expected_bytes": 1671839,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "actual_git_blob_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "hash_matches": true
+      },
+      {
+        "file": "model-00001-of-00008.safetensors",
+        "exists": true,
+        "bytes": 3885154816,
+        "expected_bytes": 3885154816,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "b477be7572f0ab3ae3cbba38d508cc33e70600b2045669c4ad848051c3432094",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00002-of-00008.safetensors",
+        "exists": true,
+        "bytes": 3995327992,
+        "expected_bytes": 3995327992,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "eb356aacae443e30f52712b1e98fadf206976365e2f5ee886321b0bb38c7cea8",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00003-of-00008.safetensors",
+        "exists": true,
+        "bytes": 3995328080,
+        "expected_bytes": 3995328080,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "cee9dbdf738ce61adb21c70ad5c5585747caaab6457c9ffc3bfa20d73127c2c6",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00004-of-00008.safetensors",
+        "exists": true,
+        "bytes": 3995338432,
+        "expected_bytes": 3995338432,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "b1201a6edcac8ef96a37040524fe37a5a84e446513ed40491e764a37302385fa",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00005-of-00008.safetensors",
+        "exists": true,
+        "bytes": 3979624824,
+        "expected_bytes": 3979624824,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "fbbda3cdee31895d0c57d617449af5579d219df34f3d63f7a23acbfe7fb0a647",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00006-of-00008.safetensors",
+        "exists": true,
+        "bytes": 3995328080,
+        "expected_bytes": 3995328080,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "f7ac652aa101717c97cfeccf5109985cca5b04529b57d3f4d2ec7a802266296b",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00007-of-00008.safetensors",
+        "exists": true,
+        "bytes": 3995328080,
+        "expected_bytes": 3995328080,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "e9115e615b575acb6e8b3a06524b32cbf7f680f07517125e4334f62c3f4acb0d",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00008-of-00008.safetensors",
+        "exists": true,
+        "bytes": 1698703696,
+        "expected_bytes": 1698703696,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "a77f603d8368749c19d3ac9cf2a300e476edcc794ea41af8e473ee12935eadb8",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model.safetensors.index.json",
+        "exists": true,
+        "bytes": 47472,
+        "expected_bytes": 47472,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "46627f7a9e851d9cede6a7a4c49999082148ced9c22d2b9cfaaa5ba8b65dc68f",
+        "actual_git_blob_sha1": "76830d05f05b79fd413acb4a718b32bb68d96211",
+        "hash_matches": true
+      },
+      {
+        "file": "tokenizer.json",
+        "exists": true,
+        "bytes": 7031645,
+        "expected_bytes": 7031645,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "actual_git_blob_sha1": "443909a61d429dff23010e5bddd28ff530edda00",
+        "hash_matches": true
+      },
+      {
+        "file": "tokenizer_config.json",
+        "exists": true,
+        "bytes": 7305,
+        "expected_bytes": 7305,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "actual_git_blob_sha1": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+        "hash_matches": true
+      },
+      {
+        "file": "vocab.json",
+        "exists": true,
+        "bytes": 2776833,
+        "expected_bytes": 2776833,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "actual_git_blob_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "hash_matches": true
+      }
+    ],
+    "current_small_file_hashes_match": true,
+    "current_all_sizes_match": true,
+    "weight_bytes": 29540134000,
+    "weight_hash_freshness": "Historical pinned verifier evidence only; this read-only check did not reread weight payloads"
+  },
+  {
+    "model": "Qwen/Qwen2.5-32B-Instruct",
+    "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+    "path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/model-qwen2.5-32b",
+    "manifest_path": "/home/lzh/workspace/outputs/research/egab-core-research-20261016/benchmark-selection-20261022/download-qwen32b-range-20261024/verified-manifest.json",
+    "manifest_sha256": "944c8b42d6fcd9c363ea35de8272a812dfd856f57b85e7bc074624881071b932",
+    "files": [
+      {
+        "file": ".gitattributes",
+        "exists": true,
+        "bytes": 1519,
+        "expected_bytes": 1519,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+        "actual_git_blob_sha1": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+        "hash_matches": true
+      },
+      {
+        "file": "LICENSE",
+        "exists": true,
+        "bytes": 11343,
+        "expected_bytes": 11343,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+        "actual_git_blob_sha1": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+        "hash_matches": true
+      },
+      {
+        "file": "README.md",
+        "exists": true,
+        "bytes": 6010,
+        "expected_bytes": 6010,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "6d137cdde7224657e7a6d22139e175eb17d635db901c0a6c7d6ff362640f0c99",
+        "actual_git_blob_sha1": "761da35f2465ff5ecaae7902edf5549ea97bd7fa",
+        "hash_matches": true
+      },
+      {
+        "file": "config.json",
+        "exists": true,
+        "bytes": 663,
+        "expected_bytes": 663,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "9c6772f138ef9e5b3d1c18f2c87e451bbc01f5f1a4eabb36f9bf4f53829b903e",
+        "actual_git_blob_sha1": "989289c4009026e35063c943c2a228e2c0873d31",
+        "hash_matches": true
+      },
+      {
+        "file": "generation_config.json",
+        "exists": true,
+        "bytes": 242,
+        "expected_bytes": 242,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+        "actual_git_blob_sha1": "bf077f03dc569cfb8a90b3ec1ad20365a620bad6",
+        "hash_matches": true
+      },
+      {
+        "file": "merges.txt",
+        "exists": true,
+        "bytes": 1671839,
+        "expected_bytes": 1671839,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "actual_git_blob_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "hash_matches": true
+      },
+      {
+        "file": "model-00001-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3916539832,
+        "expected_bytes": 3916539832,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "fa006a0382517a4e9a8781d8e7d3405cd6bdd1b9100fb344d73f925b7da9341c",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00002-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847496,
+        "expected_bytes": 3900847496,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "0d7f28a4ba7135c2c8365016170cfa25723f65ec41e32ec9a3c81746e4395615",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00003-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847480,
+        "expected_bytes": 3900847480,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "8f4b7b811a7ecf117c179ac9413b7a746f2fc0707a41ae4b2efd0282e73bed85",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00004-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "de8ab9cb81e6798031d2cf9ef6d15a0034b77fceeba3d4e011647943c8b99afb",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00005-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "fa86494f0074cc36c610aa54e7bde03edefc57a9be7636216277bd5ed8b8bfda",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00006-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "c8fa152bd8a23bab2c0cfca43ff9f586bccd82b1cb67f2f84231f31d0f3cab47",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00007-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "5e33e16319d18d1e180187d9f858deddbbaf06d950abc88941bf027d1439c7bc",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00008-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "8561b86737884397772bb990b38c0efe896f66ed27815ca207ddc8ec7965ffe4",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00009-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "47f562bf77d986b53c5390b01a30a77576c3eed69191b484cf88b53bb64bce19",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00010-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "359450e2c9e261751b5803fcdd1d0a040029a6119a271dd8592d7bb37fa722b5",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00011-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "836f0570f5694ce1d55f505064190e2688926dad4f033384ae519d96faaad670",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00012-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "5307431e385a177375a5aa887eb1c546f3413dd2e2269c291672f11f752842b4",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00013-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "9b2657db02572dd4370186b35c0e0fa70218d7e2ec1190e4dc4a755c5cbd430e",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00014-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "b5f1f8af3b6bbf734790985590752fb815dd69566cf05ee578d70af74ace1d4c",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00015-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "8cdfcbf8913e10056c981db2db817f92c8601998deb9eabcae14fade98d76c14",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00016-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3900847544,
+        "expected_bytes": 3900847544,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "977b3d2ca7f97dc3b518ed5087ddc43ccf7afb371190828f2334d7e4c81224ee",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model-00017-of-00017.safetensors",
+        "exists": true,
+        "bytes": 3098588976,
+        "expected_bytes": 3098588976,
+        "size_matches": true,
+        "weight": true,
+        "pinned_sha256": "2853695483f9c61a8bd8b109025b3c591214a0362992fa844537f09acc81bd03",
+        "fresh_weight_hash_computed": false
+      },
+      {
+        "file": "model.safetensors.index.json",
+        "exists": true,
+        "bytes": 63248,
+        "expected_bytes": 63248,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "0183543f2e6e40d3d1e863ed0b2a8c9cdaf2ee4045ce724a45cea30e9995a0af",
+        "actual_git_blob_sha1": "4a7971b5e79db2f3ffd239ad57052a1bf607f874",
+        "hash_matches": true
+      },
+      {
+        "file": "tokenizer.json",
+        "exists": true,
+        "bytes": 7031645,
+        "expected_bytes": 7031645,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "actual_git_blob_sha1": "443909a61d429dff23010e5bddd28ff530edda00",
+        "hash_matches": true
+      },
+      {
+        "file": "tokenizer_config.json",
+        "exists": true,
+        "bytes": 7305,
+        "expected_bytes": 7305,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "actual_git_blob_sha1": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+        "hash_matches": true
+      },
+      {
+        "file": "vocab.json",
+        "exists": true,
+        "bytes": 2776833,
+        "expected_bytes": 2776833,
+        "size_matches": true,
+        "weight": false,
+        "actual_sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "actual_git_blob_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "hash_matches": true
+      }
+    ],
+    "current_small_file_hashes_match": true,
+    "current_all_sizes_match": true,
+    "weight_bytes": 65527841856,
+    "weight_hash_freshness": "Historical pinned verifier evidence only; this read-only check did not reread weight payloads"
+  }
+]

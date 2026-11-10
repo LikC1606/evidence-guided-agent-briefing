@@ -1,0 +1,10 @@
+{
+  "observed_at_utc": "2026-11-10T14:53:35.099747+00:00",
+  "gpu_csv": [
+    "0, GPU-7bd582d9-e6a8-4633-103b-b7e5febfd59e, NVIDIA H200, 143771 MiB, 129127 MiB, 14030 MiB, 0 %",
+    "1, GPU-33381ed8-c897-351a-705f-998bd78f3cab, NVIDIA H200, 143771 MiB, 34031 MiB, 109126 MiB, 100 %"
+  ],
+  "model_loaded": false,
+  "downloaded": false,
+  "scope": "EGAB output tree and model-specific HF snapshot directories only; no credential files inspected"
+}

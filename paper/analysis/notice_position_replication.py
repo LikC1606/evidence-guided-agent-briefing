@@ -1,4 +1,4 @@
-"""Verify the same-task Qwen2.5-14B notice-position replication offline."""
+"""Draft offline analyzer for a same-task Qwen2.5-14B notice-position replication."""
 
 from __future__ import annotations
 
@@ -18,6 +18,8 @@ _spec.loader.exec_module(base)
 
 REFERENCE_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 REPLICATION_MODEL = "Qwen/Qwen2.5-14B-Instruct"
+REFERENCE_REVISION = "a09a35458c702b33eeacc393d103063234e8bc28"
+REPLICATION_REVISION = "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
 SCOPE = (
     "Second-model replication on the same 36 tasks already used in the archived "
     "Qwen2.5-7B-Instruct experiment, within the same six valid_seen families; "
@@ -31,6 +33,23 @@ def task_manifest(plan):
     counts = Counter(family for _, family in tasks.values())
     assert len(counts) == 6 and set(counts.values()) == {6}, "Expected six tasks per family"
     return tasks
+
+
+def verify_replication_settings(plan, reference_plan):
+    # Only model identity/assets and administrative descriptions may differ.
+    # Compare all remaining fields so a new setting cannot silently add a
+    # controller, schedule, demonstration or episode-budget confound.
+    allowed = {"campaign", "model", "model_revision", "pilot_root", "input_hashes",
+               "scope", "task_selection"}
+    assert {k: v for k, v in plan.items() if k not in allowed} == {
+        k: v for k, v in reference_plan.items() if k not in allowed
+    }, "Reference and replication settings differ beyond model identity"
+    model_inputs = {"pilot-plan.json", "hf-pinned-tree.json", "model-path.txt"}
+    assert model_inputs <= plan["input_hashes"].keys(), "Replication model input hashes missing"
+    assert plan["input_hashes"].keys() == reference_plan["input_hashes"].keys(), "Input hash inventories differ"
+    assert {k: v for k, v in plan["input_hashes"].items() if k not in model_inputs} == {
+        k: v for k, v in reference_plan["input_hashes"].items() if k not in model_inputs
+    }, "Reference and replication non-model input hashes differ"
 
 
 def task_outcomes(rows):
@@ -103,8 +122,11 @@ def summarize(campaign, reference_campaign):
     reference_plan = json.loads(reference_plan_path.read_text())
     plan = json.loads((campaign / "plan.json").read_text())
     assert reference_plan["model"] == REFERENCE_MODEL and plan["model"] == REPLICATION_MODEL
+    assert reference_plan["model_revision"] == REFERENCE_REVISION, "Reference model revision mismatch"
+    assert plan["model_revision"] == REPLICATION_REVISION, "Replication model revision mismatch"
     tasks = task_manifest(plan)
     assert tasks == task_manifest(reference_plan), "Reference and replication task ID/hash/family mismatch"
+    verify_replication_settings(plan, reference_plan)
     protocol_lock = json.loads((campaign / "protocol-lock.json").read_text())
     assert protocol_lock["analysis_script_sha256"] == lock["base_analyzer_sha256"]
 
